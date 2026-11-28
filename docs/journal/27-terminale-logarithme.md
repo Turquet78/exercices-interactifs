@@ -196,7 +196,7 @@ c'est la même pour la suite, la remplir automatiquement ».
   la ligne APPLIQUE une propriété (ln 2³ → 3 ln 2, ln e^p → p) n'est jamais
   un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
   17 cases notées à 10, plus la forme finale.
-## {ln-signe-derivee} (9.1.2, v539) : le signe de f′ avec ln ou exp
+## {ln-signe-derivee} (9.1.2, v540) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
 ou expo » (f′(x) = ln x, ln x − 1, −ln x − 1, −2 ln x + 1, ln(2x + 1),
