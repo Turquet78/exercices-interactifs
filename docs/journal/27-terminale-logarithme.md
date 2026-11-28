@@ -205,11 +205,11 @@ chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
 
-## {ln-etude-fonction-carre} (9.1.2, v541) : l'étude de ln(ax + b) + cx²
+## {ln-etude-fonction-carre} (9.1.3, v541) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
-extremums doivent être entières ». Partie 1 du thème 9, après le 9.1.1.
+extremums doivent être entières ». Partie 1 du thème 9, après le 9.1.1 et le 9.1.2.
 
 **Les abscisses entières fixent b et c.** f′(x) = a/(ax + b) + 2cx s'annule
 là où 2acx² + 2bcx + a = 0 : produit des racines r1·r2 = 1/(2c), somme −b/a.
@@ -217,27 +217,27 @@ Des racines entières imposent c = 1/(2P), P = r1·r2 — jamais un c entier
 (|r1·r2| serait < 1) —, et b = −a(r1 + r2). Le tirage porte (a, r1, r2),
 a = ±1 ; Q = |P|, σ le signe de P : f(x) = ln(ax + b) + σx²/(2Q),
 f′(x) = N(x)/(Q(ax + b)), N(x) = σax² + σbx + aQ = σa(x − r1)(x − r2),
-Δ = (r1 − r2)². `lnqAns()` recalcule tout.
+Δ = (r1 − r2)². `lncAns()` recalcule tout.
 
 **Deux visages, un de chaque par séance, en ordre mélangé :**
 
-* P < 0 (`LNQ_UN`) : racines de signes contraires, f concave, UNE SEULE est
+* P < 0 (`LNC_UN`) : racines de signes contraires, f concave, UNE SEULE est
   dans I — l'élève calcule les deux, ne garde que celle de I dans le tableau.
   C'est le piège voulu (« n'y écris que les racines qui appartiennent à I »).
-* P > 0 (`LNQ_DEUX`) : les deux racines du côté de I (négatives si a = 1),
+* P > 0 (`LNC_DEUX`) : les deux racines du côté de I (négatives si a = 1),
   toutes deux dans I : un maximum et un minimum, trois intervalles.
 
 La valeur en r : f(r) = ln|r′| + r/(2r′), r′ l'autre racine ; « Or ln 1 = □,
 donc M = □ » ne s'ajoute que si ln 1 apparaît.
 
-**Le même écran que le 9.1.1** (kind `lnq`, `DISPATCH lnq:['lnf',renderLNF]`,
+**Le même écran que le 9.1.1** (kind `lnc`, `DISPATCH lnc:['lnf',renderLNF]`,
 le patron du 6.3.2 sur l'écran du 6.1.5) : `renderLNF` et `checkLNF` aiguillent
 sur `test.kind`. La partie 1 suit la fiche « ln dérivée » : (ln(ax + b))′ =
 □/□, (σx²/(2Q))′ = □, f′(x) = □/□ □, puis a × □/((ax + b) × □) ± x × (□)/(Q × (□)),
-puis le numérateur développé et réduit (`lnqReduite` : un terme par degré, sans
-parenthèse). Partie 2 : Δ, x1 < x2, puis le tableau du 4.4.2 (`lnqTab`) et une
-phrase d'extremum par racine de I, la nature choisie (`lnqSyntHTML`). Partie 3 :
-les valeurs EXACTES (`lnqExact`, fraction ou entier, sans tolérance).
+puis le numérateur développé et réduit (`lncReduite` : un terme par degré, sans
+parenthèse). Partie 2 : Δ, x1 < x2, puis le tableau du 4.4.2 (`lncTab`) et une
+phrase d'extremum par racine de I, la nature choisie (`lncSyntHTML`). Partie 3 :
+les valeurs EXACTES (`lncExact`, fraction ou entier, sans tolérance).
 
 **Une flèche ne traverse pas un trait de fraction.** Dans la grille de la
 partie 3, x²/(2Q) empilé faisait passer la flèche du x à sa case à travers le
