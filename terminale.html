@@ -13820,6 +13820,8 @@ function dexpLiveCheck(id){
   }
   if(test && test.kind==='lnr'){   /* la feuille du 9.3.1 : même route, vers checkLNR */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNR(true); },0);
+    return;
+  }
   if(test && test.kind==='lnq'){   /* les champs du 9.1.2 : même route, vers checkLNQ */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNQ(true); },0);
     return;
