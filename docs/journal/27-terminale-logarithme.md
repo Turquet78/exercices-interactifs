@@ -114,7 +114,7 @@ celles de la grille du 8.1.1 ; celles de la ligne f(x), autour d'un x, restent
 ordinaires. Les flèches n'ont pas bougé : centre du x et centre de la case au
 même pixel, a = ±1, à 1100 et 390 px.
 
-## {ln-etude-carre} (9.1.2, v540) : l'étude de ax(ln x)²
+## {ln-etude-carre} (9.1.2, v540 puis v541) : l'étude de ax(ln x)²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = (ax + b) ln(x)² ; les abscisses des
@@ -158,6 +158,11 @@ ln x sans parenthèses, les facteurs dans l'autre ordre — est parfaite, aux
 deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
+
+**Puis v541** : le 9.1.2 et les retouches du 9.2.1 (#1239) sont arrivés sur
+`main` à quelques minutes d'écart, chacun en v540 — les contrôles de la pull
+request avaient été lancés avant la fusion de l'autre. Le numéro passe à
+v541 pour que les deux versions en ligne se distinguent.
 
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
