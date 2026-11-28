@@ -47599,7 +47599,7 @@ function pythonFautesOrthographe(w, P){
 function pythonTextesSemblables(w, P){
   const nom = 'les textes semblables sont acceptés par les juges qui choisissaient une phrase exacte, l’autre phrase et un autre nombre jamais';
   if(!P.toleranceTexte){ ignorer(nom, 'ce niveau n\'a aucun exercice qui fasse afficher un texte'); return; }
-  const present = evaluer(w, "['pceDiag','pceModele','pofA','pofNet','pciPhrase','ptmLire','pfiDiag','pyTexteProche','pyMotDans'].every(function(f){ return typeof window[f]==='function'; }) && !!PW.pws");
+  const present = evaluer(w, "['pceDiag','pceModele','pofA','pofNet','pciJugePrix','ptmLire','pfiDiag','pyTexteProche','pyMotDans'].every(function(f){ return typeof window[f]==='function'; }) && !!PW.pws");
   if(!present.ok || !present.valeur){ verifier(nom, false, 'un des juges est introuvable'); return; }
   verifierEval(w, nom, `(function(){
     const vus=[];
@@ -47617,8 +47617,8 @@ function pythonTextesSemblables(w, P){
     if(!pofA(pofNet("Vous avez choisi FASE"),"face")||!pofA(pofNet("Brava !"),"bravo")||!pofA(pofNet("C est pa mal"),"pas mal")) vus.push("pile ou face : un mot clé mal tapé n’est pas lu");
     if(pofA(pofNet("Vous avez choisi Pile"),"face")||pofA(pofNet("Perdu"),"bravo")) vus.push("pile ou face : un mot en lit un autre");
     /* {python-if-cinema} : « Tu dois payer 9 €. » */
-    if(pciPhrase("tu doit payé 9 €")!==9||pciPhrase("TU DOIS PAYER 9 EUROS")!==9) vus.push("cinéma : la phrase mal tapée n’est pas lue");
-    if(pciPhrase("tu as 9 ans")!==null) vus.push("cinéma : un autre texte est lu comme la phrase");
+    if(!pciJugePrix("tu doit payé 9 €",{s:0},2).ok||!pciJugePrix("TU DOIS PAYER 9 EUROS",{s:0},2).ok) vus.push("cinéma : la phrase mal tapée n’est pas lue");
+    if(pciJugePrix("tu as 9 ans",{s:0},2).ok||pciJugePrix("Tu dois payer 6 €",{s:0},2).ok) vus.push("cinéma : un autre texte, ou l’autre prix, est lu comme la phrase");
     /* {python-for-table} : « 3 fois 2 est égal à 6 » */
     const r=ptmLire("3 foi 2 et égale à 6");
     if(!r||r.t!==3||r.k!==2||r.p!==6) vus.push("table : « 3 foi 2 et égale à 6 » n’est pas lu");
