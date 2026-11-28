@@ -114,6 +114,99 @@ celles de la grille du 8.1.1 ; celles de la ligne f(x), autour d'un x, restent
 ordinaires. Les flèches n'ont pas bougé : centre du x et centre de la case au
 même pixel, a = ±1, à 1100 et 390 px.
 
+## {ln-etude-carre} (9.1.2, v540) : l'étude de ax(ln x)²
+
+Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
+avec une fonction de la forme f(x) = (ax + b) ln(x)² ; les abscisses des
+extremums doivent être entières ou de la forme ln e avec e entier » — lu
+comme e^k, k entier.
+
+**La condition fixe b = 0.** f′(x) = ln x × (ax ln x + 2ax + 2b)/x : x = 1
+annule toujours ln x ; la seconde racine x = e^k demande
+a e^k (k + 2) + 2b = 0, soit b = −a e^k (k + 2)/2 — entier seulement pour
+k = −2, b = 0 ; une racine entière n ≥ 2 voudrait ln n rationnel. Reste
+f(x) = ax(ln x)², f′(x) = a ln x (ln x + 2), extremums en e⁻² (valeur
+4a e⁻²) et en 1 (valeur 0). |a| de 2 à 4 (la ligne « signe de a » du
+tableau ne lit jamais « signe de 1 ») ; la séance pose a > 0 et a < 0, en
+ordre mélangé.
+
+**Trois parties, celles du 9.1.1 :**
+
+* 1 — la dérivée d'un produit comme au 4.1.1 : u et v posés par la page,
+  u′(x) = □, (w²)′ = 2 × w′ × w écrite, v′(x) = 2 × □ × □ (1/x et ln x,
+  dans l'ordre que l'on veut, la paire jugée d'abord en entier),
+  f′(x) = □ × □ + □ × □ (la ligne jugée en entier, sinon par paires libres,
+  les deux produits échangeables), « = □ ← simplifie par x » (la valeur de
+  f′, sans fraction), « = ln(x) × (□) », « = □ ln(x)(ln(x) + □) ».
+* 2 — le tableau du 4.4.2 : signe de a, de ln x, de ln x + 2, de f′ ; les
+  deux racines et les deux abscisses de la synthèse sont des champs
+  MathLive (la chaîne de efTableHTML/efSyntHTML, ses `<input>` remplacés au
+  rendu), jugés comme des nombres : e^{−2}, 1/e², \exponentialE^{−2}.
+* 3 — f(x) rappelée au-dessus de f(e⁻²), les flèches des deux x vers leurs
+  cases (le schéma et `lnfTrace` du 9.1.1, partagés), puis ln(e⁻²) = □,
+  f(e⁻²) = a × e⁻² × (□)² = □ e⁻², f(1) = □.
+
+**Le juge lit ln.** `compileExprExp` ne le lisait pas : `compileExprLn`
+écrit « ln » en un jeton « £ » que l'analyseur commun `exprLire` lit
+désormais (ln(…), ln x, ln^2 x), et « e » seul en constante.
+`compileExprExp` refuse toujours « £ » : son alphabet n'a pas changé. Les
+comparaisons se font sur des x positifs (`LNQ_PTS`), jamais sur les points
+négatifs de `cmpFns`.
+
+**Essayé dans Chromium** : une copie juste — e écrit \exponentialE, 1/e²,
+ln x sans parenthèses, les facteurs dans l'autre ordre — est parfaite, aux
+deux visages ; une copie d'une seule case fausse reçoit ses corrections en
+vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
+partagé (ids ef-*) se vident désormais à sept.
+
+## {ln-etude-fonction-carre} (9.1.3, v541) : l'étude de ln(ax + b) + cx²
+
+Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
+avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
+extremums doivent être entières ». Partie 1 du thème 9, après le 9.1.1 et le 9.1.2.
+
+**Les abscisses entières fixent b et c.** f′(x) = a/(ax + b) + 2cx s'annule
+là où 2acx² + 2bcx + a = 0 : produit des racines r1·r2 = 1/(2c), somme −b/a.
+Des racines entières imposent c = 1/(2P), P = r1·r2 — jamais un c entier
+(|r1·r2| serait < 1) —, et b = −a(r1 + r2). Le tirage porte (a, r1, r2),
+a = ±1 ; Q = |P|, σ le signe de P : f(x) = ln(ax + b) + σx²/(2Q),
+f′(x) = N(x)/(Q(ax + b)), N(x) = σax² + σbx + aQ = σa(x − r1)(x − r2),
+Δ = (r1 − r2)². `lncAns()` recalcule tout.
+
+**Deux visages, un de chaque par séance, en ordre mélangé :**
+
+* P < 0 (`LNC_UN`) : racines de signes contraires, f concave, UNE SEULE est
+  dans I — l'élève calcule les deux, ne garde que celle de I dans le tableau.
+  C'est le piège voulu (« n'y écris que les racines qui appartiennent à I »).
+* P > 0 (`LNC_DEUX`) : les deux racines du côté de I (négatives si a = 1),
+  toutes deux dans I : un maximum et un minimum, trois intervalles.
+
+La valeur en r : f(r) = ln|r′| + r/(2r′), r′ l'autre racine ; « Or ln 1 = □,
+donc M = □ » ne s'ajoute que si ln 1 apparaît.
+
+**Le même écran que le 9.1.1** (kind `lnc` — `lnq` était pris, à la même
+heure, par le 9.1.2 {ln-etude-carre} : deux exercices écrits en parallèle
+avaient choisi le même kind et les mêmes noms de fonctions, et la seconde
+déclaration aurait écrasé la première en silence ; `DISPATCH lnc:['lnf',renderLNF]`,
+le patron du 6.3.2 sur l'écran du 6.1.5) : `renderLNF` et `checkLNF` aiguillent
+sur `test.kind`. La partie 1 suit la fiche « ln dérivée » : (ln(ax + b))′ =
+□/□, (σx²/(2Q))′ = □, f′(x) = □/□ □, puis a × □/((ax + b) × □) ± x × (□)/(Q × (□)),
+puis le numérateur développé et réduit (`lncReduite` : un terme par degré, sans
+parenthèse). Partie 2 : Δ, x1 < x2, puis le tableau du 4.4.2 (`lncTab`) et une
+phrase d'extremum par racine de I, la nature choisie (`lncSyntHTML`). Partie 3 :
+les valeurs EXACTES (`lncExact`, fraction ou entier, sans tolérance).
+
+**Une flèche ne traverse pas un trait de fraction.** Dans la grille de la
+partie 3, x²/(2Q) empilé faisait passer la flèche du x à sa case à travers le
+dénominateur (vu à la première capture) : la grille écrit (1/(2Q)) x², et la
+ligne du dessous (1/(2Q)) × (□)². Les parenthèses autour des cases sont
+hautes (`lnf-par`), comme celles du 9.1.1 depuis la v539.
+
+Essayé dans Chromium : les copies faites des corrections de la page sont
+parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
+a = 1 et a = −1) ; une copie à une case remplie, fausse (Δ = 7), la reçoit en
+rouge avec 16 en vert à côté, et les 29 autres corrections en vert.
+
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Démontrer que ln 8 +
@@ -204,48 +297,3 @@ cases recopiées (pull request 1226) ont été fusionnées l'une après l'autre,
 chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
-
-## {ln-etude-fonction-carre} (9.1.3, v541) : l'étude de ln(ax + b) + cx²
-
-Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
-avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
-extremums doivent être entières ». Partie 1 du thème 9, après le 9.1.1 et le 9.1.2.
-
-**Les abscisses entières fixent b et c.** f′(x) = a/(ax + b) + 2cx s'annule
-là où 2acx² + 2bcx + a = 0 : produit des racines r1·r2 = 1/(2c), somme −b/a.
-Des racines entières imposent c = 1/(2P), P = r1·r2 — jamais un c entier
-(|r1·r2| serait < 1) —, et b = −a(r1 + r2). Le tirage porte (a, r1, r2),
-a = ±1 ; Q = |P|, σ le signe de P : f(x) = ln(ax + b) + σx²/(2Q),
-f′(x) = N(x)/(Q(ax + b)), N(x) = σax² + σbx + aQ = σa(x − r1)(x − r2),
-Δ = (r1 − r2)². `lncAns()` recalcule tout.
-
-**Deux visages, un de chaque par séance, en ordre mélangé :**
-
-* P < 0 (`LNC_UN`) : racines de signes contraires, f concave, UNE SEULE est
-  dans I — l'élève calcule les deux, ne garde que celle de I dans le tableau.
-  C'est le piège voulu (« n'y écris que les racines qui appartiennent à I »).
-* P > 0 (`LNC_DEUX`) : les deux racines du côté de I (négatives si a = 1),
-  toutes deux dans I : un maximum et un minimum, trois intervalles.
-
-La valeur en r : f(r) = ln|r′| + r/(2r′), r′ l'autre racine ; « Or ln 1 = □,
-donc M = □ » ne s'ajoute que si ln 1 apparaît.
-
-**Le même écran que le 9.1.1** (kind `lnc`, `DISPATCH lnc:['lnf',renderLNF]`,
-le patron du 6.3.2 sur l'écran du 6.1.5) : `renderLNF` et `checkLNF` aiguillent
-sur `test.kind`. La partie 1 suit la fiche « ln dérivée » : (ln(ax + b))′ =
-□/□, (σx²/(2Q))′ = □, f′(x) = □/□ □, puis a × □/((ax + b) × □) ± x × (□)/(Q × (□)),
-puis le numérateur développé et réduit (`lncReduite` : un terme par degré, sans
-parenthèse). Partie 2 : Δ, x1 < x2, puis le tableau du 4.4.2 (`lncTab`) et une
-phrase d'extremum par racine de I, la nature choisie (`lncSyntHTML`). Partie 3 :
-les valeurs EXACTES (`lncExact`, fraction ou entier, sans tolérance).
-
-**Une flèche ne traverse pas un trait de fraction.** Dans la grille de la
-partie 3, x²/(2Q) empilé faisait passer la flèche du x à sa case à travers le
-dénominateur (vu à la première capture) : la grille écrit (1/(2Q)) x², et la
-ligne du dessous (1/(2Q)) × (□)². Les parenthèses autour des cases sont
-hautes (`lnf-par`), comme celles du 9.1.1 depuis la v539.
-
-Essayé dans Chromium : les copies faites des corrections de la page sont
-parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
-a = 1 et a = −1) ; une copie à une case remplie, fausse (Δ = 7), la reçoit en
-rouge avec 16 en vert à côté, et les 29 autres corrections en vert.
