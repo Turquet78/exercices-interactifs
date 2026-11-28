@@ -197,7 +197,7 @@ c'est la même pour la suite, la remplir automatiquement ».
   un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
   17 cases notées à 10, plus la forme finale.
 
-## {ln-etude-fonction-carre} (9.1.2, v539) : l'étude de ln(ax + b) + cx²
+## {ln-etude-fonction-carre} (9.1.2, v540) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
@@ -234,7 +234,8 @@ les valeurs EXACTES (`lnqExact`, fraction ou entier, sans tolérance).
 **Une flèche ne traverse pas un trait de fraction.** Dans la grille de la
 partie 3, x²/(2Q) empilé faisait passer la flèche du x à sa case à travers le
 dénominateur (vu à la première capture) : la grille écrit (1/(2Q)) x², et la
-ligne du dessous (1/(2Q)) × (□)².
+ligne du dessous (1/(2Q)) × (□)². Les parenthèses autour des cases sont
+hautes (`lnf-par`), comme celles du 9.1.1 depuis la v539.
 
 Essayé dans Chromium : les copies faites des corrections de la page sont
 parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
