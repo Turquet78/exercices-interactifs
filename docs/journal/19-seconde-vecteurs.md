@@ -7384,7 +7384,7 @@ aussi `g0`, la place de départ de G tirée avec le triangle : deux questions au
 même triangle, G posé ailleurs, passaient pour neuves. La clé est désormais le
 triangle seul (`[q.a, q.b, q.c]`).
 
-### Puis le repli du tirage a eu son G sur un nœud (v752)
+### Puis le repli du tirage a eu son G sur un nœud (v753)
 
 Le contrôle « controles (secondes.html) » a rougi sur la pull request du 9.1.2
 de la Terminale, qui ne touchait pas la Seconde : « le point G cherché n'est
