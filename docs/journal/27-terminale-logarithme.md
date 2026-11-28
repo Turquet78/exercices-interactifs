@@ -165,6 +165,78 @@ vertes, la fausse rouge avec sa correction à côté ; en « Sans étape », une
 ligne fausse rougit seule, la juste bleuit, et la conclusion attendue
 s'écrit en vert sous la feuille.
 
+### Puis les parenthèses ont encadré les cases, et la même case en dessous s'est remplie seule (v538)
+
+Demande de Turquet (novembre 2026) : « faire en sorte que les parenthèses
+encadrent mieux les cases verticalement ; quand une case est remplie et que
+c'est la même pour la suite, la remplir automatiquement ».
+
+* **Les parenthèses** qui touchent une case (`ln( [ ] )`, `( [ ] )`) sont
+  des `span.lnd-par` à 1,75 em, posés par `lndParens` sur le texte des
+  étapes : elles couvrent la hauteur de la case au lieu de s'arrêter à
+  mi-hauteur.
+* **Les miroirs** (`A.miroirs`, clé `m` dans `lndAns`) : une case qui reprend
+  INCHANGÉ un terme d'une ligne du dessus est un `<input readonly
+  class="dq-mirror">` recopié à chaque frappe (`lndMiroirs`), hors note et
+  hors de `#confirmer-vides`, comme à la Seconde (le 9.x des équations).
+  Après la vérification, un miroir suit la couleur de sa source juste, et
+  prend la correction verte si la source est fausse ou vide. Seul le modèle
+  en a : « p ln 2 + ln(2) + ln(5) » des lignes 3 et 4 recopie la ligne 2, et
+  l'exposant k de « ln 2^k » recopie celui de « ln(5 × 2^k) ». Une case dont
+  la ligne APPLIQUE une propriété (ln 2³ → 3 ln 2, ln e^p → p) n'est jamais
+  un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
+  17 cases notées à 10, plus la forme finale.
+## {ln-resoudre-equation} (9.3.1, v539) : résoudre une équation avec ln
+
+Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(2x − 1) = 0
+sur ]0,5 ; +∞[ » : « créer un exercice dans ln, comme le pdf ; les solutions
+seront entières et relatifs ; on fera comme dans le 9.2.1, un mode avec étape
+ou sans étape ; pour le mode sans étape on acceptera toutes les équations
+équivalentes, et on pourra sauter des étapes ». Puis, en cours de route : « on
+ne peut pas avoir de résultat entier en fait » — e^k ne l'est pas. Ce qui est
+entier relatif : la solution de ln(ax + b) = 0, et pour les deux autres
+modèles les nombres de l'énoncé et l'exposant k. Nouvelle partie 3
+« Équations » du thème 9.
+
+**Trois familles, une par exemple de la fiche**, deux fois chacune (6
+questions, `lnrGen` par `distinctes()`) :
+
+| famille | forme | solution |
+|---|---|---|
+| `z` | ln(ax + b) = 0, a ∈ {2, 3, 4, 5, −2, −3} | x = (1 − b)/a, entier non nul |
+| `p` | c ln(x + b) + d = 0, d = −ck, c de 2 à 5 | x = −b + e^k, k ∈ {±1, ±2, ±3} |
+| `m` | c ln(−x + b) + d = 0 | x = b − e^k |
+
+**L'ensemble de résolution est calculé** (`lnrAns().domH`) : la fiche écrit
+]−∞ ; −1[ au troisième exemple, là où −x + 1 > 0 donne ]−∞ ; 1[. Une borne
+non entière s'écrit en décimal court (0,5) ou en fraction.
+
+**Avec les étapes** — la chaîne de la fiche, « ⟺ » en tête de ligne, des
+cases de nombres (exposants en `tx-se`) : e^(ln(ax + b)) = e^□, ax + b = □,
+ax = □, x = □ ; ou c ln(u) = □, ln(u) = □/□ = □, e^(ln u) = e^□, u = e^□,
+x = □ + e^□ (et −x = □ + e^□, x = □ − e^□ pour la famille `m`). La fraction
+se juge EN ENTIER (`lnrVerdictsEtapes`) : toute fraction qui vaut k est
+juste ; sinon chaque case contre la sienne.
+
+**Sans étape** — la feuille commune (`mlFeuille`, mode calcul, préfixe
+« ⟺ ») ; ses lignes voyagent dans `test.lnrLignes`. Le juge
+(`lnrJugerLigne`, `lnrEquivPaire`) : `lndLire` lit chaque membre — il
+accepte désormais la lettre x —, g = gauche − droite doit s'annuler en la
+solution et NULLE PART AILLEURS sur l'ensemble de définition : 900 points,
+serrés près de la borne finie (10^−4 à 10^3), et un zéro ou un changement de
+signe loin de la solution trahit une équation non équivalente. « A = B = C »
+se lit maillon par maillon : deux membres sans x doivent être égaux
+(« ln(x − 2) = 2/2 = 1 », comme sur la fiche). La dernière ligne est finie
+quand elle est « x = … » sans x ni ln à droite — un entier écrit pour la
+famille `z`.
+
+**Essayé dans Chromium** : six copies justes faites des corrections de la
+page valent 6 sur 6 ; une copie fausse reçoit ses corrections en vert. Sur la
+feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fausse ;
+« (x − 6)² = 0 » juste (équivalente sur l'ensemble) ; « x = 12/2 » juste mais
+non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
+« e² = −x + 5 » juste (membres dans l'autre sens).
+
 ## {ln-equation-produit} (9.3.2, v540) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
@@ -174,7 +246,9 @@ x = … avec Δ = … » et sa « Question 2 : ln x + ln(x − 10) = ln 3 + ln 7
 relatives ; on fera comme dans le 9.2.1, un mode avec étapes ou sans étape ;
 dans les étapes on écrira si on attend un développement ; pour le mode sans
 étape on acceptera toutes les équations équivalentes, et on pourra sauter des
-étapes ». Nouvelle partie 3 « Équations » du thème 9.
+étapes ». Deuxième exercice de la partie 3 « Équations » du thème 9, après le 9.3.1 :
+les deux exercices ont été écrits le même jour par deux sessions, sous le même
+identifiant ; celui-ci a pris {ln-equation-produit} et le numéro 9.3.2.
 
 **La forme** : ln(a₁x + b₁) + ln(a₂x + b₂) = 0, = ln K ou = ln p + ln s, sur
 l'intervalle I où les deux ln existent — donné par l'énoncé, comme sur la
@@ -212,7 +286,7 @@ juste quand l'équation qu'elle écrit est ÉQUIVALENTE sur I : vraie en chaque
 solution, fausse en une grille de points de I écartés des racines (41 points
 d'un intervalle borné ; 46 d'une demi-droite, jusqu'à 211 unités du bord).
 Les membres sont lus par `lndLire`, celui du 9.2.1, ouvert à d'autres lettres
-(`lndLire(lx, 'xe')` ; son défaut reste « abe ») ; « A = B = C » demande que
+(`lndLire(lx, 'xe')` ; son défaut, « abex », est celui du 9.3.1) ; « A = B = C » demande que
 les trois membres soient égaux. Une ligne peut écrire « … ou … » (union),
 « ⟺ » à l'intérieur (chaque morceau jugé), « Δ = … » (le Δ du trinôme, ou
 λ²Δ pour λ entier ; un membre en a, b, c est la formule, sauté), « x₁ = … »
