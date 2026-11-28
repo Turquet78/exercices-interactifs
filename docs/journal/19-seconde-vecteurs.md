@@ -7383,3 +7383,20 @@ triangle ». `distinctes()` comparait les questions par `cleQuestion`, qui lit
 aussi `g0`, la place de départ de G tirée avec le triangle : deux questions au
 même triangle, G posé ailleurs, passaient pour neuves. La clé est désormais le
 triangle seul (`[q.a, q.b, q.c]`).
+
+### Puis le repli du tirage a eu son G sur un nœud (v752)
+
+Le contrôle « controles (secondes.html) » a rougi sur la pull request du 9.1.2
+de la Terminale, qui ne touchait pas la Seconde : « le point G cherché n'est
+pas sur un nœud ». `cgvGen` épuise ses 8000 essais environ une fois sur
+200 000 tirages (mesuré), et rendait alors un repli « jamais atteint en
+pratique » : A(3 ; 8), B(16 ; 13), C(12 ; 3), dont le G est en (31/3 ; 8) —
+l'exercice n'avait plus de solution. Le banc tire 300 séances : il le voyait
+environ une exécution sur cent. Le repli est maintenant A(2 ; 8), B(15 ; 1),
+C(16 ; 15), G(11 ; 8), des flèches de 9 ; 8,06 et 8,60 carreaux, la
+correction GB⃗ au bout de GA⃗ dans le cadre, g0 en (3 ; 14).
+
+Un contrôle FORCE désormais le repli (`Math.random` à 0 : chaque essai veut
+des flèches de 14 carreaux) et lui applique les conditions du tirage — G sur
+un nœud, flèches d'au moins 6 carreaux, sommets hors du bord, G de départ à
+4 carreaux au moins. L'ancien repli y échoue à la première condition.
