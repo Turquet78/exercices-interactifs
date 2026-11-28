@@ -2556,6 +2556,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnq .lnf-gc{display:inline-flex;align-items:center;justify-content:center}
 #scr-lnq .lnf-gc.lnf-lab{justify-content:flex-end;margin-right:4px}
 #scr-lnq .lnf-gc i{font-size:1.12em}
+#scr-lnq .lnq-pq{display:inline-flex;align-items:center;gap:0;white-space:nowrap}
 #scr-lnq .lnq-sq{font-size:.95em;vertical-align:baseline;position:relative;top:-.85em;margin-left:1px}
 #scr-lnq .lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 #scr-lnq .lnf-cap{margin-left:14px;white-space:nowrap}
@@ -21614,7 +21615,7 @@ function lnqFormHTML(q){
     +col('<i>f</i>'+P('(')+bm('lnq-d1','dexp-mf-slim','la valeur de x de l’extremum')+P(')')+' <span class="tg-eq">=</span>','lnf-lab')
     +col(a)+col(bm('lnq-d2','dexp-mf-slim','la valeur qui remplace le premier x'))+col(P('(')+'ln')+col(bm('lnq-d3','dexp-mf-slim','la valeur qui remplace le second x'))+col(P(')')+'<sup class="lnq-sq">2</sup>')
     +'</div></div>'
-    +'<div class="tg-line">Or ln('+LNQ_E2H+') '+tEq('=', txInp('lnq-d4'))+', donc <i>f</i>('+LNQ_E2H+') = '+a+' × '+LNQ_E2H+' × '+P('(')+txInp('lnq-d5')+P(')')+'<sup class="lnq-sq">2</sup> '
+    +'<div class="tg-line">Or ln('+LNQ_E2H+') '+tEq('=', txInp('lnq-d4'))+', donc <i>f</i>('+LNQ_E2H+') = '+a+' × '+LNQ_E2H+' × '+P('(')+txInp('lnq-d5')+'<span class="lnq-pq">'+P(')')+'<sup class="lnq-sq">2</sup></span> '
       +tEq('=', txInp('lnq-d6'))+' '+LNQ_E2H+'.</div>'
     +'<div class="tg-line"><i>f</i>(1) = '+a+' × 1 × (ln 1)² '+tEq('=', txInp('lnq-d7'))+'.</div>';
   return '<div class="tg-form">'+h+'</div>';
