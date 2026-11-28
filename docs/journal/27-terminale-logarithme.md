@@ -196,6 +196,14 @@ c'est la même pour la suite, la remplir automatiquement ».
   la ligne APPLIQUE une propriété (ln 2³ → 3 ln 2, ln e^p → p) n'est jamais
   un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
   17 cases notées à 10, plus la forme finale.
+### Et la v540 : deux retouches du 9.2.1 avaient pris la même v538
+
+La lecture de « 3^{^4} » (pull request 1225) et les parenthèses avec les
+cases recopiées (pull request 1226) ont été fusionnées l'une après l'autre,
+chacune en v538 : deux pages différentes portaient le même numéro. La v540
+les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
+réunie.
+
 ## {ln-resoudre-equation} (9.3.1, v539) : résoudre une équation avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(2x − 1) = 0
@@ -247,7 +255,7 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
-## {ln-equation-produit} (9.3.2, v540) : ln(u) + ln(v) = …, le trinôme et Δ
+## {ln-equation-produit} (9.3.2, v541) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
 ln(x) = 0 sur ]0 ; 2[ ⟺ ln[(…)×(…)] = 0 ⟺ (…)×(…) = … ⟺ … = … ⟺ … = 0 ⟺
