@@ -7450,3 +7450,35 @@ fautifs acceptés et des défauts nommés, l'écran et le programme écrit ligne
 par ligne, le dialogue de la console, la copie juste (5 et 6 cases), la case
 fausse, les cases vides, le soutien ; la comparaison des modèles à CPython
 reste.
+
+## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v753)
+
+Demande de Turquet : « et ensuite le 6.7.4 pareil, mais il faudra mettre
+compléter le If .... < ..... correctement aussi ». Le prix d'une place de
+cinéma passe au même moule que le 6.7.2 et le 6.7.3, avec les mêmes aides
+communes (`pytJugeTexte`, `pytMarque`, `pytBrancher`, `pytPas`) : le
+programme de ses deux coups de pouce est écrit, les coups de pouce
+disparaissent, et « Faire un programme » devient « Compléter les pointillés du
+programme ». CINQ pointillés : le texte de la question, les DEUX membres de la
+condition, le texte de chaque print.
+
+**La condition se juge d'abord entière** (`pciJugeCond`) : à chaque âge de
+`PCI_AGES` (15, 30, 17, 18, 19, 0, 99), la page exécute `if L < R :` et
+regarde la branche prise ; si les mineurs vont au if et les majeurs au else,
+les deux cases sont justes (age < 18, mais aussi age < 17.5). Sinon chaque case
+se juge seule et son défaut se nomme : à gauche, un nombre (18 < age), Age (les
+majuscules), "age" (les guillemets), une variable inconnue ; à droite, 17 ou 19
+(qui trahissent 17 ou 18 ans), "18", age, un autre nombre. Une case juste reste
+bleue même quand sa voisine est fausse.
+
+**Le texte d'un print** (`pciJugePrix`) doit annoncer le prix de SA branche, et
+lui seul : le prix des majeurs dans le if, ou les deux prix, se nomment ; un
+prix nu (« 6 € ») passe, un nombre sans € ni mot du prix (« Bravo 6 ») non.
+La question doit parler d'âge (âge, ans, vieux, années), fautes acceptées.
+
+**Contrôle** : `pythonIfCinema` (banc principal) réécrit comme ceux du 6.7.2
+et du 6.7.3 — la séance, les juges (copies fautives acceptées, défauts
+nommés), l'écran et le programme écrit ligne par ligne, le if et ses deux
+pointillés, le dialogue de la console, la copie juste (5 cases), la case
+fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
+comparaison des modèles à CPython reste.

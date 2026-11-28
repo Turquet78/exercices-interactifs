@@ -43721,11 +43721,13 @@ function pythonVariablesComplements(w, P){
    {python-if-else}, {python-samoussa} et {python-if-plus-grand}, dernier du
    thème ; rien d'autre ne bouge ; plus de « Bonus »
    dans le titre),
-   la fiche épinglée et le tirage, le juge sur des copies justes et fausses,
-   chacune avec le mot qui la nomme, l'écran tenu aux consignes du sous-thème
-   Input (le dessin seul en tête, l'énoncé de la fiche en gras dans son
-   cadre, deux coups de pouce repliés qui ne donnent pas la réponse, aucune définition, la cellule et la console
-   vides), le dialogue de la console, la copie juste, fausse et vide, le
+   la fiche épinglée et le tirage, les juges des cinq pointillés (novembre
+   2026 : le programme est écrit, l'élève complète la question, les deux
+   membres du if … < … et le texte de chaque print) sur des réponses justes et
+   fausses, chacune avec le mot qui la nomme, l'écran tenu aux consignes du
+   sous-thème Input (le dessin seul en tête, l'énoncé de la fiche en gras dans
+   son cadre, le programme à trous, aucune définition ni coup de pouce, la
+   console vide), le dialogue de la console, la copie juste, fausse et vide, le
    soutien qui explique sans révéler, puis compare à un vrai CPython ce que
    les modèles affichent. Aucun accent grave ni antislash littéral dans le
    code évalué. */
@@ -43733,9 +43735,9 @@ function pythonIfCinema(w, P){
   const nom = '{python-if-cinema} : le prix d’une place de cinéma';
   if(!P.pythonIfCinema){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du cinéma'); return; }
   const ID = P.pythonIfCinema.exercice, NB = P.pythonIfCinema.nb, NUM = P.pythonIfCinema.numero;
-  const present = evaluer(w, "typeof startPCI==='function' && typeof pciDiag==='function' && typeof pciBuildQuestions==='function'");
+  const present = evaluer(w, "typeof startPCI==='function' && typeof pciJuges==='function' && typeof pciBuildQuestions==='function'");
   if(!present.ok || !present.valeur){
-    verifier(nom, false, 'startPCI / pciDiag / pciBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+    verifier(nom, false, 'startPCI / pciJuges / pciBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
 
   /* ---- 1. la place au menu ---- */
@@ -43755,7 +43757,7 @@ function pythonIfCinema(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la fiche épinglée, et le tirage ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (6 € et 9 €), puis d’autres prix distincts ; le modèle de chacune passe au juge, chaque paire de prix sort ; 18 ans est parmi les âges du juge (300 séances)', `(function(){
+  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (6 € et 9 €), puis d’autres prix distincts ; les réponses de chacune passent aux juges, chaque paire de prix sort ; 17, 18 et 19 ans sont parmi les âges du juge (300 séances)', `(function(){
     const vus=[], vues={};
     for(let s=0;s<300&&vus.length<4;s++){
       const qs=pciBuildQuestions();
@@ -43763,101 +43765,82 @@ function pythonIfCinema(w, P){
       const S0=pciSit(qs[0]); if(S0.mi!==6||S0.ma!==9){ vus.push("la fiche n’ouvre pas la séance : "+JSON.stringify(S0)); break; }
       const ss=qs.map(function(q){ return q.s; });
       if(new Set(ss).size!==ss.length){ vus.push("deux fois les mêmes prix : "+ss.join(",")); break; }
-      qs.forEach(function(q){ vues[q.s]=1; if(q.prog!=="") vus.push("programme non vide au départ"); });
+      qs.forEach(function(q){ vues[q.s]=1; if(q.tr.join("")!==""||q.tr.length!==PCI_TROUS.length) vus.push("pointillés non vides au départ"); });
     }
-    PCI_PRIX.forEach(function(p, i){ const d=pciDiag(pciModele({s:i}),{s:i}); if(!d.ok) vus.push("le modèle "+i+" : "+d.dits.join(" ")); if(!(p[0]<p[1])) vus.push("les mineurs ne paient pas moins : "+p); });
+    PCI_PRIX.forEach(function(p, i){ const q={s:i}; pciJuges(q, pciSols(q)).forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" des prix "+i+" : "+x.diag); }); if(!(p[0]<p[1])) vus.push("les mineurs ne paient pas moins : "+p); });
     if(new Set(PCI_PRIX.map(String)).size!==PCI_PRIX.length) vus.push("deux paires égales dans PCI_PRIX");
     if(Object.keys(vues).length!==PCI_PRIX.length) vus.push("des prix ne sortent jamais : "+Object.keys(vues).join(","));
-    if(PCI_AGES.indexOf(18)<0||!PCI_AGES.some(function(a){ return a<18; })||!PCI_AGES.some(function(a){ return a>18; })) vus.push("les âges du juge : "+PCI_AGES);
+    if([17,18,19].some(function(a){ return PCI_AGES.indexOf(a)<0; })) vus.push("les âges du juge : "+PCI_AGES);
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 3. le juge ---- */
-  verifierEval(w, 'le juge accepte toute écriture juste (autre question, age >= 18 inversé, elif, deux if, « euros », sans le point, des virgules dans le print) et nomme chaque défaut — int oublié, float, la réponse hors de age, l’input muet, aucune question, deux questions, age <= 18, les prix échangés, le même prix à tout âge, les deux phrases, une autre phrase, rien d’affiché à un âge, les deux-points, le retrait, else sans if, « si », un autre prix, pas de if, guillemets typographiques, programme vide', `(function(){
-    const vus=[], NL=String.fromCharCode(10), TAB=String.fromCharCode(9), Q=String.fromCharCode(34), q={s:0,prog:""};
-    const AGE="age = int(input("+Q+"Quel est ton âge ? "+Q+"))"+NL;
-    const pr=function(t){ return "print("+Q+t+Q+")"; };
-    const si=function(cond, a, b){ return AGE+"if "+cond+":"+NL+"    "+a+NL+"else:"+NL+"    "+b; };
-    const P6=pr("Tu dois payer 6 €. "), P9=pr("Tu dois payer 9€.");
-    const justes=[pciModele(q),
-                  si("age < 18", P6, P9),
-                  si("age >= 18", P9, P6),
-                  AGE+"if age < 18:"+NL+"    "+P6+NL+"elif age >= 18:"+NL+"    "+P9,
-                  AGE+"if age < 18:"+NL+"    "+P6+NL+"if age >= 18:"+NL+"    "+P9,
-                  si("age<18", pr("Tu dois payer 6 euros"), pr("Tu dois payer 9 euros")),
-                  si("age < 18", "print("+Q+"Tu dois payer"+Q+", 6, "+Q+"€."+Q+")", "print("+Q+"Tu dois payer"+Q+", 9, "+Q+"€."+Q+")"),
-                  "# le cinéma"+NL+"age=int(input("+Q+"Ton âge : "+Q+"))"+NL+NL+"if age < 18 :"+NL+TAB+"print("+Q+"Tu dois payer 6 €"+Q+")"+NL+"else :"+NL+TAB+"print("+Q+"Tu dois payer 9 €"+Q+")"+NL];
-    justes.forEach(function(p){ const d=pciDiag(p,q); if(!d.ok) vus.push("refusé : "+JSON.stringify(p)+" — "+d.dits.join(" ")); });
-    const cas=[
-      ["age = input("+Q+"Âge ? "+Q+")"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /TEXTE/],
-      ["age = float(input("+Q+"Âge ? "+Q+"))"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /ENTIER/],
-      ["a = int(input("+Q+"Âge ? "+Q+"))"+NL+"if a < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /variable age/],
-      ["age = int(input())"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /pas de question/],
-      ["age = 15"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /aucune question/],
-      [AGE+"n = input("+Q+"Nom ? "+Q+")"+NL+P6, /plus d’une question/],
-      [si("age <= 18", P6, P9), /18 n’est pas plus petit/],
-      [si("age < 18", P9, P6), /échangés/],
-      [si("age < 18", P6, P6), /toujours le même prix/],
-      [AGE+"if age < 18:"+NL+"    "+P6+NL+P9, /2 phrases/],
-      [si("age < 18", pr("Prix : 6 €"), pr("Prix : 9 €")), /phrase n’est pas celle/],
-      [AGE+"if age < 18:"+NL+"    "+P6, /n’affiche rien/],
-      [AGE+"if age < 18"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /deux-points/],
-      [AGE+"if age < 18:"+NL+P6+NL+"else:"+NL+P9, /décalées/],
-      [AGE+"else:"+NL+"    "+P9, /sans « if »/],
-      [AGE+"si age < 18:"+NL+"    "+P6, /if/],
-      [si("age < 18", pr("Tu dois payer 7 €."), P9), /il fallait « Tu dois payer 6 €. »/],
-      [AGE+"n = age"+NL+"while age < 18:"+NL+"    "+P6+NL+"    age = 100"+NL+"while n >= 18:"+NL+"    "+P9+NL+"    n = 0", /un test/],
-      ["age = int(input(“Âge ?”))", /guillemets/],
-      ["", /vide/]
-    ];
-    cas.forEach(function(c){
-      let d; try{ d=pciDiag(c[0],q); }catch(e){ vus.push("le juge lève : "+e.message+" sur "+JSON.stringify(c[0])); return; }
-      if(d.ok) vus.push("accepté à tort : "+JSON.stringify(c[0]));
-      else if(!c[1].test(d.dits.join(" "))) vus.push(JSON.stringify(c[0])+" → "+d.dits.join(" | "));
-    });
-    if(!pciDiag("",q).vide) vus.push("la copie vide n’est pas reconnue");
-    const q2={s:2}; if(!pciDiag(pciModele(q2),q2).ok||pciDiag(pciModele(q),q2).ok) vus.push("le juge ne suit pas les prix de la question");
+  /* ---- 3. les juges des pointillés ---- */
+  verifierEval(w, 'les juges des pointillés : un texte se juge par ses mots, fautes d’orthographe, majuscules et expressions voisines acceptées ; le texte d’un print annonce le prix de SA branche ; la condition du if se juge entière (age < 18, age < 17.5), puis case par case, chaque défaut nommé — une question hors sujet, les prix échangés, deux prix, aucun prix, « 18 < age », Age, "age", une variable inconnue, 17, 19, "18"', `(function(){
+    const vus=[], q={s:0}, Q=String.fromCharCode(34);
+    const J=function(tr){ return pciJuges(q, tr); };
+    const ok=function(j, quoi){ if(!j.ok) vus.push("refusé : "+quoi+" — "+j.diag); };
+    const non=function(j, re, quoi){ if(j.ok) vus.push("accepté à tort : "+quoi); else if(!re.test(j.diag)) vus.push(quoi+" → "+j.diag); };
+    const V=["","","","",""];
+    ["Quel est ton âge ?","quel age as tu","QUEL EST TON AGE","Ton âge :","Combien d’années as-tu ?","Tu as quel âge ?"].forEach(function(t){ ok(J([t,"","","",""])[0], t); });
+    non(J(["Quel est ton nom ?","","","",""])[0], /demander l’âge/, "une question hors sujet");
+    non(J(["input("+Q+"âge","","","",""])[0], /déjà écrits/, "input recopié");
+    ["Tu dois payer 6 €.","tu doit payé 6€","TU DOIS PAYER 6 EUROS","Prix : 6 €","La place coûte 6 euros","6 €"].forEach(function(t){ ok(J(["","","",t,""])[3], t); });
+    ["Tu dois payer 9€.","Tu dois payer 9 €. ","prix 9 euro"].forEach(function(t){ ok(J(["","","","",t])[4], t); });
+    non(J(["","","","Tu dois payer 9 €.",""])[3], /mineur paie 6 €, pas 9 €/, "le prix des majeurs dans le if");
+    non(J(["","","","","Tu dois payer 6 €."])[4], /majeur paie 9 €, pas 6 €/, "le prix des mineurs dans le else");
+    non(J(["","","","6 € ou 9 €",""])[3], /qu’UN prix/, "deux prix");
+    non(J(["","","","Tu dois payer",""])[3], /annoncer le prix/, "aucun prix");
+    non(J(["","","","Bravo 6",""])[3], /ce qu’il faut payer/, "un prix sans phrase");
+    [["age","18"],[" age ","18"],["age","17.5"],["age","9+9"]].forEach(function(c){ const j=J(["",c[0],c[1],"",""]); ok(j[1], c.join(" < ")); ok(j[2], c.join(" < ")); });
+    let j=J(["","18","age","",""]); non(j[1], /variable qui contient l’âge/, "18 < age, à gauche"); non(j[2], /plus petit que 18/, "18 < age, à droite");
+    non(J(["","Age","18","",""])[1], /majuscules/, "Age");
+    non(J(["",Q+"age"+Q,"18","",""])[1], /SANS guillemets/, "age entre guillemets");
+    non(J(["","agee","18","",""])[1], /ne comprend pas/, "une variable inconnue");
+    non(J(["","age","17","",""])[2], /Avec 17/, "17");
+    non(J(["","age","19","",""])[2], /Avec 19/, "19");
+    non(J(["","age",Q+"18"+Q,"",""])[2], /SANS guillemets/, "18 entre guillemets");
+    non(J(["","age","20","",""])[2], /majorité/, "20");
+    if(!J(["","age","17","",""])[1].ok) vus.push("age à gauche n’est pas juste quand la droite est fausse");
+    if(!J(V).every(function(x){ return x.vide; })) vus.push("une case vide n’est pas vide");
+    if(!pciJuges({s:2}, ["","","","Tu dois payer 7 €.",""])[3].ok||J(["","","","Tu dois payer 7 €.",""])[3].ok) vus.push("le juge ne suit pas les prix de la question");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 4. l'écran, tenu aux consignes du sous-thème Input, le dialogue, et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, deux coups de pouce repliés, l’énoncé de la fiche mot pour mot en gras dans son cadre, la cellule et la console VIDES, « Exécuter » qui pose la question dans la console ; le rappel redit la consigne puis les coups de pouce ; la copie juste vaut 1', `(function(){
+  /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni coup de pouce, l’énoncé de la fiche en gras dans son cadre (« Compléter les pointillés du programme »), le programme des deux coups de pouce écrit avec ses cinq pointillés vides — le if compris ; la console pose la question ; le rappel redit la consigne ; la copie juste compte 5 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCI();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
     const net=function(s){ return String(s).split(String.fromCharCode(160)).join(" ").split(NL).join(" ").replace(/ +/g," ").trim(); };
-    if(test.maxScore!==${NB}) vus.push("barème "+test.maxScore);
+    if(test.maxScore!==${NB}*5) vus.push("barème "+test.maxScore);
     const ecr=document.getElementById("scr-pci"), en=document.getElementById("pciInstr"), img=en&&en.querySelector("img.pci-img");
     if(!en||!img||!/^dessins[/]secondes[/][a-z0-9-]+[.]webp$/.test(img.getAttribute("src")||"")) vus.push("l’énoncé du haut n’a pas son dessin");
     if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte : "+en.textContent);
-    const tout=[].slice.call(ecr.querySelectorAll("img,.pyn-etape"));
-    if(tout[0]!==img) vus.push("le dessin n’est pas en premier");
+    if([].slice.call(ecr.querySelectorAll("img,.pyn-etape"))[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-pci .py-avant,#scr-pci .pyp-regle,#scr-pci .pyi-cours,#scr-pci .pii-def")) vus.push("un encadré de définition sur l’écran");
+    if(document.querySelectorAll("#scr-pci details.pyd-pouce").length) vus.push("des coups de pouce restent : le programme les a remplacés");
     const et=document.getElementById("pciEtape"), ti=et&&et.querySelector(".pyn-titre");
-    /* deux coups de pouce repliés, sous l'énoncé, avant la cellule — sans les phrases ni les prix */
-    const pc=[].slice.call(document.querySelectorAll("#scr-pci details.pyd-pouce"));
-    if(pc.length!==2) vus.push(pc.length+" coup(s) de pouce au lieu de deux");
-    else {
-      if(pc.some(function(d){ return d.open||d.parentNode.parentNode!==et; })) vus.push("un coup de pouce ouvert, ou hors du cadre de la question");
-      if(!(ti.compareDocumentPosition(pc[0])&4)||!(pc[1].compareDocumentPosition(document.getElementById("pci-prog"))&4)) vus.push("les coups de pouce ne sont pas entre l’énoncé et la cellule");
-      if(net(pc[0].textContent)!=="coup de pouce 1age = int(input("+Q+"...texte de la question ..."+Q+"))") vus.push("coup de pouce 1 : "+JSON.stringify(net(pc[0].textContent)));
-      if(net(pc[1].textContent).indexOf("if age < 18 :")<0||net(pc[1].textContent).indexOf("else :")<0) vus.push("coup de pouce 2 : "+JSON.stringify(net(pc[1].textContent)));
-      if(/payer|[69] ?€/.test(pc.map(function(d){ return d.textContent; }).join(" "))) vus.push("un coup de pouce donne la réponse");
-    }
-    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Faire un programme Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
+    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Compléter les pointillés du programme Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
     if(!ti||net(ti.textContent)!==attendu) vus.push("l’énoncé : "+(ti&&JSON.stringify(net(ti.textContent))));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
     if(!ti||ti.querySelectorAll("li").length!==2||!ti.querySelector("hr")) vus.push("les deux puces séparées par un trait");
-    ["pci-prog","pciRun","pciConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
+    const prog=document.getElementById("pciProg");
+    if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
+    else {
+      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const att=["age = int(input("+Q+Q+"))","if  <  :","    print("+Q+Q+")","else :","    print("+Q+Q+")"];
+      if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
+      const si=prog.querySelectorAll(".pch-l")[1];
+      if(!si||si.querySelectorAll("input").length!==2) vus.push("le if n’a pas ses deux pointillés");
+    }
+    PCI_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
     const rap=document.createElement("div"); rap.innerHTML=RAPPELS.pci||"";
-    if(net(rap.textContent)!=="Le prix d’une place de cinéma "+attendu.slice(3).replace("Faire un programme Qui","Faire un programme - Qui").replace(" Si l’age"," - Si l’age")+" age = int(input("+Q+"...texte de la question ..."+Q+")) if age < 18 : print("+Q+" ... texte réponse ... "+Q+") else : print("+Q+" ... texte réponse ... "+Q+")") vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
-    const ta=document.getElementById("pci-prog"), cons=document.getElementById("pciConsole");
-    if(ta.value!==""||ta.getAttribute("placeholder")) vus.push("la cellule n’est pas vide");
-    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide : "+JSON.stringify(cons.textContent+getComputedStyle(cons,"::before").content));
-    if(!ta.classList.contains("pts-case")) vus.push("le programme n’est pas une pts-case");
-    ta.value=pciModele(q);
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
-    if(q.prog!==ta.value) vus.push("le programme ne voyage pas dans la question");
+    if(net(rap.textContent).indexOf("Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs.")<0) vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
+    const cons=document.getElementById("pciConsole");
+    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
+    const sols=pciSols(q);
+    PCI_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
+    if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     pciExecuter();
     const rep=document.getElementById("pci-rep");
     if(!rep||cons.textContent.indexOf("Quel est ton âge ? ")!==0) vus.push("la console ne pose pas la question : "+JSON.stringify(cons.textContent));
@@ -43866,43 +43849,45 @@ function pythonIfCinema(w, P){
       if(cons.textContent!=="Quel est ton âge ? 16"+NL+"Tu dois payer 6 €.") vus.push("la console après la réponse : "+JSON.stringify(cons.textContent));
     }
     checkPCI();
-    if(!ta.classList.contains("ok")||test.score!==1) vus.push("la copie juste : "+ta.className+", note "+test.score);
-    if(cons.textContent.indexOf("(la page a répondu « 18 »)")<0||cons.textContent.indexOf("Tu dois payer 9 €.")<0) vus.push("la console de la vérification : "+JSON.stringify(cons.textContent));
+    if(test.score!==5) vus.push("la copie juste : note "+test.score);
+    if(PCI_TROUS.some(function(tr){ return !document.getElementById(tr.id).classList.contains("ok"); })) vus.push("une case juste n’est pas bleue");
+    if(cons.textContent.indexOf("(la page a répondu « 15 »)")<0||cons.textContent.indexOf("Tu dois payer 6 €.")<0) vus.push("la console de la vérification : "+JSON.stringify(cons.textContent));
     const ans=test.answers[test.answers.length-1];
-    if(!ans||ans.cases!==1||ans.justes!==1||!ans.correct) vus.push("la note ne compte pas 1 case juste : "+JSON.stringify(ans));
+    if(!ans||ans.cases!==5||ans.justes!==5||!ans.correct) vus.push("la note ne compte pas 5 cases justes : "+JSON.stringify(ans));
     nextPCI();
-    if(test.idx!==1||document.getElementById("pci-prog").value!==""||document.getElementById("pciConsole").textContent!=="") vus.push("la question suivante ne s’ouvre pas sur une zone et une console vides");
+    if(test.idx!==1||document.getElementById("pci-t0").value!==""||document.getElementById("pciConsole").textContent!=="") vus.push("la question suivante ne s’ouvre pas sur des pointillés et une console vides");
     const S1=pciSit(test.questions[1]), t1=net(document.querySelector("#pciEtape .pyn-titre").textContent);
     if(t1.indexOf("est de "+S1.mi+" € pour les mineurs et de "+S1.ma+" € pour les majeurs")<0||t1.indexOf("Tu dois payer "+S1.ma+"€.")<0) vus.push("l’énoncé de la question 2 ne suit pas ses prix : "+t1);
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
   /* ---- 5. faux, vide, et le soutien ---- */
-  verifierEval(w, 'la copie fausse rougit et reçoit le modèle en vert DESSOUS, la copie vide ne rougit pas et reçoit le modèle en vert ; en soutien le diagnostic s’affiche sans jamais le modèle, et la question reste ouverte', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
+  verifierEval(w, 'une case fausse rougit et reçoit la bonne réponse en vert à côté ; des cases vides ne rougissent pas et reçoivent la réponse en vert ; en soutien le diagnostic s’affiche sans aucune correction, et la question reste ouverte', `(function(){
+    const vus=[];
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCI();
-    let ta=document.getElementById("pci-prog");
-    ta.value="age = int(input("+Q+"Âge ? "+Q+"))"+NL+"if age <= 18:"+NL+"    print("+Q+"Tu dois payer 6 €."+Q+")"+NL+"else:"+NL+"    print("+Q+"Tu dois payer 9 €."+Q+")";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    const remplir=function(tr){ PCI_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=tr[i]; el.dispatchEvent(new Event("input",{bubbles:true})); }); };
+    let sols=pciSols(test.questions[0]);
+    remplir([sols[0], sols[1], "17", sols[3], sols[4]]);
     checkPCI();
-    if(!ta.classList.contains("bad")) vus.push("la copie fausse ne rougit pas");
-    const mod=document.querySelector("#pciModele .sol");
-    if(!mod||mod.textContent!==pciModele(test.questions[0])) vus.push("pas de modèle vert sous la copie fausse");
-    nextPCI(); ta=document.getElementById("pci-prog");
+    const c2=document.getElementById("pci-c2"), cor=document.querySelector(".pyt-cor[data-pour=pci-c2]");
+    if(!c2.classList.contains("bad")||!cor||cor.textContent!=="18") vus.push("la case fausse ne rougit pas, ou sans sa correction verte");
+    if(test.score!==4) vus.push("la copie à une faute note "+test.score);
+    nextPCI(); sols=pciSols(test.questions[1]);
     checkPCI();
-    if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
-    if(!ta.classList.contains("sol")||ta.value!==pciModele(test.questions[1])) vus.push("la copie vide ne reçoit pas le modèle en vert");
-    currentMode="soutien"; startPCI(); ta=document.getElementById("pci-prog");
+    PCI_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id);
+      if(el.classList.contains("bad")) vus.push(t.id+" vide rougit");
+      if(!el.classList.contains("sol")||el.value!==sols[i]) vus.push(t.id+" vide ne reçoit pas la réponse en vert"); });
+    currentMode="soutien"; startPCI();
     checkPCI();
-    if(ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie vide rougit ou verrouille");
-    ta.value="age = input("+Q+"Âge ? "+Q+")"+NL+"if age < 18:"+NL+"    print("+Q+"Tu dois payer 6 €."+Q+")"+NL+"else:"+NL+"    print("+Q+"Tu dois payer 9 €."+Q+")";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    if(document.querySelector("#pciProg .bad")||test.locked) vus.push("soutien : les cases vides rougissent ou verrouillent");
+    remplir(["", "age", "19", "", ""]);
     checkPCI();
     const fb=document.getElementById("pciFeedback").textContent;
-    if(!ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie fausse ne rougit pas, ou verrouille");
-    if(!/TEXTE/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
-    if(document.querySelector("#pciModele .sol")||fb.indexOf("else:")>=0) vus.push("soutien : le modèle est révélé");
+    if(!document.getElementById("pci-c2").classList.contains("bad")||test.locked) vus.push("soutien : la case fausse ne rougit pas, ou verrouille");
+    if(!document.getElementById("pci-c1").classList.contains("ok")) vus.push("soutien : age à gauche n’est pas bleu");
+    if(!/Avec 19/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
+    if(document.querySelector("#pciProg .sol,#pciProg .pyt-cor")) vus.push("soutien : la correction est révélée");
     if(!/STRICTEMENT SECRÈTE/.test(ctxPci(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     currentMode="train";
     return vus.slice(0,4).join(" | ");

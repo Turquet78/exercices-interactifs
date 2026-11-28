@@ -1543,7 +1543,7 @@
   select.pfr-in.pfp-sel.pfp-sel-court{width:12ch}
   .pfp-nw{white-space:nowrap;display:inline-flex;align-items:baseline}
   .pyt-texte{width:20ch} .pyt-calc{width:13ch} .pyt-var{width:5ch}
-  #psfHost .mf-cor.pyn-cor,#pynHost .mf-cor.pyn-cor,#psmHost .mf-cor.pyn-cor,#pxyHost .mf-cor.pyn-cor{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-weight:600}
+  #psfHost .mf-cor.pyn-cor,#pynHost .mf-cor.pyn-cor,#psmHost .mf-cor.pyn-cor,#pxyHost .mf-cor.pyn-cor,#pciHost .mf-cor.pyn-cor{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-weight:600}
   .pyp-cours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}
   .pyp-regle{border:1px solid var(--line);border-left:5px solid #6c8ebf;border-radius:10px;background:#f4f8ff;padding:10px 12px;font-size:.98rem;line-height:1.45;color:var(--ink);text-align:left}
   .pyp-regle b{font-family:"Fredoka";font-weight:600}
@@ -10299,7 +10299,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=752;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=753;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -11350,7 +11350,7 @@ const TESTS={
   'python-for-multiples': { name:'Les multiples avec une boucle for', icon:'\ud83d\udd01', desc:'a) Ex\u00e9cute le programme\u00a0; b) explique ce qu\u2019il fait\u00a0; c) fais un programme qui affiche tous les multiples de 5 de 0 \u00e0 50.', start:()=>startPFQ() },
   'python-trois-des': { name:'Bonus\u00a0: les r\u00e9sultats de trois d\u00e9s', icon:'\ud83c\udfb2', desc:'Bonus\u00a0: \u00e9cris un programme qui affiche tous les r\u00e9sultats possibles de trois d\u00e9s \u00e0 six faces, puis compl\u00e8te-le pour qu\u2019il compte les fois o\u00f9 le total vaut 9, puis celles o\u00f9 il est au-dessus de 12.', start:()=>startPTDS() },
   'python-for-images': { name:'Les images de f de dixi\u00e8me en dixi\u00e8me', icon:'\ud83d\udd01', desc:'\u00c9cris un programme qui affiche les images de 0\u00a0; 0,1\u00a0; 0,2\u00a0\u2026 jusqu\u2019\u00e0 1 par la fonction f, avec une boucle for \u2026 in range(\u2026). Ex\u00e9cute-le\u00a0: la console montre ce qu\u2019il affiche.', start:()=>startPFI() },
-  'python-if-cinema': { name:'Le prix d\u2019une place de cin\u00e9ma', icon:'\ud83c\udfac', desc:'\u00c9cris un programme qui demande l\u2019\u00e2ge de l\u2019utilisateur et qui affiche le prix de sa place de cin\u00e9ma \u2014 un prix pour les mineurs, un autre pour les majeurs \u2014 avec if \u2026 else. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPCI() },
+  'python-if-cinema': { name:'Le prix d\u2019une place de cin\u00e9ma', icon:'\ud83c\udfac', desc:'Compl\u00e8te les pointill\u00e9s du programme qui demande l\u2019\u00e2ge de l\u2019utilisateur et qui affiche le prix de sa place de cin\u00e9ma \u2014 un prix pour les mineurs, un autre pour les majeurs \u2014 avec if \u2026 else\u00a0: le texte de la question, la condition du if et les textes affich\u00e9s. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPCI() },
   'python-if-location': { name:'Je loue une voiture', icon:'\ud83d\ude97', desc:'\u00c9cris un programme qui demande le nombre de kilom\u00e8tres parcourus et calcule le prix de la location avec if et else, puis l\u2019affiche. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPLO() },
   'python-if-else': { name:'La condition if \u2026 else', icon:'\ud83d\udd00', desc:'\u00c9cris un programme qui demande l\u2019\u00e2ge de l\u2019utilisateur avec int(input(\u2026)), puis affiche \u00ab\u00a0Tu es mineur.\u00a0\u00bb s\u2019il est plus petit que 18, \u00ab\u00a0Tu es majeur.\u00a0\u00bb sinon, avec if \u2026 else. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPCE() },
   'python-for-table': { name:'Afficher la table de 3, puis la table de 7', icon:'\ud83d\udd01', desc:'\u00c9cris un programme qui affiche la table de 3, de \u00ab\u00a03 fois 1 est \u00e9gal \u00e0 3\u00a0\u00bb \u00e0 \u00ab\u00a03 fois 9 est \u00e9gal \u00e0 27\u00a0\u00bb, avec une boucle for \u2026 in range(\u2026) \u2014 puis un second qui affiche la table de 7. Ex\u00e9cute-les\u00a0: la console montre ce qu\u2019ils affichent.', start:()=>startPTM() },
@@ -13220,7 +13220,7 @@ const QIA_SUGG={
   pgt:["Comment comparer deux nombres en Python ?","Comment écrire if, elif et else ?","Que se passe-t-il si deux nombres sont égaux ?","Pourquoi faut-il écrire float(…) autour de input ?"],
   ptm:["Comment faire prendre à k les valeurs de 1 à 9 ?","Pourquoi range(1,10) s’arrête-t-il à 9 ?","Comment écrire du texte et des nombres dans le même print ?","Comment calculer le résultat de chaque ligne ?"],
   pxy:["Que faut-il écrire dans les pointillés de input ?","Quand la ligne sous le if s’exécute-t-elle ?","Quelle variable faut-il afficher dans chaque print ?","Pourquoi faut-il écrire float(…) autour de input ?"],
-  pci:["Comment ranger l’âge dans une variable entière ?","Comment s’écrit « si … alors … sinon » en Python ?","Comment écrire « plus petit que 18 » ?","Pourquoi les lignes sous le if sont-elles décalées ?"],
+  pci:["Que faut-il écrire de part et d’autre du signe < du if ?","Quand la ligne sous le if s’exécute-t-elle ?","Que doit annoncer le texte de chaque print ?","Pourquoi age s’écrit-il sans guillemets ?"],
   pfi:["Comment faire varier x de 0 à 1 de dixième en dixième ?","Pourquoi range(11) et pas range(10) ?","Comment écrire x² en Python ?","Comment afficher un texte et un nombre dans le même print ?"],
   plo:["Pourquoi faut-il écrire int(…) autour de input ?","Comment écrire un if et un else en Python ?","Comment calculer le prix des kilomètres restants ?","Comment afficher le prix avec une phrase ?"],
   pce:["Que signifie if … else ?","Pourquoi faut-il écrire int(…) autour de input ?","Où placer les deux-points et les décalages ?","Que se passe-t-il si l’on répond exactement 18 ?"],
@@ -49636,7 +49636,8 @@ function ctxPce(q){
    LE DIALOGUE : celui de {python-input-prix} — « Exécuter » pose la question
    du programme dans la console, l'élève y tape l'âge et Entrée.
 
-   LE JUGE (pciDiag) exécute la copie sous quatre âges que l'élève ne connaît
+   LE JUGE D'ORIGINE (pciDiag, retiré en novembre 2026 : le programme est
+   désormais À TROUS, voir plus bas) exécutait la copie sous quatre âges que l'élève ne connaît
    pas (PCI_AGES : deux mineurs, 18 — la frontière : à 18 ans on est majeur —
    et un majeur). Il faut UNE question, rangée dans la variable age, ENTIÈRE ;
    puis, à chaque âge, UNE phrase : « Tu dois payer 6 €. » (les espaces et la
@@ -49650,110 +49651,118 @@ function ctxPce(q){
    deux-points, le retrait, un else sans if) dans les mots de l'interpréteur.
 
    LA SÉANCE : la fiche ÉPINGLÉE (6 € et 9 €), puis d'autres prix tirés par
-   distinctes() ; dmNbQuestions() l'allonge. Le programme voyage dans q.prog
-   et compte pour UNE case (pts-case). Aucune correction au fil de la frappe
-   (déclaré dans tests/profils.js). */
+   distinctes() ; dmNbQuestions() l'allonge. Aucune correction au fil de la
+   frappe (déclaré dans tests/profils.js).
+
+   PUIS LE PROGRAMME À TROUS (Turquet, novembre 2026 : « le 6.7.4 pareil [que
+   le 6.7.2 et le 6.7.3], mais il faudra mettre compléter le if … < …
+   correctement aussi ») : le programme des deux coups de pouce est écrit, les
+   coups de pouce disparaissent, et l'élève complète CINQ pointillés — le
+   texte de la question, les deux membres de la condition, le texte de chaque
+   print. Les textes se jugent par leurs mots, fautes, majuscules et
+   expressions voisines acceptées (pytJugeTexte) ; le texte d'un print doit
+   annoncer le prix de SA branche. La condition se juge d'abord entière (à
+   chaque âge de PCI_AGES, les mineurs vont au if, les majeurs au else :
+   age < 18, mais aussi age < 17.5), puis case par case, chaque défaut nommé :
+   18 < age, Age, "age", 17, 19, une variable inconnue. Chaque pointillé est
+   une case de la note ; les saisies voyagent dans q.tr. */
 const PCI_NB=3;
 /* Le dessin de la fiche : le serpent au cinéma, lunettes 3D, pop-corn et soda.
    Découpé dans la capture, WebP de 17 Ko — un fichier de dessins/secondes/ depuis octobre 2026. */
 const PCI_IMG='dessins/secondes/python-if-cinema.webp';
 /* Les prix d'une place, [mineurs, majeurs] : la fiche d'abord. */
 const PCI_PRIX=[[6,9],[5,8],[7,10],[4,7],[6,10],[5,9],[7,11],[4,8]];
-/* Les âges que la page tape pour juger : deux mineurs, la frontière, un majeur. */
-const PCI_AGES=[15, 30, 17, 18];
+/* Les âges que la page tape pour juger la condition : deux mineurs, la
+   frontière (à 18 ans on est majeur), un majeur — et les bords. */
+const PCI_AGES=[15, 30, 17, 18, 19, 0, 99];
 function pciBuildQuestions(){
   const n=Math.min(dmNbQuestions(PCI_NB), PCI_PRIX.length);
-  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCI_PRIX.length-1), prog:''}; });
+  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCI_PRIX.length-1), tr:['','','','','']}; });
 }
 function pciSit(q){ const p=PCI_PRIX[q.s]||PCI_PRIX[0]; return {mi:p[0], ma:p[1]}; }
 function pciPrix(q, age){ const S=pciSit(q); return age<18?S.mi:S.ma; }
-/* Un programme qui convient — pour la correction en vert, jamais pour juger. */
-function pciModele(q){
-  const S=pciSit(q);
-  return 'age = int(input("Quel est ton âge ? "))\nif age < 18:\n    print("Tu dois payer '+S.mi+' €.")\nelse:\n    print("Tu dois payer '+S.ma+' €.")';
+/* Les pointillés du programme : la question, les deux membres de la
+   condition (« compléter le if …… < …… correctement », Turquet, novembre
+   2026), puis le texte de chaque print. */
+const PCI_TROUS=[
+  {id:'pci-t0', k:'texte', l:1, quoi:'le texte de la question'},
+  {id:'pci-c1', k:'var',   l:2, quoi:'ce qui est écrit à gauche du signe <'},
+  {id:'pci-c2', k:'var',   l:2, quoi:'ce qui est écrit à droite du signe <'},
+  {id:'pci-t1', k:'texte', l:3, quoi:'le texte affiché par le premier print'},
+  {id:'pci-t2', k:'texte', l:5, quoi:'le texte affiché par le second print'}
+];
+function pciSols(q){ const S=pciSit(q); return ['Quel est ton âge ? ', 'age', '18', 'Tu dois payer '+S.mi+' €.', 'Tu dois payer '+S.ma+' €.']; }
+/* Le programme, pointillés remplis par ce que l'élève a écrit. */
+function pciSrc(q, tr){
+  const t=function(i){ return pytTexte(tr[i]); }, v=function(i){ return pytNet(tr[i]); };
+  return 'age = int(input("'+pytQuestion(tr[0])+'"))\nif '+v(1)+' < '+v(2)+' :\n    print("'+t(3)+'")\nelse :\n    print("'+t(4)+'")';
 }
-function pciCases(q){ return [{id:'pci-prog'}]; }
+/* Le programme juste — pour la console et l'aide, jamais pour juger. */
+function pciModele(q){ return pciSrc(q, pciSols(q)); }
+function pciCases(q){ return PCI_TROUS.map(function(t){ return {id:t.id}; }); }
 
-/* ---- 1. Le juge ---- */
-function pciEssai(src, age){
-  try{ return {r:pyRun(src, [String(age)]), err:null}; }catch(e){ return {r:null, err:e}; }
+/* ---- 1. Les juges ---- */
+const PCI_MOTS_Q=['age','ans','vieux','annees'];
+const PCI_MOTS_P=['payer','paye','paie','prix','coute','cout','tarif','place','euros','euro','regler','montant','total','dois','doit'];
+function pciJugeTexte(saisie){ return pytJugeTexte(saisie, PCI_MOTS_Q, 'La question posée par input doit demander l’âge de l’utilisateur.'); }
+/* Le texte d'un print : il annonce le prix de SA branche, et rien que lui. */
+function pciJugePrix(saisie, q, branche){
+  const S=pciSit(q), bon=branche===1?S.mi:S.ma, autre=branche===1?S.ma:S.mi;
+  const pre=pytJugeTexte(saisie, [''], '');
+  if(pre.vide || (!pre.ok && pre.diag)) return pre;
+  const t=pytTexte(saisie), nb=(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){ return Number(x.replace(',','.')); });
+  const qui=branche===1?'quand age < 18, pour un mineur':'quand age n’est pas plus petit que 18, pour un majeur';
+  if(nb.indexOf(bon)<0){
+    if(nb.indexOf(autre)>=0) return pytNon('Cette ligne s’exécute '+qui+' : '+(branche===1?'un mineur':'un majeur')+' paie '+bon+' €, pas '+autre+' €.');
+    return pytNon('Le texte affiché doit annoncer le prix à payer : cette ligne s’exécute '+qui+'.');
+  }
+  if(nb.indexOf(autre)>=0) return pytNon('Cette ligne s’exécute '+qui+' : elle n’annonce qu’UN prix, '+bon+' €.');
+  if(/€/.test(t) || PCI_MOTS_P.some(function(m){ return pyMotDans(t, m); })) return {ok:true, vide:false, diag:''};
+  return pytNon('Le texte affiché doit dire ce qu’il faut payer, comme sur la fiche : « Tu dois payer … € ».');
 }
-/* Le programme sans ses chaînes ni ses commentaires : ce que Python lit. */
-function pciCode(src){ return String(src).replace(/"[^"\n]*"|'[^'\n]*'/g, '""').replace(/#[^\n]*/g, ''); }
-/* Une phrase affichée, réduite à ses lettres et chiffres : « Tu dois payer 9€. » → tudoispayer9. */
-function pciCle(t){ return String(t).toLowerCase().replace(/[^a-z0-9àâäéèêëîïôöùûüç]/g, ''); }
-/* Le prix qu'une phrase annonce, si elle est celle de la fiche ; null sinon. */
-function pciPhrase(t){
-  const m=pciCle(t).match(/^tudoispayer(\d+)(euros?)?$/); if(m) return Number(m[1]);
-  /* fautes, accents et casse tolérés (novembre 2026) : « Tu doit payé 9 € » */
-  const f=pciCle(t).match(/^([^0-9]+)(\d+)([^0-9]*)$/);
-  return (f && pyTexteProche(f[1], 'tudoispayer') && (f[3]==='' || pyTexteProche(f[3], 'euros')))?Number(f[2]):null;
+/* La branche que prend « if L < R : » pour un âge donné : 1 (le if), 2 (le
+   else), ou null si Python ne comprend pas. */
+function pciBranche(L, R, age){
+  try{ const r=pyRun('age = '+age+'\nif '+L+' < '+R+' :\n    r_ = 1\nelse :\n    r_ = 2'); return r.env.r_?Number(r.env.r_.v):null; }
+  catch(e){ return null; }
 }
-const PCI_NOMBRE=/-?\d+(?:\.\d+)?/g;
-function pciTraduire(src, err){
-  const msg=ptrMessage(err); let m;
-  if(/comparer un texte et un nombre/.test(msg)) return 'input rend toujours un TEXTE, et Python ne compare pas un texte à 18 : la variable age doit être un nombre entier, age = int(input("…")).';
-  if((m=msg.match(/NameError : la variable « ([^»]+) »/))){
-    if(m[1]==='age') return 'Python lit la variable age alors qu’elle n’existe pas encore : il faut d’abord écrire age = int(input("…")), AVANT le if.';
-    if(/^(si|alors|sinon)$/i.test(m[1])) return '« '+m[1]+' » n’est pas un mot de Python : « si » s’écrit if, « sinon » s’écrit else, et « alors » s’écrit avec les deux-points « : ».';
-  }
-  if((m=msg.match(/fonction « ([^»]+) »/))){
-    const f=m[1].toLowerCase();
-    if((f==='int'||f==='input'||f==='print') && m[1]!==f) return '« '+m[1]+' » : '+f+' s’écrit tout en minuscules.';
-  }
-  if(/^(IndentationError|SyntaxError) : /.test(msg) && !/^SyntaxError$/.test(msg)) return msg.replace(/^[A-Za-z]+Error : /,'')+'.';
-  return pyiTraduire(src, err, {});
+function pciValeur(expr, age){
+  try{ const r=pyRun('age = '+age+'\nr_ = '+expr), v=r.env.r_; return v && (v.t==='int'||v.t==='float') ? Number(v.v) : NaN; }
+  catch(e){ return null; }
 }
-/* pciDiag rend { ok, vide, dits } : ok quand, sous chacun des quatre âges, le
-   programme pose UNE question rangée dans age (entière) et affiche la phrase
-   de la fiche au bon prix — et qu'il le fait avec un if. */
-function pciDiag(src, q){
-  src=String(src||''); const S=pciSit(q);
-  const non=function(d){ return {ok:false, vide:false, dits:[d]}; };
-  if(!src.trim()) return {ok:false, vide:true, dits:['Ton programme est vide : écris l’input, puis le if et le else.']};
-  if(/[«»“”‘’]/.test(pciCode(src))) return non('Les guillemets « » (ou “ ”) ne sont pas ceux de Python : il faut les guillemets droits du clavier, " ou \'.');
-  let m;
-  if((m=pciCode(src).match(/^\s*(si|sinon|alors)\b/im))) return non('« '+m[1]+' » n’est pas un mot de Python : « si » s’écrit if, « sinon » s’écrit else, et « alors » s’écrit avec les deux-points « : ».');
-  const essais=PCI_AGES.map(function(a){ return pciEssai(src, a); }), a=essais[0];
-  if(a.err){
-    if(a.err.attente) return non('Ton programme pose plus d’une question : il n’en faut qu’une, l’âge de l’utilisateur.');
-    return non(pciTraduire(src, a.err));
+/* Les deux membres de la condition. La condition entière d'abord : si, à
+   chaque âge, elle mène les mineurs au if et les majeurs au else, les deux
+   cases sont justes (age < 18, mais aussi age < 17.5) ; sinon chaque case se
+   juge seule, et son défaut se nomme. */
+function pciJugeCond(tr){
+  const L=pytNet(tr[1]), R=pytNet(tr[2]), ok={ok:true, vide:false, diag:''};
+  if(L && R && !/["'“”«»]/.test(L+R) && PCI_AGES.every(function(a){ return pciBranche(L, R, a)===(a<18?1:2); })) return [ok, ok];
+  let jL, jR;
+  if(!L) jL={vide:true, ok:false, diag:''};
+  else if(/["'“”«»]/.test(L)) jL=pytNon('Un nom de variable s’écrit SANS guillemets : avec eux, Python compare le TEXTE « age », pas l’âge tapé par l’utilisateur.');
+  else if(/^age$/i.test(L) && L!=='age') jL=pytNon('Python distingue les majuscules : la variable s’appelle age, tout en minuscules.');
+  else if(/^-?\d+(\.\d+)?$/.test(L)) jL=pytNon('À gauche du signe <, il faut la variable qui contient l’âge : « l’age est plus petit que 18 » s’écrit age < 18.');
+  else {
+    const vs=PCI_AGES.map(function(a){ return pciValeur(L, a); });
+    if(vs.some(function(v){ return v===null; })) jL=pytNon('Python ne comprend pas « '+L+' » : l’âge tapé par l’utilisateur est rangé dans la variable age.');
+    else if(vs.every(function(v, k){ return v===PCI_AGES[k]; })) jL=ok;
+    else jL=pytNon('À gauche du signe <, il faut la variable qui contient l’âge : age.');
   }
-  const lus=a.r.entrees, env=a.r.env;
-  if(!lus.length) return non('Ton programme ne pose aucune question : c’est input("…") qui demande l’âge à l’utilisateur.');
-  if(!String(lus[0].invite).trim()) return non('Ton input n’a pas de question entre ses parenthèses : l’utilisateur ne saura pas quoi répondre. Écris la question entre guillemets, input("…").');
-  if(lus[0].var!=='age') return non('La réponse doit être rangée dans la variable age : écris age = int(input("…")).');
-  const v=env.age;
-  if(v && v.t==='float') return non('La variable age doit être un nombre ENTIER : c’est int(…) qu’il faut autour de input, pas float(…).');
-  if(!v || v.t!=='int') return non('input rend toujours un TEXTE : pour que la variable age soit un nombre entier, écris age = int(input("…")).');
-  const err=essais.filter(function(x){ return x.err; })[0];
-  if(err) return non(pciTraduire(src, err.err));
-  /* ce qui s'affiche, âge par âge */
-  const L=essais.map(function(x){ return x.r.prints.map(function(p){ return p.vals.map(pyRep).join(' '); }); });
-  const prix=L.map(function(l){ return l.length===1?pciPhrase(l[0]):null; });
-  const attendu=PCI_AGES.map(function(g){ return pciPrix(q, g); });
-  const k18=PCI_AGES.indexOf(18);
-  const ok=prix.every(function(p, k){ return p===attendu[k]; });
-  if(!ok){
-    if(L.some(function(l){ return !l.length; })){
-      const k=L.findIndex(function(l){ return !l.length; });
-      return non('Si l’on répond '+PCI_AGES[k]+', ton programme n’affiche rien : chaque réponse doit afficher le prix à payer, avec print.');
-    }
-    const k2=L.findIndex(function(l){ return l.length>1; });
-    if(k2>=0) return non('Si l’on répond '+PCI_AGES[k2]+', ton programme affiche '+L[k2].length+' phrases : il ne doit en afficher qu’UNE. Le print des mineurs se décale sous le if, celui des majeurs sous le else.');
-    /* chaque âge affiche UNE ligne : lire les prix qu'elle annonce */
-    const nb=L.map(function(l){ const n=(l[0].match(PCI_NOMBRE)||[]).map(Number); return n.length===1?n[0]:null; });
-    const bonsNb=nb.every(function(n, k){ return n===attendu[k]; });
-    if(bonsNb) return non('Le prix est juste, mais la phrase n’est pas celle de la fiche : il faut afficher « Tu dois payer '+S.mi+' €. » ou « Tu dois payer '+S.ma+' €. ».');
-    if(nb.every(function(n, k){ return n===(PCI_AGES[k]<18?S.ma:S.mi); })) return non('Les prix sont échangés : un mineur (moins de 18 ans) paie '+S.mi+' €, un majeur paie '+S.ma+' €.');
-    if(nb.every(function(n, k){ return k===k18 ? n===S.mi : n===attendu[k]; })) return non('À 18 ans, on est majeur : ton programme fait payer '+S.mi+' € à 18 ans. « Plus petit que 18 » s’écrit age < 18 — 18 n’est pas plus petit que 18.');
-    if(nb.every(function(n){ return n!==null && n===nb[0]; })) return non('Ton programme affiche toujours le même prix, quel que soit l’âge : le if doit comparer la variable age à 18.');
-    const k=nb.findIndex(function(n, i){ return n!==attendu[i]; });
-    return non('Si l’on répond '+PCI_AGES[k]+', ton programme affiche « '+L[k][0]+' » : il fallait « Tu dois payer '+attendu[k]+' €. ».');
+  if(!R) jR={vide:true, ok:false, diag:''};
+  else if(/["'“”«»]/.test(R)) jR=pytNon('Un nombre s’écrit SANS guillemets : avec eux, c’est un texte, et Python ne compare pas un texte à un nombre.');
+  else if(/\bage\b/i.test(R)) jR=pytNon('À droite du signe <, le nombre auquel on compare l’âge : la fiche dit « plus petit que 18 ».');
+  else {
+    const v=pciValeur(R, 0);
+    if(v===null) jR=pytNon('Python ne comprend pas « '+R+' » : à droite du signe <, il faut un nombre.');
+    else if(v===18) jR=ok;
+    else if(v===17||v===19) jR=pytNon('« Plus petit que 18 » : c’est à 18 qu’on compare. Avec '+v+', un utilisateur de '+(v===17?17:18)+' ans ne paierait pas le bon prix.');
+    else jR=pytNon('La fiche dit « plus petit que 18 » : c’est l’âge de la majorité qu’il faut écrire à droite du signe <.');
   }
-  const si=src.split('\n').some(function(l){ return /^\s*if\b/.test(pciCode(l)); });
-  if(!si) return non('La fiche demande un test : Si l’âge est plus petit que 18 Alors … sinon … — en Python, if … : puis else : .');
-  return {ok:true, vide:false, dits:[]};
+  return [jL, jR];
+}
+function pciJuges(q, tr){
+  const c=pciJugeCond(tr);
+  return [pciJugeTexte(tr[0]), c[0], c[1], pciJugePrix(tr[3], q, 1), pciJugePrix(tr[4], q, 2)];
 }
 
 /* ---- 2. L'écran ---- */
@@ -49761,24 +49770,28 @@ function pciDiag(src, q){
 function pciDessinHTML(){
   return '<div class="pci-fig"><img class="pci-img" src="'+PCI_IMG+'" alt="un serpent au cinéma, avec des lunettes 3D, du pop-corn et un soda, qui dit : L’acteur est trop beau !" width="376" height="547"></div>';
 }
-/* L'énoncé du carnet, mot pour mot, aux prix de la question. */
+/* L'énoncé du carnet, mot pour mot, aux prix de la question ; « Faire un
+   programme » devient « Compléter les pointillés du programme ». */
 function pciEnonceHTML(q){
   const S=pciSit(q);
   return '<p class="pci-p">Le prix d’une place de cinéma est de '+S.mi+'&nbsp;€ pour les mineurs et de '+S.ma+'&nbsp;€ pour les majeurs.</p>\n'
-    +'<p class="pci-p">Faire un programme</p>\n'
+    +'<p class="pci-p">Compléter les pointillés du programme</p>\n'
     +'<ul class="pyd-puces"><li>Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age.</li></ul>\n'
     +'<hr class="pci-trait">\n'
     +'<ul class="pyd-puces"><li>Si l’age est plus petit que 18 Alors il affiche "Tu dois payer '+S.mi+' €. " et sinon il affiche "Tu dois payer '+S.ma+'€."</li></ul>';
 }
-/* Les deux coups de pouce, repliés sous l'énoncé, à la façon du 6.7.3
-   (demande de Turquet, octobre 2026) : la forme de l'input, puis le squelette
-   du if / else — jamais les phrases ni les prix, qui restent à écrire. */
-function pciPoucesHTML(){
-  const t='&nbsp;&nbsp;&nbsp;&nbsp;';
-  return pyPoucesHTML([
-    ['coup de pouce 1', '<code>age = int(input("...texte de la question ..."))</code>'],
-    ['coup de pouce 2', '<code>if age &lt; 18 :</code><br><code>'+t+'print(" ... texte réponse ... ")</code><br><code>else :</code><br><code>'+t+'print(" ... texte réponse ... ")</code>']
-  ]);
+/* Le programme des deux coups de pouce, écrit, ses pointillés en cases —
+   le if compris. */
+function pciProgHTML(q){
+  const T=function(i){ return pytTrouHTML(PCI_TROUS[i]); };
+  const pr=function(i){ return '    '+pytK('print')+'('+pytS('"')+T(i)+pytS('"')+')'; };
+  return '<div class="pyx-prog pch-prog" id="pciProg">'
+    +pytLigne(1, 'age '+pytO('=')+' '+pytK('int')+'('+pytK('input')+'('+pytS('"')+T(0)+pytS('"')+'))')
+    +pytLigne(2, pytK('if')+' '+T(1)+' '+pytO('&lt;')+' '+T(2)+' :')
+    +pytLigne(3, pr(3))
+    +pytLigne(4, pytK('else')+' :')
+    +pytLigne(5, pr(4))
+    +'</div>';
 }
 
 /* ---- 3. Cycle de vie ---- */
@@ -49796,6 +49809,7 @@ async function startPCI(){
 let _pciSaveTimer=null, _pciRep=null;
 function renderPCI(){
   const q=test.questions[test.idx]; test.locked=false; _pciRep=null;
+  if(!Array.isArray(q.tr)) q.tr=PCI_TROUS.map(function(){ return ''; });
   $('pciIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagPCI').innerHTML=modeTagHTML();
   $('pciLiveScore').textContent=test.score;
@@ -49805,114 +49819,65 @@ function renderPCI(){
   $('pciHost').innerHTML=
     '<div class="py-cell">'
     +'<div class="pyn-etape" id="pciEtape"><div class="pyn-titre">✏️ '+pciEnonceHTML(q)+'</div>'
-    +pciPoucesHTML()
-    +'<p class="py-label">Ton programme</p>'
-    +'<textarea id="pci-prog" class="pyp-edit pts-case" rows="5" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="ton programme Python"></textarea>'
-    +'<div class="py-runrow"><button class="btn btn-ghost" id="pciRun" type="button" onclick="pciExecuter()">▶ Exécuter mon programme</button></div>'
+    +'<p class="py-label">Le programme</p>'
+    +pciProgHTML(q)
+    +'<div class="py-runrow"><button class="btn btn-ghost" id="pciRun" type="button" onclick="pciExecuter()">▶ Exécuter le programme</button></div>'
     +'<p class="py-label">La console</p>'
     +'<pre class="py-console" id="pciConsole"></pre></div>'
-    +'<div id="pciModele"></div>'
     +'</div>';
-  const ta=$('pci-prog'); ta.value=q.prog||'';
-  ta.addEventListener('input', pciSaisie);
-  ta.addEventListener('keydown', pfnTouche);    /* Tab et Entrée après « : » : le geste de {python-for-nom} */
+  pytBrancher(PCI_TROUS, q, pciSaisie, pciExecuter);
 }
-function pciSaisie(){
+function pciSaisie(e){
   if(test.locked) return;
-  const q=test.questions[test.idx], ta=$('pci-prog'); if(!q||!ta) return;
-  q.prog=ta.value;
-  ta.classList.remove('bad');
+  const q=test.questions[test.idx]; if(!q) return;
+  pytLire(PCI_TROUS, q);
+  if(e && e.target) e.target.classList.remove('bad');
   if(_pciRep){ _pciRep=null; const c=$('pciConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pciSaveTimer); _pciSaveTimer=setTimeout(autoSave,1000);
 }
-/* Le dialogue de {python-input-prix} : on exécute avec les réponses déjà
-   données ; si le programme en attend une de plus, la console montre sa
-   question et une case. */
 function pciPas(){
-  const ta=$('pci-prog'), c=$('pciConsole'); if(!ta||!c) return;
-  const src=ta.value;
-  c.classList.remove('py-exec','py-err'); c.classList.add('py-exec');
-  if(!src.trim()){ c.textContent='(programme vide : rien à exécuter)'; _pciRep=null; return; }
-  let r=null, err=null;
-  try{ r=pyRun(src, _pciRep); }catch(e){ err=e; }
-  if(err && err.attente){
-    c.textContent=err.sortie;
-    const inv=document.createElement('span'); inv.textContent=err.invite; c.appendChild(inv);
-    const inp=document.createElement('input');
-    inp.type='text'; inp.id='pci-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
-    inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
-    inp.setAttribute('inputmode','numeric');
-    inp.setAttribute('aria-label','ta réponse à la question du programme');
-    inp.addEventListener('keydown', function(e){
-      if(e.key!=='Enter') return;
-      e.preventDefault();
-      if(!_pciRep) return;
-      _pciRep.push(inp.value); pciPas();
-    });
-    c.appendChild(inp);
-    try{ inp.focus(); }catch(e){}
-    return;
-  }
-  _pciRep=null;
-  if(err){ c.textContent=(err.sortie||'')+'Erreur : '+(err.message||err); c.classList.add('py-err'); }
-  else c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
+  const q=test.questions[test.idx]; if(!q) return;
+  const etat=pytPas('pciConsole', 'pci-rep', pciSrc(q, q.tr), _pciRep, 'numeric', function(v){ if(!_pciRep) return; _pciRep.push(v); pciPas(); });
+  if(etat!=='attente') _pciRep=null;
 }
 function pciExecuter(){
   if(test.locked) return;
-  const ta=$('pci-prog'); if(!ta) return;
-  test.questions[test.idx].prog=ta.value;
+  const q=test.questions[test.idx]; if(!q) return;
+  pytLire(PCI_TROUS, q);
   _pciRep=[]; pciPas();
-}
-/* À la vérification, la console montre deux des exécutions que le juge a
-   lues : un mineur, puis la frontière, 18 ans. */
-const PCI_MONTRES=[15, 18];
-function pciAfficherJuge(src){
-  const c=$('pciConsole'); if(!c) return;
-  _pciRep=null;
-  c.classList.remove('py-exec','py-err'); c.classList.add('py-exec');
-  if(!String(src).trim()){ c.textContent='(programme vide : rien à exécuter)'; return; }
-  let t='', erreur=false;
-  PCI_MONTRES.forEach(function(age, k){
-    const x=pciEssai(src, age);
-    t+=(k?'\n\n':'')+'(la page a répondu « '+age+' »)\n';
-    if(x.err){ t+=x.err.attente?x.err.sortie+x.err.invite+'… (le programme attend encore une réponse)':(x.err.sortie||'')+'Erreur : '+(x.err.message||x.err); if(!x.err.attente) erreur=true; }
-    else t+=x.r.out?x.r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
-  });
-  c.textContent=t; if(erreur) c.classList.add('py-err');
 }
 function checkPCI(live){
   if(live) return;            /* pas de correction au fil de la frappe — déclaré dans tests/profils.js */
   if(test.locked) return;
-  const q=test.questions[test.idx], ta=$('pci-prog'); if(!q||!ta) return;
-  const src=ta.value; q.prog=src;
-  const d=pciDiag(src, q);
-  pciAfficherJuge(src);
-  ta.classList.remove('ok','bad','sol');
+  const q=test.questions[test.idx]; if(!q) return;
+  const tr=pytLire(PCI_TROUS, q), j=pciJuges(q, tr), sols=pciSols(q);
+  const els=PCI_TROUS.map(function(t){ return $(t.id); });
+  const tousOk=j.every(function(x){ return x.ok; }), tousVides=j.every(function(x){ return x.vide; });
+  const diags=j.map(function(x, i){ return (!x.ok && x.diag)?'Ligne '+PCI_TROUS[i].l+' : '+x.diag:''; }).filter(Boolean);
   const fb=$('pciFeedback');
-  if(!d.ok && isSoutien()){
-    if(!d.vide) ta.classList.add('bad');        /* une zone vide ne rougit jamais */
-    fb.textContent=(d.vide?'':'Pas encore. ')+d.dits.join(' ')+' Corrige ton programme, puis revérifie.';
+  if(isSoutien() && !tousOk){
+    els.forEach(function(el, i){ pytMarque(el, j[i].ok?true:(j[i].vide?null:false)); });   /* une case vide ne rougit jamais */
+    fb.textContent=tousVides?'Complète les pointillés du programme, puis vérifie.':'Pas encore. '+(diags.join(' ')||'Complète les pointillés laissés vides.')+' Corrige, puis revérifie.';
     fb.className='mp-feedback bad';
     $('pciActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pciValidate" onclick="checkPCI()">Revérifier</button>';
-    setTimeout(function(){ ta.focus(); },40);
     return;
   }
-  test.locked=true; ta.readOnly=true;
-  if(d.ok){
-    ta.classList.add('ok'); test.score+=1;
+  test.locked=true; _pciRep=null;
+  let n=0;
+  els.forEach(function(el, i){ if(!el) return; el.readOnly=true; pytMarque(el, j[i].ok, j[i].ok?null:sols[i]); if(j[i].ok) n++; });
+  test.score+=n;
+  if(!tousVides) pytAfficherJuge('pciConsole', pciSrc(q, tr), [15]);
+  if(tousOk){
     fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Ton programme demande l’âge et affiche le bon prix, pour un mineur comme pour un majeur.';
     fb.className='mp-feedback good';
-  } else if(d.vide){
-    ta.value=pciModele(q); ta.classList.add('sol');
-    fb.textContent='Tu n’avais rien écrit — la correction a écrit en vert un programme qui convient.'; fb.className='mp-feedback bad';
+  } else if(tousVides){
+    fb.textContent='Tu n’avais rien écrit — la correction est écrite en vert dans les pointillés.'; fb.className='mp-feedback bad';
   } else {
-    ta.classList.add('bad');
-    fb.textContent=d.dits.join(' ')+' Un programme qui convient est écrit en vert en dessous.'; fb.className='mp-feedback bad';
-    $('pciModele').innerHTML='<p class="py-label">Un programme qui convient</p><pre class="py-code pyp-modele sol">'+esc(pciModele(q))+'</pre>';
+    fb.textContent=(diags.join(' ')||'Des pointillés sont restés vides.')+' Les bonnes réponses sont écrites en vert.'; fb.className='mp-feedback bad';
   }
   $('pciLiveScore').textContent=test.score;
   const S=pciSit(q);
-  test.answers.push({...(ptsExo()||{}), correct:d.ok, q:'place de cinéma : '+S.mi+' € pour les mineurs, '+S.ma+' € pour les majeurs', answer:pciModele(q).replace(/\n+/g,' ⏎ '), given:src.trim()?src.replace(/\n+/g,' ⏎ '):'(vide)'});
+  test.answers.push({...(ptsExo()||{}), correct:tousOk, q:'place de cinéma : '+S.mi+' € pour les mineurs, '+S.ma+' € pour les majeurs', answer:pciModele(q).replace(/\n+/g,' ⏎ '), given:tousVides?'(vide)':pciSrc(q, tr).replace(/\n+/g,' ⏎ ')});
   const b=$('pciRun'); if(b) b.disabled=true;
   const last=test.idx===test.questions.length-1;
   $('pciActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pciNext" onclick="nextPCI()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
@@ -49920,12 +49885,13 @@ function checkPCI(live){
 }
 function nextPCI(){ if(test.idx<test.questions.length-1){ test.idx++; renderPCI(); autoSave(); } else finishTest(); }
 function ctxPci(q){
-  const S=pciSit(q), ta=$('pci-prog'), prog=(ta&&ta.value)||q.prog||'';
-  let d=null; try{ d=pciDiag(prog, q); }catch(e){}
-  let c='Une place de cinéma coûte '+S.mi+' € pour les mineurs (moins de 18 ans) et '+S.ma+' € pour les majeurs. L’élève doit ÉCRIRE un programme Python qui demande l’âge de l’utilisateur et le range dans la variable entière age (age = int(input(…))), puis, si age est plus petit que 18, affiche "Tu dois payer '+S.mi+' €." et sinon affiche "Tu dois payer '+S.ma+' €." — avec if … : et else : . Il peut exécuter son programme : la console lui pose la question et il y répond.\n';
-  c+='Ce que l’élève a écrit :\n'+(prog.trim()?prog:'(rien pour l’instant)')+'\n';
-  if(d) c+=d.ok?'Son programme convient. ':('Ce que la page a relevé : '+d.dits.join(' ')+' ');
-  c+='Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) :\n'+pciModele(q)+'\nAide-le à trouver lui-même : rappelle les règles en jeu — int(input("question")) pour obtenir un nombre entier (input rend toujours un texte), un test s’écrit if condition : avec les deux-points, les lignes du bloc sont décalées vers la droite, else : s’écrit seul, au même retrait que le if, et « plus petit que » s’écrit < — sans jamais écrire le programme complet.';
+  const S=pciSit(q), tr=(q.tr||[]).slice();
+  PCI_TROUS.forEach(function(t, i){ const el=$(t.id); if(el) tr[i]=el.value; });
+  let j=null; try{ j=pciJuges(q, tr); }catch(e){}
+  let c='Une place de cinéma coûte '+S.mi+' € pour les mineurs (moins de 18 ans) et '+S.ma+' € pour les majeurs. Le programme est DÉJÀ écrit : age = int(input("…")), puis if … < … : print("…") else : print("…"). L’élève doit COMPLÉTER ses pointillés : le texte de la question (il doit demander l’âge), les deux membres de la condition du if (pour que les mineurs passent par le if et les majeurs par le else), et le texte de chaque print (il annonce le prix à payer dans ce cas-là). Les fautes d’orthographe dans les textes sont acceptées. Il peut exécuter le programme : la console lui pose la question et il y répond.\n';
+  c+='Ce que l’élève a écrit dans les pointillés :\n'+PCI_TROUS.map(function(t, i){ return 'ligne '+t.l+', '+t.quoi+' : '+(pytNet(tr[i])||'(vide)'); }).join('\n')+'\n';
+  if(j) c+=j.every(function(x){ return x.ok; })?'Tout est juste. ':('Ce que la page a relevé : '+j.map(function(x, i){ return x.diag?'ligne '+PCI_TROUS[i].l+' : '+x.diag:''; }).filter(Boolean).join(' ')+' ');
+  c+='Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) :\n'+pciModele(q)+'\nAide-le à trouver lui-même : if condition : exécute la ligne décalée en dessous quand la condition est vraie, else : celle qui est décalée sous lui quand elle est fausse ; « plus petit que » s’écrit < ; l’âge tapé est rangé dans la variable age, qui s’écrit sans guillemets — sans jamais donner les réponses des pointillés.';
   return {nombre:'', contexte:c};
 }
 
