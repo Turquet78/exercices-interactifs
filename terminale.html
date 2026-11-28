@@ -2559,6 +2559,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnp .lnf-gc i{font-size:1.12em}
 #scr-lnp .lnf-cap{margin-left:14px;white-space:nowrap}
 #scr-lnp .lnf-row .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 6px}
+#scr-lnp .lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 #scr-lnp .lnp-grille{grid-template-columns:repeat(7,auto)}
 .lnf-donc{margin:0 14px}
 /* 9.2.1 — démontrer une égalité avec ln */
@@ -4878,7 +4879,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=539;
+const APP_VERSION=540;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -21521,13 +21522,16 @@ function lnpFormHTML(q){
   /* ---- 3. la valeur de l'extremum, f(x) rappelée au-dessus et des flèches
      des x vers les cases (la grille et lnfTrace du 9.1.1) ---- */
   const col=(c,cls)=>'<span class="lnf-gc'+(cls?' '+cls:'')+'">'+c+'</span>';
+  /* les parenthèses autour d'une CASE sont hautes (lnf-par), comme au 9.1.1 */
+  const P=c=>'<span class="lnf-par" aria-hidden="true">'+c+'</span>';
   const kH=(A.a===1?'':A.a===-1?'−':numFmt(A.a)), kB=(A.a===1?'':A.a===-1?'−':numFmt(A.a)+' ×'), bB=txB(A.b)+' ) ln(', cC=')'+txB(A.c);
+  const bB2=txB(A.b)+' '+P(')')+' ln'+P('('), cC2=P(')')+txB(A.c);
   h+='<p class="tx-part">3. Démontre que ce '+nom+' vaut '+Mn+' = '+numFmt(A.c)+' :</p>'
     +'<div class="lnf-sch" data-fl=\'[["lnp-x1","lnp-d2"],["lnp-x2","lnp-d3"]]\'>'
     +'<svg class="lnf-svg" aria-hidden="true" focusable="false"></svg><div class="lnf-grille lnp-grille">'
     +col('<span class="tg-eq"><i>f</i>(<i>x</i>) =</span>','lnf-lab')+col('(')+col(kH)+col('<i id="lnp-x1">x</i>')+col(bB)+col('<i id="lnp-x2">x</i>')+col(cC)
-    +col('<span class="tg-eq">'+Mn+' =</span>&nbsp;<i>f</i>( '+txInp('lnp-d1')+' ) <span class="tg-eq">=</span>','lnf-lab')
-    +col('(')+col(kB)+col(txInp('lnp-d2'))+col(bB)+col(txInp('lnp-d3'))+col(cC)
+    +col('<span class="tg-eq">'+Mn+' =</span>&nbsp;<i>f</i>'+P('(')+txInp('lnp-d1')+P(')')+' <span class="tg-eq">=</span>','lnf-lab')
+    +col(P('('))+col(kB)+col(txInp('lnp-d2'))+col(bB2)+col(txInp('lnp-d3'))+col(cC2)
     +'</div></div>'
     +'<div class="tg-line"><span class="tg-eq">'+Mn+' =</span> '+txInp('lnp-d4')+' × ln( 1 ) '+txInp('lnp-d5','','+')
       +' <span class="dexp-hint">(le nombre avec son signe)</span></div>'

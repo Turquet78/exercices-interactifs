@@ -197,7 +197,7 @@ c'est la même pour la suite, la remplir automatiquement ».
   un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
   17 cases notées à 10, plus la forme finale.
 
-## {ln-etude-produit} (9.1.2, v539) : l'étude de (ax + b) ln x + c
+## {ln-etude-produit} (9.1.2, v540) : l'étude de (ax + b) ln x + c
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = (ax + b) ln(x) + c ; les abscisses des
@@ -235,3 +235,7 @@ fenêtre est calée sur l'extremum (de c − 1,5 à c + 4,5 pour un minimum).
 **Essayé dans Chromium** : la copie faite des corrections est parfaite (27
 cases sur 27) pour a = 1 et a = −3 ; « (2x − 2) × 1 » au numérateur final est
 rouge.
+
+Les parenthèses qui entourent une case de la question 3 sont les parenthèses
+hautes du 9.1.1 (`lnf-par`, venues de `main` en v539 pendant la revue) : la
+même présentation sur les deux exercices.
