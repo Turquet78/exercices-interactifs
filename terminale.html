@@ -3909,7 +3909,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
     </div>
   </section>
 
-  <!-- 9.3.1 LOGARITHME NÉPÉRIEN — résoudre ln(u) + ln(v) = … sur I :
+  <!-- 9.3.2 LOGARITHME NÉPÉRIEN — résoudre ln(u) + ln(v) = … sur I :
        avec les étapes de la fiche, ou sans étape sur une feuille d'équations. -->
   <section class="screen" id="scr-lne">
     <div class="test-top">
@@ -5130,7 +5130,7 @@ const TESTS={
   'equadiff-verifier-solution': { name:'Vérifier qu\u2019une fonction est solution d\u2019une équation différentielle', icon:'y\u2032', desc:'La fiche « équa diff »\u00a0: y\u2032 = y + x, y\u2032 = y + e\u02e3, y\u2032 = 2xy… On remplace y par la fonction, on calcule sa dérivée (un produit se dérive par u\u2032v + uv\u2032), et on vérifie que les deux membres sont égaux.', start:()=>startEDV() },
   'ln-etude-fonction': { name:'Étude de ln(ax + b) + cx + d', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ln(ax + b) + cx + d\u00a0: la dérivée démontrée avec toutes les étapes comme au {derivee-exp} \u2014 u, u\u2032, (ln u)\u2032 = u\u2032/u \u2014, mise au même dénominateur, puis le tableau de signes et de variations comme au {etude-exponentielle}, et la valeur exacte du maximum.', start:()=>startLNF() },
   'ln-demontrer-egalite': { name:'Démontrer une égalité avec ln', icon:'\ud83e\uddee', desc:'Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2, et cinq autres égalités\u00a0: ln(ab), ln(a/b), ln(a\u207f), ln 1, ln e et \u221ae \u2014 avec les étapes de la fiche, ou sans étape, une égalité par ligne.', start:()=>startLND() },
-  'ln-resoudre-equation': { name:'Résoudre une équation avec ln', icon:'\ud83e\uddee', desc:'Résoudre ln(\u2212x + 2) + ln(x) = 0 sur ]0\u00a0; 2[, ln x + ln(x \u2212 10) = ln 3 + ln 7\u2026 \u2014 ln a + ln b = ln(ab), le trinôme, \u0394, les solutions dans I ; avec les étapes de la fiche, ou sans étape, une équation par ligne.', start:()=>startLNE() },
+  'ln-equation-produit': { name:'Équation ln(u) + ln(v) = …, le trinôme', icon:'\ud83e\uddee', desc:'Résoudre ln(\u2212x + 2) + ln(x) = 0 sur ]0\u00a0; 2[, ln x + ln(x \u2212 10) = ln 3 + ln 7\u2026 \u2014 ln a + ln b = ln(ab), le trinôme, \u0394, les solutions dans I ; avec les étapes de la fiche, ou sans étape, une équation par ligne.', start:()=>startLNE() },
   'arbre-probabilites': { name:'Probabilités \u2014 arbre pondéré', icon:'\ud83c\udf33', desc:'Une situation concrète, deux événements : complète l\u2019arbre pondéré, puis calcule une intersection, la probabilité totale et une probabilité conditionnelle « inversée ». Trois arbres, trois façons de donner les données.', start:()=>startAPB() },
   'proba-phrase-formule': { name:'Probabilités \u2014 comprendre une question', icon:'\ud83d\udd0e', desc:'La fiche « Comprendre une question en probabilité » : une situation, deux événements, des phrases et des formules en désordre. Associe chaque phrase à sa formule \u2014 intersection, probabilité conditionnelle, probabilités totales, réunion.', start:()=>startCqp() },
   'arbre-probabilites-fiche': { name:'Probabilités \u2014 arbre : les cinq situations de la fiche', icon:'\ud83c\udf32', desc:'Seulement des probabilités, et l\u2019arbre de la fiche : complète-le avec les données et leurs contraires, puis écris chaque calcul en détaillant les étapes \u2014 intersections, P(B), probabilités conditionnelles, et P(B) en fonction de x.', start:()=>startAPF() },
@@ -5291,8 +5291,8 @@ const THEMES=[
          les propriétés algébriques, avec ou sans les étapes, 9.2.1 */
       { num:2, nom:'Propriétés algébriques', ids:['ln-demontrer-egalite'] },
       /* « Résoudre ln(−x + 2) + ln(x) = 0 sur ]0 ; 2[ » (novembre 2026) :
-         solutions entières, avec ou sans les étapes, 9.3.1 */
-      { num:3, nom:'Équations', ids:['ln-resoudre-equation'] }
+         solutions entières, avec ou sans les étapes, 9.3.2 {ln-equation-produit} */
+      { num:3, nom:'Équations', ids:['ln-equation-produit'] }
     ] }
 ];
 /* « ids » reste la liste PLATE des exercices du thème, dans l'ordre : tout le
@@ -13745,7 +13745,7 @@ function dexpLiveCheck(id){
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLND(true); },0);
     return;
   }
-  if(test && test.kind==='lne'){   /* les cases MathLive du 9.3.1 : même route, vers checkLNE */
+  if(test && test.kind==='lne'){   /* les cases MathLive du 9.3.2 : même route, vers checkLNE */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNE(true); },0);
     return;
   }
@@ -21422,7 +21422,7 @@ function lndGen(){ return distinctes(LND_FAM.length, function(u,i){ return lndGe
 /* ---- lire et calculer une écriture LaTeX ---- */
 /* Un arbre : {t:'n',v} {t:'v',n} {t:'+'|'-'|'*'|'/'|'^',a,b} {t:'neg',a}
    {t:'ln',a} {t:'rac',a,k}. null si l'écriture ne se lit pas. */
-function lndLire(lx, lettres){   /* lettres : les variables lues (« abe » par défaut ; le 9.3.1 lit « xe ») */
+function lndLire(lx, lettres){   /* lettres : les variables lues (« abe » par défaut ; le 9.3.2 lit « xe ») */
   const LET=(lettres==null?'abe':lettres);
   let s=saClean(String(lx==null?'':lx));
   s=s.replace(/\\left|\\right/g,'')
@@ -22227,7 +22227,7 @@ async function startLNE(){
   if(!currentEleve){ accueil(); return; }
   recoveryRowId=null; recoveryClosed=false;
   cfg=await loadConfig();
-  currentTestId='ln-resoudre-equation'; test.kind='lne';
+  currentTestId='ln-equation-produit'; test.kind='lne';
   test.questions=lneGen();
   test.idx=0;test.score=0;test.answers=[];test.startTime=Date.now();test.locked=false;
   test.lneMode=test.lneMode==='libre'?'libre':'etapes'; test.lneLignes=null;
