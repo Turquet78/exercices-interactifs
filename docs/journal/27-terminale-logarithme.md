@@ -197,7 +197,15 @@ c'est la même pour la suite, la remplir automatiquement ».
   un miroir : ce passage est ce que l'élève apprend. Le modèle passe de
   17 cases notées à 10, plus la forme finale.
 
-## {ln-etude-fonction-carre} (9.1.2, v540) : l'étude de ln(ax + b) + cx²
+### Et la v540 : deux retouches du 9.2.1 avaient pris la même v538
+
+La lecture de « 3^{^4} » (pull request 1225) et les parenthèses avec les
+cases recopiées (pull request 1226) ont été fusionnées l'une après l'autre,
+chacune en v538 : deux pages différentes portaient le même numéro. La v540
+les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
+réunie.
+
+## {ln-etude-fonction-carre} (9.1.2, v541) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
