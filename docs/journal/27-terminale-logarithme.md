@@ -159,6 +159,14 @@ deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
 
+### Puis v′(x) = □/□ en fin de ligne (v550)
+
+Demande de Turquet (novembre 2026), avec une capture de la ligne
+« v′(x) = 2 × □ × □ » : « pour v′(x) écrire = …/… à la fin de la ligne ».
+La ligne finit par « = □/□ » (`lnq-v3`, `lnq-v4`) : la fraction se juge
+d'abord en entier — 4 ln x / 2x passe —, sinon le numérateur contre 2 ln(x)
+et le dénominateur contre x ; la correction écrit 2 ln(x) / x.
+
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Démontrer que ln 8 +

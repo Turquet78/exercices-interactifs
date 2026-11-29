@@ -5024,7 +5024,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=549;
+const APP_VERSION=550;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -21776,7 +21776,7 @@ function lnqGraphSVG(q){
    produit de la substitution) se juge d'abord en entier — sa valeur est-elle
    la bonne ? —, sinon chaque case contre ce qu'elle porte, dans l'ordre que
    l'on veut ; la substitution accepte aussi ses deux produits échangés. */
-const LNQ_DER=['lnq-du','lnq-v1','lnq-v2','lnq-s1','lnq-s2','lnq-s3','lnq-s4','lnq-s5','lnq-s6','lnq-s7','lnq-s8'];
+const LNQ_DER=['lnq-du','lnq-v1','lnq-v2','lnq-v3','lnq-v4','lnq-s1','lnq-s2','lnq-s3','lnq-s4','lnq-s5','lnq-s6','lnq-s7','lnq-s8'];
 function lnqSansFraction(s){ return !/[\/÷]/.test(s) && !/\\frac/.test(s); }
 function lnqDerVerdicts(q){
   const A=lnqAns(q), a=A.a, L=x=>Math.log(x);
@@ -21801,6 +21801,13 @@ function lnqDerVerdicts(q){
   /* v′(x) = 2 × □ × □ */
   if(prod('lnq-v1','lnq-v2',x=>L(x)/x)){ V['lnq-v1']=V['lnq-v2']=true; S['lnq-v1']=K.inv; S['lnq-v2']=K.ln; }
   else paire('lnq-v1','lnq-v2',K.inv,K.ln,true);
+  /* … = □/□ en fin de ligne (Turquet, novembre 2026) : la fraction se juge
+     d'abord en entier (2ln(x)/x comme 4ln(x)/(2x)), sinon numérateur 2ln(x)
+     et dénominateur x chacun contre le sien */
+  { const fn=C('lnq-v3'), fd=C('lnq-v4');
+    if(fn && fd && lnqEq(x=>fn(x)/fd(x), K.dv.f)){ V['lnq-v3']=V['lnq-v4']=true; }
+    else { V['lnq-v3']=lnqEq(fn,x=>2*L(x)); V['lnq-v4']=lnqEq(fd,x=>x); }
+    S['lnq-v3']={lx:'2\\ln(x)', pl:'2ln(x)'}; S['lnq-v4']={lx:'x', pl:'x'}; }
   /* f′(x) = □ × □ + □ × □ */
   const f1=C('lnq-s1'), f2=C('lnq-s2'), f3=C('lnq-s3'), f4=C('lnq-s4');
   if(f1&&f2&&f3&&f4 && lnqEq(x=>f1(x)*f2(x)+f3(x)*f4(x), A.fp)){
@@ -21850,7 +21857,7 @@ function lnqFormHTML(q){
     +'<p class="tvi-instr lnf-instr">On pose <i>u</i>(<i>x</i>) = '+a+'<i>x</i> et <i>v</i>(<i>x</i>) = ('+lnx+')², donc <i>f</i> = <i>u</i> × <i>v</i>.</p>'
     +'<div class="dexp-steprow lnf-row"><span class="eq"><i>u</i> ′(<i>x</i>) =</span>'+bm('lnq-du','dexp-mf-slim','la dérivée de '+a+'x')+'</div>'
     +'<div class="dexp-formula">'+mlTex("\\left(w^2\\right)'=2\\times w'\\times w", '(<i>w</i>²)′ = 2 × <i>w′</i> × <i>w</i>')+'<span class="dexp-hint lnf-cap">avec <i>w</i>(<i>x</i>) = '+lnx+'</span></div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq"><i>v</i> ′(<i>x</i>) = 2 ×</span>'+bm('lnq-v1','','premier facteur de v′(x)')+'<span class="op">×</span>'+bm('lnq-v2','','second facteur de v′(x)')+'</div>'
+    +'<div class="dexp-steprow lnf-row"><span class="eq"><i>v</i> ′(<i>x</i>) = 2 ×</span>'+bm('lnq-v1','','premier facteur de v′(x)')+'<span class="op">×</span>'+bm('lnq-v2','','second facteur de v′(x)')+'<span class="eq">=</span>'+fr(bm('lnq-v3','','numérateur de v′(x)'),bm('lnq-v4','','dénominateur de v′(x)'))+'</div>'
     +'<div class="dexp-formula">'+mlTex("f\;{}'(x)=u'\\times v+u\\times v'", "<i>f</i> ′(<i>x</i>) = <i>u′</i>×<i>v</i> + <i>u</i>×<i>v′</i>")+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+bm('lnq-s1','','u′(x)')+'<span class="op">×</span>'+bm('lnq-s2','','v(x)')
       +'<span class="op">+</span>'+bm('lnq-s3','','u(x)')+'<span class="op">×</span>'+bm('lnq-s4','','v′(x)')+'</div>'
@@ -21978,7 +21985,7 @@ function lnqConseilCtx(){
    +'1) Démontrer f′(x) = '+a+' ln(x)(ln(x) + 2) : u(x) = '+a+'x, v(x) = (ln x)², u′(x) = '+a+', v′(x) = 2 × (1/x) × ln(x) par (w²)′ = 2w′w ; f′ = u′v + uv′ = '+a+'(ln x)² + '+a+'x × 2ln(x)/x, on simplifie par x, puis on factorise par ln(x), puis par '+a+'. '
    +'2) Tableau de signes : le signe de '+a+', de ln(x) (nul en x = 1), de ln(x) + 2 (nul quand ln(x) = −2, soit x = e^(−2)), puis de f′ par la règle des signes ; tableau de variations : un '+(A.ext1==='max'?'maximum':'minimum')+' en e^(−2), un '+(A.ext2==='max'?'maximum':'minimum')+' en 1. '
    +'3) f(e^(−2)) = '+a+' × e^(−2) × (ln(e^(−2)))² = '+a+' × e^(−2) × (−2)² = '+numFmt(4*A.a)+'e^(−2), car ln(e^k) = k ; f(1) = 0 car ln(1) = 0. '
-   +'Saisies de l’élève : u′ '+lu('lnq-du')+', v′ = 2 × '+lu('lnq-v1')+' × '+lu('lnq-v2')+', simplifiée '+lu('lnq-s5')+', racines '+lu('ef-r0')+' et '+lu('ef-r1')+', f(e^(−2)) '+lu('lnq-d6')+'. '
+   +'Saisies de l’élève : u′ '+lu('lnq-du')+', v′ = 2 × '+lu('lnq-v1')+' × '+lu('lnq-v2')+' = '+lu('lnq-v3')+'/'+lu('lnq-v4')+', simplifiée '+lu('lnq-s5')+', racines '+lu('ef-r0')+' et '+lu('ef-r1')+', f(e^(−2)) '+lu('lnq-d6')+'. '
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE case fausse ou vide.';
 }
 
