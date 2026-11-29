@@ -299,3 +299,28 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 « (x − 6)² = 0 » juste (équivalente sur l'ensemble) ; « x = 12/2 » juste mais
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
+
+### 9.3.1 — la dernière case en fraction, et l'exposant 1 facultatif (v543, novembre 2026)
+
+Deux demandes de Turquet, sur captures d'écran :
+
+* « dans la case finale on puisse écrire en écriture fractionnaire et mettre
+  un = ; par exemple 15/−3 = −5 ». La dernière case de la famille z
+  (« x = … ») est devenue une case MathLive (`lnr-mf`, `mf:true` dans
+  `lnrAns`) : la fraction s'empile, la case grandit (filet
+  `#cases-math-grandissent`). Elle se juge maillon par maillon — chaque
+  membre, sans x ni ln, vaut la solution (« 15/−3 », « −5 », « 15/−3 = −5 »
+  sont justes, « 15/−3 = −6 » est faux). Le piège : MathLive range le « = »
+  tapé juste après « −3 » DANS le dénominateur (« \frac{15}{-3=5} ») ; un
+  `beforeinput` sur la case sort de la fraction (`moveToMathfieldEnd`) avant
+  d'écrire « = ». Correction : `rfReveal`, comme la case finale du 9.2.1.
+* « on n'est pas obligé d'écrire 1 dans l'exposant de e ». Quand k = 1, les
+  cases d'exposant de e (`un:true`) peuvent rester vides : vides, elles
+  comptent justes, portent `data-facultatif` (la boîte « cases vides » ne les
+  réclame pas) et ne reçoivent pas de correction verte. Le rappel
+  « e¹ s'écrit e » s'affiche sur TOUTES les questions des familles p et m :
+  affiché seulement quand k = 1, il donnait la réponse.
+
+Éprouvé dans Chromium : 5 ln(−x + 2) − 5 = 0 aux quatre exposants vides,
+10 cases justes sur 10 ; ln(−3x + 16) = 0 tapé « −15/−3=5 » au clavier,
+juste ; « −15/−3=−5 », rouge et corrigé ; vide, corrigé en vert.
