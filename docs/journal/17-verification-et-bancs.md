@@ -452,3 +452,23 @@ une place resterait vide (décision de Turquet). On compte les LANCEMENTS, pas
 les PR ouvertes : des PR anciennes restent ouvertes sans rien faire tourner,
 et une PR mise en pause dont les contrôles ont été annulés ne prend pas de
 place.
+
+**Puis l'action a tenu la file elle-même (29 novembre 2026, l'après-midi).**
+Écrite dans CLAUDE.md, la règle « une PR active par niveau » a été manquée six
+fois dans la journée (#1248, #1249, #1251, #1252, #1254, #1255) : des sessions
+lancées avant la règle, et deux lancées après qui l'avaient lue sans
+l'appliquer au moment d'ouvrir leur PR. Chaque fois, 20 à 30 minutes de bancs
+lourds pour rien avant qu'une session d'orchestration ne les annule. Le
+travail `file` (`outils/file-pr.js`) lit les lancements « Contrôles » de PR en
+file ou en cours (API GitHub, jeton de l'action en lecture), calcule le
+niveau de chaque PR par `perimetre.js`, et échoue si un lancement PLUS ANCIEN
+d'une autre PR tient un de ses niveaux ou si trois PR plus anciennes sont
+actives ; les quatre matrices lourdes en dépendent. Le plus ancien gagne,
+jamais le plus récent : la PR qui tient la place n'est jamais bloquée par
+celle qui arrive. Une PR de documentation seule ne bloque ni n'est bloquée.
+Sur une erreur de l'API, il laisse passer avec un avertissement : bloquer
+toute la file sur une panne réseau ferait plus de mal que la règle. Dix cas
+d'essai (`--essai`) rejoués en tête du travail ; éprouvé sur l'état réel de
+16 h 40 (une PR de Seconde et une de Terminale actives) : Seconde refusée,
+Terminale refusée, Première acceptée, trois niveaux refusés, documentation
+acceptée, la PR qui tenait la place acceptée.

@@ -66,7 +66,12 @@ touche son niveau, sinon il attend comme ci-dessus. Une PR qui touche les trois
 niveaux (banc partagé, `outils/`) passe seule ; une PR de documentation seule
 (`.md`, `docs/`) ne lance aucun banc lourd et ne bloque aucun niveau. Une
 session qui orchestre la file envoie « reprends », de préférence, à un niveau
-absent des places occupées.
+absent des places occupées. **L'action tient la règle** (`outils/file-pr.js`,
+travail `file`) : un lancement dont le niveau est déjà tenu par un lancement
+plus ancien d'une autre PR, ou qui trouve trois PR plus anciennes actives,
+échoue en quelques secondes et les bancs lourds ne partent pas — « Place
+prise (CLAUDE.md, règle 2) ». Ce n'est pas un défaut du code : attendre la
+fusion qui libère la place, puis relancer le lancement ou pousser.
 
 **3. Ne jamais livrer sans avoir exécuté.** Une vérification de syntaxe ne prouve
 rien. Trois pannes en production sont passées à travers des contrôles statiques
