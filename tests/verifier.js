@@ -115,6 +115,36 @@ function lnExposantImbrique(w){
   })()`, v => v === '');
 }
 
+/* 9.3.3 de la Terminale (novembre 2026) : « Sans étape », toute équation
+   ÉQUIVALENTE à e^(x−3) − 2 = 0 est acceptée, les étapes sautées comprises —
+   et seulement elles : une équation qui perd la solution, qui en gagne une
+   autre, ou qui est toujours vraie, rougit ; la dernière doit être
+   x = valeur exacte. */
+function lnResoudreEquivalentes(w){
+  const nom = '{ln-resoudre-exp} : « sans étape », une équation est acceptée si et seulement si elle est équivalente, et finie en x = valeur exacte ; une case accepte « 2 + 2 = 4 »';
+  const present = evaluer(w, "typeof lnxJugerLigne==='function' && typeof lnxAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice « Résoudre e^x − k = 0 avec ln »'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], A=lnxAns({t:'xb',k:2,c:3}), B=lnxAns({t:'ax',k:3,a:-2});
+    const attendu=[
+      [A,'e^{x-3}=2','ok'], [A,'\\\\ln\\\\left(e^{x-3}\\\\right)=\\\\ln2','ok'], [A,'x-3=\\\\ln 2','ok'],
+      [A,'x=3+\\\\ln2','fin'], [A,'x=\\\\ln 2+3','fin'], [A,'2x=6+2\\\\ln2','ok'],
+      [A,'x-3=\\\\ln2\\\\iff x=3+\\\\ln2','fin'],
+      [A,'x-3=2','non'], [A,'e^x=2','non'], [A,'x=3.69','non'], [A,'0=0','non'], [A,'x^2=(3+\\\\ln2)^2','non'],
+      [B,'-2x=\\\\ln3','ok'], [B,'x=-\\\\frac{\\\\ln3}{2}','fin'], [B,'x=\\\\frac{\\\\ln 3}{-2}','fin'], [B,'x=\\\\frac{\\\\ln3}{2}','non']
+    ];
+    attendu.forEach(function(t){
+      const j=lnxJugerLigne(t[0],t[1]), lu=j.ok?(j.fini?'fin':'ok'):'non';
+      if(lu!==t[2]) vus.push(t[1]+' : '+lu+' au lieu de '+t[2]);
+    });
+    /* une case accepte un calcul suivi de son résultat, chaque membre juste */
+    [['4',4,true],['2+2=4',4,true],['8/2 = 4',4,true],['2+2=5',4,false],['=4',4,false],['5',4,false]].forEach(function(c){
+      if(lnxChaineVaut(c[0],c[1])!==c[2]) vus.push('case « '+c[0]+' » : '+(c[2]?'refusée':'acceptée'));
+    });
+    return vus.join(' ; ');
+  })()`, v => v === '');
+}
+
 /* Corps EXACT d'une fonction : accolades appariées, en sautant tout ce qui n'en
    est pas — chaînes, gabarits et leurs ${}, commentaires, expressions
    régulières.
@@ -4764,6 +4794,7 @@ function exercices(suite){
 
     sommeFractions(w, P);
     lnExposantImbrique(w);
+    lnResoudreEquivalentes(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
@@ -18641,6 +18672,21 @@ function centreGraviteVecteurs(w, P){
         const cle=JSON.stringify([q.a,q.b,q.c]); if(cles[cle]) vus.push('deux fois le même triangle dans une séance'); cles[cle]=1;
       });
     }
+    if(vus.length) return vus.slice(0,4).join(' | ');
+
+    /* 1 bis. le REPLI du tirage, forcé : Math.random à 0 rend chaque essai
+       impossible (des flèches de 14 carreaux). Il tient les mêmes conditions
+       que le tirage — l'ancien repli avait son G hors des nœuds, et le banc
+       ne le voyait qu'une fois sur cent exécutions. */
+    const hasard=Math.random; let rq;
+    try{ Math.random=function(){ return 0; }; rq=cgvGen(); } finally { Math.random=hasard; }
+    { const sx=rq.a[0]+rq.b[0]+rq.c[0], sy=rq.a[1]+rq.b[1]+rq.c[1];
+      if(sx%3||sy%3) vus.push('le repli du tirage a son point G hors des nœuds');
+      else { const G=[sx/3,sy/3];
+        [rq.a,rq.b,rq.c].forEach(function(S){ const l=Math.hypot(S[0]-G[0],S[1]-G[1]);
+          if(l<D.long) vus.push('le repli a une flèche de '+l.toFixed(2)+' carreaux');
+          if(S[0]<1||S[0]>CGV_W-1||S[1]<1||S[1]>CGV_H-1) vus.push('un sommet du repli touche le bord'); });
+        if(Math.hypot(rq.g0[0]-G[0],rq.g0[1]-G[1])<4) vus.push('dans le repli, G part trop près de sa place'); } }
     if(vus.length) return vus.slice(0,4).join(' | ');
 
     /* 2. la figure fixe, relue sur le DESSIN */
