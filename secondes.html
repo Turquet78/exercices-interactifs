@@ -1629,6 +1629,9 @@
   .pce-fig{display:flex;justify-content:center;margin:2px 0 10px}
   .pce-fig:empty{display:none}
   .pce-img{width:230px;max-width:62%;height:auto;border-radius:6px}
+  .pce-tester{margin:8px 0 0}
+  .pce-tests{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:.95em;color:var(--ink-soft)}
+  .pce-tests li.fait{color:var(--ink)}
   .pce-def-g{display:grid;grid-template-columns:repeat(3,max-content);column-gap:4em;row-gap:16px;margin:12px 0 6px 1em;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;white-space:pre;overflow-x:auto}
   .pfi-img{width:340px;max-width:80%;height:auto;border-radius:6px}
   .pfi-fonction{display:block;text-align:center;font-size:1.45em;font-weight:400;margin:4px 0 12px}
@@ -2276,6 +2279,7 @@
   .eqx-l[hidden]{display:none}
   .eqx-l-txt>span:first-child{font-family:Nunito,system-ui,sans-serif;font-size:1.05rem}
   .eqx-in.rel-in{width:84px;height:46px;font-size:inherit}
+  .eqx-chin.rel-in{width:auto;min-width:84px;max-width:220px;field-sizing:content;padding:0 12px}   /* « 21/3=7 » tient dans la case (9.11) */
   .eqx-eqin.rel-in{width:min(100%,440px);text-align:left;padding:0 14px}
   .eqx-eqin.rel-in,.eqx-eqin+.mf-cor{font-family:"ApfX","Fredoka",system-ui,sans-serif;font-style:normal}   /* le x arrondi (KaTeX_Math) par ApfX, chiffres en Fredoka */
   .eqx-sel.plc-sel{width:auto;min-width:110px;max-width:100%;padding:0 14px;font-size:1.05rem}
@@ -10424,7 +10428,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=759;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=761;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -49526,20 +49530,22 @@ const PCE_NB=3;
 const PCE_IMG='dessins/secondes/python-if-else.webp';
 /* v : la variable entière ; quoi / si : les mots de l'énoncé ; n : le seuil ;
    oui : la phrase quand v < n, non : sinon ; inv : la question du modèle ;
+   to / tn : la réponse à donner pour tester chaque branche (« un âge
+   mineur », « un âge majeur ») ;
    mq : les mots dont la question de l'élève doit parler (un seul suffit) ;
    ko / kn : les mots clés de la phrase oui / non — tous ceux de « oui »,
    aucun de « non » —, le repli quand la phrase n'est pas assez semblable. */
 const PCE_SITUATIONS=[
-  {v:'age', quoi:'l\'âge de l\'utilisateur', si:'l\'age est plus petit que', n:18, oui:'Tu es mineur.', ouiE:'Tu es mineur', non:'Tu es majeur.', inv:'Quel est ton âge ? ', mq:['age','ans'], ko:{oui:['mineur'],non:['majeur']}, kn:{oui:['majeur'],non:['mineur']}},
-  {v:'note', quoi:'la note de l\'élève', si:'la note est plus petite que', n:10, oui:'Tu n\'as pas la moyenne.', non:'Tu as la moyenne.', inv:'Quelle est ta note ? ', mq:['note'], ko:{oui:['pas','moyenne'],non:[]}, kn:{oui:['moyenne'],non:['pas']}},
-  {v:'taille', quoi:'la taille de l\'enfant en cm', si:'la taille est plus petite que', n:140, oui:'Tu ne peux pas monter dans le manège.', non:'Tu peux monter dans le manège.', inv:'Quelle est ta taille en cm ? ', mq:['taille','mesure','cm','grand'], ko:{oui:['pas','monter'],non:[]}, kn:{oui:['monter'],non:['pas']}},
-  {v:'temperature', quoi:'la température de l\'eau en degrés', si:'la température est plus petite que', n:0, oui:'L\'eau gèle.', non:'L\'eau ne gèle pas.', inv:'Quelle est la température de l\'eau ? ', mq:['temperature','degre','eau'], ko:{oui:['gele'],non:['pas']}, kn:{oui:['gele','pas'],non:[]}},
-  {v:'heure', quoi:'l\'heure qu\'il est', si:'l\'heure est plus petite que', n:12, oui:'Bonjour !', non:'Bon après-midi !', inv:'Quelle heure est-il ? ', mq:['heure'], ko:{oui:['bonjour'],non:['midi']}, kn:{oui:['midi'],non:['bonjour']}},
-  {v:'points', quoi:'le nombre de points du joueur', si:'le nombre de points est plus petit que', n:100, oui:'Tu as perdu.', non:'Tu as gagné !', inv:'Combien de points as-tu ? ', mq:['points','score'], ko:{oui:['perdu'],non:['gagne']}, kn:{oui:['gagne'],non:['perdu']}}
+  {v:'age', quoi:'l\'âge de l\'utilisateur', si:'l\'age est plus petit que', n:18, oui:'Tu es mineur.', ouiE:'Tu es mineur', non:'Tu es majeur.', inv:'Quel est ton âge ? ', to:'un âge mineur', tn:'un âge majeur', mq:['age','ans'], ko:{oui:['mineur'],non:['majeur']}, kn:{oui:['majeur'],non:['mineur']}},
+  {v:'note', quoi:'la note de l\'élève', si:'la note est plus petite que', n:10, oui:'Tu n\'as pas la moyenne.', non:'Tu as la moyenne.', inv:'Quelle est ta note ? ', to:'une note plus petite que 10', tn:'une note de 10 ou plus', mq:['note'], ko:{oui:['pas','moyenne'],non:[]}, kn:{oui:['moyenne'],non:['pas']}},
+  {v:'taille', quoi:'la taille de l\'enfant en cm', si:'la taille est plus petite que', n:140, oui:'Tu ne peux pas monter dans le manège.', non:'Tu peux monter dans le manège.', inv:'Quelle est ta taille en cm ? ', to:'une taille plus petite que 140 cm', tn:'une taille de 140 cm ou plus', mq:['taille','mesure','cm','grand'], ko:{oui:['pas','monter'],non:[]}, kn:{oui:['monter'],non:['pas']}},
+  {v:'temperature', quoi:'la température de l\'eau en degrés', si:'la température est plus petite que', n:0, oui:'L\'eau gèle.', non:'L\'eau ne gèle pas.', inv:'Quelle est la température de l\'eau ? ', to:'une température négative', tn:'une température de 0 ou plus', mq:['temperature','degre','eau'], ko:{oui:['gele'],non:['pas']}, kn:{oui:['gele','pas'],non:[]}},
+  {v:'heure', quoi:'l\'heure qu\'il est', si:'l\'heure est plus petite que', n:12, oui:'Bonjour !', non:'Bon après-midi !', inv:'Quelle heure est-il ? ', to:'une heure avant 12', tn:'une heure de 12 ou plus', mq:['heure'], ko:{oui:['bonjour'],non:['midi']}, kn:{oui:['midi'],non:['bonjour']}},
+  {v:'points', quoi:'le nombre de points du joueur', si:'le nombre de points est plus petit que', n:100, oui:'Tu as perdu.', non:'Tu as gagné !', inv:'Combien de points as-tu ? ', to:'moins de 100 points', tn:'100 points ou plus', mq:['points','score'], ko:{oui:['perdu'],non:['gagne']}, kn:{oui:['gagne'],non:['perdu']}}
 ];
 function pceBuildQuestions(){
   const n=Math.min(dmNbQuestions(PCE_NB), PCE_SITUATIONS.length);
-  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCE_SITUATIONS.length-1), t:['','','']}; });
+  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCE_SITUATIONS.length-1), t:['','',''], ex:[0,0]}; });
 }
 function pceSit(q){ return PCE_SITUATIONS[q.s]||PCE_SITUATIONS[0]; }
 /* Les trois trous du programme donné (version 752, demande de Turquet,
@@ -49623,7 +49629,20 @@ function pceEnonceHTML(q){
     +'<ul class="pyd-puces">'
     +'<li>demande '+esc(S.quoi)+' et met le résultat dans la variable entière '+esc(S.v)+'.</li>'
     +'<li><b>Si</b> '+esc(S.si)+' '+S.n+' <b>Alors</b> il affiche "'+esc(S.ouiE||S.oui)+'" <b>Sinon</b> il affiche "'+esc(S.non)+'"</li>'
-    +'</ul>';
+    +'</ul>'
+    +'<p class="pce-tester">Puis exécuter le programme pour le tester&nbsp;: une fois avec '+esc(S.to)+', une fois avec '+esc(S.tn)+'.</p>';
+}
+/* Les deux essais demandés (version 760) : cochés seuls quand une exécution
+   va au bout avec une réponse de la branche — sous le seuil, puis au-dessus. */
+function pceEx(q){ return Array.isArray(q.ex)?[q.ex[0]?1:0, q.ex[1]?1:0]:[0,0]; }
+function pceTestsHTML(q){
+  const S=pceSit(q), e=pceEx(q);
+  const li=function(i, quoi){ return '<li id="pceTest'+i+'" class="'+(e[i]?'fait':'')+'"><span class="pce-coche" aria-hidden="true">'+(e[i]?'✅':'⬜')+'</span> exécuté avec '+esc(quoi)+'</li>'; };
+  return '<ul class="pce-tests" id="pceTests" aria-label="les essais du programme">'+li(0, S.to)+li(1, S.tn)+'</ul>';
+}
+function pceMajTests(){
+  const q=test.questions[test.idx], h=$('pceTests'); if(!q||!h) return;
+  h.outerHTML=pceTestsHTML(q);
 }
 /* Le programme donné, colorié, ses trois textes en trous à la chasse du code. */
 function pceProgHTML(q){
@@ -49671,6 +49690,7 @@ function renderPCE(){
     +'<p class="py-label">Le programme</p>'
     +pceProgHTML(q)
     +'<div class="py-runrow"><button class="btn btn-ghost" id="pceRun" type="button" onclick="pceExecuter()">▶ Exécuter le programme</button></div>'
+    +pceTestsHTML(q)
     +'<p class="py-label">La console</p>'
     +'<pre class="py-console" id="pceConsole"></pre></div>'
     +'<div id="pceModele"></div>'
@@ -49691,6 +49711,7 @@ function pceSaisie(){
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
   q.t=pceChamps().map(function(inp){ return inp?inp.value:''; });
+  if(pceEx(q).some(Boolean)){ q.ex=[0,0]; pceMajTests(); }   /* un texte changé : les essais sont à refaire */
   if(_pceRep){ _pceRep=null; const c=$('pceConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pceSaveTimer); _pceSaveTimer=setTimeout(autoSave,1000);
 }
@@ -49720,9 +49741,13 @@ function pcePas(){
     try{ inp.focus(); }catch(e){}
     return;
   }
-  _pceRep=null;
+  const reps=_pceRep; _pceRep=null;
   if(err){ c.textContent=(err.sortie||'')+'Erreur : '+(err.message||err); c.classList.add('py-err'); }
-  else c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
+  else {
+    c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
+    const x=reps&&reps.length?parseInt(String(reps[0]).trim(),10):NaN, S=pceSit(q);
+    if(!isNaN(x) && /^\s*[-+]?\d+\s*$/.test(String(reps[0]))){ const e=pceEx(q); e[x<S.n?0:1]=1; q.ex=e; pceMajTests(); clearTimeout(_pceSaveTimer); _pceSaveTimer=setTimeout(autoSave,1000); }
+  }
 }
 function pceExecuter(){
   if(test.locked) return;
@@ -49760,7 +49785,8 @@ function checkPCE(live){
   });
   test.score+=nbOk;
   if(tout){
-    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Les trois textes sont justes.';
+    const e=pceEx(q), manque=[e[0]?'':S.to, e[1]?'':S.tn].filter(Boolean);
+    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Les trois textes sont justes.'+(manque.length?' La prochaine fois, teste aussi le programme avec '+manque.join(' et avec ')+'.':'');
     fb.className='mp-feedback good';
   } else {
     const faux=d.some(function(x){ return !x.ok && !x.vide; });
@@ -49778,7 +49804,7 @@ function checkPCE(live){
 function nextPCE(){ if(test.idx<test.questions.length-1){ test.idx++; renderPCE(); autoSave(); } else finishTest(); }
 function ctxPce(q){
   const S=pceSit(q), t=pceChamps().every(Boolean)?pceChamps().map(function(x){ return x.value; }):pceTextes(q);
-  let c='Le programme Python est DONNÉ : '+S.v+' = int(input("........")) puis if '+S.v+' < '+S.n+' : print ("........") else : print ("........"). L’élève doit seulement écrire les trois textes entre les guillemets, à la place des pointillés : la question posée par input (elle doit demander '+S.quoi+'), la phrase affichée sous le if (quand '+S.v+' est plus petit que '+S.n+') et celle affichée sous le else. L’énoncé donne les deux phrases : « '+S.oui+' » et « '+S.non+' ». Les fautes d’orthographe, les majuscules et les textes semblables sont acceptés. La définition de la fiche : if age < 18 : print("Tu es mineur.") else : print("Tu es majeur.") signifie si age < 18 alors afficher "Tu es mineur." sinon afficher "Tu es majeur.". Il peut exécuter le programme : la console lui pose la question et il y répond.\n';
+  let c='Le programme Python est DONNÉ : '+S.v+' = int(input("........")) puis if '+S.v+' < '+S.n+' : print ("........") else : print ("........"). L’élève doit seulement écrire les trois textes entre les guillemets, à la place des pointillés : la question posée par input (elle doit demander '+S.quoi+'), la phrase affichée sous le if (quand '+S.v+' est plus petit que '+S.n+') et celle affichée sous le else. L’énoncé donne les deux phrases : « '+S.oui+' » et « '+S.non+' ». Les fautes d’orthographe, les majuscules et les textes semblables sont acceptés. La définition de la fiche : if age < 18 : print("Tu es mineur.") else : print("Tu es majeur.") signifie si age < 18 alors afficher "Tu es mineur." sinon afficher "Tu es majeur.". Il doit ensuite exécuter le programme pour le tester, une fois avec '+S.to+', une fois avec '+S.tn+' : la console lui pose la question et il y répond.\n';
   c+='Ce que l’élève a écrit : question « '+(t[0].trim()||'(rien)')+' », phrase du if « '+(t[1].trim()||'(rien)')+' », phrase du else « '+(t[2].trim()||'(rien)')+' ».\n';
   const d=[0,1,2].map(function(i){ return pceTrou(i, t[i], q); }), dits=d.map(function(x){ return x.dit; }).filter(Boolean);
   if(d.every(function(x){ return x.ok; })) c+='Ses trois textes conviennent. ';
@@ -93988,7 +94014,8 @@ function eqxMiroirs(host){
    sans parenthèses (le sujet exclut le développement), un seul « = » ---- */
 function eqxLitMembre(s){
   if(!s || /[()]/.test(s)) return null;
-  const termes=s.replace(/-/g,'+-').split('+').filter(function(t){ return t!==''; });
+  /* un « − » juste après « × » ou « / » est le signe du facteur, pas une soustraction : « −117/−9 » */
+  const termes=s.replace(/(^|[^*\/])-/g,function(m,av){ return av+'+-'; }).replace(/(^|[^*\/])-/g,function(m,av){ return av+'+-'; }).split('+').filter(function(t){ return t!==''; });
   if(!termes.length) return null;
   let a=0, b=0;
   for(const t0 of termes){
@@ -93997,13 +94024,14 @@ function eqxLitMembre(s){
     if(t==='') return null;
     let k=sg, nx=0;
     const parts=t.split('*');
-    for(const p0 of parts){
+    for(let p0 of parts){
+      if(p0!==parts[0] && p0.charAt(0)==='-'){ k=-k; p0=p0.slice(1); }
       const div=p0.split('/');
       const m=/^(\d+(?:\.\d+)?)?(x)?$/.exec(div[0]);
       if(!m || div[0]==='') return null;
       if(m[1]!==undefined) k*=parseFloat(m[1]);
       if(m[2]) nx++;
-      for(let i=1;i<div.length;i++){ if(!/^\d+(\.\d+)?$/.test(div[i]) || +div[i]===0) return null; k/=parseFloat(div[i]); }
+      for(let i=1;i<div.length;i++){ let dv=div[i]; if(dv.charAt(0)==='-'){ k=-k; dv=dv.slice(1); } if(!/^\d+(\.\d+)?$/.test(dv) || +dv===0) return null; k/=parseFloat(dv); }
     }
     if(nx>1) return null;
     if(nx) a+=k; else b+=k;
@@ -94045,9 +94073,9 @@ const EQX_NB_ETAPES=6;
 function eqxEtapesHTML(k){
   let h='<p class="eqx-p">Résous l’équation étape par étape (tu peux sauter des étapes) :</p><div class="eqx-etapes" id="'+k+'-etapes">';
   for(let i=0;i<EQX_NB_ETAPES;i++) h+='<div class="eqx-l eqx-etape"'+(i?' hidden':'')+'>'
-    +eqxInput(k+'-Eg'+i,'membre de gauche de l’étape '+(i+1),'eqx-eqin eqx-etin hors-note','x + /')
+    +eqxInput(k+'-Eg'+i,'membre de gauche de l’étape '+(i+1),'eqx-eqin eqx-etin hors-note','x + / =')
     +'<span class="eqx-egal">=</span>'
-    +eqxInput(k+'-Ed'+i,'membre de droite de l’étape '+(i+1),'eqx-eqin eqx-etin hors-note','x + /')+'</div>';
+    +eqxInput(k+'-Ed'+i,'membre de droite de l’étape '+(i+1),'eqx-eqin eqx-etin hors-note','x + / =')+'</div>';
   return h+'</div>';
 }
 function eqxEtapeIds(k){ const o=[]; for(let i=0;i<EQX_NB_ETAPES;i++) o.push(k+'-Eg'+i, k+'-Ed'+i); return o; }
@@ -94060,9 +94088,29 @@ function eqxEtapesMaj(k){
     l.hidden=!(plein && !p.hidden);
   });
 }
-/* une ligne G' = D' est-elle équivalente à G = D ? */
+/* un membre écrit en chaîne, « 21/3=7 » ou « 3x+13−13=3x » : chaque maillon
+   doit valoir le précédent (même coefficient de x, même nombre) ; le membre
+   retenu est le dernier maillon. null si la chaîne est fausse ou illisible. */
+function eqxNormeCase(s){ return eqxNettoie(s).toLowerCase().replace(/[×·]/g,'*').replace(/𝑥/g,'x'); }
+function eqxChaine(s){
+  const v=eqxNormeCase(s); if(v.indexOf('=')<0) return v;
+  const p=v.split('='), m=p.map(eqxLitMembre);
+  if(m.some(function(x){ return !x; })) return null;
+  for(let i=1;i<m.length;i++) if(Math.abs(m[i].a-m[0].a)>1e-9 || Math.abs(m[i].b-m[0].b)>1e-9) return null;
+  return p[p.length-1];
+}
+/* la valeur d'une case-nombre : « 7 », « 21/3 », « 21/3=7 », « 7+8=15 » —
+   chaque maillon sans x, tous égaux ; NaN sinon */
+function eqxValeur(s){
+  const c=eqxChaine(s); if(c==null) return NaN;
+  const m=eqxLitMembre(c); if(!m || Math.abs(m.a)>1e-12) return NaN;
+  return m.b;
+}
+/* une ligne G' = D' est-elle équivalente à G = D ? (chaque membre peut être
+   une chaîne d'égalités justes : « x = 21/3=7 ») */
 function eqxEtapeJuste(gv, dv, G, D){
-  const e=eqxLitEquation(String(gv)+'='+String(dv)); if(!e) return false;
+  const g=eqxChaine(gv), d=eqxChaine(dv); if(g==null || d==null) return false;
+  const e=eqxLitEquation(g+'='+d); if(!e) return false;
   const r=eqxAB(G,D);
   if(Math.abs(e.A)<1e-9) return false;
   return Math.abs(e.A*r.B-e.B*r.A)<1e-6;
@@ -94081,9 +94129,18 @@ function eqxEtapesJuge(k, q){
   }
   return faux;
 }
+/* une chaîne fausse se nomme : « 33/3 = 12 est faux : 33/3 = 11 » */
+function eqxChainePourquoi(v){
+  const n=eqxNormeCase(v); if(n.indexOf('=')<0 || eqxChaine(v)!=null) return '';
+  const p=n.split('='), m=eqxLitMembre(p[0]);
+  if(!m || Math.abs(m.a)>1e-12) return '« '+String(v).trim()+' » ne se lit pas comme une suite d’égalités justes.';
+  return '« '+String(v).trim()+' » est faux : '+p[0].replace(/-/g,'−')+' = '+eqxNb(Math.round(m.b*1e6)/1e6)+'.';
+}
 function eqxEtapesPourquoi(faux, k, q){
   if(!faux.length) return '';
   const t=EQX[k].etapes(q);
+  const ch=faux.map(function(i){ return [$(k+'-Eg'+(i-1)), $(k+'-Ed'+(i-1))].map(function(x){ return x?eqxChainePourquoi(x.value):''; }).filter(Boolean).join(' '); }).filter(Boolean);
+  if(ch.length) return 'À l’étape '+faux[0]+', '+ch.join(' ');
   return (faux.length===1?'L’étape '+faux[0]+' n’est pas équivalente':'Les étapes '+faux.join(', ')+' ne sont pas équivalentes')
     +' à l’équation '+eqxEqT(t.G,t.D)+' : à chaque ligne, on fait la même opération des deux côtés du « = » (un terme qui change de côté change de signe, on divise les deux membres par le même nombre).';
 }
@@ -94548,51 +94605,51 @@ const EQC_SIT=[
     txt:function(q){ return 'Au cinéma, une place coûte <b>'+eqxNb(q.s)+' €</b>. Avec la carte d’abonnement, qui coûte <b>'+eqxNb(q.A)+' €</b> par an, la place ne coûte plus que <b>'+eqxNb(q.u)+' €</b>. Pour combien de séances dans l’année les deux tarifs sont-ils égaux ?'; },
     inc:'On note <i>x</i> le nombre de séances.',
     eq:function(q){ return {G:[{k:q.A,x:0},{k:q.u,x:1}], D:[{k:q.s,x:1}]}; },
-    q2:function(q){ return {lab:'Les deux tarifs sont égaux pour', val:q.x, unite:'séances'}; } },
+    reps:function(q){ return [{lab:'Les deux tarifs sont égaux pour', val:q.x, unite:'séances'}]; } },
   { /* 1 — location de vélos */
     gen:function(){ const x=rand(2,10), d=rand(2,6), b=d+rand(1,4), a=rand(0,8), c=a+(b-d)*x; if(c>40 || a===0) return null; return {p:1, a:a, b:b, c:c, d:d, x:x}; },
     txt:function(q){ return 'Le loueur A demande <b>'+q.a+' €</b> de frais puis <b>'+q.b+' €</b> par heure. Le loueur B demande <b>'+q.c+' €</b> de frais puis <b>'+q.d+' €</b> par heure. Pour combien d’heures de location les deux loueurs font-ils payer le même prix ?'; },
     inc:'On note <i>x</i> le nombre d’heures.',
     eq:function(q){ return {G:[{k:q.a,x:0},{k:q.b,x:1}], D:[{k:q.c,x:0},{k:q.d,x:1}]}; },
-    q2:function(q){ return {lab:'Les deux loueurs font payer le même prix pour', val:q.x, unite:'heures'}; } },
+    reps:function(q){ return [{lab:'Les deux loueurs font payer le même prix pour', val:q.x, unite:'heures'}]; } },
   { /* 2 — périmètre d'un triangle */
     gen:function(){ const x=rand(3,15), m=rand(1,5), n=m+rand(1,6); if(x+m<=n) return null;   /* l'inégalité triangulaire */ return {p:2, m:m, n:n, P:3*x+m+n, x:x}; },
     txt:function(q){ return 'Un triangle a trois côtés : le premier mesure <i>x</i> cm, le deuxième <b>'+q.m+' cm</b> de plus que le premier, le troisième <b>'+q.n+' cm</b> de plus que le premier. Son périmètre est <b>'+q.P+' cm</b>. Combien mesure chaque côté ?'; },
     inc:'On note <i>x</i> la longueur du premier côté, en cm.',
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:q.m,x:0},{k:1,x:1},{k:q.n,x:0}], D:[{k:q.P,x:0}]}; },
     fig:function(q){ return eqcFigTriangle(q); },
-    q2:function(q){ return {lab:'Le plus grand côté mesure', val:q.x+q.n, unite:'cm'}; } },
+    reps:function(q){ return [{lab:'Le premier côté mesure', val:q.x, unite:'cm'}, {lab:'Le deuxième côté mesure', val:q.x+q.m, unite:'cm'}, {lab:'Le troisième côté mesure', val:q.x+q.n, unite:'cm'}]; } },
   { /* 3 — âges */
     gen:function(){ const k=rand(3,5), x=rand(6,14), m=(k-1)*x; if(m<20 || m>40) return null; return {p:3, k:k, m:m, x:x}; },
     txt:function(q){ return 'La mère de Léa a <b>'+q.m+' ans</b> de plus que Léa. Aujourd’hui, l’âge de la mère est égal à '+{3:'trois',4:'quatre',5:'cinq'}[q.k]+' fois celui de Léa. Quel âge a Léa ?'; },
     inc:'On note <i>x</i> l’âge de Léa, en années.',
     eq:function(q){ return {G:[{k:1,x:1},{k:q.m,x:0}], D:[{k:q.k,x:1}]}; },
-    q2:function(q){ return {lab:'Léa a', val:q.x, unite:'ans'}; } },
+    reps:function(q){ return [{lab:'Léa a', val:q.x, unite:'ans'}]; } },
   { /* 4 — épargne */
     gen:function(){ const x=rand(3,15), d=rand(2,8), b=d+rand(2,6), a=rand(5,40), c=a+(b-d)*x; if(c>120) return null; return {p:4, a:a, b:b, c:c, d:d, x:x}; },
     txt:function(q){ return 'Tom a <b>'+q.a+' €</b> dans sa tirelire et y ajoute <b>'+q.b+' €</b> chaque semaine. Zoé a <b>'+q.c+' €</b> et ajoute <b>'+q.d+' €</b> chaque semaine. Au bout de combien de semaines auront-ils la même somme ?'; },
     inc:'On note <i>x</i> le nombre de semaines.',
     eq:function(q){ return {G:[{k:q.a,x:0},{k:q.b,x:1}], D:[{k:q.c,x:0},{k:q.d,x:1}]}; },
-    q2:function(q){ return {lab:'Ils auront la même somme au bout de', val:q.x, unite:'semaines'}; } },
+    reps:function(q){ return [{lab:'Ils auront la même somme au bout de', val:q.x, unite:'semaines'}]; } },
   { /* 5 — trois nombres consécutifs */
     gen:function(){ const x=rand(5,60); return {p:5, S:3*x+3, x:x}; },
     txt:function(q){ return 'La somme de trois nombres entiers consécutifs est <b>'+q.S+'</b>. Quels sont ces trois nombres ?'; },
     inc:'On note <i>x</i> le plus petit des trois nombres.',
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:1,x:0},{k:1,x:1},{k:2,x:0}], D:[{k:q.S,x:0}]}; },
-    q2:function(q){ return {lab:'Le plus grand des trois nombres est', val:q.x+2, unite:''}; } },
+    reps:function(q){ return [{lab:'Le premier nombre est', val:q.x, unite:''}, {lab:'Le deuxième nombre est', val:q.x+1, unite:''}, {lab:'Le troisième nombre est', val:q.x+2, unite:''}]; } },
   { /* 6 — deux cuves */
     gen:function(){ const x=rand(4,20), b=rand(2,9), d=rand(1,6), c=rand(10,80), a=c+(b+d)*x; if(a>400 || c+d*x>=a) return null; return {p:6, a:a, b:b, c:c, d:d, x:x}; },
     txt:function(q){ return 'La cuve A contient <b>'+q.a+' L</b> d’eau et se vide de <b>'+q.b+' L</b> par minute. La cuve B contient <b>'+q.c+' L</b> et se remplit de <b>'+q.d+' L</b> par minute. Au bout de combien de minutes contiendront-elles la même quantité d’eau ?'; },
     inc:'On note <i>x</i> le nombre de minutes.',
     eq:function(q){ return {G:[{k:q.a,x:0},{k:-q.b,x:1}], D:[{k:q.c,x:0},{k:q.d,x:1}]}; },
-    q2:function(q){ return {lab:'Elles contiendront la même quantité d’eau au bout de', val:q.x, unite:'minutes'}; } },
+    reps:function(q){ return [{lab:'Elles contiendront la même quantité d’eau au bout de', val:q.x, unite:'minutes'}]; } },
   { /* 7 — périmètre d'un rectangle : les quatre côtés à la suite, sans parenthèses */
     gen:function(){ const x=rand(3,15), m=rand(1,9); return {p:7, m:m, P:4*x+2*m, x:x}; },
     txt:function(q){ return 'Un rectangle a une largeur de <i>x</i> cm. Sa longueur mesure <b>'+q.m+' cm</b> de plus que sa largeur. Son périmètre est <b>'+q.P+' cm</b>. Quelles sont les dimensions de ce rectangle ?'; },
     inc:'On note <i>x</i> la largeur du rectangle, en cm.',
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:q.m,x:0},{k:1,x:1},{k:1,x:1},{k:q.m,x:0}], D:[{k:q.P,x:0}]}; },
     fig:function(q){ return eqcFigRectangle(q); },
-    q2:function(q){ return {lab:'La longueur mesure', val:q.x+q.m, unite:'cm'}; } }
+    reps:function(q){ return [{lab:'La largeur mesure', val:q.x, unite:'cm'}, {lab:'La longueur mesure', val:q.x+q.m, unite:'cm'}]; } }
 ];
 /* La figure d'un problème de géométrie (triangle, rectangle) : chaque côté
    porte sa longueur écrite en fonction de x, le x en KaTeX_Math (un tspan à
@@ -94636,6 +94693,12 @@ function eqcBuild(nb){
   return qs;
 }
 function eqcEq(q){ return EQC_SIT[q.p].eq(q); }
+/* les réponses finales : autant de cases que l'énoncé demande de valeurs
+   (les trois côtés, les deux dimensions, les trois nombres) */
+function eqcReps(q){ return EQC_SIT[q.p].reps(q); }
+const EQC_VID=['eqc-V','eqc-V2','eqc-V3'];
+function eqcMinus(l){ return l.replace(/^(Le|La|Les|Ils|Elles)(?= )/, function(m){ return m.toLowerCase(); }); }
+function eqcRepT(r){ return r.lab+' '+eqxNb(r.val)+(r.unite?' '+r.unite:''); }
 EQX.eqc={
   id:'equation-probleme-concret',
   etapes:function(q){ return eqcEq(q); }, apres:'eqc-E',
@@ -94643,38 +94706,39 @@ EQX.eqc={
   cases:function(q){ const t=eqcEq(q); return [
     {id:'eqc-E', nom:'équation', bon:eqxEqT(t.G,t.D)},
     {id:'eqc-S', nom:'x', bon:eqxNb(q.x)},
-    {id:'eqc-V', nom:'réponse', bon:eqxNb(EQC_SIT[q.p].q2(q).val)}]; },
+  ].concat(eqcReps(q).map(function(r,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(r.val)}; })); },
   juste:function(c, el, q){
     if(!el) return false;
     const t=eqcEq(q);
     if(c.nom==='équation') return eqxEquationJuste(el.value, t.G, t.D);
-    if(c.nom==='x') return eqxEgal(eqxNum(el.value), q.x);
-    return eqxEgal(eqxNum(el.value), EQC_SIT[q.p].q2(q).val);
+    if(c.nom==='x') return eqxEgal(eqxValeur(el.value), q.x);
+    return eqxEgal(eqxValeur(el.value), eqcReps(q)[c.i].val);
   },
   instr:function(q){ return EQC_SIT[q.p].txt(q); },
   html:function(q){
-    const S=EQC_SIT[q.p], r=S.q2(q);
+    const S=EQC_SIT[q.p];
     return '<div class="eqx-bloc">'+eqcFig(q)
       +'<p class="eqx-p">'+S.inc+' Écris l’équation qui traduit l’énoncé :</p>'
       +'<div class="eqx-l">'+eqxInput('eqc-E','l’équation qui traduit l’énoncé','eqx-eqin','x + =')+'</div>'
       +eqxEtapesHTML('eqc')
-      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqc-S','la solution x')+'</div>'
-      +'<div class="eqx-l eqx-l-txt"><span>'+r.lab+'</span>'+eqxInput('eqc-V','la réponse au problème')+(r.unite?'<span>'+r.unite+'</span>':'')+'</div>'
+      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqc-S','la solution x','eqx-chin','+ / =')+'</div>'
+      +eqcReps(q).map(function(r,i){ return '<div class="eqx-l eqx-l-txt"><span>'+r.lab+'</span>'+eqxInput(EQC_VID[i],i?'la réponse au problème ('+(i+1)+')':'la réponse au problème','eqx-chin','+ / =')+(r.unite?'<span>'+r.unite+'</span>':'')+'</div>'; }).join('')
       +'</div>';
   },
   pourquoi:function(q, subs){
     const f=eqxPremiere(subs); if(!f) return '';
-    const t=eqcEq(q), r=eqxAB(t.G,t.D), S=EQC_SIT[q.p], v=S.q2(q);
+    const t=eqcEq(q), r=eqxAB(t.G,t.D), v=eqcReps(q);
     if(f.c.nom==='équation') return eqxEquationPourquoi(f.el.value, t.G, t.D, 'l’énoncé');
+    const chf=eqxChainePourquoi(f.el.value); if(chf) return chf;
     if(f.c.nom==='x') return 'On résout '+eqxEqT(t.G,t.D)+' : '+eqxNb(r.A)+'x = '+eqxNb(r.B)+', donc x = '+eqxNb(q.x)+'.';
-    return 'Avec x = '+eqxNb(q.x)+' : '+v.lab.replace(/^(Le|La|Les|Ils|Elles)(?= )/, function(m){ return m.toLowerCase(); })+' '+eqxNb(v.val)+(v.unite?' '+v.unite:'')+'.';
+    return 'Avec x = '+eqxNb(q.x)+' : '+v.map(function(u){ return eqcMinus(eqcRepT(u)); }).join(', ')+'.';
   },
   texte:function(q){ return EQC_SIT[q.p].txt(q).replace(/<[^>]+>/g,''); },
-  reponse:function(q){ const t=eqcEq(q), v=EQC_SIT[q.p].q2(q); return eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+' ; '+v.lab+' '+eqxNb(v.val)+(v.unite?' '+v.unite:''); },
-  ctx:function(q){ const t=eqcEq(q), S=EQC_SIT[q.p], v=S.q2(q);
+  reponse:function(q){ const t=eqcEq(q); return eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+' ; '+eqcReps(q).map(eqcRepT).join(' ; '); },
+  ctx:function(q){ const t=eqcEq(q), S=EQC_SIT[q.p], v=eqcReps(q);
     return 'L’élève met en équation un problème concret : « '+S.txt(q).replace(/<[^>]+>/g,'')+' » '+S.inc.replace(/<[^>]+>/g,'')+' '
-      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout, puis répond à la question : « '+v.lab+' … ». '
-      +'Réponse attendue, STRICTEMENT SECRÈTE : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+', '+v.lab+' '+eqxNb(v.val)+(v.unite?' '+v.unite:'')+'. '
+      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' ». '
+      +'Réponse attendue, STRICTEMENT SECRÈTE : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+', '+v.map(eqcRepT).join(' ; ')+'. '
       +'Les erreurs classiques : multiplier le mauvais nombre par x (le prix fixe au lieu du prix par séance), se tromper de signe (une cuve qui se vide), oublier un terme (un rectangle a quatre côtés : deux largeurs x et deux longueurs, sans parenthèses x + x + m + x + x + m).';
   }
 };

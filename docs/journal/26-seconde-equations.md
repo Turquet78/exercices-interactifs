@@ -569,6 +569,35 @@ longueurs), sans qu'aucune valeur n'y soit écrite.
 Une séance tire chaque situation UNE fois, dans un ordre tiré : huit
 questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
 réglage « Questions » d'un devoir reste maître.
+**Une division en chaîne, et toutes les valeurs demandées (9.11 — v759,
+novembre 2026).** Demande de Turquet, une capture à l'appui : « je veux que
+l'on puisse écrire une division sous forme fractionnaire dans les champs de
+saisie avec = et le résultat de la division » (« x = 21/3=7 ») ; « si
+l'énoncé demande la longueur des trois côtés il faut que l'élève puisse les
+écrire à la fin ».
+Un membre d'étape, la case « Donc : x = » et les cases de réponse se lisent
+en CHAÎNE (`eqxChaine`) : chaque maillon séparé par « = » doit valoir le
+précédent (même coefficient de x, même nombre), et le dernier maillon est le
+membre retenu ; une case-nombre lit sa valeur par `eqxValeur` (« 21/3=7 »,
+« 15+5=20 »). Une chaîne fausse (« 30/3=11 ») rend l'étape ou la case
+fausse, et le message la nomme : « « 30/3=11 » est faux : 30/3 = 10 »
+(`eqxChainePourquoi`). Les lignes d'étapes du 9.10 et du 9.12, qui partagent
+le juge, l'acceptent aussi. Les cases de la solution et des réponses
+s'élargissent avec ce qu'on y écrit (`.eqx-chin`), et le pavé des tablettes
+offre « / » et « = ».
+`reps(q)` remplace `q2(q)` : une situation rend la liste des valeurs que
+demande son énoncé, une case chacune (`eqc-V`, `eqc-V2`, `eqc-V3`). Le
+triangle (« Combien mesure chaque côté ? ») demande les trois côtés, le
+rectangle (« Quelles sont les dimensions ? ») la largeur et la longueur, les
+trois entiers consécutifs les trois nombres ; les autres situations gardent
+leur seule réponse.
+
+Le banc du 9.12 a trouvé, à la fusion de main, un « −117/−9 = 13 » juste
+peint en rouge : `eqxLitMembre` coupait chaque « − » en soustraction, si bien
+qu'un diviseur négatif laissait « −117/ » et « −9 » en deux termes illisibles.
+Un « − » qui suit « × » ou « / » est désormais le signe de son facteur
+(« 2 × −3 », « −117/−9 ») ; « 3 − /2 » et « 4/−2x » restent illisibles.
+
 
 **Au 9.12, la case qui nomme l'équation se juge dès le choix, et ferme la
 résolution tant qu'elle est fausse (v757, novembre 2026).** Demande de
