@@ -366,6 +366,64 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
 
+### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v547)
+
+Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
+côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
+devant ln 4), « dans les tableaux de variation accepter une valeur approchée à
+2 dixièmes près ».
+
+**L'étiquette 𝒞f′** (`lnsEtiquette`) se pose sur la figure, dans un cartouche
+du fond de page, à côté d'un point de la courbe pris vers la droite : la
+boîte doit rester dans le cadre, loin des deux axes et de la courbe elle-même
+(échantillonnée). Sans place collée à la courbe, la place libre la plus proche
+d'elle. Le graphique porte aussi une légende au-dessus : « Voici la courbe
+𝒞f′ de la fonction dérivée f′ ». Essayé sur 24 courbes tirées dans Chromium :
+chacune a son étiquette ; le premier jet en laissait deux sans (courbes
+raides), et posait le cartouche sur le « 3 » de l'axe.
+
+**La tolérance de 0,2 ne vaut que pour la case du tableau** (`tol` sur
+`lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
+pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
+valeur exacte, et l'aide le dit des deux côtés.
+
+### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v547)
+
+Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
+trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
+plus accepter que si l'exposant est 1 de ne rien mettre ; retenir la règle
+pour le 1 en exposant dans tous les exercices ».
+
+**La division** : dès que le coefficient p de ln u (ou de e^(cx)) vaut 2, −2, 3
+ou −3, une ligne s'ajoute entre « p ln u ≥ □ » et « ln u ≤ □ » :
+« ln u ≤ □/□ » (`FR`, cases `fn`/`fd`), le sens déjà changé si p < 0, comme
+sur la fiche. La fraction se juge d'abord en entier — −2/−2, 2/2, 4/4 sont
+justes pour 1 — sinon chaque case contre la sienne (−q en haut, p en bas). Pas
+de ligne de division pour p = −1 (la fiche écrit −ln x ≥ … ⟺ ln x ≤ …), ni
+quand q = 0 (rien à diviser).
+
+**L'exposant 1** (`exp1`) : la case d'exposant dont la valeur attendue est 1
+peut rester vide — elle est jugée juste à la vérification, jamais en direct
+(une case vide qui bleuirait en soutien donnerait la réponse), et porte
+`data-facultatif` pour que la boîte « Il reste des cases vides » ne la compte
+pas. L'aide le dit : « un exposant égal à 1 peut ne pas s'écrire ». Essayé
+dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
+vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
+dénominateur rouge.
+
+### Et les deux règles des nouveaux exercices (v547)
+
+À la fusion avec le 9.3.2, les deux règles posées le même jour par Turquet pour
+tout nouvel exercice ont été appliquées au 9.1.3. **Les parenthèses de
+« ln(□) ≥ ln(□) » ont la hauteur des cases** (`span.lns-par`, comme `lne-par`
+au 9.3.2 ; la classe commune `.par-case` n'est pas encore dans `main`). **Une
+case de nombre accepte un calcul suivi de son résultat** (`lnsMembres`) :
+« 6/2 = 3 » est juste, « 6/2 = 4 » est faux — chaque membre doit valoir la
+réponse ; dans le tableau, chaque membre à 0,2 près (« ln 3/3 = 0,37 »). Les
+cases d'expression (ln x, 3x…) restent jugées en un seul morceau. La case de
+la racine, dans sa colonne étroite, déborde par-dessus ses voisines plutôt que
+de couper ce qu'elle porte (`#lns-r0`, vu à la capture : « ln 3/3 = » coupé).
+
 ## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
@@ -537,7 +595,7 @@ le texte. Le juge lit aussi « ou » tapé lettre à lettre.
 une ligne « x = 100 » seule rougit, et « S = { … } : x = … » s'écrit en vert
 sous la feuille.
 
-### Puis les deux règles des nouveaux exercices (v545)
+### Puis les deux règles des nouveaux exercices (v546)
 
 Avant la fusion, deux règles posées le même jour par Turquet pour tout nouvel
 exercice ont été appliquées. **Une case de nombre accepte un calcul suivi de son
