@@ -19,6 +19,18 @@ on:
   push:
     branches: [main]
 
+# UN LANCEMENT DÉPASSÉ S'ANNULE (novembre 2026). Chaque lancement compte seize
+# travaux ; le compte n'en fait tourner qu'une vingtaine à la fois. Avec dix
+# pull requests ouvertes, chaque reprise de `main` (nouvel APP_VERSION)
+# relançait les contrôles SANS arrêter ceux du commit précédent : jusqu'à trois
+# lancements par branche dans la file, dont deux pour un code déjà remplacé, et
+# un lancement attendait plus de trois heures. Sur une pull request, le nouveau
+# commit annule donc l'ancien lancement. Sur `main`, chaque poussée a son propre
+# groupe (son sha) : rien ne s'y annule, chaque fusion garde son verdict.
+concurrency:
+  group: controles-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # LES TROIS NIVEAUX JSDOM EN PARALLÈLE, une machine chacun (octobre 2026).
   # Ils s'enchaînaient dans un seul travail, une étape par fichier : une minute
