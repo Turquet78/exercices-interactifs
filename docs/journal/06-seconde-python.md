@@ -7542,7 +7542,58 @@ pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
 
-## {python-qcm} — mon QCM en Python (6.7.9, Condition if else, novembre 2026, v763)
+## {python-qcm-erreur} (6.7.9) — un QCM qui ne marche pas (novembre 2026, v763)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM écrit en Python
+(« De quel couleur est le cheval blanc d'Henrie 4 ? », puis « Quel est la
+capitale de France ? » — `note = 0`, `input`, `if … else`, `note = note + 1`,
+et toutes les fautes d'un premier jet : `if reponse = « d » :`, la parenthèse
+du premier print jamais refermée, `input(…))`, les guillemets français) :
+« faire un exercice avec un qcm avec une seule question en prenant exemple sur
+le pdf, et demander à l'élève de trouver l'erreur dans le programme ».
+
+**Un programme, une question de QCM, UNE faute.** Le programme est celui du
+PDF réduit à sa première question, les coquilles du texte corrigées (« De
+quelle couleur », « Henri IV ») — on ne garde que la faute à trouver. La
+fiche (question 1, toujours) est la faute la plus parlante du PDF :
+`if reponse = "d":`. Les autres situations, tirées par `distinctes()` sur
+`q.s` (3 questions, `dmNbQuestions`) : la parenthèse du print de la question
+jamais refermée, les deux-points du if, la parenthèse de trop après input
+(trois fautes du PDF), la mauvaise lettre comparée — le seul programme qui
+s'exécute : il répond « Faux ! » à la bonne réponse —, les deux-points du
+else. Six questions de culture générale, AUCUN chiffre dans leurs textes : le
+juge lit la note dans les lignes affichées.
+
+**Le moteur est celui des 6.3.10 à 6.3.16 (PZR)**, pas un moteur neuf : a)
+exécuter (la porte ne s'ouvre que si la faute s'est VUE : une erreur de
+Python, ou « Faux ! » après la bonne réponse tapée dans la console) ; l'interpréteur de la page
+exécute LIGNE À LIGNE : là où CPython refuse le programme avant de le
+lancer, la page pose d'abord la question et ne bute qu'à la ligne fautive —
+d'où la consigne « S'il te pose la question, donne la bonne réponse », vraie
+dans les deux cas, et un bilan qui ne dit pas QUAND l'erreur est tombée ; b)
+choisir l'explication parmi quatre, chacune nommant sa ligne ; c) corriger.
+Trois généralisations du moteur, sans effet sur les quatre autres : `ex` peut
+être une fonction de la situation (`pzrEx` — ici la bonne réponse, puis la
+lettre fautive ou une autre), `erreur` reçoit la copie (les parenthèses se
+comptent ligne par ligne, le `=` d'un if se nomme), et `exige` vérifie, une
+fois la note juste, que « Bravo » et « Faux » s'affichent encore. Le contexte
+de l'aide lit `ctxTete` et `ctxAide` quand l'exercice en a. Pas de définition
+avant l'énoncé (déclaré dans `pythonAvant.sans`) : définir `==` ou les
+deux-points donnerait la faute ; `pzrCoursHTML` rend une chaîne vide.
+
+**Le dessin** est celui du 6.2.21 ({python-debogage}), le serpent détective
+qui trouve la coccinelle : « Trouvé ! La petite bête est ici ! » — un fichier
+déjà dans `dessins/secondes/`, référencé une seconde fois.
+
+**Contrôle** : `pythonQcmErreur` (banc principal) — la place au menu, derrière
+le bonus, rien d'autre renuméroté ; la séance ; chaque situation (la faute se
+voit, le modèle passe, le programme donné est une copie vide) ; six fausses
+corrections nommées ; les trois étapes jouées au clavier, la mauvaise lettre
+comprise (une mauvaise réponse n'ouvre pas le b), la bonne l'ouvre) ; et
+CPython : chaque programme donné levé pour SA faute (SyntaxError), chaque
+modèle affichant ce qu'affiche la page.
+
+## {python-qcm} — mon QCM en Python (6.7.10, Condition if else, novembre 2026, v764)
 
 **La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
 seconde dans if else créer un exercice où l'élève exécute le programme du
@@ -7552,8 +7603,10 @@ de questions à l'aide de copier-coller. Lui demander de le faire tester à un
 ami de la classe. » Le PDF est un QCM de deux questions (la couleur du
 cheval blanc d'Henri IV, la capitale de la France), la note comptée par
 `if reponse == … : note = note + 1` / `else`, puis un message selon la note.
-L'exercice ferme le sous-thème 6.7, derrière {python-if-plus-grand-trois} :
-rien n'est renuméroté. Préfixe `pqm`.
+Prévu en 6.7.9, il est devenu le 6.7.10 à la fusion de `main` :
+{python-qcm-erreur}, né du même PDF, a pris le 6.7.9 avant lui. Les deux
+viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
+place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqm`.
 
 **Le programme du PDF ne s'exécutait pas** : guillemets typographiques « »,
 un seul « = » dans les conditions, une parenthèse fermante en trop
