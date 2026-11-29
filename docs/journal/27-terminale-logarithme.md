@@ -159,6 +159,14 @@ deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
 
+### Puis v′(x) = □/□ en fin de ligne (v550)
+
+Demande de Turquet (novembre 2026), avec une capture de la ligne
+« v′(x) = 2 × □ × □ » : « pour v′(x) écrire = …/… à la fin de la ligne ».
+La ligne finit par « = □/□ » (`lnq-v3`, `lnq-v4`) : la fraction se juge
+d'abord en entier — 4 ln x / 2x passe —, sinon le numérateur contre 2 ln(x)
+et le dénominateur contre x ; la correction écrit 2 ln(x) / x.
+
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Démontrer que ln 8 +
@@ -511,6 +519,54 @@ de `main`, `lnp` ajouté à côté de `lnq` partout, et chaque rendu vide l'hôt
 l'autre.
 
 **Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
+
+## {ln-etude-fonction-carre} (9.1.5, v549) : l'étude de ln(ax + b) + cx²
+
+Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
+avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
+extremums doivent être entières ». Partie 1 du thème 9, après les 9.1.1 à 9.1.4.
+
+**Les abscisses entières fixent b et c.** f′(x) = a/(ax + b) + 2cx s'annule
+là où 2acx² + 2bcx + a = 0 : produit des racines r1·r2 = 1/(2c), somme −b/a.
+Des racines entières imposent c = 1/(2P), P = r1·r2 — jamais un c entier
+(|r1·r2| serait < 1) —, et b = −a(r1 + r2). Le tirage porte (a, r1, r2),
+a = ±1 ; Q = |P|, σ le signe de P : f(x) = ln(ax + b) + σx²/(2Q),
+f′(x) = N(x)/(Q(ax + b)), N(x) = σax² + σbx + aQ = σa(x − r1)(x − r2),
+Δ = (r1 − r2)². `lncAns()` recalcule tout.
+
+**Deux visages, un de chaque par séance, en ordre mélangé :**
+
+* P < 0 (`LNC_UN`) : racines de signes contraires, f concave, UNE SEULE est
+  dans I — l'élève calcule les deux, ne garde que celle de I dans le tableau.
+  C'est le piège voulu (« n'y écris que les racines qui appartiennent à I »).
+* P > 0 (`LNC_DEUX`) : les deux racines du côté de I (négatives si a = 1),
+  toutes deux dans I : un maximum et un minimum, trois intervalles.
+
+La valeur en r : f(r) = ln|r′| + r/(2r′), r′ l'autre racine ; « Or ln 1 = □,
+donc M = □ » ne s'ajoute que si ln 1 apparaît.
+
+**Le même écran que le 9.1.1** (kind `lnc` — `lnq` était pris, à la même
+heure, par le 9.1.2 {ln-etude-carre} : deux exercices écrits en parallèle
+avaient choisi le même kind et les mêmes noms de fonctions, et la seconde
+déclaration aurait écrasé la première en silence ; `DISPATCH lnc:['lnf',renderLNF]`,
+le patron du 6.3.2 sur l'écran du 6.1.5) : `renderLNF` et `checkLNF` aiguillent
+sur `test.kind`. La partie 1 suit la fiche « ln dérivée » : (ln(ax + b))′ =
+□/□, (σx²/(2Q))′ = □, f′(x) = □/□ □, puis a × □/((ax + b) × □) ± x × (□)/(Q × (□)),
+puis le numérateur développé et réduit (`lncReduite` : un terme par degré, sans
+parenthèse). Partie 2 : Δ, x1 < x2, puis le tableau du 4.4.2 (`lncTab`) et une
+phrase d'extremum par racine de I, la nature choisie (`lncSyntHTML`). Partie 3 :
+les valeurs EXACTES (`lncExact`, fraction ou entier, sans tolérance).
+
+**Une flèche ne traverse pas un trait de fraction.** Dans la grille de la
+partie 3, x²/(2Q) empilé faisait passer la flèche du x à sa case à travers le
+dénominateur (vu à la première capture) : la grille écrit (1/(2Q)) x², et la
+ligne du dessous (1/(2Q)) × (□)². Les parenthèses autour des cases sont
+hautes (`lnf-par`), comme celles du 9.1.1 depuis la v539.
+
+Essayé dans Chromium : les copies faites des corrections de la page sont
+parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
+a = 1 et a = −1) ; une copie à une case remplie, fausse (Δ = 7), la reçoit en
+rouge avec 16 en vert à côté, et les 29 autres corrections en vert.
 
 ## {ln-equation-produit} (9.3.2, v545) : ln(u) + ln(v) = …, le trinôme et Δ
 
