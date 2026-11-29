@@ -159,7 +159,7 @@ deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
 
-## {ln-etude-fonction-carre} (9.1.3, v541) : l'étude de ln(ax + b) + cx²
+## {ln-etude-fonction-carre} (9.1.3, v542) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
