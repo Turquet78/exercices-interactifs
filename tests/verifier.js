@@ -44704,7 +44704,7 @@ function pythonIfElse(w, P){
   })()`, v => v === '');
 
   /* ---- 4. l'écran, et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin en premier, puis la définition de la fiche mot pour mot (au premier écran seulement), la consigne en gras dans son cadre, le programme DONNÉ avec ses trois textes en pointillés entre les guillemets, plus de cellule libre ni de coup de pouce ; la console vide puis qui pose la question du programme complété ; trois textes justes valent 3', `(function(){
+  verifierEval(w, 'l’écran : le dessin en premier, puis la définition de la fiche mot pour mot (au premier écran seulement), la consigne en gras dans son cadre, le programme DONNÉ avec ses trois textes en pointillés entre les guillemets, plus de cellule libre ni de coup de pouce ; la console vide puis qui pose la question du programme complété ; trois textes justes valent 3 ; l’énoncé demande d’exécuter avec un âge mineur et un âge majeur, et ces deux essais se cochent seuls', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCE();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10);
@@ -44719,7 +44719,7 @@ function pythonIfElse(w, P){
     const D="⚠ Définition d’une condition if age < 18 : … else … if age < 18 : signifie: si age < 18 alors print (\\"Tu es mineur.\\") afficher \\"Tu es mineur.\\" else : sinon print (\\"Tu es majeur.\\") afficher \\"Tu es majeur.\\"";
     if(!def||lit(def)!==D) vus.push("la définition : "+(def&&JSON.stringify(lit(def))));
     const et=document.getElementById("pceEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const E="✏️ Compléter le programme : écrire les textes entre les guillemets, à la place des pointillés. Le programme demande l’âge de l’utilisateur et met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche \\"Tu es mineur\\" Sinon il affiche \\"Tu es majeur.\\"";
+    const E="✏️ Compléter le programme : écrire les textes entre les guillemets, à la place des pointillés. Le programme demande l’âge de l’utilisateur et met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche \\"Tu es mineur\\" Sinon il affiche \\"Tu es majeur.\\" Puis exécuter le programme pour le tester : une fois avec un âge mineur, une fois avec un âge majeur.";
     if(!ti||lit(ti).split(String.fromCharCode(39)).join("’")!==E) vus.push("l’énoncé : "+(ti&&JSON.stringify(lit(ti))));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
     if(document.getElementById("pce-prog")) vus.push("la cellule libre est encore là");
@@ -44749,8 +44749,23 @@ function pythonIfElse(w, P){
       rep.value="12"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
       if(cons.textContent!=="Quel est ton âge ? 12"+NL+"tu es mineur") vus.push("la console après la réponse : "+JSON.stringify(cons.textContent));
     }
+    /* les deux essais demandés : cochés seuls, l'un sous le seuil, l'autre au-dessus */
+    const coche=function(i){ const li=document.getElementById("pceTest"+i); return !!li&&li.classList.contains("fait"); };
+    if(!document.getElementById("pceTests")||!et.contains(document.getElementById("pceTests"))) vus.push("pas de liste des essais dans le cadre");
+    if(!coche(0)||coche(1)) vus.push("après un âge mineur : "+coche(0)+" / "+coche(1));
+    if(!/un âge mineur/.test(document.getElementById("pceTest0").textContent)||!/un âge majeur/.test(document.getElementById("pceTest1").textContent)) vus.push("les essais ne sont pas nommés");
+    pceExecuter();
+    const rep2=document.getElementById("pce-rep");
+    if(rep2){ rep2.value="18"; rep2.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
+    if(!coche(0)||!coche(1)) vus.push("après un âge majeur (18) : "+coche(0)+" / "+coche(1));
+    ch[1].value="tu es mineur."; ch[1].dispatchEvent(new Event("input",{bubbles:true}));
+    if(coche(0)||coche(1)) vus.push("un texte changé ne remet pas les essais à faire");
+    pceExecuter(); const rep3=document.getElementById("pce-rep"); if(rep3){ rep3.value="abc"; rep3.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
+    if(coche(0)||coche(1)) vus.push("une réponse qui n’est pas un nombre coche un essai");
+    pceExecuter(); const rep4=document.getElementById("pce-rep"); if(rep4){ rep4.value="5"; rep4.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
     checkPCE();
     if(ch.some(function(x){ return !x.classList.contains("ok"); })||test.score!==3) vus.push("la copie juste : note "+test.score);
+    if(!/teste aussi le programme avec un âge majeur\./.test(document.getElementById("pceFeedback").textContent)) vus.push("l’essai manquant n’est pas rappelé : "+document.getElementById("pceFeedback").textContent);
     const ans=test.answers[test.answers.length-1];
     if(!ans||ans.cases!==3||ans.justes!==3||!ans.correct) vus.push("la note ne compte pas 3 cases justes : "+JSON.stringify(ans));
     nextPCE();
