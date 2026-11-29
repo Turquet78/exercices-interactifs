@@ -249,7 +249,7 @@ chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
 
-## {ln-resoudre-equation} (9.3.1, v539) : résoudre une équation avec ln
+## {ln-resoudre-equation} (9.3.1, v542) : résoudre une équation avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(2x − 1) = 0
 sur ]0,5 ; +∞[ » : « créer un exercice dans ln, comme le pdf ; les solutions
@@ -300,7 +300,7 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
-## {ln-equation-produit} (9.3.2, v542) : ln(u) + ln(v) = …, le trinôme et Δ
+## {ln-equation-produit} (9.3.2, v543) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
 ln(x) = 0 sur ]0 ; 2[ ⟺ ln[(…)×(…)] = 0 ⟺ (…)×(…) = … ⟺ … = … ⟺ … = 0 ⟺
