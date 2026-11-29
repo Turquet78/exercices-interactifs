@@ -366,6 +366,51 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
 
+### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v546)
+
+Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
+côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
+devant ln 4), « dans les tableaux de variation accepter une valeur approchée à
+2 dixièmes près ».
+
+**L'étiquette 𝒞f′** (`lnsEtiquette`) se pose sur la figure, dans un cartouche
+du fond de page, à côté d'un point de la courbe pris vers la droite : la
+boîte doit rester dans le cadre, loin des deux axes et de la courbe elle-même
+(échantillonnée). Sans place collée à la courbe, la place libre la plus proche
+d'elle. Le graphique porte aussi une légende au-dessus : « Voici la courbe
+𝒞f′ de la fonction dérivée f′ ». Essayé sur 24 courbes tirées dans Chromium :
+chacune a son étiquette ; le premier jet en laissait deux sans (courbes
+raides), et posait le cartouche sur le « 3 » de l'axe.
+
+**La tolérance de 0,2 ne vaut que pour la case du tableau** (`tol` sur
+`lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
+pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
+valeur exacte, et l'aide le dit des deux côtés.
+
+### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v546)
+
+Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
+trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
+plus accepter que si l'exposant est 1 de ne rien mettre ; retenir la règle
+pour le 1 en exposant dans tous les exercices ».
+
+**La division** : dès que le coefficient p de ln u (ou de e^(cx)) vaut 2, −2, 3
+ou −3, une ligne s'ajoute entre « p ln u ≥ □ » et « ln u ≤ □ » :
+« ln u ≤ □/□ » (`FR`, cases `fn`/`fd`), le sens déjà changé si p < 0, comme
+sur la fiche. La fraction se juge d'abord en entier — −2/−2, 2/2, 4/4 sont
+justes pour 1 — sinon chaque case contre la sienne (−q en haut, p en bas). Pas
+de ligne de division pour p = −1 (la fiche écrit −ln x ≥ … ⟺ ln x ≤ …), ni
+quand q = 0 (rien à diviser).
+
+**L'exposant 1** (`exp1`) : la case d'exposant dont la valeur attendue est 1
+peut rester vide — elle est jugée juste à la vérification, jamais en direct
+(une case vide qui bleuirait en soutien donnerait la réponse), et porte
+`data-facultatif` pour que la boîte « Il reste des cases vides » ne la compte
+pas. L'aide le dit : « un exposant égal à 1 peut ne pas s'écrire ». Essayé
+dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
+vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
+dénominateur rouge.
+
 ## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
@@ -418,47 +463,85 @@ l'autre.
 
 **Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
 
-### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v544)
+## {ln-equation-produit} (9.3.2, v545) : ln(u) + ln(v) = …, le trinôme et Δ
 
-Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
-côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
-devant ln 4), « dans les tableaux de variation accepter une valeur approchée à
-2 dixièmes près ».
+Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
+ln(x) = 0 sur ]0 ; 2[ ⟺ ln[(…)×(…)] = 0 ⟺ (…)×(…) = … ⟺ … = … ⟺ … = 0 ⟺
+x = … avec Δ = … » et sa « Question 2 : ln x + ln(x − 10) = ln 3 + ln 7 » :
+« créer un exercice dans ln, comme le pdf ; les solutions seront entières et
+relatives ; on fera comme dans le 9.2.1, un mode avec étapes ou sans étape ;
+dans les étapes on écrira si on attend un développement ; pour le mode sans
+étape on acceptera toutes les équations équivalentes, et on pourra sauter des
+étapes ». Deuxième exercice de la partie 3 « Équations » du thème 9, après le 9.3.1 :
+les deux exercices ont été écrits le même jour par deux sessions, sous le même
+identifiant ; celui-ci a pris {ln-equation-produit} et le numéro 9.3.2.
 
-**L'étiquette 𝒞f′** (`lnsEtiquette`) se pose sur la figure, dans un cartouche
-du fond de page, à côté d'un point de la courbe pris vers la droite : la
-boîte doit rester dans le cadre, loin des deux axes et de la courbe elle-même
-(échantillonnée). Sans place collée à la courbe, la place libre la plus proche
-d'elle. Le graphique porte aussi une légende au-dessus : « Voici la courbe
-𝒞f′ de la fonction dérivée f′ ». Essayé sur 24 courbes tirées dans Chromium :
-chacune a son étiquette ; le premier jet en laissait deux sans (courbes
-raides), et posait le cartouche sur le « 3 » de l'axe.
+**La forme** : ln(a₁x + b₁) + ln(a₂x + b₂) = 0, = ln K ou = ln p + ln s, sur
+l'intervalle I où les deux ln existent — donné par l'énoncé, comme sur la
+fiche. a₁, a₂ = ±1 : le produit est un trinôme de coefficient ±1, ses racines
+sont entières dès que Δ est un carré de la bonne parité. `lneCandidats`
+énumère toutes les équations dont au moins une racine est dans I, aucune
+au-delà de 12 en valeur absolue (b de −6 à 6). La Question 2 de la fiche
+elle-même n'en fait pas partie : x² − 10x − 21 = 0 a Δ = 184, ses racines ne
+sont pas entières.
 
-**La tolérance de 0,2 ne vaut que pour la case du tableau** (`tol` sur
-`lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
-pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
-valeur exacte, et l'aide le dit des deux côtés.
+| famille | second membre | I | ce qu'elle montre |
+|---|---|---|---|
+| `zero` | 0 | borné | Δ = 0, racine double — la fiche, ]0 ; 2[ ; avec a = ±1 c'est le SEUL visage possible de « = 0 » (11 équations) |
+| `som` | ln p + ln s | non borné | une racine dans I, l'autre écartée — la Question 2 |
+| `int` | ln K | borné, Δ > 0 | une ou deux solutions dans I |
+| `mix` | ln K ou ln p + ln s | l'un ou l'autre | |
 
-### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v545)
+**Avec les étapes** — la chaîne de la fiche, chaque ligne nommant ce qu'elle
+attend à droite : ln[(□) × (□)] = ln(□) « ← ln a + ln b = ln(a × b) », puis
+(□) × (□) = □ « ← ln A = ln B ⟺ A = B » (ou « ln A = 0 ⟺ A = 1 »), puis
+□ = □ « ← **développe** le membre de gauche », □ = 0 « ← passe tout dans le
+membre de gauche, puis **réduis** », Δ = □, x₁ = □ et x₂ = □ (x₀ quand Δ = 0),
+et S = {□} « ← ne garde que les racines qui sont dans I ». Toutes les cases sont des champs MathLive.
+Chaque case se juge seule (`lneVerdictsEtapes`) : un facteur vaut u ou v
+(la paire dans l'ordre que l'on veut, « 2 − x » pour « −x + 2 ») ; le
+DÉVELOPPÉ vaut u × v et n'est qu'une somme de monômes (`lneMonomes` : une
+parenthèse qui porte une somme le refuse) ; le RÉDUIT vaut λ(u × v − K), un
+terme par degré — λ libre, si bien que « x² − 2x + 1 = 0 » est juste là où
+la fiche attend « −x² + 2x − 1 = 0 », et Δ est alors attendu à λ² près.
 
-Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
-trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
-plus accepter que si l'exposant est 1 de ne rien mettre ; retenir la règle
-pour le 1 en exposant dans tous les exercices ».
+**Sans étape** — la feuille commune (`mlFeuille`), chaque ligne préfixée de
+« ⟺ » (`test.lneLignes` voyage dans la pause, comme au 9.2.1). Une ligne est
+juste quand l'équation qu'elle écrit est ÉQUIVALENTE sur I : vraie en chaque
+solution, fausse en une grille de points de I écartés des racines (41 points
+d'un intervalle borné ; 46 d'une demi-droite, jusqu'à 211 unités du bord).
+Les membres sont lus par `lndLire`, celui du 9.2.1, ouvert à d'autres lettres
+(`lndLire(lx, 'xe')` ; son défaut, « abex », est celui du 9.3.1) ; « A = B = C » demande que
+les trois membres soient égaux. Une ligne peut écrire « … ou … » (union),
+« ⟺ » à l'intérieur (chaque morceau jugé), « Δ = … » (le Δ du trinôme, ou
+λ²Δ pour λ entier ; un membre en a, b, c est la formule, sauté), « x₁ = … »
+(une racine du trinôme, même hors de I), « S = {…} ». La dernière ligne doit
+donner les solutions : « x = n », « x = n ou x = m », « S = {…} » — ni plus,
+ni moins : « x = −3 ou x = 3 » est juste sur ]2 ; +∞[ (−3 n'y est pas) mais
+n'est pas la conclusion.
 
-**La division** : dès que le coefficient p de ln u (ou de e^(cx)) vaut 2, −2, 3
-ou −3, une ligne s'ajoute entre « p ln u ≥ □ » et « ln u ≤ □ » :
-« ln u ≤ □/□ » (`FR`, cases `fn`/`fd`), le sens déjà changé si p < 0, comme
-sur la fiche. La fraction se juge d'abord en entier — −2/−2, 2/2, 4/4 sont
-justes pour 1 — sinon chaque case contre la sienne (−q en haut, p en bas). Pas
-de ligne de division pour p = −1 (la fiche écrit −ln x ≥ … ⟺ ln x ≤ …), ni
-quand q = 0 (rien à diviser).
+**Le mot « ou » a son bouton.** Tapé au clavier, il se colle aux lettres
+(« −1oux », vu à la première capture) : le bouton « ou » insère
+`\text{ ou }` dans la ligne où était le curseur et remet le champ en mode
+mathématique — sans ce `mode='math'`, « x = 4 » tapé ensuite s'écrivait dans
+le texte. Le juge lit aussi « ou » tapé lettre à lettre.
 
-**L'exposant 1** (`exp1`) : la case d'exposant dont la valeur attendue est 1
-peut rester vide — elle est jugée juste à la vérification, jamais en direct
-(une case vide qui bleuirait en soutien donnerait la réponse), et porte
-`data-facultatif` pour que la boîte « Il reste des cases vides » ne la compte
-pas. L'aide le dit : « un exposant égal à 1 peut ne pas s'écrire ». Essayé
-dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
-vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
-dénominateur rouge.
+**Essayé dans Chromium** : une copie juste des étapes vaut 11 cases sur 11
+(Δ = 0) ; une copie où seule la case Δ est remplie, fausse, la rougit avec
+100 à côté, et les douze autres reçoivent leur correction en vert ; en « Sans
+étape », trois lignes tapées au clavier (« −x² + 4x + 5 = 5 », « −x² + 4x
+= 0 », « x = 0 ou x = 4 » par le bouton) sont bleues et la question parfaite ;
+une ligne « x = 100 » seule rougit, et « S = { … } : x = … » s'écrit en vert
+sous la feuille.
+
+### Puis les deux règles des nouveaux exercices (v546)
+
+Avant la fusion, deux règles posées le même jour par Turquet pour tout nouvel
+exercice ont été appliquées. **Une case de nombre accepte un calcul suivi de son
+résultat** (« 4 + 21 = 25 », règle des résolutions d'équation, venue du 9.3.1) :
+K, Δ et les racines sont des champs MathLive, et `lneMembresNombre` lit chaque
+membre de la chaîne. Tous doivent valoir la réponse, si bien que « 4 + 21 = 26 »
+est faux. **Une parenthèse qui entoure une case a la hauteur de la case** : les
+parenthèses et le crochet de « ln[(□) × (□)] » sont des `span.lne-par`, comme
+`lnd-par` au 9.2.1. La classe commune `.par-case` annoncée n'était pas encore
+dans `main` à la fusion.
