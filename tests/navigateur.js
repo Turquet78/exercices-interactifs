@@ -18368,8 +18368,8 @@ if(require.main === module) (async () => {
         vecsDecales.length === 0, vecsDecales.length + ' écran(s) — ' + vecsDecales.slice(0, 3).join(' | '));
       /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES : un exercice ajouté
          demain est couvert sans rien déclarer ; un exercice antérieur à la
-         règle (novembre 2026) se déclare — et la déclaration devenue fausse
-         (l'exercice corrigé) rougit, pour qu'on la retire. */
+         règle (novembre 2026) se déclare — et celui qui ne montre plus de
+         parenthèse basse est signalé, pour qu'on vérifie et qu'on le retire. */
       {
         const ant = ((P.parenthesesCases || {}).anterieurs) || [];
         const idsPar = Object.keys(parsParId), nPar = idsPar.reduce((a, i) => a + parsParId[i].n, 0);
@@ -18384,8 +18384,11 @@ if(require.main === module) (async () => {
           nPar > 0 && fautifs.length === 0,
           nPar === 0 ? 'aucune parenthèse collée à une case : le contrôle ne mesure rien'
             : fautifs.length + ' exercice(s) — ' + fautifs.slice(0, 3).join(' | '));
-        if(ant.length) verifier('les exercices déclarés antérieurs à la règle des parenthèses la manquent toujours',
-          corriges.length === 0, corriges.length + ' exercice(s) désormais conforme(s) : retire-les de parenthesesCases.anterieurs — ' + corriges.slice(0, 5).join(', '));
+        /* un exercice ancien sans parenthèse basse sur CETTE visite n'est pas
+           prouvé corrigé : ses énoncés sont tirés, et un seul tirage ne montre
+           pas toutes ses lignes (le 8.1.1 et le 5.4.2 de la Terminale n'en
+           montrent une qu'une fois sur plusieurs). On le SIGNALE, sans rougir. */
+        if(corriges.length) console.log('   ℹ parenthèses : ' + corriges.length + ' exercice(s) déclaré(s) antérieur(s) sans parenthèse basse sur cette visite — peut-être corrigé(s), à vérifier sur plusieurs tirages avant de les retirer de parenthesesCases.anterieurs : ' + corriges.slice(0, 6).join(', '));
       }
       verifier('un signe posé à côté d\'une fraction tombe sur son trait',
         dechires.length === 0, dechires.slice(0, 3).join(' | '));

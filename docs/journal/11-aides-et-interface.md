@@ -1330,9 +1330,12 @@ en bas, et f( □ ) se lit comme f suivi d'un cadre.
   Première et 15 de la Seconde qui gardent la parenthèse du texte : ils sont
   NOMMÉS dans `tests/profils.js` (`parenthesesCases.anterieurs`), pas
   dispensés en silence. Un exercice ajouté demain est mesuré sans rien
-  déclarer ; un exercice d'ici corrigé fait rougir sa déclaration (« les
-  exercices déclarés antérieurs à la règle des parenthèses la manquent
-  toujours »), pour qu'on l'en retire. Le 9.2.1 et le 8.1.1 de la Terminale,
+  déclarer ; un exercice d'ici qui ne montre plus de parenthèse basse est
+  SIGNALÉ (une ligne « ℹ parenthèses »), sans rougir : ses énoncés sont tirés,
+  et une seule visite ne montre pas toutes ses lignes — le 8.1.1 et le 5.4.2
+  n'ont montré la leur qu'au second passage. La liste a donc été dressée sur
+  huit tirages de chaque exercice (un relevé hors banc, qui démarre chaque
+  exercice huit fois et mesure comme lui). Le 9.2.1 et le 8.1.1 de la Terminale,
   déjà à hauteur, sont les témoins de la mesure ; le 9.1.2, ajouté la veille
   par une autre session, est dans la liste.
 
