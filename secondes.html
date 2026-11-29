@@ -1629,6 +1629,9 @@
   .pce-fig{display:flex;justify-content:center;margin:2px 0 10px}
   .pce-fig:empty{display:none}
   .pce-img{width:230px;max-width:62%;height:auto;border-radius:6px}
+  .pce-tester{margin:8px 0 0}
+  .pce-tests{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:.95em;color:var(--ink-soft)}
+  .pce-tests li.fait{color:var(--ink)}
   .pce-def-g{display:grid;grid-template-columns:repeat(3,max-content);column-gap:4em;row-gap:16px;margin:12px 0 6px 1em;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;white-space:pre;overflow-x:auto}
   .pfi-img{width:340px;max-width:80%;height:auto;border-radius:6px}
   .pfi-fonction{display:block;text-align:center;font-size:1.45em;font-weight:400;margin:4px 0 12px}
@@ -10409,7 +10412,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=759;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=760;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -49503,20 +49506,22 @@ const PCE_NB=3;
 const PCE_IMG='dessins/secondes/python-if-else.webp';
 /* v : la variable entière ; quoi / si : les mots de l'énoncé ; n : le seuil ;
    oui : la phrase quand v < n, non : sinon ; inv : la question du modèle ;
+   to / tn : la réponse à donner pour tester chaque branche (« un âge
+   mineur », « un âge majeur ») ;
    mq : les mots dont la question de l'élève doit parler (un seul suffit) ;
    ko / kn : les mots clés de la phrase oui / non — tous ceux de « oui »,
    aucun de « non » —, le repli quand la phrase n'est pas assez semblable. */
 const PCE_SITUATIONS=[
-  {v:'age', quoi:'l\'âge de l\'utilisateur', si:'l\'age est plus petit que', n:18, oui:'Tu es mineur.', ouiE:'Tu es mineur', non:'Tu es majeur.', inv:'Quel est ton âge ? ', mq:['age','ans'], ko:{oui:['mineur'],non:['majeur']}, kn:{oui:['majeur'],non:['mineur']}},
-  {v:'note', quoi:'la note de l\'élève', si:'la note est plus petite que', n:10, oui:'Tu n\'as pas la moyenne.', non:'Tu as la moyenne.', inv:'Quelle est ta note ? ', mq:['note'], ko:{oui:['pas','moyenne'],non:[]}, kn:{oui:['moyenne'],non:['pas']}},
-  {v:'taille', quoi:'la taille de l\'enfant en cm', si:'la taille est plus petite que', n:140, oui:'Tu ne peux pas monter dans le manège.', non:'Tu peux monter dans le manège.', inv:'Quelle est ta taille en cm ? ', mq:['taille','mesure','cm','grand'], ko:{oui:['pas','monter'],non:[]}, kn:{oui:['monter'],non:['pas']}},
-  {v:'temperature', quoi:'la température de l\'eau en degrés', si:'la température est plus petite que', n:0, oui:'L\'eau gèle.', non:'L\'eau ne gèle pas.', inv:'Quelle est la température de l\'eau ? ', mq:['temperature','degre','eau'], ko:{oui:['gele'],non:['pas']}, kn:{oui:['gele','pas'],non:[]}},
-  {v:'heure', quoi:'l\'heure qu\'il est', si:'l\'heure est plus petite que', n:12, oui:'Bonjour !', non:'Bon après-midi !', inv:'Quelle heure est-il ? ', mq:['heure'], ko:{oui:['bonjour'],non:['midi']}, kn:{oui:['midi'],non:['bonjour']}},
-  {v:'points', quoi:'le nombre de points du joueur', si:'le nombre de points est plus petit que', n:100, oui:'Tu as perdu.', non:'Tu as gagné !', inv:'Combien de points as-tu ? ', mq:['points','score'], ko:{oui:['perdu'],non:['gagne']}, kn:{oui:['gagne'],non:['perdu']}}
+  {v:'age', quoi:'l\'âge de l\'utilisateur', si:'l\'age est plus petit que', n:18, oui:'Tu es mineur.', ouiE:'Tu es mineur', non:'Tu es majeur.', inv:'Quel est ton âge ? ', to:'un âge mineur', tn:'un âge majeur', mq:['age','ans'], ko:{oui:['mineur'],non:['majeur']}, kn:{oui:['majeur'],non:['mineur']}},
+  {v:'note', quoi:'la note de l\'élève', si:'la note est plus petite que', n:10, oui:'Tu n\'as pas la moyenne.', non:'Tu as la moyenne.', inv:'Quelle est ta note ? ', to:'une note plus petite que 10', tn:'une note de 10 ou plus', mq:['note'], ko:{oui:['pas','moyenne'],non:[]}, kn:{oui:['moyenne'],non:['pas']}},
+  {v:'taille', quoi:'la taille de l\'enfant en cm', si:'la taille est plus petite que', n:140, oui:'Tu ne peux pas monter dans le manège.', non:'Tu peux monter dans le manège.', inv:'Quelle est ta taille en cm ? ', to:'une taille plus petite que 140 cm', tn:'une taille de 140 cm ou plus', mq:['taille','mesure','cm','grand'], ko:{oui:['pas','monter'],non:[]}, kn:{oui:['monter'],non:['pas']}},
+  {v:'temperature', quoi:'la température de l\'eau en degrés', si:'la température est plus petite que', n:0, oui:'L\'eau gèle.', non:'L\'eau ne gèle pas.', inv:'Quelle est la température de l\'eau ? ', to:'une température négative', tn:'une température de 0 ou plus', mq:['temperature','degre','eau'], ko:{oui:['gele'],non:['pas']}, kn:{oui:['gele','pas'],non:[]}},
+  {v:'heure', quoi:'l\'heure qu\'il est', si:'l\'heure est plus petite que', n:12, oui:'Bonjour !', non:'Bon après-midi !', inv:'Quelle heure est-il ? ', to:'une heure avant 12', tn:'une heure de 12 ou plus', mq:['heure'], ko:{oui:['bonjour'],non:['midi']}, kn:{oui:['midi'],non:['bonjour']}},
+  {v:'points', quoi:'le nombre de points du joueur', si:'le nombre de points est plus petit que', n:100, oui:'Tu as perdu.', non:'Tu as gagné !', inv:'Combien de points as-tu ? ', to:'moins de 100 points', tn:'100 points ou plus', mq:['points','score'], ko:{oui:['perdu'],non:['gagne']}, kn:{oui:['gagne'],non:['perdu']}}
 ];
 function pceBuildQuestions(){
   const n=Math.min(dmNbQuestions(PCE_NB), PCE_SITUATIONS.length);
-  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCE_SITUATIONS.length-1), t:['','','']}; });
+  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PCE_SITUATIONS.length-1), t:['','',''], ex:[0,0]}; });
 }
 function pceSit(q){ return PCE_SITUATIONS[q.s]||PCE_SITUATIONS[0]; }
 /* Les trois trous du programme donné (version 752, demande de Turquet,
@@ -49600,7 +49605,20 @@ function pceEnonceHTML(q){
     +'<ul class="pyd-puces">'
     +'<li>demande '+esc(S.quoi)+' et met le résultat dans la variable entière '+esc(S.v)+'.</li>'
     +'<li><b>Si</b> '+esc(S.si)+' '+S.n+' <b>Alors</b> il affiche "'+esc(S.ouiE||S.oui)+'" <b>Sinon</b> il affiche "'+esc(S.non)+'"</li>'
-    +'</ul>';
+    +'</ul>'
+    +'<p class="pce-tester">Puis exécuter le programme pour le tester&nbsp;: une fois avec '+esc(S.to)+', une fois avec '+esc(S.tn)+'.</p>';
+}
+/* Les deux essais demandés (version 760) : cochés seuls quand une exécution
+   va au bout avec une réponse de la branche — sous le seuil, puis au-dessus. */
+function pceEx(q){ return Array.isArray(q.ex)?[q.ex[0]?1:0, q.ex[1]?1:0]:[0,0]; }
+function pceTestsHTML(q){
+  const S=pceSit(q), e=pceEx(q);
+  const li=function(i, quoi){ return '<li id="pceTest'+i+'" class="'+(e[i]?'fait':'')+'"><span class="pce-coche" aria-hidden="true">'+(e[i]?'✅':'⬜')+'</span> exécuté avec '+esc(quoi)+'</li>'; };
+  return '<ul class="pce-tests" id="pceTests" aria-label="les essais du programme">'+li(0, S.to)+li(1, S.tn)+'</ul>';
+}
+function pceMajTests(){
+  const q=test.questions[test.idx], h=$('pceTests'); if(!q||!h) return;
+  h.outerHTML=pceTestsHTML(q);
 }
 /* Le programme donné, colorié, ses trois textes en trous à la chasse du code. */
 function pceProgHTML(q){
@@ -49648,6 +49666,7 @@ function renderPCE(){
     +'<p class="py-label">Le programme</p>'
     +pceProgHTML(q)
     +'<div class="py-runrow"><button class="btn btn-ghost" id="pceRun" type="button" onclick="pceExecuter()">▶ Exécuter le programme</button></div>'
+    +pceTestsHTML(q)
     +'<p class="py-label">La console</p>'
     +'<pre class="py-console" id="pceConsole"></pre></div>'
     +'<div id="pceModele"></div>'
@@ -49668,6 +49687,7 @@ function pceSaisie(){
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
   q.t=pceChamps().map(function(inp){ return inp?inp.value:''; });
+  if(pceEx(q).some(Boolean)){ q.ex=[0,0]; pceMajTests(); }   /* un texte changé : les essais sont à refaire */
   if(_pceRep){ _pceRep=null; const c=$('pceConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pceSaveTimer); _pceSaveTimer=setTimeout(autoSave,1000);
 }
@@ -49697,9 +49717,13 @@ function pcePas(){
     try{ inp.focus(); }catch(e){}
     return;
   }
-  _pceRep=null;
+  const reps=_pceRep; _pceRep=null;
   if(err){ c.textContent=(err.sortie||'')+'Erreur : '+(err.message||err); c.classList.add('py-err'); }
-  else c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
+  else {
+    c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
+    const x=reps&&reps.length?parseInt(String(reps[0]).trim(),10):NaN, S=pceSit(q);
+    if(!isNaN(x) && /^\s*[-+]?\d+\s*$/.test(String(reps[0]))){ const e=pceEx(q); e[x<S.n?0:1]=1; q.ex=e; pceMajTests(); clearTimeout(_pceSaveTimer); _pceSaveTimer=setTimeout(autoSave,1000); }
+  }
 }
 function pceExecuter(){
   if(test.locked) return;
@@ -49737,7 +49761,8 @@ function checkPCE(live){
   });
   test.score+=nbOk;
   if(tout){
-    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Les trois textes sont justes.';
+    const e=pceEx(q), manque=[e[0]?'':S.to, e[1]?'':S.tn].filter(Boolean);
+    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Les trois textes sont justes.'+(manque.length?' La prochaine fois, teste aussi le programme avec '+manque.join(' et avec ')+'.':'');
     fb.className='mp-feedback good';
   } else {
     const faux=d.some(function(x){ return !x.ok && !x.vide; });
@@ -49755,7 +49780,7 @@ function checkPCE(live){
 function nextPCE(){ if(test.idx<test.questions.length-1){ test.idx++; renderPCE(); autoSave(); } else finishTest(); }
 function ctxPce(q){
   const S=pceSit(q), t=pceChamps().every(Boolean)?pceChamps().map(function(x){ return x.value; }):pceTextes(q);
-  let c='Le programme Python est DONNÉ : '+S.v+' = int(input("........")) puis if '+S.v+' < '+S.n+' : print ("........") else : print ("........"). L’élève doit seulement écrire les trois textes entre les guillemets, à la place des pointillés : la question posée par input (elle doit demander '+S.quoi+'), la phrase affichée sous le if (quand '+S.v+' est plus petit que '+S.n+') et celle affichée sous le else. L’énoncé donne les deux phrases : « '+S.oui+' » et « '+S.non+' ». Les fautes d’orthographe, les majuscules et les textes semblables sont acceptés. La définition de la fiche : if age < 18 : print("Tu es mineur.") else : print("Tu es majeur.") signifie si age < 18 alors afficher "Tu es mineur." sinon afficher "Tu es majeur.". Il peut exécuter le programme : la console lui pose la question et il y répond.\n';
+  let c='Le programme Python est DONNÉ : '+S.v+' = int(input("........")) puis if '+S.v+' < '+S.n+' : print ("........") else : print ("........"). L’élève doit seulement écrire les trois textes entre les guillemets, à la place des pointillés : la question posée par input (elle doit demander '+S.quoi+'), la phrase affichée sous le if (quand '+S.v+' est plus petit que '+S.n+') et celle affichée sous le else. L’énoncé donne les deux phrases : « '+S.oui+' » et « '+S.non+' ». Les fautes d’orthographe, les majuscules et les textes semblables sont acceptés. La définition de la fiche : if age < 18 : print("Tu es mineur.") else : print("Tu es majeur.") signifie si age < 18 alors afficher "Tu es mineur." sinon afficher "Tu es majeur.". Il doit ensuite exécuter le programme pour le tester, une fois avec '+S.to+', une fois avec '+S.tn+' : la console lui pose la question et il y répond.\n';
   c+='Ce que l’élève a écrit : question « '+(t[0].trim()||'(rien)')+' », phrase du if « '+(t[1].trim()||'(rien)')+' », phrase du else « '+(t[2].trim()||'(rien)')+' ».\n';
   const d=[0,1,2].map(function(i){ return pceTrou(i, t[i], q); }), dits=d.map(function(x){ return x.dit; }).filter(Boolean);
   if(d.every(function(x){ return x.ok; })) c+='Ses trois textes conviennent. ';
