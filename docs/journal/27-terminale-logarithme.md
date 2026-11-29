@@ -300,7 +300,7 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
-## {ln-equation-produit} (9.3.2, v541) : ln(u) + ln(v) = …, le trinôme et Δ
+## {ln-equation-produit} (9.3.2, v542) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
 ln(x) = 0 sur ]0 ; 2[ ⟺ ln[(…)×(…)] = 0 ⟺ (…)×(…) = … ⟺ … = … ⟺ … = 0 ⟺
