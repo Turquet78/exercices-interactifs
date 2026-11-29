@@ -7492,7 +7492,7 @@ par ligne, le dialogue de la console, la copie juste (5 et 6 cases), la case
 fausse, les cases vides, le soutien ; la comparaison des modèles à CPython
 reste.
 
-## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v753)
+## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v754)
 
 Demande de Turquet : « et ensuite le 6.7.4 pareil, mais il faudra mettre
 compléter le If .... < ..... correctement aussi ». Le prix d'une place de
