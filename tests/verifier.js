@@ -46471,7 +46471,7 @@ function pythonQcmErreur(w, P){
   verifierEval(w, nom + ' : il suit le bonus {python-if-plus-grand-trois} dans le sous-thème 6.7, numéroté ' + NUM + ', et rien d’autre ne bouge ; la séance compte ' + NB + ' questions, la fiche d’abord, toutes différentes', `(function(){
     const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
-    if(!st||st.ids[st.ids.length-1]!=="${ID}"||st.ids.indexOf("python-if-plus-grand-trois")!==st.ids.length-2) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
+    if(!st||st.ids.indexOf("python-if-plus-grand-trois")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand-trois")+1) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     if(PZR_NB!==${NB}) vus.push("PZR_NB vaut "+PZR_NB);

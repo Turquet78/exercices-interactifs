@@ -7634,3 +7634,7 @@ autres exercices au même rang : {python-qcm-erreur} (#1258, fusionné le
 premier, 6.7.9, v763) et {python-if-qcm} (#1254). Il passe donc en 6.7.10,
 derrière {python-qcm-erreur}, en v764 ; le contrôle de numérotation vérifie
 aussi que le 6.7.9 n'a pas bougé.
+Le contrôle de place de {python-qcm-erreur} exigeait qu'il soit le DERNIER
+du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
+vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
+rougit toujours).
