@@ -705,3 +705,11 @@ cases de solution des 9.7, 9.9, 9.10 et 9.12 prennent le format des chaînes
 moteur commun (`eqxCheck`) — seulement sur une case `eqx-chin`, sans quoi une
 équation fausse (« x + 3 = 10 ») se lirait comme une chaîne d'égalités
 illisible.
+
+*Et le 9.13, le même jour* : « dans le 9.13 accepter aussi les divisions
+fractionnaires dans les cases avec un égale et la solution de la division ».
+Chaque membre d'une ligne passe d'abord par `eqxChaine` : « x = 32/8=4 » se lit
+« x = 4 », et finit le calcul ; « x = −20/2=−9 » est faux, et le message le
+nomme (« À la ligne 2, « −20/2=−9 » est faux : −20/2 = −10. ») au lieu de dire
+la ligne non équivalente. Le pavé des tablettes y gagne « = ». Le « calcule … »
+du message de fin montre le dernier maillon de la chaîne.

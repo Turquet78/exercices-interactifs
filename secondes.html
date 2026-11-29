@@ -95489,6 +95489,11 @@ function eqwJugeLigne(g, d, q){
   const r={vide:!g && !d, demi:(!g)!==(!d)};
   if(r.vide || r.demi) return r;
   const net=function(s){ return s.replace(/÷/g,'/').replace(/:/g,'/'); };
+  /* un membre peut être un calcul suivi de son résultat, « 32/8=4 » : chaque
+     maillon doit valoir le même, et la ligne se lit avec le dernier */
+  const gc=eqxChaine(net(g)), dc=eqxChaine(net(d));
+  if(gc==null || dc==null){ r.chaine=eqxChainePourquoi(gc==null?net(g):net(d)); return r; }
+  g=gc; d=dc;
   const e=eqxLitEquation(net(g)+'='+net(d));
   r.lue=!!e;
   if(!e || Math.abs(e.A)<1e-9) return r;
@@ -95501,7 +95506,7 @@ function eqwJugeLigne(g, d, q){
 }
 function eqwRangee(i, val, cls){
   const v=val||['',''], dis=cls?' disabled':'', c=cls?' '+cls:'';
-  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + /"'
+  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + / ="'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(cote==='g'?'membre de gauche':'membre de droite')+' de la ligne '+(i+1)+'"'
     +(x?' value="'+esc(x)+'"':'')+dis+'>'; };
   return '<div class="eqw-rg" data-i="'+i+'"'+(i>0?' data-facultatif':'')+'><span class="eqw-lab">Donc :</span>'
@@ -95560,6 +95565,7 @@ function checkEqwAnswer(live){
   const derniere=ecrites[ecrites.length-1];
   const okLignes=ecrites.length>0 && ecrites.every(function(l){ return l.juste; });
   const okFin=!!(derniere && derniere.fin);
+  const reste=function(v){ const c=eqxChaine(String(v)); return c==null?String(v).trim():c; };
   const nCorrect=(okLignes?1:0)+(okFin?1:0), allOk=nCorrect===2;
   /* le pourquoi : la première ligne fausse, ou la fin qui manque */
   const fausse=ecrites.find(function(l){ return !l.juste; });
@@ -95568,11 +95574,12 @@ function checkEqwAnswer(live){
   if(!ecrites.length) pourquoi='Tu n’as écrit aucune ligne — la correction en propose une, en vert.';
   else if(fausse){
     if(fausse.demi) pourquoi='La ligne '+num(fausse)+' n’a qu’un membre : écris ce qui vient avant le « = » ET ce qui vient après.';
+    else if(fausse.chaine) pourquoi='À la ligne '+num(fausse)+', '+fausse.chaine;
     else if(!fausse.lue) pourquoi='Je n’arrive pas à lire la ligne '+num(fausse)+' : écris-la avec x, des nombres, les signes + et −, × ou / (une division par un nombre), sans parenthèses.';
     else pourquoi='La ligne '+num(fausse)+' n’est pas équivalente à l’équation de départ'+(fausse.sol!=null && Math.abs(fausse.sol*100-Math.round(fausse.sol*100))<1e-9?' : elle a pour solution x = '+eqxNb(fausse.sol)+', l’équation de départ x = '+eqxNb(S)+'.':', elle n’a pas la même solution.')
       +' Un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe de l’autre côté en division.';
   }
-  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+derniere.d.value.trim()+')':'')+'.';
+  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+reste(derniere.d.value)+')':'')+'.';
   /* les couleurs : la ligne juste en bleu, la fausse en rouge, une case vide jamais */
   lignes.forEach(function(l){
     if(l.vide){ eqwMarque(l.g); eqwMarque(l.d); return; }
