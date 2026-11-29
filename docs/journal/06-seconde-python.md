@@ -7554,6 +7554,9 @@ fichier, `#cases-texte-grandissent`, sur le modèle de
   1280 px, restait large quand l'écran passait à 390 px, et sortait du
   téléphone (« …et les quatre cases restent dans l'écran »). D'où aussi la
   remesure à chaque changement de taille de l'écran (`resize`) ;
+* `scrollWidth` d'une case ne compte pas sa marge de droite : la largeur se
+  complète jusqu'à ce que le texte tienne (le premier calcul laissait 9 px
+  cachés, et le contrôle l'a vu sur sept écrans) ;
 * effacée, elle reprend ses trois valeurs d'origine — jamais moins large
   qu'au départ ;
 * il agit à la frappe (`input`, en capture sur le document) ET quand la page

@@ -98660,6 +98660,13 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
        avec la case ; ailleurs, la case ne dépasse jamais sa ligne */
     if(el.closest('.pch-prog')){ el.style.maxWidth='none'; el.style.flex='0 0 auto'; }
     else { el.style.maxWidth='100%'; el.style.flex='0 1 auto'; }
+    /* scrollWidth d'une case ne compte pas sa marge de droite : on complète
+       jusqu'à ce que le texte tienne (deux passes suffisent) */
+    for(let k=0; k<3 && el.scrollWidth>el.clientWidth+1; k++){
+      const avant=el.clientWidth;
+      el.style.width=(parseFloat(el.style.width)+el.scrollWidth-el.clientWidth+2)+'px';
+      if(el.clientWidth<=avant) break;                     /* arrivée au bout de sa ligne */
+    }
   }
   const plusTard=typeof requestAnimationFrame==='function'
     ? function(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
