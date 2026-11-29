@@ -5840,6 +5840,24 @@ la console sur le programme complété, trois cases justes qui valent 3, le
 faux, le vide et le soutien ; `pythonTextesSemblables` juge désormais les
 phrases dans leurs trous. La comparaison des modèles à CPython reste.
 
+**Puis l'élève TESTE le programme : un âge mineur, un âge majeur** (6.7.1,
+version 760 — 755 à 759 pris sur `main` pendant la pause —, demande de Turquet, novembre 2026 : « demander d'exécuter avec un
+âge mineur et un âge majeur pour tester le programme »). L'énoncé finit par
+« Puis exécuter le programme pour le tester : une fois avec un âge mineur, une
+fois avec un âge majeur » (`S.to` / `S.tn`, à la situation : « une note plus
+petite que 10 », « une température négative »…). Sous « Exécuter », deux
+essais à cocher (`#pceTests`) se cochent SEULS quand une exécution va au bout
+avec une réponse entière de la branche — sous le seuil, puis le seuil ou
+au-dessus ; ils voyagent dans `q.ex` et se remettent à faire dès qu'un texte
+change. « Vérifier » n'est PAS fermé tant que les essais manquent : les bancs
+génériques (notes, pause) mènent chaque exercice sans répondre aux questions
+de la console, et un verrou les aurait laissés à la porte ; à la place, une
+copie juste rappelle l'essai oublié (« La prochaine fois, teste aussi le
+programme avec un âge majeur. »). Contrôle : `pythonIfElse`, section 4 —
+l'énoncé, les deux coches (12 puis 18), la remise à zéro sur un texte changé,
+« abc » qui ne coche rien, le rappel ; éprouvé par sabotage (la coche jamais
+posée rougit le contrôle).
+
 ## {python-if-plus-grand} — le plus grand des deux nombres (6.7.3, Condition if else)
 
 Demande de Turquet (octobre 2026) : « en seconde dans le sous thème
@@ -7524,7 +7542,7 @@ pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
 
-## Puis les cases des programmes ont grandi avec leur texte — tous les exercices Python (novembre 2026, v759)
+## Puis les cases des programmes ont grandi avec leur texte — tous les exercices Python (novembre 2026, v763)
 
 Capture de Turquet sur le 6.7.3, le lendemain de sa mise en ligne : l'élève
 avait tapé « Entrer le 1er nombre : » dans la case du texte de `input()`, et
@@ -7579,7 +7597,7 @@ Ce qu'aucun banc ne voit : une case très longue sur un téléphone en portrait
 pousse la fin de la ligne hors de l'écran — le programme défile alors de
 côté, comme il le faisait déjà pour une ligne de code longue.
 
-## Puis le 6.7.3 en trois temps, comme le PDF « python if » (novembre 2026, v759)
+## Puis le 6.7.3 en trois temps, comme le PDF « python if » (novembre 2026, v763)
 
 Demande de Turquet, PDF joint : « dans le 6.7.3, au début demander dans une
 première question de compléter logiquement la propriété : si x < y alors le

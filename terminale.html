@@ -5024,7 +5024,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=550;
+const APP_VERSION=552;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -11043,7 +11043,7 @@ function mlFeuille(opts){
     sheet.insertBefore(L.line, ref);
     if(mode==='redaction'){ L.mf._motsFR=true; L.mf.classList.add('mf-mots'); }   /* redaction en francais : liste blanche des raccourcis ; mf-mots marque la redaction (le clavier C de la Terminale la cherche) */
     if(window.mlDexp) window.mlDexp.upgrade(L.line);   /* clavier Terminale + correctifs communs */
-    if(mode==='redaction'){ try{ L.mf.mathModeSpace='\\;'; }catch(e){} }   /* barre d'espace = vraie espace */
+    if(mode==='redaction' || opts.espace){ try{ L.mf.mathModeSpace='\\;'; }catch(e){} }   /* barre d'espace = vraie espace (opts.espace : en mode calcul aussi) */
     L.mf.addEventListener('input', ()=>tenirCurseur(L.mf));
     L.mf.addEventListener('focusin', ()=>{ F.derniere=L.mf; });   /* la ligne où un bouton de symbole écrit */
     function ajouterApres(){ const now=Date.now(); if(L.lastAdd && now-L.lastAdd<350) return; L.lastAdd=now; F.ajouterLigne(F.lignes.indexOf(L)); }
@@ -23299,6 +23299,18 @@ function renderLNR(){
     }
   } else {
     if(window.mlDexp) window.mlDexp.upgrade($('lnrForm'));
+    /* « = » sort de la fraction : « 15/−3 = −5 » se tape d'un trait — sans
+       quoi MathLive range le « = » dans le dénominateur (\frac{15}{-3=-5}) */
+    $('lnrForm').querySelectorAll('math-field.lnr-mf').forEach(function(mf){
+      mf.addEventListener('beforeinput', function(ev){
+        if(ev.data!=='=' || mf.readOnly) return;
+        let lx=''; try{ lx=String(mf.getValue()); }catch(e){}
+        if(lx.indexOf('\\frac')<0) return;   /* aucune fraction : MathLive écrit « = » où il est */
+        ev.preventDefault();
+        try{ mf.executeCommand('moveToMathfieldEnd'); }catch(e){}
+        try{ mf.insert('=', {insertionMode:'replaceSelection', selectionMode:'after'}); }catch(e){}
+      });
+    });
     /* les cases en texte se jugent sous les doigts ; les champs MathLive à leur
        SORTIE (dexpLiveCheck route vers checkLNR(true)) — « 1 + 8 = » n'est pas
        faux, il n'est pas fini */
@@ -24034,7 +24046,8 @@ function lneMemeEnsemble(L, S){
 function lnePrep(lx){
   return String(lx==null?'':lx)
     .replace(/\\text\{([^{}]*)\}|\\mathrm\{([^{}]*)\}|\\operatorname\{([^{}]*)\}|\\textrm\{([^{}]*)\}/g,function(m,a,b,c,d){ const w=(a||b||c||d||''); return /^\s*(ln)\s*$/.test(w)?'\\ln ':' '+w+' '; })
-    .replace(/\\lor|\\vee/g,' ou ');
+    .replace(/\\lor|\\vee/g,' ou ')
+    .replace(/\\[;:, ]|\\quad|\\qquad|~/g,' ');   /* la barre d'espace écrit \; : une espace, rien d'autre */
 }
 function lneNumMembre(t){
   const n=lndLire(t,'xe'); if(!n) return NaN;
@@ -24076,18 +24089,19 @@ function lneJugerUne(A, s){
       return v.every(y=>Math.abs(y-v[0])<=1e-8*(1+Math.abs(v[0])));
     });
   };
-  const ok=A.S.every(vraie) && A.grille.every(x=>!vraie(x));
-  /* finie : « x = n » (ou « n = x »), autant que de solutions, ni plus ni moins */
-  let fini=false;
-  if(ok){
-    const vals=eqs.map(function(ms){
-      if(ms.length!==2) return NaN;
-      const [p,q]=ms, estX=n=>n.t==='v'&&n.n==='x';
-      const nb=n=>{ const v=lndEval(n,{x:NaN}); return (typeof v==='number'&&isFinite(v))?v:NaN; };
-      if(estX(p)) return nb(q); if(estX(q)) return nb(p); return NaN;
-    });
-    fini=vals.every(v=>!isNaN(v)) && lneMemeEnsemble(vals, A.S) && vals.length===A.S.length;
-  }
+  /* les valeurs écrites « x = n » (ou « n = x ») : NaN pour une autre équation */
+  const vals=eqs.map(function(ms){
+    if(ms.length!==2) return NaN;
+    const [p,q]=ms, estX=n=>n.t==='v'&&n.n==='x';
+    const nb=n=>{ const v=lndEval(n,{x:NaN}); return (typeof v==='number'&&isFinite(v))?v:NaN; };
+    if(estX(p)) return nb(q); if(estX(q)) return nb(p); return NaN;
+  });
+  const dansI=vals.filter(v=>!isNaN(v) && v>A.I.lo && v<A.I.hi);
+  /* une valeur de I qui n'est pas solution rend la ligne fausse, même entre deux points de la grille (x = 5 ou x = 6) */
+  const ok=A.S.every(vraie) && A.grille.every(x=>!vraie(x)) && dansI.every(v=>A.S.some(r=>Math.abs(r-v)<1e-9));
+  /* finie : des « x = n » dont les valeurs DANS I sont les solutions — « x = −1 ou x = 5 »
+     sur ]3 ; +∞[ conclut aussi, elle y équivaut à x = 5 (demande de Turquet, novembre 2026) */
+  const fini=ok && vals.every(v=>!isNaN(v)) && lneMemeEnsemble(dansI, A.S);
   return {ok:ok, fini:fini};
 }
 function lneJugerLigne(A, lx){
@@ -24166,7 +24180,7 @@ function lneFormHTML(q){
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’aux solutions (<i>x</i> = … ou <i>S</i> = {…}). Tu peux sauter des étapes : chaque équation équivalente sur <i>I</i> = '+A.Ihtml+' est acceptée.</p>'
       +'<div class="lne-outils"><button type="button" class="btn lne-ou" onmousedown="event.preventDefault()" onclick="lneInsererOu()" aria-label="écrire « ou » dans la ligne">« ou »</button></div>'
       +'<div class="dexp2-sheet pts-case" id="lneSheet"></div>'
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton.</p>';
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>';
   }
   return h;
 }
@@ -24206,7 +24220,7 @@ function renderLNE(){
   $('lneForm').innerHTML=lneFormHTML(q);
   lneFeuille=null;
   if(lneModeLib()==='libre'){
-    lneFeuille=mlFeuille({ conteneur:'lneSheet', mode:'calcul', prefixes:{premiere:'⟺', suite:'⟺'}, prefixesTexte:{premiere:'⟺', suite:'⟺'} });
+    lneFeuille=mlFeuille({ conteneur:'lneSheet', mode:'calcul', espace:true, prefixes:{premiere:'⟺', suite:'⟺'}, prefixesTexte:{premiere:'⟺', suite:'⟺'} });
     /* la feuille n'a aucun id : elle voyage dans test (le motif du 9.2.1) */
     const brouillon=Array.isArray(test.lneLignes)?test.lneLignes:null;
     if(brouillon&&brouillon.length) brouillon.forEach(function(v,i){

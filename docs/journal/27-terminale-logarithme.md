@@ -651,6 +651,38 @@ parenthèses et le crochet de « ln[(□) × (□)] » sont des `span.lne-par`, 
 `lnd-par` au 9.2.1. La classe commune `.par-case` annoncée n'était pas encore
 dans `main` à la fusion.
 
+### Puis les espaces, et « x = −1 ou x = 5 » qui conclut (v552)
+
+Demande de Turquet (29 novembre 2026), capture à l'appui : « il faut pouvoir
+écrire des espaces et accepter x = −1 ou x = 5 ⟺ x = 5 comme manière aussi de
+conclure ». La ligne s'affichait « x = −1oux = 5 » et la question était
+comptée fausse : −1 n'est pas dans I = ]3 ; +∞[.
+
+**La barre d'espace écrit une espace** dans la feuille « Sans étape » : la
+feuille commune prend l'option `espace:true`, qui pose `mathModeSpace = \;`
+en mode calcul comme en rédaction (les autres feuilles de calcul n'ont pas
+changé). `lnePrep` lit `\;`, `\:`, `\,`, `\ `, `\quad` comme une espace.
+
+**Une ligne de valeurs conclut quand ses valeurs DANS I sont les solutions** :
+« x = −1 ou x = 5 » sur ]3 ; +∞[ équivaut à x = 5, elle est donc la
+conclusion — l'équivalence sur I étant la règle de ce mode. Ce que le
+paragraphe ci-dessus disait de « x = −3 ou x = 3 » sur ]2 ; +∞[ est renversé.
+« x = 4 ou x = 5 » reste fausse (4 est dans I et n'est pas solution).
+**Et une valeur de I qui n'est pas solution rougit la ligne**, même quand
+elle tombe entre deux points de la grille : « x = 5 ou x = 6 » passait pour
+une équation équivalente (6 n'est sur aucun des 46 points), elle est fausse.
+
+Les cas (« x = 5 », « x = −1 ou x = 5 » écrite par le bouton, lettre à
+lettre ou entre des `\;`, « … ⟺ x = 5 », « (x − 1)(x − 3) = 8 » espacée,
+« x = 5 ou x = 6 », « x = 4 ou x = 5 », la racine double du 9.3.2 avec une
+valeur hors de ]0 ; 2[) ont été joués dans Chromium sur `lneJugerLigne`.
+Ils ne sont pas devenus un contrôle de `tests/verifier.js` : un banc partagé
+touché fait de la PR une PR des trois niveaux, qui passe seule dans la file —
+à ajouter avec la prochaine PR des bancs.
+
+Essayé dans Chromium : « x=-1 ou x=5 » tapé au clavier, espaces comprises,
+s'écrit `x=-1\;ou\;x=5` et la question est parfaite.
+
 ## {ln-resoudre-exp} (9.3.3, v546) : résoudre e^(…) − k = 0 avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre e^x − 2 = 0 sur
@@ -714,3 +746,17 @@ d'autres exercices, sans être encore codées sur `main` :
   attendue, « 2 + 2 = 5 » est faux ; la case grandit (`field-sizing: content`).
   La case finale MathLive lit de même « x = 3 + ln 2 = ln 2 + 3 » membre par
   membre, le x de tête mis à part.
+
+### 9.3.1 — « = » tapé après une fraction sort du dénominateur (v551, novembre 2026)
+
+Demande de Turquet sur capture : « 15/−3 = −5 » dans la dernière case. Le
+#1253 avait déjà fait des cases de nombres des champs MathLive (un calcul suivi
+de son résultat, `lnrValeur`) et rendu facultatif l'exposant 1 de e — mais
+au CLAVIER, « −15/−3=5 » tapé d'un trait s'écrivait « \frac{15}{-3=5} » :
+MathLive range le « = » dans le dénominateur où se trouve le curseur, et la
+case rougissait sur une copie juste. Un `beforeinput` sur chaque `lnr-mf`
+(`renderLNR`) envoie le curseur en fin de case avant d'écrire « = », dès que
+la case contient une fraction. Éprouvé dans Chromium : 4 cases justes sur 4,
+« −\frac{15}{-3}=5 ».
+
+**Puis l'éditeur ligne par ligne est redevenu le même aux trois niveaux** (Seconde v762, Première v491). La ligne `opts.espace` de `mlFeuille` n'avait été écrite qu'en Terminale : le contrôle « l’éditeur ligne par ligne est identique à celui de la Terminale » rougissait sur `main` pour la Première et la Seconde. La même ligne, commentaire compris, est recopiée dans les deux pages. Aucun exercice de ces deux niveaux ne passe `espace`, donc rien n'y change à l'écran.
