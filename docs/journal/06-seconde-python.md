@@ -7523,3 +7523,113 @@ nommés), l'écran et le programme écrit ligne par ligne, le if et ses deux
 pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
+
+## Puis les cases des programmes ont grandi avec leur texte — tous les exercices Python (novembre 2026, v759)
+
+Capture de Turquet sur le 6.7.3, le lendemain de sa mise en ligne : l'élève
+avait tapé « Entrer le 1er nombre : » dans la case du texte de `input()`, et
+la case, large de 20 caractères (`.pyt-texte{width:20ch}`), n'en montrait que
+« tre le 1er nombre : » — le début avait glissé hors du cadre. Demande :
+« permettre d'agrandir les cases quand le texte déborde pour tous les
+exercices python ».
+
+Toutes les largeurs de cases des programmes sont posées pour la mise en page
+À VIDE : `.pch-in` (20, 13, 9, 7 ou 12 ch selon le trou), `.pyv-in` (une
+largeur en ligne calculée), `.pyx-in` (la ligne entière, plafonnée à 560 px).
+Aucune ne sait ce que l'élève écrira. Plutôt que de les élargir une à une —
+ce qui aurait déplacé le défaut d'un caractère plus loin —, un filet en fin de
+fichier, `#cases-texte-grandissent`, sur le modèle de
+`#cases-math-grandissent` (Terminale, 6.2.1) :
+
+* il reconnaît les cases à leur classe (`.pch-in`, `.pyv-in`, `.pyx-in`) ou à
+  leur programme (toute case de texte d'un `.pyx-prog` ou d'un `.pch-prog`) :
+  un exercice Python ajouté demain est couvert sans rien déclarer ;
+* une case dont le texte déborde (`scrollWidth > clientWidth`) prend la
+  largeur de son texte, mais jamais plus que sa ligne (`max-width:100%`,
+  `flex:0 1 auto` : elle peut encore rétrécir) ; la ligne de code, en
+  `white-space:pre` dans un `.pch-prog` à défilement horizontal, s'allonge
+  avec elle. Le premier jet levait tout plafond (`max-width:none`,
+  `flex:0 0 auto`) : le banc navigateur l'a pris en défaut aussitôt — au
+  6.5.x des quatre opérations, la case de la ligne entière, élargie à
+  1280 px, restait large quand l'écran passait à 390 px, et sortait du
+  téléphone (« …et les quatre cases restent dans l'écran »). D'où aussi la
+  remesure à chaque changement de taille de l'écran (`resize`) ;
+* effacée, elle reprend ses trois valeurs d'origine — jamais moins large
+  qu'au départ ;
+* il agit à la frappe (`input`, en capture sur le document) ET quand la page
+  écrit elle-même dans la case : le setter `value` de `HTMLInputElement` est
+  enveloppé, mais n'agit que sur les cases du filet. C'est ce qui couvre la
+  reprise d'une pause et la correction écrite dans la case.
+
+Le contrôle est universel (banc navigateur, section 9, en entraînement, les
+niveaux à consoles Python) : sur chaque exercice, jusqu'à six cases vides d'un
+programme reçoivent une phrase longue ; chacune doit la montrer entière, puis,
+effacée, retrouver sa largeur au pixel près. Deux bords : aucune case coupée
+ni restée large, ET au moins une case a eu à grandir — sans quoi la phrase ne
+dépasse rien et le contrôle ne mesure rien.
+
+Ce qu'aucun banc ne voit : une case très longue sur un téléphone en portrait
+pousse la fin de la ligne hors de l'écran — le programme défile alors de
+côté, comme il le faisait déjà pour une ligne de code longue.
+
+## Puis le 6.7.3 en trois temps, comme le PDF « python if » (novembre 2026, v759)
+
+Demande de Turquet, PDF joint : « dans le 6.7.3, au début demander dans une
+première question de compléter logiquement la propriété : si x < y alors le
+plus grand est ……. sinon le plus grand est …. en proposant des solutions
+possibles. puis demander de compléter le programme qu'il faudra présenter
+comme le pdf joint. dans les cases qui sont des textes proposer des textes à
+mettre. dans les cases qui sont des variables ou des formules proposer
+différentes solutions. une fois que le programme est exécuté et qu'il est
+bon, demander des précisions sur certaines lignes du programme : float( dans
+les 2 premières lignes servent à avoir …… et proposer plusieurs solutions.
+if et else signifient : ……… »
+
+Chaque question a désormais TROIS TEMPS, chacun dans son cadre `.pyn-etape`,
+qui s'ouvrent l'un après l'autre ; un seul bouton « Vérifier » juge le temps
+ouvert, et la question ne se verrouille qu'au troisième :
+
+1. **La propriété** : « Si x < y alors le plus grand est [liste] sinon le plus
+   grand est [liste]. » Quatre propositions : les deux variables, leur somme,
+   « on ne peut pas savoir » (les lettres en italique mathématique, `𝑥`, la
+   règle d'une `<option>`). La somme et « on ne peut pas savoir » sont nommés.
+2. **Le programme du PDF** : `x = float(input("…"))`, `y = float(input("…"))`,
+   puis UN `print("…")` qui annonce le résultat, puis `if x < y :` /
+   `print(…)` / `else :` / `print(…)` — cinq pointillés (l'ancien programme
+   des coups de pouce en avait six, « texte », variable dans chaque `print`).
+   La case qui a le curseur montre SES propositions sous le programme
+   (`pxyProps`) : des textes justes et des pièges pour les textes (« Le plus
+   grand est : » dans une question de `input` est nommé : « le résultat
+   s'annonce plus bas, à la ligne 3 »), les deux variables, l'une entre
+   guillemets et une formule pour les `print`. Un clic écrit la proposition
+   et passe à la case suivante ; le bouton garde le curseur
+   (`pointerdown`/`mousedown` sans défaut). L'élève peut toujours écrire son
+   propre texte : les juges sont ceux du programme à trous (mots tolérés,
+   valeur de la variable dans sa branche).
+3. **Préciser deux lignes**, une fois le programme vérifié — et EXÉCUTÉ par la
+   page dans la console, avec les corrections à la place des fautes
+   (`pxySrcCorrige`) : « float( sert à avoir [un nombre décimal / un texte /
+   un nombre entier / le plus grand des deux nombres] », « if et else
+   signifient [si … sinon … / pour … jusqu'à … / tant que … fin / et … ou …] ».
+
+L'exécution « une fois le programme bon » est celle de la page, pas un geste
+exigé de l'élève : un temps qui attendrait que l'élève tape deux nombres
+dans la console bloquerait les bancs des notes et de la pause, qui mènent
+chaque exercice à sa fin par « Vérifier » et « Question suivante ». L'élève
+garde « ▶ Exécuter le programme » jusqu'à la fin du troisième temps.
+
+Neuf cases par question (2 + 5 + 2), chacune un point. Une liste fausse rougit
+et la bonne proposition s'écrit en vert à côté (`.pyt-cor`) ; vide, elle
+reçoit la bonne en vert. L'état vit dans la question : `q.ph` (le temps
+ouvert, 3 une fois verrouillée), `q.ch` (les listes), `q.tr` (les
+pointillés), `q.opts` (l'ordre des propositions, tiré avec la question — et
+rangé sous une clé de `CLE_HORS`, sans quoi deux questions aux mêmes
+variables mais à l'ordre différent auraient passé pour distinctes). Au
+redessin (reprise d'une pause), les temps passés se montrent corrigés et
+fermés, sans rien recompter (`pxyCorrigerTemps(q, k, false)`) ; une question
+d'avant les trois temps se complète (`pxyNormaliser`).
+
+Le premier essai du banc a trouvé un défaut : à la vérification du
+programme, la console exécutait encore la copie de l'élève (le temps n'était
+pas encore passé à 2 quand la console était remplie) — elle affichait le plus
+PETIT sous une faute ; elle exécute désormais toujours le programme corrigé.

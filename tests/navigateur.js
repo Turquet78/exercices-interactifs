@@ -17232,6 +17232,7 @@ if(require.main === module) (async () => {
       const svgSelectionnables = []; let nSvgVus = 0, nMfVus = 0;
       const corPyCopiables = [], enoncePyBloque = []; let nCorPy = 0;
       const casesEntreeMuettes = []; let nCasesEntree = 0;
+      const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
       for(const id of ids){
         for(const mode of ['train', 'soutien']){
           /* La rangée GÉNÉRIQUE survit aux redessins d'un écran PARTAGÉ : le
@@ -18185,6 +18186,39 @@ if(require.main === module) (async () => {
             });
             if(ent){ nCasesEntree += ent.n;
               if(ent.manque.length) casesEntreeMuettes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + ent.manque[0]); }
+            /* UNE CASE D'UN PROGRAMME PYTHON GRANDIT POUR MONTRER TOUT LE
+               TEXTE QUI Y EST ÉCRIT (#cases-texte-grandissent, demande de
+               Turquet, novembre 2026, capture du 6.7.3 : « tre le 1er nombre
+               : »). Chaque case vide d'un programme reçoit une phrase longue ;
+               elle doit la montrer entière, puis, effacée, retrouver sa
+               largeur d'origine. Rien à déclarer : le filet reconnaît les
+               cases à leur classe ou à leur programme. */
+            const tx = await s.page.evaluate(async () => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const SEL = 'input.pch-in,input.pyv-in,input.pyx-in,.pyx-prog input[type="text"],.pch-prog input[type="text"]';
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const cases = [...on.querySelectorAll(SEL)].filter(e => vis(e) && !e.disabled && !e.readOnly && !e.value).slice(0, 6);
+              if(!cases.length) return null;
+              const raf = () => new Promise(r => requestAnimationFrame(() => r()));
+              const avant = cases.map(e => e.getBoundingClientRect().width);
+              const LONG = 'Entrer le premier nombre décimal, s’il vous plaît : ';
+              cases.forEach(e => { e.value = LONG; e.dispatchEvent(new Event('input', { bubbles: true })); });
+              await raf(); await raf(); await raf();
+              const out = { n: cases.length, grandies: 0, coupees: [], pasRendues: [] };
+              cases.forEach(e => {
+                if(e.dataset.grandit) out.grandies++;
+                if(e.scrollWidth > e.clientWidth + 1) out.coupees.push((e.id || e.className) + ' : ' + e.clientWidth + ' px montrés sur ' + e.scrollWidth);
+              });
+              cases.forEach(e => { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); });
+              await raf(); await raf(); await raf();
+              cases.forEach((e, i) => { const w = e.getBoundingClientRect().width;
+                if(Math.abs(w - avant[i]) > 1) out.pasRendues.push((e.id || e.className) + ' : ' + avant[i].toFixed(0) + ' px avant, ' + w.toFixed(0) + ' px effacée'); });
+              return out;
+            });
+            if(tx){ nCasesTexte += tx.n; nCasesTexteGrandies += tx.grandies;
+              const num = await s.page.evaluate(i => TEST_NUM[i], id);
+              if(tx.coupees.length) casesTexteCoupees.push(num + ' — ' + tx.coupees[0]);
+              if(tx.pasRendues.length) casesTexteCoupees.push(num + ' — ' + tx.pasRendues[0]); }
           }
           /* EN SOUTIEN, L'ÉLÈVE PEUT TOUJOURS PASSER À LA SUITE (#passer-soutien,
              novembre 2026 : une élève, au 7.1.6 de la Terminale, ne pouvait
@@ -18530,6 +18564,14 @@ if(require.main === module) (async () => {
       if(P.pythonConsoles) verifier('à côté de chaque case d\'un input() en attente, la page écrit « Appuyer sur la touche Entrée pour valider. »',
         nCasesEntree > 0 && casesEntreeMuettes.length === 0,
         casesEntreeMuettes.length ? casesEntreeMuettes.slice(0, 4).join(' | ') : (nCasesEntree ? nCasesEntree + ' case(s) relues' : 'aucune case d\'input() ouverte : rien mesuré'));
+      /* les deux bords : aucune case ne coupe son texte ni ne reste élargie
+         une fois effacée, ET le filet a eu à agir quelque part — sans quoi la
+         phrase longue ne dépasse aucune case, et le contrôle ne mesure rien */
+      if(P.pythonConsoles) verifier('une case d\'un programme Python grandit pour montrer tout le texte qui y est écrit, et reprend sa taille effacée',
+        nCasesTexte > 0 && nCasesTexteGrandies > 0 && casesTexteCoupees.length === 0,
+        casesTexteCoupees.length ? casesTexteCoupees.length + ' écran(s) — ' + casesTexteCoupees.slice(0, 3).join(' | ')
+          : nCasesTexte === 0 ? 'aucune case de programme mesurée : le contrôle ne mesure rien'
+          : nCasesTexte + ' case(s) remplie(s), aucune n\'a eu à grandir : le contrôle ne mesure rien');
       /* Les exercices ANTÉRIEURS à la règle sont déclarés dans
          « xItalique.dispenses » (tests/profils.js), NOMMÉS : la dette est
          écrite, elle ne s'agrandit pas — tout exercice non déclaré doit
