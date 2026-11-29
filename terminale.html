@@ -2616,7 +2616,8 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #lneSheet .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
 #lneSheet .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
 #lneSheet .dexp2-line.sol{background-color:#E9F7F0;border-left-color:var(--green)}
-#scr-lne .lne-par{display:inline-block;font-size:1.75em;line-height:1;font-weight:300;transform:scaleY(1.1);margin:0 1px;color:var(--ink)}
+#scr-lne .lne-ind{display:inline-block;white-space:nowrap}
+#scr-lne .lne-par{display:inline-block;font-size:2.3em;line-height:1;font-weight:300;transform:scaleY(1.05);margin:0 1px;color:var(--ink)}
 #lndSheet .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
 #lndSheet .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
 #lndSheet .dexp2-line.sol{background-color:#E9F7F0;border-left-color:var(--green)}
@@ -23739,8 +23740,8 @@ function lneFormHTML(q){
     h+='<div class="tg-line lne-l">'+eq+box('lne-dev')+' = '+box('lne-k3')+cap('<b>développe</b> le membre de gauche')+'</div>';
     h+='<div class="tg-line lne-l">'+eq+box('lne-red')+' = 0'+cap('passe tout dans le membre de gauche, puis <b>réduis</b>')+'</div>';
     h+='<div class="tg-line lne-l lne-delta">Δ = '+box('lne-delta')+cap('le discriminant du trinôme')+'</div>';
-    if(A.double) h+='<div class="tg-line lne-l">Racine double : <i>x</i><sub>0</sub> = '+box('lne-x0')+cap('<i>x</i><sub>0</sub> = −<i>b</i>/(2<i>a</i>)')+'</div>';
-    else h+='<div class="tg-line lne-l">Racines : <i>x</i><sub>1</sub> = '+box('lne-x1')+' et <i>x</i><sub>2</sub> = '+box('lne-x2')+cap('(−<i>b</i> ± √Δ)/(2<i>a</i>)')+'</div>';
+    if(A.double) h+='<div class="tg-line lne-l">Racine double : <span class="lne-ind"><i>x</i><sub>0</sub></span> = '+box('lne-x0')+cap('<span class="lne-ind"><i>x</i><sub>0</sub></span> = −<i>b</i>/(2<i>a</i>)')+'</div>';
+    else h+='<div class="tg-line lne-l">Racines : <span class="lne-ind"><i>x</i><sub>1</sub></span> = '+box('lne-x1')+' et <span class="lne-ind"><i>x</i><sub>2</sub></span> = '+box('lne-x2')+cap('(−<i>b</i> ± √Δ)/(2<i>a</i>)')+'</div>';
     h+='<div class="tg-line lne-l">Sur <i>I</i> = '+A.Ihtml+' : <i>S</i> = { '+box('lne-S')+' }'+cap('ne garde que les racines qui sont dans <i>I</i>')+'</div>';
     h+='<p class="dexp-hint">Une case de nombre accepte un calcul suivi de son résultat : 4 + 21 = 25. Deux solutions s’écrivent séparées par un point-virgule : 1 ; 4.</p>';
   } else {
