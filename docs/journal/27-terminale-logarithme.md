@@ -300,6 +300,42 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
+### Puis un calcul et son résultat dans une case, et l'exposant 1 laissé vide (v548)
+
+Demande de Turquet (29 novembre 2026), avec la capture d'une case « +8=9 » :
+« accepter que l'élève écrive 1+8=9 dans une case ; l'élève peut aussi écrire
+une division en mode fractionnaire dans une case avec son résultat ; les cases
+pourront donc s'agrandir ; retenir cette règle pour les résolutions d'équation
+à l'avenir ».
+
+* **Les cases de nombre des étapes** (hors exposants et hors la fraction
+  ck/c) sont des champs MathLive (`x.mf`, `.lnr-mf`) : la fraction s'y
+  empile, la case grandit (`#cases-math-grandissent`).
+* **Le juge** (`lnrValeur`) coupe la saisie à chaque « = » et calcule chaque
+  membre (`lndLire`, sinon `lndNombre`) : la case ne vaut que si TOUS les
+  membres sont égaux, puis cette valeur est comparée à l'attendue. « 1 + 8 =
+  9 » et « \frac{9}{-3} = -3 » sont justes ; « 1 + 8 = 10 » et « +8 = 9 »
+  (8 ≠ 9) sont faux. Les cases en texte (exposants, fraction) lisent les
+  mêmes chaînes.
+* **L'exposant 1 laissé vide est juste** (e¹ = e, la règle de la note
+  « exposant 1 » appliquée au 9.3.1) — à la vérification seulement, jamais
+  en direct ; la case porte `data-facultatif`.
+
+Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction empilée)
+bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
+vides est parfaite ; aucune erreur dans la page.
+
+### Et une panne du mode « Sans étape » trouvée en reprenant main (v548)
+
+En fusionnant `main` (29 novembre 2026), l'essai du 9.3.1 a planté :
+« LET.indexOf is not a function ». Le 9.3.2 avait donné à `lndLire` un second
+paramètre (`lettres`), et trois appels écrivaient `M.map(lndLire)` — `map`
+passe l'INDEX en second argument : 0, qui n'est pas `null`, devenait la liste
+des lettres. Toute ligne contenant une lettre (x, a, b) faisait planter le juge
+du mode « Sans étape » des 9.2.1, 9.3.1 et 9.3.3 — vérifié sur la page en
+ligne, v546. `lndLire` ne prend plus pour liste qu'une CHAÎNE (sinon « abex »),
+et les trois appels passent la ligne seule (`m=>lndLire(m)`).
+
 ## {ln-signe-derivee} (9.1.3, v543) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
@@ -365,6 +401,64 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 `<sup>` restaient sur la ligne (le conteneur flex ignore `vertical-align`) :
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
+
+### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v547)
+
+Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
+côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
+devant ln 4), « dans les tableaux de variation accepter une valeur approchée à
+2 dixièmes près ».
+
+**L'étiquette 𝒞f′** (`lnsEtiquette`) se pose sur la figure, dans un cartouche
+du fond de page, à côté d'un point de la courbe pris vers la droite : la
+boîte doit rester dans le cadre, loin des deux axes et de la courbe elle-même
+(échantillonnée). Sans place collée à la courbe, la place libre la plus proche
+d'elle. Le graphique porte aussi une légende au-dessus : « Voici la courbe
+𝒞f′ de la fonction dérivée f′ ». Essayé sur 24 courbes tirées dans Chromium :
+chacune a son étiquette ; le premier jet en laissait deux sans (courbes
+raides), et posait le cartouche sur le « 3 » de l'axe.
+
+**La tolérance de 0,2 ne vaut que pour la case du tableau** (`tol` sur
+`lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
+pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
+valeur exacte, et l'aide le dit des deux côtés.
+
+### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v547)
+
+Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
+trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
+plus accepter que si l'exposant est 1 de ne rien mettre ; retenir la règle
+pour le 1 en exposant dans tous les exercices ».
+
+**La division** : dès que le coefficient p de ln u (ou de e^(cx)) vaut 2, −2, 3
+ou −3, une ligne s'ajoute entre « p ln u ≥ □ » et « ln u ≤ □ » :
+« ln u ≤ □/□ » (`FR`, cases `fn`/`fd`), le sens déjà changé si p < 0, comme
+sur la fiche. La fraction se juge d'abord en entier — −2/−2, 2/2, 4/4 sont
+justes pour 1 — sinon chaque case contre la sienne (−q en haut, p en bas). Pas
+de ligne de division pour p = −1 (la fiche écrit −ln x ≥ … ⟺ ln x ≤ …), ni
+quand q = 0 (rien à diviser).
+
+**L'exposant 1** (`exp1`) : la case d'exposant dont la valeur attendue est 1
+peut rester vide — elle est jugée juste à la vérification, jamais en direct
+(une case vide qui bleuirait en soutien donnerait la réponse), et porte
+`data-facultatif` pour que la boîte « Il reste des cases vides » ne la compte
+pas. L'aide le dit : « un exposant égal à 1 peut ne pas s'écrire ». Essayé
+dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
+vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
+dénominateur rouge.
+
+### Et les deux règles des nouveaux exercices (v547)
+
+À la fusion avec le 9.3.2, les deux règles posées le même jour par Turquet pour
+tout nouvel exercice ont été appliquées au 9.1.3. **Les parenthèses de
+« ln(□) ≥ ln(□) » ont la hauteur des cases** (`span.lns-par`, comme `lne-par`
+au 9.3.2 ; la classe commune `.par-case` n'est pas encore dans `main`). **Une
+case de nombre accepte un calcul suivi de son résultat** (`lnsMembres`) :
+« 6/2 = 3 » est juste, « 6/2 = 4 » est faux — chaque membre doit valoir la
+réponse ; dans le tableau, chaque membre à 0,2 près (« ln 3/3 = 0,37 »). Les
+cases d'expression (ln x, 3x…) restent jugées en un seul morceau. La case de
+la racine, dans sa colonne étroite, déborde par-dessus ses voisines plutôt que
+de couper ce qu'elle porte (`#lns-r0`, vu à la capture : « ln 3/3 = » coupé).
 
 ## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
 
@@ -489,7 +583,7 @@ le texte. Le juge lit aussi « ou » tapé lettre à lettre.
 une ligne « x = 100 » seule rougit, et « S = { … } : x = … » s'écrit en vert
 sous la feuille.
 
-### Puis les deux règles des nouveaux exercices (v545)
+### Puis les deux règles des nouveaux exercices (v546)
 
 Avant la fusion, deux règles posées le même jour par Turquet pour tout nouvel
 exercice ont été appliquées. **Une case de nombre accepte un calcul suivi de son
@@ -500,3 +594,67 @@ est faux. **Une parenthèse qui entoure une case a la hauteur de la case** : les
 parenthèses et le crochet de « ln[(□) × (□)] » sont des `span.lne-par`, comme
 `lnd-par` au 9.2.1. La classe commune `.par-case` annoncée n'était pas encore
 dans `main` à la fusion.
+
+## {ln-resoudre-exp} (9.3.3, v546) : résoudre e^(…) − k = 0 avec ln
+
+Demande de Turquet (novembre 2026), avec la fiche « Résoudre e^x − 2 = 0 sur
+ℝ ; e^(x−3) − 2 = 0 ; e^(−2x) − 3 = 0 » : « créer un exercice dans ln, comme
+le pdf ; on fera comme dans le 9.2.1, un mode avec étapes ou sans étape ; pour
+le mode sans étape on acceptera toutes les équations équivalentes, et on
+pourra sauter des étapes ». Troisième exercice de la partie 3 « Équations » du thème 9, après le 9.3.1 (ln(…) = k, on passe à l'exponentielle) et le 9.3.2 (ln(…) + ln(…) = 0), arrivés sur main pendant que cette pull request attendait la file : ici on fait le chemin inverse, on prend le ln.
+
+**Quatre familles** (`lnxGenFam`), la séance de six questions dans l'ordre
+x, xb, ax, xb, ax, axb, par `distinctes()` — k ∈ {2, …, 8, 10} :
+
+| famille | équation | étapes de la fiche | solution |
+|---|---|---|---|
+| `x` | e^x − k = 0 | e^x = □, ln(e^x) = ln(□) | x = ln k |
+| `xb` | e^(x−c) − k = 0 | … puis x − c = ln(□) | x = c + ln k |
+| `ax` | e^(ax) − k = 0 | … puis ax = ln(□) | x = ln k / a |
+| `axb` | e^(ax+b) − k = 0 | … puis ax + b = ln(□), ax = ln(□) ∓ □ | x = (ln k − b)/a |
+
+La fiche écrit « e^x = …… » sous e^(x−3) − 2 = 0 : une coquille, la page écrit
+e^(x−3) = □. La quatrième famille n'est pas sur la fiche : c'est la suite
+naturelle des trois exemples, une seule question par séance.
+
+**Deux façons, comme au 9.2.1** (`test.lnxMode`, gardé pour la séance et la
+pause) : « Avec les étapes » — des cases de nombres (le k, le b de la
+dernière ligne sans son signe, que la page écrit), puis x = [case MathLive] ;
+« Sans étape » — la feuille `mlFeuille`, chaque ligne préfixée de ⟺, les
+lignes voyageant dans `test.lnxLignes`.
+
+**Le juge des équations** (`lnxJugerLigne`, `lnxEquivalente`) : une ligne
+« A = B » (ou « A = B ⟺ C = D ») est lue par `lndLire` — qui lit désormais la
+lettre x, sans rien changer au 9.2.1 où elle donne NaN, donc faux — et elle
+est acceptée si elle est ÉQUIVALENTE à l'équation de départ : la solution x₀
+la vérifie, g = A − B n'est pas identiquement nul, et le balayage de
+[−15 ; 15] (pas de 0,025) ne trouve aucune autre annulation — une valeur
+nulle loin de x₀, ou un changement de signe qu'une dichotomie confirme
+(un saut d'asymptote ne compte pas). « (x − 3)² = (ln 2)² » est rejetée (deux
+solutions), « 0 = 0 » aussi, « 2x = 6 + 2 ln 2 » acceptée. La ligne est FINIE
+quand elle s'écrit x = valeur EXACTE : un membre « x » seul, l'autre sans x ni
+e et avec un ln ; « x = 3,69 » est rejeté, « x = ln(2e³) » est juste mais pas
+fini. La case finale des étapes (`lnxJugerFinal`) suit la même règle ; une
+valeur approchée à 0,01 près y reçoit en soutien « donne la valeur exacte ».
+
+**Essayé dans Chromium** : une copie faite des corrections est parfaite aux six
+questions (3, 4, 4, 4, 4, 6 cases) ; une copie à une case juste, une fausse et
+les autres vides reçoit le bleu, le rouge avec sa correction à côté, et les
+corrections vertes ; en soutien « sans étape », des frappes réelles
+(e^x = 10, Entrée, x = ln 10) se peignent en bleu à la sortie de la feuille, et
+« Vérifier » rend « Bravo ! » ; une ligne « x = 2 » rougit seule. Un défaut vu
+à la première capture : « −2 x » s'écrivait avec un blanc — chaque morceau de
+texte de la ligne était un élément flex séparé ; ils sont regroupés
+(`.lnx-t`).
+
+**Puis les deux règles arrivées pendant l'attente (v546).** Deux règles de
+Turquet, valables pour tout nouvel exercice, ont été posées le même jour sur
+d'autres exercices, sans être encore codées sur `main` :
+* une parenthèse qui touche une case est aussi haute qu'elle — ici
+  `ln⁽□⁾` s'écrit avec `.lnx-par` (1,75 em), propre à l'écran faute de classe
+  commune sur `main` ;
+* une case de résolution d'équation accepte un calcul suivi de son résultat
+  (`lnxChaineVaut`) : « 2 + 2 = 4 » est juste si CHAQUE membre vaut la valeur
+  attendue, « 2 + 2 = 5 » est faux ; la case grandit (`field-sizing: content`).
+  La case finale MathLive lit de même « x = 3 + ln 2 = ln 2 + 3 » membre par
+  membre, le x de tête mis à part.
