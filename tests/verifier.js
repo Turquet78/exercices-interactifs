@@ -4960,6 +4960,8 @@ function exercices(suite){
     pythonVariablesComplements(w, P);
     pythonPileFace(w, P);
     pythonIfPlusGrandTrois(w, P);
+    pythonQcmErreur(w, P);
+    pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
     pythonForCouples(w, P);
     pythonForImagesEntiers(w, P);
@@ -46217,6 +46219,67 @@ function pythonTroisDes(w, P){
   verifier(nomPy, ecarts.length === 0 && /: 81\n/.test(ref[2]) && /: 25\n/.test(ref[1]), ecarts.join(' | ') || J(ref[2].slice(-200)));
 }
 
+/* {python-if-qcm-ordre} (Seconde, 6.7.10) : un QCM d'une question, ses lignes
+   mélangées, à remettre dans l'ordre (demande de Turquet, novembre 2026, sur le
+   PDF du cheval blanc d'Henri IV). Le banc tient : la place au menu, la
+   séance (la fiche d'abord, jamais déjà en ordre), le juge sous les quatre
+   réponses (deux ordres équivalents justes, chaque défaut nommé), les flèches,
+   la copie juste, la copie non touchée qui ne rougit pas, et la console qui se
+   JOUE après la correction (une question verrouillée la rendait sourde). */
+function pythonIfQcmOrdre(w, P){
+  const nom = '{python-if-qcm-ordre} : un QCM à remettre dans l’ordre';
+  if(!P.pythonIfQcmOrdre){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du QCM à remettre dans l\'ordre'); return; }
+  const ID = P.pythonIfQcmOrdre.exercice, NUM = P.pythonIfQcmOrdre.numero;
+  const present = evaluer(w, "typeof startPQO==='function' && typeof pqoJuge==='function' && typeof pqoBuildQuestions==='function'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPQO / pqoJuge / pqoBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-qcm-erreur} ; la séance commence par la fiche, aucune question déjà en ordre', `(function(){
+    const vus=[];
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8") vus.push("le 6.7.8 a bougé");
+    if(TEST_NUM["python-qcm-erreur"]!=="6.7.9") vus.push("le 6.7.9 a bougé");
+    for(let k=0;k<20;k++){
+      const qs=pqoBuildQuestions();
+      if(qs[0].p!==0) vus.push("la fiche n’est pas la première question");
+      qs.forEach(function(q){ if(q.bouge) vus.push("déjà déplacé"); if(q.o.every(function(x,j){ return x===j; })) vus.push("déjà en ordre"); });
+      if(new Set(qs.map(function(q){ return q.p; })).size!==qs.length) vus.push("deux fois le même QCM");
+    }
+    return Array.from(new Set(vus)).slice(0,4).join(" | ");
+  })()`, v => v === '');
+  verifierEval(w, nom + ' : le juge exécute sous a, b, c, d — deux ordres équivalents sont justes, chaque défaut est nommé', `(function(){
+    const vus=[], J=function(o){ return pqoJuge({p:0, o:o, bouge:true}); };
+    if(!J([0,1,2,3,4,5,6,7,8,9]).ok) vus.push("l’ordre juste refusé");
+    if(!J([0,1,2,3,4,6,5,7,8,9]).ok) vus.push("les deux lignes du if échangées refusées");
+    if(!J([1,2,3,0,4,5,6,7,8,9]).ok) vus.push("note = 0 plus bas refusé");
+    const d1=J([0,1,2,3,4,8,7,5,6,9]); if(d1.ok||!/sous le if/.test(d1.dit)) vus.push("branches échangées : "+JSON.stringify(d1));
+    const d2=J([0,3,1,2,4,5,6,7,8,9]); if(d2.ok||!/AVANT de demander/.test(d2.dit)) vus.push("input trop tôt : "+JSON.stringify(d2));
+    const d3=J([0,1,2,3,9,4,5,6,7,8]); if(d3.ok||!/FIN/.test(d3.dit)) vus.push("score trop tôt : "+JSON.stringify(d3));
+    const d4=J([0,1,2,3,7,8,4,5,6,9]); if(d4.ok||!/else/.test(d4.dit)) vus.push("else avant if : "+JSON.stringify(d4));
+    if(!pqoJuge({p:0, o:[1,0,2,3,4,5,6,7,8,9], bouge:false}).vide) vus.push("non touché n’est pas vide");
+    return vus.slice(0,4).join(" | ");
+  })()`, v => v === '');
+  verifierEval(w, nom + ' : les flèches remettent en ordre, la copie juste vaut 1 et la console se joue ensuite ; la copie non touchée ne rougit pas', `(function(){
+    const vus=[];
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
+    TESTS["${ID}"].start();
+    const q=test.questions[0];
+    for(let t=0;t<100;t++){ const i=q.o.findIndex(function(x,j){ return j<q.o.length-1 && q.o[j]>q.o[j+1]; }); if(i<0) break; pqoBouger(i,1); }
+    if(!q.o.every(function(x,j){ return x===j; })) vus.push("les flèches ne remettent pas en ordre");
+    checkPQO();
+    if(test.score!==1||!document.getElementById("pqo-liste").classList.contains("ok")) vus.push("l’ordre juste : "+test.score);
+    pqoExecuter();
+    const inp=document.getElementById("pqoConsoleRep");
+    if(!inp) vus.push("la console n’attend pas de réponse");
+    else { inp.value="b"; inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+      if(!/Faux !/.test(document.getElementById("pqoConsole").textContent)) vus.push("la console verrouillée n’a pas joué : "+document.getElementById("pqoConsole").textContent); }
+    nextPQO(); checkPQO();
+    const L=document.getElementById("pqo-liste");
+    if(L.classList.contains("bad")||!L.classList.contains("sol")) vus.push("le programme non touché : "+L.className);
+    return vus.slice(0,4).join(" | ");
+  })()`, v => v === '');
+}
+
 /* {python-if-plus-grand-trois} (Seconde, 6.7.8) : l'exercice 8 du carnet, BONUS —
    la photo, puis « Faire un programme qui demande 3 nombres décimaux et qui
    affiche le plus grand des trois nombres. » Le contrôle tient la place au
@@ -46385,6 +46448,124 @@ function pythonIfPlusGrandTrois(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push(JSON.stringify(src) + ' (' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* {python-qcm-erreur} (Seconde, 6.7.9) : un QCM d'UNE question, dont le
+   programme porte UNE faute — demande de Turquet, novembre 2026, d'après le
+   PDF du QCM (le cheval blanc d'Henri IV, la capitale de la France). Le moteur
+   est celui des 6.3.10 à 6.3.16 (PZR) : a) exécuter et voir la faute, b)
+   choisir l'explication, c) corriger. Le contrôle tient la place au menu
+   (derrière le bonus, rien d'autre ne bouge), la séance, chaque situation (la
+   faute se VOIT à l'exécution, le modèle passe, le programme donné est une
+   copie vide, les fausses corrections sont nommées), les trois étapes jouées
+   comme un élève, et CPython : chaque programme donné refusé pour SA faute,
+   chaque modèle exécuté à l'identique de la page. */
+function pythonQcmErreur(w, P){
+  const nom = '{python-qcm-erreur} : un QCM qui ne marche pas';
+  if(!P.pythonQcmErreur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du QCM faux'); return; }
+  const ID = P.pythonQcmErreur.exercice, K = P.pythonQcmErreur.kind, NB = P.pythonQcmErreur.nb, NUM = P.pythonQcmErreur.numero;
+  const present = evaluer(w, "typeof PZR==='object' && !!PZR['" + K + "'] && typeof pzrJuge==='function' && typeof startPQE==='function'");
+  if(!present.ok || !present.valeur){ verifier(nom, false, 'PZR.' + K + ' / pzrJuge / startPQE introuvables alors que tests/profils.js déclare l\'exercice'); return; }
+
+  verifierEval(w, nom + ' : il suit le bonus {python-if-plus-grand-trois} dans le sous-thème 6.7, numéroté ' + NUM + ', et rien d’autre ne bouge ; la séance compte ' + NB + ' questions, la fiche d’abord, toutes différentes', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
+    if(!st||st.ids.indexOf("python-if-plus-grand-trois")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand-trois")+1) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
+    if(PZR_NB!==${NB}) vus.push("PZR_NB vaut "+PZR_NB);
+    for(let n=0;n<20;n++){
+      const qs=pzrBuildQuestions("${K}");
+      if(qs.length!==${NB}||qs[0].s!==0) { vus.push("séance : "+JSON.stringify(qs.map(function(q){ return q.s; }))); break; }
+      if(new Set(qs.map(function(q){ return q.s; })).size!==qs.length){ vus.push("deux fois la même situation"); break; }
+    }
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, nom + ' : chaque programme donné montre SA faute à l’exécution (une erreur, ou « Faux ! » à la bonne réponse) ; le modèle passe ; le programme donné est une copie vide ; les fausses corrections sont nommées', `(function(){
+    const C=PZR["${K}"], vus=[];
+    C.sits.forEach(function(S,i){
+      let r=null, e=null; try{ r=pyRun(C.prog(S),[S.rep]); }catch(x){ e=x; }
+      if(!C.aVoit(S, r, e, [S.rep])) vus.push(i+" ("+S.f+") : la faute ne se voit pas");
+      if(e&&e.attente) vus.push(i+" : le programme donné attend encore");
+      if(C.choix(S).length!==4||new Set(C.choix(S)).size!==4) vus.push(i+" : il faut quatre explications différentes");
+      let d=pzrJuge("${K}",{s:i},C.modele(S)); if(!d.ok) vus.push(i+" : le modèle est refusé : "+d.dits.join(" "));
+      d=pzrJuge("${K}",{s:i},C.prog(S)+String.fromCharCode(10)); if(!d.vide||d.ok) vus.push(i+" : le programme donné n’est pas une copie vide");
+    });
+    const m=C.modele(C.sits[0]), NL=String.fromCharCode(10);
+    [[m.replace('== "d"',"= 'd'"), /==/],
+     [m.replace('"Faux !"','"Perdu"'), /Faux/],
+     [m.replace('== "d"','== "a"'), /ne marque pas le point/],
+     [m.replace('    note = note + 1'+NL,'').replace('print("Tu as"','note = note + 1'+NL+'print("Tu as"'), /quand même un point/],
+     [m.replace('"Tu as", note, "point")','"Tu as", note, "point"))'), /de trop/],
+     [m.replace('else:','else'), /deux-points/]
+    ].forEach(function(c){
+      const d=pzrJuge("${K}",{s:0},c[0]);
+      if(d.ok||d.vide) vus.push("accepté à tort : "+JSON.stringify(c[0]));
+      else if(!c[1].test(d.dits.join(" "))) vus.push(JSON.stringify(c[0])+" → "+d.dits.join(" | "));
+    });
+    return vus.slice(0,4).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, nom + ' : les trois étapes jouées comme un élève — le dessin en tête, « Exécuter » montre l’erreur et ouvre le b), le b) juste, le c) juste valent 2 cases justes ; à la question où le programme dit « Faux ! », la bonne réponse tapée dans la console ouvre le b)', `(function(){
+    const vus=[], k="${K}";
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
+    TESTS["${ID}"].start();
+    const q=test.questions[0], S=pzrS(k,q);
+    if(!document.querySelector("#"+k+"Instr img.pz-img")) vus.push("pas de dessin en tête");
+    if(document.getElementById(k+"Avant").textContent.trim()) vus.push("une définition avant l’énoncé donnerait la faute");
+    if(!document.getElementById(k+"Validate").disabled) vus.push("Vérifier est ouvert avant l’exécution");
+    pzrExecuterA();
+    /* l'interpréteur de la page exécute ligne à ligne : la question est posée avant la ligne fautive */
+    const r0=document.getElementById(k+"ConsoleARep"); if(r0){ r0.value=S.rep; r0.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
+    if(q.etape!=="b") vus.push("l’exécution de la fiche n’ouvre pas le b) : "+document.getElementById(k+"Feedback").textContent);
+    if(!/SyntaxError/.test(document.getElementById(k+"ConsoleA").textContent)) vus.push("la console ne montre pas l’erreur");
+    const sel=document.getElementById(k+"-choix"); sel.value="0"; sel.dispatchEvent(new Event("change",{bubbles:true}));
+    checkPQE(); if(!sel.classList.contains("ok")||test.score!==1) vus.push("le b) juste : "+sel.className);
+    pzrVersC();
+    const ta=document.getElementById(k+"-prog"); if(!ta||ta.value!==PZR[k].prog(S)) vus.push("le c) ne s’ouvre pas sur le programme donné");
+    ta.value=PZR[k].modele(S); ta.dispatchEvent(new Event("input",{bubbles:true})); checkPQE();
+    if(!ta.classList.contains("ok")||test.score!==2) vus.push("le c) juste : "+ta.className+" "+test.score);
+    const ans=test.answers[0]; if(!ans||ans.cases!==2||ans.justes!==2) vus.push("la note ne compte pas 2 cases justes : "+JSON.stringify(ans));
+    /* la mauvaise lettre : il faut RÉPONDRE pour voir la faute */
+    test.questions[1]=Object.assign(test.questions[1],{s:PZR[k].sits.findIndex(function(x){ return x.f==="lettre"; }), etape:"a", rep:[], choix:"", bOk:null, prog:""});
+    nextPQE();
+    const S2=pzrS(k,test.questions[1]);
+    pzrExecuterA();
+    const r=document.getElementById(k+"ConsoleARep"); if(!r){ vus.push("la console ne pose pas la question"); return vus.join(" | "); }
+    r.value=S2.faux; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    if(test.questions[1].etape!=="a") vus.push("une mauvaise réponse ouvre le b) sans montrer la faute");
+    pzrExecuterA();
+    const r2=document.getElementById(k+"ConsoleARep"); r2.value=S2.rep; r2.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    if(test.questions[1].etape!=="b") vus.push("la bonne réponse n’ouvre pas le b)");
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = nom + ' : CPython refuse chaque programme donné pour sa faute, et chaque modèle affiche ce qu’affiche la page';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const C=PZR["${K}"], res=[];
+    C.sits.forEach(function(S){
+      let mien="ERREUR:SyntaxError"; try{ const r=pyRun(C.prog(S),[S.rep]); mien=r.prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join(""); }catch(e){}
+      res.push([C.prog(S), [S.rep], mien]);
+      C.ex(S).forEach(function(p){
+        const r=pyRun(C.modele(S),p.slice());
+        res.push([C.modele(S), p, r.prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]);
+      });
+    });
+    return res;
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'un modèle ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push(JSON.stringify(src).slice(0, 80) + ' (' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 

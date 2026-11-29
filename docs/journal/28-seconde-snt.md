@@ -66,7 +66,7 @@ les amitiés déjà dites.
 **Les tables de multiplication** ne servent à rien ici : les quatre
 identifiants sont dans `TABLES_SANS` et dans `tablesAide.sans`.
 
-## {graphe-distances} : le chemin se dessine sur le graphe (Seconde, 10.1.2, v763, novembre 2026)
+## {graphe-distances} : le chemin se dessine sur le graphe (Seconde, 10.1.2, v765, novembre 2026)
 
 **D'où il vient.** Demande de Turquet : « dans le 10.1.2, quand la case est
 fausse, afficher en rouge la case et le chemin possible avec ce nombre en
