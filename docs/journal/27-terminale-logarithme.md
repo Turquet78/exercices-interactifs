@@ -159,6 +159,15 @@ deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
 
+### Puis les parenthèses de la dérivée, et la règle pour tout le site (v543)
+
+Demande de Turquet (novembre 2026) : « la même chose pour les parenthèses dans
+la dérivée ; appliquer cette consigne pour tous les nouveaux exercices du
+site ». Les parenthèses de « 1 × (□) / 1 × (□) » (le même dénominateur) sont
+hautes à leur tour. La classe `.lnf-par` devient la classe commune `.par-case`,
+posée dans les trois pages — voir `11-aides-et-interface.md`, « Une parenthèse
+qui entoure une case est à sa hauteur ».
+
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Démontrer que ln 8 +

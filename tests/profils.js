@@ -885,6 +885,12 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'secondes.html': {
+    /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
+       exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
+    parenthesesCases: { anterieurs: ['image-nombre','placer-image','antecedent-nombre','synthese-evolutions','evolutions-successives',
+      'schema-evolution','evolutions-successives-coef','evolutions-successives-phrases','python-input-sport','python-for-renommer',
+      'python-for-depart-fin','coordonnees-vecteur-quatrieme-point','coordonnees-vecteur-quatrieme-point-choisi',
+      'coordonnees-vecteur-somme','coordonnees-vecteur-somme-placer'] },
     /* des consoles Python dont les input() attendent une réponse : le banc
        navigateur exige « Appuyer sur la touche Entrée pour valider. » à côté
        de chaque case (section 9, novembre 2026). La Première et la Terminale
