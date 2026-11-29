@@ -128,3 +128,34 @@ lui retire sa couleur.
 **La note enregistrée** est la dernière note sur 20 : `test.score` /
 `test.maxScore = 20`, d'où le pourcentage, et l'écran de fin la montre sur 10
 comme partout (une feuille à 18,5 / 20 s'y lit 9,3 / 10).
+
+### Puis la feuille a pris la forme du PDF (v762, novembre 2026)
+
+Relecture de Turquet sur la page en ligne, le PDF à côté :
+
+- **Les QR codes** sont à côté de chaque vidéo, comme sur la fiche
+  (`dessins/secondes/snt-qr-histoire.webp`, `snt-qr-structure.webp`). Ceux du
+  PDF ne se décodent pas une fois découpés (motif stylisé) : ils ont été
+  REGÉNÉRÉS pour les deux mêmes adresses, puis relus par un décodeur avant
+  d'entrer dans le dépôt.
+- **Événement et synthèse sont expliqués** au-dessus du tableau, avec un
+  exemple pris HORS du tableau (1971, le premier courriel) : un exemple tiré
+  de la fiche aurait donné une réponse. Chaque case porte une indication en
+  filigrane (« Qui ? Quoi ? », « Ce que c'est, ce que cela a changé »).
+- **Le schéma des pays** est UN seul tableau : les listes et leurs flèches
+  vivent dans une première colonne sans bordure, chacune DANS la rangée
+  qu'elle désigne — la flèche ne peut plus tomber à côté de sa ligne. La
+  ligne des descripteurs et celle de l'objet sont entourées par leurs
+  propres bordures (4 px de couleur : en bordures fusionnées, la plus épaisse
+  l'emporte sur les 2 px noirs, le cadre est donc continu) ; la valeur
+  « France » par une ombre intérieure, sans quoi son bord haut se disputait
+  le trait bleu. La liste du haut est une rangée du même tableau, centrée sur
+  ses quatre colonnes.
+- **L'accolade** est un SVG en position absolue dans la cellule de grille de
+  la rangée des tableaux : en flux, sa hauteur propre (200 du viewBox)
+  agrandissait la rangée au lieu de la suivre.
+- **Un piège de mise en page** : une liste à `max-width:100%` compte pour
+  ZÉRO dans la largeur minimale d'une cellule de tableau — la cellule se
+  resserrait et la flèche passait sous la liste. Les listes des schémas ont
+  une largeur en `em`. Et `justify-content:safe center` : un centrage simple
+  dans une boîte qui défile coupe le début du tableau sur téléphone.
