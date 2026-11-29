@@ -441,3 +441,14 @@ sur la pull request, vert, si bien qu'une règle de protection qui l'exigerait
 ne bloque pas. Le prix, nommé : un défaut d'une page qui ne se montrerait que
 sur une AUTRE page non touchée (rien de tel n'est connu, les pages ne partagent
 aucun code) ne se voit plus qu'à la poussée sur `main`, qui rejoue tout.
+Le même jour, la file s'est mise à se tenir toute seule : une session qui a
+fini compte les lancements « Contrôles » en file ou en cours sur des pull
+requests ; à trois ou plus, elle pousse sa branche sans PR, prévient Turquet
+et se réveille toutes les 30 minutes pour recompter. Pourquoi 30 : une
+session en attente n'est abonnée à aucune PR des autres et ne peut pas être
+prévenue qu'une place se libère ; plus souvent, elle se réveillerait pour
+rien (une PR met de toute façon 30 à 60 minutes à passer) ; plus rarement,
+une place resterait vide (décision de Turquet). On compte les LANCEMENTS, pas
+les PR ouvertes : des PR anciennes restent ouvertes sans rien faire tourner,
+et une PR mise en pause dont les contrôles ont été annulés ne prend pas de
+place.

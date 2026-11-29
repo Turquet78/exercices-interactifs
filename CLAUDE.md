@@ -45,7 +45,15 @@ seulement pour les niveaux que la PR touche (`outils/perimetre.js` : une page,
 ses dessins → ce niveau ; un banc partagé, `outils/`, `main` → les trois) :
 elle doit être verte avant fusion. Voir `tests/LISEZMOI.md`. **Au plus trois
 pull requests actives à la fois** (décision de Turquet, novembre 2026) : la file
-des machines est commune.
+des machines est commune. Avant d'ouvrir sa PR — ou de pousser sur une PR
+ouverte —, Claude compte les **lancements « Contrôles » en file ou en cours sur
+des pull requests** (`actions_list`, `list_workflow_runs`, statuts `queued` et
+`in_progress`, une PR comptée une fois ; les poussées sur `main` ne comptent
+pas). **Moins de trois** : il ouvre sa PR. **Trois ou plus** : il pousse sa
+branche SANS PR (aucun contrôle ne part), dit à Turquet « travail prêt, en
+attente d'une place », puis se réveille **toutes les 30 minutes**
+(`send_later`) pour recompter, et ouvre sa PR dès qu'une place se libère. Un
+message « reprends » d'une session qui orchestre la file vaut place libre.
 
 **3. Ne jamais livrer sans avoir exécuté.** Une vérification de syntaxe ne prouve
 rien. Trois pannes en production sont passées à travers des contrôles statiques
