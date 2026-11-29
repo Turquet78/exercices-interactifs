@@ -2659,7 +2659,8 @@ module.exports = {
       'equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac',
       'suite-auxiliaire-2','recurrence-encadrement','suite-variation-difference','recurrence-formule','suite-algo-approx',
       'recurrence-limite','proba-suite','variable-aleatoire','probabilites-variable-aleatoire-bac','espace-coordonnees',
-      'espace-milieu-longueurs','espace-droites-secantes','espace-cube','espace-cube-droites','espace-bac-cube','ln-etude-carre'] },
+      'espace-milieu-longueurs','espace-droites-secantes','espace-cube','espace-cube-droites','espace-bac-cube','ln-etude-carre',
+      'suite-tcm-limite','equadiff-verifier-solution'] },
     /* Le 7.1.3 (équation paramétrique d'une droite) : le coefficient de t
        (edp-s0u…) et le −xA qui change de membre (edp-0-f0b…) s'écrivent AVEC
        leur signe — « +3 ». Sur téléphone et tablette, le pavé ancré n'a que

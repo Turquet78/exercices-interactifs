@@ -1326,7 +1326,7 @@ en bas, et f( □ ) se lit comme f suivi d'un cadre.
   (`Range`), au moins 85 % de la hauteur de la case. Une parenthèse à plus de
   16 px de la case, ou qui n'est pas à sa hauteur, n'est pas la sienne.
 * **« Les nouveaux exercices »** : la règle ne s'imposait qu'aux exercices à
-  venir. Le premier relevé a trouvé 27 exercices de la Terminale, 3 de la
+  venir. Le premier relevé a trouvé 29 exercices de la Terminale, 3 de la
   Première et 15 de la Seconde qui gardent la parenthèse du texte : ils sont
   NOMMÉS dans `tests/profils.js` (`parenthesesCases.anterieurs`), pas
   dispensés en silence. Un exercice ajouté demain est mesuré sans rien
@@ -1335,7 +1335,7 @@ en bas, et f( □ ) se lit comme f suivi d'un cadre.
   et une seule visite ne montre pas toutes ses lignes — le 8.1.1 et le 5.4.2
   n'ont montré la leur qu'au second passage. La liste a donc été dressée sur
   huit tirages de chaque exercice (un relevé hors banc, qui démarre chaque
-  exercice huit fois et mesure comme lui). Le 9.2.1 et le 8.1.1 de la Terminale,
+  exercice huit fois et mesure comme lui). Le 9.1.1 et le 9.2.1 de la Terminale,
   déjà à hauteur, sont les témoins de la mesure ; le 9.1.2, ajouté la veille
   par une autre session, est dans la liste.
 
