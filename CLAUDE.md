@@ -72,6 +72,7 @@ couvert sans rien avoir à déclarer.
 | Règle | Ce qu'elle empêche | Contrôle |
 |---|---|---|
 | Une case où l'élève écrit a la **taille des nombres qui l'entourent** | la réponse de l'élève passe pour une note en bas de page | « les cases de saisie ont la taille des nombres qui les entourent » |
+| Une **parenthèse qui entoure une case est à sa hauteur** — `<span class="par-case">(</span>` de part et d'autre de la case (classe commune aux trois pages) ; les exercices antérieurs à la règle (novembre 2026) sont nommés dans `tests/profils.js` (`parenthesesCases.anterieurs`), tout nouveau est couvert sans rien déclarer | la case déborde en haut et en bas d'une parenthèse de texte, f( □ ) se lit mal (9.1.1 de la Terminale, novembre 2026) | « une parenthèse qui entoure une case est à sa hauteur (.par-case) » (section 9), et « les exercices déclarés antérieurs… la manquent toujours » |
 | Un **signe posé à côté d'une fraction tombe sur son trait** | le « + » monte au-dessus du trait, la ligne se lit de travers | « un signe posé à côté d'une fraction tombe sur son trait » |
 | **Une case vide ne rougit jamais** à la vérification | l'élève croit avoir faux là où il n'a rien écrit | « aucune case laissée vide ne rougit à la vérification » |
 | **Aucune figure SVG d'un exercice ne se sélectionne comme du texte** — `section.screen svg{user-select:none}`, les trois niveaux, rien à déclarer | un glisser qui manque la prise d'une flèche peint les étiquettes u, v, w, M en pavés bleus (la sélection de texte SVG de Chrome ; 8.2.15, novembre 2026) | « aucune figure SVG d'un exercice ne se sélectionne comme du texte » (section 9) ; le geste lui-même sur le 8.2.15 (« 6 quadragies decies ») |
@@ -302,6 +303,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Les dessins vivent en FICHIERS, jamais en base64 dans la page.**
 - **Les cadres sont tracés au marqueur bleu, comme sur le portail — en petites images de fond (`#cadres-marqueur`), jamais par un SVG posé dans la carte.**
 - **Le trait de fraction couvre le produit qui le précède — comme la NumWorks.**
+- **Une parenthèse qui entoure une case est à sa hauteur** (`.par-case`, les trois pages) — tout nouvel exercice ; les anciens sont nommés (`parenthesesCases.anterieurs`).
 
 ### Séances : pause, abandon, branchements oubliés
 
