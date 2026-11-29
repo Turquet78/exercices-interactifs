@@ -5840,6 +5840,24 @@ la console sur le programme complété, trois cases justes qui valent 3, le
 faux, le vide et le soutien ; `pythonTextesSemblables` juge désormais les
 phrases dans leurs trous. La comparaison des modèles à CPython reste.
 
+**Puis l'élève TESTE le programme : un âge mineur, un âge majeur** (6.7.1,
+version 760 — 755 à 759 pris sur `main` pendant la pause —, demande de Turquet, novembre 2026 : « demander d'exécuter avec un
+âge mineur et un âge majeur pour tester le programme »). L'énoncé finit par
+« Puis exécuter le programme pour le tester : une fois avec un âge mineur, une
+fois avec un âge majeur » (`S.to` / `S.tn`, à la situation : « une note plus
+petite que 10 », « une température négative »…). Sous « Exécuter », deux
+essais à cocher (`#pceTests`) se cochent SEULS quand une exécution va au bout
+avec une réponse entière de la branche — sous le seuil, puis le seuil ou
+au-dessus ; ils voyagent dans `q.ex` et se remettent à faire dès qu'un texte
+change. « Vérifier » n'est PAS fermé tant que les essais manquent : les bancs
+génériques (notes, pause) mènent chaque exercice sans répondre aux questions
+de la console, et un verrou les aurait laissés à la porte ; à la place, une
+copie juste rappelle l'essai oublié (« La prochaine fois, teste aussi le
+programme avec un âge majeur. »). Contrôle : `pythonIfElse`, section 4 —
+l'énoncé, les deux coches (12 puis 18), la remise à zéro sur un texte changé,
+« abc » qui ne coche rien, le rappel ; éprouvé par sabotage (la coche jamais
+posée rougit le contrôle).
+
 ## {python-if-plus-grand} — le plus grand des deux nombres (6.7.3, Condition if else)
 
 Demande de Turquet (octobre 2026) : « en seconde dans le sous thème
@@ -7524,7 +7542,7 @@ pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
 
-## {python-qcm} — mon QCM en Python (6.7.9, Condition if else, novembre 2026, v760)
+## {python-qcm} — mon QCM en Python (6.7.9, Condition if else, novembre 2026, v763)
 
 **La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
 seconde dans if else créer un exercice où l'élève exécute le programme du
