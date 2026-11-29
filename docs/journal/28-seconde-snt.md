@@ -129,7 +129,7 @@ lui retire sa couleur.
 `test.maxScore = 20`, d'où le pourcentage, et l'écran de fin la montre sur 10
 comme partout (une feuille à 18,5 / 20 s'y lit 9,3 / 10).
 
-### Puis la feuille a pris la forme du PDF (v765, novembre 2026)
+### Puis la feuille a pris la forme du PDF (v766, novembre 2026)
 
 Relecture de Turquet sur la page en ligne, le PDF à côté :
 

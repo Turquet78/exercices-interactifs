@@ -7592,3 +7592,49 @@ corrections nommées ; les trois étapes jouées au clavier, la mauvaise lettre
 comprise (une mauvaise réponse n'ouvre pas le b), la bonne l'ouvre) ; et
 CPython : chaque programme donné levé pour SA faute (SyntaxError), chaque
 modèle affichant ce qu'affiche la page.
+
+## {python-if-qcm-ordre} (6.7.10) — un QCM d'une question, à remettre dans l'ordre (novembre 2026, v764)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM en Python (le
+cheval blanc d'Henri IV, la capitale de la France) : « faire un exercice avec
+un qcm avec une seule question en prenant exemple sur le pdf, et demander à
+l'élève de remettre le programme dans le bon ordre ».
+
+**Le programme** (`pqoLignes`) est celui du PDF, débarrassé de ses fautes
+(guillemets français, `=` au lieu de `==`, parenthèse en trop) — dix lignes :
+`note = 0`, la question, ses quatre réponses (a) à (d), `input`, `if reponse
+== "…" :` avec « Bravo » et `note = note + 1`, `else :` avec « Faux ! », puis
+le score. Sept QCM (`PQO_QCM`), la fiche (Henri IV) toujours en premier, trois
+par séance (`PQO_NB`, `dmNbQuestions`), tirés par `distinctes()`.
+
+**Le moteur est celui du 6.3.15** ({python-input-ordre}) : ▲ ▼, les mêmes
+classes `.pod-*`, une case par question. Chaque ligne garde SON retrait :
+l'élève range, il ne décale pas. **Le juge exécute** l'ordre de l'élève sous
+les quatre réponses a, b, c, d et compare la console à celle du programme
+juste : les deux lignes du if échangées, `note = 0` descendu sous l'input,
+sont justes. Défauts nommés : une variable utilisée avant d'exister, `else`
+avant le `if`, une ligne décalée hors de son bloc, `input` avant la question,
+les réponses avant la question, les branches échangées, le score affiché
+avant le test. Un programme non touché est une copie vide : il ne rougit pas,
+la correction le remet en ordre en vert.
+
+**Après la correction, l'élève JOUE à son QCM** : « ▶ Exécuter » ouvre la
+console qui attend sa réponse (`pzLancer`). Elle était sourde : `pzLancer`
+refuse toute réponse quand la question est verrouillée — ce qu'elle est,
+justement, après la vérification. Un cinquième argument `libre` lève ce
+verrou pour cette console seule ; les autres appels ne changent pas.
+
+**Contrôle** : `pythonIfQcmOrdre` (banc principal) — le numéro, la séance,
+le juge sur les ordres équivalents et chaque défaut, les flèches, la copie
+juste, la console jouée après la correction, la copie non touchée.
+
+**Le numéro.** Écrit en 6.7.9 (v759), l'exercice a attendu sa place dans la
+file des PR pendant que deux autres sessions tiraient, du MÊME PDF, deux
+autres exercices au même rang : {python-qcm-erreur} (#1258, fusionné le
+premier, 6.7.9, v763) et {python-if-qcm} (#1254). Il passe donc en 6.7.10,
+derrière {python-qcm-erreur}, en v764 ; le contrôle de numérotation vérifie
+aussi que le 6.7.9 n'a pas bougé.
+Le contrôle de place de {python-qcm-erreur} exigeait qu'il soit le DERNIER
+du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
+vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
+rougit toujours).

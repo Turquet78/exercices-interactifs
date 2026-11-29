@@ -4961,6 +4961,7 @@ function exercices(suite){
     pythonPileFace(w, P);
     pythonIfPlusGrandTrois(w, P);
     pythonQcmErreur(w, P);
+    pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
     pythonForCouples(w, P);
     pythonForImagesEntiers(w, P);
@@ -46218,6 +46219,67 @@ function pythonTroisDes(w, P){
   verifier(nomPy, ecarts.length === 0 && /: 81\n/.test(ref[2]) && /: 25\n/.test(ref[1]), ecarts.join(' | ') || J(ref[2].slice(-200)));
 }
 
+/* {python-if-qcm-ordre} (Seconde, 6.7.10) : un QCM d'une question, ses lignes
+   mélangées, à remettre dans l'ordre (demande de Turquet, novembre 2026, sur le
+   PDF du cheval blanc d'Henri IV). Le banc tient : la place au menu, la
+   séance (la fiche d'abord, jamais déjà en ordre), le juge sous les quatre
+   réponses (deux ordres équivalents justes, chaque défaut nommé), les flèches,
+   la copie juste, la copie non touchée qui ne rougit pas, et la console qui se
+   JOUE après la correction (une question verrouillée la rendait sourde). */
+function pythonIfQcmOrdre(w, P){
+  const nom = '{python-if-qcm-ordre} : un QCM à remettre dans l’ordre';
+  if(!P.pythonIfQcmOrdre){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du QCM à remettre dans l\'ordre'); return; }
+  const ID = P.pythonIfQcmOrdre.exercice, NUM = P.pythonIfQcmOrdre.numero;
+  const present = evaluer(w, "typeof startPQO==='function' && typeof pqoJuge==='function' && typeof pqoBuildQuestions==='function'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPQO / pqoJuge / pqoBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-qcm-erreur} ; la séance commence par la fiche, aucune question déjà en ordre', `(function(){
+    const vus=[];
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8") vus.push("le 6.7.8 a bougé");
+    if(TEST_NUM["python-qcm-erreur"]!=="6.7.9") vus.push("le 6.7.9 a bougé");
+    for(let k=0;k<20;k++){
+      const qs=pqoBuildQuestions();
+      if(qs[0].p!==0) vus.push("la fiche n’est pas la première question");
+      qs.forEach(function(q){ if(q.bouge) vus.push("déjà déplacé"); if(q.o.every(function(x,j){ return x===j; })) vus.push("déjà en ordre"); });
+      if(new Set(qs.map(function(q){ return q.p; })).size!==qs.length) vus.push("deux fois le même QCM");
+    }
+    return Array.from(new Set(vus)).slice(0,4).join(" | ");
+  })()`, v => v === '');
+  verifierEval(w, nom + ' : le juge exécute sous a, b, c, d — deux ordres équivalents sont justes, chaque défaut est nommé', `(function(){
+    const vus=[], J=function(o){ return pqoJuge({p:0, o:o, bouge:true}); };
+    if(!J([0,1,2,3,4,5,6,7,8,9]).ok) vus.push("l’ordre juste refusé");
+    if(!J([0,1,2,3,4,6,5,7,8,9]).ok) vus.push("les deux lignes du if échangées refusées");
+    if(!J([1,2,3,0,4,5,6,7,8,9]).ok) vus.push("note = 0 plus bas refusé");
+    const d1=J([0,1,2,3,4,8,7,5,6,9]); if(d1.ok||!/sous le if/.test(d1.dit)) vus.push("branches échangées : "+JSON.stringify(d1));
+    const d2=J([0,3,1,2,4,5,6,7,8,9]); if(d2.ok||!/AVANT de demander/.test(d2.dit)) vus.push("input trop tôt : "+JSON.stringify(d2));
+    const d3=J([0,1,2,3,9,4,5,6,7,8]); if(d3.ok||!/FIN/.test(d3.dit)) vus.push("score trop tôt : "+JSON.stringify(d3));
+    const d4=J([0,1,2,3,7,8,4,5,6,9]); if(d4.ok||!/else/.test(d4.dit)) vus.push("else avant if : "+JSON.stringify(d4));
+    if(!pqoJuge({p:0, o:[1,0,2,3,4,5,6,7,8,9], bouge:false}).vide) vus.push("non touché n’est pas vide");
+    return vus.slice(0,4).join(" | ");
+  })()`, v => v === '');
+  verifierEval(w, nom + ' : les flèches remettent en ordre, la copie juste vaut 1 et la console se joue ensuite ; la copie non touchée ne rougit pas', `(function(){
+    const vus=[];
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
+    TESTS["${ID}"].start();
+    const q=test.questions[0];
+    for(let t=0;t<100;t++){ const i=q.o.findIndex(function(x,j){ return j<q.o.length-1 && q.o[j]>q.o[j+1]; }); if(i<0) break; pqoBouger(i,1); }
+    if(!q.o.every(function(x,j){ return x===j; })) vus.push("les flèches ne remettent pas en ordre");
+    checkPQO();
+    if(test.score!==1||!document.getElementById("pqo-liste").classList.contains("ok")) vus.push("l’ordre juste : "+test.score);
+    pqoExecuter();
+    const inp=document.getElementById("pqoConsoleRep");
+    if(!inp) vus.push("la console n’attend pas de réponse");
+    else { inp.value="b"; inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+      if(!/Faux !/.test(document.getElementById("pqoConsole").textContent)) vus.push("la console verrouillée n’a pas joué : "+document.getElementById("pqoConsole").textContent); }
+    nextPQO(); checkPQO();
+    const L=document.getElementById("pqo-liste");
+    if(L.classList.contains("bad")||!L.classList.contains("sol")) vus.push("le programme non touché : "+L.className);
+    return vus.slice(0,4).join(" | ");
+  })()`, v => v === '');
+}
+
 /* {python-if-plus-grand-trois} (Seconde, 6.7.8) : l'exercice 8 du carnet, BONUS —
    la photo, puis « Faire un programme qui demande 3 nombres décimaux et qui
    affiche le plus grand des trois nombres. » Le contrôle tient la place au
@@ -46409,7 +46471,7 @@ function pythonQcmErreur(w, P){
   verifierEval(w, nom + ' : il suit le bonus {python-if-plus-grand-trois} dans le sous-thème 6.7, numéroté ' + NUM + ', et rien d’autre ne bouge ; la séance compte ' + NB + ' questions, la fiche d’abord, toutes différentes', `(function(){
     const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
-    if(!st||st.ids[st.ids.length-1]!=="${ID}"||st.ids.indexOf("python-if-plus-grand-trois")!==st.ids.length-2) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
+    if(!st||st.ids.indexOf("python-if-plus-grand-trois")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand-trois")+1) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     if(PZR_NB!==${NB}) vus.push("PZR_NB vaut "+PZR_NB);
