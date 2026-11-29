@@ -10405,7 +10405,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=755;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=756;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -68435,8 +68435,12 @@ function cgvGen(){
     if(!g0) continue;
     return {a:A, b:B, c:C, g0:g0, g:null, ap:null, bp:null, cp:null};
   }
-  /* repli — jamais atteint en pratique */
-  return {a:[3,8], b:[16,13], c:[12,3], g0:[5,3], g:null, ap:null, bp:null, cp:null};
+  /* repli — une fois sur 200 000 tirages environ, les 8000 essais
+     s'épuisent. Le repli d'avant, A(3 ; 8), B(16 ; 13), C(12 ; 3), avait
+     son point G en (31/3 ; 8) : hors des nœuds, l'exercice n'avait pas de
+     solution (novembre 2026, vu par le banc). Celui-ci a G en (11 ; 8) et
+     tient toutes les conditions du tirage. */
+  return {a:[2,8], b:[15,1], c:[16,15], g0:[3,14], g:null, ap:null, bp:null, cp:null};
 }
 /* la clé : le TRIANGLE seul — la place de départ de G (g0), tirée avec lui,
    faisait passer pour neuves deux questions au même triangle */

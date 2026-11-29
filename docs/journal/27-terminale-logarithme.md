@@ -300,6 +300,31 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
+### Puis un calcul et son résultat dans une case, et l'exposant 1 laissé vide (v545)
+
+Demande de Turquet (29 novembre 2026), avec la capture d'une case « +8=9 » :
+« accepter que l'élève écrive 1+8=9 dans une case ; l'élève peut aussi écrire
+une division en mode fractionnaire dans une case avec son résultat ; les cases
+pourront donc s'agrandir ; retenir cette règle pour les résolutions d'équation
+à l'avenir ».
+
+* **Les cases de nombre des étapes** (hors exposants et hors la fraction
+  ck/c) sont des champs MathLive (`x.mf`, `.lnr-mf`) : la fraction s'y
+  empile, la case grandit (`#cases-math-grandissent`).
+* **Le juge** (`lnrValeur`) coupe la saisie à chaque « = » et calcule chaque
+  membre (`lndLire`, sinon `lndNombre`) : la case ne vaut que si TOUS les
+  membres sont égaux, puis cette valeur est comparée à l'attendue. « 1 + 8 =
+  9 » et « \frac{9}{-3} = -3 » sont justes ; « 1 + 8 = 10 » et « +8 = 9 »
+  (8 ≠ 9) sont faux. Les cases en texte (exposants, fraction) lisent les
+  mêmes chaînes.
+* **L'exposant 1 laissé vide est juste** (e¹ = e, la règle de la note
+  « exposant 1 » appliquée au 9.3.1) — à la vérification seulement, jamais
+  en direct ; la case porte `data-facultatif`.
+
+Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction empilée)
+bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
+vides est parfaite ; aucune erreur dans la page.
+
 ## {ln-signe-derivee} (9.1.3, v543) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
@@ -366,27 +391,54 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
 
-### Puis un calcul et son résultat dans une case, et l'exposant 1 laissé vide (v544)
+## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
 
-Demande de Turquet (29 novembre 2026), avec la capture d'une case « +8=9 » :
-« accepter que l'élève écrive 1+8=9 dans une case ; l'élève peut aussi écrire
-une division en mode fractionnaire dans une case avec son résultat ; les cases
-pourront donc s'agrandir ; retenir cette règle pour les résolutions d'équation
-à l'avenir ».
+Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
+avec une fonction de la forme f(x) = (ax + b) ln(x) + c ; les abscisses des
+extremums doivent être entières ».
 
-* **Les cases de nombre des étapes** (hors exposants et hors la fraction
-  ck/c) sont des champs MathLive (`x.mf`, `.lnr-mf`) : la fraction s'y
-  empile, la case grandit (`#cases-math-grandissent`).
-* **Le juge** (`lnrValeur`) coupe la saisie à chaque « = » et calcule chaque
-  membre (`lndLire`, sinon `lndNombre`) : la case ne vaut que si TOUS les
-  membres sont égaux, puis cette valeur est comparée à l'attendue. « 1 + 8 =
-  9 » et « \frac{9}{-3} = -3 » sont justes ; « 1 + 8 = 10 » et « +8 = 9 »
-  (8 ≠ 9) sont faux. Les cases en texte (exposants, fraction) lisent les
-  mêmes chaînes.
-* **L'exposant 1 laissé vide est juste** (e¹ = e, la règle de la note
-  « exposant 1 » appliquée au 9.3.1) — à la vérification seulement, jamais
-  en direct ; la case porte `data-facultatif`.
+**La condition fixe b, et l'extremum.** f′(x) = a ln x + (ax + b)/x s'annule
+en un entier n si b = −a·n(ln n + 1) : avec a et b entiers, seulement pour
+n = 1. Donc b = −a, f(x) = a(x − 1) ln x + c, un seul extremum, en x = 1, qui
+vaut c. a > 0 : un minimum (m) ; a < 0 : un maximum (M). Le tirage porte
+(a, c) — a de ±1 à ±3, c dans {−2, −1, 1, 2, 3} — ; la séance montre les deux
+visages, en ordre mélangé, c jamais le même. `lnpAns()` recalcule tout.
 
-Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction empilée)
-bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
-vides est parfaite ; aucune erreur dans la page.
+**Le signe de f′ sans dérivée seconde** : a ln x et (ax + b)/x = a(x − 1)/x
+ont tous deux le signe de a(x − 1) ; deux termes de même signe ont une somme
+de ce signe. Le tableau du 4.4.2 porte ces trois lignes (`lnpTab`), la racine 1.
+Le même dénominateur du 9.1.1 n'est pas repris : x ln x au numérateur ne se
+signe pas mieux.
+
+**Les trois parties du 9.1.1** :
+
+* 1 — (uv)′ = u′v + uv′ écrite par la page, u(x) = ax + b et v(x) = ln x
+  posés ; u′(x) = □, v′(x) = □/□, (c)′ = □, f′(x) = □ × ln x + (□) × □/□, puis
+  f′(x) = a ln x + □/x, le numérateur sans parenthèse ni produit
+  (`lnfSansParenthese`). Chaque case se juge seule (`lnpDerVerdicts`), une
+  fraction d'abord en entier (2/(2x) vaut 1/x).
+* 2 — le tableau et la phrase de synthèse (minimum ou maximum, en x = 1) ;
+  `lnpForm` rejoint les listes d'hôtes qui se vident (ids ef-* partagés).
+* 3 — f(x) rappelée au-dessus de m = f(□) = (a × □ + b) ln(□) + c, des
+  flèches des x vers les cases (la grille et `lnfTrace` du 9.1.1, sept
+  colonnes), puis m = □ × ln(1) □, ln(1) = □, m = □.
+
+**Le graphique** (`lnpGraphSVG`) : l'axe des ordonnées est l'asymptote, la
+fenêtre est calée sur l'extremum (de c − 1,5 à c + 4,5 pour un minimum).
+
+**Essayé dans Chromium** : la copie faite des corrections est parfaite (27
+cases sur 27) pour a = 1 et a = −3 ; « (2x − 2) × 1 » au numérateur final est
+rouge.
+
+Les parenthèses qui entourent une case de la question 3 sont les parenthèses
+hautes du 9.1.1 (`lnf-par`, venues de `main` en v539 pendant la revue) : la
+même présentation sur les deux exercices.
+
+**Devenu le 9.1.3 à la fusion de `main`** : une autre séance a publié pendant
+la revue le 9.1.2, {ln-etude-carre} (ax(ln x)², moteur `lnq`). Les deux
+moteurs se branchent aux mêmes endroits (listes d'hôtes à vider, `lnfTrace`,
+`efArrowChange`, DISPATCH, `testScreens`) : la fusion a été refaite sur la page
+de `main`, `lnp` ajouté à côté de `lnq` partout, et chaque rendu vide l'hôte de
+l'autre.
+
+**Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
