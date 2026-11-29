@@ -571,7 +571,7 @@ questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
 réglage « Questions » d'un devoir reste maître.
 
 **Au 9.12, la case qui nomme l'équation se juge dès le choix, et ferme la
-résolution tant qu'elle est fausse (v756, novembre 2026).** Demande de
+résolution tant qu'elle est fausse (v757, novembre 2026).** Demande de
 Turquet : « mettre en rouge la case qui nomme [l'équation] quand c'est faux
 et bleu sinon. L'élève ne peut pas commencer sa résolution tant que la case
 n'est pas bleue. » `EQX.eqk.maj` (le crochet `maj` du moteur commun) peint
