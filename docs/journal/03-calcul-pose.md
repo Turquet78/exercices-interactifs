@@ -710,3 +710,19 @@ trois cases relevées ; 6 + 100 = 106 ; −4 + (−100) faux sans calcul choisi 
 calcul et sa case en vert) ; la case vide reçoit 97 ; la reprise garde le
 calcul choisi ; en soutien, une copie fausse se reprend. Vu dans Chromium à
 1280 et 390 px, de vrais gestes (listes, clic du calcul, frappe, Entrée).
+
+### Puis les quatre cas de signes se sont ALTERNÉS (1.12, v755)
+
+« Il faut alterner les 4 cas + + ; + fort − ; − fort + ; − − » (Turquet,
+novembre 2026). Les signes étaient tirés à pile ou face : une séance pouvait
+enchaîner trois fois −100 + (−p). Les quatre cas — 100 et un positif, 100 et
+un négatif, −100 et un positif, −100 et un négatif — sont maintenant battus
+une fois par séance (`BHG_CAS`, posé par `startBhg`) puis repris en boucle :
+la question i prend le cas `BHG_CAS[i % 4]`. Deux questions voisines n'ont
+jamais les mêmes signes, et chaque bloc de quatre les contient tous. Le cas
+se lit sur une question par `bhgCas()` ; `distincte()` rappelle la fabrique
+avec le même i, si bien qu'un nouveau tirage garde son cas. La place de ±100
+(premier ou second terme) reste au hasard. Le contrôle du 1.12 vérifie, sur
+40 séances, que le cas de la question i est celui de la question i mod 4 et
+que les quatre premières questions couvrent les quatre cas ; 200 séances
+jouées dans Chromium, aucune n'y manque.
