@@ -569,6 +569,29 @@ longueurs), sans qu'aucune valeur n'y soit écrite.
 Une séance tire chaque situation UNE fois, dans un ordre tiré : huit
 questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
 réglage « Questions » d'un devoir reste maître.
+**Une division en chaîne, et toutes les valeurs demandées (9.11 — v756,
+novembre 2026).** Demande de Turquet, une capture à l'appui : « je veux que
+l'on puisse écrire une division sous forme fractionnaire dans les champs de
+saisie avec = et le résultat de la division » (« x = 21/3=7 ») ; « si
+l'énoncé demande la longueur des trois côtés il faut que l'élève puisse les
+écrire à la fin ».
+Un membre d'étape, la case « Donc : x = » et les cases de réponse se lisent
+en CHAÎNE (`eqxChaine`) : chaque maillon séparé par « = » doit valoir le
+précédent (même coefficient de x, même nombre), et le dernier maillon est le
+membre retenu ; une case-nombre lit sa valeur par `eqxValeur` (« 21/3=7 »,
+« 15+5=20 »). Une chaîne fausse (« 30/3=11 ») rend l'étape ou la case
+fausse, et le message la nomme : « « 30/3=11 » est faux : 30/3 = 10 »
+(`eqxChainePourquoi`). Les lignes d'étapes du 9.10 et du 9.12, qui partagent
+le juge, l'acceptent aussi. Les cases de la solution et des réponses
+s'élargissent avec ce qu'on y écrit (`.eqx-chin`), et le pavé des tablettes
+offre « / » et « = ».
+`reps(q)` remplace `q2(q)` : une situation rend la liste des valeurs que
+demande son énoncé, une case chacune (`eqc-V`, `eqc-V2`, `eqc-V3`). Le
+triangle (« Combien mesure chaque côté ? ») demande les trois côtés, le
+rectangle (« Quelles sont les dimensions ? ») la largeur et la longueur, les
+trois entiers consécutifs les trois nombres ; les autres situations gardent
+leur seule réponse.
+
 ## {equation-resoudre-libre} — résoudre ax + b = cx + d ligne par ligne, sans étapes imposées (Seconde, 9.13, novembre 2026, v749 — le 1.10 avait pris les v747 et v748 sur `main` pendant les contrôles)
 
 **D'où il vient.** Demande de Turquet : « créer un exercice comme le 9.5,
