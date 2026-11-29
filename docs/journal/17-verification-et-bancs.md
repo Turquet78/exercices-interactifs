@@ -421,3 +421,23 @@ rougissait au hasard sur « Cannot read properties of undefined (reading
 'id') », sur des pull requests qui ne touchaient pas la Seconde (la 3.13 de
 la Première, novembre 2026). 300 tirages : 0,897³⁰⁰ ≈ 10⁻¹⁴. La recherche
 voisine (`c0b`, 36 % de tirages sans) était déjà sûre à 30.
+
+**L'action ne rejoue plus que les niveaux qu'une pull request touche (novembre 2026).**
+Le 29 novembre, dix pull requests ouvertes de front ont fait attendre un
+lancement de « Contrôles » 3 h 24 : seize travaux par lancement, une vingtaine
+de machines pour tout le compte, et chaque fusion forçait les neuf autres à
+reprendre `main` et un nouvel `APP_VERSION`. Trois remèdes, le même jour :
+`concurrency` annule le lancement dépassé d'une PR (jamais sur `main`) ; Turquet
+ne garde que trois PR actives, une session orchestre la file ; et le travail
+`perimetre` (`outils/perimetre.js`) dit aux bancs lourds — jsdom, navigateur,
+notes, pause — quels niveaux rejouer. La règle penche vers « tout » : une page,
+son `.webmanifest`, ses `dessins/<niveau>/` → ce niveau ; `docs/` et les `.md`
+→ aucun ; tout le reste (`tests/`, `outils/`, `.github/`, `supabase/`, `sw.js`,
+`prof.html`, un fichier inconnu), une poussée sur `main` ou une erreur de git →
+les trois. Sur les 66 fusions précédentes, 24 ne touchaient qu'un niveau et la
+documentation : celles-là passent de seize travaux longs à sept. Les travaux
+hors périmètre démarrent quand même et sautent leurs étapes : leur NOM reste
+sur la pull request, vert, si bien qu'une règle de protection qui l'exigerait
+ne bloque pas. Le prix, nommé : un défaut d'une page qui ne se montrerait que
+sur une AUTRE page non touchée (rien de tel n'est connu, les pages ne partagent
+aucun code) ne se voit plus qu'à la poussée sur `main`, qui rejoue tout.

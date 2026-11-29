@@ -40,8 +40,12 @@ changé, ce qui a été exécuté, et ce qu'aucun banc ne voit.
 **2. `npm test` avant toute proposition.** Aucune modification n'est poussée si
 les contrôles échouent. `npm test` contrôle **les trois niveaux**, chacun selon
 son profil (`tests/profils.js`). L'action GitHub `.github/workflows/controles.yml`
-les rejoue tous les trois sur chaque pull request, un travail par fichier, en
-parallèle : elle doit être verte avant fusion. Voir `tests/LISEZMOI.md`.
+les rejoue sur chaque pull request, un travail par fichier, en parallèle — mais
+seulement pour les niveaux que la PR touche (`outils/perimetre.js` : une page,
+ses dessins → ce niveau ; un banc partagé, `outils/`, `main` → les trois) :
+elle doit être verte avant fusion. Voir `tests/LISEZMOI.md`. **Au plus trois
+pull requests actives à la fois** (décision de Turquet, novembre 2026) : la file
+des machines est commune.
 
 **3. Ne jamais livrer sans avoir exécuté.** Une vérification de syntaxe ne prouve
 rien. Trois pannes en production sont passées à travers des contrôles statiques

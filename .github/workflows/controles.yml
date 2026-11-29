@@ -32,6 +32,27 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # LE PÉRIMÈTRE (novembre 2026). Un lancement comptait seize travaux, et le
+  # compte n'en fait tourner qu'une vingtaine à la fois : une PR qui ne touche
+  # que la Terminale occupait aussi douze machines pour la Seconde et la
+  # Première. Ce travail lit les fichiers changés (outils/perimetre.js) et dit
+  # quels niveaux les bancs lourds doivent rejouer. Les autres travaux de la
+  # matrice démarrent quand même — leur NOM reste sur la pull request, vert —
+  # mais sautent leurs étapes en quelques secondes. Un banc partagé modifié
+  # (tests/, outils/…), une poussée sur main, une erreur de git : les trois
+  # niveaux, toujours.
+  perimetre:
+    runs-on: ubuntu-latest
+    outputs:
+      niveaux: ${{ steps.calcul.outputs.niveaux }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: calcul
+        name: Niveaux touchés par la pull request
+        run: node outils/perimetre.js >> "$GITHUB_OUTPUT"
+
   # LES TROIS NIVEAUX JSDOM EN PARALLÈLE, une machine chacun (octobre 2026).
   # Ils s'enchaînaient dans un seul travail, une étape par fichier : une minute
   # et demie pour la Première, vingt-deux pour la Seconde, quatre pour la
@@ -48,18 +69,28 @@ jobs:
   # raisons que pour le banc navigateur, plus bas.
   controles:
     runs-on: ubuntu-latest
+    needs: perimetre
+    env:
+      CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
       fail-fast: false
       matrix:
         niveau: [premiere-specifique.html, secondes.html, terminale.html]
     name: controles (${{ matrix.niveau }})
     steps:
+      - name: Niveau hors du périmètre de la pull request
+        if: env.CONCERNE != 'true'
+        run: echo "Ce niveau n'est pas touché par la pull request ; ses contrôles sont sautés (outils/perimetre.js)."
       - uses: actions/checkout@v4
+        if: env.CONCERNE == 'true'
       - uses: actions/setup-node@v4
+        if: env.CONCERNE == 'true'
         with:
           node-version: 22
       - run: npm install
+        if: env.CONCERNE == 'true'
       - name: ${{ matrix.niveau }}
+        if: env.CONCERNE == 'true'
         # Le banc jsdom de la Seconde touchait le plafond par défaut du tas
         # (4 Go) et mourait « heap out of memory » sans qu'aucun contrôle
         # échoue ; la machine de l'action a 16 Go (décision de Turquet,
@@ -162,20 +193,31 @@ jobs:
   # sans qu'on ait à ouvrir les traces.
   navigateur:
     runs-on: ubuntu-latest
+    needs: perimetre
+    env:
+      CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
       fail-fast: false
       matrix:
         niveau: [premiere-specifique.html, secondes.html, terminale.html]
     name: navigateur (${{ matrix.niveau }})
     steps:
+      - name: Niveau hors du périmètre de la pull request
+        if: env.CONCERNE != 'true'
+        run: echo "Ce niveau n'est pas touché par la pull request ; ses contrôles sont sautés (outils/perimetre.js)."
       - uses: actions/checkout@v4
+        if: env.CONCERNE == 'true'
       - uses: actions/setup-node@v4
+        if: env.CONCERNE == 'true'
         with:
           node-version: 22
       - run: npm install
+        if: env.CONCERNE == 'true'
       - name: Installer Chromium
+        if: env.CONCERNE == 'true'
         run: npx playwright install --with-deps chromium
       - name: ${{ matrix.niveau }} — dans un vrai navigateur
+        if: env.CONCERNE == 'true'
         run: node tests/navigateur.js ${{ matrix.niveau }}
 
   # LA NOTE ENREGISTRÉE EST CELLE QUI S'AFFICHE (octobre 2026). Chaque exercice
@@ -188,20 +230,31 @@ jobs:
   # « fail-fast: false ».
   notes:
     runs-on: ubuntu-latest
+    needs: perimetre
+    env:
+      CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
       fail-fast: false
       matrix:
         niveau: [premiere-specifique.html, secondes.html, terminale.html]
     name: notes (${{ matrix.niveau }})
     steps:
+      - name: Niveau hors du périmètre de la pull request
+        if: env.CONCERNE != 'true'
+        run: echo "Ce niveau n'est pas touché par la pull request ; ses contrôles sont sautés (outils/perimetre.js)."
       - uses: actions/checkout@v4
+        if: env.CONCERNE == 'true'
       - uses: actions/setup-node@v4
+        if: env.CONCERNE == 'true'
         with:
           node-version: 22
       - run: npm install
+        if: env.CONCERNE == 'true'
       - name: Installer Chromium
+        if: env.CONCERNE == 'true'
         run: npx playwright install --with-deps chromium
       - name: ${{ matrix.niveau }} — la note enregistrée est celle qui s'affiche
+        if: env.CONCERNE == 'true'
         run: node tests/notes.js ${{ matrix.niveau }}
 
   # UNE QUESTION CORRIGÉE NE SE REJUGE PAS À LA REPRISE (octobre 2026). Chaque
@@ -211,22 +264,34 @@ jobs:
   # courent en même temps que celles des autres.
   pause:
     runs-on: ubuntu-latest
+    needs: perimetre
+    env:
+      CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
       fail-fast: false
       matrix:
         niveau: [premiere-specifique.html, secondes.html, terminale.html]
     name: pause (${{ matrix.niveau }})
     steps:
+      - name: Niveau hors du périmètre de la pull request
+        if: env.CONCERNE != 'true'
+        run: echo "Ce niveau n'est pas touché par la pull request ; ses contrôles sont sautés (outils/perimetre.js)."
       - uses: actions/checkout@v4
+        if: env.CONCERNE == 'true'
       - uses: actions/setup-node@v4
+        if: env.CONCERNE == 'true'
         with:
           node-version: 22
       - run: npm install
+        if: env.CONCERNE == 'true'
       - name: Installer Chromium
+        if: env.CONCERNE == 'true'
         run: npx playwright install --with-deps chromium
       - name: ${{ matrix.niveau }} — une question corrigée ne se rejuge pas à la reprise
+        if: env.CONCERNE == 'true'
         run: node tests/pause.js ${{ matrix.niveau }}
       # « Sortie » remplace Pause et Abandonner, et « Reprendre » demande
       # « Continuer » ou « Recommencer » (novembre 2026) : le vrai geste, deux fenêtres.
       - name: ${{ matrix.niveau }} — la sortie garde l'exercice, la reprise demande continuer ou recommencer
+        if: env.CONCERNE == 'true'
         run: node tests/sortie.js ${{ matrix.niveau }}
