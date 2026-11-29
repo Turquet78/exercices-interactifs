@@ -472,3 +472,17 @@ d'essai (`--essai`) rejoués en tête du travail ; éprouvé sur l'état réel d
 16 h 40 (une PR de Seconde et une de Terminale actives) : Seconde refusée,
 Terminale refusée, Première acceptée, trois niveaux refusés, documentation
 acceptée, la PR qui tenait la place acceptée.
+
+**Et le périmètre a montré son prix le jour même — puis l'a payé moins cher.**
+#1256 (Terminale seule) a changé une ligne de l'éditeur ligne par ligne
+(`mlFeuille`), commun aux trois pages : son action n'a rejoué que la
+Terminale, verte ; les contrôles « … identique à celui de la Terminale, au
+caractère près », qui vivent dans les bancs de la Seconde et de la Première,
+n'ont pas tourné. Le défaut est entré dans `main`, et c'est #1249 (Seconde) qui
+l'a trouvé en reprenant `main`. C'était le prix nommé à la création du
+périmètre, mais il était mal placé : ce n'est pas « un défaut d'une autre
+page », c'est un bloc commun modifié du seul côté de la Terminale. Désormais,
+quand la Terminale est touchée, le banc jsdom de la Première rejoue aussi
+(`jsdom=` de `perimetre.js`, ≈ 5 minutes) : il compare les mêmes blocs que la
+Seconde, sans ses 45 minutes. Une PR de Seconde ou de Première seule n'en a pas
+besoin : son propre banc compare déjà sa page à la Terminale.
