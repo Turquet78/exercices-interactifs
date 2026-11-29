@@ -65,3 +65,37 @@ les amitiés déjà dites.
 
 **Les tables de multiplication** ne servent à rien ici : les quatre
 identifiants sont dans `TABLES_SANS` et dans `tablesAide.sans`.
+
+## {graphe-distances} : le chemin se dessine sur le graphe (Seconde, 10.1.2, v755, novembre 2026)
+
+**D'où il vient.** Demande de Turquet : « dans le 10.1.2, quand la case est
+fausse, afficher en rouge la case et le chemin possible avec ce nombre en
+rouge, et dire que ce n'est pas le plus court des chemins reliant le n° … au
+n° … ; quand c'est bon, afficher en vert le chemin le plus court ».
+
+**Ce que montre la figure.** Une case de distance JUGÉE montre son chemin
+sur le graphe, dans une couche posée entre les arêtes et les sommets
+(`grfSvg(…, {id})` : `<g id="gds-fig-ch">`, chaque sommet dans un
+`<g class="grf-s">` qui porte ses coordonnées) :
+- case juste (`ok`) ou corrigée (`sol`) : un plus court chemin, en VERT, et
+  « Le plus court chemin reliant le n° i au n° j : … , en k arêtes » ;
+- case fausse (`bad`) : un chemin SANS DÉTOUR de exactement le nombre écrit
+  (`grfCheminDeLongueur`, parcours en profondeur), en ROUGE, et « … relie le
+  n° i au n° j en k arêtes, mais ce n'est pas le plus court des chemins
+  reliant le n° i au n° j ». Quand aucun chemin de cette longueur n'existe —
+  un nombre trop petit, ou trop grand pour un chemin qui ne repasse pas par
+  le même sommet — la phrase le dit, et rien n'est tracé.
+Le n° i est la ligne du tableau, le n° j la colonne.
+
+**Quand.** Au survol ou au focus d'une case jugée (les cases désactivées
+après une vérification en entraînement reçoivent bien le survol, vérifié
+dans Chromium) ; sinon, à chaque relecture (`maj`), la première case fausse.
+C'est le second cas qui sert en SOUTIEN : une case ne rougit qu'une fois
+quittée (`gardeAutres`), et le curseur est alors déjà dans la case
+suivante, encore vide. Une case pas encore jugée ne montre rien : le chemin
+ne souffle pas la réponse avant la vérification.
+
+**Les couleurs** du chemin sont posées en attributs SVG (`GRF_VERT`,
+`GRF_ROUGE`), jamais par une classe `ok`/`sol`/`bad` : le vert est ici celui
+du « plus court chemin » demandé, pas l'encre des corrections, et le contrôle
+des encres de verdict (« 9 bis ») n'a pas à le lire.
