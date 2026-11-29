@@ -1583,6 +1583,7 @@ module.exports = {
        question corrigée (le correctif, lui, est commun : snapshotTest et
        resumeTest). Une déclaration qui ne sert plus rougit. */
     pauseReprise: { minuterie: 'calcul-mental', parcours: 'fractions-decimales', horsAtteinte: {
+      'snt-historique-donnees': 'une feuille qui se revalide à volonté (SNT 10.2.1) : la note change à chaque validation, aucune question ne se verrouille — la reprise rend les saisies (test.snhRep), il n\'y a pas de correction à ne pas rejuger',
       'tables-multiplication': 'une table se joue au clavier contre la montre : pas de « Vérifier », pas de question verrouillée à mettre en pause',
       'tables-multiplication-2': 'une table se joue au clavier contre la montre : pas de « Vérifier », pas de question verrouillée à mettre en pause',
       'plus-petit-ensemble': 'les ensembles se choisissent un à un, dans l\'ordre : le banc ne sait pas construire la réponse',
