@@ -7542,7 +7542,7 @@ pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
 
-## {python-if-qcm} — un QCM en Python, note = note + 1 (6.7.9, Condition if else ; novembre 2026, v761 — 759 et 760 pris sur `main` pendant la file)
+## {python-if-qcm} — un QCM en Python, note = note + 1 (6.7.11, Condition if else ; novembre 2026, v766 — 759 à 765 pris sur `main` pendant la file)
 
 **La demande.** Turquet, novembre 2026, avec un PDF : « en seconde dans python
 if else, fait un programme comme le pdf. demande de l'exécuter et demande après
@@ -7550,8 +7550,13 @@ ce que font les lignes : note = note + 1 ». Le PDF est un QCM de deux questions
 (« De quel couleur est le cheval blanc d'Henrie 4 ? », « Quel est la capitale de
 France ? ») : `note = 0`, puis, pour chaque question, deux `print`, un `input`,
 un `if … else` dont la branche juste fait `note=note+1`, et
-`print(« tu as », note, « points »)`. Il ferme le sous-thème 6.7 en 6.7.9,
-derrière {python-if-plus-grand-trois} ; rien n'est renuméroté.
+`print(« tu as », note, « points »)`. Il ferme le sous-thème 6.7 en 6.7.11,
+derrière {python-qcm-erreur} (6.7.9, un QCM qui ne marche pas) et
+{python-if-qcm-ordre} (6.7.10, un QCM à remettre dans l'ordre), venus sur
+`main` pendant qu'il attendait sa place dans la file ; rien n'est renuméroté.
+Les trois partent du même PDF et ne se recouvrent pas : trouver l'erreur,
+remettre les lignes dans l'ordre, et ici exécuter puis dire ce que fait
+`note = note + 1`.
 
 **Le programme du PDF, coquilles corrigées et rien d'ajouté** : guillemets
 « » → `"`, `if reponse = « d »` → `if reponse == "d"` (Python refuse un « = »
@@ -7599,3 +7604,99 @@ sort, quatre phrases dont la bonne), le programme du PDF et ce qu'il affiche,
 l'écran (la porte, la console qui pose les deux questions, la liste qui
 s'ouvre), la bonne phrase (1 case juste), la mauvaise (rouge, la bonne en vert),
 le soutien, et la sortie comparée à un vrai CPython sous trois jeux de réponses.
+## {python-qcm-erreur} (6.7.9) — un QCM qui ne marche pas (novembre 2026, v763)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM écrit en Python
+(« De quel couleur est le cheval blanc d'Henrie 4 ? », puis « Quel est la
+capitale de France ? » — `note = 0`, `input`, `if … else`, `note = note + 1`,
+et toutes les fautes d'un premier jet : `if reponse = « d » :`, la parenthèse
+du premier print jamais refermée, `input(…))`, les guillemets français) :
+« faire un exercice avec un qcm avec une seule question en prenant exemple sur
+le pdf, et demander à l'élève de trouver l'erreur dans le programme ».
+
+**Un programme, une question de QCM, UNE faute.** Le programme est celui du
+PDF réduit à sa première question, les coquilles du texte corrigées (« De
+quelle couleur », « Henri IV ») — on ne garde que la faute à trouver. La
+fiche (question 1, toujours) est la faute la plus parlante du PDF :
+`if reponse = "d":`. Les autres situations, tirées par `distinctes()` sur
+`q.s` (3 questions, `dmNbQuestions`) : la parenthèse du print de la question
+jamais refermée, les deux-points du if, la parenthèse de trop après input
+(trois fautes du PDF), la mauvaise lettre comparée — le seul programme qui
+s'exécute : il répond « Faux ! » à la bonne réponse —, les deux-points du
+else. Six questions de culture générale, AUCUN chiffre dans leurs textes : le
+juge lit la note dans les lignes affichées.
+
+**Le moteur est celui des 6.3.10 à 6.3.16 (PZR)**, pas un moteur neuf : a)
+exécuter (la porte ne s'ouvre que si la faute s'est VUE : une erreur de
+Python, ou « Faux ! » après la bonne réponse tapée dans la console) ; l'interpréteur de la page
+exécute LIGNE À LIGNE : là où CPython refuse le programme avant de le
+lancer, la page pose d'abord la question et ne bute qu'à la ligne fautive —
+d'où la consigne « S'il te pose la question, donne la bonne réponse », vraie
+dans les deux cas, et un bilan qui ne dit pas QUAND l'erreur est tombée ; b)
+choisir l'explication parmi quatre, chacune nommant sa ligne ; c) corriger.
+Trois généralisations du moteur, sans effet sur les quatre autres : `ex` peut
+être une fonction de la situation (`pzrEx` — ici la bonne réponse, puis la
+lettre fautive ou une autre), `erreur` reçoit la copie (les parenthèses se
+comptent ligne par ligne, le `=` d'un if se nomme), et `exige` vérifie, une
+fois la note juste, que « Bravo » et « Faux » s'affichent encore. Le contexte
+de l'aide lit `ctxTete` et `ctxAide` quand l'exercice en a. Pas de définition
+avant l'énoncé (déclaré dans `pythonAvant.sans`) : définir `==` ou les
+deux-points donnerait la faute ; `pzrCoursHTML` rend une chaîne vide.
+
+**Le dessin** est celui du 6.2.21 ({python-debogage}), le serpent détective
+qui trouve la coccinelle : « Trouvé ! La petite bête est ici ! » — un fichier
+déjà dans `dessins/secondes/`, référencé une seconde fois.
+
+**Contrôle** : `pythonQcmErreur` (banc principal) — la place au menu, derrière
+le bonus, rien d'autre renuméroté ; la séance ; chaque situation (la faute se
+voit, le modèle passe, le programme donné est une copie vide) ; six fausses
+corrections nommées ; les trois étapes jouées au clavier, la mauvaise lettre
+comprise (une mauvaise réponse n'ouvre pas le b), la bonne l'ouvre) ; et
+CPython : chaque programme donné levé pour SA faute (SyntaxError), chaque
+modèle affichant ce qu'affiche la page.
+
+## {python-if-qcm-ordre} (6.7.10) — un QCM d'une question, à remettre dans l'ordre (novembre 2026, v764)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM en Python (le
+cheval blanc d'Henri IV, la capitale de la France) : « faire un exercice avec
+un qcm avec une seule question en prenant exemple sur le pdf, et demander à
+l'élève de remettre le programme dans le bon ordre ».
+
+**Le programme** (`pqoLignes`) est celui du PDF, débarrassé de ses fautes
+(guillemets français, `=` au lieu de `==`, parenthèse en trop) — dix lignes :
+`note = 0`, la question, ses quatre réponses (a) à (d), `input`, `if reponse
+== "…" :` avec « Bravo » et `note = note + 1`, `else :` avec « Faux ! », puis
+le score. Sept QCM (`PQO_QCM`), la fiche (Henri IV) toujours en premier, trois
+par séance (`PQO_NB`, `dmNbQuestions`), tirés par `distinctes()`.
+
+**Le moteur est celui du 6.3.15** ({python-input-ordre}) : ▲ ▼, les mêmes
+classes `.pod-*`, une case par question. Chaque ligne garde SON retrait :
+l'élève range, il ne décale pas. **Le juge exécute** l'ordre de l'élève sous
+les quatre réponses a, b, c, d et compare la console à celle du programme
+juste : les deux lignes du if échangées, `note = 0` descendu sous l'input,
+sont justes. Défauts nommés : une variable utilisée avant d'exister, `else`
+avant le `if`, une ligne décalée hors de son bloc, `input` avant la question,
+les réponses avant la question, les branches échangées, le score affiché
+avant le test. Un programme non touché est une copie vide : il ne rougit pas,
+la correction le remet en ordre en vert.
+
+**Après la correction, l'élève JOUE à son QCM** : « ▶ Exécuter » ouvre la
+console qui attend sa réponse (`pzLancer`). Elle était sourde : `pzLancer`
+refuse toute réponse quand la question est verrouillée — ce qu'elle est,
+justement, après la vérification. Un cinquième argument `libre` lève ce
+verrou pour cette console seule ; les autres appels ne changent pas.
+
+**Contrôle** : `pythonIfQcmOrdre` (banc principal) — le numéro, la séance,
+le juge sur les ordres équivalents et chaque défaut, les flèches, la copie
+juste, la console jouée après la correction, la copie non touchée.
+
+**Le numéro.** Écrit en 6.7.9 (v759), l'exercice a attendu sa place dans la
+file des PR pendant que deux autres sessions tiraient, du MÊME PDF, deux
+autres exercices au même rang : {python-qcm-erreur} (#1258, fusionné le
+premier, 6.7.9, v763) et {python-if-qcm} (#1254). Il passe donc en 6.7.10,
+derrière {python-qcm-erreur}, en v764 ; le contrôle de numérotation vérifie
+aussi que le 6.7.9 n'a pas bougé.
+Le contrôle de place de {python-qcm-erreur} exigeait qu'il soit le DERNIER
+du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
+vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
+rougit toujours).

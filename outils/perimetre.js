@@ -58,6 +58,17 @@ if (require.main === module) {
   console.error('Fichiers changés : ' + (fichiers ? fichiers.join(', ') || '(aucun)' : '(tous les niveaux d\'office)'));
   console.error('Niveaux contrôlés : ' + (niveaux.join(', ') || 'aucun (documentation seule)'));
   console.log('niveaux=' + niveaux.join(' '));
+  // LES BLOCS COMMUNS (29 novembre 2026). Les contrôles « … identique à celui
+  // de la Terminale, au caractère près » vivent dans les bancs de la Seconde et
+  // de la Première : ils comparent LEUR page à terminale.html. Une PR qui ne
+  // touche que la Terminale sautait ces bancs, et #1256 a fait diverger
+  // l'éditeur ligne par ligne sans que rien ne rougisse avant main. Quand la
+  // Terminale est touchée, le banc jsdom de la Première (≈ 5 min) rejoue donc
+  // aussi : il compare les mêmes blocs que celui de la Seconde (≈ 45 min).
+  const jsdom = niveaux.includes('terminale.html') && !niveaux.includes('premiere-specifique.html')
+    ? NIVEAUX.filter(n => n === 'premiere-specifique.html' || niveaux.includes(n)) : niveaux;
+  if (jsdom.length !== niveaux.length) console.error('Banc jsdom en plus : premiere-specifique.html (blocs communs avec la Terminale)');
+  console.log('jsdom=' + jsdom.join(' '));
 }
 
 module.exports = { niveauxDe, NIVEAUX };

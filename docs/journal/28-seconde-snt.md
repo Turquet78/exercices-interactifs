@@ -65,3 +65,100 @@ les amitiés déjà dites.
 
 **Les tables de multiplication** ne servent à rien ici : les quatre
 identifiants sont dans `TABLES_SANS` et dans `tablesAide.sans`.
+
+## {graphe-distances} : le chemin se dessine sur le graphe (Seconde, 10.1.2, v765, novembre 2026)
+
+**D'où il vient.** Demande de Turquet : « dans le 10.1.2, quand la case est
+fausse, afficher en rouge la case et le chemin possible avec ce nombre en
+rouge, et dire que ce n'est pas le plus court des chemins reliant le n° … au
+n° … ; quand c'est bon, afficher en vert le chemin le plus court ».
+
+**Ce que montre la figure.** Une case de distance JUGÉE montre son chemin
+sur le graphe, dans une couche posée entre les arêtes et les sommets
+(`grfSvg(…, {id})` : `<g id="gds-fig-ch">`, chaque sommet dans un
+`<g class="grf-s">` qui porte ses coordonnées) :
+- case juste (`ok`) ou corrigée (`sol`) : un plus court chemin, en VERT, et
+  « Le plus court chemin reliant le n° i au n° j : … , en k arêtes » ;
+- case fausse (`bad`) : un chemin SANS DÉTOUR de exactement le nombre écrit
+  (`grfCheminDeLongueur`, parcours en profondeur), en ROUGE, et « … relie le
+  n° i au n° j en k arêtes, mais ce n'est pas le plus court des chemins
+  reliant le n° i au n° j ». Quand aucun chemin de cette longueur n'existe —
+  un nombre trop petit, ou trop grand pour un chemin qui ne repasse pas par
+  le même sommet — la phrase le dit, et rien n'est tracé.
+Le n° i est la ligne du tableau, le n° j la colonne.
+
+**Quand.** Au survol ou au focus d'une case jugée (les cases désactivées
+après une vérification en entraînement reçoivent bien le survol, vérifié
+dans Chromium) ; sinon, à chaque relecture (`maj`), la première case fausse.
+C'est le second cas qui sert en SOUTIEN : une case ne rougit qu'une fois
+quittée (`gardeAutres`), et le curseur est alors déjà dans la case
+suivante, encore vide. Une case pas encore jugée ne montre rien : le chemin
+ne souffle pas la réponse avant la vérification.
+
+**Les couleurs** du chemin sont posées en attributs SVG (`GRF_VERT`,
+`GRF_ROUGE`), jamais par une classe `ok`/`sol`/`bad` : le vert est ici celui
+du « plus court chemin » demandé, pas l'encre des corrections, et le contrôle
+des encres de verdict (« 9 bis ») n'a pas à le lire.
+
+## Le sous-thème « Données structurées » : historique et généralités (Seconde, 10.2.1, novembre 2026)
+
+**D'où il vient.** Demande de Turquet, sur la fiche PDF « Thème II : Données
+structurées — Chapitre 1 : historique, généralités » (deux pages élève, deux
+pages corrigées) : « faire un exercice dans le thème SNT, qui reprend le PDF en
+entier sans la correction. L'élève aura accès à la vidéo en cliquant sur un
+cadre prévu pour l'afficher ; il complète ses réponses avec un champ de saisie
+adapté ; quand il valide sa feuille, une note sur 20. Moins de 90 % des cases
+remplies avec des réponses qui correspondent à peu près à la correction : dire
+qu'il doit compléter un peu plus de cases correctement, en montrant les cases
+les plus mauvaises, sans donner la correction. 90 % ou plus : proposer une
+correction des éléments qui lui manquent, qu'il pourra lire puis modifier dans
+l'exercice, revalider et renoter, ainsi de suite. »
+
+| | kind | identifiant | ce que fait l'élève |
+|---|---|---|---|
+| 10.2.1 | `snh` | `snt-historique-donnees` | la fiche entière : 7 dates × (événement, synthèse), 6 définitions, 7 cadres grisés |
+
+**La fiche entière, et rien de la correction.** Le tableau des repères (1725,
+1956, 1970, 1979, 1984, 1997, 2009) garde ses sept dessins, recadrés de la
+page 1 du PDF à 300 dpi : `dessins/secondes/snt-historique-<année>.webp`. Les
+deux schémas du b) sont refaits en HTML (une table de pays, deux tables de
+voyages, l'accolade) : leurs cadres grisés sont des LISTES des termes du a)
+(« champ de saisie adapté » : un terme à choisir, pas une phrase à écrire). Les
+deux vidéos sont des cadres à cliquer (`snhVideo`) qui deviennent un lecteur
+intégré — la première est le lien « Lienmini.fr/3389-103 » du PDF, une page
+de app.videas.fr qui s'intègre ; la seconde, la vidéo YouTube d'Inria, en
+youtube-nocookie —, avec un lien « ouvrir dans un nouvel onglet » à côté.
+Le lecteur ne se charge qu'au clic : la page n'appelle aucun tiers tant que
+l'élève ne le demande pas.
+
+**Une feuille, pas des questions.** Une seule « question » (`test.questions`
+d'un élément), 27 cases, « Valider ma feuille » autant de fois qu'on veut :
+`test.locked` ne se pose qu'à « Terminer et enregistrer ma note ». Les
+saisies sont rangées dans `test.snhRep` à chaque frappe (les `<textarea>`
+ne passent pas par `captureBoxes`), si bien que la pause les rend.
+
+**Le juge est LOCAL, par idées.** Aucun modèle : la même feuille doit
+recevoir la même note à chaque validation, et les bancs doivent pouvoir
+l'exécuter. Chaque réponse écrite de la correction est découpée en IDÉES ;
+une idée est une liste de débuts de mots équivalents (« perfor », « ruban »,
+« trou »…), cherchés au début d'un mot, sur un texte sans accents, sans
+majuscules, sans ponctuation (`snhNorm`). Une case est juste quand elle
+porte au moins 60 % de ses idées (`SNH_TEXTE_SEUIL` : les deux d'une case à
+deux idées, deux sur trois sinon). La note : une case juste vaut 1, une case
+fausse la moitié de la part d'idées qu'elle a trouvées, le tout ramené sur 20
+et arrondi au demi-point. Les listes des cadres sont justes ou fausses ; le
+cadre du haut et ceux des deux tables de voyages acceptent « Table de
+données » comme « Collection et sa table de données ».
+
+**Le seuil de 90 %** se compte en cases justes : 25 sur 27
+(`SNH_CORRECTION_SEUIL`). En dessous : la note, les cases fausses en rouge,
+les vides entourées d'ambre (une case vide ne rougit jamais), et les cinq
+cases à reprendre en priorité, fausses d'abord, chacune un lien qui y mène —
+aucune correction. Au-dessus : la note, et « Voir la correction de ce qui me
+manque », qui écrit en vert, sous chaque case non juste, la phrase du
+corrigé ; l'élève la lit, corrige sa case, revalide. Une frappe dans une case
+lui retire sa couleur.
+
+**La note enregistrée** est la dernière note sur 20 : `test.score` /
+`test.maxScore = 20`, d'où le pourcentage, et l'écran de fin la montre sur 10
+comme partout (une feuille à 18,5 / 20 s'y lit 9,3 / 10).
