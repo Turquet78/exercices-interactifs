@@ -592,6 +592,12 @@ rectangle (« Quelles sont les dimensions ? ») la largeur et la longueur, les
 trois entiers consécutifs les trois nombres ; les autres situations gardent
 leur seule réponse.
 
+Le banc du 9.12 a trouvé, à la fusion de main, un « −117/−9 = 13 » juste
+peint en rouge : `eqxLitMembre` coupait chaque « − » en soustraction, si bien
+qu'un diviseur négatif laissait « −117/ » et « −9 » en deux termes illisibles.
+Un « − » qui suit « × » ou « / » est désormais le signe de son facteur
+(« 2 × −3 », « −117/−9 ») ; « 3 − /2 » et « 4/−2x » restent illisibles.
+
 
 **Au 9.12, la case qui nomme l'équation se juge dès le choix, et ferme la
 résolution tant qu'elle est fausse (v757, novembre 2026).** Demande de

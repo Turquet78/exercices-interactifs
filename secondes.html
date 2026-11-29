@@ -93794,7 +93794,8 @@ function eqxMiroirs(host){
    sans parenthèses (le sujet exclut le développement), un seul « = » ---- */
 function eqxLitMembre(s){
   if(!s || /[()]/.test(s)) return null;
-  const termes=s.replace(/-/g,'+-').split('+').filter(function(t){ return t!==''; });
+  /* un « − » juste après « × » ou « / » est le signe du facteur, pas une soustraction : « −117/−9 » */
+  const termes=s.replace(/(^|[^*\/])-/g,function(m,av){ return av+'+-'; }).replace(/(^|[^*\/])-/g,function(m,av){ return av+'+-'; }).split('+').filter(function(t){ return t!==''; });
   if(!termes.length) return null;
   let a=0, b=0;
   for(const t0 of termes){
@@ -93803,13 +93804,14 @@ function eqxLitMembre(s){
     if(t==='') return null;
     let k=sg, nx=0;
     const parts=t.split('*');
-    for(const p0 of parts){
+    for(let p0 of parts){
+      if(p0!==parts[0] && p0.charAt(0)==='-'){ k=-k; p0=p0.slice(1); }
       const div=p0.split('/');
       const m=/^(\d+(?:\.\d+)?)?(x)?$/.exec(div[0]);
       if(!m || div[0]==='') return null;
       if(m[1]!==undefined) k*=parseFloat(m[1]);
       if(m[2]) nx++;
-      for(let i=1;i<div.length;i++){ if(!/^\d+(\.\d+)?$/.test(div[i]) || +div[i]===0) return null; k/=parseFloat(div[i]); }
+      for(let i=1;i<div.length;i++){ let dv=div[i]; if(dv.charAt(0)==='-'){ k=-k; dv=dv.slice(1); } if(!/^\d+(\.\d+)?$/.test(dv) || +dv===0) return null; k/=parseFloat(dv); }
     }
     if(nx>1) return null;
     if(nx) a+=k; else b+=k;
