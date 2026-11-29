@@ -365,3 +365,28 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 `<sup>` restaient sur la ligne (le conteneur flex ignore `vertical-align`) :
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
+
+### Puis un calcul et son résultat dans une case, et l'exposant 1 laissé vide (v544)
+
+Demande de Turquet (29 novembre 2026), avec la capture d'une case « +8=9 » :
+« accepter que l'élève écrive 1+8=9 dans une case ; l'élève peut aussi écrire
+une division en mode fractionnaire dans une case avec son résultat ; les cases
+pourront donc s'agrandir ; retenir cette règle pour les résolutions d'équation
+à l'avenir ».
+
+* **Les cases de nombre des étapes** (hors exposants et hors la fraction
+  ck/c) sont des champs MathLive (`x.mf`, `.lnr-mf`) : la fraction s'y
+  empile, la case grandit (`#cases-math-grandissent`).
+* **Le juge** (`lnrValeur`) coupe la saisie à chaque « = » et calcule chaque
+  membre (`lndLire`, sinon `lndNombre`) : la case ne vaut que si TOUS les
+  membres sont égaux, puis cette valeur est comparée à l'attendue. « 1 + 8 =
+  9 » et « \frac{9}{-3} = -3 » sont justes ; « 1 + 8 = 10 » et « +8 = 9 »
+  (8 ≠ 9) sont faux. Les cases en texte (exposants, fraction) lisent les
+  mêmes chaînes.
+* **L'exposant 1 laissé vide est juste** (e¹ = e, la règle de la note
+  « exposant 1 » appliquée au 9.3.1) — à la vérification seulement, jamais
+  en direct ; la case porte `data-facultatif`.
+
+Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction empilée)
+bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
+vides est parfaite ; aucune erreur dans la page.
