@@ -249,7 +249,7 @@ chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
 
-## {ln-resoudre-exp} (9.3.1, v541) : résoudre e^(…) − k = 0 avec ln
+## {ln-resoudre-exp} (9.3.1, v542) : résoudre e^(…) − k = 0 avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre e^x − 2 = 0 sur
 ℝ ; e^(x−3) − 2 = 0 ; e^(−2x) − 3 = 0 » : « créer un exercice dans ln, comme
