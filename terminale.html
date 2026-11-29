@@ -2632,6 +2632,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnr .lnd-cor{display:inline-block;margin:2px 0 6px}
 #scr-lnr .lnr-eqv{display:inline-block;min-width:1.8em;color:var(--blue);font-weight:700}
 #scr-lnr .lnr-l{margin:14px 0 10px}
+#scr-lnr .lnr-mf{min-width:2.6em;vertical-align:middle}
 #scr-lnx .lnd-instr{margin:8px 0 4px}
 #scr-lnx .lnd-l{white-space:nowrap}
 #scr-lnx .mf-cor{margin-left:4px}
@@ -22523,7 +22524,10 @@ function lndGen(){ return distinctes(LND_FAM.length, function(u,i){ return lndGe
 /* Un arbre : {t:'n',v} {t:'v',n} {t:'+'|'-'|'*'|'/'|'^',a,b} {t:'neg',a}
    {t:'ln',a} {t:'rac',a,k}. null si l'écriture ne se lit pas. */
 function lndLire(lx, lettres){   /* lettres : les variables lues (« abex » par défaut ; le 9.3.2 lit « xe ») */
-  const LET=(lettres==null?'abex':lettres);
+  /* un second argument qui n'est pas du texte (l'index que passe un .map(lndLire)) reprend
+     la valeur par défaut : sans cette garde, le mode « Sans étape » des 9.2.1, 9.3.1 et
+     9.3.3 plantait sur LET.indexOf (novembre 2026) */
+  const LET=(typeof lettres==='string'?lettres:'abex');
   let s=saClean(String(lx==null?'':lx));
   s=s.replace(/\\left|\\right/g,'')
      .replace(/\\mathrm\{e\}|\\exponentialE|\\operatorname\{e\}/g,'e')
@@ -22803,7 +22807,7 @@ function lndVerdictsEtapes(A){
 function lndJugerFinal(A, lx){
   const M=lndMembres(lx);
   if(!M.length) return {vide:true, ok:false, fini:false};
-  const arbres=M.map(lndLire);
+  const arbres=M.map(m=>lndLire(m));
   const justes=arbres.every(n=>lndVaut(n, A.ref));
   return {vide:false, ok:justes, fini:justes && lndForme(arbres[arbres.length-1], A)};
 }
@@ -23098,7 +23102,10 @@ function lnrAns(q){
     else { A.lignes.push(['−'+X+' = ', B(-b), ' + '+E, S(k)]); A.lignes.push([X+' = ', B(b), ' − '+E, S(k)]); }
   }
   let nb=0;
-  A.lignes.forEach(function(L){ L.forEach(function(x){ if(typeof x==='object') x.id='lnr-c'+(nb++); }); });
+  /* une case de nombre hors exposant et hors fraction est un champ MathLive :
+     l'élève y écrit un calcul et son résultat, « 1 + 8 = 9 » ou « 9/(−3) = −3 »
+     en fraction empilée, et la case grandit (demande de Turquet, novembre 2026) */
+  A.lignes.forEach(function(L){ L.forEach(function(x){ if(typeof x==='object'){ x.id='lnr-c'+(nb++); x.mf=!x.sup && !x.fr; } }); });
   A.cases=[].concat.apply([],A.lignes.map(L=>L.filter(x=>typeof x==='object')));
   return A;
 }
@@ -23108,20 +23115,41 @@ function lnrAstuce(q){
   if(q.t==='z') return 'e<sup>ln '+X+'</sup> = '+X+' pour '+X+' &gt; 0, et e<sup>0</sup> = 1.';
   return 'on isole ln, puis e<sup>ln '+X+'</sup> = '+X+' pour '+X+' &gt; 0.';
 }
+/* Ce qu'une case vaut. L'élève peut y écrire un calcul suivi de son résultat
+   (« 1 + 8 = 9 », « \frac{9}{-3} = -3 ») : chaque membre se lit et se calcule,
+   et la case ne vaut quelque chose que si TOUS ses membres sont égaux — sinon
+   null (« 1 + 8 = 10 » est faux, même si 10 était attendu). */
+function lnrLu(id){ const el=$(id); if(!el) return ''; if(el.tagName==='MATH-FIELD'){ try{ return String(el.getValue()||'').trim(); }catch(e){ return ''; } } return String(el.value==null?'':el.value).trim(); }
+function lnrValeur(raw){
+  const M=lndMembres(raw); if(!M.length) return null;
+  let v0=null;
+  for(const m of M){
+    let v=null; const n=lndLire(m);
+    if(n){ const w=lnrVal(n,0); if(isFinite(w)) v=w; }
+    if(v===null){ const w=lndNombre(m); if(w!==null) v=w; }
+    if(v===null) return null;
+    if(v0===null) v0=v; else if(Math.abs(v-v0)>1e-9*(1+Math.abs(v0))) return null;
+  }
+  return v0;
+}
 /* les cases des étapes : chacune contre sa valeur ; la fraction se juge en
-   entier (toute fraction qui vaut k), sinon chaque case contre la sienne */
-function lnrVerdictsEtapes(A){
-  const lu={}, V={}, ecrit={};
-  A.cases.forEach(x=>{ const el=$(x.id); lu[x.id]=el?String(el.value==null?'':el.value).trim():''; ecrit[x.id]=x.s; });
-  const val=id=>lndNombre(lu[id]);
+   entier (toute fraction qui vaut k), sinon chaque case contre la sienne.
+   Un exposant qui vaut 1 peut rester vide (e¹ = e) — à la vérification
+   seulement : en direct, une case vide qui bleuirait donnerait la réponse. */
+function lnrVerdictsEtapes(A, live){
+  const lu={}, V={}, ecrit={}, facile={};
+  A.cases.forEach(x=>{ lu[x.id]=lnrLu(x.id); ecrit[x.id]=x.s; });
+  const val=id=>lnrValeur(lu[id]);
   const n=A.cases.find(x=>x.fr==='n'), d=A.cases.find(x=>x.fr==='d');
-  A.cases.forEach(x=>{ if(x.fr) return; const v=val(x.id); V[x.id]=v!==null && Math.abs(v-x.v)<1e-9; });
+  A.cases.forEach(x=>{ if(x.fr) return;
+    if(x.sup && x.v===1 && lu[x.id]===''){ if(!live){ V[x.id]=true; facile[x.id]=true; } return; }
+    const v=val(x.id); V[x.id]=v!==null && Math.abs(v-x.v)<1e-9; });
   if(n && d){
     const vn=val(n.id), vd=val(d.id);
     if(vn!==null && vd!==null && vd!==0 && Math.abs(vn/vd-n.v/d.v)<1e-9){ V[n.id]=V[d.id]=true; }
     else { V[n.id]=vn!==null && Math.abs(vn-n.v)<1e-9; V[d.id]=vd!==null && Math.abs(vd-d.v)<1e-9; }
   }
-  return {V:V, lu:lu, ecrit:ecrit};
+  return {V:V, lu:lu, ecrit:ecrit, facile:facile};
 }
 /* ---- le juge des équations de la feuille ---- */
 function lnrAX(n){ if(!n) return false; if(n.t==='v' && n.n==='x') return true; return lnrAX(n.a)||lnrAX(n.b)||lnrAX(n.k); }
@@ -23156,7 +23184,7 @@ function lnrJugerLigne(A, lx){
   const M=lndMembres(lx);
   if(!M.length) return {vide:true, ok:false, fini:false};
   if(M.length<2) return {vide:false, ok:false, fini:false};
-  const T=M.map(lndLire);
+  const T=M.map(m=>lndLire(m));
   if(T.some(n=>!n) || !T.some(lnrAX)) return {vide:false, ok:false, fini:false};
   let ok=true;
   for(let i=0;i+1<T.length && ok;i++){
@@ -23211,12 +23239,14 @@ function lnrFormHTML(q){
         if(typeof x==='string'){ s+=x; i++; continue; }
         if(x.fr==='n' && L[i+1] && L[i+1].fr==='d'){
           s+=A.fracGabarit.replace('@N',txInp(x.id,'')).replace('@D',txInp(L[i+1].id,'')); i+=2; continue; }
-        const inp=txInp(x.id, x.sup?'tx-se':'');
+        if(x.mf){ s+='<math-field class="dexp-mf lnr-mf" id="'+x.id+'" aria-label="un nombre, ou un calcul suivi de son résultat"></math-field>'; i++; continue; }
+        let inp=txInp(x.id, x.sup?'tx-se':'');
+        if(x.sup && x.v===1) inp=inp.replace('<input ','<input data-facultatif ');   /* e¹ = e : la case peut rester vide */
         s+=x.sup?'<sup>'+inp+'</sup>':inp; i++;
       }
       h+='<div class="tg-line lnd-l lnr-l"><span class="lnr-eqv">⟺</span> '+s+'</div>';
     });
-    h+='<p class="dexp-hint">L’ensemble des solutions est ensuite {<i>x</i>}, la valeur trouvée — elle est bien dans l’ensemble de définition.</p>';
+    h+='<p class="dexp-hint">Dans une case, tu peux écrire un calcul suivi de son résultat : 1 + 8 = 9, ou une fraction (touche <b>/</b>) puis = et sa valeur. L’ensemble des solutions est ensuite {<i>x</i>}, la valeur trouvée — elle est bien dans l’ensemble de définition.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’à « <i>x</i> = … ». Tu peux sauter des étapes : chaque équation équivalente à celle de l’énoncé est acceptée.</p>'
       +'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'
@@ -23261,6 +23291,10 @@ function renderLNR(){
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNR(true); },0); });
     }
   } else {
+    if(window.mlDexp) window.mlDexp.upgrade($('lnrForm'));
+    /* les cases en texte se jugent sous les doigts ; les champs MathLive à leur
+       SORTIE (dexpLiveCheck route vers checkLNR(true)) — « 1 + 8 = » n'est pas
+       faux, il n'est pas fini */
     if(isSoutien()) $('lnrForm').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>checkLNR(true)));
   }
 }
@@ -23298,10 +23332,10 @@ function checkLNR(live){
     suite(); return;
   }
   /* avec les étapes */
-  const E=lnrVerdictsEtapes(A);
+  const E=lnrVerdictsEtapes(A, live);
   let allOk=true, vides=0, anyFilled=false;
   A.cases.forEach(x=>{ const el=$(x.id); if(!el) return;
-    const vide=E.lu[x.id]==='', ok=!vide && E.V[x.id];
+    const vide=E.lu[x.id]==='' && !E.facile[x.id], ok=!vide && E.V[x.id];
     if(!vide) anyFilled=true; if(vide){ vides++; allOk=false; } else if(!ok) allOk=false;
     el.classList.remove('ok','bad'); if(!vide) el.classList.add(ok?'ok':'bad');
   });
@@ -23310,17 +23344,19 @@ function checkLNR(live){
   if(!allOk && isSoutien()){
     fb.innerHTML=(vides>0?'Il te manque '+vides+' case(s) — complète-les, puis corrige les cases en rouge et revérifie.':'Presque ! Corrige les cases en rouge, puis revérifie.');
     fb.className='mp-feedback bad';
-    A.cases.forEach(x=>{ const el=$(x.id); if(el) el.disabled=!!E.V[x.id]; });
+    A.cases.forEach(x=>{ const el=$(x.id); if(!el) return; if(el.tagName==='MATH-FIELD') el.readOnly=!!E.V[x.id]; else el.disabled=!!E.V[x.id]; });
     reverifier(); return;
   }
   test.locked=true;
   if(allOk){
     test.score++; $('lnrLiveScore').textContent=test.score;
     fb.textContent=pick(['Parfait !','Très bien, l’équation est résolue !','Excellent !','Bravo !']); fb.className='mp-feedback good';
-    A.cases.forEach(x=>{ const el=$(x.id); if(el) el.disabled=true; });
+    A.cases.forEach(x=>{ const el=$(x.id); if(!el) return; if(el.tagName==='MATH-FIELD') el.readOnly=true; el.disabled=true; });
   } else {
     fb.innerHTML=msgCorrCouleurs(vides>0); fb.className='mp-feedback bad';
-    A.cases.forEach(x=>{ corrCase(x.id, E.ecrit[x.id], !!(E.lu[x.id]!=='' && E.V[x.id])); const el=$(x.id); if(el) el.disabled=true; });
+    A.cases.forEach(x=>{ const ok=!!((E.lu[x.id]!=='' || E.facile[x.id]) && E.V[x.id]);
+      if(E.facile[x.id]){ const el=$(x.id); if(el){ el.classList.add('ok'); el.disabled=true; } return; }
+      corrCase(x.id, E.ecrit[x.id], ok); const el=$(x.id); if(el){ if(el.tagName==='MATH-FIELD') el.readOnly=true; el.disabled=true; } });
   }
   test.answers.push({...(ptsExo()||{}), q:'Résoudre '+A.eqPlain+' (avec les étapes)', answer:'x = '+A.solPlain, given:allOk?'✓':'incomplet', correct:allOk, type:'tvi'});
   suite();
@@ -23330,7 +23366,7 @@ function lnrConseilCtx(){
   const q=test.questions[test.idx], A=lnrAns(q), libre=lnrModeLib()==='libre';
   let saisie='';
   if(libre) saisie='Lignes écrites par l’élève (chaque ligne commence par « ⟺ ») : '+(lnrLignesFeuille().map(x=>'« '+(window.mlDexp?window.mlDexp.toPlain(x.lx):x.lx)+' »').join(' ; ')||'(aucune)')+'. ';
-  else saisie='Cases des étapes : '+A.cases.map(x=>{ const el=$(x.id); const v=el?String(el.value||'').trim():''; return v===''?'(vide)':'« '+v+' »'; }).join(', ')+'. ';
+  else saisie='Cases des étapes (une case peut porter un calcul suivi de son résultat) : '+A.cases.map(x=>{ const v=lnrLu(x.id); return v===''?'(vide)':'« '+(window.mlDexp&&x.mf?window.mlDexp.toPlain(v):v)+' »'; }).join(', ')+'. ';
   return 'Exercice LOGARITHME NÉPÉRIEN — résoudre l’équation '+A.eqPlain+' sur son ensemble de définition. '
    +(libre?'L’élève rédige SANS étape imposée : une équation par ligne, précédée de « ⟺ » ; toute équation équivalente est acceptée, il peut sauter des étapes ; la dernière ligne doit être « x = … ». '
      :'L’élève suit des étapes à trous : isoler ln(…), passer à l’exponentielle (e^(ln X) = X pour X > 0), puis isoler x. ')
@@ -24456,7 +24492,7 @@ function lnxJugerFinal(A, lx){
   if(!M.length) return {vide:true, ok:false, fini:false, approx:false};
   /* « x = … » écrit dans la case : le x de tête ne compte pas */
   if(M.length>1){ const t=lndLire(M[0]); if(t && t.t==='v' && t.n==='x') M=M.slice(1); }
-  const arbres=M.map(lndLire);
+  const arbres=M.map(m=>lndLire(m));
   const vaut=n=>{ const w=n&&!lnxAvecX(n)?lndEval(n,{}):NaN; return isFinite(w)&&Math.abs(w-A.x0)<=1e-9*(1+Math.abs(A.x0)); };
   const n=arbres[arbres.length-1];
   const v=n&&!lnxAvecX(n)?lndEval(n,{}):NaN, juste=arbres.every(vaut);

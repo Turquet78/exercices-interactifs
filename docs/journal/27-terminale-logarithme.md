@@ -300,6 +300,42 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
+### Puis un calcul et son résultat dans une case, et l'exposant 1 laissé vide (v548)
+
+Demande de Turquet (29 novembre 2026), avec la capture d'une case « +8=9 » :
+« accepter que l'élève écrive 1+8=9 dans une case ; l'élève peut aussi écrire
+une division en mode fractionnaire dans une case avec son résultat ; les cases
+pourront donc s'agrandir ; retenir cette règle pour les résolutions d'équation
+à l'avenir ».
+
+* **Les cases de nombre des étapes** (hors exposants et hors la fraction
+  ck/c) sont des champs MathLive (`x.mf`, `.lnr-mf`) : la fraction s'y
+  empile, la case grandit (`#cases-math-grandissent`).
+* **Le juge** (`lnrValeur`) coupe la saisie à chaque « = » et calcule chaque
+  membre (`lndLire`, sinon `lndNombre`) : la case ne vaut que si TOUS les
+  membres sont égaux, puis cette valeur est comparée à l'attendue. « 1 + 8 =
+  9 » et « \frac{9}{-3} = -3 » sont justes ; « 1 + 8 = 10 » et « +8 = 9 »
+  (8 ≠ 9) sont faux. Les cases en texte (exposants, fraction) lisent les
+  mêmes chaînes.
+* **L'exposant 1 laissé vide est juste** (e¹ = e, la règle de la note
+  « exposant 1 » appliquée au 9.3.1) — à la vérification seulement, jamais
+  en direct ; la case porte `data-facultatif`.
+
+Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction empilée)
+bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
+vides est parfaite ; aucune erreur dans la page.
+
+### Et une panne du mode « Sans étape » trouvée en reprenant main (v548)
+
+En fusionnant `main` (29 novembre 2026), l'essai du 9.3.1 a planté :
+« LET.indexOf is not a function ». Le 9.3.2 avait donné à `lndLire` un second
+paramètre (`lettres`), et trois appels écrivaient `M.map(lndLire)` — `map`
+passe l'INDEX en second argument : 0, qui n'est pas `null`, devenait la liste
+des lettres. Toute ligne contenant une lettre (x, a, b) faisait planter le juge
+du mode « Sans étape » des 9.2.1, 9.3.1 et 9.3.3 — vérifié sur la page en
+ligne, v546. `lndLire` ne prend plus pour liste qu'une CHAÎNE (sinon « abex »),
+et les trois appels passent la ligne seule (`m=>lndLire(m)`).
+
 ## {ln-signe-derivee} (9.1.3, v543) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
