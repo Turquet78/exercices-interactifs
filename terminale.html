@@ -2594,6 +2594,11 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnd .mf-cor{margin-left:4px}
 #scr-lnd .lnd-cor{display:inline-block;margin:2px 0 6px}
 #scr-lnd .tg-in.sol,#scr-lnd .tg-in.sol:disabled,#scr-lnr .tg-in.sol,#scr-lnr .tg-in.sol:disabled{border-color:var(--green);background:var(--green-soft);color:var(--green);opacity:1}
+#scr-lns .lns-leg{margin:0 0 4px;font-weight:600}
+#scr-lns .lns-par{display:inline-block;font-size:2em;line-height:1;font-weight:300;transform:scaleY(1.05);margin:0 1px;color:var(--ink);vertical-align:middle}
+#scr-lns td:has(> #lns-r0){overflow:visible;white-space:nowrap}
+#scr-lns math-field#lns-r0{max-width:none;position:relative;z-index:2}
+#scr-lns .lns-lfr{display:flex;align-items:center}
 #scr-lns .lns-l{white-space:nowrap;margin:6px 0}
 #scr-lns .lns-eqv{margin:0 8px 0 2px;font-weight:700}
 #scr-lns .lns-car{margin-left:12px}
@@ -5018,7 +5023,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=547;
+const APP_VERSION=548;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23163,9 +23168,15 @@ function lnsAns(Q){
   const A={t:Q.t, p:Q.p, q:Q.q, k:lnsRat(-Q.q,Q.p)};
   const kv=A.k[0]/A.k[1], ge=(Q.p>0), rel=ge?'\\geq':'\\leq', relH=ge?'≥':'≤';
   const fx=x=>x;
-  const B=(id,kind,v,tex,plain,nom)=>({id:id, kind:kind, v:v, tex:tex, plain:plain, nom:nom});
+  /* un exposant égal à 1 peut ne pas s'écrire : sa case laissée vide est juste (exp1) */
+  const B=(id,kind,v,tex,plain,nom)=>({id:id, kind:kind, v:v, tex:tex, plain:plain, nom:nom, exp1:(/exposant/.test(nom) && v===1)});
   A.lignes=[]; A.cases=[];
-  const L=parts=>{ A.lignes.push(parts); parts.forEach(x=>{ if(typeof x==='object') A.cases.push(x); }); };
+  const L=parts=>{ A.lignes.push(parts); parts.forEach(x=>{ if(x && x.frac){ A.cases.push(x.n, x.d); } else if(typeof x==='object') A.cases.push(x); }); };
+  /* la division écrite (Turquet, novembre 2026 : « quand il y a une division à faire pour trouver ln ou
+     exp, écrire les étapes : ln … > …/… équivaut à ln … > … ») : □/□, jugée en entier (toute fraction
+     égale à k), sinon chaque case contre la sienne (−q au numérateur, p au dénominateur) */
+  const FR=(nom)=>{ const n=B(id(),'fn',-Q.q,String(-Q.q),numFmt(-Q.q),'le numérateur de '+nom), d=B(id(),'fd',Q.p,String(Q.p),numFmt(Q.p),'le dénominateur de '+nom);
+    n.paire=d.id; d.paire=n.id; n.k=d.k=-Q.q/Q.p; return {frac:true, n:n, d:d}; };
   let nb=0; const id=()=>'lns-c'+(++nb);
   if(Q.t==='ln'){
     const a=Q.a, b=Q.b, simple=(a===1 && b===0);
@@ -23181,7 +23192,10 @@ function lnsAns(Q){
     const ekPlain=(kv===0)?'1':(A.k[0]===1&&A.k[1]===1)?'e':'e^('+lnsRatHtml(A.k)+')';
     const ktex=lnsRatTex(A.k), kplain=lnsRatHtml(A.k);
     if(Q.q!==0) L([lnsMath(lnsCoefTex(Q.p)+lnTex+'\\geq', lnsCoefHtml(Q.p)+lnHtml+' ≥'), B(id(),'num',-Q.q,String(-Q.q),numFmt(-Q.q),'le second membre')]);
-    if(Q.p!==1) L([lnsMath(lnTex+rel, lnHtml+' '+relH), B(id(),'num',kv,ktex,kplain,'le second membre')]);
+    if(Q.p!==1){
+      if(Q.q!==0 && Math.abs(Q.p)>=2) L([lnsMath(lnTex+rel, lnHtml+' '+relH), FR('la division')]);
+      L([lnsMath(lnTex+rel, lnHtml+' '+relH), B(id(),'num',kv,ktex,kplain,'le second membre')]);
+    }
     L(['<span class="lns-pow"><i>e</i><span class="lns-exp">', B(id(),'fx',x=>Math.log(a*x+b),lnTex,lnPlain,'l’exposant de gauche'), '</span></span> '+relH+' <span class="lns-pow"><i>e</i><span class="lns-exp">', B(id(),'num',kv,ktex,kplain,'l’exposant de droite'), '</span></span>']);
     if(simple){
       A.r=ek; A.rTex=ekTex; A.rPlain=ekPlain; A.relF=ge;
@@ -23212,6 +23226,7 @@ function lnsAns(Q){
     const ktex=lnsRatTex(A.k), kplain=lnsRatHtml(A.k);
     if(Q.p!==1){
       L([lnsMath(lnsCoefTex(Q.p)+eTex+'\\geq', lnsCoefHtml(Q.p)+eHtml+' ≥'), B(id(),'num',-Q.q,String(-Q.q),numFmt(-Q.q),'le second membre')]);
+      if(Math.abs(Q.p)>=2) L([lnsMath(eTex+rel, eHtml+' '+relH), FR('la division')]);
       L([lnsMath(eTex+rel, eHtml+' '+relH), B(id(),'num',kv,ktex,kplain,'le second membre')]);
     } else L([lnsMath(eTex+'\\geq', eHtml+' ≥'), B(id(),'num',kv,ktex,kplain,'le second membre')]);
     if(kv<=0){
@@ -23223,7 +23238,8 @@ function lnsAns(Q){
       const lk=Math.log(kv);
       const lnkTex=(kv===1)?'0':(A.k[1]===1?'\\ln '+A.k[0]:'\\ln\\left('+ktex+'\\right)');
       const lnkPlain=(kv===1)?'0':(A.k[1]===1?'ln '+A.k[0]:'ln('+kplain+')');
-      L(['ln( ', B(id(),'fx',x=>Math.exp(c*x),eTex,ePlain,'dans le ln de gauche'), ' ) '+relH+' ln( ', B(id(),'num',kv,ktex,kplain,'dans le ln de droite'), ' )']);
+      const P=ch=>'<span class="lns-par">'+ch+'</span>';   /* la parenthèse à la hauteur de la case (règle de Turquet, novembre 2026) */
+      L(['ln'+P('('), B(id(),'fx',x=>Math.exp(c*x),eTex,ePlain,'dans le ln de gauche'), P(')')+' '+relH+' ln'+P('('), B(id(),'num',kv,ktex,kplain,'dans le ln de droite'), P(')')]);
       if(c===1){
         A.r=lk; A.rTex=lnkTex; A.rPlain=lnkPlain; A.relF=ge;
         L([B(id(),'fx',fx,'x','x','le membre de gauche'), ' '+relH+' ', B(id(),'num',lk,lnkTex,lnkPlain,'le membre de droite'), 'mono']);
@@ -23262,9 +23278,32 @@ function lnsLire(lx){
   return lndLire(s);
 }
 function lnsEgal(v,t){ return typeof v==='number' && isFinite(v) && Math.abs(v-t)<=1e-9*(1+Math.abs(t)); }
+/* une case de nombre accepte un calcul suivi de son résultat (« 6/2 = 3 », règle de
+   Turquet pour les résolutions, novembre 2026) : chaque membre doit valoir la réponse */
+function lnsMembres(lx){
+  const s=saClean(String(lx==null?'':lx)).trim(); if(!s) return null;
+  const M=s.split('=').map(t=>t.trim()); if(M.some(t=>t==='')) return null;
+  const N=M.map(lnsLire); return N.some(n=>!n)?null:N;
+}
 function lnsJuger(A,x){
-  const n=lnsLire(lnsLatex(x.id)); if(!n) return false;
+  if(x.kind!=='fx'){
+    const N=lnsMembres(lnsLatex(x.id)); if(!N) return false;
+    if(N.length>1){ return N.every(function(nd){ const tmp=Object.assign({},x); tmp.__n=nd; return lnsJuger1(A,tmp); }); }
+  }
+  return lnsJuger1(A,x);
+}
+function lnsJuger1(A,x){
+  const n=x.__n || lnsLire(lnsLatex(x.id)); if(!n) return false;
   try{
+    /* la valeur du tableau : une valeur approchée à 0,2 près est acceptée
+       (Turquet, novembre 2026 : « dans les tableaux de variation accepter
+       une valeur approchée à 2 dixièmes près ») — la chaîne reste exacte */
+    if(x.kind==='fn' || x.kind==='fd'){
+      const v=lndEval(n,{a:NaN}), Mp=lnsMembres(lnsLatex(x.paire)), m=Mp?Mp[Mp.length-1]:null, w=m?lndEval(m,{a:NaN}):NaN;
+      if(isFinite(v) && isFinite(w) && w!==0 && v!==0 && lnsEgal(x.kind==='fn'?v/w:w/v, x.k)) return true;
+      return lnsEgal(v, x.v);
+    }
+    if(x.tol){ const v=lndEval(n,{a:NaN}); return typeof v==='number' && isFinite(v) && Math.abs(v-x.v)<=x.tol+1e-9; }
     if(x.kind==='num') return lnsEgal(lndEval(n,{a:NaN}), x.v);
     return A.pts.every(p=>lnsEgal(lndEval(n,{a:p}), x.v(p)));
   }catch(e){ return false; }
@@ -23274,12 +23313,45 @@ function lnsToutes(A){
   const out=A.cases.slice();
   if(A.r===null) out.push({id:'lns-concl', kind:'sel', good:A.toujours?'tout':'aucune'});
   else out.push({id:'lns-mono', kind:'sel', good:'crois'});
-  if(A.r!==null) out.push({id:'lns-r0', kind:'num', v:A.r, tex:A.rTex, plain:A.rPlain, nom:'la valeur où f′ s’annule'});
+  if(A.r!==null) out.push({id:'lns-r0', kind:'num', tol:0.2, v:A.r, tex:A.rTex, plain:A.rPlain, nom:'la valeur où f′ s’annule'});
   A.signes.forEach((s,i)=>out.push({id:'lns-s'+i, kind:'sel', good:s}));
   A.fleches.forEach((d,i)=>out.push({id:'lns-a'+i, kind:'sel', good:d}));
   return out;
 }
 /* ---- la courbe de f′ ---- */
+/* « 𝒞f′ » écrit à côté de la courbe (Turquet, novembre 2026 : « il faudrait
+   bien écrire à côté de la courbe qu'il s'agit de f′ ») : sur un point de la
+   courbe pris du côté droit de la fenêtre, loin des bords, dans un cartouche
+   blanc pour rester lisible sur le quadrillage. */
+function lnsEtiquette(X,Y,sx,sy,ymin,ymax,W,H){
+  const bw=50, bh=28, x0=sx(0), y0=sy(0);
+  const pts=[]; for(let k=0;k<X.length;k+=4){ const y=Y[k]; if(isFinite(y)&&y>=ymin&&y<=ymax) pts.push([sx(X[k]),sy(y)]); }
+  const libre=(cx,cy)=>{   /* la boîte centrée en (cx, cy) : dans le cadre, loin des axes et de la courbe */
+    const l=cx-bw/2, r=cx+bw/2, t=cy-bh/2, b=cy+bh/2;
+    if(l<12 || r>W-12 || t<8 || b>H-8) return false;
+    if(y0>t-6 && y0<b+6) return false;
+    if(x0>l-6 && x0<r+6) return false;
+    return !pts.some(p=>p[0]>l-4 && p[0]<r+4 && p[1]>t-4 && p[1]<b+4);
+  };
+  const dessin=(cx,cy)=>'<g class="lns-cf"><rect x="'+(cx-bw/2).toFixed(1)+'" y="'+(cy-bh/2).toFixed(1)+'" width="'+bw+'" height="'+bh+'" rx="6" fill="var(--paper)" opacity=".95"/>'
+        +'<text x="'+cx.toFixed(1)+'" y="'+(cy+6).toFixed(1)+'" text-anchor="middle" font-size="20" fill="var(--green)" font-weight="700">𝒞<tspan font-size="17" dy="4" font-family="KaTeX_Math, serif" font-style="italic">f</tspan><tspan font-size="20" dx="1" dy="-2">′</tspan></text></g>';
+  for(let k=Math.floor(pts.length*0.8);k>=0;k--){
+    const p=pts[k];
+    for(const [dx,dy] of [[0,-24],[0,26],[28,-20],[-28,-20],[28,22],[-28,22]]){
+      if(libre(p[0]+dx,p[1]+dy)) return dessin(p[0]+dx,p[1]+dy);
+    }
+  }
+  /* aucune place collée à la courbe : la plus proche d'elle, ailleurs dans le cadre */
+  let best=null;
+  for(let cx=40;cx<=W-40;cx+=10) for(let cy=22;cy<=H-22;cy+=8){
+    if(!libre(cx,cy)) continue;
+    const d=Math.min.apply(null,pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)));
+    if(!best||d<best.d) best={cx:cx,cy:cy,d:d};
+  }
+  if(best) return dessin(best.cx,best.cy);
+  return '';
+}
+function lnsGraphHTML(q){ return '<p class="lns-leg">Voici la courbe 𝒞<sub><i>f</i> ′</sub> de la fonction dérivée <i>f</i> ′ :</p>'+lnsGraphSVG(q); }
 function lnsGraphSVG(q){
   const A=lnsAns(q);
   let lo, hi;
@@ -23311,7 +23383,7 @@ function lnsGraphSVG(q){
   if(q.t==='ln'){ const ax=sx(A.x0).toFixed(1);
     asy='<line x1="'+ax+'" y1="'+T+'" x2="'+ax+'" y2="'+Bt+'" stroke="var(--ink-soft)" stroke-width="1.3" stroke-dasharray="5 4"/>'; }
   return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" class="sv-svg" role="img" aria-label="la courbe de f prime">'+g+asy
-    +'<path class="sv-curve" d="'+efTrace(X,Y,sx,sy,ymin,ymax)+'"/>'+lab+'</svg>';
+    +'<path class="sv-curve" d="'+efTrace(X,Y,sx,sy,ymin,ymax)+'"/>'+lab+lnsEtiquette(X,Y,sx,sy,ymin,ymax,W,H)+'</svg>';
 }
 /* ---- le tableau : x, signe de f′(x), variations de f — ids lns-* ---- */
 const LNS_WN=96, LNS_WS=104;
@@ -23354,11 +23426,11 @@ function lnsChoisirCourbe(m){
   test.lnsCourbe=(m==='sans')?'sans':'avec'; autoSave();
   const avec=lnsCourbe()==='avec';
   document.querySelectorAll('#lnsModes .lnd-m').forEach(b=>{ const on=(b.getAttribute('data-m')===lnsCourbe()); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-  const g=$('lnsGraph'); if(g){ g.innerHTML=avec?lnsGraphSVG(test.questions[test.idx]):''; g.hidden=!avec; }
+  const g=$('lnsGraph'); if(g){ g.innerHTML=avec?lnsGraphHTML(test.questions[test.idx]):''; g.hidden=!avec; }
 }
 function lnsBox(x){
   const sup=/exposant/.test(x.nom);
-  return '<math-field class="dexp-mf '+(sup?'lns-mf-sup':'dexp-mf-slim')+'" id="'+x.id+'" aria-label="'+esc(x.nom)+'"></math-field>';
+  return '<math-field class="dexp-mf '+(sup?'lns-mf-sup':'dexp-mf-slim')+'" id="'+x.id+'" aria-label="'+esc(x.nom)+'"'+(x.exp1?' data-facultatif="1"':'')+'></math-field>';
 }
 function lnsFormHTML(q){
   const A=lnsAns(q), fp='<i>f</i> ′(<i>x</i>)';
@@ -23366,15 +23438,17 @@ function lnsFormHTML(q){
   h+='<div class="tg-line lns-l">'+fp+' ≥ 0 <span class="lns-eqv">⟺</span> '+lnsMath(A.fpTex+'\\geq 0', A.fpHtml+' ≥ 0')+'</div>';
   A.lignes.forEach(function(Lg){
     let mono=false;
-    const corps=Lg.map(function(x){ if(x==='mono'){ mono=true; return ''; } return (typeof x==='string')?x:lnsBox(x); }).join('');
-    h+='<div class="tg-line lns-l"><span class="lns-eqv">⟺</span> '+corps
+    const corps=Lg.map(function(x){ if(x==='mono'){ mono=true; return ''; } if(x && x.frac) return lnfFracH(lnsBox(x.n), lnsBox(x.d)); return (typeof x==='string')?x:lnsBox(x); }).join('');
+    const fr=Lg.some(x=>x && x.frac);
+    h+='<div class="tg-line lns-l'+(fr?' lns-lfr':'')+'"><span class="lns-eqv">⟺</span> '+corps
       +(mono?' <span class="lns-car">car '+A.mono.fn+' est une fonction <select class="tvi-sel" id="lns-mono" aria-label="le sens de variation de la fonction"><option value="">…</option><option value="crois">croissante</option><option value="decrois">décroissante</option></select> sur '+A.mono.ens+'.</span>':'')+'</div>';
   });
   if(A.r===null)
     h+='<div class="tg-line lns-l">'+A.conclHtml+'<select class="tvi-sel" id="lns-concl" aria-label="la conclusion"><option value="">…</option><option value="tout">est vraie pour tout réel 𝑥</option><option value="aucune">n’a aucune solution</option></select>.</div>';
-  h+='<p class="dexp-hint">Écris les valeurs exactes : <b>e^(1/2)</b>, <b>ln 3</b>, <b>(e − 1)/2</b>… Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
+  h+='<p class="dexp-hint">Un exposant égal à 1 peut ne pas s’écrire. Dans les étapes, écris les valeurs exactes : <b>e^(1/2)</b>, <b>ln 3</b>, <b>(e − 1)/2</b>… Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
   h+='<p class="tx-part">2. Complète le tableau de signes de '+fp+' et le tableau de variations de <i>f</i> sur '+(A.domHtml==='ℝ'?'ℝ':'<i>I</i> = '+A.domHtml)+' :</p>';
   h+=lnsTableHTML(A);
+  if(A.r!==null) h+='<p class="dexp-hint">Dans le tableau, la valeur exacte ou une valeur approchée à 0,2 près.</p>';
   return '<div class="tg-form">'+h+'</div>';
 }
 async function startLNS(){
@@ -23402,7 +23476,7 @@ function renderLNS(){
   const avec=lnsCourbe()==='avec';
   $('lnsModes').innerHTML='<button type="button" class="btn lnd-m'+(avec?' on':'')+'" data-m="avec" aria-pressed="'+avec+'" onclick="lnsChoisirCourbe(\'avec\')">Avec la courbe de <i>f</i> ′</button>'
     +'<button type="button" class="btn lnd-m'+(avec?'':' on')+'" data-m="sans" aria-pressed="'+(!avec)+'" onclick="lnsChoisirCourbe(\'sans\')">Sans la courbe</button>';
-  $('lnsGraph').innerHTML=avec?lnsGraphSVG(q):''; $('lnsGraph').hidden=!avec;
+  $('lnsGraph').innerHTML=avec?lnsGraphHTML(q):''; $('lnsGraph').hidden=!avec;
   $('lnsForm').innerHTML=lnsFormHTML(q);
   if(window.mlDexp) window.mlDexp.upgrade($('lnsForm'));
   setTimeout(lnsArrowChange,0);
@@ -23418,8 +23492,9 @@ function checkLNS(live){
   let allOk=true, vides=0, anyFilled=false; const etats={};
   cases.forEach(x=>{
     const el=$(x.id); if(!el) return;
-    const vide=(x.kind==='sel')?String(el.value||'')==='':lnsVide(x.id);
-    const ok=!vide && ((x.kind==='sel')?el.value===x.good:lnsJuger(A,x));
+    let vide=(x.kind==='sel')?String(el.value||'')==='':lnsVide(x.id);
+    let ok=!vide && ((x.kind==='sel')?el.value===x.good:lnsJuger(A,x));
+    if(vide && x.exp1 && !live){ vide=false; ok=true; }   /* l'exposant 1 qu'on n'écrit pas — jugé à la vérification seulement, jamais sous les doigts */
     etats[x.id]={ok:ok, vide:vide};
     if(!vide) anyFilled=true;
     if(vide){ vides++; allOk=false; } else if(!ok) allOk=false;
