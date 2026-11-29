@@ -22613,6 +22613,7 @@ function renderLNR(){
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNR(true); },0); });
     }
   } else {
+    if(window.mlDexp) window.mlDexp.upgrade($('lnrForm'));   /* configureField : inputmode="none", le clavier à l'écran */
     /* la dernière case MathLive : « = » sort de la fraction — « 15/−3 = −5 »
        se tape d'un trait, le « = » ne tombe pas dans le dénominateur */
     $('lnrForm').querySelectorAll('math-field.lnr-mf').forEach(function(mf){
