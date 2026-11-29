@@ -421,3 +421,68 @@ rougissait au hasard sur « Cannot read properties of undefined (reading
 'id') », sur des pull requests qui ne touchaient pas la Seconde (la 3.13 de
 la Première, novembre 2026). 300 tirages : 0,897³⁰⁰ ≈ 10⁻¹⁴. La recherche
 voisine (`c0b`, 36 % de tirages sans) était déjà sûre à 30.
+
+**L'action ne rejoue plus que les niveaux qu'une pull request touche (novembre 2026).**
+Le 29 novembre, dix pull requests ouvertes de front ont fait attendre un
+lancement de « Contrôles » 3 h 24 : seize travaux par lancement, une vingtaine
+de machines pour tout le compte, et chaque fusion forçait les neuf autres à
+reprendre `main` et un nouvel `APP_VERSION`. Trois remèdes, le même jour :
+`concurrency` annule le lancement dépassé d'une PR (jamais sur `main`) ; Turquet
+ne garde que trois PR actives, une session orchestre la file ; et le travail
+`perimetre` (`outils/perimetre.js`) dit aux bancs lourds — jsdom, navigateur,
+notes, pause — quels niveaux rejouer. La règle penche vers « tout » : une page,
+son `.webmanifest`, ses `dessins/<niveau>/` → ce niveau ; `docs/` et les `.md`
+→ aucun ; tout le reste (`tests/`, `outils/`, `.github/`, `supabase/`, `sw.js`,
+`prof.html`, un fichier inconnu), une poussée sur `main` ou une erreur de git →
+les trois. Sur les 66 fusions précédentes, 24 ne touchaient qu'un niveau et la
+documentation : celles-là passent de seize travaux longs à sept. Les travaux
+hors périmètre démarrent quand même et sautent leurs étapes : leur NOM reste
+sur la pull request, vert, si bien qu'une règle de protection qui l'exigerait
+ne bloque pas. Le prix, nommé : un défaut d'une page qui ne se montrerait que
+sur une AUTRE page non touchée (rien de tel n'est connu, les pages ne partagent
+aucun code) ne se voit plus qu'à la poussée sur `main`, qui rejoue tout.
+Le même jour, la file s'est mise à se tenir toute seule : une session qui a
+fini compte les lancements « Contrôles » en file ou en cours sur des pull
+requests ; à trois ou plus, elle pousse sa branche sans PR, prévient Turquet
+et se réveille toutes les 30 minutes pour recompter. Pourquoi 30 : une
+session en attente n'est abonnée à aucune PR des autres et ne peut pas être
+prévenue qu'une place se libère ; plus souvent, elle se réveillerait pour
+rien (une PR met de toute façon 30 à 60 minutes à passer) ; plus rarement,
+une place resterait vide (décision de Turquet). On compte les LANCEMENTS, pas
+les PR ouvertes : des PR anciennes restent ouvertes sans rien faire tourner,
+et une PR mise en pause dont les contrôles ont été annulés ne prend pas de
+place.
+
+**Puis l'action a tenu la file elle-même (29 novembre 2026, l'après-midi).**
+Écrite dans CLAUDE.md, la règle « une PR active par niveau » a été manquée six
+fois dans la journée (#1248, #1249, #1251, #1252, #1254, #1255) : des sessions
+lancées avant la règle, et deux lancées après qui l'avaient lue sans
+l'appliquer au moment d'ouvrir leur PR. Chaque fois, 20 à 30 minutes de bancs
+lourds pour rien avant qu'une session d'orchestration ne les annule. Le
+travail `file` (`outils/file-pr.js`) lit les lancements « Contrôles » de PR en
+file ou en cours (API GitHub, jeton de l'action en lecture), calcule le
+niveau de chaque PR par `perimetre.js`, et échoue si un lancement PLUS ANCIEN
+d'une autre PR tient un de ses niveaux ou si trois PR plus anciennes sont
+actives ; les quatre matrices lourdes en dépendent. Le plus ancien gagne,
+jamais le plus récent : la PR qui tient la place n'est jamais bloquée par
+celle qui arrive. Une PR de documentation seule ne bloque ni n'est bloquée.
+Sur une erreur de l'API, il laisse passer avec un avertissement : bloquer
+toute la file sur une panne réseau ferait plus de mal que la règle. Dix cas
+d'essai (`--essai`) rejoués en tête du travail ; éprouvé sur l'état réel de
+16 h 40 (une PR de Seconde et une de Terminale actives) : Seconde refusée,
+Terminale refusée, Première acceptée, trois niveaux refusés, documentation
+acceptée, la PR qui tenait la place acceptée.
+
+**Et le périmètre a montré son prix le jour même — puis l'a payé moins cher.**
+#1256 (Terminale seule) a changé une ligne de l'éditeur ligne par ligne
+(`mlFeuille`), commun aux trois pages : son action n'a rejoué que la
+Terminale, verte ; les contrôles « … identique à celui de la Terminale, au
+caractère près », qui vivent dans les bancs de la Seconde et de la Première,
+n'ont pas tourné. Le défaut est entré dans `main`, et c'est #1249 (Seconde) qui
+l'a trouvé en reprenant `main`. C'était le prix nommé à la création du
+périmètre, mais il était mal placé : ce n'est pas « un défaut d'une autre
+page », c'est un bloc commun modifié du seul côté de la Terminale. Désormais,
+quand la Terminale est touchée, le banc jsdom de la Première rejoue aussi
+(`jsdom=` de `perimetre.js`, ≈ 5 minutes) : il compare les mêmes blocs que la
+Seconde, sans ses 45 minutes. Une PR de Seconde ou de Première seule n'en a pas
+besoin : son propre banc compare déjà sa page à la Terminale.

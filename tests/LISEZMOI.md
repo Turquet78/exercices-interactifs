@@ -48,8 +48,12 @@ npm run test:version  # les numéros de version, comparés à ceux de `main`
 La commande affiche une ligne par contrôle et se termine par un verdict. Elle
 renvoie le code 0 si tout passe, 1 sinon — ce qui permet de la brancher sur une
 action GitHub pour bloquer une fusion qui casserait quelque chose.
-`.github/workflows/controles.yml` contrôle bien les trois fichiers, chacun dans
-son propre travail, en parallèle.
+`.github/workflows/controles.yml` contrôle les trois fichiers, chacun dans
+son propre travail, en parallèle — sur une pull request, seulement ceux qu'elle
+touche : `outils/perimetre.js` lit les fichiers changés (une page, son manifeste,
+ses dessins → ce niveau ; la documentation → aucun ; tout le reste, `tests/`
+compris → les trois). Les travaux des niveaux hors périmètre s'affichent verts
+en sautant leurs étapes. Sur `main`, toujours les trois.
 
 ## À quoi ça sert
 
