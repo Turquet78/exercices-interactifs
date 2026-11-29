@@ -714,3 +714,15 @@ d'autres exercices, sans être encore codées sur `main` :
   attendue, « 2 + 2 = 5 » est faux ; la case grandit (`field-sizing: content`).
   La case finale MathLive lit de même « x = 3 + ln 2 = ln 2 + 3 » membre par
   membre, le x de tête mis à part.
+
+### 9.3.1 — « = » tapé après une fraction sort du dénominateur (v551, novembre 2026)
+
+Demande de Turquet sur capture : « 15/−3 = −5 » dans la dernière case. Le
+#1253 avait déjà fait des cases de nombres des champs MathLive (un calcul suivi
+de son résultat, `lnrValeur`) et rendu facultatif l'exposant 1 de e — mais
+au CLAVIER, « −15/−3=5 » tapé d'un trait s'écrivait « \frac{15}{-3=5} » :
+MathLive range le « = » dans le dénominateur où se trouve le curseur, et la
+case rougissait sur une copie juste. Un `beforeinput` sur chaque `lnr-mf`
+(`renderLNR`) envoie le curseur en fin de case avant d'écrire « = », dès que
+la case contient une fraction. Éprouvé dans Chromium : 4 cases justes sur 4,
+« −\frac{15}{-3}=5 ».
