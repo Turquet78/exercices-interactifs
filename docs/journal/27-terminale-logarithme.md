@@ -250,7 +250,7 @@ chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
 
-## {ln-etude-produit} (9.1.3, v541) : l'étude de (ax + b) ln x + c
+## {ln-etude-produit} (9.1.3, v542) : l'étude de (ax + b) ln x + c
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = (ax + b) ln(x) + c ; les abscisses des
