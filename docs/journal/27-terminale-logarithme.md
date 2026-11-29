@@ -411,6 +411,19 @@ dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
 vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
 dénominateur rouge.
 
+### Et les deux règles des nouveaux exercices (v546)
+
+À la fusion avec le 9.3.2, les deux règles posées le même jour par Turquet pour
+tout nouvel exercice ont été appliquées au 9.1.3. **Les parenthèses de
+« ln(□) ≥ ln(□) » ont la hauteur des cases** (`span.lns-par`, comme `lne-par`
+au 9.3.2 ; la classe commune `.par-case` n'est pas encore dans `main`). **Une
+case de nombre accepte un calcul suivi de son résultat** (`lnsMembres`) :
+« 6/2 = 3 » est juste, « 6/2 = 4 » est faux — chaque membre doit valoir la
+réponse ; dans le tableau, chaque membre à 0,2 près (« ln 3/3 = 0,37 »). Les
+cases d'expression (ln x, 3x…) restent jugées en un seul morceau. La case de
+la racine, dans sa colonne étroite, déborde par-dessus ses voisines plutôt que
+de couper ce qu'elle porte (`#lns-r0`, vu à la capture : « ln 3/3 = » coupé).
+
 ## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1

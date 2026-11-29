@@ -2595,6 +2595,9 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnd .lnd-cor{display:inline-block;margin:2px 0 6px}
 #scr-lnd .tg-in.sol,#scr-lnd .tg-in.sol:disabled,#scr-lnr .tg-in.sol,#scr-lnr .tg-in.sol:disabled{border-color:var(--green);background:var(--green-soft);color:var(--green);opacity:1}
 #scr-lns .lns-leg{margin:0 0 4px;font-weight:600}
+#scr-lns .lns-par{display:inline-block;font-size:2em;line-height:1;font-weight:300;transform:scaleY(1.05);margin:0 1px;color:var(--ink);vertical-align:middle}
+#scr-lns td:has(> #lns-r0){overflow:visible;white-space:nowrap}
+#scr-lns math-field#lns-r0{max-width:none;position:relative;z-index:2}
 #scr-lns .lns-lfr{display:flex;align-items:center}
 #scr-lns .lns-l{white-space:nowrap;margin:6px 0}
 #scr-lns .lns-eqv{margin:0 8px 0 2px;font-weight:700}
@@ -23164,7 +23167,8 @@ function lnsAns(Q){
       const lk=Math.log(kv);
       const lnkTex=(kv===1)?'0':(A.k[1]===1?'\\ln '+A.k[0]:'\\ln\\left('+ktex+'\\right)');
       const lnkPlain=(kv===1)?'0':(A.k[1]===1?'ln '+A.k[0]:'ln('+kplain+')');
-      L(['ln( ', B(id(),'fx',x=>Math.exp(c*x),eTex,ePlain,'dans le ln de gauche'), ' ) '+relH+' ln( ', B(id(),'num',kv,ktex,kplain,'dans le ln de droite'), ' )']);
+      const P=ch=>'<span class="lns-par">'+ch+'</span>';   /* la parenthèse à la hauteur de la case (règle de Turquet, novembre 2026) */
+      L(['ln'+P('('), B(id(),'fx',x=>Math.exp(c*x),eTex,ePlain,'dans le ln de gauche'), P(')')+' '+relH+' ln'+P('('), B(id(),'num',kv,ktex,kplain,'dans le ln de droite'), P(')')]);
       if(c===1){
         A.r=lk; A.rTex=lnkTex; A.rPlain=lnkPlain; A.relF=ge;
         L([B(id(),'fx',fx,'x','x','le membre de gauche'), ' '+relH+' ', B(id(),'num',lk,lnkTex,lnkPlain,'le membre de droite'), 'mono']);
@@ -23203,14 +23207,28 @@ function lnsLire(lx){
   return lndLire(s);
 }
 function lnsEgal(v,t){ return typeof v==='number' && isFinite(v) && Math.abs(v-t)<=1e-9*(1+Math.abs(t)); }
+/* une case de nombre accepte un calcul suivi de son résultat (« 6/2 = 3 », règle de
+   Turquet pour les résolutions, novembre 2026) : chaque membre doit valoir la réponse */
+function lnsMembres(lx){
+  const s=saClean(String(lx==null?'':lx)).trim(); if(!s) return null;
+  const M=s.split('=').map(t=>t.trim()); if(M.some(t=>t==='')) return null;
+  const N=M.map(lnsLire); return N.some(n=>!n)?null:N;
+}
 function lnsJuger(A,x){
-  const n=lnsLire(lnsLatex(x.id)); if(!n) return false;
+  if(x.kind!=='fx'){
+    const N=lnsMembres(lnsLatex(x.id)); if(!N) return false;
+    if(N.length>1){ return N.every(function(nd){ const tmp=Object.assign({},x); tmp.__n=nd; return lnsJuger1(A,tmp); }); }
+  }
+  return lnsJuger1(A,x);
+}
+function lnsJuger1(A,x){
+  const n=x.__n || lnsLire(lnsLatex(x.id)); if(!n) return false;
   try{
     /* la valeur du tableau : une valeur approchée à 0,2 près est acceptée
        (Turquet, novembre 2026 : « dans les tableaux de variation accepter
        une valeur approchée à 2 dixièmes près ») — la chaîne reste exacte */
     if(x.kind==='fn' || x.kind==='fd'){
-      const v=lndEval(n,{a:NaN}), m=lnsLire(lnsLatex(x.paire)), w=m?lndEval(m,{a:NaN}):NaN;
+      const v=lndEval(n,{a:NaN}), Mp=lnsMembres(lnsLatex(x.paire)), m=Mp?Mp[Mp.length-1]:null, w=m?lndEval(m,{a:NaN}):NaN;
       if(isFinite(v) && isFinite(w) && w!==0 && v!==0 && lnsEgal(x.kind==='fn'?v/w:w/v, x.k)) return true;
       return lnsEgal(v, x.v);
     }
