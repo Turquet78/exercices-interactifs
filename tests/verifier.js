@@ -115,7 +115,7 @@ function lnExposantImbrique(w){
   })()`, v => v === '');
 }
 
-/* 9.3.1 de la Terminale (novembre 2026) : « Sans étape », toute équation
+/* 9.3.2 de la Terminale (novembre 2026) : « Sans étape », toute équation
    ÉQUIVALENTE à e^(x−3) − 2 = 0 est acceptée, les étapes sautées comprises —
    et seulement elles : une équation qui perd la solution, qui en gagne une
    autre, ou qui est toujours vraie, rougit ; la dernière doit être
