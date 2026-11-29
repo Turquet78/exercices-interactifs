@@ -674,3 +674,34 @@ avec ce nombre, … on obtient » est retirée avec son juge (`eqpVerif`), son
 message, sa ligne dans la réponse attendue et dans le contexte de l'aide ; le
 rappel de cours ne dit plus « on vérifie ». Deux cases par question :
 l'équation et la solution, plus les étapes facultatives.
+
+**Les côtés dans l'ordre qu'on veut, tous les types à la suite, et « …/… = … »
+dans chaque case de solution (9.7 à 9.12 — v762, novembre 2026).** Trois
+demandes de Turquet, le même jour, une capture à l'appui : un triangle où
+l'élève avait écrit 15, 12, 8 au lieu de 8, 12, 15 voyait deux côtés justes
+rougir. « accepter n'importe quel ordre pour les 3 côtés » ; « alterner tous
+les types d'exercices » ; « dans le 9.12 accepter aussi les divisions
+fractionnaires dans les cases avec un égale et la solution de la division ».
+
+*L'ordre libre.* Une situation porte `libre:true` (le triangle seul : la
+largeur et la longueur d'un rectangle, le premier des trois entiers
+consécutifs ont chacun un sens). `eqcAffecte(q)` juge les cases dans leur
+ordre : chacune prend une valeur attendue pas encore prise ; une case fausse
+ou vide reçoit en vert la première valeur restée libre — 15, 99, 8 pour 8,
+12, 15 donne 15 juste, 99 faux corrigé en 12, 8 juste ; 7, 7, 12 pour 7, 8,
+12 ne compte le 7 qu'une fois.
+
+*L'alternance.* `eqxAlterne(types, nb)` tire tous les types par tours
+mélangés, et retourne le premier d'un tour quand il répète le dernier du tour
+précédent : deux questions qui se suivent n'ont jamais le même type, même au
+delà d'un tour (le 9.7 et le 9.10 posent six questions sur trois types ; un
+devoir peut en demander vingt). Les 9.7, 9.9, 9.10, 9.11 et 9.12 tirent par
+elle ; 20 000 tirages par forme, zéro répétition, chaque tour complet.
+
+*Les chaînes.* `eqxNum` lit une case qui porte un « = » par `eqxValeur` :
+chaque membre doit valoir la même chose, et la valeur est la dernière. Les
+cases de solution des 9.7, 9.9, 9.10 et 9.12 prennent le format des chaînes
+(`eqx-chin`, pavé « + / = »). Une chaîne fausse se nomme désormais dans le
+moteur commun (`eqxCheck`) — seulement sur une case `eqx-chin`, sans quoi une
+équation fausse (« x + 3 = 10 ») se lirait comme une chaîne d'égalités
+illisible.
