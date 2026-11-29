@@ -386,3 +386,27 @@ raides), et posait le cartouche sur le « 3 » de l'axe.
 `lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
 pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
 valeur exacte, et l'aide le dit des deux côtés.
+
+### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v545)
+
+Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
+trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
+plus accepter que si l'exposant est 1 de ne rien mettre ; retenir la règle
+pour le 1 en exposant dans tous les exercices ».
+
+**La division** : dès que le coefficient p de ln u (ou de e^(cx)) vaut 2, −2, 3
+ou −3, une ligne s'ajoute entre « p ln u ≥ □ » et « ln u ≤ □ » :
+« ln u ≤ □/□ » (`FR`, cases `fn`/`fd`), le sens déjà changé si p < 0, comme
+sur la fiche. La fraction se juge d'abord en entier — −2/−2, 2/2, 4/4 sont
+justes pour 1 — sinon chaque case contre la sienne (−q en haut, p en bas). Pas
+de ligne de division pour p = −1 (la fiche écrit −ln x ≥ … ⟺ ln x ≤ …), ni
+quand q = 0 (rien à diviser).
+
+**L'exposant 1** (`exp1`) : la case d'exposant dont la valeur attendue est 1
+peut rester vide — elle est jugée juste à la vérification, jamais en direct
+(une case vide qui bleuirait en soutien donnerait la réponse), et porte
+`data-facultatif` pour que la boîte « Il reste des cases vides » ne la compte
+pas. L'aide le dit : « un exposant égal à 1 peut ne pas s'écrire ». Essayé
+dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
+vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
+dénominateur rouge.
