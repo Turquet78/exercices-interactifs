@@ -18643,6 +18643,21 @@ function centreGraviteVecteurs(w, P){
     }
     if(vus.length) return vus.slice(0,4).join(' | ');
 
+    /* 1 bis. le REPLI du tirage, forcé : Math.random à 0 rend chaque essai
+       impossible (des flèches de 14 carreaux). Il tient les mêmes conditions
+       que le tirage — l'ancien repli avait son G hors des nœuds, et le banc
+       ne le voyait qu'une fois sur cent exécutions. */
+    const hasard=Math.random; let rq;
+    try{ Math.random=function(){ return 0; }; rq=cgvGen(); } finally { Math.random=hasard; }
+    { const sx=rq.a[0]+rq.b[0]+rq.c[0], sy=rq.a[1]+rq.b[1]+rq.c[1];
+      if(sx%3||sy%3) vus.push('le repli du tirage a son point G hors des nœuds');
+      else { const G=[sx/3,sy/3];
+        [rq.a,rq.b,rq.c].forEach(function(S){ const l=Math.hypot(S[0]-G[0],S[1]-G[1]);
+          if(l<D.long) vus.push('le repli a une flèche de '+l.toFixed(2)+' carreaux');
+          if(S[0]<1||S[0]>CGV_W-1||S[1]<1||S[1]>CGV_H-1) vus.push('un sommet du repli touche le bord'); });
+        if(Math.hypot(rq.g0[0]-G[0],rq.g0[1]-G[1])<4) vus.push('dans le repli, G part trop près de sa place'); } }
+    if(vus.length) return vus.slice(0,4).join(' | ');
+
     /* 2. la figure fixe, relue sur le DESSIN */
     const fiche=function(){ return {a:[3,9], b:[13,14], c:[14,1], g0:[4,3], g:null, ap:null, bp:null, cp:null}; };
     for(let k=0;k<D.nb;k++) test.questions[k]=fiche();
