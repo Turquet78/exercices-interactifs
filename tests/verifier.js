@@ -46414,7 +46414,7 @@ function pythonQcmErreur(w, P){
       d=pzrJuge("${K}",{s:i},C.prog(S)+String.fromCharCode(10)); if(!d.vide||d.ok) vus.push(i+" : le programme donné n’est pas une copie vide");
     });
     const m=C.modele(C.sits[0]), NL=String.fromCharCode(10);
-    [[m.replace('== "d"','= "d"'), /==/],
+    [[m.replace('== "d"',"= 'd'"), /==/],
      [m.replace('"Faux !"','"Perdu"'), /Faux/],
      [m.replace('== "d"','== "a"'), /ne marque pas le point/],
      [m.replace('    note = note + 1'+NL,'').replace('print("Tu as"','note = note + 1'+NL+'print("Tu as"'), /quand même un point/],
