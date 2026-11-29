@@ -7432,7 +7432,7 @@ et 8.4.8), fusionnée quelques minutes avant, portait elle aussi la Seconde en
 700. Le 6.2.24 passe en 701, pour qu'on sache d'un coup d'œil laquelle est
 ouverte.
 
-## Le 6.7.2 et le 6.7.3 deviennent des programmes À TROUS (novembre 2026, v756)
+## Le 6.7.2 et le 6.7.3 deviennent des programmes À TROUS (novembre 2026, v757)
 
 **La demande.** Turquet, novembre 2026 : « en seconde dans le 6.7.2, mettre
 le programme déjà fait comme dans les coups de pouce, l'élève devra compléter
@@ -7492,7 +7492,7 @@ par ligne, le dialogue de la console, la copie juste (5 et 6 cases), la case
 fausse, les cases vides, le soutien ; la comparaison des modèles à CPython
 reste.
 
-## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v756)
+## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v757)
 
 Demande de Turquet : « et ensuite le 6.7.4 pareil, mais il faudra mettre
 compléter le If .... < ..... correctement aussi ». Le prix d'une place de
