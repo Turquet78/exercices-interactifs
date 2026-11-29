@@ -676,7 +676,7 @@ rappel de cours ne dit plus « on vérifie ». Deux cases par question :
 l'équation et la solution, plus les étapes facultatives.
 
 **Les côtés dans l'ordre qu'on veut, tous les types à la suite, et « …/… = … »
-dans chaque case de solution (9.7 à 9.12 — v762, novembre 2026).** Trois
+dans chaque case de solution (9.7 à 9.12 — v763, novembre 2026).** Trois
 demandes de Turquet, le même jour, une capture à l'appui : un triangle où
 l'élève avait écrit 15, 12, 8 au lieu de 8, 12, 15 voyait deux côtés justes
 rougir. « accepter n'importe quel ordre pour les 3 côtés » ; « alterner tous
