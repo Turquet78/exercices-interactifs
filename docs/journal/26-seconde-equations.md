@@ -569,7 +569,7 @@ longueurs), sans qu'aucune valeur n'y soit écrite.
 Une séance tire chaque situation UNE fois, dans un ordre tiré : huit
 questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
 réglage « Questions » d'un devoir reste maître.
-**Une division en chaîne, et toutes les valeurs demandées (9.11 — v757,
+**Une division en chaîne, et toutes les valeurs demandées (9.11 — v758,
 novembre 2026).** Demande de Turquet, une capture à l'appui : « je veux que
 l'on puisse écrire une division sous forme fractionnaire dans les champs de
 saisie avec = et le résultat de la division » (« x = 21/3=7 ») ; « si
@@ -591,6 +591,22 @@ triangle (« Combien mesure chaque côté ? ») demande les trois côtés, le
 rectangle (« Quelles sont les dimensions ? ») la largeur et la longueur, les
 trois entiers consécutifs les trois nombres ; les autres situations gardent
 leur seule réponse.
+
+
+**Au 9.12, la case qui nomme l'équation se juge dès le choix, et ferme la
+résolution tant qu'elle est fausse (v757, novembre 2026).** Demande de
+Turquet : « mettre en rouge la case qui nomme [l'équation] quand c'est faux
+et bleu sinon. L'élève ne peut pas commencer sa résolution tant que la case
+n'est pas bleue. » `EQX.eqk.maj` (le crochet `maj` du moteur commun) peint
+la liste `eqk-C` à chaque choix, dans TOUS les modes — entraînement compris :
+c'est la porte de la résolution, pas une réponse qu'on cacherait jusqu'à
+« Vérifier ». Tant qu'elle n'est pas bleue, les lignes d'étapes et la case
+de la solution sont `disabled` (grisées), et une phrase le dit (« Choisis
+d'abord la bonne équation… »). Après la vérification, `maj` ne touche à rien
+(`fin` ou `test.locked`) : `corrChoix` garde la main sur la correction. Une
+liste rendue vide ne se peint pas (une case vide ne rougit jamais). Exécuté
+dans Chromium, entraînement et soutien : départ fermé, choix faux rouge et
+fermé, choix juste bleu et ouvert, copie juste comptée 2 / 2.
 
 ## {equation-resoudre-libre} — résoudre ax + b = cx + d ligne par ligne, sans étapes imposées (Seconde, 9.13, novembre 2026, v749 — le 1.10 avait pris les v747 et v748 sur `main` pendant les contrôles)
 
