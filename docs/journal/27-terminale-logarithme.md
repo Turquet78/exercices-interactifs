@@ -366,7 +366,7 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
 
-### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v546)
+### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v547)
 
 Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
 côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
@@ -387,7 +387,7 @@ raides), et posait le cartouche sur le « 3 » de l'axe.
 pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
 valeur exacte, et l'aide le dit des deux côtés.
 
-### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v546)
+### Puis la division écrite, et l'exposant 1 qu'on n'écrit pas (v547)
 
 Demande de Turquet (novembre 2026) : « quand il y a une division à faire pour
 trouver ln ou exp, écrire les étapes : ln … > …/… équivaut à ln … > … ; de
@@ -411,7 +411,7 @@ dans Chromium sur −2 ln x + 2 : toutes les corrections, l'exposant 1 laissé
 vide, « Excellent ! » ; −2/2 dans la fraction : le numérateur bleu, le
 dénominateur rouge.
 
-### Et les deux règles des nouveaux exercices (v546)
+### Et les deux règles des nouveaux exercices (v547)
 
 À la fusion avec le 9.3.2, les deux règles posées le même jour par Turquet pour
 tout nouvel exercice ont été appliquées au 9.1.3. **Les parenthèses de
