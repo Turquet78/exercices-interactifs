@@ -711,7 +711,7 @@ calcul et sa case en vert) ; la case vide reçoit 97 ; la reprise garde le
 calcul choisi ; en soutien, une copie fausse se reprend. Vu dans Chromium à
 1280 et 390 px, de vrais gestes (listes, clic du calcul, frappe, Entrée).
 
-### Puis les quatre cas de signes se sont ALTERNÉS (1.12, v755)
+### Puis les quatre cas de signes se sont ALTERNÉS (1.12, v762)
 
 « Il faut alterner les 4 cas + + ; + fort − ; − fort + ; − − » (Turquet,
 novembre 2026). Les signes étaient tirés à pile ou face : une séance pouvait
