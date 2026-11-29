@@ -300,7 +300,125 @@ feuille : « −2x + 13 = 1 », « x = 6 » justes et finies ; « x = 7 » fauss
 non finie ; « x = 2 − e¹ » fausse pour 2 ln(x − 2) − 2 = 0 ;
 « e² = −x + 5 » juste (membres dans l'autre sens).
 
-## {ln-equation-produit} (9.3.2, v543) : ln(u) + ln(v) = …, le trinôme et Δ
+## {ln-signe-derivee} (9.1.3, v543) : le signe de f′ avec ln ou exp
+
+Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
+ou expo » (f′(x) = ln x, ln x − 1, −ln x − 1, −2 ln x + 1, ln(2x + 1),
+ln(−2x) − 1) : « créer un exercice dans ln comme le pdf ; on alternera une
+fonction avec expo dans la dérivée avec une fonction avec ln dans la
+dérivée ; on tracera la courbe de f′(x), et on demandera de compléter
+logiquement avec l'aide de la courbe ou sans l'aide de la courbe les tableaux
+de signe et de variations ; quand une équation n'a aucune solution ou que
+c'est ℝ, ne pas mettre les étapes inutiles qui sont dans la fin des
+résolutions ». Partie 1 « Étude de fonction » du thème 9, après le 9.1.2 (né le même jour dans une autre session).
+
+**Six questions, ln et exp alternés** (`LNS_FAM`, tirées par `distinctes()`) :
+
+| | famille | exemple |
+|---|---|---|
+| 1 | `L1` ±ln x + q | −ln x + 1 |
+| 2 | `E1` ±e^x + q | −e^x + 5 |
+| 3 | `L2` p ln x + q, \|p\| = 2 ou 3 | −2 ln x + 1 (le d) de la fiche) |
+| 4 | `E0` p e^(cx) + q qui ne s'annule jamais | −2e^(2x) − 3 |
+| 5 | `Lu` ±ln(ax + b) + q, \|a\| = 2 ou 3 | ln(−2x) − 1 (le f) |
+| 6 | `E2` p e^(cx) + q, c ∈ {2, 3, −1, −2} | 2e^(3x) − 6 |
+
+La question ne porte que (t, p, q, a, b, c) ; `lnsAns` recalcule tout : les
+lignes à trous, la racine, les signes, les flèches.
+
+**La chaîne de la fiche, une équivalence par ligne.** Les signes ≥ et ≤ sont
+IMPRIMÉS comme sur la fiche (le sens change à la division par un négatif) ;
+les « … » sont des cases MathLive. Côté ln : p ln u ≥ □, ln u ≥ □,
+e^□ ≥ e^□, □ ≥ □ (puis □ ≥ □ pour ln(ax + b), le sens changé si a < 0), « car
+eˣ est une fonction [croissante ▾] sur ℝ ». Côté exp, le miroir : p e^(cx) ≥ □,
+e^(cx) ≥ □, ln(□) ≥ ln(□), □ ≥ □, « car ln est une fonction [croissante ▾]
+sur ]0 ; +∞[ ». Une étape inutile n'est pas écrite : q = 0 saute « p ln u ≥ □ »,
+p = 1 saute la division.
+
+**Aucune solution, ou ℝ : la chaîne s'arrête** (la famille `E0`). Dès
+e^(cx) ≥ k avec k ≤ 0 : « Or e^(cx) > 0 pour tout réel x : cette inéquation
+[est vraie pour tout réel x / n'a aucune solution ▾] » — sans ln, sans
+racine ; le tableau n'a que −∞ et +∞, un signe, une flèche.
+
+**Le juge ne croit aucune écriture.** `lnsLire` passe le LaTeX à `lndLire`
+(ln, e, fractions, racines — le juge du 9.2.1), x pris pour une variable ;
+une case d'expression (ln x, −2x + 3, e^(3x)…) se juge en quatre x de
+l'ensemble de définition, une case de nombre (e^(1/2), (e − 1)/2,
+ln(3)/3…) par sa valeur exacte : toute écriture équivalente est juste, une
+valeur approchée ne l'est pas — l'aide le dit (« les valeurs exactes »).
+
+**La courbe de f′, au choix** : deux boutons « Avec la courbe de f′ » /
+« Sans la courbe » (`test.lnsCourbe`, gardé pour la séance et dans la
+pause) ; les cases sont les mêmes, la courbe ne fait que montrer le signe.
+Asymptote en pointillés côté ln, fenêtre resserrée pour e^(cx) avec |c| ≥ 2
+(sinon la courbe n'est qu'un trait vertical).
+
+**Le tableau a ses ids propres** (`lns-r0`, `lns-s*`, `lns-a*`,
+`lnsArrowChange`) : il reprend le dessin du 4.4.2 (`lv-vartbl2`,
+`svArrowSVG`, `efSign`) mais jamais ses ids `ef-*` partagés — aucun tableau
+fantôme à vider. La racine s'écrit dans une case MathLive du tableau.
+
+**Essayé dans Chromium** : sur une séance tirée (−ln x + 1, −e^x + 5,
+−2 ln x + 1, −2e^(2x) − 3, −ln(−2x + 3), 2e^(3x) − 6), la copie faite des
+corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
+14 cases). À la première capture, les cases d'exposant posées dans un
+`<sup>` restaient sur la ligne (le conteneur flex ignore `vertical-align`) :
+e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
+2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
+
+## {ln-etude-produit} (9.1.4, v544) : l'étude de (ax + b) ln x + c
+
+Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
+avec une fonction de la forme f(x) = (ax + b) ln(x) + c ; les abscisses des
+extremums doivent être entières ».
+
+**La condition fixe b, et l'extremum.** f′(x) = a ln x + (ax + b)/x s'annule
+en un entier n si b = −a·n(ln n + 1) : avec a et b entiers, seulement pour
+n = 1. Donc b = −a, f(x) = a(x − 1) ln x + c, un seul extremum, en x = 1, qui
+vaut c. a > 0 : un minimum (m) ; a < 0 : un maximum (M). Le tirage porte
+(a, c) — a de ±1 à ±3, c dans {−2, −1, 1, 2, 3} — ; la séance montre les deux
+visages, en ordre mélangé, c jamais le même. `lnpAns()` recalcule tout.
+
+**Le signe de f′ sans dérivée seconde** : a ln x et (ax + b)/x = a(x − 1)/x
+ont tous deux le signe de a(x − 1) ; deux termes de même signe ont une somme
+de ce signe. Le tableau du 4.4.2 porte ces trois lignes (`lnpTab`), la racine 1.
+Le même dénominateur du 9.1.1 n'est pas repris : x ln x au numérateur ne se
+signe pas mieux.
+
+**Les trois parties du 9.1.1** :
+
+* 1 — (uv)′ = u′v + uv′ écrite par la page, u(x) = ax + b et v(x) = ln x
+  posés ; u′(x) = □, v′(x) = □/□, (c)′ = □, f′(x) = □ × ln x + (□) × □/□, puis
+  f′(x) = a ln x + □/x, le numérateur sans parenthèse ni produit
+  (`lnfSansParenthese`). Chaque case se juge seule (`lnpDerVerdicts`), une
+  fraction d'abord en entier (2/(2x) vaut 1/x).
+* 2 — le tableau et la phrase de synthèse (minimum ou maximum, en x = 1) ;
+  `lnpForm` rejoint les listes d'hôtes qui se vident (ids ef-* partagés).
+* 3 — f(x) rappelée au-dessus de m = f(□) = (a × □ + b) ln(□) + c, des
+  flèches des x vers les cases (la grille et `lnfTrace` du 9.1.1, sept
+  colonnes), puis m = □ × ln(1) □, ln(1) = □, m = □.
+
+**Le graphique** (`lnpGraphSVG`) : l'axe des ordonnées est l'asymptote, la
+fenêtre est calée sur l'extremum (de c − 1,5 à c + 4,5 pour un minimum).
+
+**Essayé dans Chromium** : la copie faite des corrections est parfaite (27
+cases sur 27) pour a = 1 et a = −3 ; « (2x − 2) × 1 » au numérateur final est
+rouge.
+
+Les parenthèses qui entourent une case de la question 3 sont les parenthèses
+hautes du 9.1.1 (`lnf-par`, venues de `main` en v539 pendant la revue) : la
+même présentation sur les deux exercices.
+
+**Devenu le 9.1.3 à la fusion de `main`** : une autre séance a publié pendant
+la revue le 9.1.2, {ln-etude-carre} (ax(ln x)², moteur `lnq`). Les deux
+moteurs se branchent aux mêmes endroits (listes d'hôtes à vider, `lnfTrace`,
+`efArrowChange`, DISPATCH, `testScreens`) : la fusion a été refaite sur la page
+de `main`, `lnp` ajouté à côté de `lnq` partout, et chaque rendu vide l'hôte de
+l'autre.
+
+**Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
+
+## {ln-equation-produit} (9.3.2, v545) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
 ln(x) = 0 sur ]0 ; 2[ ⟺ ln[(…)×(…)] = 0 ⟺ (…)×(…) = … ⟺ … = … ⟺ … = 0 ⟺
@@ -334,8 +452,7 @@ attend à droite : ln[(□) × (□)] = ln(□) « ← ln a + ln b = ln(a × b) 
 (□) × (□) = □ « ← ln A = ln B ⟺ A = B » (ou « ln A = 0 ⟺ A = 1 »), puis
 □ = □ « ← **développe** le membre de gauche », □ = 0 « ← passe tout dans le
 membre de gauche, puis **réduis** », Δ = □, x₁ = □ et x₂ = □ (x₀ quand Δ = 0),
-et S = {□} « ← ne garde que les racines qui sont dans I ». Les facteurs et
-les trinômes sont des cases MathLive, les nombres des cases en texte.
+et S = {□} « ← ne garde que les racines qui sont dans I ». Toutes les cases sont des champs MathLive.
 Chaque case se juge seule (`lneVerdictsEtapes`) : un facteur vaut u ou v
 (la paire dans l'ordre que l'on veut, « 2 − x » pour « −x + 2 ») ; le
 DÉVELOPPÉ vaut u × v et n'est qu'une somme de monômes (`lneMonomes` : une
@@ -371,3 +488,15 @@ le texte. Le juge lit aussi « ou » tapé lettre à lettre.
 = 0 », « x = 0 ou x = 4 » par le bouton) sont bleues et la question parfaite ;
 une ligne « x = 100 » seule rougit, et « S = { … } : x = … » s'écrit en vert
 sous la feuille.
+
+### Puis les deux règles des nouveaux exercices (v545)
+
+Avant la fusion, deux règles posées le même jour par Turquet pour tout nouvel
+exercice ont été appliquées. **Une case de nombre accepte un calcul suivi de son
+résultat** (« 4 + 21 = 25 », règle des résolutions d'équation, venue du 9.3.1) :
+K, Δ et les racines sont des champs MathLive, et `lneMembresNombre` lit chaque
+membre de la chaîne. Tous doivent valoir la réponse, si bien que « 4 + 21 = 26 »
+est faux. **Une parenthèse qui entoure une case a la hauteur de la case** : les
+parenthèses et le crochet de « ln[(□) × (□)] » sont des `span.lne-par`, comme
+`lnd-par` au 9.2.1. La classe commune `.par-case` annoncée n'était pas encore
+dans `main` à la fusion.
