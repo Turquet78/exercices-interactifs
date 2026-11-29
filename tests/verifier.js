@@ -115,6 +115,36 @@ function lnExposantImbrique(w){
   })()`, v => v === '');
 }
 
+/* 9.3.3 de la Terminale (novembre 2026) : « Sans étape », toute équation
+   ÉQUIVALENTE à e^(x−3) − 2 = 0 est acceptée, les étapes sautées comprises —
+   et seulement elles : une équation qui perd la solution, qui en gagne une
+   autre, ou qui est toujours vraie, rougit ; la dernière doit être
+   x = valeur exacte. */
+function lnResoudreEquivalentes(w){
+  const nom = '{ln-resoudre-exp} : « sans étape », une équation est acceptée si et seulement si elle est équivalente, et finie en x = valeur exacte ; une case accepte « 2 + 2 = 4 »';
+  const present = evaluer(w, "typeof lnxJugerLigne==='function' && typeof lnxAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice « Résoudre e^x − k = 0 avec ln »'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], A=lnxAns({t:'xb',k:2,c:3}), B=lnxAns({t:'ax',k:3,a:-2});
+    const attendu=[
+      [A,'e^{x-3}=2','ok'], [A,'\\\\ln\\\\left(e^{x-3}\\\\right)=\\\\ln2','ok'], [A,'x-3=\\\\ln 2','ok'],
+      [A,'x=3+\\\\ln2','fin'], [A,'x=\\\\ln 2+3','fin'], [A,'2x=6+2\\\\ln2','ok'],
+      [A,'x-3=\\\\ln2\\\\iff x=3+\\\\ln2','fin'],
+      [A,'x-3=2','non'], [A,'e^x=2','non'], [A,'x=3.69','non'], [A,'0=0','non'], [A,'x^2=(3+\\\\ln2)^2','non'],
+      [B,'-2x=\\\\ln3','ok'], [B,'x=-\\\\frac{\\\\ln3}{2}','fin'], [B,'x=\\\\frac{\\\\ln 3}{-2}','fin'], [B,'x=\\\\frac{\\\\ln3}{2}','non']
+    ];
+    attendu.forEach(function(t){
+      const j=lnxJugerLigne(t[0],t[1]), lu=j.ok?(j.fini?'fin':'ok'):'non';
+      if(lu!==t[2]) vus.push(t[1]+' : '+lu+' au lieu de '+t[2]);
+    });
+    /* une case accepte un calcul suivi de son résultat, chaque membre juste */
+    [['4',4,true],['2+2=4',4,true],['8/2 = 4',4,true],['2+2=5',4,false],['=4',4,false],['5',4,false]].forEach(function(c){
+      if(lnxChaineVaut(c[0],c[1])!==c[2]) vus.push('case « '+c[0]+' » : '+(c[2]?'refusée':'acceptée'));
+    });
+    return vus.join(' ; ');
+  })()`, v => v === '');
+}
+
 /* Corps EXACT d'une fonction : accolades appariées, en sautant tout ce qui n'en
    est pas — chaînes, gabarits et leurs ${}, commentaires, expressions
    régulières.
@@ -4764,6 +4794,7 @@ function exercices(suite){
 
     sommeFractions(w, P);
     lnExposantImbrique(w);
+    lnResoudreEquivalentes(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
@@ -18641,6 +18672,21 @@ function centreGraviteVecteurs(w, P){
         const cle=JSON.stringify([q.a,q.b,q.c]); if(cles[cle]) vus.push('deux fois le même triangle dans une séance'); cles[cle]=1;
       });
     }
+    if(vus.length) return vus.slice(0,4).join(' | ');
+
+    /* 1 bis. le REPLI du tirage, forcé : Math.random à 0 rend chaque essai
+       impossible (des flèches de 14 carreaux). Il tient les mêmes conditions
+       que le tirage — l'ancien repli avait son G hors des nœuds, et le banc
+       ne le voyait qu'une fois sur cent exécutions. */
+    const hasard=Math.random; let rq;
+    try{ Math.random=function(){ return 0; }; rq=cgvGen(); } finally { Math.random=hasard; }
+    { const sx=rq.a[0]+rq.b[0]+rq.c[0], sy=rq.a[1]+rq.b[1]+rq.c[1];
+      if(sx%3||sy%3) vus.push('le repli du tirage a son point G hors des nœuds');
+      else { const G=[sx/3,sy/3];
+        [rq.a,rq.b,rq.c].forEach(function(S){ const l=Math.hypot(S[0]-G[0],S[1]-G[1]);
+          if(l<D.long) vus.push('le repli a une flèche de '+l.toFixed(2)+' carreaux');
+          if(S[0]<1||S[0]>CGV_W-1||S[1]<1||S[1]>CGV_H-1) vus.push('un sommet du repli touche le bord'); });
+        if(Math.hypot(rq.g0[0]-G[0],rq.g0[1]-G[1])<4) vus.push('dans le repli, G part trop près de sa place'); } }
     if(vus.length) return vus.slice(0,4).join(' | ');
 
     /* 2. la figure fixe, relue sur le DESSIN */
@@ -43784,11 +43830,13 @@ function pythonVariablesComplements(w, P){
    {python-if-else}, {python-samoussa} et {python-if-plus-grand}, dernier du
    thème ; rien d'autre ne bouge ; plus de « Bonus »
    dans le titre),
-   la fiche épinglée et le tirage, le juge sur des copies justes et fausses,
-   chacune avec le mot qui la nomme, l'écran tenu aux consignes du sous-thème
-   Input (le dessin seul en tête, l'énoncé de la fiche en gras dans son
-   cadre, deux coups de pouce repliés qui ne donnent pas la réponse, aucune définition, la cellule et la console
-   vides), le dialogue de la console, la copie juste, fausse et vide, le
+   la fiche épinglée et le tirage, les juges des cinq pointillés (novembre
+   2026 : le programme est écrit, l'élève complète la question, les deux
+   membres du if … < … et le texte de chaque print) sur des réponses justes et
+   fausses, chacune avec le mot qui la nomme, l'écran tenu aux consignes du
+   sous-thème Input (le dessin seul en tête, l'énoncé de la fiche en gras dans
+   son cadre, le programme à trous, aucune définition ni coup de pouce, la
+   console vide), le dialogue de la console, la copie juste, fausse et vide, le
    soutien qui explique sans révéler, puis compare à un vrai CPython ce que
    les modèles affichent. Aucun accent grave ni antislash littéral dans le
    code évalué. */
@@ -43796,9 +43844,9 @@ function pythonIfCinema(w, P){
   const nom = '{python-if-cinema} : le prix d’une place de cinéma';
   if(!P.pythonIfCinema){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du cinéma'); return; }
   const ID = P.pythonIfCinema.exercice, NB = P.pythonIfCinema.nb, NUM = P.pythonIfCinema.numero;
-  const present = evaluer(w, "typeof startPCI==='function' && typeof pciDiag==='function' && typeof pciBuildQuestions==='function'");
+  const present = evaluer(w, "typeof startPCI==='function' && typeof pciJuges==='function' && typeof pciBuildQuestions==='function'");
   if(!present.ok || !present.valeur){
-    verifier(nom, false, 'startPCI / pciDiag / pciBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+    verifier(nom, false, 'startPCI / pciJuges / pciBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
 
   /* ---- 1. la place au menu ---- */
@@ -43818,7 +43866,7 @@ function pythonIfCinema(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la fiche épinglée, et le tirage ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (6 € et 9 €), puis d’autres prix distincts ; le modèle de chacune passe au juge, chaque paire de prix sort ; 18 ans est parmi les âges du juge (300 séances)', `(function(){
+  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (6 € et 9 €), puis d’autres prix distincts ; les réponses de chacune passent aux juges, chaque paire de prix sort ; 17, 18 et 19 ans sont parmi les âges du juge (300 séances)', `(function(){
     const vus=[], vues={};
     for(let s=0;s<300&&vus.length<4;s++){
       const qs=pciBuildQuestions();
@@ -43826,101 +43874,82 @@ function pythonIfCinema(w, P){
       const S0=pciSit(qs[0]); if(S0.mi!==6||S0.ma!==9){ vus.push("la fiche n’ouvre pas la séance : "+JSON.stringify(S0)); break; }
       const ss=qs.map(function(q){ return q.s; });
       if(new Set(ss).size!==ss.length){ vus.push("deux fois les mêmes prix : "+ss.join(",")); break; }
-      qs.forEach(function(q){ vues[q.s]=1; if(q.prog!=="") vus.push("programme non vide au départ"); });
+      qs.forEach(function(q){ vues[q.s]=1; if(q.tr.join("")!==""||q.tr.length!==PCI_TROUS.length) vus.push("pointillés non vides au départ"); });
     }
-    PCI_PRIX.forEach(function(p, i){ const d=pciDiag(pciModele({s:i}),{s:i}); if(!d.ok) vus.push("le modèle "+i+" : "+d.dits.join(" ")); if(!(p[0]<p[1])) vus.push("les mineurs ne paient pas moins : "+p); });
+    PCI_PRIX.forEach(function(p, i){ const q={s:i}; pciJuges(q, pciSols(q)).forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" des prix "+i+" : "+x.diag); }); if(!(p[0]<p[1])) vus.push("les mineurs ne paient pas moins : "+p); });
     if(new Set(PCI_PRIX.map(String)).size!==PCI_PRIX.length) vus.push("deux paires égales dans PCI_PRIX");
     if(Object.keys(vues).length!==PCI_PRIX.length) vus.push("des prix ne sortent jamais : "+Object.keys(vues).join(","));
-    if(PCI_AGES.indexOf(18)<0||!PCI_AGES.some(function(a){ return a<18; })||!PCI_AGES.some(function(a){ return a>18; })) vus.push("les âges du juge : "+PCI_AGES);
+    if([17,18,19].some(function(a){ return PCI_AGES.indexOf(a)<0; })) vus.push("les âges du juge : "+PCI_AGES);
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 3. le juge ---- */
-  verifierEval(w, 'le juge accepte toute écriture juste (autre question, age >= 18 inversé, elif, deux if, « euros », sans le point, des virgules dans le print) et nomme chaque défaut — int oublié, float, la réponse hors de age, l’input muet, aucune question, deux questions, age <= 18, les prix échangés, le même prix à tout âge, les deux phrases, une autre phrase, rien d’affiché à un âge, les deux-points, le retrait, else sans if, « si », un autre prix, pas de if, guillemets typographiques, programme vide', `(function(){
-    const vus=[], NL=String.fromCharCode(10), TAB=String.fromCharCode(9), Q=String.fromCharCode(34), q={s:0,prog:""};
-    const AGE="age = int(input("+Q+"Quel est ton âge ? "+Q+"))"+NL;
-    const pr=function(t){ return "print("+Q+t+Q+")"; };
-    const si=function(cond, a, b){ return AGE+"if "+cond+":"+NL+"    "+a+NL+"else:"+NL+"    "+b; };
-    const P6=pr("Tu dois payer 6 €. "), P9=pr("Tu dois payer 9€.");
-    const justes=[pciModele(q),
-                  si("age < 18", P6, P9),
-                  si("age >= 18", P9, P6),
-                  AGE+"if age < 18:"+NL+"    "+P6+NL+"elif age >= 18:"+NL+"    "+P9,
-                  AGE+"if age < 18:"+NL+"    "+P6+NL+"if age >= 18:"+NL+"    "+P9,
-                  si("age<18", pr("Tu dois payer 6 euros"), pr("Tu dois payer 9 euros")),
-                  si("age < 18", "print("+Q+"Tu dois payer"+Q+", 6, "+Q+"€."+Q+")", "print("+Q+"Tu dois payer"+Q+", 9, "+Q+"€."+Q+")"),
-                  "# le cinéma"+NL+"age=int(input("+Q+"Ton âge : "+Q+"))"+NL+NL+"if age < 18 :"+NL+TAB+"print("+Q+"Tu dois payer 6 €"+Q+")"+NL+"else :"+NL+TAB+"print("+Q+"Tu dois payer 9 €"+Q+")"+NL];
-    justes.forEach(function(p){ const d=pciDiag(p,q); if(!d.ok) vus.push("refusé : "+JSON.stringify(p)+" — "+d.dits.join(" ")); });
-    const cas=[
-      ["age = input("+Q+"Âge ? "+Q+")"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /TEXTE/],
-      ["age = float(input("+Q+"Âge ? "+Q+"))"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /ENTIER/],
-      ["a = int(input("+Q+"Âge ? "+Q+"))"+NL+"if a < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /variable age/],
-      ["age = int(input())"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /pas de question/],
-      ["age = 15"+NL+"if age < 18:"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /aucune question/],
-      [AGE+"n = input("+Q+"Nom ? "+Q+")"+NL+P6, /plus d’une question/],
-      [si("age <= 18", P6, P9), /18 n’est pas plus petit/],
-      [si("age < 18", P9, P6), /échangés/],
-      [si("age < 18", P6, P6), /toujours le même prix/],
-      [AGE+"if age < 18:"+NL+"    "+P6+NL+P9, /2 phrases/],
-      [si("age < 18", pr("Prix : 6 €"), pr("Prix : 9 €")), /phrase n’est pas celle/],
-      [AGE+"if age < 18:"+NL+"    "+P6, /n’affiche rien/],
-      [AGE+"if age < 18"+NL+"    "+P6+NL+"else:"+NL+"    "+P9, /deux-points/],
-      [AGE+"if age < 18:"+NL+P6+NL+"else:"+NL+P9, /décalées/],
-      [AGE+"else:"+NL+"    "+P9, /sans « if »/],
-      [AGE+"si age < 18:"+NL+"    "+P6, /if/],
-      [si("age < 18", pr("Tu dois payer 7 €."), P9), /il fallait « Tu dois payer 6 €. »/],
-      [AGE+"n = age"+NL+"while age < 18:"+NL+"    "+P6+NL+"    age = 100"+NL+"while n >= 18:"+NL+"    "+P9+NL+"    n = 0", /un test/],
-      ["age = int(input(“Âge ?”))", /guillemets/],
-      ["", /vide/]
-    ];
-    cas.forEach(function(c){
-      let d; try{ d=pciDiag(c[0],q); }catch(e){ vus.push("le juge lève : "+e.message+" sur "+JSON.stringify(c[0])); return; }
-      if(d.ok) vus.push("accepté à tort : "+JSON.stringify(c[0]));
-      else if(!c[1].test(d.dits.join(" "))) vus.push(JSON.stringify(c[0])+" → "+d.dits.join(" | "));
-    });
-    if(!pciDiag("",q).vide) vus.push("la copie vide n’est pas reconnue");
-    const q2={s:2}; if(!pciDiag(pciModele(q2),q2).ok||pciDiag(pciModele(q),q2).ok) vus.push("le juge ne suit pas les prix de la question");
+  /* ---- 3. les juges des pointillés ---- */
+  verifierEval(w, 'les juges des pointillés : un texte se juge par ses mots, fautes d’orthographe, majuscules et expressions voisines acceptées ; le texte d’un print annonce le prix de SA branche ; la condition du if se juge entière (age < 18, age < 17.5), puis case par case, chaque défaut nommé — une question hors sujet, les prix échangés, deux prix, aucun prix, « 18 < age », Age, "age", une variable inconnue, 17, 19, "18"', `(function(){
+    const vus=[], q={s:0}, Q=String.fromCharCode(34);
+    const J=function(tr){ return pciJuges(q, tr); };
+    const ok=function(j, quoi){ if(!j.ok) vus.push("refusé : "+quoi+" — "+j.diag); };
+    const non=function(j, re, quoi){ if(j.ok) vus.push("accepté à tort : "+quoi); else if(!re.test(j.diag)) vus.push(quoi+" → "+j.diag); };
+    const V=["","","","",""];
+    ["Quel est ton âge ?","quel age as tu","QUEL EST TON AGE","Ton âge :","Combien d’années as-tu ?","Tu as quel âge ?"].forEach(function(t){ ok(J([t,"","","",""])[0], t); });
+    non(J(["Quel est ton nom ?","","","",""])[0], /demander l’âge/, "une question hors sujet");
+    non(J(["input("+Q+"âge","","","",""])[0], /déjà écrits/, "input recopié");
+    ["Tu dois payer 6 €.","tu doit payé 6€","TU DOIS PAYER 6 EUROS","Prix : 6 €","La place coûte 6 euros","6 €"].forEach(function(t){ ok(J(["","","",t,""])[3], t); });
+    ["Tu dois payer 9€.","Tu dois payer 9 €. ","prix 9 euro"].forEach(function(t){ ok(J(["","","","",t])[4], t); });
+    non(J(["","","","Tu dois payer 9 €.",""])[3], /mineur paie 6 €, pas 9 €/, "le prix des majeurs dans le if");
+    non(J(["","","","","Tu dois payer 6 €."])[4], /majeur paie 9 €, pas 6 €/, "le prix des mineurs dans le else");
+    non(J(["","","","6 € ou 9 €",""])[3], /qu’UN prix/, "deux prix");
+    non(J(["","","","Tu dois payer",""])[3], /annoncer le prix/, "aucun prix");
+    non(J(["","","","Bravo 6",""])[3], /ce qu’il faut payer/, "un prix sans phrase");
+    [["age","18"],[" age ","18"],["age","17.5"],["age","9+9"]].forEach(function(c){ const j=J(["",c[0],c[1],"",""]); ok(j[1], c.join(" < ")); ok(j[2], c.join(" < ")); });
+    let j=J(["","18","age","",""]); non(j[1], /variable qui contient l’âge/, "18 < age, à gauche"); non(j[2], /plus petit que 18/, "18 < age, à droite");
+    non(J(["","Age","18","",""])[1], /majuscules/, "Age");
+    non(J(["",Q+"age"+Q,"18","",""])[1], /SANS guillemets/, "age entre guillemets");
+    non(J(["","agee","18","",""])[1], /ne comprend pas/, "une variable inconnue");
+    non(J(["","age","17","",""])[2], /Avec 17/, "17");
+    non(J(["","age","19","",""])[2], /Avec 19/, "19");
+    non(J(["","age",Q+"18"+Q,"",""])[2], /SANS guillemets/, "18 entre guillemets");
+    non(J(["","age","20","",""])[2], /majorité/, "20");
+    if(!J(["","age","17","",""])[1].ok) vus.push("age à gauche n’est pas juste quand la droite est fausse");
+    if(!J(V).every(function(x){ return x.vide; })) vus.push("une case vide n’est pas vide");
+    if(!pciJuges({s:2}, ["","","","Tu dois payer 7 €.",""])[3].ok||J(["","","","Tu dois payer 7 €.",""])[3].ok) vus.push("le juge ne suit pas les prix de la question");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 4. l'écran, tenu aux consignes du sous-thème Input, le dialogue, et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, deux coups de pouce repliés, l’énoncé de la fiche mot pour mot en gras dans son cadre, la cellule et la console VIDES, « Exécuter » qui pose la question dans la console ; le rappel redit la consigne puis les coups de pouce ; la copie juste vaut 1', `(function(){
+  /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni coup de pouce, l’énoncé de la fiche en gras dans son cadre (« Compléter les pointillés du programme »), le programme des deux coups de pouce écrit avec ses cinq pointillés vides — le if compris ; la console pose la question ; le rappel redit la consigne ; la copie juste compte 5 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCI();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
     const net=function(s){ return String(s).split(String.fromCharCode(160)).join(" ").split(NL).join(" ").replace(/ +/g," ").trim(); };
-    if(test.maxScore!==${NB}) vus.push("barème "+test.maxScore);
+    if(test.maxScore!==${NB}*5) vus.push("barème "+test.maxScore);
     const ecr=document.getElementById("scr-pci"), en=document.getElementById("pciInstr"), img=en&&en.querySelector("img.pci-img");
     if(!en||!img||!/^dessins[/]secondes[/][a-z0-9-]+[.]webp$/.test(img.getAttribute("src")||"")) vus.push("l’énoncé du haut n’a pas son dessin");
     if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte : "+en.textContent);
-    const tout=[].slice.call(ecr.querySelectorAll("img,.pyn-etape"));
-    if(tout[0]!==img) vus.push("le dessin n’est pas en premier");
+    if([].slice.call(ecr.querySelectorAll("img,.pyn-etape"))[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-pci .py-avant,#scr-pci .pyp-regle,#scr-pci .pyi-cours,#scr-pci .pii-def")) vus.push("un encadré de définition sur l’écran");
+    if(document.querySelectorAll("#scr-pci details.pyd-pouce").length) vus.push("des coups de pouce restent : le programme les a remplacés");
     const et=document.getElementById("pciEtape"), ti=et&&et.querySelector(".pyn-titre");
-    /* deux coups de pouce repliés, sous l'énoncé, avant la cellule — sans les phrases ni les prix */
-    const pc=[].slice.call(document.querySelectorAll("#scr-pci details.pyd-pouce"));
-    if(pc.length!==2) vus.push(pc.length+" coup(s) de pouce au lieu de deux");
-    else {
-      if(pc.some(function(d){ return d.open||d.parentNode.parentNode!==et; })) vus.push("un coup de pouce ouvert, ou hors du cadre de la question");
-      if(!(ti.compareDocumentPosition(pc[0])&4)||!(pc[1].compareDocumentPosition(document.getElementById("pci-prog"))&4)) vus.push("les coups de pouce ne sont pas entre l’énoncé et la cellule");
-      if(net(pc[0].textContent)!=="coup de pouce 1age = int(input("+Q+"...texte de la question ..."+Q+"))") vus.push("coup de pouce 1 : "+JSON.stringify(net(pc[0].textContent)));
-      if(net(pc[1].textContent).indexOf("if age < 18 :")<0||net(pc[1].textContent).indexOf("else :")<0) vus.push("coup de pouce 2 : "+JSON.stringify(net(pc[1].textContent)));
-      if(/payer|[69] ?€/.test(pc.map(function(d){ return d.textContent; }).join(" "))) vus.push("un coup de pouce donne la réponse");
-    }
-    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Faire un programme Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
+    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Compléter les pointillés du programme Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
     if(!ti||net(ti.textContent)!==attendu) vus.push("l’énoncé : "+(ti&&JSON.stringify(net(ti.textContent))));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
     if(!ti||ti.querySelectorAll("li").length!==2||!ti.querySelector("hr")) vus.push("les deux puces séparées par un trait");
-    ["pci-prog","pciRun","pciConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
+    const prog=document.getElementById("pciProg");
+    if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
+    else {
+      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const att=["age = int(input("+Q+Q+"))","if  <  :","    print("+Q+Q+")","else :","    print("+Q+Q+")"];
+      if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
+      const si=prog.querySelectorAll(".pch-l")[1];
+      if(!si||si.querySelectorAll("input").length!==2) vus.push("le if n’a pas ses deux pointillés");
+    }
+    PCI_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
     const rap=document.createElement("div"); rap.innerHTML=RAPPELS.pci||"";
-    if(net(rap.textContent)!=="Le prix d’une place de cinéma "+attendu.slice(3).replace("Faire un programme Qui","Faire un programme - Qui").replace(" Si l’age"," - Si l’age")+" age = int(input("+Q+"...texte de la question ..."+Q+")) if age < 18 : print("+Q+" ... texte réponse ... "+Q+") else : print("+Q+" ... texte réponse ... "+Q+")") vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
-    const ta=document.getElementById("pci-prog"), cons=document.getElementById("pciConsole");
-    if(ta.value!==""||ta.getAttribute("placeholder")) vus.push("la cellule n’est pas vide");
-    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide : "+JSON.stringify(cons.textContent+getComputedStyle(cons,"::before").content));
-    if(!ta.classList.contains("pts-case")) vus.push("le programme n’est pas une pts-case");
-    ta.value=pciModele(q);
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
-    if(q.prog!==ta.value) vus.push("le programme ne voyage pas dans la question");
+    if(net(rap.textContent).indexOf("Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs.")<0) vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
+    const cons=document.getElementById("pciConsole");
+    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
+    const sols=pciSols(q);
+    PCI_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
+    if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     pciExecuter();
     const rep=document.getElementById("pci-rep");
     if(!rep||cons.textContent.indexOf("Quel est ton âge ? ")!==0) vus.push("la console ne pose pas la question : "+JSON.stringify(cons.textContent));
@@ -43929,43 +43958,45 @@ function pythonIfCinema(w, P){
       if(cons.textContent!=="Quel est ton âge ? 16"+NL+"Tu dois payer 6 €.") vus.push("la console après la réponse : "+JSON.stringify(cons.textContent));
     }
     checkPCI();
-    if(!ta.classList.contains("ok")||test.score!==1) vus.push("la copie juste : "+ta.className+", note "+test.score);
-    if(cons.textContent.indexOf("(la page a répondu « 18 »)")<0||cons.textContent.indexOf("Tu dois payer 9 €.")<0) vus.push("la console de la vérification : "+JSON.stringify(cons.textContent));
+    if(test.score!==5) vus.push("la copie juste : note "+test.score);
+    if(PCI_TROUS.some(function(tr){ return !document.getElementById(tr.id).classList.contains("ok"); })) vus.push("une case juste n’est pas bleue");
+    if(cons.textContent.indexOf("(la page a répondu « 15 »)")<0||cons.textContent.indexOf("Tu dois payer 6 €.")<0) vus.push("la console de la vérification : "+JSON.stringify(cons.textContent));
     const ans=test.answers[test.answers.length-1];
-    if(!ans||ans.cases!==1||ans.justes!==1||!ans.correct) vus.push("la note ne compte pas 1 case juste : "+JSON.stringify(ans));
+    if(!ans||ans.cases!==5||ans.justes!==5||!ans.correct) vus.push("la note ne compte pas 5 cases justes : "+JSON.stringify(ans));
     nextPCI();
-    if(test.idx!==1||document.getElementById("pci-prog").value!==""||document.getElementById("pciConsole").textContent!=="") vus.push("la question suivante ne s’ouvre pas sur une zone et une console vides");
+    if(test.idx!==1||document.getElementById("pci-t0").value!==""||document.getElementById("pciConsole").textContent!=="") vus.push("la question suivante ne s’ouvre pas sur des pointillés et une console vides");
     const S1=pciSit(test.questions[1]), t1=net(document.querySelector("#pciEtape .pyn-titre").textContent);
     if(t1.indexOf("est de "+S1.mi+" € pour les mineurs et de "+S1.ma+" € pour les majeurs")<0||t1.indexOf("Tu dois payer "+S1.ma+"€.")<0) vus.push("l’énoncé de la question 2 ne suit pas ses prix : "+t1);
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
   /* ---- 5. faux, vide, et le soutien ---- */
-  verifierEval(w, 'la copie fausse rougit et reçoit le modèle en vert DESSOUS, la copie vide ne rougit pas et reçoit le modèle en vert ; en soutien le diagnostic s’affiche sans jamais le modèle, et la question reste ouverte', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
+  verifierEval(w, 'une case fausse rougit et reçoit la bonne réponse en vert à côté ; des cases vides ne rougissent pas et reçoivent la réponse en vert ; en soutien le diagnostic s’affiche sans aucune correction, et la question reste ouverte', `(function(){
+    const vus=[];
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCI();
-    let ta=document.getElementById("pci-prog");
-    ta.value="age = int(input("+Q+"Âge ? "+Q+"))"+NL+"if age <= 18:"+NL+"    print("+Q+"Tu dois payer 6 €."+Q+")"+NL+"else:"+NL+"    print("+Q+"Tu dois payer 9 €."+Q+")";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    const remplir=function(tr){ PCI_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=tr[i]; el.dispatchEvent(new Event("input",{bubbles:true})); }); };
+    let sols=pciSols(test.questions[0]);
+    remplir([sols[0], sols[1], "17", sols[3], sols[4]]);
     checkPCI();
-    if(!ta.classList.contains("bad")) vus.push("la copie fausse ne rougit pas");
-    const mod=document.querySelector("#pciModele .sol");
-    if(!mod||mod.textContent!==pciModele(test.questions[0])) vus.push("pas de modèle vert sous la copie fausse");
-    nextPCI(); ta=document.getElementById("pci-prog");
+    const c2=document.getElementById("pci-c2"), cor=document.querySelector(".pyt-cor[data-pour=pci-c2]");
+    if(!c2.classList.contains("bad")||!cor||cor.textContent!=="18") vus.push("la case fausse ne rougit pas, ou sans sa correction verte");
+    if(test.score!==4) vus.push("la copie à une faute note "+test.score);
+    nextPCI(); sols=pciSols(test.questions[1]);
     checkPCI();
-    if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
-    if(!ta.classList.contains("sol")||ta.value!==pciModele(test.questions[1])) vus.push("la copie vide ne reçoit pas le modèle en vert");
-    currentMode="soutien"; startPCI(); ta=document.getElementById("pci-prog");
+    PCI_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id);
+      if(el.classList.contains("bad")) vus.push(t.id+" vide rougit");
+      if(!el.classList.contains("sol")||el.value!==sols[i]) vus.push(t.id+" vide ne reçoit pas la réponse en vert"); });
+    currentMode="soutien"; startPCI();
     checkPCI();
-    if(ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie vide rougit ou verrouille");
-    ta.value="age = input("+Q+"Âge ? "+Q+")"+NL+"if age < 18:"+NL+"    print("+Q+"Tu dois payer 6 €."+Q+")"+NL+"else:"+NL+"    print("+Q+"Tu dois payer 9 €."+Q+")";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    if(document.querySelector("#pciProg .bad")||test.locked) vus.push("soutien : les cases vides rougissent ou verrouillent");
+    remplir(["", "age", "19", "", ""]);
     checkPCI();
     const fb=document.getElementById("pciFeedback").textContent;
-    if(!ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie fausse ne rougit pas, ou verrouille");
-    if(!/TEXTE/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
-    if(document.querySelector("#pciModele .sol")||fb.indexOf("else:")>=0) vus.push("soutien : le modèle est révélé");
+    if(!document.getElementById("pci-c2").classList.contains("bad")||test.locked) vus.push("soutien : la case fausse ne rougit pas, ou verrouille");
+    if(!document.getElementById("pci-c1").classList.contains("ok")) vus.push("soutien : age à gauche n’est pas bleu");
+    if(!/Avec 19/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
+    if(document.querySelector("#pciProg .sol,#pciProg .pyt-cor")) vus.push("soutien : la correction est révélée");
     if(!/STRICTEMENT SECRÈTE/.test(ctxPci(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     currentMode="train";
     return vus.slice(0,4).join(" | ");
@@ -44014,9 +44045,9 @@ function pythonSamoussa(w, P){
   const nom = '{python-samoussa} : le prix des samoussas';
   if(!P.pythonSamoussa){ ignorer(nom, 'ce niveau n\'a pas l\'exercice des samoussas'); return; }
   const ID = P.pythonSamoussa.exercice, NB = P.pythonSamoussa.nb, NUM = P.pythonSamoussa.numero;
-  const present = evaluer(w, "typeof startPSM==='function' && typeof psmDiag==='function' && typeof psmBuildQuestions==='function' && typeof pyRun==='function'");
+  const present = evaluer(w, "typeof startPSM==='function' && typeof psmJuges==='function' && typeof psmBuildQuestions==='function' && typeof pyRun==='function'");
   if(!present.ok || !present.valeur){
-    verifier(nom, false, 'startPSM / psmDiag / psmBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+    verifier(nom, false, 'startPSM / psmJuges / psmBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
 
   /* ---- 1. la place au menu ---- */
@@ -44036,7 +44067,7 @@ function pythonSamoussa(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la fiche épinglée, et le tirage ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (1.20 €, 0.80 €, 10), puis d’autres prix distincts ; le modèle de chacune passe au juge, chaque situation sort (300 séances)', `(function(){
+  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (1.20 €, 0.80 €, 10), puis d’autres prix distincts ; les réponses de chacune passent aux juges, chaque situation sort (300 séances)', `(function(){
     const vus=[], vues={};
     for(let s=0;s<300&&vus.length<4;s++){
       const qs=psmBuildQuestions();
@@ -44045,10 +44076,10 @@ function pythonSamoussa(w, P){
       if(S0.p1!==1.2||S0.p2!==0.8||S0.seuil!==10){ vus.push("la fiche n’ouvre pas la séance : "+JSON.stringify(S0)); break; }
       const ss=qs.map(function(q){ return q.s; });
       if(new Set(ss).size!==ss.length){ vus.push("deux fois la même situation : "+ss.join(",")); break; }
-      qs.forEach(function(q){ vues[q.s]=1; if(q.prog!=="") vus.push("programme non vide au départ"); });
+      qs.forEach(function(q){ vues[q.s]=1; if(q.tr.join("")!==""||q.tr.length!==PSM_TROUS.length) vus.push("pointillés non vides au départ"); });
     }
     PSM_PRIX.forEach(function(p, i){
-      const d=psmDiag(psmModele({s:i}),{s:i}); if(!d.ok) vus.push("le modèle "+i+" : "+d.dits.join(" "));
+      const q={s:i}, j=psmJuges(q, psmSols(q)); j.forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" de la situation "+i+" : "+x.diag); });
       if(!(p[0]>p[1])) vus.push("la situation "+i+" ne baisse pas le prix à partir du seuil");
       if(p[2]<5) vus.push("le seuil "+i+" est trop petit pour juger sous le seuil");
     });
@@ -44057,58 +44088,38 @@ function pythonSamoussa(w, P){
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 3. le juge ---- */
-  verifierEval(w, 'le juge accepte toute copie juste (le modèle, un retrait de deux espaces, 1.2 au lieu de 1.20, elif, le prix seul, prix calculé dans le print après l’avoir rangé) et nomme chaque défaut — float, input sans int, 1,20, « = » dans le test, If, pas de if, un cas muet, <= 10, prix échangés, toujours le même prix, le prix d’un seul, « prix » entre guillemets, prix non rangé, deux input, round, nombre mal nommé, les deux-points, le retrait', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34), q={s:0,prog:""};
-    const inp="nombre = int(input("+Q+"Combien de samoussas ? "+Q+"))";
-    const prog=function(cond, a, b, pa, pb){ return inp+NL+"if "+cond+" :"+NL+"    prix = "+a+NL+"    "+(pa||"print(prix)")+NL+"else :"+NL+"    prix = "+b+NL+"    "+(pb||"print(prix)"); };
-    const juste=prog("nombre < 10", "nombre * 1.20", "nombre * 0.80");
-    const justes=[psmModele(q),
-                  inp+NL+"if nombre<10:"+NL+"  prix=1.2*nombre"+NL+"  print("+Q+"prix :"+Q+", prix, "+Q+"€"+Q+")"+NL+"else:"+NL+"  prix=0.8*nombre"+NL+"  print("+Q+"prix :"+Q+", prix, "+Q+"€"+Q+")",
-                  inp+NL+"if nombre < 10 :"+NL+"    prix = nombre * 1.20"+NL+"elif nombre >= 10 :"+NL+"    prix = nombre * 0.80"+NL+"print("+Q+"Le prix est"+Q+", prix)",
-                  juste,
-                  "# samoussas"+NL+juste+NL];
-    justes.forEach(function(p){ const d=psmDiag(p,q); if(!d.ok) vus.push("refusé : "+JSON.stringify(p)+" — "+d.dits.join(" ")); });
-    const cas=[
-      [juste.replace("int(", "float("), /ENTIÈRE/],
-      [juste.replace("int(input("+Q+"Combien de samoussas ? "+Q+"))", "input("+Q+"Combien ? "+Q+")"), /TOUJOURS un texte/],
-      [juste.replace("1.20", "1,20"), /POINT/],
-      [juste.replace("nombre < 10", "nombre = 10"), /RANGE une valeur/],
-      [juste.replace("if nombre", "If nombre"), /minuscules/],
-      [inp+NL+"prix = nombre * 1.20"+NL+"print(prix)", /pas de test/],
-      [prog("nombre < 10", "nombre * 1.20", "nombre * 0.80", "print(prix)", "x = 1"), /n’affiche aucun prix/],
-      [prog("nombre <= 10", "nombre * 1.20", "nombre * 0.80"), /nombre < 10/],
-      [prog("nombre < 10", "nombre * 0.80", "nombre * 1.20"), /échangés/],
-      [prog("nombre < 10", "nombre * 1.20", "nombre * 1.20"), /même prix/],
-      [prog("nombre < 10", "1.20", "0.80"), /UN samoussa/],
-      [prog("nombre < 10", "nombre * 1.20", "nombre * 0.80", "print("+Q+"prix"+Q+")", "print("+Q+"prix"+Q+")"), /entre guillemets/],
-      [inp+NL+"if nombre < 10 :"+NL+"    print(nombre * 1.20)"+NL+"else :"+NL+"    print(nombre * 0.80)", /variable prix/],
-      [inp+NL+"autre = int(input("+Q+"Encore ? "+Q+"))"+NL+juste, /plus d’une question/],
-      [prog("nombre < 10", "round(nombre * 1.20, 2)", "nombre * 0.80"), /round/],
-      [juste.split("nombre").join("n"), /variable nombre/],
-      [juste.replace("nombre < 10 :", "nombre < 10"), /deux-points/],
-      [juste.replace("    prix = nombre * 1.20", "prix = nombre * 1.20"), /décal|retrait/],
-      ["prix = 3", /pas de test/],
-      [juste.replace("print(prix)", "print(“prix”)"), /guillemets/],
-      ["", /vide/]
-    ];
-    cas.forEach(function(c){
-      const d=psmDiag(c[0],q);
-      if(d.ok) vus.push("accepté à tort : "+JSON.stringify(c[0]));
-      else if(!c[1].test(d.dits.join(" "))) vus.push(JSON.stringify(c[0])+" → "+d.dits.join(" | "));
-    });
-    if(!psmDiag("",q).vide) vus.push("la copie vide n’est pas reconnue");
-    const q2={s:1}; if(!psmDiag(psmModele(q2),q2).ok||psmDiag(psmModele(q),q2).ok) vus.push("le juge ne suit pas les prix de la question");
+  /* ---- 3. les juges des pointillés ---- */
+  verifierEval(w, 'les juges des pointillés : un texte se juge par ses mots, fautes d’orthographe, lettres en trop ou en moins, majuscules et expressions voisines acceptées ; un calcul par sa valeur (1.2*nombre, « prix = » recopié) ; chaque défaut nommé — un texte hors sujet, input recopié, l’autre prix, le prix d’un seul, la virgule, un nombre fixe, une variable inconnue, un autre prix', `(function(){
+    const vus=[], q={s:0}, Q=String.fromCharCode(34);
+    const ok=function(j, quoi){ if(!j.ok) vus.push("refusé : "+quoi+" — "+j.diag); };
+    const non=function(j, re, quoi){ if(j.ok) vus.push("accepté à tort : "+quoi); else if(!re.test(j.diag)) vus.push(quoi+" → "+j.diag); };
+    ["Combien de samoussas ?","combien de samousa voulez vous","Nombre de samoussas :","COMBIEN EN VEUX-TU","combiens de samoussa",Q+"Combien ?"+Q].forEach(function(t){ ok(psmJugeTexte(0, t), t); });
+    non(psmJugeTexte(0, "Bonjour"), /nombre de samoussas/, "Bonjour");
+    non(psmJugeTexte(0, "input("+Q+"Combien ?"+Q+")"), /déjà écrits/, "input recopié");
+    ["Le prix à payer est de","le pri a payé","Total :","Vous devez payer","PRIX","le prix est de"].forEach(function(t){ ok(psmJugeTexte(2, t), t); ok(psmJugeTexte(4, t), t); });
+    non(psmJugeTexte(2, "Merci"), /annoncer le prix/, "Merci");
+    if(!psmJugeTexte(2, "  ").vide) vus.push("un texte vide n’est pas vide");
+    ["nombre * 1.20","1.2*nombre","nombre*1.2","prix = nombre * 1.20"].forEach(function(f){ ok(psmJugeCalc(f, q, 1), f); });
+    ["nombre * 0.80","0.8 * nombre"].forEach(function(f){ ok(psmJugeCalc(f, q, 2), f); });
+    non(psmJugeCalc("nombre * 0.80", q, 1), /autre cas/, "l’autre prix");
+    non(psmJugeCalc("1.20", q, 1), /UN samoussa/, "le prix d’un seul");
+    non(psmJugeCalc("nombre * 1,20", q, 1), /POINT/, "la virgule");
+    non(psmJugeCalc("12", q, 1), /variable nombre/, "un nombre fixe");
+    non(psmJugeCalc("n * 1.20", q, 1), /ne sait pas calculer/, "une variable inconnue");
+    non(psmJugeCalc("nombre * 1.5", q, 1), /Pour 7 samoussas/, "un autre prix");
+    non(psmJugeCalc(Q+"12"+Q, q, 1), /NOMBRE/, "un texte");
+    if(!psmJugeCalc("", q, 1).vide) vus.push("un calcul vide n’est pas vide");
+    if(!psmJugeCalc("nombre * 1.50", {s:1}, 1).ok||psmJugeCalc("nombre * 1.20", {s:1}, 1).ok) vus.push("le juge ne suit pas les prix de la question");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 4. l'écran, tenu aux consignes du sous-thème Input, le dialogue et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni encadré au-dessus, l’énoncé de la fiche en gras dans son cadre avec les trois coups de pouce repliés, mot pour mot, la cellule et la console VIDES, « Exécuter » ; la console pose la question et l’élève y répond ; le rappel ne dit que les coups de pouce ; la copie juste compte 1 case', `(function(){
+  /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, l’énoncé de la fiche en gras dans son cadre (« Compléter les pointillés du programme »), le troisième coup de pouce replié, le programme des coups de pouce écrit avec ses cinq pointillés vides ; la console pose la question ; la copie juste compte 5 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPSM();
-    const vus=[], q=test.questions[0], NL=String.fromCharCode(10);
+    const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
     const net=function(s){ return String(s).split(String.fromCharCode(160)).join(" ").split(NL).join(" ").replace(/ +/g," ").trim(); };
-    if(test.maxScore!==${NB}) vus.push("barème "+test.maxScore);
+    if(test.maxScore!==${NB}*5) vus.push("barème "+test.maxScore);
     const ecr=document.getElementById("scr-psm"), en=document.getElementById("psmInstr"), img=en&&en.querySelector("img.psm-img");
     if(!en||!img||!/^dessins[/]secondes[/][a-z0-9-]+[.]webp$/.test(img.getAttribute("src")||"")) vus.push("l’énoncé du haut n’a pas son dessin");
     if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte : "+en.textContent);
@@ -44116,78 +44127,78 @@ function pythonSamoussa(w, P){
     if(tout[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-psm .py-avant,#scr-psm .pyp-regle,#scr-psm .pyi-cours,#scr-psm .pii-def")) vus.push("un encadré de définition sur l’écran");
     const et=document.getElementById("psmEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const attendu="Le prix d’un samoussa est de 1.20 € si on en prend moins de 10 et il est de 0.80 € à partir de 10 samoussas. Faire un programme Qui demande le nombre de samoussas et qui met le résultat dans la variable entière nombre. Si nombre est plus petit que 10 Alors il calcule le prix des samoussas avec 1.20 € par samoussa et met le résultat dans la variable prix puis affiche le prix. sinon il calcule le prix des samoussas avec 0.80 € par samoussa et met le résultat dans la variable prix puis affiche le prix.";
+    const attendu="Le prix d’un samoussa est de 1.20 € si on en prend moins de 10 et il est de 0.80 € à partir de 10 samoussas. Compléter les pointillés du programme Qui demande le nombre de samoussas et qui met le résultat dans la variable entière nombre. Si nombre est plus petit que 10 Alors il calcule le prix des samoussas avec 1.20 € par samoussa et met le résultat dans la variable prix puis affiche le prix. sinon il calcule le prix des samoussas avec 0.80 € par samoussa et met le résultat dans la variable prix puis affiche le prix.";
     const lu=ti?[].slice.call(ti.querySelectorAll("p,li")).map(function(e){ return net(e.textContent); }).join(" "):"";
     if(!ti||net(ti.textContent).indexOf("✏️")!==0||lu!==attendu) vus.push("l’énoncé de la question : "+JSON.stringify(lu));
-    if(ti&&ti.querySelectorAll("li").length!==3) vus.push("l’énoncé n’a pas ses trois puces");
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
-    ["psm-prog","psmRun","psmConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
     const pouces=document.querySelectorAll("#psmEtape details.pyd-pouce");
-    const attendus=[["coup de pouce 1","nombre = int (input ( "+String.fromCharCode(34)+"...texte de la question ... "+String.fromCharCode(34)+") )"],
-                    ["coup de pouce 2","if nombre < 10 : prix= .... print ("+String.fromCharCode(34)+" ... texte réponse ... "+String.fromCharCode(34)+" , prix ) else : prix = ... print ("+String.fromCharCode(34)+" ... texte réponse ... "+String.fromCharCode(34)+" , prix )"],
-                    ["coup de pouce 3","si le nombre est plus petit que 10 alors: prix = nombre * 1.20sinon: prix = nombre * 0.80"]];
-    if(pouces.length!==3) vus.push(pouces.length+" coup(s) de pouce");
-    else attendus.forEach(function(a, i){
-      if(pouces[i].open) vus.push("coup de pouce "+(i+1)+" déplié d’emblée");
-      if(net(pouces[i].querySelector("summary").textContent)!==a[0]) vus.push("le titre du coup de pouce "+(i+1));
-      const ps=[].slice.call(pouces[i].querySelectorAll("p")).map(function(p){ return net(p.textContent); }).join("");
-      if(ps!==a[1]) vus.push("le coup de pouce "+(i+1)+" : "+JSON.stringify(ps));
-    });
-    const rap=document.createElement("div"); rap.innerHTML=RAPPELS.psm||"";
-    if(net(rap.textContent).indexOf("Le prix des samoussas nombre = int (input")!==0||net(rap.textContent).indexOf("sinon: prix = nombre * 0.80")<0) vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
-    const ta=document.getElementById("psm-prog"), cons=document.getElementById("psmConsole");
-    if(ta.value!==""||ta.getAttribute("placeholder")) vus.push("la cellule n’est pas vide");
-    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide : "+JSON.stringify(cons.textContent+getComputedStyle(cons,"::before").content));
-    if(!ta.classList.contains("pts-case")) vus.push("le programme n’est pas une pts-case");
-    ta.value=psmModele(q);
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
-    if(q.prog!==ta.value) vus.push("le programme ne voyage pas dans la question");
+    if(pouces.length!==1) vus.push(pouces.length+" coup(s) de pouce");
+    else {
+      if(pouces[0].open) vus.push("coup de pouce déplié d’emblée");
+      const ps=[].slice.call(pouces[0].querySelectorAll("p")).map(function(p){ return net(p.textContent); }).join("");
+      if(ps!=="si le nombre est plus petit que 10 alors: prix = nombre * 1.20sinon: prix = nombre * 0.80") vus.push("le coup de pouce : "+JSON.stringify(ps));
+    }
+    const prog=document.getElementById("psmProg");
+    if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
+    else {
+      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const att=["nombre = int(input("+Q+Q+"))","if nombre < 10 :","    prix = ","    print("+Q+Q+", prix)","else :","    prix = ","    print("+Q+Q+", prix)"];
+      if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
+    }
+    PSM_TROUS.forEach(function(t){ const el=document.getElementById(t.id); if(!el||!prog.contains(el)) vus.push(t.id+" absent du programme"); else if(el.value!=="") vus.push(t.id+" n’est pas vide"); });
+    ["psmRun","psmConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
+    const cons=document.getElementById("psmConsole");
+    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
+    const sols=psmSols(q);
+    PSM_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
+    if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     psmExecuter();
     const r=document.getElementById("psm-rep");
     if(!r||!cons.contains(r)) vus.push("la console ne demande pas le nombre");
     else {
       if(cons.textContent!=="Combien de samoussas ? ") vus.push("la console : "+JSON.stringify(cons.textContent));
       r.value="12"; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
-      if(document.getElementById("psm-rep")) vus.push("la case reste après la réponse");
-      if(cons.textContent.split(NL).pop()!=="Le prix à payer est de 9.600000000000001 €") vus.push("la console après réponse : "+JSON.stringify(cons.textContent));
+      if(cons.textContent.split(NL).pop()!=="Le prix à payer est de 9.600000000000001") vus.push("la console après réponse : "+JSON.stringify(cons.textContent));
     }
     checkPSM();
-    if(!ta.classList.contains("ok")||test.score!==1) vus.push("la copie juste : "+ta.className+", note "+test.score);
+    if(test.score!==5||PSM_TROUS.some(function(t){ return !document.getElementById(t.id).classList.contains("ok"); })) vus.push("la copie juste : note "+test.score);
     const ans=test.answers[test.answers.length-1];
-    if(!ans||ans.cases!==1||ans.justes!==1||!ans.correct) vus.push("la note ne compte pas 1 case juste : "+JSON.stringify(ans));
+    if(!ans||ans.cases!==5||ans.justes!==5||!ans.correct) vus.push("la note ne compte pas 5 cases justes : "+JSON.stringify(ans));
     nextPSM();
-    if(test.idx!==1||document.getElementById("psm-prog").value!=="") vus.push("la question suivante ne s’ouvre pas sur une zone vide");
+    if(test.idx!==1||document.getElementById("psm-t0").value!=="") vus.push("la question suivante ne s’ouvre pas sur des pointillés vides");
     const S1=psmSit(test.questions[1]), t1=net(document.querySelector("#psmEtape .pyn-titre").textContent);
     if(t1.indexOf(S1.p1.toFixed(2)+" € si on en prend moins de "+S1.seuil)<0) vus.push("l’énoncé de la question 2 ne suit pas ses prix : "+t1);
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
   /* ---- 5. faux, vide, et le soutien ---- */
-  verifierEval(w, 'la copie fausse rougit et reçoit le modèle en vert DESSOUS, la copie vide ne rougit pas et reçoit le modèle en vert ; en soutien le diagnostic s’affiche sans jamais le modèle, et la question reste ouverte', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
+  verifierEval(w, 'une case fausse rougit et reçoit la bonne réponse en vert à côté, les cases justes restent bleues ; des cases vides ne rougissent pas et reçoivent la réponse en vert ; en soutien le diagnostic s’affiche sans aucune correction, et la question reste ouverte', `(function(){
+    const vus=[];
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPSM();
-    let ta=document.getElementById("psm-prog");
-    ta.value="nombre = int(input("+Q+"? "+Q+"))"+NL+"prix = nombre * 1.20"+NL+"print(prix)";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    const remplir=function(tr){ PSM_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=tr[i]; el.dispatchEvent(new Event("input",{bubbles:true})); }); };
+    let sols=psmSols(test.questions[0]);
+    remplir([sols[0], sols[1], sols[2], "nombre * 1.20", sols[4]]);
     checkPSM();
-    if(!ta.classList.contains("bad")) vus.push("la copie fausse ne rougit pas");
-    const mod=document.querySelector("#psmModele .sol");
-    if(!mod||mod.textContent!==psmModele(test.questions[0])) vus.push("pas de modèle vert sous la copie fausse");
-    nextPSM(); ta=document.getElementById("psm-prog");
+    const f2=document.getElementById("psm-f2"), cor=document.querySelector(".pyt-cor[data-pour=psm-f2]");
+    if(!f2.classList.contains("bad")||!cor||cor.textContent!==sols[3]) vus.push("la case fausse ne rougit pas, ou sans sa correction verte");
+    if(test.score!==4) vus.push("la copie à une faute note "+test.score);
+    nextPSM(); sols=psmSols(test.questions[1]);
     checkPSM();
-    if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
-    if(!ta.classList.contains("sol")||ta.value!==psmModele(test.questions[1])) vus.push("la copie vide ne reçoit pas le modèle en vert");
-    currentMode="soutien"; startPSM(); ta=document.getElementById("psm-prog");
+    PSM_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id);
+      if(el.classList.contains("bad")) vus.push(t.id+" vide rougit");
+      if(!el.classList.contains("sol")||el.value!==sols[i]) vus.push(t.id+" vide ne reçoit pas la réponse en vert"); });
+    currentMode="soutien"; startPSM();
     checkPSM();
-    if(ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie vide rougit ou verrouille");
-    ta.value="nombre = int(input("+Q+"? "+Q+"))"+NL+"if nombre <= 10 :"+NL+"    prix = nombre * 1.20"+NL+"    print(prix)"+NL+"else :"+NL+"    prix = nombre * 0.80"+NL+"    print(prix)";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    if(document.querySelector("#psmProg .bad")||test.locked) vus.push("soutien : les cases vides rougissent ou verrouillent");
+    sols=psmSols(test.questions[0]);
+    remplir([sols[0], "nombre * 0.80", "", "", ""]);
     checkPSM();
     const fb=document.getElementById("psmFeedback").textContent;
-    if(!ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie fausse ne rougit pas, ou verrouille");
-    if(!/nombre < 10/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
-    if(document.querySelector("#psmModele .sol")) vus.push("soutien : le modèle est révélé");
+    if(!document.getElementById("psm-f1").classList.contains("bad")||test.locked) vus.push("soutien : la case fausse ne rougit pas, ou verrouille");
+    if(!/autre cas/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
+    if(document.querySelector("#psmProg .sol,#psmProg .pyt-cor")) vus.push("soutien : la correction est révélée");
+    if(document.getElementById("psm-t1").classList.contains("bad")) vus.push("soutien : une case vide rougit");
     if(!/STRICTEMENT SECRÈTE/.test(ctxPsm(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     currentMode="train";
     return vus.slice(0,4).join(" | ");
@@ -44848,9 +44859,9 @@ function pythonIfPlusGrand(w, P){
   const nom = '{python-if-plus-grand} : le plus grand des deux nombres';
   if(!P.pythonIfPlusGrand){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du if … else'); return; }
   const ID = P.pythonIfPlusGrand.exercice, NB = P.pythonIfPlusGrand.nb, NUM = P.pythonIfPlusGrand.numero;
-  const present = evaluer(w, "typeof startPXY==='function' && typeof pxyDiag==='function' && typeof pxyBuildQuestions==='function'");
+  const present = evaluer(w, "typeof startPXY==='function' && typeof pxyJuges==='function' && typeof pxyBuildQuestions==='function'");
   if(!present.ok || !present.valeur){
-    verifier(nom, false, 'startPXY / pxyDiag / pxyBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+    verifier(nom, false, 'startPXY / pxyJuges / pxyBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
 
   /* ---- 1. la place au menu ---- */
@@ -44867,7 +44878,7 @@ function pythonIfPlusGrand(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la fiche épinglée, et le tirage ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (x et y), puis d’autres variables distinctes ; le modèle de chacune passe au juge, chaque paire sort (300 séances)', `(function(){
+  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (x et y), puis d’autres variables distinctes ; les réponses de chacune passent aux juges, chaque paire sort (300 séances)', `(function(){
     const vus=[], vues={};
     for(let s=0;s<300&&vus.length<4;s++){
       const qs=pxyBuildQuestions();
@@ -44876,132 +44887,110 @@ function pythonIfPlusGrand(w, P){
       if(S.a!=="x"||S.b!=="y"){ vus.push("la fiche n’ouvre pas la séance : "+S.a+S.b); break; }
       const ss=qs.map(function(q){ return q.s; });
       if(new Set(ss).size!==ss.length){ vus.push("deux fois les mêmes variables : "+ss.join(",")); break; }
-      qs.forEach(function(q){ vues[q.s]=1; if(q.prog!=="") vus.push("programme non vide au départ"); });
+      qs.forEach(function(q){ vues[q.s]=1; if(q.tr.join("")!==""||q.tr.length!==PXY_TROUS.length) vus.push("pointillés non vides au départ"); });
     }
-    PXY_VARS.forEach(function(_, i){ const d=pxyDiag(pxyModele({s:i}),{s:i}); if(!d.ok) vus.push("le modèle "+i+" : "+d.dits.join(" ")); });
+    PXY_VARS.forEach(function(_, i){ const q={s:i}; pxyJuges(q, pxySols(q)).forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" des variables "+i+" : "+x.diag); }); });
     if(Object.keys(vues).length!==PXY_VARS.length) vus.push("des paires ne sortent jamais : "+Object.keys(vues).join(","));
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 3. le juge ---- */
-  verifierEval(w, 'le juge accepte tout programme juste (le modèle, le if à l’envers, >=, le print du nombre seul, la question sur la ligne du if) et nomme chaque défaut — float oublié, int, une ou trois questions, l’input muet, une autre variable, les deux nombres affichés, le plus petit affiché, la variable entre guillemets, une seule branche juste, rien d’affiché, la virgule, guillemets typographiques, programme vide', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34), q={s:0,prog:""};
-    const i1="x = float(input("+Q+"Premier ? "+Q+"))", i2="y = float(input("+Q+"Second ? "+Q+"))", tete=i1+NL+i2+NL;
-    const si=function(c, a, b){ return tete+"if "+c+":"+NL+"    print("+a+")"+NL+"else:"+NL+"    print("+b+")"; };
-    const justes=[pxyModele(q),
-                  si("x > y", "x", "y"),
-                  si("x >= y", Q+"le plus grand est"+Q+", x", Q+"le plus grand est"+Q+", y"),
-                  tete+"if x < y : print(y)"+NL+"else : print(x)",
-                  "# deux nombres"+NL+tete+NL+"if y > x:"+NL+NL+"    print("+Q+"Le plus grand :"+Q+", y)"+NL+"else:"+NL+"    print("+Q+"Le plus grand :"+Q+", x)"+NL];
-    justes.forEach(function(p){ const d=pxyDiag(p,q); if(!d.ok) vus.push("refusé : "+JSON.stringify(p)+" — "+d.dits.join(" ")); });
-    const cas=[
-      ["x = input("+Q+"Premier ? "+Q+")"+NL+"y = input("+Q+"Second ? "+Q+")"+NL+"if x < y:"+NL+"    print(y)"+NL+"else:"+NL+"    print(x)", /TEXTE|float/],
-      ["x = int(input("+Q+"Premier ? "+Q+"))"+NL+"y = int(input("+Q+"Second ? "+Q+"))"+NL+"if x < y:"+NL+"    print(y)"+NL+"else:"+NL+"    print(x)", /ENTIER/],
-      [i1+NL+"if x < 3:"+NL+"    print(x)", /qu’une question/],
-      [tete+"z = float(input("+Q+"Troisième ? "+Q+"))"+NL+"print(x)", /plus de deux questions/],
-      ["x = float(input())"+NL+i2+NL+"print(x)", /pas de question/],
-      ["a = float(input("+Q+"Premier ? "+Q+"))"+NL+"b = float(input("+Q+"Second ? "+Q+"))"+NL+"if a < b:"+NL+"    print(b)"+NL+"else:"+NL+"    print(a)", /variable x/],
-      [tete+"print(x, y)", /les deux nombres/],
-      [si("x < y", "x", "y"), /plus PETIT/],
-      [si("x < y", Q+"y"+Q, Q+"x"+Q), /entre guillemets/],
-      [si("x < y", "y", "y"), /ce n’est pas le plus grand/],
-      [tete+"if x < y:"+NL+"    z = y", /n’affiche rien/],
-      [tete+"if x < 3,5:"+NL+"    print(y)", /POINT/],
-      [tete+"print(“x”)", /guillemets/],
-      ["", /vide/]
-    ];
-    cas.forEach(function(c){
-      const d=pxyDiag(c[0],q);
-      if(d.ok) vus.push("accepté à tort : "+JSON.stringify(c[0]));
-      else if(!c[1].test(d.dits.join(" "))) vus.push(JSON.stringify(c[0])+" → "+d.dits.join(" | "));
-    });
+  /* ---- 3. les juges des pointillés ---- */
+  verifierEval(w, 'les juges des pointillés : un texte se juge par ses mots, fautes d’orthographe, majuscules et expressions voisines acceptées ; la variable affichée par sa valeur dans sa branche ; chaque défaut nommé — une question hors sujet, « le plus petit », un texte hors sujet, la variable du plus petit, entre guillemets, inconnue', `(function(){
+    const vus=[], q={s:0}, Q=String.fromCharCode(34);
+    const ok=function(j, quoi){ if(!j.ok) vus.push("refusé : "+quoi+" — "+j.diag); };
+    const non=function(j, re, quoi){ if(j.ok) vus.push("accepté à tort : "+quoi); else if(!re.test(j.diag)) vus.push(quoi+" → "+j.diag); };
+    ["Premier nombre ?","premié nonbre","Donne un nombre décimal","ENTRER UNE VALEUR","Deuxième nombre ?","deuxiem nombre","Second nombre :"].forEach(function(t){ ok(pxyJugeTexte(0, t), t); ok(pxyJugeTexte(1, t), t); });
+    non(pxyJugeTexte(0, "Bonjour"), /demander un nombre/, "Bonjour");
+    ["Le plus grand est","le plu grand est","Maximum :","LE PLUS GRAND NOMBRE EST","le plus grand c'est"].forEach(function(t){ ok(pxyJugeTexte(2, t), t); ok(pxyJugeTexte(4, t), t); });
+    non(pxyJugeTexte(2, "Le plus petit est"), /GRAND/, "le plus petit");
+    non(pxyJugeTexte(4, "Résultat"), /plus grand/, "Résultat");
+    non(pxyJugeTexte(2, "print("+Q+"grand"+Q), /déjà écrits/, "print recopié");
+    ok(pxyJugeVar("y", q, 1), "y"); ok(pxyJugeVar(" y ", q, 1), "y entouré d’espaces"); ok(pxyJugeVar("x", q, 2), "x");
+    non(pxyJugeVar("x", q, 1), /PETIT/, "x dans le if");
+    non(pxyJugeVar("y", q, 2), /pas le plus grand/, "y dans le else");
+    non(pxyJugeVar(Q+"y"+Q, q, 1), /SANS guillemets/, "y entre guillemets");
+    non(pxyJugeVar("z", q, 1), /ne comprend pas/, "une variable inconnue");
+    if(!pxyJugeVar("", q, 1).vide||!pxyJugeTexte(0, "").vide) vus.push("une case vide n’est pas vide");
+    if(!pxyJugeVar("b", {s:1}, 1).ok||pxyJugeVar("y", {s:1}, 1).ok) vus.push("le juge ne suit pas les variables de la question");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 4. l'écran, tenu aux consignes du sous-thème Input, et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni encadré au-dessus, l’énoncé de la fiche (et son Rappel) en gras dans son cadre avec deux coups de pouce repliés, la cellule et la console VIDES, le dialogue d’« Exécuter » ; le rappel ne dit que celui de la fiche ; la copie juste vaut 1', `(function(){
+  /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, l’énoncé en gras dans son cadre avec son Rappel (« Compléter les pointillés du programme »), le programme des deux coups de pouce écrit avec ses six pointillés vides ; la console pose les deux questions ; la copie juste compte 6 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPXY();
-    const vus=[], q=test.questions[0], NL=String.fromCharCode(10);
+    const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
     const net=function(s){ return String(s).split(String.fromCharCode(160)).join(" ").split(NL).join(" ").replace(/ +/g," ").trim(); };
-    if(test.maxScore!==${NB}) vus.push("barème "+test.maxScore);
-    const en=document.getElementById("pxyInstr"), img=en&&en.querySelector("img.pxy-img");
-    if(!en||!img||!/^dessins[/]secondes[/][a-z0-9-]+[.]webp$/.test(img.getAttribute("src")||"")) vus.push("l’énoncé du haut n’a pas son dessin");
-    if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte : "+en.textContent);
+    if(test.maxScore!==${NB}*6) vus.push("barème "+test.maxScore);
+    const ecr=document.getElementById("scr-pxy"), en=document.getElementById("pxyInstr"), img=en&&en.querySelector("img.pxy-img");
+    if(!img) vus.push("l’énoncé du haut n’a pas son dessin");
+    if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte");
+    if([].slice.call(ecr.querySelectorAll("img,.pyn-etape"))[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-pxy .py-avant,#scr-pxy .pyp-regle,#scr-pxy .pyi-cours")) vus.push("un encadré de définition sur l’écran");
     const et=document.getElementById("pxyEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const attendu="✏️ Écrire un programme : Qui demande deux nombres décimaux que l’on mettra dans les variables x et y. Puis qui affiche le plus grand des deux nombres. Tester plusieurs fois votre programme. Rappel : Pour demander un nombre décimal il faut mettre : = float(input("+String.fromCharCode(34)+"... texte de la question ..."+String.fromCharCode(34)+"))";
-    /* les puces se suivent sans espace dans textContent : on compare sans les espaces */
-    const serre=function(s){ return net(s).replace(/ /g,""); };
-    if(!ti||serre(ti.textContent)!==serre(attendu)) vus.push("l’énoncé de la question : "+(ti&&net(ti.textContent)));
-    if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
-    ["pxy-prog","pxyRun","pxyConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
-    const pouces=document.querySelectorAll("#pxyEtape details.pyd-pouce");
-    if(pouces.length!==2) vus.push(pouces.length+" coup(s) de pouce");
+    const t=ti?net(ti.textContent).replace(/ /g,""):"";
+    if(t.indexOf("✏️Compléterlespointillésduprogramme:Quidemandedeuxnombresdécimauxquel’onmettradanslesvariablesxety.")!==0||t.indexOf("Rappel:Pourdemanderunnombredécimalilfautmettre:=float(input(")<0) vus.push("l’énoncé : "+JSON.stringify(t));
+    if(document.querySelectorAll("#pxyEtape details.pyd-pouce").length) vus.push("des coups de pouce restent : le programme les a remplacés");
+    const prog=document.getElementById("pxyProg");
+    if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
     else {
-      if(pouces[0].open||pouces[1].open) vus.push("coup de pouce déplié d’emblée");
-      const t1=net(pouces[0].querySelector("p").textContent), t2=net(pouces[1].querySelector("p").textContent);
-      if(net(pouces[0].querySelector("summary").textContent)!=="coup de pouce 1"||net(pouces[1].querySelector("summary").textContent)!=="coup de pouce 2") vus.push("les titres des coups de pouce");
-      if(t1.indexOf("x = float(input(")!==0||t1.indexOf("y = float(input(")<0) vus.push("le coup de pouce 1 : "+JSON.stringify(t1));
-      if(t2.indexOf("if x < y :")!==0||t2.indexOf("else :")<0||t2.split("le plus grand est").length!==3) vus.push("le coup de pouce 2 : "+JSON.stringify(t2));
+      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const att=["x = float(input("+Q+Q+"))","y = float(input("+Q+Q+"))","if x < y :","    print("+Q+Q+", )","else :","    print("+Q+Q+", )"];
+      if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
     }
-    const rap=document.createElement("div"); rap.innerHTML=RAPPELS.pxy||"";
-    if(net(rap.textContent)!=="Le plus grand des deux nombres Pour demander un nombre décimal il faut mettre : = float(input("+String.fromCharCode(34)+"... texte de la question ..."+String.fromCharCode(34)+"))") vus.push("le rappel : "+JSON.stringify(rap.textContent));
-    const ta=document.getElementById("pxy-prog"), cons=document.getElementById("pxyConsole");
-    if(ta.value!==""||ta.getAttribute("placeholder")) vus.push("la cellule n’est pas vide");
-    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide : "+JSON.stringify(cons.textContent+getComputedStyle(cons,"::before").content));
-    if(!ta.classList.contains("pts-case")) vus.push("le programme n’est pas une pts-case");
-    ta.value=pxyModele(q);
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
-    if(q.prog!==ta.value) vus.push("le programme ne voyage pas dans la question");
-    /* le dialogue : deux questions, deux réponses tapées, le plus grand affiché */
+    PXY_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
+    const cons=document.getElementById("pxyConsole");
+    if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
+    const sols=pxySols(q);
+    PXY_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
+    if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     pxyExecuter();
     let rep=document.getElementById("pxy-rep");
-    if(!rep||cons.textContent.indexOf("Premier nombre ? ")<0) vus.push("la console ne pose pas la première question : "+JSON.stringify(cons.textContent));
+    if(!rep) vus.push("la console ne pose pas la première question");
     else {
-      rep.value="4.5"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+      rep.value="3.5"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
       rep=document.getElementById("pxy-rep");
-      if(!rep) vus.push("la console ne pose pas la seconde question");
-      else { rep.value="7.25"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
-      if(cons.textContent.split(NL).pop()!=="Le plus grand est 7.25") vus.push("la console : "+JSON.stringify(cons.textContent));
+      if(!rep) vus.push("la console ne pose pas la deuxième question");
+      else { rep.value="12.25"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
+      if(cons.textContent.split(NL).pop()!=="Le plus grand est 12.25") vus.push("la console : "+JSON.stringify(cons.textContent));
     }
     checkPXY();
-    if(!ta.classList.contains("ok")||test.score!==1) vus.push("la copie juste : "+ta.className+", note "+test.score);
+    if(test.score!==6) vus.push("la copie juste : note "+test.score);
     const ans=test.answers[test.answers.length-1];
-    if(!ans||ans.cases!==1||ans.justes!==1||!ans.correct) vus.push("la note ne compte pas 1 case juste : "+JSON.stringify(ans));
+    if(!ans||ans.cases!==6||ans.justes!==6||!ans.correct) vus.push("la note ne compte pas 6 cases justes : "+JSON.stringify(ans));
     nextPXY();
-    if(test.idx!==1||document.getElementById("pxy-prog").value!=="") vus.push("la question suivante ne s’ouvre pas sur une zone vide");
+    if(test.idx!==1||document.getElementById("pxy-t0").value!=="") vus.push("la question suivante ne s’ouvre pas sur des pointillés vides");
     const S1=pxySit(test.questions[1]);
     if(net(document.getElementById("pxyEtape").textContent).indexOf("les variables "+S1.a+" et "+S1.b+".")<0) vus.push("l’énoncé de la question 2 ne suit pas ses variables");
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
   /* ---- 5. faux, vide, et le soutien ---- */
-  verifierEval(w, 'la copie fausse rougit et reçoit le modèle en vert DESSOUS, la copie vide ne rougit pas et reçoit le modèle en vert ; en soutien le diagnostic s’affiche sans jamais le modèle, et la question reste ouverte', `(function(){
-    const vus=[], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
+  verifierEval(w, 'une case fausse rougit et reçoit la bonne réponse en vert à côté ; des cases vides ne rougissent pas et reçoivent la réponse en vert ; en soutien le diagnostic s’affiche sans aucune correction, et la question reste ouverte', `(function(){
+    const vus=[];
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPXY();
-    let ta=document.getElementById("pxy-prog");
-    ta.value="x = float(input("+Q+"? "+Q+"))"+NL+"y = float(input("+Q+"? "+Q+"))"+NL+"print(x, y)";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    const remplir=function(tr){ PXY_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=tr[i]; el.dispatchEvent(new Event("input",{bubbles:true})); }); };
+    let sols=pxySols(test.questions[0]);
+    remplir([sols[0], sols[1], sols[2], "x", sols[4], sols[5]]);
     checkPXY();
-    if(!ta.classList.contains("bad")) vus.push("la copie fausse ne rougit pas");
-    const mod=document.querySelector("#pxyModele .sol");
-    if(!mod||mod.textContent!==pxyModele(test.questions[0])) vus.push("pas de modèle vert sous la copie fausse");
-    nextPXY(); ta=document.getElementById("pxy-prog");
+    const v1=document.getElementById("pxy-v1"), cor=document.querySelector(".pyt-cor[data-pour=pxy-v1]");
+    if(!v1.classList.contains("bad")||!cor||cor.textContent!=="y") vus.push("la case fausse ne rougit pas, ou sans sa correction verte");
+    if(test.score!==5) vus.push("la copie à une faute note "+test.score);
+    nextPXY(); sols=pxySols(test.questions[1]);
     checkPXY();
-    if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
-    if(!ta.classList.contains("sol")||ta.value!==pxyModele(test.questions[1])) vus.push("la copie vide ne reçoit pas le modèle en vert");
-    currentMode="soutien"; startPXY(); ta=document.getElementById("pxy-prog");
+    PXY_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id);
+      if(el.classList.contains("bad")) vus.push(t.id+" vide rougit");
+      if(!el.classList.contains("sol")||el.value!==sols[i]) vus.push(t.id+" vide ne reçoit pas la réponse en vert"); });
+    currentMode="soutien"; startPXY();
     checkPXY();
-    if(ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie vide rougit ou verrouille");
-    ta.value="x = float(input("+Q+"? "+Q+"))"+NL+"y = float(input("+Q+"? "+Q+"))"+NL+"print(x, y)";
-    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    if(document.querySelector("#pxyProg .bad")||test.locked) vus.push("soutien : les cases vides rougissent ou verrouillent");
+    remplir(["", "", "", "x", "", ""]);
     checkPXY();
     const fb=document.getElementById("pxyFeedback").textContent;
-    if(!ta.classList.contains("bad")||test.locked) vus.push("soutien : la copie fausse ne rougit pas, ou verrouille");
-    if(!/les deux nombres/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
-    if(document.querySelector("#pxyModele .sol")||fb.indexOf("Premier nombre")>=0) vus.push("soutien : le modèle est révélé");
+    if(!document.getElementById("pxy-v1").classList.contains("bad")||test.locked) vus.push("soutien : la case fausse ne rougit pas, ou verrouille");
+    if(!/PETIT/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
+    if(document.querySelector("#pxyProg .sol,#pxyProg .pyt-cor")) vus.push("soutien : la correction est révélée");
     if(!/STRICTEMENT SECRÈTE/.test(ctxPxy(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     currentMode="train";
     return vus.slice(0,4).join(" | ");
@@ -47715,7 +47704,7 @@ function pythonFautesOrthographe(w, P){
 function pythonTextesSemblables(w, P){
   const nom = 'les textes semblables sont acceptés par les juges qui choisissaient une phrase exacte, l’autre phrase et un autre nombre jamais';
   if(!P.toleranceTexte){ ignorer(nom, 'ce niveau n\'a aucun exercice qui fasse afficher un texte'); return; }
-  const present = evaluer(w, "['pceTrou','pceModele','pofA','pofNet','pciPhrase','ptmLire','pfiDiag','pyTexteProche','pyMotDans'].every(function(f){ return typeof window[f]==='function'; }) && !!PW.pws");
+  const present = evaluer(w, "['pceTrou','pceModele','pofA','pofNet','pciJugePrix','ptmLire','pfiDiag','pyTexteProche','pyMotDans'].every(function(f){ return typeof window[f]==='function'; }) && !!PW.pws");
   if(!present.ok || !present.valeur){ verifier(nom, false, 'un des juges est introuvable'); return; }
   verifierEval(w, nom, `(function(){
     const vus=[];
@@ -47731,8 +47720,8 @@ function pythonTextesSemblables(w, P){
     if(!pofA(pofNet("Vous avez choisi FASE"),"face")||!pofA(pofNet("Brava !"),"bravo")||!pofA(pofNet("C est pa mal"),"pas mal")) vus.push("pile ou face : un mot clé mal tapé n’est pas lu");
     if(pofA(pofNet("Vous avez choisi Pile"),"face")||pofA(pofNet("Perdu"),"bravo")) vus.push("pile ou face : un mot en lit un autre");
     /* {python-if-cinema} : « Tu dois payer 9 €. » */
-    if(pciPhrase("tu doit payé 9 €")!==9||pciPhrase("TU DOIS PAYER 9 EUROS")!==9) vus.push("cinéma : la phrase mal tapée n’est pas lue");
-    if(pciPhrase("tu as 9 ans")!==null) vus.push("cinéma : un autre texte est lu comme la phrase");
+    if(!pciJugePrix("tu doit payé 9 €",{s:0},2).ok||!pciJugePrix("TU DOIS PAYER 9 EUROS",{s:0},2).ok) vus.push("cinéma : la phrase mal tapée n’est pas lue");
+    if(pciJugePrix("tu as 9 ans",{s:0},2).ok||pciJugePrix("Tu dois payer 6 €",{s:0},2).ok) vus.push("cinéma : un autre texte, ou l’autre prix, est lu comme la phrase");
     /* {python-for-table} : « 3 fois 2 est égal à 6 » */
     const r=ptmLire("3 foi 2 et égale à 6");
     if(!r||r.t!==3||r.k!==2||r.p!==6) vus.push("table : « 3 foi 2 et égale à 6 » n’est pas lu");
