@@ -54,6 +54,19 @@ branche SANS PR (aucun contrôle ne part), dit à Turquet « travail prêt, en
 attente d'une place », puis se réveille **toutes les 30 minutes**
 (`send_later`) pour recompter, et ouvre sa PR dès qu'une place se libère. Un
 message « reprends » d'une session qui orchestre la file vaut place libre.
+**Les trois places se répartissent entre les niveaux** (même décision) : deux
+PR actives ne touchent pas le même niveau (le niveau d'une PR est celui que
+lui donne `outils/perimetre.js`). Deux PR du même niveau visent le même
+`APP_VERSION` : la première fusionnée oblige l'autre à reprendre `main`, à
+renuméroter et à refaire ses ~50 minutes de contrôles, alors que trois PR de
+niveaux différents se fusionnent dans la même heure (29 novembre 2026 : trois
+places prises par trois PR touchant la Seconde). Une place se libère donc pour
+le niveau qui n'en a pas : Claude n'ouvre sa PR que si aucune PR active ne
+touche son niveau, sinon il attend comme ci-dessus. Une PR qui touche les trois
+niveaux (banc partagé, `outils/`) passe seule ; une PR de documentation seule
+(`.md`, `docs/`) ne lance aucun banc lourd et ne bloque aucun niveau. Une
+session qui orchestre la file envoie « reprends », de préférence, à un niveau
+absent des places occupées.
 
 **3. Ne jamais livrer sans avoir exécuté.** Une vérification de syntaxe ne prouve
 rien. Trois pannes en production sont passées à travers des contrôles statiques
