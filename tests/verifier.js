@@ -44976,6 +44976,8 @@ function pythonIfPlusGrand(w, P){
     }
     checkPXY();
     if(test.score!==7||q.ph!==2||test.locked) vus.push("le programme juste : note "+test.score+", temps "+q.ph);
+    /* « Exécuter » se ferme : relancé au troisième temps, le programme attendrait sa réponse et retiendrait « Vérifier » (#console-attend-entree) */
+    if(!document.getElementById("pxyRun").disabled) vus.push("« Exécuter » reste ouvert après la vérification du programme");
     if(!/12\\.25$/.test(cons.textContent)||!/la page a répondu/.test(cons.textContent)) vus.push("la page n’a pas exécuté le programme vérifié : "+JSON.stringify(cons.textContent));
     const e3=document.getElementById("pxyEtape3");
     if(!e3||net(e3.textContent).indexOf("Dans les deux premières lignes, float( sert à avoir")<0||net(e3.textContent).indexOf("if et else signifient")<0) vus.push("le troisième temps : "+(e3&&net(e3.textContent)));

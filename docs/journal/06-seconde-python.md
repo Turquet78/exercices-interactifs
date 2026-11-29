@@ -7545,10 +7545,10 @@ fichier, `#cases-texte-grandissent`, sur le modèle de
   leur programme (toute case de texte d'un `.pyx-prog` ou d'un `.pch-prog`) :
   un exercice Python ajouté demain est couvert sans rien déclarer ;
 * une case dont le texte déborde (`scrollWidth > clientWidth`) prend la
-  largeur de son texte, mais jamais plus que sa ligne (`max-width:100%`,
-  `flex:0 1 auto` : elle peut encore rétrécir) ; la ligne de code, en
-  `white-space:pre` dans un `.pch-prog` à défilement horizontal, s'allonge
-  avec elle. Le premier jet levait tout plafond (`max-width:none`,
+  largeur de son texte. Dans un `.pch-prog` (lignes en `white-space:pre`,
+  programme à défilement horizontal), sans plafond : la ligne s'allonge avec
+  elle. Ailleurs, jamais plus que sa ligne (`max-width:100%`,
+  `flex:0 1 auto` : elle peut encore rétrécir). Le premier jet levait tout plafond (`max-width:none`,
   `flex:0 0 auto`) : le banc navigateur l'a pris en défaut aussitôt — au
   6.5.x des quatre opérations, la case de la ligne entière, élargie à
   1280 px, restait large quand l'écran passait à 390 px, et sortait du
@@ -7563,8 +7563,12 @@ fichier, `#cases-texte-grandissent`, sur le modèle de
 
 Le contrôle est universel (banc navigateur, section 9, en entraînement, les
 niveaux à consoles Python) : sur chaque exercice, jusqu'à six cases vides d'un
-programme reçoivent une phrase longue ; chacune doit la montrer entière, puis,
-effacée, retrouver sa largeur au pixel près. Deux bords : aucune case coupée
+programme reçoivent une phrase longue — par `value` seulement, comme la page
+y écrit : aucun juge ni brouillon de l'exercice ne se réveille (la première
+version tapait aussi un `input`, et un exercice manquait ensuite à la mesure
+des définitions) ; chacune doit la montrer entière, sauf une case arrivée au
+bout de sa ligne hors d'un `.pch-prog`, puis, effacée, retrouver sa largeur au
+pixel près. Deux bords : aucune case coupée
 ni restée large, ET au moins une case a eu à grandir — sans quoi la phrase ne
 dépasse rien et le contrôle ne mesure rien.
 
@@ -7615,8 +7619,13 @@ ouvert, et la question ne se verrouille qu'au troisième :
 L'exécution « une fois le programme bon » est celle de la page, pas un geste
 exigé de l'élève : un temps qui attendrait que l'élève tape deux nombres
 dans la console bloquerait les bancs des notes et de la pause, qui mènent
-chaque exercice à sa fin par « Vérifier » et « Question suivante ». L'élève
-garde « ▶ Exécuter le programme » jusqu'à la fin du troisième temps.
+chaque exercice à sa fin par « Vérifier » et « Question suivante ».
+« ▶ Exécuter le programme » sert pendant le deuxième temps, puis se ferme
+quand le programme est vérifié. Le premier jet le laissait ouvert jusqu'au
+bout, et le banc de la pause l'a pris en défaut : un programme relancé au
+troisième temps attend sa réponse dans la console, et la porte des `input()`
+en attente (« Appuyer sur la touche Entrée pour valider ») retient alors
+« Vérifier » — la question ne se verrouillait jamais.
 
 Neuf cases par question (2 + 5 + 2), chacune un point. Une liste fausse rougit
 et la bonne proposition s'écrit en vert à côté (`.pyt-cor`) ; vide, elle

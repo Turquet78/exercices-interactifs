@@ -17182,7 +17182,7 @@ if(require.main === module) (async () => {
       const avantSans = (P.pythonAvant && P.pythonAvant.sans) || {};
       const avantSansMorts = Object.keys(avantSans).filter(id => idsPython.indexOf(id) < 0);
       const idsAvant = idsPython.filter(id => !avantSans[id]);
-      const sansAvant = []; let nAvant = 0;
+      const sansAvant = [], avantVus = {}; let nAvant = 0;
       const sansClavierLim = []; let nLimCases = 0, nCoeffs = 0;
       const casesCoupees = []; let nCasesLongues = 0, nCasesGrandies = 0;
       const fractionsHors = []; let nCasesFrac = 0, nCasesGrandiesHaut = 0;
@@ -17268,7 +17268,7 @@ if(require.main === module) (async () => {
               if(ra.bottom > re.top + 1) return 'définitions affichées sous l\'énoncé (bas ' + Math.round(ra.bottom) + ' px, énoncé à ' + Math.round(re.top) + ' px)';
               return '';
             });
-            nAvant++;
+            nAvant++; avantVus[id] = (avantVus[id] || 0) + 1;
             if(av) sansAvant.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' ' + id + ' (' + mode + ') — ' + av);
           }
           /* Certains exercices n'ouvrent pas directement leur écran : les
@@ -18202,14 +18202,23 @@ if(require.main === module) (async () => {
               const raf = () => new Promise(r => requestAnimationFrame(() => r()));
               const avant = cases.map(e => e.getBoundingClientRect().width);
               const LONG = 'Entrer le premier nombre décimal, s’il vous plaît : ';
-              cases.forEach(e => { e.value = LONG; e.dispatchEvent(new Event('input', { bubbles: true })); });
+              /* par value seulement : le filet guette aussi ce que la page écrit,
+                 et aucun juge ni brouillon de l'exercice ne se réveille */
+              cases.forEach(e => { e.value = LONG; });
               await raf(); await raf(); await raf();
               const out = { n: cases.length, grandies: 0, coupees: [], pasRendues: [] };
+              /* une case arrivée au bout de sa ligne (hors d'un programme qui
+                 défile de côté) ne peut pas montrer plus : seule compte une
+                 case coupée qui avait encore de la place */
+              const auBout = e => { if(e.closest('.pch-prog')) return false;
+                const p = e.parentElement; if(!p) return false;
+                const cs = getComputedStyle(p), libre = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+                return e.getBoundingClientRect().width >= libre - 2; };
               cases.forEach(e => {
                 if(e.dataset.grandit) out.grandies++;
-                if(e.scrollWidth > e.clientWidth + 1) out.coupees.push((e.id || e.className) + ' : ' + e.clientWidth + ' px montrés sur ' + e.scrollWidth);
+                if(e.scrollWidth > e.clientWidth + 1 && !auBout(e)) out.coupees.push((e.id || e.className) + ' : ' + e.clientWidth + ' px montrés sur ' + e.scrollWidth);
               });
-              cases.forEach(e => { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); });
+              cases.forEach(e => { e.value = ''; });
               await raf(); await raf(); await raf();
               cases.forEach((e, i) => { const w = e.getBoundingClientRect().width;
                 if(Math.abs(w - avant[i]) > 1) out.pasRendues.push((e.id || e.className) + ' : ' + avant[i].toFixed(0) + ' px avant, ' + w.toFixed(0) + ' px effacée'); });
@@ -18513,7 +18522,8 @@ if(require.main === module) (async () => {
           sansAvant.length === 0, sansAvant.length + ' cas — ' + sansAvant.join(' | '));
         /* le bord opposé : un contrôle qui n'a rien mesuré ne mesure rien */
         verifier('les définitions avant l\'énoncé : chaque exercice Python a été mesuré',
-          nAvant === idsAvant.length * 2, nAvant + ' mesure(s) pour ' + idsAvant.length + ' exercice(s) dans deux modes');
+          nAvant === idsAvant.length * 2, nAvant + ' mesure(s) pour ' + idsAvant.length + ' exercice(s) dans deux modes — moins de deux : '
+            + idsAvant.filter(i => (avantVus[i] || 0) < 2).map(i => i + ' (' + (avantVus[i] || 0) + ')').join(', ') + (sansMode.length ? ' ; modes indisponibles : ' + sansMode.join(', ') : ''));
         /* une exception qui ne désigne plus aucun exercice du thème est morte */
         verifier('chaque exercice Python déclaré sans définitions d\'avance existe encore',
           avantSansMorts.length === 0, 'identifiant(s) hors du thème : ' + avantSansMorts.join(', '));

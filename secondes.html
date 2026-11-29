@@ -48899,7 +48899,7 @@ function renderPXY(){
   $('pxyActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pxyValidate" onclick="checkPXY()">Vérifier</button>';
   $('pxyHost').innerHTML='<div class="py-cell">'+pxyEtape1HTML(q)
     +(q.ph>=1?pxyEtape2HTML(q):'')+(q.ph>=2?pxyEtape3HTML(q):'')+'</div>';
-  if(q.ph>=3){ const b=$('pxyRun'); if(b) b.disabled=true; }
+  if(q.ph>=2){ const b=$('pxyRun'); if(b) b.disabled=true; }
   [['pxy-p1','p1'],['pxy-p2','p2'],['pxy-f','f'],['pxy-i','i']].forEach(function(c){
     const el=$(c[0]); if(!el) return;
     el.value=q.ch[c[1]]||'';
@@ -48936,8 +48936,8 @@ function pxyPas(){
 }
 function pxyExecuter(){
   if(test.locked) return;
-  const q=test.questions[test.idx]; if(!q || q.ph<1) return;
-  if(q.ph===1) pytLire(PXY_TROUS, q);
+  const q=test.questions[test.idx]; if(!q || q.ph!==1) return;
+  pytLire(PXY_TROUS, q);
   _pxyRep=[]; pxyPas();
 }
 /* Les juges d'un temps : [éléments, verdicts, corrections]. */
@@ -48968,6 +48968,10 @@ function pxyCorrigerTemps(q, ph, console){
   });
   if(k===1){
     const props=$('pxyProps'); if(props) props.innerHTML='';
+    /* la page a exécuté le programme corrigé : « Exécuter » se ferme — un
+       programme relancé, en attente d'une réponse dans la console, bloquerait
+       « Vérifier » (la porte des input() en attente, #console-attend-entree) */
+    const run=$('pxyRun'); if(run) run.disabled=true;
     if(console!==false || $('pxyConsole') && !$('pxyConsole').textContent) pytAfficherJuge('pxyConsole', pxySrcCorrige(q), PXY_EX[0]);
   }
   return n;
@@ -98627,11 +98631,12 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
    s'y lisait « tre le 1er nombre : », la case du texte de input() faisant
    20 caractères. Les largeurs des cases (.pch-in, .pyv-in, .pyx-in, et toute
    case d'un .pyx-prog / .pch-prog) sont posées pour la mise en page À VIDE ;
-   ce filet donne à une case dont le texte déborde la largeur de son texte —
-   jamais plus que sa ligne (max-width:100%, elle peut encore rétrécir : sur
-   un téléphone, la case de la ligne entière reste dans l'écran et son texte
-   défile dedans, comme avant) — et la rend à sa taille d'origine quand on
-   efface, jamais en dessous ; l'écran qui change de taille la remesure. Il agit à la frappe (input) et quand
+   ce filet donne à une case dont le texte déborde la largeur de son texte.
+   Dans un programme qui défile de côté (.pch-prog), la ligne s'allonge avec
+   elle ; ailleurs, jamais plus que sa ligne (max-width:100%, elle peut encore
+   rétrécir : sur un téléphone, la case de la ligne entière reste dans
+   l'écran et son texte défile dedans, comme avant). Effacée, elle reprend sa
+   taille d'origine, jamais moins ; l'écran qui change de taille la remesure. Il agit à la frappe (input) et quand
    la page écrit elle-même dans la case (value : la correction, la reprise
    d'une pause). Banc navigateur : « une case d'un programme Python grandit
    pour montrer tout le texte qui y est écrit ». */
@@ -98650,7 +98655,11 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     const w=el.scrollWidth+3+(cs.boxSizing==='border-box' ? bord : -pad);
     el.dataset.gW=el.style.width; el.dataset.gMax=el.style.maxWidth; el.dataset.gFlex=el.style.flex;
     el.dataset.grandit='1';
-    el.style.width=Math.ceil(w)+'px'; el.style.maxWidth='100%'; el.style.flex='0 1 auto';
+    el.style.width=Math.ceil(w)+'px';
+    /* dans un programme qui défile de côté (.pch-prog), la ligne s'allonge
+       avec la case ; ailleurs, la case ne dépasse jamais sa ligne */
+    if(el.closest('.pch-prog')){ el.style.maxWidth='none'; el.style.flex='0 0 auto'; }
+    else { el.style.maxWidth='100%'; el.style.flex='0 1 auto'; }
   }
   const plusTard=typeof requestAnimationFrame==='function'
     ? function(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
