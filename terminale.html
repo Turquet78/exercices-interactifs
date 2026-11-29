@@ -22254,7 +22254,10 @@ function lndGen(){ return distinctes(LND_FAM.length, function(u,i){ return lndGe
 /* Un arbre : {t:'n',v} {t:'v',n} {t:'+'|'-'|'*'|'/'|'^',a,b} {t:'neg',a}
    {t:'ln',a} {t:'rac',a,k}. null si l'écriture ne se lit pas. */
 function lndLire(lx, lettres){   /* lettres : les variables lues (« abex » par défaut ; le 9.3.2 lit « xe ») */
-  const LET=(lettres==null?'abex':lettres);
+  /* un second argument qui n'est pas du texte (l'index que passe un .map(lndLire)) reprend
+     la valeur par défaut : sans cette garde, le mode « Sans étape » des 9.2.1, 9.3.1 et
+     9.3.3 plantait sur LET.indexOf (novembre 2026) */
+  const LET=(typeof lettres==='string'?lettres:'abex');
   let s=saClean(String(lx==null?'':lx));
   s=s.replace(/\\left|\\right/g,'')
      .replace(/\\mathrm\{e\}|\\exponentialE|\\operatorname\{e\}/g,'e')
@@ -22534,7 +22537,7 @@ function lndVerdictsEtapes(A){
 function lndJugerFinal(A, lx){
   const M=lndMembres(lx);
   if(!M.length) return {vide:true, ok:false, fini:false};
-  const arbres=M.map(lndLire);
+  const arbres=M.map(m=>lndLire(m));
   const justes=arbres.every(n=>lndVaut(n, A.ref));
   return {vide:false, ok:justes, fini:justes && lndForme(arbres[arbres.length-1], A)};
 }
@@ -22911,7 +22914,7 @@ function lnrJugerLigne(A, lx){
   const M=lndMembres(lx);
   if(!M.length) return {vide:true, ok:false, fini:false};
   if(M.length<2) return {vide:false, ok:false, fini:false};
-  const T=M.map(lndLire);
+  const T=M.map(m=>lndLire(m));
   if(T.some(n=>!n) || !T.some(lnrAX)) return {vide:false, ok:false, fini:false};
   let ok=true;
   for(let i=0;i+1<T.length && ok;i++){
@@ -24149,7 +24152,7 @@ function lnxJugerFinal(A, lx){
   if(!M.length) return {vide:true, ok:false, fini:false, approx:false};
   /* « x = … » écrit dans la case : le x de tête ne compte pas */
   if(M.length>1){ const t=lndLire(M[0]); if(t && t.t==='v' && t.n==='x') M=M.slice(1); }
-  const arbres=M.map(lndLire);
+  const arbres=M.map(m=>lndLire(m));
   const vaut=n=>{ const w=n&&!lnxAvecX(n)?lndEval(n,{}):NaN; return isFinite(w)&&Math.abs(w-A.x0)<=1e-9*(1+Math.abs(A.x0)); };
   const n=arbres[arbres.length-1];
   const v=n&&!lnxAvecX(n)?lndEval(n,{}):NaN, juste=arbres.every(vaut);

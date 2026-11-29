@@ -325,6 +325,17 @@ Essayé dans Chromium : « 1 − 3 = −2 » et « −2/2 = −1 » (fraction em
 bleuissent, la case grandit ; une question à k = 1 dont les exposants restent
 vides est parfaite ; aucune erreur dans la page.
 
+### Et une panne du mode « Sans étape » trouvée en reprenant main (v547)
+
+En fusionnant `main` (29 novembre 2026), l'essai du 9.3.1 a planté :
+« LET.indexOf is not a function ». Le 9.3.2 avait donné à `lndLire` un second
+paramètre (`lettres`), et trois appels écrivaient `M.map(lndLire)` — `map`
+passe l'INDEX en second argument : 0, qui n'est pas `null`, devenait la liste
+des lettres. Toute ligne contenant une lettre (x, a, b) faisait planter le juge
+du mode « Sans étape » des 9.2.1, 9.3.1 et 9.3.3 — vérifié sur la page en
+ligne, v546. `lndLire` ne prend plus pour liste qu'une CHAÎNE (sinon « abex »),
+et les trois appels passent la ligne seule (`m=>lndLire(m)`).
+
 ## {ln-signe-derivee} (9.1.3, v543) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
