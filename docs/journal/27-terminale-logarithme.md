@@ -249,7 +249,7 @@ cases recopiées (pull request 1226) ont été fusionnées l'une après l'autre,
 chacune en v538 : deux pages différentes portaient le même numéro. La v540
 les réunit (la v539 a été prise entre-temps par les parenthèses du 9.1.1), et les bancs de la Terminale ont été rejoués sur la page
 réunie.
-## {ln-signe-derivee} (9.1.3, v541) : le signe de f′ avec ln ou exp
+## {ln-signe-derivee} (9.1.3, v542) : le signe de f′ avec ln ou exp
 
 Demande de Turquet (novembre 2026), avec la fiche « tableau de signe avec ln
 ou expo » (f′(x) = ln x, ln x − 1, −ln x − 1, −2 ln x + 1, ln(2x + 1),
