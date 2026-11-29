@@ -476,7 +476,7 @@ l'autre.
 
 **Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
 
-## {ln-etude-fonction-carre} (9.1.5, v547) : l'étude de ln(ax + b) + cx²
+## {ln-etude-fonction-carre} (9.1.5, v548) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
 avec une fonction de la forme f(x) = ln(ax + b) + cx² ; les abscisses des
