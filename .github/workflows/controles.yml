@@ -45,6 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       niveaux: ${{ steps.calcul.outputs.niveaux }}
+      jsdom: ${{ steps.calcul.outputs.jsdom }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +53,35 @@ jobs:
       - id: calcul
         name: Niveaux touchés par la pull request
         run: node outils/perimetre.js >> "$GITHUB_OUTPUT"
+
+  # LA FILE, TENUE PAR L'ACTION (novembre 2026). CLAUDE.md, règle 2 : au plus
+  # trois PR actives, jamais deux sur le même niveau. Écrite seulement, elle a
+  # été manquée six fois le 29 novembre — à chaque fois 20 à 30 minutes de
+  # bancs lourds pour rien. Ce travail (outils/file-pr.js) regarde les autres
+  # lancements « Contrôles » de PR en file ou en cours : si un lancement PLUS
+  # ANCIEN tient un niveau de cette PR, ou si trois PR plus anciennes sont
+  # actives, il échoue en quelques secondes et les bancs lourds, qui en
+  # dépendent, ne partent pas. Le premier arrivé garde la place. Sur une
+  # erreur de l'API, il laisse passer (avertissement). Sur main, il ne fait
+  # rien. Une fois la place libre : relancer ce lancement, ou pousser.
+  file:
+    runs-on: ubuntu-latest
+    needs: perimetre
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: La règle de la file, sur ses cas d'essai
+        run: node outils/file-pr.js --essai
+      - name: Place libre dans la file des pull requests ?
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NIVEAUX: ${{ needs.perimetre.outputs.niveaux }}
+        run: node outils/file-pr.js
 
   # LES TROIS NIVEAUX JSDOM EN PARALLÈLE, une machine chacun (octobre 2026).
   # Ils s'enchaînaient dans un seul travail, une étape par fichier : une minute
@@ -69,9 +99,9 @@ jobs:
   # raisons que pour le banc navigateur, plus bas.
   controles:
     runs-on: ubuntu-latest
-    needs: perimetre
+    needs: [perimetre, file]
     env:
-      CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
+      CONCERNE: ${{ contains(needs.perimetre.outputs.jsdom, matrix.niveau) }}
     strategy:
       fail-fast: false
       matrix:
@@ -193,7 +223,7 @@ jobs:
   # sans qu'on ait à ouvrir les traces.
   navigateur:
     runs-on: ubuntu-latest
-    needs: perimetre
+    needs: [perimetre, file]
     env:
       CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
@@ -230,7 +260,7 @@ jobs:
   # « fail-fast: false ».
   notes:
     runs-on: ubuntu-latest
-    needs: perimetre
+    needs: [perimetre, file]
     env:
       CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
@@ -264,7 +294,7 @@ jobs:
   # courent en même temps que celles des autres.
   pause:
     runs-on: ubuntu-latest
-    needs: perimetre
+    needs: [perimetre, file]
     env:
       CONCERNE: ${{ contains(needs.perimetre.outputs.niveaux, matrix.niveau) }}
     strategy:
