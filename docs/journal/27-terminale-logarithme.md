@@ -365,3 +365,24 @@ corrections de la page est parfaite à chaque question (12, 12, 12, 5, 13,
 `<sup>` restaient sur la ligne (le conteneur flex ignore `vertical-align`) :
 e^□ se lisait « e □ » — elles sont relevées par `.lns-exp` ; et la courbe de
 2e^(3x) − 6 n'était qu'un trait vertical sur la fenêtre de ±3.
+
+### Puis 𝒞f′ écrit à côté de la courbe, et une valeur approchée acceptée dans le tableau (v544)
+
+Demandes de Turquet (novembre 2026) : « dans le 9.1.3 il faudrait bien écrire à
+côté de la courbe qu'il s'agit de f′ », puis, capture à l'appui (1.2 rougi
+devant ln 4), « dans les tableaux de variation accepter une valeur approchée à
+2 dixièmes près ».
+
+**L'étiquette 𝒞f′** (`lnsEtiquette`) se pose sur la figure, dans un cartouche
+du fond de page, à côté d'un point de la courbe pris vers la droite : la
+boîte doit rester dans le cadre, loin des deux axes et de la courbe elle-même
+(échantillonnée). Sans place collée à la courbe, la place libre la plus proche
+d'elle. Le graphique porte aussi une légende au-dessus : « Voici la courbe
+𝒞f′ de la fonction dérivée f′ ». Essayé sur 24 courbes tirées dans Chromium :
+chacune a son étiquette ; le premier jet en laissait deux sans (courbes
+raides), et posait le cartouche sur le « 3 » de l'axe.
+
+**La tolérance de 0,2 ne vaut que pour la case du tableau** (`tol` sur
+`lns-r0`) : 1.2, « 1,2 » et ln 4 sont justes pour ln 4 ≈ 1,386, 1.1 ne l'est
+pas ; dans la chaîne, 1.39 pour ln 4 reste faux — les étapes demandent la
+valeur exacte, et l'aide le dit des deux côtés.
