@@ -26127,6 +26127,9 @@ function relatifsRegleCent(w, P){
     for(let k=0;k<40;k++){ startBhg();
       test.questions.forEach(function(x){ const A=Math.abs(x.a), B=Math.abs(x.b), cent=A===100?B:(B===100?A:-1);
         if(cent<1 || cent>10 || (A===100)===(B===100)) vus.push('tirage hors règle : '+x.a+' + '+x.b); });
+      const cas=test.questions.map(bhgCas);
+      cas.forEach(function(c,i){ if(c!==cas[i%4]) vus.push('les quatre cas de signes ne s’alternent pas : '+cas.join(',')); });
+      if(cas.length>=4 && cas.slice(0,4).slice().sort().join('')!=='0123') vus.push('un bloc de quatre questions n’a pas les quatre cas de signes : '+cas.join(','));
       if(vus.length) break; }
     const vusA={}, vusB={}; for(let k=0;k<200;k++){ const g=bhgGen(); vusA[Math.abs(g.a)===100]=1; vusB[g.a<0]=1; vusB['b'+(g.b<0)]=1; }
     if(Object.keys(vusA).length<2 || Object.keys(vusB).length<4) vus.push('±100 ne tombe pas des deux côtés, ou un signe manque');

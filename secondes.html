@@ -90550,9 +90550,20 @@ function ctxBhd(q){
    qu'elle est remplie ; « Vérifier » juge le tout. La question ne vaut son
    point que si tout est juste ; les cases corrigées en route sont relevées
    (test.bhdM2Fautes), pas retranchées. ±100 tombe en premier ou en second
-   terme, au hasard ; la somme n'est jamais nulle. */
-function bhgGen(){
-  const p=rand(1,10)*(Math.random()<.5?-1:1), c=Math.random()<.5?100:-100;
+   terme, au hasard ; la somme n'est jamais nulle.
+   Les QUATRE CAS DE SIGNES s'ALTERNENT (Turquet, novembre 2026 : « il faut
+   alterner les 4 cas + + ; + fort − ; − fort + ; − − ») : 100 et un positif,
+   100 et un négatif, −100 et un positif, −100 et un négatif. L'ordre des
+   quatre cas est battu une fois par séance (BHG_CAS, posé par startBhg),
+   puis repris en boucle : la question i prend le cas BHG_CAS[i % 4] — deux
+   questions voisines n'ont jamais les mêmes signes, et chaque bloc de quatre
+   les contient tous. distincte() rappelle la fabrique avec le même i : un
+   nouveau tirage garde son cas. */
+let BHG_CAS=[0,1,2,3];
+function bhgCas(x){ const c=Math.abs(x.a)===100?x.a:x.b, p=c===x.a?x.b:x.a; return (c<0?2:0)+(p<0?1:0); }
+function bhgGen(_, i){
+  const cas=(typeof i==='number')?BHG_CAS[i%4]:rand(0,3);
+  const c=cas<2?100:-100, p=rand(1,10)*(cas%2?-1:1);
   return Math.random()<.5?{a:c,b:p}:{a:p,b:c};
 }
 function renderBhgTest(){
@@ -90611,6 +90622,7 @@ function nextBhgQuestion(){
 }
 async function startBhg(){
   if(!currentEleve){ accueil(); return; }
+  BHG_CAS=[0,1,2,3]; for(let k=3;k>0;k--){ const j=rand(0,k), t=BHG_CAS[k]; BHG_CAS[k]=BHG_CAS[j]; BHG_CAS[j]=t; }
   const qs=distinctes(dmNbQuestions(BHR_NB), bhgGen);
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
