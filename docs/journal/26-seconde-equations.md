@@ -569,7 +569,7 @@ longueurs), sans qu'aucune valeur n'y soit écrite.
 Une séance tire chaque situation UNE fois, dans un ordre tiré : huit
 questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
 réglage « Questions » d'un devoir reste maître.
-**Une division en chaîne, et toutes les valeurs demandées (9.11 — v756,
+**Une division en chaîne, et toutes les valeurs demandées (9.11 — v757,
 novembre 2026).** Demande de Turquet, une capture à l'appui : « je veux que
 l'on puisse écrire une division sous forme fractionnaire dans les champs de
 saisie avec = et le résultat de la division » (« x = 21/3=7 ») ; « si
