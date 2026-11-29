@@ -758,3 +758,5 @@ case rougissait sur une copie juste. Un `beforeinput` sur chaque `lnr-mf`
 (`renderLNR`) envoie le curseur en fin de case avant d'écrire « = », dès que
 la case contient une fraction. Éprouvé dans Chromium : 4 cases justes sur 4,
 « −\frac{15}{-3}=5 ».
+
+**Puis l'éditeur ligne par ligne est redevenu le même aux trois niveaux** (Seconde v762, Première v491). La ligne `opts.espace` de `mlFeuille` n'avait été écrite qu'en Terminale : le contrôle « l’éditeur ligne par ligne est identique à celui de la Terminale » rougissait sur `main` pour la Première et la Seconde. La même ligne, commentaire compris, est recopiée dans les deux pages. Aucun exercice de ces deux niveaux ne passe `espace`, donc rien n'y change à l'écran.
