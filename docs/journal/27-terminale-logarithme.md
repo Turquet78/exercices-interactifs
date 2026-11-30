@@ -520,6 +520,62 @@ l'autre.
 
 **Puis devenu le 9.1.4** : le 9.1.3, {ln-signe-derivee} (le signe de f′ avec ln ou exp), a été publié pendant la mise en pause de cette pull request — la file des contrôles saturée, trois pull requests actives à la fois. Le moteur `lns` n'a pas de tableau ef-* : rien de plus à vider.
 
+### Puis le 9.1.4 a changé de fonction : m(ax + b) ln(ax + b) + px + k, et le 9.1.6 est né sur son écran (v553)
+
+Demande de Turquet (novembre 2026) : « en terminal dans le 9.1.4 est-il
+possible d'avoir une dérivée qui soit un produit ou un quotient ou de la forme
+c ln(ax + b) − d », puis « changer le 9.1.4 avec
+f(x) = (c/a)(ax + b) ln(ax + b) − (c + d)x + k et créer un exercice comme le
+9.1.4 avec f(x) = (a ln x + b)/x, forme courante au bac ».
+
+**Le 9.1.4.** Avec c/a = m entier, la fonction s'écrit
+f(x) = m(ax + b) ln(ax + b) + px + k, p = −(c + d) : aucune fraction dans
+l'énoncé. g(x) = (ax + b) ln(ax + b) a pour dérivée a ln(ax + b) + a, donc
+f′(x) = c ln(ax + b) − d. Elle s'annule en x₀ = (e^(d/c) − b)/a, ENTIER
+seulement si d = 0 — on prend d = c·t : la première question a t = 0 (x₀
+entier, f′(x) = c ln(ax + b)), la seconde t = 1 (x₀ = (e − b)/a). La valeur
+se simplifie : f(x₀) = −m e^t + m(1 + t)b + k. Une question donne un minimum
+(m > 0), l'autre un maximum. a ∈ {1, 2}, b ≠ 0 (impair si a = 2, pour que
+(1 − b)/a soit entier), m ∈ {±1, ±2}, k ∈ {−2, −1, 1, 2, 3}.
+
+**Le 9.1.6 {ln-etude-quotient}.** f(x) = (a ln x + b)/x sur ]0 ; +∞[ :
+f′(x) = (a − b − a ln x)/x². Avec b = a(1 − t), t ∈ {−1, 0, 1, 2} :
+l'extremum est en e^t (1/e, 1, e, e²) et vaut a/e^t. Deux questions, un
+maximum (a > 0) et un minimum, t différents ; |a| ∈ {1, 2, 3}.
+
+**Un moteur, deux identités.** Le 9.1.6 partage le moteur et l'écran du 9.1.4
+(scr-lnp), comme le 9.1.5 celui du 9.1.1 : kind 'lnk', `startLNK`, son
+identifiant, son rappel (`RAP_LNK`), ses questions d'aide. La question porte
+sa famille (q.fam = 'p' ou 'k') : `lnpAns` choisit le modèle, le rendu et le
+juge n'en savent rien.
+
+**Les trois parties.**
+1. La dérivée case par case : pour le produit, u′, v′ = u′/u en fraction,
+   g′ = u′v + uv′ puis simplifiée, (px + k)′, et f′ réduite — le terme
+   constant avec son signe (absent quand d = 0) ; pour le quotient, u′ = a/x,
+   v′ = 1, le numérateur u′v − uv′, puis f′ = (…)/x², le numérateur réduit,
+   sans fraction, sans produit, sans parenthèse hors de celles d'un ln(…)
+   (`lnpSansPar`). Une fraction se juge d'abord entière (4/(2x) vaut 2/x).
+2. Le signe de f′ résolu comme au 9.1.3 : f′(x) > 0 ⟺ …, le sens imprimé
+   (il change à la division par un négatif), une étape inutile non écrite
+   (c = 1, ou t = 0) ; pour le quotient, « car x² > 0 sur I ». Puis le
+   tableau du 9.1.3 aux ids lnp-* (`lnpTableHTML`, `lnpArrowChange`) — le
+   9.1.4 ne porte plus les ids ef-* partagés, `efArrowChange` ne le connaît
+   plus — et « f admet un minimum/maximum ».
+3. La valeur exacte : x₀, puis ax₀ + b et ln(ax₀ + b) (ou ln x₀ et
+   a ln x₀ + b), puis f(x₀).
+
+**Le juge est celui du 9.1.3** (`lnsJuger`, `lndEval`) : toute écriture
+exacte équivalente est juste (« e^1 », « (e + 1)/2 » comme « ½e + ½ »,
+« 2e^(−1) » comme « 2/e »), une valeur approchée ne l'est pas — sauf dans le
+tableau, à 0,2 près. Une case de nombre accepte « calcul = résultat ».
+
+**Essayé dans Chromium** : quatre séances de chaque exercice tirées, la copie
+faite des corrections de la page est parfaite à chaque question (24 à 26
+cases au 9.1.4, 20 ou 21 au 9.1.6) ; une valeur finale fausse rougit seule.
+Les écritures ci-dessus éprouvées une à une, et « 2/x × x − 2 ln x » refusé
+comme numérateur réduit.
+
 ## {ln-etude-fonction-carre} (9.1.5, v549) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
