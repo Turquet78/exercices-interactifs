@@ -43954,7 +43954,7 @@ function pythonIfCinema(w, P){
       if(!dr||[].slice.call(dr.options).map(function(o){ return o.value; }).filter(Boolean).join(" ")!=="16 17 18 19 "+Q+"18"+Q) vus.push("à droite du signe <, les nombres ne sont pas proposés dans l’ordre");
     }
     const sols=pciSols(q);
-    /* les pointillés sont des LISTES (v769) : la bonne réponse et ses pièges, rien à écrire */
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
     if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
     PCI_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=pciChoix(q)[i];
       if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
@@ -44167,7 +44167,7 @@ function pythonSamoussa(w, P){
     }
     PSM_TROUS.forEach(function(t){ const el=document.getElementById(t.id); if(!el||!prog.contains(el)) vus.push(t.id+" absent du programme"); else if(el.value!=="") vus.push(t.id+" n’est pas vide"); });
     const sols=psmSols(q);
-    /* les pointillés sont des LISTES (v769) : la bonne réponse et ses pièges, rien à écrire */
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
     if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
     PSM_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=psmChoix(q)[i];
       if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
@@ -45003,7 +45003,7 @@ function pythonIfPlusGrand(w, P){
     const cons=document.getElementById("pxyConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
     const sols=pxySols(q);
-    /* les pointillés sont des LISTES (v769) : la bonne réponse et ses pièges, rien à écrire */
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
     if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
     PXY_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=pxyProps(q, i);
       if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
@@ -48238,7 +48238,7 @@ function pythonFautesOrthographe(w, P){
    de f, texte et nombre. Le bord opposé est tenu : une phrase plus proche de
    l'AUTRE phrase de l'exercice (« Tu es majeur. » pour « Tu es mineur. »)
    reste refusée, et un nombre faux aussi. */
-/* LES POINTILLÉS DU 6.7.1 AU 6.7.4 SONT DES LISTES (v769, demande de Turquet,
+/* LES POINTILLÉS DU 6.7.1 AU 6.7.4 SONT DES LISTES (v771, demande de Turquet,
    novembre 2026 : « proposer des choix pour les pointillés plutôt que de
    demander à compléter les pointillés ; quand il y a un if a < …, choisir
    parmi plusieurs nombres possibles »). Chaque option est jugée par le juge

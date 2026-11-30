@@ -7895,7 +7895,7 @@ La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
 
-## Puis les pointillés du 6.7.1 au 6.7.4 deviennent des LISTES (novembre 2026, v769)
+## Puis les pointillés du 6.7.1 au 6.7.4 deviennent des LISTES (novembre 2026, v771)
 
 **La demande.** Turquet, novembre 2026 : « en seconde pour les exercices
 6.7.1 ; 6.7.2 ; 6.7.3 ; 6.7.4, proposer des choix pour les pointillés plutôt
