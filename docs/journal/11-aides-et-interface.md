@@ -1339,3 +1339,36 @@ en bas, et f( □ ) se lit comme f suivi d'un cadre.
   déjà à hauteur, sont les témoins de la mesure ; le 9.1.2, ajouté la veille
   par une autre session, est dans la liste.
 
+**Une parenthèse qui entoure une FRACTION est à sa hauteur** (novembre 2026).
+Signalé par Turquet sur une capture du 9.1.5 de la Terminale : « des fois les
+parenthèses ne sont pas assez hautes pour contenir l'écriture fractionnaire »,
+sur « (−x²/12)′ » — « le corriger dans tous les exercices où il peut y avoir
+ce problème, et le mettre dans les consignes ». Une fraction empilée a deux
+étages, la parenthèse du texte un seul : le numérateur et le dénominateur
+sortent de la parenthèse.
+
+* **L'outil** : la classe `.par-case` de la règle des cases, avec un cran de
+  plus — `.par-case.par-frac` (étirée de 32 % au lieu de 12 %), dans les trois
+  pages. Un exercice écrit
+  `<span class="par-case par-frac" aria-hidden="true">(</span>` de part et
+  d'autre de la fraction. Autour d'un entier, la parenthèse du texte reste
+  (`eavParF` du 4.3.4 : f(2), mais f(1/3) à parenthèses hautes).
+* **Le contrôle** (banc navigateur, section 9, en entraînement, rien à
+  déclarer) : une fraction se reconnaît à sa FORME — une boîte en ligne (ou un
+  élément d'une rangée flex) dont deux enfants s'empilent l'un sous l'autre —
+  pas à sa classe : les trois pages en ont une douzaine de noms (`ec-frac`,
+  `eav-fr`, `apc-fr`, `eqx-frac`…). La « ( » posée juste avant (un signe
+  « − » ou « + » permis entre les deux, « (−x²/12) ») et la « ) » posée juste
+  après mesurent, caractère par caractère (`Range`), au moins 85 % de la
+  hauteur de la fraction. Les écritures de MathLive (`\left(`) sont hors
+  champ : elles s'ajustent seules.
+* **Le premier relevé** (une visite de chaque exercice) : trois exercices de
+  la Terminale — le 9.1.5 (« (−x²/12)′ » ; la `.par-case` seule y donnait
+  encore 44 px pour une fraction de 53, d'où le cran `.par-frac`), le 4.3.4
+  (« f(1/3) » dans la phrase du TVI), le 9.2.1 (« ln(a/b) » dans le rappel
+  des propriétés) — aucun en Première. Une recherche dans le code a ajouté le
+  message d'erreur de l'arbre pondéré (`apcFr`, « (P(A ∩ B)/P(A)) »), qu'une
+  visite sans vérification ne montre pas. Comme pour les cases, une seule
+  visite ne montre pas tous les tirages : un exercice qui montrerait demain
+  une parenthèse basse autour d'une fraction rougit, et se corrige alors.
+

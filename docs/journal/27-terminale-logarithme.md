@@ -592,6 +592,51 @@ cases au 9.1.4, 20 ou 21 au 9.1.6) ; une valeur finale fausse rougit seule.
 Les écritures ci-dessus éprouvées une à une, et « 2/x × x − 2 ln x » refusé
 comme numérateur réduit.
 
+### Puis la dérivée du 9.1.6 a pris la présentation de la fiche (v556)
+
+Demande de Turquet (novembre 2026, fiche « dérivée ln présentation ») : « que
+la dérivée soit présentée comme sur le pdf avec u′ et v′ alignés
+verticalement sur u et v, et la même présentation que le pdf pour les étapes
+de calculs ». La partie 1 du 9.1.6 (le 9.1.4 n'a pas bougé) :
+
+    u(x) = □        v(x) = □
+    u′(x) = □       v′(x) = □
+    f′(x) = [(□) × (□) − (□) × (□)] / (□)²
+          = □ / (□)²     ← développer
+          = □ / (□)²     ← réduire
+
+u et v ne sont plus donnés : l'élève les écrit (`lnp-k1`, `lnp-k2`). u′ est
+UNE case (« 2/x » s'y écrit en fraction), plus deux cases empilées. Les deux
+grilles (`.lnk-uv`, `.lnk-calc`) alignent u′ sous u, v′ sous v, et les « = »
+l'un sous l'autre ; chaque case de la grille u/v est dans sa cellule
+(`.lnk-c`), et chaque case entre parenthèses dans un `.dexp-pwrap` : le badge
+d'une case fausse se pose après la parenthèse, sans décaler la grille. Les
+trois (□)² valent x.
+
+**Le juge.** Développé (`lnp-s7`) : égal au numérateur, sans parenthèse, ni
+produit, ni fraction (`lnpSansPar`) — « 2/x × x − (2 ln x + 1) × 1 » rougit.
+Réduit (`lnp-s5`) : en plus, pas plus de termes que la réponse
+(`lnpTermes`, `termes` : 1 si t = 0, 2 sinon) — « 2 − 2 ln x − 4 » rougit.
+Le développé recopié directement réduit est juste.
+
+**Essayé dans Chromium** : quatre séances tirées, la copie faite des
+corrections est parfaite à chaque question (25 ou 26 cases) ; les deux
+sabotages ci-dessus rougissent seuls, la correction verte écrite à côté.
+
+### Puis u′ et v′ se sont alignés sous u et v dans TOUTE dérivée de produit ou de quotient du thème (v556)
+
+Demande de Turquet, dans la même séance : « que u′ = et v′ = soient alignés
+verticalement avec tous les u = et v = dans les exercices de dérivation avec
+ln quand il y a un produit ou un quotient ». La grille du 9.1.6 (`.lnk-uv`,
+`.lnk-c`, `.lnk-lab`, désormais communes à la page) porte aussi le 9.1.2 et le
+9.1.4 : u(x) et v(x) en haut, DONNÉS comme avant (ils étaient dans la phrase
+d'introduction), u′(x) et v′(x) dessous, chaque case dans la colonne de sa
+fonction. Au 9.1.2, v′(x) = 2 × □ × □ = □/□ tient dans la cellule de v′ ; la
+formule (w²)′ passe au-dessus de la grille. Aucun identifiant de case n'a
+changé, ni aucun juge. Mesuré dans Chromium : la case de u′ commence au pixel
+de u, celle de v′ au pixel de v, dans les trois exercices ; une case fausse
+pose sa correction à côté sans décaler la colonne.
+
 ## {ln-etude-fonction-carre} (9.1.5, v549) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
