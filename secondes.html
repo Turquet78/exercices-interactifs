@@ -2303,7 +2303,6 @@
   .eqx-mir{color:var(--blue-dark)}
   .eqx-vide{color:#94A3B8;font-weight:400}
   .eqx-mir-cor{color:var(--green)}
-  .eqx-par{font-size:1.5em;font-weight:400;line-height:1}
   .eqx-donc{font-family:Nunito,system-ui,sans-serif;font-size:1.05rem;color:var(--ink-soft);min-width:3.6em;text-align:right}
   .eqx-copie{background:#FFFBEA;border:1.5px solid #E7D9A8;border-radius:12px;padding:12px 24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
   .eqx-cl{display:flex;align-items:center;gap:14px}
@@ -95466,7 +95465,7 @@ EQX.eqq={
     const op=function(n,d){ return (n<0?' − ':' + ')+eqxFracH(Math.abs(n),d); };
     return '<div class="eqx-bloc">'
       +'<p class="eqx-p">On regroupe les termes en <i>x</i> à gauche et les nombres à droite :</p>'
-      +'<div class="eqx-l"><span class="eqx-par">(</span>'+eqxFracH(q.a,q.b)+op(-q.e,q.f)+'<span class="eqx-par">)</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracH(q.g,q.h)+op(-q.c,q.d)+'</div>'
+      +'<div class="eqx-l"><span class="par-case par-frac">(</span>'+eqxFracH(q.a,q.b)+op(-q.e,q.f)+'<span class="par-case par-frac">)</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracH(q.g,q.h)+op(-q.c,q.d)+'</div>'
       +'<div class="eqx-l"><span class="eqx-donc">Donc :</span>'+eqxFracIn('eqq-A','la fraction devant x')+'<span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracIn('eqq-B','la fraction de droite')+'</div>'
       +'<div class="eqx-l"><span class="eqx-donc">Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'
         +'<span class="eqx-frac"><span>'+eqxMir('eqq-mBn','eqq-Bn')+'</span><span class="eqx-fbar"></span><span>'+eqxMir('eqq-mBd','eqq-Bd')+'</span></span>'

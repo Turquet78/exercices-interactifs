@@ -713,3 +713,12 @@ Chaque membre d'une ligne passe d'abord par `eqxChaine` : « x = 32/8=4 » se li
 nomme (« À la ligne 2, « −20/2=−9 » est faux : −20/2 = −10. ») au lieu de dire
 la ligne non équivalente. Le pavé des tablettes y gagne « = ». Le « calcule … »
 du message de fin montre le dernier maillon de la chaîne.
+
+## Le 9.8 : la parenthèse autour des fractions à leur hauteur (novembre 2026, v776)
+
+Le contrôle universel posé par la PR 1271 (« une parenthèse qui entoure une
+fraction est à sa hauteur (.par-case) ») a rougi `main` sur le 9.8 :
+« ( −8/3 − 2/3 ) x » s'écrivait avec une `.eqx-par` de 1,5 em, 39 px pour des
+fractions de 60 px. Les deux parenthèses prennent la classe commune
+`par-case par-frac` (71 px, mesurés dans Chromium sur six tirages) et
+`.eqx-par`, qui ne servait plus qu'à elles, est retirée.
