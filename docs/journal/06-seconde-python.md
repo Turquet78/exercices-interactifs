@@ -7542,6 +7542,68 @@ pointillés, le dialogue de la console, la copie juste (5 cases), la case
 fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
 comparaison des modèles à CPython reste.
 
+## {python-if-qcm} — un QCM en Python, note = note + 1 (6.7.11, Condition if else ; novembre 2026, v766 — 759 à 765 pris sur `main` pendant la file)
+
+**La demande.** Turquet, novembre 2026, avec un PDF : « en seconde dans python
+if else, fait un programme comme le pdf. demande de l'exécuter et demande après
+ce que font les lignes : note = note + 1 ». Le PDF est un QCM de deux questions
+(« De quel couleur est le cheval blanc d'Henrie 4 ? », « Quel est la capitale de
+France ? ») : `note = 0`, puis, pour chaque question, deux `print`, un `input`,
+un `if … else` dont la branche juste fait `note=note+1`, et
+`print(« tu as », note, « points »)`. Il ferme le sous-thème 6.7 en 6.7.11,
+derrière {python-qcm-erreur} (6.7.9, un QCM qui ne marche pas) et
+{python-if-qcm-ordre} (6.7.10, un QCM à remettre dans l'ordre), venus sur
+`main` pendant qu'il attendait sa place dans la file ; rien n'est renuméroté.
+Les trois partent du même PDF et ne se recouvrent pas : trouver l'erreur,
+remettre les lignes dans l'ordre, et ici exécuter puis dire ce que fait
+`note = note + 1`.
+
+**Le programme du PDF, coquilles corrigées et rien d'ajouté** : guillemets
+« » → `"`, `if reponse = « d »` → `if reponse == "d"` (Python refuse un « = »
+dans une condition), parenthèses en trop ou oubliées remises, « De quel
+couleur » → « De quelle couleur », « Henrie » → « Henri », « Londre » →
+« Londres », « tu marque » → « tu marques », « quel est ta réponse » →
+« Quelle est ta réponse ? ». « Tu as 1 points. » reste : c'est ce que le
+programme affiche, et le PDF l'écrit ainsi.
+
+**Deux étapes sur le même écran, le motif du moteur « réparer » (6.3.10)**,
+avec ses aides (`pzDemarrer`, `pzLancer`, `pzConsoleFigee`, `pzEtapeHTML`) :
+a) exécuter le programme et répondre aux deux questions dans la console — une
+porte, pas une note : « Vérifier » est grisé, et la question b) ne s'ouvre que
+quand le programme est allé jusqu'au bout (`q.etape` passe de `a` à `b`, les
+réponses tapées voyagent dans `q.rep`, et la console se rejoue à la reprise) ;
+b) « Que font les lignes note = note + 1 ? », une liste de quatre phrases — la
+bonne (« Elles ajoutent 1 à la valeur de la variable note : quand la réponse
+est juste, la note augmente d'un point. ») et trois pièges tirés parmi quatre
+(afficher note + 1, comparer note et note + 1, mettre note à 1, demander les
+points au joueur). UNE case. Le programme est colorié comme les autres du 6.7
+(`pqmProgHTML` : `if` et `else` en vert gras, que `pyColorie` ne connaît pas).
+
+**La séance** : le QCM du PDF ÉPINGLÉ, puis des QCM de deux autres questions
+(`PQM_QUIZ` : 7 fois 8, l'hexagone, le plus grand océan, la Bastille, la
+capitale de l'Espagne, les minutes d'une heure, la planète la plus proche du
+Soleil, la moitié de 50), tirés par `distinctes()` avec une clé qui ignore
+l'ordre des deux questions ; `dmNbQuestions()` l'allonge. « 7 fois 8 » et non
+« 7 x 8 » : un x isolé passerait pour l'inconnue.
+
+**Le juge** : la bonne phrase est bleue ; une autre rougit et la bonne s'écrit
+en vert sous la liste ; une liste vide n'est pas jugée (« Choisis d'abord une
+phrase ») ; en soutien, la mauvaise rougit, rien n'est révélé, la question
+reste ouverte. Le rappel (`RAP_PQM`) ne redit que le `if … else`, `==` et `=`,
+sans dire ce que fait `note = note + 1` — c'est la question.
+
+**Déclarations** (`tests/profils.js`) : pas de définition au-dessus de
+l'énoncé (`pythonAvant.sans` : la question EST la définition), pas de
+correction au fil de la frappe (`soutienEnDirect.sans`), pas de bouton des
+tables, et `pauseReprise.horsAtteinte` (le banc ne sait pas mener la console
+jusqu'à la liste), comme les 6.3.10 à 6.3.12.
+
+**Contrôle** : `pythonIfQcm` (banc principal) — la place au menu, la séance
+(300 tirages : le PDF d'abord, des QCM distincts, chaque question du réservoir
+sort, quatre phrases dont la bonne), le programme du PDF et ce qu'il affiche,
+l'écran (la porte, la console qui pose les deux questions, la liste qui
+s'ouvre), la bonne phrase (1 case juste), la mauvaise (rouge, la bonne en vert),
+le soutien, et la sortie comparée à un vrai CPython sous trois jeux de réponses.
 ## {python-qcm-erreur} (6.7.9) — un QCM qui ne marche pas (novembre 2026, v763)
 
 **La demande.** Turquet, novembre 2026, avec le PDF d'un QCM écrit en Python
@@ -7639,7 +7701,7 @@ du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
 vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
 rougit toujours).
 
-## {python-qcm} — mon QCM en Python (6.7.11, Condition if else, novembre 2026, v765)
+## {python-qcm} — mon QCM en Python (6.7.12, Condition if else, novembre 2026, v767)
 
 **La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
 seconde dans if else créer un exercice où l'élève exécute le programme du
@@ -7649,9 +7711,9 @@ de questions à l'aide de copier-coller. Lui demander de le faire tester à un
 ami de la classe. » Le PDF est un QCM de deux questions (la couleur du
 cheval blanc d'Henri IV, la capitale de la France), la note comptée par
 `if reponse == … : note = note + 1` / `else`, puis un message selon la note.
-Prévu en 6.7.9, il est devenu le 6.7.11 aux fusions de `main` :
-{python-qcm-erreur} (6.7.9) et {python-if-qcm-ordre} (6.7.10), nés du même
-PDF, sont passés avant lui. Tous trois viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
+Prévu en 6.7.9, il est devenu le 6.7.12 aux fusions de `main` :
+{python-qcm-erreur} (6.7.9), {python-if-qcm-ordre} (6.7.10) et {python-if-qcm}
+(6.7.11), nés du même PDF, sont passés avant lui. Tous viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
 place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqp` — il était `pqm`, mais {python-if-qcm}, né du même PDF et
 fusionné avant lui, avait pris `pqm` (`scr-pqm`, `startPQM`, `RAP_PQM`) :
 fusionnés tels quels, les seconds `startPQM`/`renderPQM` auraient écrasé les
