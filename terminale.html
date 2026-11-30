@@ -2604,7 +2604,8 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnp .lnk-l{display:inline-flex;align-items:center;white-space:nowrap}
 #scr-lnp .lnk-calc .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 4px}
 #scr-lnp .lnk-calc .lnf-cap{margin-left:14px}
-#scr-lnp .lnk-sq{font-size:.8em;align-self:flex-start;margin-left:1px}
+/* le ² dans un span ordinaire : un <sup> enfant direct d'un flex se pose sur la ligne (journal 11) */
+#scr-lnp .lnk-sq{display:inline-block;align-self:flex-start;margin-left:1px;line-height:1}
 .lnf-donc{margin:0 14px}
 /* 9.2.1 — démontrer une égalité avec ln */
 .lnd-modes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
@@ -22319,7 +22320,7 @@ function lnpFormHTML(q){
     /* dans un .dexp-pwrap, le badge d'une case fausse se pose après la parenthèse (et le carré) */
     const par=b=>'<span class="par-case" aria-hidden="true">(</span>'+b+'<span class="par-case" aria-hidden="true">)</span>';
     const pc=b=>'<span class="dexp-pwrap">'+par(b)+'</span>';
-    const den=id=>'<span class="dexp-pwrap">'+par(B(id))+'<sup class="lnk-sq">2</sup></span>';
+    const den=id=>'<span class="dexp-pwrap">'+par(B(id))+'<span class="lnk-sq"><sup>2</sup></span></span>';
     const lab=t=>'<span class="lnk-lab">'+t+'</span>';
     const cel=b=>'<span class="lnk-c">'+b+'</span>';
     h+='<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i>/<i>v</i> : écris <i>u</i> et <i>v</i>, puis leurs dérivées <i>u</i>′ et <i>v</i>′ en dessous.</p>'
