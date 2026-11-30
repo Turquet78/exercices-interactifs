@@ -7894,3 +7894,46 @@ de ses voisins {python-if-qcm} (6.7.11) et {python-qcm-erreur} (6.7.9).
 La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
+
+## Puis les pointillés du 6.7.1 au 6.7.4 deviennent des LISTES (novembre 2026, v769)
+
+**La demande.** Turquet, novembre 2026 : « en seconde pour les exercices
+6.7.1 ; 6.7.2 ; 6.7.3 ; 6.7.4, proposer des choix pour les pointillés plutôt
+que de demander à compléter les pointillés. Quand il y a un if a < ….,
+demander de choisir parmi plusieurs nombres possibles plutôt que laisser
+l'élève compléter les pointillés. »
+
+**Chaque pointillé est une liste** (`pytChoixHTML`, outils `pyt…`) :
+« ▾ choisir », puis la bonne réponse et des pièges, dans un ordre tiré avec
+la question (`q.opts.t`, sous une clé de `CLE_HORS` — l'ordre ne distingue
+pas deux questions) ; une question rangée avant les listes prend un décalage
+fixe (`pytOrdre`), jamais un tirage à l'affichage. **La valeur d'une option
+est son texte** : les juges des pointillés (`pceTrou`, `psmJuges`,
+`pxyJuges`, `pciJuges`) n'ont pas bougé — ils jugent le choix comme ils
+jugeaient la saisie, et nomment le piège. Une liste corrigée se grise
+(`pytFermer`) ; vide, elle reçoit la bonne réponse en vert.
+
+- **6.7.1** (`pceChoix`) : la question de `input` et deux questions d'autres
+  situations qui ne demandent pas ce qu'il faut ; pour chaque phrase, l'autre
+  phrase de l'exercice et une phrase d'une autre situation.
+- **6.7.2** (`psmChoix`) : la question, le prix à payer, « Quel est le
+  prix ? » ; pour chaque calcul, `nombre * p` de sa branche, celui de l'autre
+  branche, le prix d'un seul samoussa, `nombre + p`.
+- **6.7.3** : les propositions de `pxyProps` deviennent les listes ; le
+  panneau « Clique dans un pointillé » est retiré.
+- **6.7.4** (`pciChoix`) : à gauche du signe <, `age`, `Age`, `"age"`, `18` ;
+  à DROITE, des nombres dans l'ordre — 16, 17, 18, 19 — et `"18"`.
+
+**Le piège d'un juge tolérant.** Le premier jet du 6.7.4 proposait « Quel
+film veux-tu voir ? » comme question hors sujet : le juge des fautes y a lu
+« vieux » (« veux ») et l'a accepté — deux bonnes réponses dans la même
+liste. Remplacé par « Quel est ton prénom ? ». D'où le contrôle
+`pythonListesDesPointilles` (banc principal) : pour CHAQUE situation des
+quatre exercices, chaque option passe à son juge — la bonne réponse juste,
+chaque piège refusé avec son explication —, l'ordre est tiré avec la
+question, et le 6.7.4 propose au moins trois nombres à droite du signe <.
+Les contrôles des écrans (`pythonIfElse`, `pythonSamoussa`,
+`pythonIfPlusGrand`, `pythonIfCinema`) vérifient que chaque pointillé est
+une liste qui propose exactement ses choix, qu'aucun champ à écrire ne
+reste dans le programme, et rejouent la copie juste, fausse, vide et le
+soutien avec des options.
