@@ -4960,6 +4960,7 @@ function exercices(suite){
     pythonVariablesComplements(w, P);
     pythonPileFace(w, P);
     pythonIfPlusGrandTrois(w, P);
+    pythonIfQcm(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -44883,8 +44884,8 @@ function pythonIfPlusGrand(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la fiche épinglée, et le tirage ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (x et y), puis d’autres variables distinctes ; les réponses de chacune passent aux juges, chaque paire sort (300 séances)', `(function(){
-    const vus=[], vues={};
+  verifierEval(w, 'la séance : ' + NB + ' questions, la fiche du carnet d’abord (x et y), puis d’autres variables distinctes, chacune ouverte au premier temps, ses listes et ses pointillés vides, l’ordre des propositions tiré avec elle ; les réponses de chacune passent aux juges, chaque paire sort (300 séances)', `(function(){
+    const vus=[], vues={}, ordres={};
     for(let s=0;s<300&&vus.length<4;s++){
       const qs=pxyBuildQuestions();
       if(qs.length!==${NB}){ vus.push("séance de "+qs.length); break; }
@@ -44892,60 +44893,94 @@ function pythonIfPlusGrand(w, P){
       if(S.a!=="x"||S.b!=="y"){ vus.push("la fiche n’ouvre pas la séance : "+S.a+S.b); break; }
       const ss=qs.map(function(q){ return q.s; });
       if(new Set(ss).size!==ss.length){ vus.push("deux fois les mêmes variables : "+ss.join(",")); break; }
-      qs.forEach(function(q){ vues[q.s]=1; if(q.tr.join("")!==""||q.tr.length!==PXY_TROUS.length) vus.push("pointillés non vides au départ"); });
+      qs.forEach(function(q){ vues[q.s]=1; ordres[q.opts.p.join("")]=1;
+        if(q.ph!==0) vus.push("une question ne s’ouvre pas au premier temps");
+        if(q.tr.join("")!==""||q.tr.length!==PXY_TROUS.length) vus.push("pointillés non vides au départ");
+        if(q.ch.p1||q.ch.p2||q.ch.f||q.ch.i) vus.push("une liste choisie au départ");
+        ["p","f","i"].forEach(function(k){ if(q.opts[k].slice().sort().join("")!=="0123") vus.push("ordre "+k+" : "+q.opts[k]); }); });
     }
-    PXY_VARS.forEach(function(_, i){ const q={s:i}; pxyJuges(q, pxySols(q)).forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" des variables "+i+" : "+x.diag); }); });
+    PXY_VARS.forEach(function(_, i){ const q={s:i}; pxyJuges(q, pxySols(q)).forEach(function(x, k){ if(!x.ok) vus.push("la réponse "+k+" des variables "+i+" : "+x.diag); });
+      if(!pxyJugeProp("b","b",q,1).ok||!pxyJugeProp("a","a",q,2).ok) vus.push("la propriété juste refusée");
+      pxyProps(q,3).concat(pxyProps(q,4)).forEach(function(t){ pxyJugeVar(t,q,1); }); });
     if(Object.keys(vues).length!==PXY_VARS.length) vus.push("des paires ne sortent jamais : "+Object.keys(vues).join(","));
+    if(Object.keys(ordres).length<6) vus.push("l’ordre des propositions ne varie pas");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 3. les juges des pointillés ---- */
-  verifierEval(w, 'les juges des pointillés : un texte se juge par ses mots, fautes d’orthographe, majuscules et expressions voisines acceptées ; la variable affichée par sa valeur dans sa branche ; chaque défaut nommé — une question hors sujet, « le plus petit », un texte hors sujet, la variable du plus petit, entre guillemets, inconnue', `(function(){
+  /* ---- 3. les juges ---- */
+  verifierEval(w, 'les juges : la propriété (le plus grand est y si x < y, x sinon ; la somme et « on ne peut pas savoir » nommés), les pointillés — un texte se juge par ses mots, fautes, majuscules et expressions voisines acceptées ; la variable par sa valeur dans sa branche —, float( et if … else ; chaque défaut nommé, et chaque proposition FAUSSE refusée', `(function(){
     const vus=[], q={s:0}, Q=String.fromCharCode(34);
     const ok=function(j, quoi){ if(!j.ok) vus.push("refusé : "+quoi+" — "+j.diag); };
     const non=function(j, re, quoi){ if(j.ok) vus.push("accepté à tort : "+quoi); else if(!re.test(j.diag)) vus.push(quoi+" → "+j.diag); };
+    ok(pxyJugeProp("b","b",q,1),"y si x<y"); ok(pxyJugeProp("a","a",q,2),"x sinon");
+    non(pxyJugeProp("a","b",q,1), /PETIT/, "x si x<y"); non(pxyJugeProp("s","b",q,1), /somme/, "la somme"); non(pxyJugeProp("?","a",q,2), /On le sait/, "on ne peut pas savoir");
+    if(!pxyJugeProp("","b",q,1).vide) vus.push("une liste vide n’est pas vide");
     ["Premier nombre ?","premié nonbre","Donne un nombre décimal","ENTRER UNE VALEUR","Deuxième nombre ?","deuxiem nombre","Second nombre :"].forEach(function(t){ ok(pxyJugeTexte(0, t), t); ok(pxyJugeTexte(1, t), t); });
     non(pxyJugeTexte(0, "Bonjour"), /demander un nombre/, "Bonjour");
-    ["Le plus grand est","le plu grand est","Maximum :","LE PLUS GRAND NOMBRE EST","le plus grand c'est"].forEach(function(t){ ok(pxyJugeTexte(2, t), t); ok(pxyJugeTexte(4, t), t); });
+    non(pxyJugeTexte(0, "Le plus grand est :"), /ligne 3/, "l’annonce dans la question");
+    non(pxyJugeTexte(1, "Le plus petit est :"), /ligne 3/, "le plus petit dans la question");
+    ["Le plus grand est","le plu grand est","Maximum :","LE PLUS GRAND NOMBRE EST","le plus grand c'est"].forEach(function(t){ ok(pxyJugeTexte(2, t), t); });
     non(pxyJugeTexte(2, "Le plus petit est"), /GRAND/, "le plus petit");
-    non(pxyJugeTexte(4, "Résultat"), /plus grand/, "Résultat");
+    non(pxyJugeTexte(2, "Entrer un nombre :"), /plus grand/, "une question à la place de l’annonce");
     non(pxyJugeTexte(2, "print("+Q+"grand"+Q), /déjà écrits/, "print recopié");
     ok(pxyJugeVar("y", q, 1), "y"); ok(pxyJugeVar(" y ", q, 1), "y entouré d’espaces"); ok(pxyJugeVar("x", q, 2), "x");
     non(pxyJugeVar("x", q, 1), /PETIT/, "x dans le if");
     non(pxyJugeVar("y", q, 2), /pas le plus grand/, "y dans le else");
     non(pxyJugeVar(Q+"y"+Q, q, 1), /SANS guillemets/, "y entre guillemets");
     non(pxyJugeVar("z", q, 1), /ne comprend pas/, "une variable inconnue");
+    non(pxyJugeVar("x + y", q, 1), /pas toujours/, "la somme");
     if(!pxyJugeVar("", q, 1).vide||!pxyJugeTexte(0, "").vide) vus.push("une case vide n’est pas vide");
     if(!pxyJugeVar("b", {s:1}, 1).ok||pxyJugeVar("y", {s:1}, 1).ok) vus.push("le juge ne suit pas les variables de la question");
+    /* les propositions : chaque liste a UNE bonne réponse ; chaque pointillé, au moins une juste et une fausse */
+    PXY_TROUS.forEach(function(t, i){ const js=pxyProps(q, i).map(function(x){ return i>=3?pxyJugeVar(x,q,i===3?1:2):pxyJugeTexte(i,x); });
+      if(!js.some(function(j){ return j.ok; })||!js.some(function(j){ return !j.ok; })) vus.push("les propositions de la ligne "+t.l+" : "+js.map(function(j){ return j.ok; })); });
+    ok(pxyJugeFloat("dec"),"un nombre décimal"); non(pxyJugeFloat("txt"), /TEXTE/, "un texte"); non(pxyJugeFloat("ent"), /int\\(/, "un entier"); non(pxyJugeFloat("max"), /ne compare/, "le plus grand");
+    ok(pxyJugeIf("si"),"si … sinon"); ["pour","tant","et"].forEach(function(v){ non(pxyJugeIf(v), /sinon/, v); });
+    if(!pxyJugeFloat("").vide||!pxyJugeIf("").vide) vus.push("une liste vide du troisième temps n’est pas vide");
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, l’énoncé en gras dans son cadre avec son Rappel (« Compléter les pointillés du programme »), le programme des deux coups de pouce écrit avec ses six pointillés vides ; la console pose les deux questions ; la copie juste compte 6 cases', `(function(){
+  /* ---- 4. l'écran, les trois temps et la copie juste ---- */
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ; le premier temps seul (la propriété et ses deux listes), puis le programme du PDF avec ses cinq pointillés vides et ses propositions qui s’écrivent d’un clic, la console qui pose les deux questions ; puis, le programme vérifié et exécuté par la page, float( et if … else ; la copie juste compte 9 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPXY();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
     const net=function(s){ return String(s).split(String.fromCharCode(160)).join(" ").split(NL).join(" ").replace(/ +/g," ").trim(); };
-    if(test.maxScore!==${NB}*6) vus.push("barème "+test.maxScore);
+    const ch=function(id, v){ const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event("change",{bubbles:true})); };
+    if(test.maxScore!==${NB}*9) vus.push("barème "+test.maxScore);
     const ecr=document.getElementById("scr-pxy"), en=document.getElementById("pxyInstr"), img=en&&en.querySelector("img.pxy-img");
     if(!img) vus.push("l’énoncé du haut n’a pas son dessin");
     if(en&&net(en.textContent)!=="") vus.push("l’énoncé du haut porte du texte");
     if([].slice.call(ecr.querySelectorAll("img,.pyn-etape"))[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-pxy .py-avant,#scr-pxy .pyp-regle,#scr-pxy .pyi-cours")) vus.push("un encadré de définition sur l’écran");
+    const e1=document.getElementById("pxyEtape1");
+    if(!e1||net(e1.textContent).replace(/ /g,"").indexOf("✏️1.Compléterlogiquementlapropriété:Six<yalorsleplusgrandest")!==0) vus.push("le premier temps : "+(e1&&net(e1.textContent)));
+    if(document.getElementById("pxyEtape")||document.getElementById("pxyEtape3")) vus.push("le programme ou le troisième temps se montrent avant leur tour");
+    const o=[].slice.call(document.getElementById("pxy-p1").options).map(function(x){ return x.textContent; });
+    if(o.length!==5||o.indexOf("𝑦")<0||o.indexOf("𝑥 + 𝑦")<0||o.indexOf("on ne peut pas savoir")<0) vus.push("les propositions de la propriété : "+o.join("/"));
+    ch("pxy-p1","b"); ch("pxy-p2","a"); checkPXY();
+    if(test.score!==2||q.ph!==1||test.locked) vus.push("la propriété juste : note "+test.score+", temps "+q.ph);
+    if(!document.getElementById("pxy-p1").disabled||!document.getElementById("pxy-p1").classList.contains("ok")) vus.push("la propriété vérifiée n’est ni fermée ni bleue");
     const et=document.getElementById("pxyEtape"), ti=et&&et.querySelector(".pyn-titre");
     const t=ti?net(ti.textContent).replace(/ /g,""):"";
-    if(t.indexOf("✏️Compléterlespointillésduprogramme:Quidemandedeuxnombresdécimauxquel’onmettradanslesvariablesxety.")!==0||t.indexOf("Rappel:Pourdemanderunnombredécimalilfautmettre:=float(input(")<0) vus.push("l’énoncé : "+JSON.stringify(t));
-    if(document.querySelectorAll("#pxyEtape details.pyd-pouce").length) vus.push("des coups de pouce restent : le programme les a remplacés");
+    if(t.indexOf("✏️2.Compléterlespointillésduprogramme:Quidemandedeuxnombresdécimauxquel’onmettradanslesvariablesxety.")!==0||t.indexOf("Rappel:Pourdemanderunnombredécimalilfautmettre:=float(input(")<0) vus.push("l’énoncé : "+JSON.stringify(t));
     const prog=document.getElementById("pxyProg");
     if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
     else {
       const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
-      const att=["x = float(input("+Q+Q+"))","y = float(input("+Q+Q+"))","if x < y :","    print("+Q+Q+", )","else :","    print("+Q+Q+", )"];
+      const att=["x = float(input("+Q+Q+"))","y = float(input("+Q+Q+"))","print("+Q+Q+")","if x < y :","    print()","else :","    print()"];
       if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
     }
     PXY_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
     const cons=document.getElementById("pxyConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
+    /* les propositions : la case qui a le curseur montre les siennes ; un clic l'écrit et passe à la suivante */
+    document.getElementById("pxy-v1").focus();
+    const bs=[].slice.call(document.querySelectorAll("#pxyProps .pxy-prop")).map(function(b){ return b.textContent; });
+    if(JSON.stringify(bs)!==JSON.stringify(pxyProps(q,3))) vus.push("les propositions de la ligne 5 : "+JSON.stringify(bs));
+    document.querySelectorAll("#pxyProps .pxy-prop")[1].click();
+    if(document.getElementById("pxy-v1").value!=="y"||q.tr[3]!=="y") vus.push("la proposition cliquée ne s’écrit pas : "+document.getElementById("pxy-v1").value);
+    if(document.activeElement!==document.getElementById("pxy-v2")) vus.push("le curseur ne passe pas à la case suivante");
     const sols=pxySols(q);
     PXY_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
     if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
@@ -44957,46 +44992,69 @@ function pythonIfPlusGrand(w, P){
       rep=document.getElementById("pxy-rep");
       if(!rep) vus.push("la console ne pose pas la deuxième question");
       else { rep.value="12.25"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
-      if(cons.textContent.split(NL).pop()!=="Le plus grand est 12.25") vus.push("la console : "+JSON.stringify(cons.textContent));
+      const l=cons.textContent.split(NL);
+      if(l.slice(-2).join("|")!=="Le plus grand est :|12.25") vus.push("la console : "+JSON.stringify(cons.textContent));
     }
     checkPXY();
-    if(test.score!==6) vus.push("la copie juste : note "+test.score);
+    if(test.score!==7||q.ph!==2||test.locked) vus.push("le programme juste : note "+test.score+", temps "+q.ph);
+    /* « Exécuter » se ferme : relancé au troisième temps, le programme attendrait sa réponse et retiendrait « Vérifier » (#console-attend-entree) */
+    if(!document.getElementById("pxyRun").disabled) vus.push("« Exécuter » reste ouvert après la vérification du programme");
+    if(!/12\\.25$/.test(cons.textContent)||!/la page a répondu/.test(cons.textContent)) vus.push("la page n’a pas exécuté le programme vérifié : "+JSON.stringify(cons.textContent));
+    const e3=document.getElementById("pxyEtape3");
+    if(!e3||net(e3.textContent).indexOf("Dans les deux premières lignes, float( sert à avoir")<0||net(e3.textContent).indexOf("if et else signifient")<0) vus.push("le troisième temps : "+(e3&&net(e3.textContent)));
+    ch("pxy-f","dec"); ch("pxy-i","si"); checkPXY();
+    if(test.score!==9||!test.locked) vus.push("la copie juste : note "+test.score);
     const ans=test.answers[test.answers.length-1];
-    if(!ans||ans.cases!==6||ans.justes!==6||!ans.correct) vus.push("la note ne compte pas 6 cases justes : "+JSON.stringify(ans));
+    if(!ans||ans.cases!==9||ans.justes!==9||!ans.correct) vus.push("la note ne compte pas 9 cases justes : "+JSON.stringify(ans));
     nextPXY();
-    if(test.idx!==1||document.getElementById("pxy-t0").value!=="") vus.push("la question suivante ne s’ouvre pas sur des pointillés vides");
+    if(test.idx!==1||document.getElementById("pxyEtape")||document.getElementById("pxy-p1").value!=="") vus.push("la question suivante ne s’ouvre pas sur son premier temps, vide");
     const S1=pxySit(test.questions[1]);
-    if(net(document.getElementById("pxyEtape").textContent).indexOf("les variables "+S1.a+" et "+S1.b+".")<0) vus.push("l’énoncé de la question 2 ne suit pas ses variables");
+    if(net(document.getElementById("pxyEtape1").textContent).indexOf("Si "+S1.a+" < "+S1.b+" alors")<0) vus.push("la propriété de la question 2 ne suit pas ses variables");
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  /* ---- 5. faux, vide, et le soutien ---- */
-  verifierEval(w, 'une case fausse rougit et reçoit la bonne réponse en vert à côté ; des cases vides ne rougissent pas et reçoivent la réponse en vert ; en soutien le diagnostic s’affiche sans aucune correction, et la question reste ouverte', `(function(){
+  /* ---- 5. faux, vide, la reprise, et le soutien ---- */
+  verifierEval(w, 'une case ou une liste fausse rougit et reçoit la bonne réponse en vert à côté ; vides, elles ne rougissent pas et reçoivent la réponse en vert ; un temps corrigé ne se recompte pas au redessin ; en soutien le diagnostic s’affiche sans aucune correction, et le temps reste ouvert', `(function(){
     const vus=[];
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPXY();
+    const ch=function(id, v){ const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event("change",{bubbles:true})); };
     const remplir=function(tr){ PXY_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=tr[i]; el.dispatchEvent(new Event("input",{bubbles:true})); }); };
+    ch("pxy-p1","a"); checkPXY();
+    const p1=document.getElementById("pxy-p1"), p2=document.getElementById("pxy-p2"), c1=document.querySelector(".pyt-cor[data-pour=pxy-p1]");
+    if(!p1.classList.contains("bad")||!c1||c1.textContent!=="𝑦") vus.push("la liste fausse ne rougit pas, ou sans sa correction verte : "+(c1&&c1.textContent));
+    if(p2.classList.contains("bad")||!p2.classList.contains("sol")||p2.value!=="a") vus.push("la liste vide rougit, ou ne reçoit pas la réponse en vert");
+    if(test.score!==0) vus.push("la propriété fausse note "+test.score);
     let sols=pxySols(test.questions[0]);
-    remplir([sols[0], sols[1], sols[2], "x", sols[4], sols[5]]);
+    remplir([sols[0], sols[1], sols[2], "x", sols[4]]);
     checkPXY();
     const v1=document.getElementById("pxy-v1"), cor=document.querySelector(".pyt-cor[data-pour=pxy-v1]");
     if(!v1.classList.contains("bad")||!cor||cor.textContent!=="y") vus.push("la case fausse ne rougit pas, ou sans sa correction verte");
-    if(test.score!==5) vus.push("la copie à une faute note "+test.score);
-    nextPXY(); sols=pxySols(test.questions[1]);
+    if(test.score!==4) vus.push("le programme à une faute note "+test.score);
+    if(!/12\\.25$/.test(document.getElementById("pxyConsole").textContent)) vus.push("la console n’exécute pas le programme corrigé");
+    const avant=test.score; renderPXY();
+    if(test.score!==avant||!document.getElementById("pxy-v1").classList.contains("bad")||!document.getElementById("pxy-p1").disabled||test.questions[0].ph!==2) vus.push("au redessin, un temps corrigé se rejuge ou se rouvre");
     checkPXY();
-    PXY_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id);
+    ["pxy-f","pxy-i"].forEach(function(id){ const el=document.getElementById(id); if(el.classList.contains("bad")||!el.classList.contains("sol")) vus.push(id+" vide rougit ou ne reçoit pas la réponse en vert"); });
+    if(!test.locked) vus.push("le troisième temps vérifié ne verrouille pas la question");
+    nextPXY(); checkPXY(); checkPXY();
+    PXY_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); sols=pxySols(test.questions[1]);
       if(el.classList.contains("bad")) vus.push(t.id+" vide rougit");
       if(!el.classList.contains("sol")||el.value!==sols[i]) vus.push(t.id+" vide ne reçoit pas la réponse en vert"); });
     currentMode="soutien"; startPXY();
     checkPXY();
-    if(document.querySelector("#pxyProg .bad")||test.locked) vus.push("soutien : les cases vides rougissent ou verrouillent");
-    remplir(["", "", "", "x", "", ""]);
+    if(document.querySelector("#pxyHost .bad")||test.questions[0].ph!==0) vus.push("soutien : les listes vides rougissent, ou le temps se ferme");
+    ch("pxy-p1","b"); ch("pxy-p2","b"); checkPXY();
+    if(!document.getElementById("pxy-p2").classList.contains("bad")||test.questions[0].ph!==0||!/pas plus petit/.test(document.getElementById("pxyFeedback").textContent)) vus.push("soutien : la liste fausse ne rougit pas, ou sans diagnostic");
+    if(document.querySelector("#pxyHost .sol,#pxyHost .pyt-cor")) vus.push("soutien : la correction est révélée");
+    ch("pxy-p2","a"); checkPXY();
+    remplir(["", "", "", "x", ""]);
     checkPXY();
     const fb=document.getElementById("pxyFeedback").textContent;
-    if(!document.getElementById("pxy-v1").classList.contains("bad")||test.locked) vus.push("soutien : la case fausse ne rougit pas, ou verrouille");
+    if(!document.getElementById("pxy-v1").classList.contains("bad")||test.questions[0].ph!==1) vus.push("soutien : la case fausse ne rougit pas, ou le temps se ferme");
     if(!/PETIT/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
     if(document.querySelector("#pxyProg .sol,#pxyProg .pyt-cor")) vus.push("soutien : la correction est révélée");
-    if(!/STRICTEMENT SECRÈTE/.test(ctxPxy(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
+    if(!/STRICTEMENT SECRÈTES/.test(ctxPxy(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     currentMode="train";
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
@@ -46566,6 +46624,147 @@ function pythonQcmErreur(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push(JSON.stringify(src).slice(0, 80) + ' (' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* {python-if-qcm} (Seconde, 6.7.11, derrière les 6.7.9 et 6.7.10 venus sur main pendant la file) : un QCM en Python, comme le PDF de
+   Turquet (novembre 2026) — exécuter le programme, répondre dans la console,
+   puis choisir ce que font les lignes note = note + 1. Ce contrôle tient : la
+   place au menu ; la séance (le PDF d'abord, puis des QCM distincts, les
+   phrases de la liste tirées) ; le programme du PDF, coquilles corrigées ;
+   l'écran (la porte : pas de liste ni de « Vérifier » avant une exécution
+   allée jusqu'au bout) ; la bonne phrase (1 case juste), la mauvaise (rouge,
+   la bonne en vert dessous), le soutien qui ne révèle rien ; et ce que le
+   programme affiche, comparé à un vrai CPython. */
+function pythonIfQcm(w, P){
+  const nom = '{python-if-qcm} : un QCM en Python, note = note + 1';
+  if(!P.pythonIfQcm){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du QCM'); return; }
+  const ID = P.pythonIfQcm.exercice, NB = P.pythonIfQcm.nb, NUM = P.pythonIfQcm.numero;
+  const present = evaluer(w, "typeof startPQM==='function' && typeof checkPQM==='function' && typeof pqmBuildQuestions==='function' && typeof pqmProg==='function' && typeof pyRun==='function'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPQM / checkPQM / pqmBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+
+  /* ---- 1. la place au menu ---- */
+  verifierEval(w, 'il suit {python-if-qcm-ordre} dans le sous-thème 6.7 « Condition if else », numéroté ' + NUM + ', et rien d’autre ne bouge', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
+    if(!st) vus.push("pas de sous-thème 6.7");
+    else if(st.ids.indexOf("python-if-qcm-ordre")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-qcm-ordre")+1) vus.push("il ne suit pas {python-if-qcm-ordre} : "+st.ids.join(","));
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-affichage"]!=="6.1.1"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
+    if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  /* ---- 2. la séance et le programme ---- */
+  verifierEval(w, 'la séance : ' + NB + ' questions, le QCM du PDF d’abord (le cheval blanc d’Henri 4, la capitale de la France), puis des QCM distincts ; la liste a quatre phrases dont la bonne, et chaque question du réservoir sort (300 séances)', `(function(){
+    const vus=[], sorties={};
+    for(let s=0;s<300&&vus.length<4;s++){
+      const qs=pqmBuildQuestions();
+      if(qs.length!==${NB}){ vus.push("séance de "+qs.length); break; }
+      if(qs[0].s.join()!=="0,1"){ vus.push("le PDF n’ouvre pas la séance : "+qs[0].s.join()); break; }
+      const cles=qs.map(function(q){ return q.s.slice().sort().join(); });
+      if(new Set(cles).size!==cles.length) vus.push("deux fois le même QCM : "+cles.join(" / "));
+      qs.forEach(function(q, k){
+        if(q.perm.length!==4||q.perm.indexOf(0)<0||new Set(q.perm).size!==4) vus.push("la liste : "+q.perm.join());
+        if(k>0&&(q.s[0]<2||q.s[1]<2||q.s[0]===q.s[1])) vus.push("un QCM tiré reprend le PDF ou deux fois la même question : "+q.s.join());
+        q.s.forEach(function(i){ sorties[i]=1; });
+        if(q.etape!=="a"||q.bOk!==null) vus.push("la question ne s’ouvre pas sur le a)");
+      });
+    }
+    for(let i=0;i<PQM_QUIZ.length;i++) if(!sorties[i]) vus.push("la question "+i+" ne sort jamais");
+    const p=pqmProg({s:[0,1]}), NL=String.fromCharCode(10), Q=String.fromCharCode(34);
+    ["note = 0", "De quelle couleur est le cheval blanc d'Henri 4 ?", "if reponse == "+Q+"d"+Q+" :", "if reponse == "+Q+"a"+Q+" :", "    note = note + 1", "Quelle est la capitale de la France ?", "Londres"].forEach(function(t){ if(p.indexOf(t)<0) vus.push("le programme n’a pas « "+t+" »"); });
+    if((p.match(/note = note \\+ 1/g)||[]).length!==2) vus.push("le programme n’a pas deux lignes note = note + 1");
+    if(/[«»“”]/.test(p)) vus.push("des guillemets typographiques dans le programme");
+    const r=pyRun(p, ["d","b"]);
+    if(r.out.split(NL).filter(Boolean).pop()!=="Tu as 1 points.") vus.push("d puis b : "+JSON.stringify(r.out));
+    if(pyRun(p, ["d","a"]).out.indexOf("Tu as 2 points.")<0) vus.push("d puis a ne donne pas 2 points");
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  /* ---- 3. l'écran, la porte, et la bonne phrase ---- */
+  verifierEval(w, 'l’écran : le programme écrit ligne par ligne, la console vide, ni liste ni « Vérifier » avant l’exécution ; exécuté jusqu’au bout (deux réponses dans la console), la question b) s’ouvre ; la bonne phrase est bleue et vaut 1 case juste', `(function(){
+    const vus=[];
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
+    startPQM();
+    const cons=document.getElementById("pqmConsole");
+    if(document.querySelectorAll("#pqmHost .pyx-ligne").length!==pqmProg(test.questions[0]).split(String.fromCharCode(10)).length) vus.push("le programme n’est pas écrit ligne par ligne");
+    if(!cons||cons.textContent!=="") vus.push("la console n’est pas vide");
+    if(document.getElementById("pqm-choix")) vus.push("la liste est là avant l’exécution");
+    const v0=document.getElementById("pqmValidate"); if(!v0||!v0.disabled) vus.push("« Vérifier » n’est pas grisé avant l’exécution");
+    if(!/STRICTEMENT SECRÈTE/.test(ctxPqm(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
+    pqmExecuter();
+    ["d","c"].forEach(function(v, i){
+      const r=document.getElementById("pqmConsoleRep");
+      if(!r){ vus.push("la console ne demande pas la réponse "+(i+1)); return; }
+      r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    });
+    const c2=document.getElementById("pqmConsole");
+    if(!c2||!/Tu as 1 points\\.$/.test(c2.textContent)) vus.push("la console finit par "+JSON.stringify(c2&&c2.textContent.slice(-40)));
+    const sel=document.getElementById("pqm-choix");
+    if(!sel){ vus.push("la question b) ne s’ouvre pas après l’exécution"); return vus.join(" | "); }
+    if(sel.options.length!==5) vus.push("la liste n’a pas quatre phrases");
+    if(document.getElementById("pqmValidate").disabled) vus.push("« Vérifier » reste grisé");
+    if(!/note = note \\+ 1/.test(document.getElementById("pqmEtapeB").textContent)) vus.push("la question b) ne nomme pas note = note + 1");
+    sel.value="0"; sel.dispatchEvent(new Event("change",{bubbles:true}));
+    checkPQM();
+    if(!sel.classList.contains("ok")||test.score!==1) vus.push("la bonne phrase : "+sel.className+", note "+test.score);
+    const ans=test.answers[test.answers.length-1];
+    if(!ans||ans.cases!==1||ans.justes!==1||!ans.correct) vus.push("la note ne compte pas 1 case juste : "+JSON.stringify(ans));
+    if(!document.getElementById("pqmNext")) vus.push("pas de « Question suivante »");
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  /* ---- 4. la mauvaise phrase, et le soutien ---- */
+  verifierEval(w, 'la mauvaise phrase rougit et la bonne s’écrit en vert dessous ; en soutien, elle rougit sans rien révéler, et la question reste ouverte', `(function(){
+    const vus=[];
+    const mener=function(){
+      startPQM(); pqmExecuter();
+      ["a","a"].forEach(function(v){ const r=document.getElementById("pqmConsoleRep"); if(r){ r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); } });
+      const sel=document.getElementById("pqm-choix"); if(!sel) return null;
+      sel.value=String(test.questions[0].perm.find(function(i){ return i!==0; })); sel.dispatchEvent(new Event("change",{bubbles:true}));
+      return sel;
+    };
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
+    let sel=mener(); if(!sel) return "la question b) ne s’ouvre pas";
+    checkPQM();
+    const cor=document.querySelector("#pqmHost .pz-cor");
+    if(!sel.classList.contains("bad")||test.score!==0||!test.locked) vus.push("la mauvaise phrase : "+sel.className+", note "+test.score);
+    if(!cor||cor.textContent!==PQM_CHOIX[0]) vus.push("la bonne phrase n’est pas écrite en vert");
+    currentMode="soutien"; sel=mener();
+    checkPQM();
+    if(!sel.classList.contains("bad")||test.locked) vus.push("soutien : la mauvaise phrase ne rougit pas, ou verrouille");
+    if(document.querySelector("#pqmHost .pz-cor")||document.getElementById("pqmFeedback").textContent.indexOf(PQM_CHOIX[0])>=0) vus.push("soutien : la bonne phrase est révélée");
+    currentMode="train";
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  /* ---- 5. CPython ---- */
+  const nomPy = 'ce que les programmes de {python-if-qcm} affichent est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const res=[];
+    for(let i=0;i<PQM_QUIZ.length;i+=2){
+      const q={s:[i,(i+1)%PQM_QUIZ.length]};
+      [["a","a"],["d","b"],[PQM_QUIZ[q.s[0]][2],PQM_QUIZ[q.s[1]][2]]].forEach(function(p){
+        const src=pqmProg(q), r=pyRun(src,p.slice());
+        res.push([src, p, r.prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]);
+      });
+    }
+    return res;
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'le programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push(JSON.stringify(src.slice(0,60)) + ' (' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 
