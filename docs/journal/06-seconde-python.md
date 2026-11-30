@@ -7895,7 +7895,7 @@ La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
 
-## Le bouton « ⏎ Entrée » à côté de TOUTE case d'un input(), et le 6.7.12 sans case de note (novembre 2026, v773)
+## Le bouton « ⏎ Entrée » à côté de TOUTE case d'un input(), et le 6.7.12 sans case de note (novembre 2026, v774)
 
 **Demande de Turquet, sur une capture du 6.7.12** : « il faudrait que le
 bouton Entrée s'affiche à l'écran à côté du champ de saisie de input comme
