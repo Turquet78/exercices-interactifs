@@ -5013,6 +5013,7 @@ function exercices(suite){
     pythonIfCinema(w, P);
     pythonIfLocation(w, P);
     pythonIfPlusGrand(w, P);
+    pythonListesDesPointilles(w, P);
     pythonIfFraisPort(w, P);
     pythonChaines(w, P);
     pythonChaineLen(w, P);
@@ -43923,7 +43924,7 @@ function pythonIfCinema(w, P){
   })()`, v => v === '');
 
   /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni coup de pouce, l’énoncé de la fiche en gras dans son cadre (« Compléter les pointillés du programme »), le programme des deux coups de pouce écrit avec ses cinq pointillés vides — le if compris ; la console pose la question ; le rappel redit la consigne ; la copie juste compte 5 cases', `(function(){
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ni coup de pouce, l’énoncé de la fiche en gras dans son cadre (« Compléter le programme en choisissant dans chaque liste »), le programme des deux coups de pouce écrit avec ses cinq pointillés en listes vides — le if compris, des nombres à droite du signe < ; la console pose la question ; le rappel redit la consigne ; la copie juste compte 5 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCI();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
@@ -43936,25 +43937,36 @@ function pythonIfCinema(w, P){
     if(document.querySelector("#scr-pci .py-avant,#scr-pci .pyp-regle,#scr-pci .pyi-cours,#scr-pci .pii-def")) vus.push("un encadré de définition sur l’écran");
     if(document.querySelectorAll("#scr-pci details.pyd-pouce").length) vus.push("des coups de pouce restent : le programme les a remplacés");
     const et=document.getElementById("pciEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Compléter les pointillés du programme Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
+    const attendu="✏️ Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs. Compléter le programme en choisissant dans chaque liste Qui demande l’âge de l’utilisateur et qui met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche "+Q+"Tu dois payer 6 €. "+Q+" et sinon il affiche "+Q+"Tu dois payer 9€."+Q;
     if(!ti||net(ti.textContent)!==attendu) vus.push("l’énoncé : "+(ti&&JSON.stringify(net(ti.textContent))));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
     if(!ti||ti.querySelectorAll("li").length!==2||!ti.querySelector("hr")) vus.push("les deux puces séparées par un trait");
     const prog=document.getElementById("pciProg");
     if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
     else {
-      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const sansListes=function(el){ const c=el.cloneNode(true); c.querySelectorAll("select").forEach(function(x){ x.replaceWith(document.createTextNode("")); }); return c; };
+      const lignes=[].slice.call(sansListes(prog).querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
       const att=["age = int(input("+Q+Q+"))","if  <  :","    print("+Q+Q+")","else :","    print("+Q+Q+")"];
       if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
       const si=prog.querySelectorAll(".pch-l")[1];
-      if(!si||si.querySelectorAll("input").length!==2) vus.push("le if n’a pas ses deux pointillés");
+      if(!si||si.querySelectorAll("select").length!==2) vus.push("le if n’a pas ses deux listes");
+      const dr=document.getElementById("pci-c2");
+      if(!dr||[].slice.call(dr.options).map(function(o){ return o.value; }).filter(Boolean).join(" ")!=="16 17 18 19 "+Q+"18"+Q) vus.push("à droite du signe <, les nombres ne sont pas proposés dans l’ordre");
     }
+    const sols=pciSols(q);
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
+    if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
+    PCI_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=pciChoix(q)[i];
+      if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
+      const vals=[].slice.call(el.options).map(function(o){ return o.value; }).filter(Boolean);
+      if(vals.slice().sort().join("|")!==C.slice().sort().join("|")) vus.push(tr.id+" propose "+JSON.stringify(vals));
+      if(vals.indexOf(sols[i])<0) vus.push(tr.id+" ne propose pas la bonne réponse"); });
+
     PCI_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
     const rap=document.createElement("div"); rap.innerHTML=RAPPELS.pci||"";
     if(net(rap.textContent).indexOf("Le prix d’une place de cinéma est de 6 € pour les mineurs et de 9 € pour les majeurs.")<0) vus.push("le rappel : "+JSON.stringify(net(rap.textContent)));
     const cons=document.getElementById("pciConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
-    const sols=pciSols(q);
     PCI_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
     if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     pciExecuter();
@@ -44121,7 +44133,7 @@ function pythonSamoussa(w, P){
   })()`, v => v === '');
 
   /* ---- 4. l'écran, le programme à trous, le dialogue et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, l’énoncé de la fiche en gras dans son cadre (« Compléter les pointillés du programme »), le troisième coup de pouce replié, le programme des coups de pouce écrit avec ses cinq pointillés vides ; la console pose la question ; la copie juste compte 5 cases', `(function(){
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition, l’énoncé de la fiche en gras dans son cadre (« Compléter le programme en choisissant dans chaque liste »), le troisième coup de pouce replié, le programme des coups de pouce écrit avec ses cinq pointillés en listes vides ; la console pose la question ; la copie juste compte 5 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPSM();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
@@ -44134,7 +44146,7 @@ function pythonSamoussa(w, P){
     if(tout[0]!==img) vus.push("le dessin n’est pas en premier");
     if(document.querySelector("#scr-psm .py-avant,#scr-psm .pyp-regle,#scr-psm .pyi-cours,#scr-psm .pii-def")) vus.push("un encadré de définition sur l’écran");
     const et=document.getElementById("psmEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const attendu="Le prix d’un samoussa est de 1.20 € si on en prend moins de 10 et il est de 0.80 € à partir de 10 samoussas. Compléter les pointillés du programme Qui demande le nombre de samoussas et qui met le résultat dans la variable entière nombre. Si nombre est plus petit que 10 Alors il calcule le prix des samoussas avec 1.20 € par samoussa et met le résultat dans la variable prix puis affiche le prix. sinon il calcule le prix des samoussas avec 0.80 € par samoussa et met le résultat dans la variable prix puis affiche le prix.";
+    const attendu="Le prix d’un samoussa est de 1.20 € si on en prend moins de 10 et il est de 0.80 € à partir de 10 samoussas. Compléter le programme en choisissant dans chaque liste Qui demande le nombre de samoussas et qui met le résultat dans la variable entière nombre. Si nombre est plus petit que 10 Alors il calcule le prix des samoussas avec 1.20 € par samoussa et met le résultat dans la variable prix puis affiche le prix. sinon il calcule le prix des samoussas avec 0.80 € par samoussa et met le résultat dans la variable prix puis affiche le prix.";
     const lu=ti?[].slice.call(ti.querySelectorAll("p,li")).map(function(e){ return net(e.textContent); }).join(" "):"";
     if(!ti||net(ti.textContent).indexOf("✏️")!==0||lu!==attendu) vus.push("l’énoncé de la question : "+JSON.stringify(lu));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
@@ -44148,15 +44160,24 @@ function pythonSamoussa(w, P){
     const prog=document.getElementById("psmProg");
     if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
     else {
-      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const sansListes=function(el){ const c=el.cloneNode(true); c.querySelectorAll("select").forEach(function(x){ x.replaceWith(document.createTextNode("")); }); return c; };
+      const lignes=[].slice.call(sansListes(prog).querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
       const att=["nombre = int(input("+Q+Q+"))","if nombre < 10 :","    prix = ","    print("+Q+Q+", prix)","else :","    prix = ","    print("+Q+Q+", prix)"];
       if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
     }
     PSM_TROUS.forEach(function(t){ const el=document.getElementById(t.id); if(!el||!prog.contains(el)) vus.push(t.id+" absent du programme"); else if(el.value!=="") vus.push(t.id+" n’est pas vide"); });
+    const sols=psmSols(q);
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
+    if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
+    PSM_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=psmChoix(q)[i];
+      if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
+      const vals=[].slice.call(el.options).map(function(o){ return o.value; }).filter(Boolean);
+      if(vals.slice().sort().join("|")!==C.slice().sort().join("|")) vus.push(tr.id+" propose "+JSON.stringify(vals));
+      if(vals.indexOf(sols[i])<0) vus.push(tr.id+" ne propose pas la bonne réponse"); });
+
     ["psmRun","psmConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
     const cons=document.getElementById("psmConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
-    const sols=psmSols(q);
     PSM_TROUS.forEach(function(t, i){ const el=document.getElementById(t.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
     if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     psmExecuter();
@@ -44722,7 +44743,7 @@ function pythonIfElse(w, P){
   })()`, v => v === '');
 
   /* ---- 4. l'écran, et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin en premier, puis la définition de la fiche mot pour mot (au premier écran seulement), la consigne en gras dans son cadre, le programme DONNÉ avec ses trois textes en pointillés entre les guillemets, plus de cellule libre ni de coup de pouce ; la console vide puis qui pose la question du programme complété ; trois textes justes valent 3 ; l’énoncé demande d’exécuter avec un âge mineur et un âge majeur, et ces deux essais se cochent seuls', `(function(){
+  verifierEval(w, 'l’écran : le dessin en premier, puis la définition de la fiche mot pour mot (au premier écran seulement), la consigne en gras dans son cadre, le programme DONNÉ avec ses trois textes en listes entre les guillemets, plus de cellule libre ni de coup de pouce ; la console vide puis qui pose la question du programme complété ; trois textes justes valent 3 ; l’énoncé demande d’exécuter avec un âge mineur et un âge majeur, et ces deux essais se cochent seuls', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPCE();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10);
@@ -44737,7 +44758,7 @@ function pythonIfElse(w, P){
     const D="⚠ Définition d’une condition if age < 18 : … else … if age < 18 : signifie: si age < 18 alors print (\\"Tu es mineur.\\") afficher \\"Tu es mineur.\\" else : sinon print (\\"Tu es majeur.\\") afficher \\"Tu es majeur.\\"";
     if(!def||lit(def)!==D) vus.push("la définition : "+(def&&JSON.stringify(lit(def))));
     const et=document.getElementById("pceEtape"), ti=et&&et.querySelector(".pyn-titre");
-    const E="✏️ Compléter le programme : écrire les textes entre les guillemets, à la place des pointillés. Le programme demande l’âge de l’utilisateur et met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche \\"Tu es mineur\\" Sinon il affiche \\"Tu es majeur.\\" Puis exécuter le programme pour le tester : une fois avec un âge mineur, une fois avec un âge majeur.";
+    const E="✏️ Compléter le programme : choisir dans chaque liste le texte à mettre entre les guillemets. Le programme demande l’âge de l’utilisateur et met le résultat dans la variable entière age. Si l’age est plus petit que 18 Alors il affiche \\"Tu es mineur\\" Sinon il affiche \\"Tu es majeur.\\" Puis exécuter le programme pour le tester : une fois avec un âge mineur, une fois avec un âge majeur.";
     if(!ti||lit(ti).split(String.fromCharCode(39)).join("’")!==E) vus.push("l’énoncé : "+(ti&&JSON.stringify(lit(ti))));
     if(ti&&getComputedStyle(ti).fontWeight<600&&getComputedStyle(ti).fontWeight!=="bold") vus.push("l’énoncé n’est pas en gras");
     if(document.getElementById("pce-prog")) vus.push("la cellule libre est encore là");
@@ -44746,18 +44767,22 @@ function pythonIfElse(w, P){
     if(!prog||!et.contains(prog)) vus.push("le programme n’est pas dans le cadre de la question");
     else {
       const c=prog.cloneNode(true);
-      c.querySelectorAll("input").forEach(function(i){ i.replaceWith(document.createTextNode(i.getAttribute("placeholder"))); });
+      if(c.querySelector("input")) vus.push("un texte à écrire reste dans le programme");
+      c.querySelectorAll("select").forEach(function(i){ i.replaceWith(document.createTextNode("........")); });
       c.querySelectorAll(".pyx-num").forEach(function(n){ n.remove(); });
       const lignes=[].map.call(c.querySelectorAll(".pch-l"), function(l){ return l.textContent; });
       const A=["age = int(input(\\"........\\"))","if age < 18 :","    print (\\"........\\")","else :","    print (\\"........\\")"];
       if(JSON.stringify(lignes)!==JSON.stringify(A)) vus.push("le programme donné : "+JSON.stringify(lignes));
     }
     const ch=[0,1,2].map(function(i){ return document.getElementById("pce-t"+i); });
-    if(ch.some(function(x){ return !x||x.value!==""||!x.classList.contains("pts-case"); })) vus.push("les trois trous ne sont pas des cases vides notées");
+    if(ch.some(function(x){ return !x||x.value!==""||x.tagName!=="SELECT"; })) vus.push("les trois trous ne sont pas des listes vides");
+    const S0=pceSit(q), C0=pceChoix(q), A0=[S0.inv, S0.oui, S0.non];
+    ch.forEach(function(x, i){ if(!x) return; const vals=[].slice.call(x.options).map(function(o){ return o.value; }).filter(Boolean);
+      if(vals.length!==3||vals.indexOf(A0[i])<0||vals.slice().sort().join("|")!==C0[i].slice().sort().join("|")) vus.push("pce-t"+i+" propose "+JSON.stringify(vals)); });
     ["pceRun","pceConsole"].forEach(function(id){ if(!et||!et.querySelector("#"+id)) vus.push(id+" hors du cadre de la question"); });
     const cons=document.getElementById("pceConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
-    const T=["Quel est ton âge ? ","tu es mineur","Tu es majeur."];
+    const T=["Quel est ton âge ? ","Tu es mineur.","Tu es majeur."];
     ch.forEach(function(x, i){ x.value=T[i]; x.dispatchEvent(new Event("input",{bubbles:true})); });
     if(JSON.stringify(q.t)!==JSON.stringify(T)) vus.push("les textes ne voyagent pas dans la question");
     pceExecuter();
@@ -44765,7 +44790,7 @@ function pythonIfElse(w, P){
     if(!rep||cons.textContent!=="Quel est ton âge ? ") vus.push("la console ne pose pas la question : "+JSON.stringify(cons.textContent));
     else {
       rep.value="12"; rep.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
-      if(cons.textContent!=="Quel est ton âge ? 12"+NL+"tu es mineur") vus.push("la console après la réponse : "+JSON.stringify(cons.textContent));
+      if(cons.textContent!=="Quel est ton âge ? 12"+NL+"Tu es mineur.") vus.push("la console après la réponse : "+JSON.stringify(cons.textContent));
     }
     /* les deux essais demandés : cochés seuls, l'un sous le seuil, l'autre au-dessus */
     const coche=function(i){ const li=document.getElementById("pceTest"+i); return !!li&&li.classList.contains("fait"); };
@@ -44776,8 +44801,9 @@ function pythonIfElse(w, P){
     const rep2=document.getElementById("pce-rep");
     if(rep2){ rep2.value="18"; rep2.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
     if(!coche(0)||!coche(1)) vus.push("après un âge majeur (18) : "+coche(0)+" / "+coche(1));
-    ch[1].value="tu es mineur."; ch[1].dispatchEvent(new Event("input",{bubbles:true}));
+    ch[1].value="Tu es majeur."; ch[1].dispatchEvent(new Event("input",{bubbles:true}));
     if(coche(0)||coche(1)) vus.push("un texte changé ne remet pas les essais à faire");
+    ch[1].value="Tu es mineur."; ch[1].dispatchEvent(new Event("input",{bubbles:true}));
     pceExecuter(); const rep3=document.getElementById("pce-rep"); if(rep3){ rep3.value="abc"; rep3.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
     if(coche(0)||coche(1)) vus.push("une réponse qui n’est pas un nombre coche un essai");
     pceExecuter(); const rep4=document.getElementById("pce-rep"); if(rep4){ rep4.value="5"; rep4.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
@@ -44802,7 +44828,7 @@ function pythonIfElse(w, P){
     startPCE();
     const ch=function(){ return [0,1,2].map(function(i){ return document.getElementById("pce-t"+i); }); };
     const ecrire=function(T){ ch().forEach(function(x, i){ x.value=T[i]; x.dispatchEvent(new Event("input",{bubbles:true})); }); };
-    ecrire(["Quel âge as-tu ?","Tu es majeur.",""]);
+    ecrire(["Quel est ton âge ? ","Tu es majeur.",""]);
     checkPCE();
     let c=ch();
     if(!c[0].classList.contains("ok")) vus.push("la question juste n’est pas bleue");
@@ -44814,13 +44840,13 @@ function pythonIfElse(w, P){
     currentMode="soutien"; startPCE(); c=ch();
     checkPCE();
     if(c.some(function(x){ return x.classList.contains("bad"); })||test.locked) vus.push("soutien : un trou vide rougit ou verrouille");
-    ecrire(["Quel âge as-tu ?","Tu es majeur.",""]);
+    ecrire(["Quel est ton âge ? ","Tu es majeur.",""]);
     checkPCE();
     const fb=document.getElementById("pceFeedback").textContent;
     if(!c[0].classList.contains("ok")||!c[1].classList.contains("bad")||c[2].classList.contains("bad")||test.locked) vus.push("soutien : les couleurs "+c.map(function(x){ return x.className; }).join(" / "));
     if(!/phrase du else/.test(fb)) vus.push("soutien : le diagnostic n’est pas affiché : "+fb);
     if(document.querySelector("#pceModele .sol")) vus.push("soutien : le modèle est révélé");
-    ecrire(["Quel âge as-tu ?","Tu es mineur","tu es majeur"]);
+    ecrire(["Quel est ton âge ? ","Tu es mineur.","Tu es majeur."]);
     checkPCE();
     if(!test.locked||test.score!==3) vus.push("soutien : la copie corrigée ne passe pas");
     currentMode="train";
@@ -44942,7 +44968,7 @@ function pythonIfPlusGrand(w, P){
   })()`, v => v === '');
 
   /* ---- 4. l'écran, les trois temps et la copie juste ---- */
-  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ; le premier temps seul (la propriété et ses deux listes), puis le programme du PDF avec ses cinq pointillés vides et ses propositions qui s’écrivent d’un clic, la console qui pose les deux questions ; puis, le programme vérifié et exécuté par la page, float( et if … else ; la copie juste compte 9 cases', `(function(){
+  verifierEval(w, 'l’écran : le dessin seul en tête, aucune définition ; le premier temps seul (la propriété et ses deux listes), puis le programme du PDF avec ses cinq pointillés en listes vides — la bonne réponse et ses pièges —, la console qui pose les deux questions ; puis, le programme vérifié et exécuté par la page, float( et if … else ; la copie juste compte 9 cases', `(function(){
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     startPXY();
     const vus=[], q=test.questions[0], NL=String.fromCharCode(10), Q=String.fromCharCode(34);
@@ -44964,25 +44990,29 @@ function pythonIfPlusGrand(w, P){
     if(!document.getElementById("pxy-p1").disabled||!document.getElementById("pxy-p1").classList.contains("ok")) vus.push("la propriété vérifiée n’est ni fermée ni bleue");
     const et=document.getElementById("pxyEtape"), ti=et&&et.querySelector(".pyn-titre");
     const t=ti?net(ti.textContent).replace(/ /g,""):"";
-    if(t.indexOf("✏️2.Compléterlespointillésduprogramme:Quidemandedeuxnombresdécimauxquel’onmettradanslesvariablesxety.")!==0||t.indexOf("Rappel:Pourdemanderunnombredécimalilfautmettre:=float(input(")<0) vus.push("l’énoncé : "+JSON.stringify(t));
+    if(t.indexOf("✏️2.Compléterleprogrammeenchoisissantdanschaqueliste:Quidemandedeuxnombresdécimauxquel’onmettradanslesvariablesxety.")!==0||t.indexOf("Rappel:Pourdemanderunnombredécimalilfautmettre:=float(input(")<0) vus.push("l’énoncé : "+JSON.stringify(t));
     const prog=document.getElementById("pxyProg");
     if(!prog||!et.contains(prog)) vus.push("le programme est hors du cadre de la question");
     else {
-      const lignes=[].slice.call(prog.querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
+      const sansListes=function(el){ const c=el.cloneNode(true); c.querySelectorAll("select").forEach(function(x){ x.replaceWith(document.createTextNode("")); }); return c; };
+      const lignes=[].slice.call(sansListes(prog).querySelectorAll(".pch-l")).map(function(l){ return l.textContent; });
       const att=["x = float(input("+Q+Q+"))","y = float(input("+Q+Q+"))","print("+Q+Q+")","if x < y :","    print()","else :","    print()"];
       if(JSON.stringify(lignes)!==JSON.stringify(att)) vus.push("le programme écrit : "+JSON.stringify(lignes));
     }
     PXY_TROUS.forEach(function(tr){ const el=document.getElementById(tr.id); if(!el||!prog.contains(el)) vus.push(tr.id+" absent du programme"); else if(el.value!=="") vus.push(tr.id+" n’est pas vide"); });
     const cons=document.getElementById("pxyConsole");
     if(cons.textContent!==""||getComputedStyle(cons,"::before").content.replace(/none|normal/,"")!=="") vus.push("la console n’est pas vide");
-    /* les propositions : la case qui a le curseur montre les siennes ; un clic l'écrit et passe à la suivante */
-    document.getElementById("pxy-v1").focus();
-    const bs=[].slice.call(document.querySelectorAll("#pxyProps .pxy-prop")).map(function(b){ return b.textContent; });
-    if(JSON.stringify(bs)!==JSON.stringify(pxyProps(q,3))) vus.push("les propositions de la ligne 5 : "+JSON.stringify(bs));
-    document.querySelectorAll("#pxyProps .pxy-prop")[1].click();
-    if(document.getElementById("pxy-v1").value!=="y"||q.tr[3]!=="y") vus.push("la proposition cliquée ne s’écrit pas : "+document.getElementById("pxy-v1").value);
-    if(document.activeElement!==document.getElementById("pxy-v2")) vus.push("le curseur ne passe pas à la case suivante");
     const sols=pxySols(q);
+    /* les pointillés sont des LISTES (v771) : la bonne réponse et ses pièges, rien à écrire */
+    if(prog&&prog.querySelector("input")) vus.push("un pointillé à écrire reste dans le programme");
+    PXY_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id), C=pxyProps(q, i);
+      if(!el||el.tagName!=="SELECT"){ vus.push(tr.id+" n’est pas une liste"); return; }
+      const vals=[].slice.call(el.options).map(function(o){ return o.value; }).filter(Boolean);
+      if(vals.slice().sort().join("|")!==C.slice().sort().join("|")) vus.push(tr.id+" propose "+JSON.stringify(vals));
+      if(vals.indexOf(sols[i])<0) vus.push(tr.id+" ne propose pas la bonne réponse"); });
+    if(document.getElementById("pxyProps")) vus.push("le panneau des propositions est resté : les listes le remplacent");
+    ch("pxy-v1","y");
+    if(q.tr[3]!=="y") vus.push("le choix d’une liste ne voyage pas dans la question : "+q.tr[3]);
     PXY_TROUS.forEach(function(tr, i){ const el=document.getElementById(tr.id); el.value=sols[i]; el.dispatchEvent(new Event("input",{bubbles:true})); });
     if(q.tr.join("|")!==sols.join("|")) vus.push("les pointillés ne voyagent pas dans la question");
     pxyExecuter();
@@ -48215,6 +48245,38 @@ function pythonFautesOrthographe(w, P){
    de f, texte et nombre. Le bord opposé est tenu : une phrase plus proche de
    l'AUTRE phrase de l'exercice (« Tu es majeur. » pour « Tu es mineur. »)
    reste refusée, et un nombre faux aussi. */
+/* LES POINTILLÉS DU 6.7.1 AU 6.7.4 SONT DES LISTES (v771, demande de Turquet,
+   novembre 2026 : « proposer des choix pour les pointillés plutôt que de
+   demander à compléter les pointillés ; quand il y a un if a < …, choisir
+   parmi plusieurs nombres possibles »). Chaque option est jugée par le juge
+   du pointillé, pour CHAQUE situation : la bonne réponse est juste, chaque
+   piège est refusé avec son explication — un piège qu'un juge tolérant
+   accepterait (« Quel film veux-tu voir ? » lu « vieux » par la tolérance
+   des fautes) ferait deux bonnes réponses dans la même liste. */
+function pythonListesDesPointilles(w, P){
+  if(!P.pythonIfElse||!P.pythonSamoussa||!P.pythonIfCinema||!P.pythonIfPlusGrand){ ignorer('les listes des pointillés du 6.7.1 au 6.7.4', 'ce niveau n\'a pas ces exercices'); return; }
+  verifierEval(w, 'les listes des pointillés (6.7.1 à 6.7.4) : dans chaque situation, la bonne réponse est proposée et jugée juste, chaque piège est refusé et nommé, l’ordre est tiré avec la question, et à droite du signe < du 6.7.4 plusieurs nombres', `(function(){
+    const vus=[];
+    PCE_SITUATIONS.forEach(function(_, s){ const q={s:s}, S=pceSit(q), att=[S.inv, S.oui, S.non];
+      pceChoix(q).forEach(function(l, i){
+        if(l.length!==3||new Set(l).size!==3) vus.push("6.7.1, situation "+s+", liste "+i+" : "+JSON.stringify(l));
+        l.forEach(function(t){ const d=pceTrou(i, t, q); if(d.ok!==(t===att[i])||(!d.ok&&!d.dit)) vus.push("6.7.1, situation "+s+", « "+t+" » : "+JSON.stringify(d)); }); }); });
+    PSM_PRIX.forEach(function(_, s){ const q={s:s}, so=psmSols(q);
+      psmChoix(q).forEach(function(l, i){ if(l.indexOf(so[i])<0) vus.push("6.7.2 : la réponse "+i+" n’est pas proposée");
+        l.forEach(function(t){ const tr=["","","","",""]; tr[i]=t; const j=psmJuges(q, tr)[i]; if(j.ok!==(t===so[i])||(!j.ok&&!j.diag)) vus.push("6.7.2, prix "+s+", « "+t+" » : "+JSON.stringify(j)); }); }); });
+    PCI_PRIX.forEach(function(_, s){ const q={s:s}, so=pciSols(q);
+      pciChoix(q).forEach(function(l, i){ if(l.indexOf(so[i])<0) vus.push("6.7.4 : la réponse "+i+" n’est pas proposée");
+        l.forEach(function(t){ [so.slice(), ["","","","",""]].forEach(function(tr){ tr[i]=t; const j=pciJuges(q, tr)[i]; if(j.ok!==(t===so[i])||(!j.ok&&!j.diag)) vus.push("6.7.4, prix "+s+", « "+t+" » : "+JSON.stringify(j)); }); }); }); });
+    if(pciChoix({s:0})[2].filter(function(t){ return /^\\d+$/.test(t); }).length<3) vus.push("6.7.4 : moins de trois nombres à droite du signe <");
+    PXY_VARS.forEach(function(_, s){ const q={s:s}, so=pxySols(q);
+      PXY_TROUS.forEach(function(_, i){ if(pxyProps(q, i).indexOf(so[i])<0) vus.push("6.7.3 : la réponse "+i+" n’est pas proposée"); }); });
+    const fois=[pceBuildQuestions, psmBuildQuestions, pciBuildQuestions, pxyBuildQuestions].map(function(f){ return f()[0]; });
+    fois.forEach(function(q, k){ if(!q.opts||!Array.isArray(q.opts.t)||q.opts.t.length<3) vus.push("exercice "+(k+1)+" : l’ordre des listes n’est pas tiré avec la question"); });
+    if(CLE_HORS.indexOf("opts")<0) vus.push("opts n’est plus dans CLE_HORS : l’ordre des listes distinguerait deux questions identiques");
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+}
+
 function pythonTextesSemblables(w, P){
   const nom = 'les textes semblables sont acceptés par les juges qui choisissaient une phrase exacte, l’autre phrase et un autre nombre jamais';
   if(!P.toleranceTexte){ ignorer(nom, 'ce niveau n\'a aucun exercice qui fasse afficher un texte'); return; }
