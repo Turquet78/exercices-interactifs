@@ -7937,3 +7937,54 @@ Les contrôles des écrans (`pythonIfElse`, `pythonSamoussa`,
 une liste qui propose exactement ses choix, qu'aucun champ à écrire ne
 reste dans le programme, et rejouent la copie juste, fausse, vide et le
 soutien avec des options.
+
+## {python-if-qcm-une} — un QCM d'une seule question (6.7.13) ; et des QCM variés dès la première question (30 novembre 2026, v772 — 769 à 771 pris pendant la file)
+
+Deux demandes de Turquet le même jour : « en seconde faire un exercice comme
+le 6.7.11 mais avec une seule question, donc le programme s'arrête au bout de
+10 lignes », puis « dans tous les qcm de tous les exercices python du site
+proposer des questions variées et simples dès la première question ».
+
+**Le 6.7.13 est le 6.7.11 sur un QCM d'une question.** Même moteur
+(`renderPQM`, `pqmExecuter`, `checkPQM`, `pqmProg`), qui lit son écran dans
+`pqmK()` : `pqm` (deux questions) ou `pqu` (une seule). Le programme a
+10 lignes — `note = 0`, la question, ses propositions, l'`input`, le `if` et
+ses deux lignes, le `else` et la sienne, « Tu as … points. ». Il a son écran
+(`#scr-pqu`), son identité, son rappel (`RAP_PQU`, celui du 6.7.11 : il ne dit
+pas ce que fait `note = note + 1`, c'est la question), ses questions à l'IA ;
+le contexte du modèle (`ctxPqm`) compte les questions du QCM. Il vient en
+DERNIER dans le sous-thème, après {python-qcm} : aucun numéro ne bouge.
+Séance : 3 questions (`PQU_NB`), `dmNbQuestions()` l'allonge. Déclaré comme
+le 6.7.11 dans `tests/profils.js` (soutien en direct, pause hors d'atteinte,
+tables, encadré du haut).
+
+**Une réserve commune de questions simples, `QCM_SIMPLES`**, avant le 6.7.9 :
+seize questions courtes (7 fois 8, les côtés d'un hexagone, les pattes d'une
+araignée, les mois d'une année…), la bonne lettre répartie entre a, b, c et d,
+sans apostrophe droite ni guillemet (les textes vont tels quels dans un
+`print("…")`). Le cheval blanc d'Henri IV et la capitale de la France y sont
+deux questions parmi les autres. Elle sert le 6.7.10 (`PQO_QCM`), les 6.7.11
+et 6.7.13 (`PQM_QUIZ`, ses lignes au format `[question, propositions,
+lettre]`) et le départ du 6.7.12.
+
+**Plus rien n'est épinglé en tête dans les QCM.** Avant, la première question
+était toujours celle du PDF. Désormais :
+* au 6.7.10, l'ordre des questions est mélangé en entier ;
+* aux 6.7.11 et 6.7.13, la réserve est mélangée, puis coupée en QCM :
+  aucune question ne revient dans la séance ;
+* au 6.7.9 (moteur PZR, une faute par situation), `PZR.pqe.melange` tire
+  la première situation comme les autres. Les exercices « réparer » du 6.3,
+  qui ne sont pas des QCM, gardent leur fiche en tête ;
+* au 6.7.12, le programme à exécuter puis à modifier pose deux questions de
+  la réserve (`pqpProgDe`), hors des questions du modèle vert
+  (`pqpReserve`). Il est rangé dans la question (`q.base`). Le juge
+  (`pqpDiag(src, base)`) compare la copie à CE départ pour dire « rien
+  modifié », et refuse une question gardée du départ. `PQP_PROG`, le PDF,
+  reste la référence des bancs et le départ d'une séance ancienne reprise.
+
+Les bancs suivent : la première question doit VARIER (au moins 4 premières
+différentes en 60 séances au 6.7.10, 3 au 6.7.9 ; au 6.7.11, chaque question
+de la réserve ouvre une séance en 300 séances), et le banc de l'écran répond
+avec les lettres lues dans la question tirée, plus avec « d » puis « c ».
+Ce qu'aucun banc ne voit : qu'une question soit « simple » pour un élève de
+Seconde. C'est une affaire de relecture.
