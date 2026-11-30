@@ -2376,25 +2376,39 @@
   .snh-cor b{color:#14532d}
   .snh-sel{appearance:auto;font-family:Nunito,system-ui,sans-serif;font-size:1rem;font-weight:700;color:var(--ink);background:#E5E7EB;border:2px solid #9CA3AF;border-radius:6px;padding:4px 6px;max-width:100%}
   .snh-sel:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,80,200,.16);outline:none}
-  .snh-schema{display:flex;flex-direction:column;gap:8px;align-items:center;overflow-x:auto;padding:10px;background:#fff;border:1.5px solid #CBD5E1;border-radius:12px}
-  .snh-schema-l{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
-  .snh-schema-g{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-  .snh-fl{font-size:1.3rem;color:var(--blue)}
-  .snh-flc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .snh-schema{display:flex;justify-content:safe center;overflow-x:auto;padding:14px 10px;background:#fff;border:1.5px solid #CBD5E1;border-radius:12px}
   .snh-dt{border-collapse:collapse;font-family:Arial,system-ui,sans-serif;font-size:.95rem;background:#fff}
-  .snh-dt th{background:#FFF3A6;border:1.5px solid #111;padding:3px 8px;font-weight:600}
-  .snh-dt td{border:1.5px solid #111;padding:3px 8px;text-align:center}
-  .snh-dt tr.snh-desc th{box-shadow:inset 0 -3px 0 #3BA0E0}
-  .snh-dt td.snh-val{outline:2.5px solid #E0332F;outline-offset:-3px;border-radius:4px}
-  .snh-dt tr.snh-obj td{box-shadow:inset 0 3px 0 #2FA84F,inset 0 -3px 0 #2FA84F}
-  .snh-deux{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
-  .snh-deux .snh-col{display:flex;flex-direction:column;gap:6px;align-items:center}
-  .snh-acc{font-size:5.5rem;line-height:1;font-weight:300}
+  .snh-dt th{background:#FFF3A6;border:2px solid #111;padding:4px 9px;font-weight:700;text-align:center}
+  .snh-dt td{border:2px solid #111;padding:4px 9px;text-align:center;white-space:nowrap}
+  .snh-dt th.snh-gc,.snh-dt td.snh-gc{border:none;background:transparent;padding:4px 6px 4px 0;text-align:right;white-space:nowrap;font-weight:400}
+  .snh-dt tr.snh-lab td{border:none;padding:0 0 12px;text-align:center}
+  .snh-gc .snh-flc{display:inline-flex;align-items:center;gap:6px}
+  .snh-gc svg{display:block;flex:0 0 auto}
+  .snh-schema .snh-sel{max-width:none;width:17em;flex:0 0 auto}
+  .snh-schema>*{flex:0 0 auto}
+  /* les lignes entourées : la couleur PREND la bordure (4 px l'emporte sur les 2 px noirs) */
+  .snh-dt .hl{border-top:4px solid var(--hl);border-bottom:4px solid var(--hl)}
+  .snh-dt .hl-g{border-left:4px solid var(--hl)}
+  .snh-dt .hl-d{border-right:4px solid var(--hl)}
+  .snh-dt .snh-val{box-shadow:inset 0 0 0 4px #E0332F}
+  .snh-voy{display:grid;grid-template-columns:auto auto 34px auto;column-gap:12px;row-gap:8px;align-items:start}
+  .snh-voy .snh-v-sel{text-align:center;align-self:end}
+  .snh-voy .snh-v-acc{align-self:stretch;position:relative;width:34px}
+  .snh-voy .snh-v-acc svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+  .snh-voy .snh-v-base{align-self:center}
+  .snh-vbloc{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .snh-vbloc .snh-video{margin:0;flex:1 1 340px;max-width:560px}
+  .snh-qr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem;line-height:1.3;text-align:center;width:150px}
+  .snh-qr img{width:130px;height:130px;image-rendering:pixelated;border:1px solid #CBD5E1;border-radius:6px;background:#fff}
+  .snh-aide{margin:0;padding:10px 14px;background:#F4F7FF;border:1.5px solid #C7D4F5;border-radius:10px;line-height:1.5}
+  .snh-aide p{margin:0 0 6px}
+  .snh-aide .snh-ex{margin:6px 0 0;padding:6px 10px;background:#fff;border-left:4px solid #8FA6E8;border-radius:6px}
+  .snh-in::placeholder{color:#94A3B8;font-style:italic}
   .snh-note{font-family:"Fredoka";font-weight:600;font-size:1.3rem;text-align:center}
   .snh-note b{font-size:1.6rem;color:var(--blue-dark)}
   .snh-pires{margin:6px 0 0;padding-left:1.3em;text-align:left}
   .snh-pires a{cursor:pointer;text-decoration:underline}
-  @media(max-width:640px){ .snh-tab th.snh-cdate{width:28%} .snh-date img{max-height:70px} .snh-tab td{padding:3px} .snh-in{font-size:.98rem} .snh-dt{font-size:.8rem} .snh-acc{font-size:4rem} }
+  @media(max-width:640px){ .snh-tab th.snh-cdate{width:28%} .snh-date img{max-height:70px} .snh-tab td{padding:3px} .snh-in{font-size:.98rem} .snh-dt{font-size:.8rem} .snh-qr{width:120px} .snh-qr img{width:110px;height:110px} .snh-schema .snh-sel{width:12em} }
   /* ===== 9.13 — Résoudre une équation ligne par ligne, sans étapes imposées (eqw) ===== */
   .eqw-depart{font-size:1.5rem}
   .eqw-g{display:grid;grid-template-columns:auto auto auto auto;column-gap:.45em;row-gap:12px;align-items:center}
@@ -10552,7 +10566,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=769;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=771;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -94946,6 +94960,7 @@ function eqxNettoie(s){ return String(s==null?'':s).replace(/\s+/g,'').replace(/
 /* un nombre écrit par l'élève : entier, décimal (virgule ou point) ou fraction a/b */
 function eqxNum(s){
   const v=eqxNettoie(s);
+  if(v.indexOf('=')>=0) return eqxValeur(s);   /* « 21/3=7 » : un calcul suivi de son résultat, chaque membre de même valeur */
   let m=/^([+-]?\d+(?:\.\d+)?)$/.exec(v); if(m) return parseFloat(m[1]);
   m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(v); if(m && +m[2]!==0) return parseInt(m[1],10)/parseInt(m[2],10);
   return NaN;
@@ -95157,7 +95172,8 @@ function eqxCheck(k, live){
   const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:S.juste(c,el,q), vide:eqxVide(el)}; });
   const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
   const etFaux=eqxEtapesJuge(k, q), etPourquoi=eqxEtapesPourquoi(etFaux, k, q);
-  const pourquoi=[S.pourquoi(q, subs), etPourquoi].filter(Boolean).join(' ');
+  const f1=eqxPremiere(subs), chf=(f1 && f1.el.classList.contains('eqx-chin'))?eqxChainePourquoi(f1.el.value):'';   /* « 90/6=14 » : la chaîne fausse se nomme d'abord */
+  const pourquoi=[chf||S.pourquoi(q, subs), etPourquoi].filter(Boolean).join(' ');
   const donne=subs.map(function(s){ return s.c.nom+' : '+(s.vide?'?':String(s.el.value).trim()); }).join(' ; ');
   subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
   eqxMiroirs(k+'Host'); if(S.maj) S.maj(q, true);
@@ -95222,8 +95238,7 @@ function eqnGen(type){
 EQX.eqn={
   id:'equation-nombre-solutions',
   build:function(){
-    const nb=dmNbQuestions(6), base=eqxMelange(['une','aucune','infinie']), types=[];
-    while(types.length<nb) types.push.apply(types, types.length?eqxMelange(['une','aucune','infinie']):base);
+    const nb=dmNbQuestions(6), types=eqxAlterne(['une','aucune','infinie'], nb);
     const qs=[];
     types.slice(0,nb).forEach(function(ty){ qs.push(distincte(qs, function(){ return eqnGen(ty); }, function(x){ return eqxEqT(x.G,x.D); })); });
     return qs;
@@ -95249,7 +95264,7 @@ EQX.eqn={
       +'<p class="eqx-p">On regroupe les termes en <i>x</i> à gauche et les nombres à droite :</p>'
       +'<div class="eqx-l">'+eqxInput('eqn-A','le nombre devant x, une fois les termes regroupés')+'<span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-B','le nombre de droite, une fois les nombres regroupés')+'</div>'
       +'<p class="eqx-p">Donc l’équation a '+eqxSelect('eqn-N','le nombre de solutions de l’équation',EQN_CHOIX)+'</p>'
-      +'<div class="eqx-l" id="eqn-Srow" hidden><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-S','la solution x')+'</div>'
+      +'<div class="eqx-l" id="eqn-Srow" hidden><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   /* la ligne de la solution ne se montre que si l'élève a choisi « une seule
@@ -95429,8 +95444,7 @@ function eqzFracBrute(n,d){
 EQX.eqz={
   id:'equation-trouver-erreur',
   build:function(){
-    const nb=dmNbQuestions(5), es=[];
-    while(es.length<nb) es.push.apply(es, eqxMelange([1,2,3,4,5]));
+    const nb=dmNbQuestions(5), es=eqxAlterne([1,2,3,4,5], nb);
     const qs=[]; es.slice(0,nb).forEach(function(e){ qs.push(distincte(qs, function(){ return eqzGen(e); }, function(x){ return x.a+'/'+x.b+'/'+x.c+'/'+x.d; })); });
     return qs;
   },
@@ -95450,7 +95464,7 @@ EQX.eqz={
       +'<div class="eqx-copie">'+L.map(function(l,i){ return '<div class="eqx-cl"><span class="eqx-num">'+'①②③④'.charAt(i)+'</span>'+l+'</div>'; }).join('')+'</div>'
       +'<p class="eqx-p">L’erreur est à la '+eqxSelect('eqz-L','la ligne fausse',[['1','ligne ①'],['2','ligne ②'],['3','ligne ③'],['4','ligne ④']])+'</p>'
       +'<p class="eqx-p">L’erreur : '+eqxSelect('eqz-E','le genre d’erreur',EQZ_TYPES)+'</p>'
-      +'<div class="eqx-l"><span>La bonne solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqz-S','la bonne solution x')+'</div>'
+      +'<div class="eqx-l"><span>La bonne solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqz-S','la bonne solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   pourquoi:function(q, subs){
@@ -95508,8 +95522,7 @@ EQX.eqp={
   id:'equation-programme-calcul',
   etapes:function(q){ return eqpTermes(q); }, apres:'eqp-E',
   build:function(){
-    const nb=dmNbQuestions(6), ts=[];
-    while(ts.length<nb) ts.push.apply(ts, eqxMelange([0,1,2]));
+    const nb=dmNbQuestions(6), ts=eqxAlterne([0,1,2], nb);
     const qs=[]; ts.slice(0,nb).forEach(function(t){ qs.push(distincte(qs, function(){ return eqpGen(t); }, function(x){ return JSON.stringify(x); })); });
     return qs;
   },
@@ -95537,7 +95550,7 @@ EQX.eqp={
       +'<p class="eqx-p">On note <i>x</i> le nombre choisi au départ. Écris l’équation qui traduit la question :</p>'
       +'<div class="eqx-l">'+eqxInput('eqp-E','l’équation qui traduit la question','eqx-eqin','x + =')+'</div>'
       +eqxEtapesHTML('eqp')
-      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqp-S','la solution x')+'</div>'
+      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqp-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   pourquoi:function(q, subs){
@@ -95584,6 +95597,7 @@ const EQC_SIT=[
     inc:'On note <i>x</i> la longueur du premier côté, en cm.',
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:q.m,x:0},{k:1,x:1},{k:q.n,x:0}], D:[{k:q.P,x:0}]}; },
     fig:function(q){ return eqcFigTriangle(q); },
+    libre:true,   /* les trois côtés s'écrivent dans l'ordre qu'on veut */
     reps:function(q){ return [{lab:'Le premier côté mesure', val:q.x, unite:'cm'}, {lab:'Le deuxième côté mesure', val:q.x+q.m, unite:'cm'}, {lab:'Le troisième côté mesure', val:q.x+q.n, unite:'cm'}]; } },
   { /* 3 — âges */
     gen:function(){ const k=rand(3,5), x=rand(6,14), m=(k-1)*x; if(m<20 || m>40) return null; return {p:3, k:k, m:m, x:x}; },
@@ -95653,8 +95667,20 @@ function eqcFigRectangle(q){
 }
 function eqcFig(q){ const S=EQC_SIT[q.p]; return S.fig?'<div class="eqc-fig-cadre">'+S.fig(q)+'</div>':''; }
 function eqcGen(p){ for(let i=0;i<500;i++){ const q=EQC_SIT[p].gen(); if(q) return q; } return EQC_SIT[p].gen() || {p:5, S:33, x:10}; }
+/* Tous les types d'un exercice, à la suite : chaque tour les passe tous, dans
+   un ordre tiré, et deux questions qui se suivent n'ont jamais le même type
+   (pas même à la jonction de deux tours, quand la séance en compte plus). */
+function eqxAlterne(types, nb){
+  const out=[];
+  while(out.length<nb){
+    const t=eqxMelange(types);
+    if(out.length && t.length>1 && t[0]===out[out.length-1]){ const j=rand(1,t.length-1), x=t[0]; t[0]=t[j]; t[j]=x; }
+    out.push.apply(out, t);
+  }
+  return out.slice(0,nb);
+}
 function eqcBuild(nb){
-  const ps=[]; while(ps.length<nb) ps.push.apply(ps, eqxMelange(EQC_SIT.map(function(s,i){ return i; })));
+  const ps=eqxAlterne(EQC_SIT.map(function(s,i){ return i; }), nb);
   const qs=[]; ps.slice(0,nb).forEach(function(p){ qs.push(distincte(qs, function(){ return eqcGen(p); }, function(x){ return JSON.stringify(x); })); });
   return qs;
 }
@@ -95663,6 +95689,20 @@ function eqcEq(q){ return EQC_SIT[q.p].eq(q); }
    (les trois côtés, les deux dimensions, les trois nombres) */
 function eqcReps(q){ return EQC_SIT[q.p].reps(q); }
 const EQC_VID=['eqc-V','eqc-V2','eqc-V3'];
+/* Les réponses d'une situation « libre » (les trois côtés d'un triangle) se
+   jugent sans ordre : chaque case prend, dans l'ordre des cases, une valeur
+   attendue pas encore prise ; une case fausse ou vide reçoit en correction la
+   première valeur restée libre. Ailleurs, chaque case a sa valeur. */
+function eqcAffecte(q){
+  const v=eqcReps(q).map(function(r){ return r.val; });
+  if(!EQC_SIT[q.p].libre) return v.map(function(x,i){ const el=$(EQC_VID[i]); return {ok:!!el && eqxEgal(eqxValeur(el.value), x), bon:x}; });
+  const pris=v.map(function(){ return false; });
+  const out=v.map(function(x,i){ const el=$(EQC_VID[i]); const val=el?eqxValeur(el.value):NaN;
+    const j=v.findIndex(function(y,k){ return !pris[k] && eqxEgal(val, y); });
+    if(j>=0){ pris[j]=true; return {ok:true, bon:v[j]}; } return {ok:false, bon:null}; });
+  out.forEach(function(o){ if(!o.ok){ const j=pris.indexOf(false); pris[j]=true; o.bon=v[j]; } });
+  return out;
+}
 function eqcMinus(l){ return l.replace(/^(Le|La|Les|Ils|Elles)(?= )/, function(m){ return m.toLowerCase(); }); }
 function eqcRepT(r){ return r.lab+' '+eqxNb(r.val)+(r.unite?' '+r.unite:''); }
 EQX.eqc={
@@ -95672,13 +95712,13 @@ EQX.eqc={
   cases:function(q){ const t=eqcEq(q); return [
     {id:'eqc-E', nom:'équation', bon:eqxEqT(t.G,t.D)},
     {id:'eqc-S', nom:'x', bon:eqxNb(q.x)},
-  ].concat(eqcReps(q).map(function(r,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(r.val)}; })); },
+  ].concat(eqcAffecte(q).map(function(a,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(a.bon)}; })); },
   juste:function(c, el, q){
     if(!el) return false;
     const t=eqcEq(q);
     if(c.nom==='équation') return eqxEquationJuste(el.value, t.G, t.D);
     if(c.nom==='x') return eqxEgal(eqxValeur(el.value), q.x);
-    return eqxEgal(eqxValeur(el.value), eqcReps(q)[c.i].val);
+    return eqcAffecte(q)[c.i].ok;
   },
   instr:function(q){ return EQC_SIT[q.p].txt(q); },
   html:function(q){
@@ -95703,7 +95743,7 @@ EQX.eqc={
   reponse:function(q){ const t=eqcEq(q); return eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+' ; '+eqcReps(q).map(eqcRepT).join(' ; '); },
   ctx:function(q){ const t=eqcEq(q), S=EQC_SIT[q.p], v=eqcReps(q);
     return 'L’élève met en équation un problème concret : « '+S.txt(q).replace(/<[^>]+>/g,'')+' » '+S.inc.replace(/<[^>]+>/g,'')+' '
-      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' ». '
+      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' »'+(S.libre?' (les valeurs dans l’ordre qu’il veut)':'')+'. '
       +'Réponse attendue, STRICTEMENT SECRÈTE : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+', '+v.map(eqcRepT).join(' ; ')+'. '
       +'Les erreurs classiques : multiplier le mauvais nombre par x (le prix fixe au lieu du prix par séance), se tromper de signe (une cuve qui se vide), oublier un terme (un rectangle a quatre côtés : deux largeurs x et deux longueurs, sans parenthèses x + x + m + x + x + m).';
   }
@@ -95753,8 +95793,7 @@ EQX.eqk={
   id:'equation-choisir-traduction',
   etapes:function(q){ return eqcEq(q); }, apres:'eqk-C',
   build:function(){
-    const nb=dmNbQuestions(EQC_SIT.length), ps=[];   /* chaque situation une fois */
-    while(ps.length<nb) ps.push.apply(ps, eqxMelange(EQC_SIT.map(function(s,i){ return i; })));
+    const nb=dmNbQuestions(EQC_SIT.length), ps=eqxAlterne(EQC_SIT.map(function(s,i){ return i; }), nb);   /* chaque situation une fois */
     const qs=[]; ps.slice(0,nb).forEach(function(p){ qs.push(distincte(qs, function(){ return eqkGen(p); }, function(x){ return JSON.stringify(eqcEq(x)); })); });
     return qs;
   },
@@ -95774,7 +95813,7 @@ EQX.eqk={
       +'<p class="eqx-p">L’équation qui traduit l’énoncé est l’équation '+eqxSelect('eqk-C','l’équation qui traduit l’énoncé',EQK_LET.map(function(l){ return [l,l]; }))+'</p>'
       +'<p class="eqx-p eqk-attente" id="eqk-attente">Choisis d’abord la bonne équation : la résolution s’ouvre quand la case est bleue.</p>'
       +eqxEtapesHTML('eqk')
-      +'<div class="eqx-l"><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqk-S','la solution x')+'</div>'
+      +'<div class="eqx-l"><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqk-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   /* la case qui nomme l'équation se juge dès le choix, dans tous les modes :
@@ -96407,11 +96446,13 @@ function snhJuge(c){
   const p=snhIdees(v, c.idees), ok=p>=SNH_TEXTE_SEUIL-1e-9;
   return {c:c, el:el, vide:false, ok:ok, part:ok?1:p/2};
 }
-function snhVideoHTML(id, titre, src, lien){
-  return '<div class="snh-video" id="'+id+'" role="button" tabindex="0" data-src="'+esc(src)+'" aria-label="Regarder la vidéo « '+esc(titre)+' »"'
+function snhVideoHTML(id, titre, src, lien, qr){
+  return '<div class="snh-vbloc"><div class="snh-video" id="'+id+'" role="button" tabindex="0" data-src="'+esc(src)+'" aria-label="Regarder la vidéo « '+esc(titre)+' »"'
     +' onclick="snhVideo(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();snhVideo(this);}">'
     +'<span class="snh-play">▶</span><span>Cliquer ici pour regarder la vidéo<br>« '+esc(titre)+' »</span></div>'
-    +'<a class="snh-lien" href="'+esc(lien)+'" target="_blank" rel="noopener">ou l’ouvrir dans un nouvel onglet ↗</a>';
+    +'<div class="snh-qr"><img src="'+qr+'" alt="'+esc('un QR code qui ouvre la vidéo « '+titre+' »')+'" width="130" height="130">'
+    +'<span>ou scanner ce code avec un téléphone</span>'
+    +'<a class="snh-lien" href="'+esc(lien)+'" target="_blank" rel="noopener">ou l’ouvrir dans un nouvel onglet ↗</a></div></div>';
 }
 function snhVideo(el){
   if(!el || el.classList.contains('snh-joue')) return;
@@ -96426,13 +96467,14 @@ function snhCadre(k){ const x=SNH_CADRES.filter(function(c){ return c.k===k; })[
 function snhHTML(){
   const lignes=SNH_LIGNES.map(function(l){
     return '<tr><td><div class="snh-date"><span>'+l.an+'</span><img src="'+l.img+'" alt="'+esc(l.alt)+'" loading="lazy"></div></td>'
-      +'<td><textarea class="snh-in pts-case" id="snh-ev-'+l.an+'" aria-label="'+esc('l’événement de '+l.an)+'"></textarea></td>'
-      +'<td><textarea class="snh-in pts-case" id="snh-sy-'+l.an+'" aria-label="'+esc('la synthèse de '+l.an)+'"></textarea></td></tr>';
+      +'<td><textarea class="snh-in pts-case" id="snh-ev-'+l.an+'" aria-label="'+esc('l’événement de '+l.an)+'" placeholder="Qui ? Quoi ? (une invention, un nom…)"></textarea></td>'
+      +'<td><textarea class="snh-in pts-case" id="snh-sy-'+l.an+'" aria-label="'+esc('la synthèse de '+l.an)+'" placeholder="Ce que c’est, ce que cela a changé…"></textarea></td></tr>';
   }).join('');
   const defs=SNH_DEFS.map(function(d){
     return '<div class="snh-def"><label for="snh-def-'+d.k+'">'+esc(d.titre)+' :</label>'
       +'<textarea class="snh-in pts-case" id="snh-def-'+d.k+'" aria-label="'+esc('la définition : '+d.titre)+'"></textarea></div>';
   }).join('');
+  const fl=function(c){ return '<svg width="38" height="20" viewBox="0 0 38 20" aria-hidden="true"><path d="M2 6.5h22V2l12 8-12 8v-4.5H2z" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round"/></svg>'; };
   const voyages=function(col, l){
     return '<table class="snh-dt"><tr><th>Nom</th><th>'+col+'</th><th>Date</th></tr>'
       +[['Vacances papy','19/12/1960'],['New-York','17/05/1901'],['Ski 2019','01/01/2019'],['Vacances 2018','05/06/2018']].map(function(r,i){
@@ -96442,29 +96484,32 @@ function snhHTML(){
     +'<p class="snh-titre">Thème II : Données structurées<br>Chapitre 1 : historique, généralités</p>'
     +'<h3 class="snh-partie">I. Repères historiques</h3>'
     +'<p class="snh-p">Compléter le tableau suivant en vous appuyant sur la vidéo « Découvrons l’histoire des données » (Delagrave).</p>'
-    +snhVideoHTML('snh-video1','Découvrons l’histoire des données', SNH_VIDEO_HISTOIRE, SNH_VIDEO_HISTOIRE_LIEN)
+    +snhVideoHTML('snh-video1','Découvrons l’histoire des données', SNH_VIDEO_HISTOIRE, SNH_VIDEO_HISTOIRE_LIEN, 'dessins/secondes/snt-qr-histoire.webp')
+    +'<div class="snh-aide"><p><b>Événement</b> : ce qui s’est passé cette année-là, en une phrase — <em>qui</em> a fait <em>quoi</em> (une invention, une nouveauté, un nom qui apparaît).</p>'
+      +'<p><b>Synthèse</b> : ce que c’est, ou ce que cela a apporté, en une phrase — un chiffre, une caractéristique, ce que cela a permis ou remplacé.</p>'
+      +'<p class="snh-ex"><b>Exemple</b>, avec une date qui n’est pas dans le tableau — <b>1971</b>.<br>Événement : « Ray Tomlinson envoie le premier courrier électronique entre deux ordinateurs. »<br>Synthèse : « On peut échanger des messages par le réseau : c’est l’ancêtre de la messagerie d’aujourd’hui. »</p></div>'
     +'<table class="snh-tab"><tr><th class="snh-cdate">Date</th><th>Événement</th><th>Synthèse</th></tr>'+lignes+'</table>'
     +'<h3 class="snh-partie">II. La structure des données</h3>'
     +'<p class="snh-p"><b>a)</b> Visionner la vidéo sur les données structurées, puis définir les termes ci-dessous.</p>'
-    +snhVideoHTML('snh-video2','Données, comment les manipuler ?', SNH_VIDEO_STRUCTURE, SNH_VIDEO_STRUCTURE_LIEN)
+    +snhVideoHTML('snh-video2','Données, comment les manipuler ?', SNH_VIDEO_STRUCTURE, SNH_VIDEO_STRUCTURE_LIEN, 'dessins/secondes/snt-qr-structure.webp')
     +defs
     +'<p class="snh-p"><b>b)</b> Compléter les cadres grisés à l’aide des termes définis au a).</p>'
-    +'<div class="snh-schema">'
-      +'<div>'+snhCadre('c-haut')+'</div>'
-      +'<div class="snh-schema-l"><div class="snh-schema-g">'
-        +'<span class="snh-flc">'+snhCadre('c-desc')+' <span class="snh-fl" style="color:#3BA0E0">➜</span></span>'
-        +'<span class="snh-flc">'+snhCadre('c-val')+' <span class="snh-fl" style="color:#E0332F">➜</span></span>'
-        +'<span class="snh-flc">'+snhCadre('c-obj')+' <span class="snh-fl" style="color:#2FA84F">➜</span></span></div>'
-      +'<table class="snh-dt"><tr class="snh-desc"><th>Nom</th><th>Capitale</th><th>Hymne</th><th>Superficie (km²)</th></tr>'
-        +'<tr><td class="snh-val">France</td><td>Paris</td><td>La Marseillaise</td><td>632 734</td></tr>'
-        +'<tr><td>Chine</td><td>Pékin</td><td>La marche des volontaires</td><td>9 596 961</td></tr>'
-        +'<tr><td>États-Unis</td><td>Washington</td><td>The star spangled banner</td><td>9 833 517</td></tr>'
-        +'<tr class="snh-obj"><td>Argentine</td><td>Buenos Aires</td><td>Himno nacional argentino</td><td>2 791 810</td></tr></table>'
-      +'</div></div>'
-    +'<div class="snh-schema"><div class="snh-deux">'
-      +'<div class="snh-col">'+snhCadre('c-t1')+voyages('Pays',['France','États-Unis','France','France'])+'</div>'
-      +'<div class="snh-col">'+snhCadre('c-t2')+voyages('Paysage',['Montagne','Ville','Montagne','Plage'])+'</div>'
-      +'<span class="snh-acc" aria-hidden="true">}</span>'+snhCadre('c-base')
+    +'<div class="snh-schema"><table class="snh-dt">'
+      +'<tr class="snh-lab"><td class="snh-gc"></td><td colspan="4">'+snhCadre('c-haut')+'</td></tr>'
+      +'<tr style="--hl:#3BA0E0"><th class="snh-gc"><span class="snh-flc">'+snhCadre('c-desc')+fl('#3BA0E0')+'</span></th>'
+        +'<th class="hl hl-g">Nom</th><th class="hl">Capitale</th><th class="hl">Hymne</th><th class="hl hl-d">Superficie (km²)</th></tr>'
+      +'<tr><td class="snh-gc"><span class="snh-flc">'+snhCadre('c-val')+fl('#E0332F')+'</span></td>'
+        +'<td class="snh-val">France</td><td>Paris</td><td>La Marseillaise</td><td>632 734</td></tr>'
+      +'<tr><td class="snh-gc"></td><td>Chine</td><td>Pékin</td><td>La marche des volontaires</td><td>9 596 961</td></tr>'
+      +'<tr><td class="snh-gc"></td><td>États-Unis</td><td>Washington</td><td>The star spangled banner</td><td>9 833 517</td></tr>'
+      +'<tr style="--hl:#2FA84F"><td class="snh-gc"><span class="snh-flc">'+snhCadre('c-obj')+fl('#2FA84F')+'</span></td>'
+        +'<td class="hl hl-g">Argentine</td><td class="hl">Buenos Aires</td><td class="hl">Himno nacional argentino</td><td class="hl hl-d">2 791 810</td></tr>'
+    +'</table></div>'
+    +'<div class="snh-schema"><div class="snh-voy">'
+      +'<div class="snh-v-sel">'+snhCadre('c-t1')+'</div><div class="snh-v-sel">'+snhCadre('c-t2')+'</div><div></div><div></div>'
+      +voyages('Pays',['France','États-Unis','France','France'])+voyages('Paysage',['Montagne','Ville','Montagne','Plage'])
+      +'<div class="snh-v-acc" aria-hidden="true"><svg viewBox="0 0 34 200" preserveAspectRatio="none"><path d="M5 3C17 3 16 12 16 30V84C16 94 19 100 29 100C19 100 16 106 16 116V170C16 188 17 197 5 197" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>'
+      +'<div class="snh-v-base">'+snhCadre('c-base')+'</div>'
     +'</div></div>'
     +'</div>';
 }
@@ -96622,6 +96667,11 @@ function eqwJugeLigne(g, d, q){
   const r={vide:!g && !d, demi:(!g)!==(!d)};
   if(r.vide || r.demi) return r;
   const net=function(s){ return s.replace(/÷/g,'/').replace(/:/g,'/'); };
+  /* un membre peut être un calcul suivi de son résultat, « 32/8=4 » : chaque
+     maillon doit valoir le même, et la ligne se lit avec le dernier */
+  const gc=eqxChaine(net(g)), dc=eqxChaine(net(d));
+  if(gc==null || dc==null){ r.chaine=eqxChainePourquoi(gc==null?net(g):net(d)); return r; }
+  g=gc; d=dc;
   const e=eqxLitEquation(net(g)+'='+net(d));
   r.lue=!!e;
   if(!e || Math.abs(e.A)<1e-9) return r;
@@ -96634,7 +96684,7 @@ function eqwJugeLigne(g, d, q){
 }
 function eqwRangee(i, val, cls){
   const v=val||['',''], dis=cls?' disabled':'', c=cls?' '+cls:'';
-  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + /"'
+  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + / ="'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(cote==='g'?'membre de gauche':'membre de droite')+' de la ligne '+(i+1)+'"'
     +(x?' value="'+esc(x)+'"':'')+dis+'>'; };
   return '<div class="eqw-rg" data-i="'+i+'"'+(i>0?' data-facultatif':'')+'><span class="eqw-lab">Donc :</span>'
@@ -96693,6 +96743,7 @@ function checkEqwAnswer(live){
   const derniere=ecrites[ecrites.length-1];
   const okLignes=ecrites.length>0 && ecrites.every(function(l){ return l.juste; });
   const okFin=!!(derniere && derniere.fin);
+  const reste=function(v){ const c=eqxChaine(String(v)); return c==null?String(v).trim():c; };
   const nCorrect=(okLignes?1:0)+(okFin?1:0), allOk=nCorrect===2;
   /* le pourquoi : la première ligne fausse, ou la fin qui manque */
   const fausse=ecrites.find(function(l){ return !l.juste; });
@@ -96701,11 +96752,12 @@ function checkEqwAnswer(live){
   if(!ecrites.length) pourquoi='Tu n’as écrit aucune ligne — la correction en propose une, en vert.';
   else if(fausse){
     if(fausse.demi) pourquoi='La ligne '+num(fausse)+' n’a qu’un membre : écris ce qui vient avant le « = » ET ce qui vient après.';
+    else if(fausse.chaine) pourquoi='À la ligne '+num(fausse)+', '+fausse.chaine;
     else if(!fausse.lue) pourquoi='Je n’arrive pas à lire la ligne '+num(fausse)+' : écris-la avec x, des nombres, les signes + et −, × ou / (une division par un nombre), sans parenthèses.';
     else pourquoi='La ligne '+num(fausse)+' n’est pas équivalente à l’équation de départ'+(fausse.sol!=null && Math.abs(fausse.sol*100-Math.round(fausse.sol*100))<1e-9?' : elle a pour solution x = '+eqxNb(fausse.sol)+', l’équation de départ x = '+eqxNb(S)+'.':', elle n’a pas la même solution.')
       +' Un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe de l’autre côté en division.';
   }
-  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+derniere.d.value.trim()+')':'')+'.';
+  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+reste(derniere.d.value)+')':'')+'.';
   /* les couleurs : la ligne juste en bleu, la fausse en rouge, une case vide jamais */
   lignes.forEach(function(l){
     if(l.vide){ eqwMarque(l.g); eqwMarque(l.d); return; }
