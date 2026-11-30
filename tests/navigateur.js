@@ -17231,7 +17231,7 @@ if(require.main === module) (async () => {
       const avecTables = new Set(), sansTables = new Set();
       const svgSelectionnables = []; let nSvgVus = 0, nMfVus = 0;
       const corPyCopiables = [], enoncePyBloque = []; let nCorPy = 0;
-      const casesEntreeMuettes = []; let nCasesEntree = 0;
+      const casesEntreeMuettes = [], casesEntreeSansBouton = []; let nCasesEntree = 0;
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
       for(const id of ids){
         for(const mode of ['train', 'soutien']){
@@ -18168,7 +18168,7 @@ if(require.main === module) (async () => {
               const on = document.querySelector('section.screen.on'); if(!on) return null;
               const CASE = 'input[aria-label="ta réponse à la question du programme"]';
               const vis = e => !!(e && e.isConnected && e.getClientRects().length);
-              const res = { n: 0, manque: [] };
+              const res = { n: 0, manque: [], sansBouton: [] };
               const boutons = [...on.querySelectorAll('button')].filter(b => vis(b) && !b.disabled && /^\s*▶/.test(b.textContent || ''));
               for(const b of boutons){
                 if(!b.isConnected || b.disabled) continue;
@@ -18180,12 +18180,23 @@ if(require.main === module) (async () => {
                   const p = inp.parentElement, apres = p ? getComputedStyle(p, '::after').content || '' : '';
                   const ok = /Appuyer sur la touche Entrée pour valider\./.test(apres);
                   if(!ok) res.manque.push((inp.id || inp.className) + ' dans ' + (p ? (p.id || p.className || p.tagName) : '?') + ' : ::after ' + apres.slice(0, 40));
+                  /* …ET UN BOUTON « ⏎ Entrée » qui la suit et envoie la
+                     réponse (#console-bouton-entree, capture du 6.7.12) */
+                  const bt = inp.nextElementSibling;
+                  if(!bt || bt.tagName !== 'BUTTON' || !vis(bt)){ res.sansBouton.push((inp.id || inp.className) + ' : aucun bouton à côté'); continue; }
+                  if(!res.boutonEssaye){ res.boutonEssaye = true;
+                    const avantTxt = p ? p.textContent : '';
+                    inp.value = '1'; bt.click();
+                    await new Promise(r => setTimeout(r, 120));
+                    if(inp.isConnected && p && p.textContent === avantTxt && inp.value === '1') res.sansBouton.push((inp.id || inp.className) + ' : le bouton n\'envoie rien');
+                  }
                 }
               }
               return res;
             });
             if(ent){ nCasesEntree += ent.n;
-              if(ent.manque.length) casesEntreeMuettes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + ent.manque[0]); }
+              if(ent.manque.length) casesEntreeMuettes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + ent.manque[0]);
+              if(ent.sansBouton.length) casesEntreeSansBouton.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + ent.sansBouton[0]); }
             /* UNE CASE D'UN PROGRAMME PYTHON GRANDIT POUR MONTRER TOUT LE
                TEXTE QUI Y EST ÉCRIT (#cases-texte-grandissent, demande de
                Turquet, novembre 2026, capture du 6.7.3 : « tre le 1er nombre
@@ -18574,6 +18585,9 @@ if(require.main === module) (async () => {
       if(P.pythonConsoles) verifier('à côté de chaque case d\'un input() en attente, la page écrit « Appuyer sur la touche Entrée pour valider. »',
         nCasesEntree > 0 && casesEntreeMuettes.length === 0,
         casesEntreeMuettes.length ? casesEntreeMuettes.slice(0, 4).join(' | ') : (nCasesEntree ? nCasesEntree + ' case(s) relues' : 'aucune case d\'input() ouverte : rien mesuré'));
+      if(P.pythonConsoles) verifier('à côté de chaque case d\'un input() en attente, un bouton « ⏎ Entrée » qui envoie la réponse',
+        nCasesEntree > 0 && casesEntreeSansBouton.length === 0,
+        casesEntreeSansBouton.length ? casesEntreeSansBouton.slice(0, 4).join(' | ') : (nCasesEntree ? nCasesEntree + ' case(s) relues' : 'aucune case d\'input() ouverte : rien mesuré'));
       /* les deux bords : aucune case ne coupe son texte ni ne reste élargie
          une fois effacée, ET le filet a eu à agir quelque part — sans quoi la
          phrase longue ne dépasse aucune case, et le contrôle ne mesure rien */

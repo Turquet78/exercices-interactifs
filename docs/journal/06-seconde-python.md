@@ -7894,3 +7894,30 @@ de ses voisins {python-if-qcm} (6.7.11) et {python-qcm-erreur} (6.7.9).
 La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
+
+## Le bouton « ⏎ Entrée » à côté de TOUTE case d'un input(), et le 6.7.12 sans case de note (novembre 2026, v769)
+
+**Demande de Turquet, sur une capture du 6.7.12** : « il faudrait que le
+bouton Entrée s'affiche à l'écran à côté du champ de saisie de input comme
+dans les autres exercices ». La phrase « Appuyer sur la touche Entrée pour
+valider. » s'écrivait partout (règle CSS commune), mais seuls les exercices
+dont la case est un `.py-entree` (6.3.x) ou un `.pii-in` posaient un bouton ;
+la vingtaine dont la case est un `.pyi-rep` (6.4 à 6.7) n'en avaient pas — et
+sur une tablette sans clavier physique, rien n'envoyait la réponse.
+
+**Le remède est universel** : `#console-bouton-entree` (fin de fichier) guette
+toute case portant l'étiquette commune (« ta réponse à la question du
+programme ») et, si aucun bouton ne la suit, pose un `button.pii-entree`
+qui joue la touche Entrée sur la case — chaque exercice garde son propre
+geste. Son texte « ⏎ Entrée » est un `::before` : le `textContent` de la
+console, que lisent juges et bancs, ne change pas. Le contrôle de la section
+9 (« …un bouton « ⏎ Entrée » qui envoie la réponse ») ouvre chaque case par
+« ▶ », exige le bouton à côté, et en clique un par écran : la case doit
+partir ou la console changer.
+
+**Puis, le même jour, sur une seconde capture** : « sous la fenêtre de la
+console il affiche combien as-tu de points ? alors que ce n'est pas
+demandé ». Le 1) et le 3) du 6.7.12 n'ont plus de case : la question est
+juste quand le QCM a été exécuté jusqu'au bout (`q.fin`), fausse sinon, et le
+message dit la note obtenue. Le programme (`#pqp-prog`) est la seule case
+notée des trois écrans ; le barème reste de 3.
