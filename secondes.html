@@ -5029,6 +5029,11 @@
    copier dans une figure : la règle vaut pour TOUT svg d'un écran d'exercice,
    et le banc navigateur (section 9) l'exige sur chaque exercice ouvert. */
 section.screen svg{-webkit-user-select:none;user-select:none}
+/* UNE PARENTHÈSE QUI ENTOURE UNE CASE EST À SA HAUTEUR (Turquet, novembre
+   2026 : « appliquer cette consigne pour tous les nouveaux exercices du
+   site ») : '<span class="par-case">(</span>' de part et d'autre de la case.
+   Le banc navigateur (section 9) mesure chaque parenthèse collée à une case. */
+.par-case{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 .sv-ax{font-family:'Nunito',sans-serif;font-size:12px;fill:var(--ink-soft);}
 .sv-cf{font-family:'Nunito',sans-serif;font-style:italic;font-weight:800;font-size:16px;fill:var(--green);}
 .sv-curve{fill:none;stroke:var(--green);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;}
@@ -10580,7 +10585,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=773;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=774;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.

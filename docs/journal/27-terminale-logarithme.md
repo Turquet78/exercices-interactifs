@@ -159,6 +159,22 @@ deux visages ; une copie d'une seule case fausse reçoit ses corrections en
 vert et sa case fausse en rouge, la correction à côté. Les hôtes du tableau
 partagé (ids ef-*) se vident désormais à sept.
 
+### Puis les parenthèses de la dérivée, et la règle pour tout le site (v543)
+
+Demande de Turquet (novembre 2026) : « la même chose pour les parenthèses dans
+la dérivée ; appliquer cette consigne pour tous les nouveaux exercices du
+site ». Les parenthèses de « 1 × (□) / 1 × (□) » (le même dénominateur) sont
+hautes à leur tour. La classe `.lnf-par` devient la classe commune `.par-case`,
+posée dans les trois pages — voir `11-aides-et-interface.md`, « Une parenthèse
+qui entoure une case est à sa hauteur ».
+
+Le contrôle universel a attrapé, à sa première exécution dans l'action
+(v555), trois exercices du thème arrivés entre-temps sur `main` : les
+parenthèses de « ( □ ) × □/□ » au 9.1.4, de « − ( □ ) × □ » au 9.1.6 et de
+« x × (□) / Q × (□) » au 9.1.5 étaient des parenthèses de texte. Elles
+passent en `.par-case` ; aucun des trois n'entre dans la liste des
+antérieurs.
+
 ### Puis v′(x) = □/□ en fin de ligne (v550)
 
 Demande de Turquet (novembre 2026), avec une capture de la ligne

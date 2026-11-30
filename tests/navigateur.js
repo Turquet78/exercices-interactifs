@@ -17233,6 +17233,9 @@ if(require.main === module) (async () => {
       const corPyCopiables = [], enoncePyBloque = []; let nCorPy = 0;
       const casesEntreeMuettes = []; let nCasesEntree = 0;
       const casesSansBoutons = []; let nArretsEprouves = 0;
+      /* les parenthèses collées à une case, exercice par exercice (voir
+         « une parenthèse qui entoure une case est à sa hauteur ») */
+      const parsParId = {};
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
       for(const id of ids){
         for(const mode of ['train', 'soutien']){
@@ -17689,6 +17692,66 @@ if(require.main === module) (async () => {
           if(vecs){
             nRangeesVec += vecs.n;
             if(vecs.decales.length) vecsDecales.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vecs.decales[0]);
+          }
+          /* UNE PARENTHÈSE QUI ENTOURE UNE CASE EST À SA HAUTEUR (Turquet,
+             novembre 2026, au 9.1.1 de la Terminale : « que les parenthèses
+             puissent mieux encadrer les cases verticalement » — « appliquer
+             cette consigne pour tous les nouveaux exercices du site »). La
+             parenthèse du texte fait les deux tiers d'une case, qui déborde
+             en haut et en bas. Toute « ( » collée à la gauche d'une case, et
+             toute « ) » collée à sa droite, mesure au moins 85 % de la hauteur
+             de la case — la classe .par-case des trois pages le fait. Les
+             exercices antérieurs à la règle se déclarent (tests/profils.js,
+             parenthesesCases.anterieurs) ; un exercice ajouté demain est
+             couvert sans rien déclarer. */
+          if(mode === 'train'){
+            const pars = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const estCase = e => e.tagName === 'MATH-FIELD' || (e.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|hidden|range|file|color|image|reset)$/i.test(e.type || ''));
+              const vide = x => x.nodeType === 3 && !x.textContent.trim();
+              const voisin = (el, sens) => {
+                let v = sens < 0 ? el.previousSibling : el.nextSibling;
+                while(v && (vide(v) || v.nodeType === 8)) v = sens < 0 ? v.previousSibling : v.nextSibling;
+                if(!v) return null;
+                let t = v;
+                if(t.nodeType === 1){
+                  if(t.matches('input,math-field,select,textarea') || t.querySelector('input,math-field,select,textarea')) return null;
+                  const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), ts = [];
+                  while(w.nextNode()) if(w.currentNode.textContent.trim()) ts.push(w.currentNode);
+                  if(!ts.length) return null;
+                  t = sens < 0 ? ts[ts.length - 1] : ts[0];
+                }
+                if(t.nodeType !== 3) return null;
+                const tx = t.textContent; let i = sens < 0 ? tx.length - 1 : 0;
+                while(i >= 0 && i < tx.length && /\s/.test(tx[i])) i += sens < 0 ? -1 : 1;
+                if(i < 0 || i >= tx.length || tx[i] !== (sens < 0 ? '(' : ')')) return null;
+                return { node: t, i };
+              };
+              let n = 0; const basses = [];
+              on.querySelectorAll('input,math-field').forEach(b => {
+                if(!vis(b) || !estCase(b) || b.closest('#paveNum,.pave,.isd-carres')) return;
+                const rb = b.getBoundingClientRect(); if(rb.height < 14 || !rb.width) return;
+                [-1, 1].forEach(sens => {
+                  let v = voisin(b, sens), p = b.parentElement, k = 0;
+                  /* la case seule dans son enveloppe : la parenthèse est à côté de l'enveloppe */
+                  while(!v && p && p !== on && k < 2 && [...p.childNodes].filter(x => !vide(x) && x.nodeType !== 8).length === 1){ v = voisin(p, sens); p = p.parentElement; k++; }
+                  if(!v) return;
+                  const r = document.createRange(); r.setStart(v.node, v.i); r.setEnd(v.node, v.i + 1);
+                  const rp = r.getBoundingClientRect(); if(!rp.height) return;
+                  const ecart = sens < 0 ? rb.left - rp.right : rp.left - rb.right;
+                  if(ecart > 16 || ecart < -6 || rp.bottom < rb.top || rp.top > rb.bottom) return;
+                  n++;
+                  if(rp.height < 0.85 * rb.height)
+                    basses.push((b.id ? '#' + b.id : (b.getAttribute('aria-label') || 'case')) + ' : « ' + (sens < 0 ? '(' : ')') + ' » de ' + Math.round(rp.height) + ' px pour une case de ' + Math.round(rb.height) + ' px');
+                });
+              });
+              return { n, basses };
+            });
+            if(pars && pars.n){
+              const e = parsParId[id] || (parsParId[id] = { n: 0, basses: [] });
+              e.n += pars.n; e.basses.push(...pars.basses);
+            }
           }
           if(!vu.ia) sans.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ')');
           (vu.tables ? avecTables : sansTables).add(id);
@@ -18361,6 +18424,30 @@ if(require.main === module) (async () => {
       if(nRangeesVec === 0) ignorer('les vecteurs d\'une rangée sont alignés horizontalement', 'aucune rangée de vecteurs (.veg-l) à ce niveau');
       else verifier('les vecteurs d\'une rangée sont alignés horizontalement',
         vecsDecales.length === 0, vecsDecales.length + ' écran(s) — ' + vecsDecales.slice(0, 3).join(' | '));
+      /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES : un exercice ajouté
+         demain est couvert sans rien déclarer ; un exercice antérieur à la
+         règle (novembre 2026) se déclare — et celui qui ne montre plus de
+         parenthèse basse est signalé, pour qu'on vérifie et qu'on le retire. */
+      {
+        const ant = ((P.parenthesesCases || {}).anterieurs) || [];
+        const idsPar = Object.keys(parsParId), nPar = idsPar.reduce((a, i) => a + parsParId[i].n, 0);
+        const fautifs = [], corriges = [];
+        for(const i of idsPar){
+          const e = parsParId[i], num = await s.page.evaluate(x => TEST_NUM[x], i);
+          if(e.basses.length && ant.indexOf(i) < 0) fautifs.push(num + ' ' + i + ' — ' + [...new Set(e.basses)].slice(0, 2).join(' ; '));
+          if(!e.basses.length && ant.indexOf(i) >= 0) corriges.push(num + ' ' + i);
+        }
+        if(process.env.PARDETAIL) fs.writeFileSync(process.env.PARDETAIL, JSON.stringify(Object.fromEntries(idsPar.map(i => [i, parsParId[i]])), null, 1));
+        verifier('une parenthèse qui entoure une case est à sa hauteur (.par-case)',
+          nPar > 0 && fautifs.length === 0,
+          nPar === 0 ? 'aucune parenthèse collée à une case : le contrôle ne mesure rien'
+            : fautifs.length + ' exercice(s) — ' + fautifs.slice(0, 3).join(' | '));
+        /* un exercice ancien sans parenthèse basse sur CETTE visite n'est pas
+           prouvé corrigé : ses énoncés sont tirés, et un seul tirage ne montre
+           pas toutes ses lignes (le 8.1.1 et le 5.4.2 de la Terminale n'en
+           montrent une qu'une fois sur plusieurs). On le SIGNALE, sans rougir. */
+        if(corriges.length) console.log('   ℹ parenthèses : ' + corriges.length + ' exercice(s) déclaré(s) antérieur(s) sans parenthèse basse sur cette visite — peut-être corrigé(s), à vérifier sur plusieurs tirages avant de les retirer de parenthesesCases.anterieurs : ' + corriges.slice(0, 6).join(', '));
+      }
       verifier('un signe posé à côté d\'une fraction tombe sur son trait',
         dechires.length === 0, dechires.slice(0, 3).join(' | '));
       verifier('le calcul en tête de rangée s\'écrit à la taille de sa rangée',

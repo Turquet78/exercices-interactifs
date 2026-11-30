@@ -7989,7 +7989,7 @@ avec les lettres lues dans la question tirée, plus avec « d » puis « c ».
 Ce qu'aucun banc ne voit : qu'une question soit « simple » pour un élève de
 Seconde. C'est une affaire de relecture.
 
-### Le bouton ⏎ et le bouton rouge « Arrêter le programme » (v773, 30 novembre 2026)
+### Le bouton ⏎ et le bouton rouge « Arrêter le programme » (v774, 30 novembre 2026)
 
 Demande de Turquet, capture du 6.7.12 : « il faudrait le bouton avec le
 symbole entrée là où c'est écrit en bleu ; dans tous les exercices Python, un
