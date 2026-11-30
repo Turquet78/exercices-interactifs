@@ -1598,7 +1598,6 @@ module.exports = {
     pauseReprise: { minuterie: 'calcul-mental', parcours: 'fractions-decimales', horsAtteinte: {
       'python-if-qcm': 'programme Python mené par étapes (exécution, saisie dans la console, puis la liste) : le banc ne sait pas le mener jusqu\'à la correction',
       'python-if-qcm-une': 'le moteur du 6.7.11 sur un QCM d\'une question (exécution, saisie dans la console, puis la liste) : le banc ne sait pas le mener jusqu\'à la correction',
-      'python-qcm': 'programme Python mené par étapes (exécuter le QCM du PDF dans la console, puis écrire son propre QCM et le faire tester) : le banc ne sait pas le mener jusqu\'à la correction',
       'snt-historique-donnees': 'une feuille qui se revalide à volonté (SNT 10.2.1) : la note change à chaque validation, aucune question ne se verrouille — la reprise rend les saisies (test.snhRep), il n\'y a pas de correction à ne pas rejuger',
       'tables-multiplication': 'une table se joue au clavier contre la montre : pas de « Vérifier », pas de question verrouillée à mettre en pause',
       'tables-multiplication-2': 'une table se joue au clavier contre la montre : pas de « Vérifier », pas de question verrouillée à mettre en pause',
