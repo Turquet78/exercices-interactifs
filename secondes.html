@@ -1595,6 +1595,15 @@
   .pxy-img{width:220px;max-width:60%;height:auto}
   .pxy-ligne{margin:8px 0 0}
   .pxy-rappel span{font-weight:400}
+  .pxy-temps+.pxy-temps{margin-top:14px}
+  .pxy-phrase{margin:10px 0 2px;line-height:2.4;font-size:1.05rem}
+  .pxy-phrase code{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;background:#f1f1f1;border-radius:5px;padding:0 5px}
+  .py-sel.pxy-sel{font-family:inherit;font-weight:600;font-size:1rem;height:40px;min-width:80px;margin:0 2px;vertical-align:middle}
+  .pxy-props{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 2px;min-height:34px}
+  .pxy-props-t{font-size:.92rem;color:var(--ink-soft)}
+  .pxy-prop{font:inherit;border:2px solid #BBD0F7;background:#F3F7FF;border-radius:10px;padding:3px 10px;cursor:pointer;color:var(--blue-dark)}
+  .pxy-prop code{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:.98rem;white-space:pre}
+  .pxy-prop:hover{border-color:var(--blue);background:#EAF2FF}
   .pxy-rappel code{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;background:#f1f1f1;border-radius:5px;padding:0 5px}
   /* {python-pile-face} (6.7.7) : le dessin de la question en tête de l'écran ; la définition
      du carnet en trois colonnes (le code, « signifie: », sa traduction) ; le code des coups
@@ -11607,7 +11616,7 @@ const TESTS={
   'python-if-else': { name:'La condition if \u2026 else', icon:'\ud83d\udd00', desc:'Le programme est donn\u00e9\u00a0: compl\u00e8te les textes entre les guillemets \u2014 la question de input, puis \u00ab\u00a0Tu es mineur.\u00a0\u00bb sous le if et \u00ab\u00a0Tu es majeur.\u00a0\u00bb sous le else. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPCE() },
   'python-for-table': { name:'Afficher la table de 3, puis la table de 7', icon:'\ud83d\udd01', desc:'\u00c9cris un programme qui affiche la table de 3, de \u00ab\u00a03 fois 1 est \u00e9gal \u00e0 3\u00a0\u00bb \u00e0 \u00ab\u00a03 fois 9 est \u00e9gal \u00e0 27\u00a0\u00bb, avec une boucle for \u2026 in range(\u2026) \u2014 puis un second qui affiche la table de 7. Ex\u00e9cute-les\u00a0: la console montre ce qu\u2019ils affichent.', start:()=>startPTM() },
   'python-samoussa': { name:'Le prix des samoussas', icon:'\ud83e\udd5f', desc:'Compl\u00e8te les pointill\u00e9s du programme\u00a0: le texte de la question, les deux calculs du prix (1,20\u00a0\u20ac le samoussa si on en prend moins de 10, 0,80\u00a0\u20ac \u00e0 partir de 10) et les textes affich\u00e9s. Ex\u00e9cute-le\u00a0: la console te pose la question, et tu y r\u00e9ponds.', start:()=>startPSM() },
-  'python-if-plus-grand': { name:'Le plus grand des deux nombres', icon:'\ud83d\udc0d', desc:'Compl\u00e8te les pointill\u00e9s du programme qui demande deux nombres d\u00e9cimaux et affiche le plus grand des deux, avec if \u2026 else\u00a0: les textes et ce qu\u2019affiche chaque print. Ex\u00e9cute-le\u00a0: la console te pose les questions, et tu y r\u00e9ponds.', start:()=>startPXY() },
+  'python-if-plus-grand': { name:'Le plus grand des deux nombres', icon:'\ud83d\udc0d', desc:'Compl\u00e8te la propri\u00e9t\u00e9 \u00ab\u00a0si x < y alors le plus grand est\u2026\u00a0\u00bb, puis les pointill\u00e9s du programme qui affiche le plus grand de deux nombres d\u00e9cimaux \u2014 des propositions t\u2019aident \u2014, et dis \u00e0 quoi servent float( et if \u2026 else.', start:()=>startPXY() },
   'python-qcm-erreur': { name:'Un QCM qui ne marche pas', icon:'\ud83d\udc1e', desc:'Ce programme pose une question \u00e0 choix multiples\u2026 mais il contient une erreur. Ex\u00e9cute-le, trouve l\u2019erreur, puis corrige-le.', start:()=>startPQE() },
   'python-if-plus-grand-trois': { name:'Bonus\u00a0: le plus grand de trois nombres', icon:'\ud83d\udd00', desc:'Bonus\u00a0: \u00e9cris un programme qui demande 3 nombres d\u00e9cimaux et qui affiche le plus grand des trois, avec if \u2026 else. Ex\u00e9cute-le pour lui r\u00e9pondre.', start:()=>startPGT() },
   'python-if-qcm-ordre': { name:'Un QCM \u00e0 remettre dans l\u2019ordre', icon:'\ud83e\udde9', desc:'Les lignes d\u2019un programme qui pose une question de QCM et compte les points ont \u00e9t\u00e9 m\u00e9lang\u00e9es\u00a0: remets-les dans l\u2019ordre avec \u25b2 et \u25bc.', start:()=>startPQO() },
@@ -13503,7 +13512,7 @@ const QIA_SUGG={
   pgt:["Comment comparer deux nombres en Python ?","Comment écrire if, elif et else ?","Que se passe-t-il si deux nombres sont égaux ?","Pourquoi faut-il écrire float(…) autour de input ?"],
   pqp:["Pourquoi faut-il deux « = » dans if reponse == \"d\" ?","Comment ajouter une question à mon QCM ?","Pourquoi la note augmente-t-elle de 1 ?","Que faut-il changer dans les messages de la fin ?"],
   ptm:["Comment faire prendre à k les valeurs de 1 à 9 ?","Pourquoi range(1,10) s’arrête-t-il à 9 ?","Comment écrire du texte et des nombres dans le même print ?","Comment calculer le résultat de chaque ligne ?"],
-  pxy:["Que faut-il écrire dans les pointillés de input ?","Quand la ligne sous le if s’exécute-t-elle ?","Quelle variable faut-il afficher dans chaque print ?","Pourquoi faut-il écrire float(…) autour de input ?"],
+  pxy:["Si x < y, lequel des deux nombres est le plus grand ?","Quand la ligne sous le if s’exécute-t-elle ?","Pourquoi une variable s’écrit-elle sans guillemets dans print ?","Que deviendrait la réponse tapée sans float( ?"],
   pqm:["Que veut dire if reponse == \"d\" : ?","Quand la ligne note = note + 1 s’exécute-t-elle ?","Que vaut note au début du programme ?","Que se passe-t-il quand je réponds faux ?"],
   pci:["Que faut-il écrire de part et d’autre du signe < du if ?","Quand la ligne sous le if s’exécute-t-elle ?","Que doit annoncer le texte de chaque print ?","Pourquoi age s’écrit-il sans guillemets ?"],
   pfi:["Comment faire varier x de 0 à 1 de dixième en dixième ?","Pourquoi range(11) et pas range(10) ?","Comment écrire x² en Python ?","Comment afficher un texte et un nombre dans le même print ?"],
@@ -49139,46 +49148,95 @@ const PXY_VARS=[['x','y'], ['a','b'], ['n','m'], ['u','v'], ['p','q'], ['s','t']
 /* Les réponses que la page tape pour juger : le plus grand en second, en
    premier, deux négatifs (où -1.25 est le plus grand), deux égaux. */
 const PXY_EX=[[3.5, 12.25], [9.75, 2.5], [-4.5, -1.25], [6.5, 6.5]];
+/* TROIS TEMPS PAR QUESTION (demande de Turquet, novembre 2026, avec le PDF
+   « python if ») : 1. compléter logiquement la propriété « si x < y alors
+   le plus grand est … sinon le plus grand est … », en choisissant parmi des
+   propositions ; 2. compléter le programme, présenté comme le PDF — les deux
+   input, UN print qui annonce le résultat, puis if … : print(…) / else :
+   print(…) —, chaque pointillé avec des propositions (des textes pour les
+   textes, des variables ou des formules pour les autres) et l'élève peut
+   aussi écrire le sien ; 3. une fois le programme vérifié et exécuté par la
+   page, préciser deux lignes : à quoi sert float(, ce que signifient if et
+   else. Chaque temps se vérifie à son tour (« Vérifier ») ; la question se
+   verrouille au troisième. q.ph dit le temps ouvert, q.ch les choix des
+   listes, q.tr les pointillés ; l'ordre des propositions est tiré avec la
+   question (q.opts) — jamais à l'affichage. */
+function pxyMelange(n){ const a=[]; for(let i=0;i<n;i++) a.push(i); for(let i=n-1;i>0;i--){ const j=rand(0,i), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pxyBuildQuestions(){
   const n=Math.min(dmNbQuestions(PXY_NB), PXY_VARS.length);
-  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PXY_VARS.length-1), tr:['','','','','','']}; });
+  return distinctes(n, function(_, i){ return {s:i===0?0:rand(1,PXY_VARS.length-1), ph:0, tr:['','','','',''], ch:{p1:'',p2:'',f:'',i:''},
+    opts:{p:pxyMelange(4), f:pxyMelange(4), i:pxyMelange(4)}}; });
 }
 function pxySit(q){ const v=PXY_VARS[q.s]||PXY_VARS[0]; return {a:v[0], b:v[1]}; }
-/* Les pointillés du programme : deux questions, puis, dans chaque branche,
-   le texte affiché et ce qui est affiché après lui. */
+/* Une lettre en italique mathématique, pour une liste (une <option> ne prend
+   pas de balise : la règle du x italique y veut le caractère « 𝑥 »). */
+function pxyIt(c){ return /^[a-gi-z]$/.test(c) ? String.fromCodePoint(0x1D44E+c.charCodeAt(0)-97) : c; }
+
+/* ---- 1. Le premier temps : la propriété ---- */
+/* Les propositions : les deux variables, leur somme, « on ne peut pas savoir ».
+   La valeur rangée est un mot-clé (a, b, s, ?), jamais le texte affiché. */
+function pxyPropriete(q){
+  const S=pxySit(q);
+  return [{v:'a', t:pxyIt(S.a)}, {v:'b', t:pxyIt(S.b)}, {v:'s', t:pxyIt(S.a)+' + '+pxyIt(S.b)}, {v:'?', t:'on ne peut pas savoir'}];
+}
+function pxyJugeProp(v, attendu, q, k){
+  const S=pxySit(q);
+  if(!v) return {vide:true, ok:false, diag:''};
+  if(v===attendu) return {ok:true, vide:false, diag:''};
+  if(v==='s') return pytNon('Le plus grand est UN des deux nombres, pas leur somme.');
+  if(v==='?') return pytNon('On le sait : la condition dit lequel des deux est le plus petit.');
+  return pytNon(k===1 ? 'Si '+S.a+' < '+S.b+', alors '+S.a+' est le plus PETIT des deux : le plus grand est '+S.b+'.'
+                      : 'Sinon, '+S.a+' n’est pas plus petit que '+S.b+' : le plus grand est alors '+S.a+'.');
+}
+
+/* ---- 2. Le deuxième temps : le programme du PDF ---- */
 const PXY_TROUS=[
   {id:'pxy-t0', k:'texte', l:1, quoi:'le texte de la première question'},
   {id:'pxy-t1', k:'texte', l:2, quoi:'le texte de la deuxième question'},
-  {id:'pxy-t2', k:'texte', l:4, quoi:'le texte affiché par le premier print'},
-  {id:'pxy-v1', k:'var',   l:4, quoi:'ce que le premier print affiche après le texte'},
-  {id:'pxy-t3', k:'texte', l:6, quoi:'le texte affiché par le second print'},
-  {id:'pxy-v2', k:'var',   l:6, quoi:'ce que le second print affiche après le texte'}
+  {id:'pxy-t2', k:'texte', l:3, quoi:'le texte qui annonce le résultat'},
+  {id:'pxy-v1', k:'var',   l:5, quoi:'ce que print affiche quand la condition est vraie'},
+  {id:'pxy-v2', k:'var',   l:7, quoi:'ce que print affiche quand la condition est fausse'}
 ];
-function pxySols(q){ const S=pxySit(q); return ['Premier nombre ? ', 'Deuxième nombre ? ', 'Le plus grand est', S.b, 'Le plus grand est', S.a]; }
-/* Le programme, pointillés remplis par ce que l'élève a écrit. */
+function pxySols(q){ const S=pxySit(q); return ['Entrer le premier nombre : ', 'Entrer le deuxième nombre : ', 'Le plus grand est :', S.b, S.a]; }
+/* Les propositions de chaque pointillé : des textes justes et des pièges pour
+   les textes ; pour les variables, les deux variables, l'une entre
+   guillemets, une formule. Un clic écrit la proposition dans la case ; l'élève
+   peut aussi écrire la sienne. */
+function pxyProps(q, i){
+  const S=pxySit(q), Q='"';
+  return [
+    ['Entrer le premier nombre : ', 'Donne un nombre décimal : ', 'Le plus grand est :'],
+    ['Entrer le deuxième nombre : ', 'Donne un autre nombre : ', 'Le plus petit est :'],
+    ['Le plus grand est :', 'Le plus grand des deux nombres est :', 'Le plus petit est :', 'Entrer un nombre :'],
+    [S.a, S.b, Q+S.b+Q, S.a+' + '+S.b],
+    [S.a, S.b, Q+S.a+Q, S.b+' - '+S.a]
+  ][i]||[];
+}
 function pxySrc(q, tr){
-  const S=pxySit(q), t=function(i){ return pytTexte(tr[i]); }, v=function(i){ return pytNet(tr[i]); };
+  const S=pxySit(q), v=function(i){ return pytNet(tr[i]); };
   return S.a+' = float(input("'+pytQuestion(tr[0])+'"))\n'+S.b+' = float(input("'+pytQuestion(tr[1])+'"))\n'
-    +'if '+S.a+' < '+S.b+' :\n    print("'+t(2)+'", '+v(3)+')\nelse :\n    print("'+t(4)+'", '+v(5)+')';
+    +'print("'+pytTexte(tr[2])+'")\n'
+    +'if '+S.a+' < '+S.b+' :\n    print('+v(3)+')\nelse :\n    print('+v(4)+')';
 }
 /* Le programme juste — pour la console et l'aide, jamais pour juger. */
 function pxyModele(q){ return pxySrc(q, pxySols(q)); }
-function pxyCases(q){ return PXY_TROUS.map(function(t){ return {id:t.id}; }); }
+/* Les neuf cases d'une question : deux listes, cinq pointillés, deux listes. */
+const PXY_LISTES1=['pxy-p1','pxy-p2'], PXY_LISTES3=['pxy-f','pxy-i'];
+function pxyCases(q){ return PXY_LISTES1.concat(PXY_TROUS.map(function(t){ return t.id; }), PXY_LISTES3).map(function(id){ return {id:id}; }); }
 
-/* ---- 1. Les juges ---- */
 const PXY_MOTS_Q=['nombre','premier','deuxieme','second','valeur','decimal','entrer','entre','donne','tape','saisir','ecris','choisis'];
 const PXY_MOTS_P=['grand','max','maximum','superieur','gros'];
 function pxyJugeTexte(i, saisie){
-  if(i<2) return pytJugeTexte(saisie, PXY_MOTS_Q, 'La question posée par input doit demander un nombre.');
-  return pytJugeTexte(saisie, PXY_MOTS_P, 'Le texte affiché par print doit annoncer le plus grand des deux nombres.', [['petit','Le programme affiche le plus GRAND des deux nombres, pas le plus petit.']]);
+  if(i<2) return pytJugeTexte(saisie, PXY_MOTS_Q, 'La question posée par input doit demander un nombre.', [['grand','La question posée par input DEMANDE un nombre : le résultat s’annonce plus bas, à la ligne 3.'],['petit','La question posée par input DEMANDE un nombre : le résultat s’annonce plus bas, à la ligne 3.']]);
+  return pytJugeTexte(saisie, PXY_MOTS_P, 'Ce texte annonce le résultat : le plus grand des deux nombres.', [['petit','Le programme affiche le plus GRAND des deux nombres, pas le plus petit.']]);
 }
-/* Ce que le print affiche après son texte, dans sa branche : sous chaque paire
-   de nombres qui y mène, il doit valoir le plus grand. */
+/* Ce que print affiche dans sa branche : sous chaque paire de nombres qui y
+   mène, il doit valoir le plus grand. */
 function pxyJugeVar(saisie, q, branche){
   const S=pxySit(q), s=pytNet(saisie);
   if(!s) return {vide:true, ok:false, diag:''};
   if(/^["'“”«»]/.test(s)) return pytNon('Un nom de variable s’écrit SANS guillemets : avec eux, print affiche la lettre, pas le nombre rangé dedans.');
-  if(/\bprint\b|\binput\b/.test(s)) return pytNon('« print( » est déjà écrit : écris seulement ce qu’il faut afficher après le texte.');
+  if(/\bprint\b|\binput\b/.test(s)) return pytNon('« print( » est déjà écrit : écris seulement ce qu’il faut afficher.');
   const paires=PXY_EX.filter(function(p){ return (p[0]<p[1])===(branche===1); });
   let petit=true, grand=true;
   for(let k=0;k<paires.length;k++){
@@ -49186,7 +49244,7 @@ function pxyJugeVar(saisie, q, branche){
     try{ const r=pyRun(S.a+' = '+p[0]+'\n'+S.b+' = '+p[1]+'\nr_ = '+s); v=r.env.r_; }
     catch(e){ return pytNon('Python ne comprend pas « '+s+' » : les deux nombres sont rangés dans les variables '+S.a+' et '+S.b+'.'); }
     const x=v && (v.t==='int'||v.t==='float') ? Number(v.v) : NaN;
-    if(isNaN(x)) return pytNon('Après le texte, print doit afficher un NOMBRE : celui d’une des deux variables, '+S.a+' ou '+S.b+'.');
+    if(isNaN(x)) return pytNon('print doit afficher un NOMBRE : celui d’une des deux variables, '+S.a+' ou '+S.b+'.');
     if(Math.abs(x-Math.max(p[0],p[1]))>1e-9) grand=false;
     if(Math.abs(x-Math.min(p[0],p[1]))>1e-9) petit=false;
   }
@@ -49201,15 +49259,40 @@ function pxyJuges(q, tr){
   });
 }
 
-/* ---- 2. L'écran ---- */
+/* ---- 3. Le troisième temps : préciser deux lignes ---- */
+const PXY_FLOAT=[{v:'dec', t:'un nombre décimal'}, {v:'txt', t:'un texte'}, {v:'ent', t:'un nombre entier'}, {v:'max', t:'le plus grand des deux nombres'}];
+const PXY_IFELSE=[{v:'si', t:'si … sinon …'}, {v:'pour', t:'pour … jusqu’à …'}, {v:'tant', t:'tant que … fin'}, {v:'et', t:'et … ou …'}];
+function pxyJugeFloat(v){
+  if(!v) return {vide:true, ok:false, diag:''};
+  if(v==='dec') return {ok:true, vide:false, diag:''};
+  if(v==='txt') return pytNon('Sans float(, input rend un TEXTE : float( le change en nombre décimal.');
+  if(v==='ent') return pytNon('Un nombre entier, c’est int( ; float( donne un nombre DÉCIMAL (3.5, 12.25…).');
+  return pytNon('float( ne compare rien : il change la réponse tapée en nombre décimal.');
+}
+function pxyJugeIf(v){
+  if(!v) return {vide:true, ok:false, diag:''};
+  if(v==='si') return {ok:true, vide:false, diag:''};
+  return pytNon('if veut dire « si » et else « sinon » : si la condition est vraie, la ligne sous if s’exécute, sinon celle sous else.');
+}
+
+/* ---- 4. L'écran ---- */
 function pxyDessinHTML(){
   return '<div class="pxy-fig"><img class="pxy-img" src="'+PXY_IMG+'" alt="deux serpents ; le plus grand dit : « Je suis le plus grand ! »" width="319" height="460"></div>';
 }
-/* L'énoncé du carnet, à puces, mot pour mot, aux variables de la question ;
-   « Écrire un programme » devient « Compléter les pointillés du programme ». */
+function pxyListe(id, items, ordre, aria){
+  return '<select class="py-sel pxy-sel" id="'+id+'" aria-label="'+aria+'"><option value="" selected>…</option>'
+    +(ordre||items.map(function(_, i){ return i; })).map(function(k){ const o=items[k]; return '<option value="'+o.v+'">'+esc(o.t)+'</option>'; }).join('')+'</select>';
+}
+function pxyEtape1HTML(q){
+  const S=pxySit(q), P=pxyPropriete(q);
+  return '<div class="pyn-etape pxy-temps" id="pxyEtape1"><div class="pyn-titre">✏️ 1. Compléter logiquement la propriété&nbsp;:</div>'
+    +'<p class="pxy-phrase">Si <i>'+S.a+'</i> &lt; <i>'+S.b+'</i> alors le plus grand est '+pxyListe('pxy-p1', P, q.opts&&q.opts.p, 'le plus grand si '+S.a+' < '+S.b)
+    +' sinon le plus grand est '+pxyListe('pxy-p2', P, q.opts&&q.opts.p, 'le plus grand sinon')+'.</p></div>';
+}
+/* L'énoncé du carnet, à puces, aux variables de la question. */
 function pxyEnonceHTML(q){
   const S=pxySit(q);
-  return 'Compléter les pointillés du programme&nbsp;:'
+  return '2. Compléter les pointillés du programme&nbsp;:'
     +'<ul class="pyd-puces">'
     +'<li>Qui demande deux nombres décimaux que l’on mettra dans les variables <i>'+S.a+'</i> et <i>'+S.b+'</i>.</li>'
     +'<li>Puis qui affiche le plus grand des deux nombres.</li>'
@@ -49217,22 +49300,57 @@ function pxyEnonceHTML(q){
     +'<p class="pxy-ligne">Tester plusieurs fois votre programme.</p>'
     +'<p class="pxy-ligne pxy-rappel">Rappel&nbsp;: <span>Pour demander un</span> nombre décimal <span>il faut mettre&nbsp;:</span> <code>= float(input("... texte de la question ..."))</code></p>';
 }
-/* Le programme des deux coups de pouce, écrit, ses pointillés en cases. */
+/* Le programme du PDF, ses pointillés en cases. */
 function pxyProgHTML(q){
   const S=pxySit(q), T=function(i){ return pytTrouHTML(PXY_TROUS[i]); };
   const inp=function(v, i){ return v+' '+pytO('=')+' '+pytK('float')+'('+pytK('input')+'('+pytS('"')+T(i)+pytS('"')+'))'; };
-  const pr=function(i){ return '    '+pytK('print')+'('+pytS('"')+T(i)+pytS('"')+', '+T(i+1)+')'; };
   return '<div class="pyx-prog pch-prog" id="pxyProg">'
     +pytLigne(1, inp(S.a, 0))
     +pytLigne(2, inp(S.b, 1))
-    +pytLigne(3, pytK('if')+' '+S.a+' '+pytO('&lt;')+' '+S.b+' :')
-    +pytLigne(4, pr(2))
-    +pytLigne(5, pytK('else')+' :')
-    +pytLigne(6, pr(4))
+    +pytLigne(3, pytK('print')+'('+pytS('"')+T(2)+pytS('"')+')')
+    +pytLigne(4, pytK('if')+' '+S.a+' '+pytO('&lt;')+' '+S.b+' :')
+    +pytLigne(5, '    '+pytK('print')+'('+T(3)+')')
+    +pytLigne(6, pytK('else')+' :')
+    +pytLigne(7, '    '+pytK('print')+'('+T(4)+')')
     +'</div>';
 }
+function pxyEtape2HTML(q){
+  return '<div class="pyn-etape pxy-temps" id="pxyEtape"><div class="pyn-titre">✏️ '+pxyEnonceHTML(q)+'</div>'
+    +'<p class="py-label">Le programme</p>'
+    +pxyProgHTML(q)
+    +'<div class="pxy-props" id="pxyProps"><span class="pxy-props-t">Clique dans un pointillé&nbsp;: des propositions s’affichent ici. Tu peux aussi écrire ton propre texte.</span></div>'
+    +'<div class="py-runrow"><button class="btn btn-ghost" id="pxyRun" type="button" onclick="pxyExecuter()">▶ Exécuter le programme</button></div>'
+    +'<p class="py-label">La console</p>'
+    +'<pre class="py-console" id="pxyConsole"></pre></div>';
+}
+function pxyEtape3HTML(q){
+  return '<div class="pyn-etape pxy-temps" id="pxyEtape3"><div class="pyn-titre">✏️ 3. Préciser certaines lignes du programme&nbsp;:</div>'
+    +'<p class="pxy-phrase">Dans les deux premières lignes, <code>float(</code> sert à avoir '+pxyListe('pxy-f', PXY_FLOAT, q.opts&&q.opts.f, 'ce que float( permet d’avoir')+'.</p>'
+    +'<p class="pxy-phrase"><code>if</code> et <code>else</code> signifient&nbsp;: '+pxyListe('pxy-i', PXY_IFELSE, q.opts&&q.opts.i, 'ce que signifient if et else')+'.</p></div>';
+}
+/* Les propositions du pointillé qui a le curseur : un clic l'écrit dans la
+   case (le curseur y reste, puis passe à la case suivante). */
+let _pxyTrou=null;
+function pxyMontrerProps(i){
+  const q=test.questions[test.idx], box=$('pxyProps'); if(!q||!box) return;
+  _pxyTrou=i;
+  box.innerHTML='<span class="pxy-props-t">Propositions pour la ligne '+PXY_TROUS[i].l+'&nbsp;:</span>'
+    +pxyProps(q, i).map(function(t, k){ return '<button type="button" class="pxy-prop" data-k="'+k+'"><code>'+esc(t)+'</code></button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('.pxy-prop'), function(b){
+    b.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    b.addEventListener('click', function(){ pxyPrendre(+b.dataset.k); });
+  });
+}
+function pxyPrendre(k){
+  const q=test.questions[test.idx]; if(!q || q.ph!==1 || _pxyTrou==null) return;
+  const t=PXY_TROUS[_pxyTrou], el=$(t.id); if(!el || el.readOnly) return;
+  el.value=pxyProps(q, _pxyTrou)[k];
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+  const nx=PXY_TROUS[_pxyTrou+1]; if(nx && $(nx.id)) $(nx.id).focus(); else el.focus();
+}
 
-/* ---- 3. Cycle de vie ---- */
+/* ---- 5. Cycle de vie ---- */
 async function startPXY(){
   if(!currentEleve){ accueil(); return; }
   const qs=pxyBuildQuestions();
@@ -49245,77 +49363,152 @@ async function startPXY(){
   show('pxy'); renderPXY();
 }
 let _pxySaveTimer=null, _pxyRep=null;
+/* Une question ancienne (pause d'avant les trois temps) se complète. */
+function pxyNormaliser(q){
+  if(typeof q.ph!=='number') q.ph=0;
+  if(!Array.isArray(q.tr) || q.tr.length!==PXY_TROUS.length) q.tr=PXY_TROUS.map(function(){ return ''; });
+  if(!q.ch) q.ch={p1:'',p2:'',f:'',i:''};
+  if(!q.opts) q.opts={p:[0,1,2,3], f:[0,1,2,3], i:[0,1,2,3]};
+}
 function renderPXY(){
-  const q=test.questions[test.idx]; test.locked=false; _pxyRep=null;
-  if(!Array.isArray(q.tr)) q.tr=PXY_TROUS.map(function(){ return ''; });
+  const q=test.questions[test.idx]; test.locked=false; _pxyRep=null; _pxyTrou=null;
+  pxyNormaliser(q);
   $('pxyIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagPXY').innerHTML=modeTagHTML();
   $('pxyLiveScore').textContent=test.score;
   $('pxyInstr').innerHTML=pxyDessinHTML();
   $('pxyFeedback').textContent=''; $('pxyFeedback').className='mp-feedback';
   $('pxyActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pxyValidate" onclick="checkPXY()">Vérifier</button>';
-  $('pxyHost').innerHTML=
-    '<div class="py-cell">'
-    +'<div class="pyn-etape" id="pxyEtape"><div class="pyn-titre">✏️ '+pxyEnonceHTML(q)+'</div>'
-    +'<p class="py-label">Le programme</p>'
-    +pxyProgHTML(q)
-    +'<div class="py-runrow"><button class="btn btn-ghost" id="pxyRun" type="button" onclick="pxyExecuter()">▶ Exécuter le programme</button></div>'
-    +'<p class="py-label">La console</p>'
-    +'<pre class="py-console" id="pxyConsole"></pre></div>'
-    +'</div>';
-  pytBrancher(PXY_TROUS, q, pxySaisie, pxyExecuter);
+  $('pxyHost').innerHTML='<div class="py-cell">'+pxyEtape1HTML(q)
+    +(q.ph>=1?pxyEtape2HTML(q):'')+(q.ph>=2?pxyEtape3HTML(q):'')+'</div>';
+  if(q.ph>=2){ const b=$('pxyRun'); if(b) b.disabled=true; }
+  [['pxy-p1','p1'],['pxy-p2','p2'],['pxy-f','f'],['pxy-i','i']].forEach(function(c){
+    const el=$(c[0]); if(!el) return;
+    el.value=q.ch[c[1]]||'';
+    el.addEventListener('change', function(){ if(test.locked) return; q.ch[c[1]]=el.value; el.classList.remove('bad'); clearTimeout(_pxySaveTimer); _pxySaveTimer=setTimeout(autoSave,1000); });
+  });
+  if(q.ph>=1){
+    pytBrancher(PXY_TROUS, q, pxySaisie, pxyExecuter);
+    PXY_TROUS.forEach(function(t, i){ const el=$(t.id); if(el) el.addEventListener('focus', function(){ if(q.ph===1) pxyMontrerProps(i); }); });
+  }
+  /* les temps déjà vérifiés se montrent corrigés, sans rien recompter */
+  if(q.ph>=1) pxyCorrigerTemps(q, 1, false);
+  if(q.ph>=2) pxyCorrigerTemps(q, 2, false);
+  if(q.ph>=3) pxyCorrigerTemps(q, 3, false);
 }
 function pxySaisie(e){
   if(test.locked) return;
-  const q=test.questions[test.idx]; if(!q) return;
+  const q=test.questions[test.idx]; if(!q || q.ph!==1) return;
   pytLire(PXY_TROUS, q);
   if(e && e.target) e.target.classList.remove('bad');
   if(_pxyRep){ _pxyRep=null; const c=$('pxyConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pxySaveTimer); _pxySaveTimer=setTimeout(autoSave,1000);
 }
+/* Le programme qu'exécute la console : celui de l'élève tant qu'il le
+   complète ; une fois vérifié, avec les corrections à la place des fautes. */
+function pxySrcCorrige(q){
+  const j=pxyJuges(q, q.tr), sols=pxySols(q);
+  return pxySrc(q, q.tr.map(function(t, i){ return j[i].ok?t:sols[i]; }));
+}
+function pxySrcCourant(q){ return q.ph<2 ? pxySrc(q, q.tr) : pxySrcCorrige(q); }
 function pxyPas(){
   const q=test.questions[test.idx]; if(!q) return;
-  const etat=pytPas('pxyConsole', 'pxy-rep', pxySrc(q, q.tr), _pxyRep, 'decimal', function(v){ if(!_pxyRep) return; _pxyRep.push(v); pxyPas(); });
+  const etat=pytPas('pxyConsole', 'pxy-rep', pxySrcCourant(q), _pxyRep, 'decimal', function(v){ if(!_pxyRep) return; _pxyRep.push(v); pxyPas(); });
   if(etat!=='attente') _pxyRep=null;
 }
 function pxyExecuter(){
   if(test.locked) return;
-  const q=test.questions[test.idx]; if(!q) return;
+  const q=test.questions[test.idx]; if(!q || q.ph!==1) return;
   pytLire(PXY_TROUS, q);
   _pxyRep=[]; pxyPas();
+}
+/* Les juges d'un temps : [éléments, verdicts, corrections]. */
+function pxyTemps(q, k){
+  if(k===0) return {els:PXY_LISTES1.map($), j:[pxyJugeProp(q.ch.p1, 'b', q, 1), pxyJugeProp(q.ch.p2, 'a', q, 2)], sols:['b','a']};
+  if(k===1) return {els:PXY_TROUS.map(function(t){ return $(t.id); }), j:pxyJuges(q, q.tr), sols:pxySols(q)};
+  return {els:PXY_LISTES3.map($), j:[pxyJugeFloat(q.ch.f), pxyJugeIf(q.ch.i)], sols:['dec','si']};
+}
+/* Un temps corrigé : listes et pointillés marqués et fermés ; une liste
+   fausse rougit et la bonne proposition s'écrit en vert à côté, une liste
+   vide reçoit la bonne en vert. Rend le nombre de cases justes. */
+function pxyCorrigerTemps(q, ph, console){
+  const k=ph-1, T=pxyTemps(q, k);
+  let n=0;
+  T.els.forEach(function(el, i){
+    if(!el) return;
+    if(T.j[i].ok) n++;
+    if(el.tagName==='SELECT'){
+      el.disabled=true; el.classList.remove('ok','bad','sol');
+      if(T.j[i].ok) el.classList.add('ok');
+      else if(T.j[i].vide){ el.value=T.sols[i]; el.classList.add('sol'); }
+      else {
+        el.classList.add('bad');
+        if(!el.parentNode.querySelector('.pyt-cor[data-pour="'+el.id+'"]'))
+          el.insertAdjacentHTML('afterend','<span class="mf-cor pyn-cor pyt-cor" data-pour="'+el.id+'">'+esc(el.querySelector('option[value="'+T.sols[i]+'"]').textContent)+'</span>');
+      }
+    } else { el.readOnly=true; pytMarque(el, T.j[i].ok, T.j[i].ok?null:T.sols[i]); }
+  });
+  if(k===1){
+    const props=$('pxyProps'); if(props) props.innerHTML='';
+    /* la page a exécuté le programme corrigé : « Exécuter » se ferme — un
+       programme relancé, en attente d'une réponse dans la console, bloquerait
+       « Vérifier » (la porte des input() en attente, #console-attend-entree) */
+    const run=$('pxyRun'); if(run) run.disabled=true;
+    if(console!==false || $('pxyConsole') && !$('pxyConsole').textContent) pytAfficherJuge('pxyConsole', pxySrcCorrige(q), PXY_EX[0]);
+  }
+  return n;
 }
 function checkPXY(live){
   if(live) return;            /* pas de correction au fil de la frappe — déclaré dans tests/profils.js */
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
-  const tr=pytLire(PXY_TROUS, q), j=pxyJuges(q, tr), sols=pxySols(q);
-  const els=PXY_TROUS.map(function(t){ return $(t.id); });
-  const tousOk=j.every(function(x){ return x.ok; }), tousVides=j.every(function(x){ return x.vide; });
-  const diags=j.map(function(x, i){ return (!x.ok && x.diag)?'Ligne '+PXY_TROUS[i].l+' : '+x.diag:''; }).filter(Boolean);
+  pxyNormaliser(q);
+  if(q.ph>2) return;
+  if(q.ph===1) pytLire(PXY_TROUS, q);
+  const k=q.ph, T=pxyTemps(q, k);
+  const tousOk=T.j.every(function(x){ return x.ok; }), tousVides=T.j.every(function(x){ return x.vide; });
+  const lignes=k===1?PXY_TROUS.map(function(t){ return 'Ligne '+t.l+' : '; }):['',''];
+  const diags=T.j.map(function(x, i){ return (!x.ok && x.diag)?lignes[i]+x.diag:''; }).filter(Boolean);
   const fb=$('pxyFeedback');
   if(isSoutien() && !tousOk){
-    els.forEach(function(el, i){ pytMarque(el, j[i].ok?true:(j[i].vide?null:false)); });   /* une case vide ne rougit jamais */
-    fb.textContent=tousVides?'Complète les pointillés du programme, puis vérifie.':'Pas encore. '+(diags.join(' ')||'Complète les pointillés laissés vides.')+' Corrige, puis revérifie.';
+    T.els.forEach(function(el, i){ if(!el) return;
+      if(el.tagName==='SELECT'){ el.classList.remove('ok','bad','sol'); if(T.j[i].ok) el.classList.add('ok'); else if(!T.j[i].vide) el.classList.add('bad'); }
+      else pytMarque(el, T.j[i].ok?true:(T.j[i].vide?null:false)); });   /* une case vide ne rougit jamais */
+    fb.textContent=tousVides?'Complète, puis vérifie.':'Pas encore. '+(diags.join(' ')||'Complète ce qui est resté vide.')+' Corrige, puis revérifie.';
     fb.className='mp-feedback bad';
     $('pxyActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pxyValidate" onclick="checkPXY()">Revérifier</button>';
     return;
   }
-  test.locked=true; _pxyRep=null;
-  let n=0;
-  els.forEach(function(el, i){ if(!el) return; el.readOnly=true; pytMarque(el, j[i].ok, j[i].ok?null:sols[i]); if(j[i].ok) n++; });
+  _pxyRep=null;
+  const n=pxyCorrigerTemps(q, k+1, true);
   test.score+=n;
-  if(!tousVides) pytAfficherJuge('pxyConsole', pxySrc(q, tr), PXY_EX[0]);
-  if(tousOk){
-    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+' Ton programme demande les deux nombres et affiche toujours le plus grand.';
-    fb.className='mp-feedback good';
-  } else if(tousVides){
-    fb.textContent='Tu n’avais rien écrit — la correction est écrite en vert dans les pointillés.'; fb.className='mp-feedback bad';
-  } else {
-    fb.textContent=(diags.join(' ')||'Des pointillés sont restés vides.')+' Les bonnes réponses sont écrites en vert.'; fb.className='mp-feedback bad';
-  }
+  q.ok=(q.ok||[]); q.ok[k]=tousOk;
   $('pxyLiveScore').textContent=test.score;
-  const S=pxySit(q);
-  test.answers.push({...(ptsExo()||{}), correct:tousOk, q:'le plus grand de '+S.a+' et '+S.b, answer:pxyModele(q).replace(/\n+/g,' ⏎ '), given:tousVides?'(vide)':pxySrc(q, tr).replace(/\n+/g,' ⏎ ')});
+  const bravo=pick(['Bravo !','Parfait !','Excellent !']);
+  const msg=tousOk ? [bravo+' La propriété est juste. Complète maintenant le programme.',
+                      bravo+' Ton programme demande les deux nombres et affiche toujours le plus grand : la page l’a exécuté dans la console. Précise maintenant deux de ses lignes.',
+                      bravo+' Tu sais lire ce programme.'][k]
+    : (tousVides?'Tu n’avais rien choisi ni écrit — la correction est écrite en vert. ':(diags.join(' ')||'Des réponses sont restées vides.')+' Les bonnes réponses sont écrites en vert. ')
+      +['Complète maintenant le programme.','La page a exécuté le programme corrigé dans la console. Précise maintenant deux de ses lignes.',''][k];
+  fb.textContent=msg.trim(); fb.className='mp-feedback '+(tousOk?'good':'bad');
+  if(k<2){
+    q.ph=k+1;
+    const cell=$('pxyHost').querySelector('.py-cell');
+    if(k===0){
+      cell.insertAdjacentHTML('beforeend', pxyEtape2HTML(q));
+      pytBrancher(PXY_TROUS, q, pxySaisie, pxyExecuter);
+      PXY_TROUS.forEach(function(t, i){ const el=$(t.id); if(el) el.addEventListener('focus', function(){ if(q.ph===1) pxyMontrerProps(i); }); });
+    } else {
+      cell.insertAdjacentHTML('beforeend', pxyEtape3HTML(q));
+      [['pxy-f','f'],['pxy-i','i']].forEach(function(c){ const el=$(c[0]); el.value=''; el.addEventListener('change', function(){ if(test.locked) return; q.ch[c[1]]=el.value; el.classList.remove('bad'); clearTimeout(_pxySaveTimer); _pxySaveTimer=setTimeout(autoSave,1000); }); });
+    }
+    $('pxyActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pxyValidate" onclick="checkPXY()">Vérifier</button>';
+    autoSave();
+    return;
+  }
+  test.locked=true; q.ph=3;
+  const S=pxySit(q), tout=(q.ok||[]).filter(Boolean).length===3;
+  test.answers.push({...(ptsExo()||{}), correct:tout, q:'le plus grand de '+S.a+' et '+S.b, answer:pxyModele(q).replace(/\n+/g,' ⏎ '), given:pxySrc(q, q.tr).replace(/\n+/g,' ⏎ ')});
   const b=$('pxyRun'); if(b) b.disabled=true;
   const last=test.idx===test.questions.length-1;
   $('pxyActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pxyNext" onclick="nextPXY()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
@@ -49323,13 +49516,16 @@ function checkPXY(live){
 }
 function nextPXY(){ if(test.idx<test.questions.length-1){ test.idx++; renderPXY(); autoSave(); } else finishTest(); }
 function ctxPxy(q){
-  const S=pxySit(q), tr=(q.tr||[]).slice();
+  const S=pxySit(q), tr=(q.tr||[]).slice(), ph=q.ph||0;
   PXY_TROUS.forEach(function(t, i){ const el=$(t.id); if(el) tr[i]=el.value; });
-  let j=null; try{ j=pxyJuges(q, tr); }catch(e){}
-  let c='Le programme est DÉJÀ écrit : '+S.a+' = float(input("…")), '+S.b+' = float(input("…")), puis if '+S.a+' < '+S.b+' : print("…", …) else : print("…", …). L’élève doit COMPLÉTER ses pointillés : le texte des deux questions (il doit demander un nombre), et, dans chaque print, le texte affiché (il doit annoncer le plus grand) puis la variable à afficher, pour que le programme affiche toujours le plus grand des deux nombres. Les fautes d’orthographe dans les textes sont acceptées. Il peut exécuter le programme : la console lui pose les questions.\n';
-  c+='Ce que l’élève a écrit dans les pointillés :\n'+PXY_TROUS.map(function(t, i){ return 'ligne '+t.l+', '+t.quoi+' : '+(pytNet(tr[i])||'(vide)'); }).join('\n')+'\n';
-  if(j) c+=j.every(function(x){ return x.ok; })?'Tout est juste. ':('Ce que la page a relevé : '+j.map(function(x, i){ return x.diag?'ligne '+PXY_TROUS[i].l+' : '+x.diag:''; }).filter(Boolean).join(' ')+' ');
-  c+='Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) :\n'+pxyModele(q)+'\nAide-le à trouver lui-même : if condition : exécute la ligne décalée en dessous quand la condition est vraie, else : celle qui est décalée sous lui quand elle est fausse ; un nom de variable s’écrit sans guillemets dans print(…) — sans jamais donner les réponses des pointillés.';
+  let c='L’exercice a trois temps. 1. Compléter logiquement la propriété « si '+S.a+' < '+S.b+' alors le plus grand est … sinon le plus grand est … » en choisissant dans des listes. 2. Compléter les pointillés d’un programme déjà écrit : '+S.a+' = float(input("…")), '+S.b+' = float(input("…")), print("…"), if '+S.a+' < '+S.b+' : print(…) else : print(…) — le texte des deux questions (il doit demander un nombre), le texte qui annonce le résultat (le plus grand), puis la variable que chaque print affiche ; des propositions s’affichent sous le programme, l’élève peut aussi écrire son texte ; les fautes d’orthographe sont acceptées. 3. Dire à quoi sert float( et ce que signifient if et else, en choisissant dans des listes.\n';
+  c+='L’élève en est au temps '+(ph+1)+'.\n';
+  if(ph>=1){
+    let j=null; try{ j=pxyJuges(q, tr); }catch(e){}
+    c+='Ce que l’élève a écrit dans les pointillés :\n'+PXY_TROUS.map(function(t, i){ return 'ligne '+t.l+', '+t.quoi+' : '+(pytNet(tr[i])||'(vide)'); }).join('\n')+'\n';
+    if(j) c+=j.every(function(x){ return x.ok; })?'Les pointillés sont justes. ':('Ce que la page a relevé : '+j.map(function(x, i){ return x.diag?'ligne '+PXY_TROUS[i].l+' : '+x.diag:''; }).filter(Boolean).join(' ')+' ');
+  }
+  c+='Réponses attendues (STRICTEMENT SECRÈTES, ne jamais les écrire ni les dicter, même en partie) : le plus grand est '+S.b+' si '+S.a+' < '+S.b+', sinon '+S.a+' ; le programme :\n'+pxyModele(q)+'\nfloat( sert à avoir un nombre décimal ; if et else signifient « si … sinon … ».\nAide-le à trouver lui-même : if condition : exécute la ligne décalée en dessous quand la condition est vraie, else : celle qui est décalée sous lui quand elle est fausse ; un nom de variable s’écrit sans guillemets dans print(…) — sans jamais donner les réponses.';
   return {nombre:'', contexte:c};
 }
 
@@ -99794,6 +99990,66 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     try{ localStorage.setItem('decor-halloween',on?'1':'0'); }catch(e){} };
   var mast=document.querySelector('.mast'); if(mast) mast.appendChild(b);
   poser(choix!=='0');
+})();
+</script>
+<script id="cases-texte-grandissent">
+/* UNE CASE D'UN PROGRAMME PYTHON GRANDIT POUR MONTRER TOUT CE QUI Y EST
+   ÉCRIT — tous les exercices Python, rien à déclarer. Demande de Turquet,
+   novembre 2026, sur une capture du 6.7.3 : « Entrer le 1er nombre : »
+   s'y lisait « tre le 1er nombre : », la case du texte de input() faisant
+   20 caractères. Les largeurs des cases (.pch-in, .pyv-in, .pyx-in, et toute
+   case d'un .pyx-prog / .pch-prog) sont posées pour la mise en page À VIDE ;
+   ce filet donne à une case dont le texte déborde la largeur de son texte.
+   Dans un programme qui défile de côté (.pch-prog), la ligne s'allonge avec
+   elle ; ailleurs, jamais plus que sa ligne (max-width:100%, elle peut encore
+   rétrécir : sur un téléphone, la case de la ligne entière reste dans
+   l'écran et son texte défile dedans, comme avant). Effacée, elle reprend sa
+   taille d'origine, jamais moins ; l'écran qui change de taille la remesure. Il agit à la frappe (input) et quand
+   la page écrit elle-même dans la case (value : la correction, la reprise
+   d'une pause). Banc navigateur : « une case d'un programme Python grandit
+   pour montrer tout le texte qui y est écrit ». */
+(function(){
+  const SEL='input.pch-in,input.pyv-in,input.pyx-in,.pyx-prog input[type="text"],.pch-prog input[type="text"]';
+  function ajuster(el){
+    if(!el || !el.isConnected || !el.matches || !el.matches(SEL)) return;
+    if(el.dataset.grandit){
+      el.style.width=el.dataset.gW||''; el.style.maxWidth=el.dataset.gMax||''; el.style.flex=el.dataset.gFlex||'';
+      delete el.dataset.grandit;
+    }
+    if(!el.clientWidth || el.scrollWidth<=el.clientWidth+1) return;
+    const cs=getComputedStyle(el);
+    const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),
+          bord=parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
+    const w=el.scrollWidth+3+(cs.boxSizing==='border-box' ? bord : -pad);
+    el.dataset.gW=el.style.width; el.dataset.gMax=el.style.maxWidth; el.dataset.gFlex=el.style.flex;
+    el.dataset.grandit='1';
+    el.style.width=Math.ceil(w)+'px';
+    /* dans un programme qui défile de côté (.pch-prog), la ligne s'allonge
+       avec la case ; ailleurs, la case ne dépasse jamais sa ligne */
+    if(el.closest('.pch-prog')){ el.style.maxWidth='none'; el.style.flex='0 0 auto'; }
+    else { el.style.maxWidth='100%'; el.style.flex='0 1 auto'; }
+    /* scrollWidth d'une case ne compte pas sa marge de droite : on complète
+       jusqu'à ce que le texte tienne (deux passes suffisent) */
+    for(let k=0; k<3 && el.scrollWidth>el.clientWidth+1; k++){
+      const avant=el.clientWidth;
+      el.style.width=(parseFloat(el.style.width)+el.scrollWidth-el.clientWidth+2)+'px';
+      if(el.clientWidth<=avant) break;                     /* arrivée au bout de sa ligne */
+    }
+  }
+  const plusTard=typeof requestAnimationFrame==='function'
+    ? function(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+    : function(f){ setTimeout(f,0); };
+  function bientot(el){ plusTard(function(){ ajuster(el); }); }
+  window.agrandirCaseTexte=ajuster;
+  /* l'écran change (téléphone tourné, fenêtre réduite) : chaque case élargie
+     se remesure — elle ne déborde jamais de sa ligne */
+  let _rz=null;
+  window.addEventListener('resize', function(){ clearTimeout(_rz); _rz=setTimeout(function(){
+    document.querySelectorAll('input[data-grandit]').forEach(ajuster); }, 120); });
+  document.addEventListener('input', function(e){ const t=e.target; if(t && t.tagName==='INPUT') bientot(t); }, true);
+  const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  if(d && d.set) Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true, enumerable:d.enumerable, get:d.get,
+    set:function(v){ d.set.call(this,v); if(this.matches && this.matches(SEL)) bientot(this); }});
 })();
 </script>
 <script id="cases-math-grandissent">
