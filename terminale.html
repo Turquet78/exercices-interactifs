@@ -2593,6 +2593,17 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnp .lns-l{white-space:nowrap;margin:6px 0}
 #scr-lnp .lns-eqv{margin:0 8px 0 2px;font-weight:700}
 #scr-lnp .lns-car{margin-left:12px}
+/* 9.1.6 : la dérivée du quotient comme sur la fiche — u′, v′ sous u, v ; les « = » alignés */
+#scr-lnp .lnk-uv{display:inline-grid;grid-template-columns:auto auto auto auto;column-gap:8px;row-gap:16px;align-items:center;margin:8px 0 14px;white-space:nowrap;font-size:1.05rem}
+#scr-lnp .lnk-c{display:inline-flex;align-items:center;white-space:nowrap}
+#scr-lnp .lnk-uv>.lnk-c:nth-child(4n+2){margin-right:48px}
+#scr-lnp .lnk-lab{justify-self:end;white-space:nowrap}
+#scr-lnp .lnk-calc{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:22px;align-items:center;justify-content:start;margin:6px 0 14px;white-space:nowrap;font-size:1.05rem}
+#scr-lnp .lnk-calc>.lnf-frac,#scr-lnp .lnk-l{justify-self:start}
+#scr-lnp .lnk-l{display:inline-flex;align-items:center;white-space:nowrap}
+#scr-lnp .lnk-calc .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 4px}
+#scr-lnp .lnk-calc .lnf-cap{margin-left:14px}
+#scr-lnp .lnk-sq{font-size:.8em;align-self:flex-start;margin-left:1px}
 .lnf-donc{margin:0 14px}
 /* 9.2.1 — démontrer une égalité avec ln */
 .lnd-modes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
@@ -5037,7 +5048,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=555;
+const APP_VERSION=556;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -22131,15 +22142,25 @@ function lnpAnsK(q){
   const C=[];
   const fx=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'fx', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
   const nb=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'num', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
-  const frU={n:'lnp-u1', d:'lnp-u2', v:x=>a/x}, frS={n:'lnp-s1', d:'lnp-s2', v:x=>a/x};
-  fx('lnp-u1',x=>a,String(a),numFmt(a),'numérateur de u′(x)',{fr:frU});
-  fx('lnp-u2',x=>x,'x','x','dénominateur de u′(x)',{fr:frU});
+  /* la présentation de la fiche (Turquet, novembre 2026, « dérivée ln
+     présentation ») : u et v, puis u′ et v′ alignés dessous ; f′(x) écrit
+     (u′)×(v) − (u)×(v′) sur (v)², puis le numérateur développé, puis réduit */
+  const uprT='\\frac{'+a+'}{x}', uprP=numFmt(a)+'/x';
+  const DT=String(a)+(a<0?'+':'-')+(Math.abs(a)===1?'':Math.abs(a))+'\\ln x'+lnsCstTex(-b);
+  const DP=numFmt(a)+(a<0?' + ':' − ')+lnpCoH(Math.abs(a))+'ln(x)'+txB(-b);
+  fx('lnp-k1',x=>a*Math.log(x)+b,numT,numP,'u(x)');
+  fx('lnp-k2',x=>x,'x','x','v(x)');
+  fx('lnp-u1',x=>a/x,uprT,uprP,'u′(x), la dérivée de '+numP);
   fx('lnp-v1',x=>1,'1','1','v′(x), la dérivée de x');
-  fx('lnp-s1',x=>a,String(a),numFmt(a),'numérateur de u′(x)',{fr:frS});
-  fx('lnp-s2',x=>x,'x','x','dénominateur de u′(x)',{fr:frS});
+  fx('lnp-s1',x=>a/x,uprT,uprP,'u′(x)');
+  fx('lnp-s2',x=>x,'x','x','v(x)');
   fx('lnp-s3',x=>a*Math.log(x)+b,numT,numP,'u(x)');
   fx('lnp-s4',x=>1,'1','1','v′(x)');
-  fx('lnp-s5',x=>a*t-a*Math.log(x),NT,NP,'le numérateur de f′(x), réduit, sans parenthèse',{sansPar:true});
+  fx('lnp-s6',x=>x,'x','x','v(x), au dénominateur');
+  fx('lnp-s7',x=>a*t-a*Math.log(x),DT,DP,'le numérateur de f′(x), développé, sans parenthèse',{sansPar:true});
+  fx('lnp-s8',x=>x,'x','x','v(x), au dénominateur');
+  fx('lnp-s5',x=>a*t-a*Math.log(x),NT,NP,'le numérateur de f′(x), réduit, sans parenthèse',{sansPar:true, termes:(t===0?1:2)});
+  fx('lnp-s9',x=>x,'x','x','v(x), au dénominateur');
   const S=(a>0?'<':'>');
   A.chaine=[];
   if(t!==0 && -a!==1) A.chaine.push({h:lnpCoH(-a)+'ln <i>x</i> &gt; ', x:nb('lnp-r1',-a*t,String(-a*t),numFmt(-a*t),'le second membre')});
@@ -22238,6 +22259,15 @@ function lnpSansPar(lx){
   let s=String(lx||'').replace(/\\ln\s*\\left\(([^()]*?)\\right\)/g,'\\ln $1').replace(/\\ln\s*\(([^()]*)\)/g,'\\ln $1');
   return !/[()*×·]|\\left|\\frac|\\times|\\cdot/.test(s);
 }
+/* le nombre de termes d'une somme (un numérateur « réduit » n'en a pas plus
+   que la réponse : 2 − 2 ln x − 4 n'est pas réduit, −2 − 2 ln x l'est) */
+function lnpTermes(lx){
+  let s=saClean(String(lx||'')).replace(/\s+/g,'').replace(/^[+-]/,''), n=1, prof=0;
+  for(let i=0;i<s.length;i++){ const c=s[i];
+    if(c==='{'||c==='(') prof++; else if(c==='}'||c===')') prof--;
+    else if((c==='+'||c==='-') && prof===0 && s[i-1]!=='^' && s[i-1]!=='+' && s[i-1]!=='-') n++; }
+  return n;
+}
 function lnpJuger(A,x){
   if(x.kind==='sel'){ const el=$(x.id); return !!el && el.value===x.good; }
   if(x.fr){
@@ -22245,7 +22275,8 @@ function lnpJuger(A,x){
     if(N && D){ try{ if(A.pts.every(p=>lnsEgal(lndEval(N,{a:p})/lndEval(D,{a:p}), x.fr.v(p)))) return true; }catch(e){} }
   }
   const ok=lnsJuger(A,x);
-  if(ok && x.sansPar) return lnpSansPar(lnsLatex(x.id));
+  if(ok && x.sansPar && !lnpSansPar(lnsLatex(x.id))) return false;
+  if(ok && x.termes && lnpTermes(lnsLatex(x.id))>x.termes) return false;
   return ok;
 }
 /* ---- l'écran ---- */
@@ -22273,11 +22304,25 @@ function lnpFormHTML(q){
       +row(eq(fp+' = '+mg+'<i>g</i>′(<i>x</i>) + ('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-f1')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'
         +(A.d!==0?B('lnp-f2')+cap('réduis — le terme constant avec son signe'):cap('réduis')));
   } else {
-    h+='<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i>/<i>v</i>, avec <i>u</i>(<i>x</i>) = '+A.numH+' et <i>v</i>(<i>x</i>) = <i>x</i> :</p>'
+    /* la présentation de la fiche : u, v, puis u′, v′ dessous ; les « = »
+       de f′(x) l'un sous l'autre, « développer » puis « réduire » */
+    /* dans un .dexp-pwrap, le badge d'une case fausse se pose après la parenthèse (et le carré) */
+    const par=b=>'<span class="par-case" aria-hidden="true">(</span>'+b+'<span class="par-case" aria-hidden="true">)</span>';
+    const pc=b=>'<span class="dexp-pwrap">'+par(b)+'</span>';
+    const den=id=>'<span class="dexp-pwrap">'+par(B(id))+'<sup class="lnk-sq">2</sup></span>';
+    const lab=t=>'<span class="lnk-lab">'+t+'</span>';
+    const cel=b=>'<span class="lnk-c">'+b+'</span>';
+    h+='<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i>/<i>v</i> : écris <i>u</i> et <i>v</i>, puis leurs dérivées <i>u</i>′ et <i>v</i>′ en dessous.</p>'
       +'<div class="dexp-formula">'+mlTex("\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^2}", '(<i>u</i>/<i>v</i>)′ = (<i>u′v</i> − <i>uv′</i>)/<i>v</i>²')+'</div>'
-      +row(eq('<i>u</i>′(<i>x</i>) =')+fr(B('lnp-u1'),B('lnp-u2'))+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+B('lnp-v1'))
-      +row(eq('<i>u</i>′(<i>x</i>)<i>v</i>(<i>x</i>) − <i>u</i>(<i>x</i>)<i>v</i>′(<i>x</i>) =')+fr(B('lnp-s1'),B('lnp-s2'))+op('×')+'<i>x</i>'+op('−')+'<span class="par-case" aria-hidden="true">(</span>'+B('lnp-s3')+'<span class="par-case" aria-hidden="true">)</span>'+op('×')+B('lnp-s4'))
-      +row(eq(fp+' =')+fr(B('lnp-s5'),'<i>x</i>²')+cap('développe et réduis le numérateur'));
+      +'<div class="lnk-uv">'
+        +lab('<i>u</i>(<i>x</i>) =')+cel(B('lnp-k1'))+lab('<i>v</i>(<i>x</i>) =')+cel(B('lnp-k2'))
+        +lab('<i>u</i>′(<i>x</i>) =')+cel(B('lnp-u1'))+lab('<i>v</i>′(<i>x</i>) =')+cel(B('lnp-v1'))
+      +'</div>'
+      +'<div class="lnk-calc">'
+        +lab(fp+' =')+fr('<span class="lnf-numrow">'+pc(B('lnp-s1'))+op('×')+pc(B('lnp-s2'))+op('−')+pc(B('lnp-s3'))+op('×')+pc(B('lnp-s4'))+'</span>', den('lnp-s6'))
+        +lab('=')+'<span class="lnk-l">'+fr(B('lnp-s7'), den('lnp-s8'))+cap('développer')+'</span>'
+        +lab('=')+'<span class="lnk-l">'+fr(B('lnp-s5'), den('lnp-s9'))+cap('réduire')+'</span>'
+      +'</div>';
   }
   /* ---- 2. le signe de f′, puis le tableau ---- */
   h+='<p class="tx-part">2. Résous '+fp+' &gt; 0 sur <i>I</i> = '+A.domH+' en complétant chaque étape, puis complète le tableau :</p>';
@@ -22388,7 +22433,7 @@ function lnpConseilCtx(){
   const lu=id=>{ const el=$(id); if(!el) return '(absente)'; const v=(el.tagName==='SELECT')?String(el.value||''):lnsLatex(id).trim(); return v===''?'(vide)':'« '+v+' »'; };
   const der=(A.fam==='p')
     ? '1) Démontrer f′(x) = '+A.fpP+' : f(x) = '+numFmt(A.m)+' × g(x)'+lnpXP(A.p)+txB(A.k)+' avec g(x) = u(x) × v(x), u(x) = '+A.uP+', v(x) = ln('+A.uP+') ; (uv)′ = u′v + uv′ et (ln u)′ = u′/u, donc v′(x) = '+numFmt(A.a)+'/('+A.uP+') ; ('+A.uP+') × '+numFmt(A.a)+'/('+A.uP+') se simplifie ; puis on multiplie g′ par '+numFmt(A.m)+' et on ajoute la dérivée de la partie affine. '
-    : '1) Démontrer f′(x) = '+A.fpP+' : f = u/v avec u(x) = '+A.numP+' et v(x) = x ; (u/v)′ = (u′v − uv′)/v², u′(x) = '+numFmt(A.a)+'/x, v′(x) = 1 ; le numérateur u′v − uv′ se développe et se réduit. ';
+    : '1) Démontrer f′(x) = '+A.fpP+' : f = u/v avec u(x) = '+A.numP+' et v(x) = x ; (u/v)′ = (u′v − uv′)/v², u′(x) = '+numFmt(A.a)+'/x, v′(x) = 1 ; présentation de la fiche : u, v, puis u′, v′ en dessous, f′(x) = [(u′) × (v) − (u) × (v′)]/(v)², puis le numérateur développé (sans parenthèse), puis réduit, sur (x)². ';
   return 'Exercice LOGARITHME NÉPÉRIEN — étude de f(x) = '+A.fP+' sur I = '+A.domH+'. '
    +der
    +'2) Signe de f′(x) : on résout f′(x) > 0 par une chaîne d’équivalences — '+(A.fam==='k'?'x² > 0, donc f′(x) a le signe de son numérateur ; ':'')

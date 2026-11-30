@@ -592,6 +592,37 @@ cases au 9.1.4, 20 ou 21 au 9.1.6) ; une valeur finale fausse rougit seule.
 Les écritures ci-dessus éprouvées une à une, et « 2/x × x − 2 ln x » refusé
 comme numérateur réduit.
 
+### Puis la dérivée du 9.1.6 a pris la présentation de la fiche (v556)
+
+Demande de Turquet (novembre 2026, fiche « dérivée ln présentation ») : « que
+la dérivée soit présentée comme sur le pdf avec u′ et v′ alignés
+verticalement sur u et v, et la même présentation que le pdf pour les étapes
+de calculs ». La partie 1 du 9.1.6 (le 9.1.4 n'a pas bougé) :
+
+    u(x) = □        v(x) = □
+    u′(x) = □       v′(x) = □
+    f′(x) = [(□) × (□) − (□) × (□)] / (□)²
+          = □ / (□)²     ← développer
+          = □ / (□)²     ← réduire
+
+u et v ne sont plus donnés : l'élève les écrit (`lnp-k1`, `lnp-k2`). u′ est
+UNE case (« 2/x » s'y écrit en fraction), plus deux cases empilées. Les deux
+grilles (`.lnk-uv`, `.lnk-calc`) alignent u′ sous u, v′ sous v, et les « = »
+l'un sous l'autre ; chaque case de la grille u/v est dans sa cellule
+(`.lnk-c`), et chaque case entre parenthèses dans un `.dexp-pwrap` : le badge
+d'une case fausse se pose après la parenthèse, sans décaler la grille. Les
+trois (□)² valent x.
+
+**Le juge.** Développé (`lnp-s7`) : égal au numérateur, sans parenthèse, ni
+produit, ni fraction (`lnpSansPar`) — « 2/x × x − (2 ln x + 1) × 1 » rougit.
+Réduit (`lnp-s5`) : en plus, pas plus de termes que la réponse
+(`lnpTermes`, `termes` : 1 si t = 0, 2 sinon) — « 2 − 2 ln x − 4 » rougit.
+Le développé recopié directement réduit est juste.
+
+**Essayé dans Chromium** : quatre séances tirées, la copie faite des
+corrections est parfaite à chaque question (25 ou 26 cases) ; les deux
+sabotages ci-dessus rougissent seuls, la correction verte écrite à côté.
+
 ## {ln-etude-fonction-carre} (9.1.5, v549) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
