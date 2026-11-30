@@ -4296,7 +4296,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=491;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=492;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -4574,7 +4574,7 @@ function mlFeuille(opts){
     sheet.insertBefore(L.line, ref);
     if(mode==='redaction'){ L.mf._motsFR=true; L.mf.classList.add('mf-mots'); }   /* redaction en francais : liste blanche des raccourcis ; mf-mots marque la redaction (le clavier C de la Terminale la cherche) */
     if(window.mlDexp) window.mlDexp.upgrade(L.line);   /* clavier Terminale + correctifs communs */
-    if(mode==='redaction'){ try{ L.mf.mathModeSpace='\\;'; }catch(e){} }   /* barre d'espace = vraie espace */
+    if(mode==='redaction' || opts.espace){ try{ L.mf.mathModeSpace='\\;'; }catch(e){} }   /* barre d'espace = vraie espace (opts.espace : en mode calcul aussi) */
     L.mf.addEventListener('input', ()=>tenirCurseur(L.mf));
     L.mf.addEventListener('focusin', ()=>{ F.derniere=L.mf; });   /* la ligne où un bouton de symbole écrit */
     function ajouterApres(){ const now=Date.now(); if(L.lastAdd && now-L.lastAdd<350) return; L.lastAdd=now; F.ajouterLigne(F.lignes.indexOf(L)); }

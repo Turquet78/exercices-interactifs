@@ -5840,6 +5840,24 @@ la console sur le programme complété, trois cases justes qui valent 3, le
 faux, le vide et le soutien ; `pythonTextesSemblables` juge désormais les
 phrases dans leurs trous. La comparaison des modèles à CPython reste.
 
+**Puis l'élève TESTE le programme : un âge mineur, un âge majeur** (6.7.1,
+version 760 — 755 à 759 pris sur `main` pendant la pause —, demande de Turquet, novembre 2026 : « demander d'exécuter avec un
+âge mineur et un âge majeur pour tester le programme »). L'énoncé finit par
+« Puis exécuter le programme pour le tester : une fois avec un âge mineur, une
+fois avec un âge majeur » (`S.to` / `S.tn`, à la situation : « une note plus
+petite que 10 », « une température négative »…). Sous « Exécuter », deux
+essais à cocher (`#pceTests`) se cochent SEULS quand une exécution va au bout
+avec une réponse entière de la branche — sous le seuil, puis le seuil ou
+au-dessus ; ils voyagent dans `q.ex` et se remettent à faire dès qu'un texte
+change. « Vérifier » n'est PAS fermé tant que les essais manquent : les bancs
+génériques (notes, pause) mènent chaque exercice sans répondre aux questions
+de la console, et un verrou les aurait laissés à la porte ; à la place, une
+copie juste rappelle l'essai oublié (« La prochaine fois, teste aussi le
+programme avec un âge majeur. »). Contrôle : `pythonIfElse`, section 4 —
+l'énoncé, les deux coches (12 puis 18), la remise à zéro sur un texte changé,
+« abc » qui ne coche rien, le rappel ; éprouvé par sabotage (la coche jamais
+posée rougit le contrôle).
+
 ## {python-if-plus-grand} — le plus grand des deux nombres (6.7.3, Condition if else)
 
 Demande de Turquet (octobre 2026) : « en seconde dans le sous thème
@@ -7431,3 +7449,448 @@ Le numéro s'est heurté à une autre fusion : la PR 1068 (les zéros des 8.4.6
 et 8.4.8), fusionnée quelques minutes avant, portait elle aussi la Seconde en
 700. Le 6.2.24 passe en 701, pour qu'on sache d'un coup d'œil laquelle est
 ouverte.
+
+## Le 6.7.2 et le 6.7.3 deviennent des programmes À TROUS (novembre 2026, v758)
+
+**La demande.** Turquet, novembre 2026 : « en seconde dans le 6.7.2, mettre
+le programme déjà fait comme dans les coups de pouce, l'élève devra compléter
+les pointillés pour les textes et les formules du prix ; on acceptera des
+fautes d'orthographe dans les textes, avec des caractères en trop ou en moins,
+des expressions similaires, des majuscules », puis, pendant le travail :
+« faire la même chose pour le 6.7.3 après ».
+
+**Le programme est écrit, ses pointillés sont des cases.** Les coups de pouce
+du carnet portaient déjà le programme, des pointillés à la place des textes et
+des calculs : il est maintenant ÉCRIT sur l'écran (`psmProgHTML`,
+`pxyProgHTML`), colorié comme le carnet, et chaque pointillé est un `<input>`
+(`.pch-in`, compté par `ptsEcran()` comme une case). Les guillemets sont
+écrits : l'élève tape le texte seul (s'il les recopie, `pytTexte` les retire ;
+un `"` ou un `\` au milieu aussi, sans quoi le programme casserait).
+« Faire un programme » / « Écrire un programme » devient « Compléter les
+pointillés du programme » ; le reste de l'énoncé ne bouge pas. Les coups de
+pouce qui ÉTAIENT le programme disparaissent : au 6.7.2 il reste le troisième
+(les deux formules), renommé « coup de pouce » ; au 6.7.3, plus aucun. Les
+rappels de cours (`RAP_PSM`, `RAP_PXY`) ne changent pas.
+
+- **6.7.2** : cinq cases — la question de `input`, les deux calculs du prix,
+  les deux textes du `print` (`PSM_TROUS`).
+- **6.7.3** : six cases — les deux questions, puis, dans chaque `print`, le
+  texte et ce qui est affiché après lui (`PXY_TROUS`).
+
+**Un texte se juge par ses MOTS** (`pytJugeTexte`, outils partagés `pyt…`
+placés devant le 6.7.3) : il faut qu'un des mots attendus s'y lise à la
+tolérance du thème (`pyMotDans`, une lettre par tranche de quatre). Question
+du 6.7.2 : samoussas, combien, nombre, quantité ; textes du prix : prix,
+payer, total, coûte, coût, montant, somme, euros, tarif. Questions du 6.7.3 :
+nombre, premier, deuxième, second, valeur, décimal, entrer, donne… ; textes :
+grand, max, maximum, supérieur — et « le plus petit » est nommé et refusé.
+Majuscules, accents, espaces, lettres en trop ou en moins passent.
+
+**Un calcul se juge par sa VALEUR** (`psmJugeCalc`) : exécuté sous les quatre
+nombres de samoussas de `psmEx`, il doit donner nombre × le prix de SA
+branche — `1.2*nombre`, `nombre*1.20`, un « prix = » recopié passent. Nommés :
+le prix de l'autre branche, le prix d'un seul samoussa, la virgule, un nombre
+fixe, une variable inconnue, un texte. **La variable affichée du 6.7.3**
+(`pxyJugeVar`) se juge par sa valeur dans sa branche, sous les paires de
+`PXY_EX` qui y mènent ; nommés : le plus petit, les guillemets, un nom
+inconnu.
+
+**La note** compte chaque case (5 ou 6 par question) ; la case juste est
+bleue, la fausse rouge avec la bonne réponse en vert à côté (`pytMarque`), la
+vide reçoit la réponse en vert sans rougir. En soutien, rien n'est révélé et
+la question reste ouverte. « Exécuter » assemble le programme avec ce qui est
+écrit (`psmSrc`, `pxySrc`) et garde le dialogue de la console ; Entrée passe
+d'un pointillé au suivant, et dans le dernier exécute. Les anciens juges du
+programme entier (`psmDiag`, `pxyDiag`) sont retirés.
+
+**Contrôles** : `pythonSamoussa` et `pythonIfPlusGrand` (banc principal) ont
+été réécrits pour le programme à trous — la séance, les juges sur des textes
+fautifs acceptés et des défauts nommés, l'écran et le programme écrit ligne
+par ligne, le dialogue de la console, la copie juste (5 et 6 cases), la case
+fausse, les cases vides, le soutien ; la comparaison des modèles à CPython
+reste.
+
+## Puis le 6.7.4, et le `if …… < …… :` se complète aussi (novembre 2026, v758)
+
+Demande de Turquet : « et ensuite le 6.7.4 pareil, mais il faudra mettre
+compléter le If .... < ..... correctement aussi ». Le prix d'une place de
+cinéma passe au même moule que le 6.7.2 et le 6.7.3, avec les mêmes aides
+communes (`pytJugeTexte`, `pytMarque`, `pytBrancher`, `pytPas`) : le
+programme de ses deux coups de pouce est écrit, les coups de pouce
+disparaissent, et « Faire un programme » devient « Compléter les pointillés du
+programme ». CINQ pointillés : le texte de la question, les DEUX membres de la
+condition, le texte de chaque print.
+
+**La condition se juge d'abord entière** (`pciJugeCond`) : à chaque âge de
+`PCI_AGES` (15, 30, 17, 18, 19, 0, 99), la page exécute `if L < R :` et
+regarde la branche prise ; si les mineurs vont au if et les majeurs au else,
+les deux cases sont justes (age < 18, mais aussi age < 17.5). Sinon chaque case
+se juge seule et son défaut se nomme : à gauche, un nombre (18 < age), Age (les
+majuscules), "age" (les guillemets), une variable inconnue ; à droite, 17 ou 19
+(qui trahissent 17 ou 18 ans), "18", age, un autre nombre. Une case juste reste
+bleue même quand sa voisine est fausse.
+
+**Le texte d'un print** (`pciJugePrix`) doit annoncer le prix de SA branche, et
+lui seul : le prix des majeurs dans le if, ou les deux prix, se nomment ; un
+prix nu (« 6 € ») passe, un nombre sans € ni mot du prix (« Bravo 6 ») non.
+La question doit parler d'âge (âge, ans, vieux, années), fautes acceptées.
+
+**Contrôle** : `pythonIfCinema` (banc principal) réécrit comme ceux du 6.7.2
+et du 6.7.3 — la séance, les juges (copies fautives acceptées, défauts
+nommés), l'écran et le programme écrit ligne par ligne, le if et ses deux
+pointillés, le dialogue de la console, la copie juste (5 cases), la case
+fausse (17, corrigée « 18 » en vert), les cases vides, le soutien ; la
+comparaison des modèles à CPython reste.
+
+## Puis les cases des programmes ont grandi avec leur texte — tous les exercices Python (novembre 2026, v767)
+
+Capture de Turquet sur le 6.7.3, le lendemain de sa mise en ligne : l'élève
+avait tapé « Entrer le 1er nombre : » dans la case du texte de `input()`, et
+la case, large de 20 caractères (`.pyt-texte{width:20ch}`), n'en montrait que
+« tre le 1er nombre : » — le début avait glissé hors du cadre. Demande :
+« permettre d'agrandir les cases quand le texte déborde pour tous les
+exercices python ».
+
+Toutes les largeurs de cases des programmes sont posées pour la mise en page
+À VIDE : `.pch-in` (20, 13, 9, 7 ou 12 ch selon le trou), `.pyv-in` (une
+largeur en ligne calculée), `.pyx-in` (la ligne entière, plafonnée à 560 px).
+Aucune ne sait ce que l'élève écrira. Plutôt que de les élargir une à une —
+ce qui aurait déplacé le défaut d'un caractère plus loin —, un filet en fin de
+fichier, `#cases-texte-grandissent`, sur le modèle de
+`#cases-math-grandissent` (Terminale, 6.2.1) :
+
+* il reconnaît les cases à leur classe (`.pch-in`, `.pyv-in`, `.pyx-in`) ou à
+  leur programme (toute case de texte d'un `.pyx-prog` ou d'un `.pch-prog`) :
+  un exercice Python ajouté demain est couvert sans rien déclarer ;
+* une case dont le texte déborde (`scrollWidth > clientWidth`) prend la
+  largeur de son texte. Dans un `.pch-prog` (lignes en `white-space:pre`,
+  programme à défilement horizontal), sans plafond : la ligne s'allonge avec
+  elle. Ailleurs, jamais plus que sa ligne (`max-width:100%`,
+  `flex:0 1 auto` : elle peut encore rétrécir). Le premier jet levait tout plafond (`max-width:none`,
+  `flex:0 0 auto`) : le banc navigateur l'a pris en défaut aussitôt — au
+  6.5.x des quatre opérations, la case de la ligne entière, élargie à
+  1280 px, restait large quand l'écran passait à 390 px, et sortait du
+  téléphone (« …et les quatre cases restent dans l'écran »). D'où aussi la
+  remesure à chaque changement de taille de l'écran (`resize`) ;
+* `scrollWidth` d'une case ne compte pas sa marge de droite : la largeur se
+  complète jusqu'à ce que le texte tienne (le premier calcul laissait 9 px
+  cachés, et le contrôle l'a vu sur sept écrans) ;
+* effacée, elle reprend ses trois valeurs d'origine — jamais moins large
+  qu'au départ ;
+* il agit à la frappe (`input`, en capture sur le document) ET quand la page
+  écrit elle-même dans la case : le setter `value` de `HTMLInputElement` est
+  enveloppé, mais n'agit que sur les cases du filet. C'est ce qui couvre la
+  reprise d'une pause et la correction écrite dans la case.
+
+Le contrôle est universel (banc navigateur, section 9, en entraînement, les
+niveaux à consoles Python) : sur chaque exercice, jusqu'à six cases vides d'un
+programme reçoivent une phrase longue — par `value` seulement, comme la page
+y écrit : aucun juge ni brouillon de l'exercice ne se réveille (la première
+version tapait aussi un `input`, et un exercice manquait ensuite à la mesure
+des définitions) ; chacune doit la montrer entière, sauf une case arrivée au
+bout de sa ligne hors d'un `.pch-prog`, puis, effacée, retrouver sa largeur au
+pixel près. Deux bords : aucune case coupée
+ni restée large, ET au moins une case a eu à grandir — sans quoi la phrase ne
+dépasse rien et le contrôle ne mesure rien.
+
+Ce qu'aucun banc ne voit : une case très longue sur un téléphone en portrait
+pousse la fin de la ligne hors de l'écran — le programme défile alors de
+côté, comme il le faisait déjà pour une ligne de code longue.
+
+## Puis le 6.7.3 en trois temps, comme le PDF « python if » (novembre 2026, v767)
+
+Demande de Turquet, PDF joint : « dans le 6.7.3, au début demander dans une
+première question de compléter logiquement la propriété : si x < y alors le
+plus grand est ……. sinon le plus grand est …. en proposant des solutions
+possibles. puis demander de compléter le programme qu'il faudra présenter
+comme le pdf joint. dans les cases qui sont des textes proposer des textes à
+mettre. dans les cases qui sont des variables ou des formules proposer
+différentes solutions. une fois que le programme est exécuté et qu'il est
+bon, demander des précisions sur certaines lignes du programme : float( dans
+les 2 premières lignes servent à avoir …… et proposer plusieurs solutions.
+if et else signifient : ……… »
+
+Chaque question a désormais TROIS TEMPS, chacun dans son cadre `.pyn-etape`,
+qui s'ouvrent l'un après l'autre ; un seul bouton « Vérifier » juge le temps
+ouvert, et la question ne se verrouille qu'au troisième :
+
+1. **La propriété** : « Si x < y alors le plus grand est [liste] sinon le plus
+   grand est [liste]. » Quatre propositions : les deux variables, leur somme,
+   « on ne peut pas savoir » (les lettres en italique mathématique, `𝑥`, la
+   règle d'une `<option>`). La somme et « on ne peut pas savoir » sont nommés.
+2. **Le programme du PDF** : `x = float(input("…"))`, `y = float(input("…"))`,
+   puis UN `print("…")` qui annonce le résultat, puis `if x < y :` /
+   `print(…)` / `else :` / `print(…)` — cinq pointillés (l'ancien programme
+   des coups de pouce en avait six, « texte », variable dans chaque `print`).
+   La case qui a le curseur montre SES propositions sous le programme
+   (`pxyProps`) : des textes justes et des pièges pour les textes (« Le plus
+   grand est : » dans une question de `input` est nommé : « le résultat
+   s'annonce plus bas, à la ligne 3 »), les deux variables, l'une entre
+   guillemets et une formule pour les `print`. Un clic écrit la proposition
+   et passe à la case suivante ; le bouton garde le curseur
+   (`pointerdown`/`mousedown` sans défaut). L'élève peut toujours écrire son
+   propre texte : les juges sont ceux du programme à trous (mots tolérés,
+   valeur de la variable dans sa branche).
+3. **Préciser deux lignes**, une fois le programme vérifié — et EXÉCUTÉ par la
+   page dans la console, avec les corrections à la place des fautes
+   (`pxySrcCorrige`) : « float( sert à avoir [un nombre décimal / un texte /
+   un nombre entier / le plus grand des deux nombres] », « if et else
+   signifient [si … sinon … / pour … jusqu'à … / tant que … fin / et … ou …] ».
+
+L'exécution « une fois le programme bon » est celle de la page, pas un geste
+exigé de l'élève : un temps qui attendrait que l'élève tape deux nombres
+dans la console bloquerait les bancs des notes et de la pause, qui mènent
+chaque exercice à sa fin par « Vérifier » et « Question suivante ».
+« ▶ Exécuter le programme » sert pendant le deuxième temps, puis se ferme
+quand le programme est vérifié. Le premier jet le laissait ouvert jusqu'au
+bout, et le banc de la pause l'a pris en défaut : un programme relancé au
+troisième temps attend sa réponse dans la console, et la porte des `input()`
+en attente (« Appuyer sur la touche Entrée pour valider ») retient alors
+« Vérifier » — la question ne se verrouillait jamais.
+
+Neuf cases par question (2 + 5 + 2), chacune un point. Une liste fausse rougit
+et la bonne proposition s'écrit en vert à côté (`.pyt-cor`) ; vide, elle
+reçoit la bonne en vert. L'état vit dans la question : `q.ph` (le temps
+ouvert, 3 une fois verrouillée), `q.ch` (les listes), `q.tr` (les
+pointillés), `q.opts` (l'ordre des propositions, tiré avec la question — et
+rangé sous une clé de `CLE_HORS`, sans quoi deux questions aux mêmes
+variables mais à l'ordre différent auraient passé pour distinctes). Au
+redessin (reprise d'une pause), les temps passés se montrent corrigés et
+fermés, sans rien recompter (`pxyCorrigerTemps(q, k, false)`) ; une question
+d'avant les trois temps se complète (`pxyNormaliser`).
+
+Le premier essai du banc a trouvé un défaut : à la vérification du
+programme, la console exécutait encore la copie de l'élève (le temps n'était
+pas encore passé à 2 quand la console était remplie) — elle affichait le plus
+PETIT sous une faute ; elle exécute désormais toujours le programme corrigé.
+
+
+## {python-if-qcm} — un QCM en Python, note = note + 1 (6.7.11, Condition if else ; novembre 2026, v766 — 759 à 765 pris sur `main` pendant la file)
+
+**La demande.** Turquet, novembre 2026, avec un PDF : « en seconde dans python
+if else, fait un programme comme le pdf. demande de l'exécuter et demande après
+ce que font les lignes : note = note + 1 ». Le PDF est un QCM de deux questions
+(« De quel couleur est le cheval blanc d'Henrie 4 ? », « Quel est la capitale de
+France ? ») : `note = 0`, puis, pour chaque question, deux `print`, un `input`,
+un `if … else` dont la branche juste fait `note=note+1`, et
+`print(« tu as », note, « points »)`. Il ferme le sous-thème 6.7 en 6.7.11,
+derrière {python-qcm-erreur} (6.7.9, un QCM qui ne marche pas) et
+{python-if-qcm-ordre} (6.7.10, un QCM à remettre dans l'ordre), venus sur
+`main` pendant qu'il attendait sa place dans la file ; rien n'est renuméroté.
+Les trois partent du même PDF et ne se recouvrent pas : trouver l'erreur,
+remettre les lignes dans l'ordre, et ici exécuter puis dire ce que fait
+`note = note + 1`.
+
+**Le programme du PDF, coquilles corrigées et rien d'ajouté** : guillemets
+« » → `"`, `if reponse = « d »` → `if reponse == "d"` (Python refuse un « = »
+dans une condition), parenthèses en trop ou oubliées remises, « De quel
+couleur » → « De quelle couleur », « Henrie » → « Henri », « Londre » →
+« Londres », « tu marque » → « tu marques », « quel est ta réponse » →
+« Quelle est ta réponse ? ». « Tu as 1 points. » reste : c'est ce que le
+programme affiche, et le PDF l'écrit ainsi.
+
+**Deux étapes sur le même écran, le motif du moteur « réparer » (6.3.10)**,
+avec ses aides (`pzDemarrer`, `pzLancer`, `pzConsoleFigee`, `pzEtapeHTML`) :
+a) exécuter le programme et répondre aux deux questions dans la console — une
+porte, pas une note : « Vérifier » est grisé, et la question b) ne s'ouvre que
+quand le programme est allé jusqu'au bout (`q.etape` passe de `a` à `b`, les
+réponses tapées voyagent dans `q.rep`, et la console se rejoue à la reprise) ;
+b) « Que font les lignes note = note + 1 ? », une liste de quatre phrases — la
+bonne (« Elles ajoutent 1 à la valeur de la variable note : quand la réponse
+est juste, la note augmente d'un point. ») et trois pièges tirés parmi quatre
+(afficher note + 1, comparer note et note + 1, mettre note à 1, demander les
+points au joueur). UNE case. Le programme est colorié comme les autres du 6.7
+(`pqmProgHTML` : `if` et `else` en vert gras, que `pyColorie` ne connaît pas).
+
+**La séance** : le QCM du PDF ÉPINGLÉ, puis des QCM de deux autres questions
+(`PQM_QUIZ` : 7 fois 8, l'hexagone, le plus grand océan, la Bastille, la
+capitale de l'Espagne, les minutes d'une heure, la planète la plus proche du
+Soleil, la moitié de 50), tirés par `distinctes()` avec une clé qui ignore
+l'ordre des deux questions ; `dmNbQuestions()` l'allonge. « 7 fois 8 » et non
+« 7 x 8 » : un x isolé passerait pour l'inconnue.
+
+**Le juge** : la bonne phrase est bleue ; une autre rougit et la bonne s'écrit
+en vert sous la liste ; une liste vide n'est pas jugée (« Choisis d'abord une
+phrase ») ; en soutien, la mauvaise rougit, rien n'est révélé, la question
+reste ouverte. Le rappel (`RAP_PQM`) ne redit que le `if … else`, `==` et `=`,
+sans dire ce que fait `note = note + 1` — c'est la question.
+
+**Déclarations** (`tests/profils.js`) : pas de définition au-dessus de
+l'énoncé (`pythonAvant.sans` : la question EST la définition), pas de
+correction au fil de la frappe (`soutienEnDirect.sans`), pas de bouton des
+tables, et `pauseReprise.horsAtteinte` (le banc ne sait pas mener la console
+jusqu'à la liste), comme les 6.3.10 à 6.3.12.
+
+**Contrôle** : `pythonIfQcm` (banc principal) — la place au menu, la séance
+(300 tirages : le PDF d'abord, des QCM distincts, chaque question du réservoir
+sort, quatre phrases dont la bonne), le programme du PDF et ce qu'il affiche,
+l'écran (la porte, la console qui pose les deux questions, la liste qui
+s'ouvre), la bonne phrase (1 case juste), la mauvaise (rouge, la bonne en vert),
+le soutien, et la sortie comparée à un vrai CPython sous trois jeux de réponses.
+## {python-qcm-erreur} (6.7.9) — un QCM qui ne marche pas (novembre 2026, v763)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM écrit en Python
+(« De quel couleur est le cheval blanc d'Henrie 4 ? », puis « Quel est la
+capitale de France ? » — `note = 0`, `input`, `if … else`, `note = note + 1`,
+et toutes les fautes d'un premier jet : `if reponse = « d » :`, la parenthèse
+du premier print jamais refermée, `input(…))`, les guillemets français) :
+« faire un exercice avec un qcm avec une seule question en prenant exemple sur
+le pdf, et demander à l'élève de trouver l'erreur dans le programme ».
+
+**Un programme, une question de QCM, UNE faute.** Le programme est celui du
+PDF réduit à sa première question, les coquilles du texte corrigées (« De
+quelle couleur », « Henri IV ») — on ne garde que la faute à trouver. La
+fiche (question 1, toujours) est la faute la plus parlante du PDF :
+`if reponse = "d":`. Les autres situations, tirées par `distinctes()` sur
+`q.s` (3 questions, `dmNbQuestions`) : la parenthèse du print de la question
+jamais refermée, les deux-points du if, la parenthèse de trop après input
+(trois fautes du PDF), la mauvaise lettre comparée — le seul programme qui
+s'exécute : il répond « Faux ! » à la bonne réponse —, les deux-points du
+else. Six questions de culture générale, AUCUN chiffre dans leurs textes : le
+juge lit la note dans les lignes affichées.
+
+**Le moteur est celui des 6.3.10 à 6.3.16 (PZR)**, pas un moteur neuf : a)
+exécuter (la porte ne s'ouvre que si la faute s'est VUE : une erreur de
+Python, ou « Faux ! » après la bonne réponse tapée dans la console) ; l'interpréteur de la page
+exécute LIGNE À LIGNE : là où CPython refuse le programme avant de le
+lancer, la page pose d'abord la question et ne bute qu'à la ligne fautive —
+d'où la consigne « S'il te pose la question, donne la bonne réponse », vraie
+dans les deux cas, et un bilan qui ne dit pas QUAND l'erreur est tombée ; b)
+choisir l'explication parmi quatre, chacune nommant sa ligne ; c) corriger.
+Trois généralisations du moteur, sans effet sur les quatre autres : `ex` peut
+être une fonction de la situation (`pzrEx` — ici la bonne réponse, puis la
+lettre fautive ou une autre), `erreur` reçoit la copie (les parenthèses se
+comptent ligne par ligne, le `=` d'un if se nomme), et `exige` vérifie, une
+fois la note juste, que « Bravo » et « Faux » s'affichent encore. Le contexte
+de l'aide lit `ctxTete` et `ctxAide` quand l'exercice en a. Pas de définition
+avant l'énoncé (déclaré dans `pythonAvant.sans`) : définir `==` ou les
+deux-points donnerait la faute ; `pzrCoursHTML` rend une chaîne vide.
+
+**Le dessin** est celui du 6.2.21 ({python-debogage}), le serpent détective
+qui trouve la coccinelle : « Trouvé ! La petite bête est ici ! » — un fichier
+déjà dans `dessins/secondes/`, référencé une seconde fois.
+
+**Contrôle** : `pythonQcmErreur` (banc principal) — la place au menu, derrière
+le bonus, rien d'autre renuméroté ; la séance ; chaque situation (la faute se
+voit, le modèle passe, le programme donné est une copie vide) ; six fausses
+corrections nommées ; les trois étapes jouées au clavier, la mauvaise lettre
+comprise (une mauvaise réponse n'ouvre pas le b), la bonne l'ouvre) ; et
+CPython : chaque programme donné levé pour SA faute (SyntaxError), chaque
+modèle affichant ce qu'affiche la page.
+
+## {python-if-qcm-ordre} (6.7.10) — un QCM d'une question, à remettre dans l'ordre (novembre 2026, v764)
+
+**La demande.** Turquet, novembre 2026, avec le PDF d'un QCM en Python (le
+cheval blanc d'Henri IV, la capitale de la France) : « faire un exercice avec
+un qcm avec une seule question en prenant exemple sur le pdf, et demander à
+l'élève de remettre le programme dans le bon ordre ».
+
+**Le programme** (`pqoLignes`) est celui du PDF, débarrassé de ses fautes
+(guillemets français, `=` au lieu de `==`, parenthèse en trop) — dix lignes :
+`note = 0`, la question, ses quatre réponses (a) à (d), `input`, `if reponse
+== "…" :` avec « Bravo » et `note = note + 1`, `else :` avec « Faux ! », puis
+le score. Sept QCM (`PQO_QCM`), la fiche (Henri IV) toujours en premier, trois
+par séance (`PQO_NB`, `dmNbQuestions`), tirés par `distinctes()`.
+
+**Le moteur est celui du 6.3.15** ({python-input-ordre}) : ▲ ▼, les mêmes
+classes `.pod-*`, une case par question. Chaque ligne garde SON retrait :
+l'élève range, il ne décale pas. **Le juge exécute** l'ordre de l'élève sous
+les quatre réponses a, b, c, d et compare la console à celle du programme
+juste : les deux lignes du if échangées, `note = 0` descendu sous l'input,
+sont justes. Défauts nommés : une variable utilisée avant d'exister, `else`
+avant le `if`, une ligne décalée hors de son bloc, `input` avant la question,
+les réponses avant la question, les branches échangées, le score affiché
+avant le test. Un programme non touché est une copie vide : il ne rougit pas,
+la correction le remet en ordre en vert.
+
+**Après la correction, l'élève JOUE à son QCM** : « ▶ Exécuter » ouvre la
+console qui attend sa réponse (`pzLancer`). Elle était sourde : `pzLancer`
+refuse toute réponse quand la question est verrouillée — ce qu'elle est,
+justement, après la vérification. Un cinquième argument `libre` lève ce
+verrou pour cette console seule ; les autres appels ne changent pas.
+
+**Contrôle** : `pythonIfQcmOrdre` (banc principal) — le numéro, la séance,
+le juge sur les ordres équivalents et chaque défaut, les flèches, la copie
+juste, la console jouée après la correction, la copie non touchée.
+
+**Le numéro.** Écrit en 6.7.9 (v759), l'exercice a attendu sa place dans la
+file des PR pendant que deux autres sessions tiraient, du MÊME PDF, deux
+autres exercices au même rang : {python-qcm-erreur} (#1258, fusionné le
+premier, 6.7.9, v763) et {python-if-qcm} (#1254). Il passe donc en 6.7.10,
+derrière {python-qcm-erreur}, en v764 ; le contrôle de numérotation vérifie
+aussi que le 6.7.9 n'a pas bougé.
+Le contrôle de place de {python-qcm-erreur} exigeait qu'il soit le DERNIER
+du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
+vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
+rougit toujours).
+
+## {python-qcm} — mon QCM en Python (6.7.12, Condition if else, novembre 2026, v768)
+
+**La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
+seconde dans if else créer un exercice où l'élève exécute le programme du
+pdf, puis lui demander de modifier ce programme pour qu'il crée son propre
+qcm avec ses questions et ses réponses. On lui dira qu'il pourra faire plus
+de questions à l'aide de copier-coller. Lui demander de le faire tester à un
+ami de la classe. » Le PDF est un QCM de deux questions (la couleur du
+cheval blanc d'Henri IV, la capitale de la France), la note comptée par
+`if reponse == … : note = note + 1` / `else`, puis un message selon la note.
+Prévu en 6.7.9, il est devenu le 6.7.12 aux fusions de `main` :
+{python-qcm-erreur} (6.7.9), {python-if-qcm-ordre} (6.7.10) et {python-if-qcm}
+(6.7.11), nés du même PDF, sont passés avant lui. Tous viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
+place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqp` — il était `pqm`, mais {python-if-qcm}, né du même PDF et
+fusionné avant lui, avait pris `pqm` (`scr-pqm`, `startPQM`, `RAP_PQM`) :
+fusionnés tels quels, les seconds `startPQM`/`renderPQM` auraient écrasé les
+premiers en silence (une fonction déclarée deux fois au niveau global).
+
+**Le programme du PDF ne s'exécutait pas** : guillemets typographiques « »,
+un seul « = » dans les conditions, une parenthèse fermante en trop
+(`input(…))`), une autre qui manquait (`print («…»`). Il est recopié CORRIGÉ
+(`PQP_PROG`), avec ses coquilles (« De quelle couleur », « Henri IV »,
+« Londres », « Saint-Denis », « tu marques », « Quelle est ta réponse ? ») ;
+rien n'est ajouté, « Tu as 1 points » reste tel quel.
+
+**Trois questions, une par écran, une case chacune** (`maxScore` 3) :
+1) le programme du PDF, en lecture seule ; l'élève l'exécute (le dialogue
+de la console du 6.7.8) et écrit la note obtenue. La page la lit dans la
+variable `note` de la DERNIÈRE exécution menée jusqu'au bout (`q.fin`,
+rangé dans la question : la pause le garde) — une note écrite sans avoir
+exécuté est refusée en le disant. 2) la cellule s'ouvre sur le programme du
+PDF, modifiable ; l'énoncé dit le copier-coller, et trois coups de pouce
+repliés disent quoi changer, comment copier un bloc, et les `if note == …`
+de la fin. 3) la cellule s'ouvre sur le QCM de l'élève (le modèle vert si le
+sien était faux) ; l'ami l'exécute, l'élève écrit la note de l'ami, lue
+comme au 1). Modifier le QCM au 3) efface l'exécution d'avant. On ne
+demande pas le prénom de l'ami : la note de son exécution est la preuve, et
+la page ne range rien sur un autre élève.
+
+**Le juge du 2) (`pqpDiag`) exécute la copie deux fois** (`pqpJouer` répond
+à chaque `input` qui attend) : toutes réponses fausses (« zzz »), puis les
+bonnes réponses lues dans les `if reponse == "…"` de la copie (`pqpBonnes`,
+la variable qui reçoit un `input`, dans l'ordre ; `or reponse == "B"`
+passe). Il faut au moins deux questions, plus aucune question du PDF, la
+variable `note`, 0 point tout faux, N points tout juste, et des messages de
+la fin qui testent `note == N` s'ils testent une note. Nommés : programme
+vide, rien modifié, guillemets « », un seul « = » dans un `if`, une seule
+question, une question du PDF restée, `note` disparue, le point compté hors
+du `if`, une question sans son `if reponse == …`, une bonne réponse qui
+n'ajoute rien, les messages de la fin restés à `note == 2`.
+
+**Contrôle** : `pythonQcm` (banc principal) — la place, le programme du PDF
+(deux questions, 2 et 0 points), le juge sur le modèle, 3 copies justes et
+10 fausses chacune avec son mot, les trois écrans (lecture seule, la
+dernière exécution qui compte, le 2) sur le PDF, le 3) sur le QCM de l'élève
+ou le modèle), le soutien qui ne révèle rien, la copie vide qui ne rougit
+pas, et le PDF et le modèle comparés à un vrai CPython. Ce qu'aucun banc ne
+voit : que l'ami soit vraiment un autre élève — la page ne peut que
+constater qu'une exécution est allée au bout.
+
+**Le banc de la pause ne l'atteint pas, et c'est déclaré.** Dans l'action, `tests/pause.js`
+a rougi sur la PR : « aucune question corrigée : la copie ne se valide pas,
+même remplie de zéros ». Cela n'a rien d'étonnant : la question 1 demande
+d'exécuter le programme et de répondre dans la console, et la question 2
+juge un programme réécrit. Le banc générique ne sait faire ni l'un ni
+l'autre. L'exercice se déclare donc dans `pauseReprise.horsAtteinte`, à côté
+de ses voisins {python-if-qcm} (6.7.11) et {python-qcm-erreur} (6.7.9).
+La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
+exercice neuf de la Seconde doit le passer. Il se lance par
+`npm run test:pause` (ou `node tests/pause.js secondes.html`).

@@ -466,8 +466,8 @@ ligne l'ont fait rougir à la première exécution.
 
 **Rien à développer, nulle part.** Les programmes de calcul multiplient
 toujours d'abord ; les problèmes n'ont aucune parenthèse (le triangle s'écrit
-x + x + 2 + x + 8, jamais 2(x + 3) ; le rectangle a été écarté pour cette
-raison). La case d'équation refuse les parenthèses et le dit.
+x + x + 2 + x + 8, jamais 2(x + 3) ; le rectangle n'est entré qu'en écrivant ses
+quatre côtés, v755). La case d'équation refuse les parenthèses et le dit.
 
 **La case d'équation (9.10, 9.11).** `eqxLitEquation` lit des sommes de
 termes k·x ou k (entiers, décimaux à virgule ou à point, « × », « * »,
@@ -507,8 +507,9 @@ résultat ; un programme qui ajoute le nombre de départ, comparé au double
 pas le résultat donné par l'énoncé (ce serait le recopier) : pour un programme
 seul, c'est le nombre obtenu après « multiplier par a ».
 
-**9.11 et 9.12.** Sept situations (`EQC_SIT`) : cinéma avec abonnement, deux
-loueurs, triangle, âges, deux tirelires, trois entiers consécutifs, deux cuves.
+**9.11 et 9.12.** Huit situations (`EQC_SIT`) : cinéma avec abonnement, deux
+loueurs, triangle, âges, deux tirelires, trois entiers consécutifs, deux cuves,
+rectangle (v755).
 Chacune range ses nombres et la solution, et dit son inconnue, son équation et
 sa question finale. Le 9.12 fabrique ses trois pièges sur l'équation juste :
 le x posé sur le mauvais nombre, un signe changé, un x oublié, les
@@ -548,6 +549,71 @@ même quand la solution est juste) ; en soutien, elle bloque comme une case
 fausse, et « Passer à la suite » reste offert. Les étapes se jugent contre
 l'équation JUSTE du problème, pas contre celle que l'élève a écrite ou
 choisie : une étape tirée d'une mauvaise mise en équation rougit.
+**Le rectangle, les dessins, toutes les situations (9.11, 9.12 — v755 ; le 1.10, le 9.10, le 6.7.1, le thème SNT et le 1.12 avaient pris les v750 à v754 sur `main` pendant les contrôles,
+novembre 2026).** Demande de Turquet : « dans le 9.11 faire aussi un exercice
+avec le périmètre d'un rectangle ; quand on a un problème avec un triangle ou
+un rectangle, faire un dessin avec les longueurs exprimées en fonction de x
+sur les côtés ; faire en sorte que tous les types de problème soient traités à
+la suite ». Huitième situation (`EQC_SIT[7]`) : la largeur x, la longueur
+x + m, le périmètre 4x + 2m. Le rectangle avait été écarté parce que
+2(x + m) + 2x se développe ; il entre en écrivant ses QUATRE côtés à la suite
+— x + x + m + x + x + m —, sans parenthèses, comme le triangle. La conclusion
+répond à la question : « La longueur mesure … cm ».
+Une situation peut porter `fig(q)` : le triangle et le rectangle en ont une
+(`eqcFigTriangle`, `eqcFigRectangle`), posée en tête du bloc par `eqcFig`
+au 9.11 comme au 9.12. Chaque côté porte sa longueur en fonction de x, le x
+dans un `tspan` en KaTeX_Math (`.eqc-x`) ; les quatre côtés du rectangle
+sont écrits, avec leurs angles droits. Le dessin suit les vraies longueurs
+(le triangle a sa plus longue côte pour base, son troisième sommet par les
+longueurs), sans qu'aucune valeur n'y soit écrite.
+Une séance tire chaque situation UNE fois, dans un ordre tiré : huit
+questions par défaut au 9.11 (cinq avant) et au 9.12 (six avant) ; le
+réglage « Questions » d'un devoir reste maître.
+**Une division en chaîne, et toutes les valeurs demandées (9.11 — v759,
+novembre 2026).** Demande de Turquet, une capture à l'appui : « je veux que
+l'on puisse écrire une division sous forme fractionnaire dans les champs de
+saisie avec = et le résultat de la division » (« x = 21/3=7 ») ; « si
+l'énoncé demande la longueur des trois côtés il faut que l'élève puisse les
+écrire à la fin ».
+Un membre d'étape, la case « Donc : x = » et les cases de réponse se lisent
+en CHAÎNE (`eqxChaine`) : chaque maillon séparé par « = » doit valoir le
+précédent (même coefficient de x, même nombre), et le dernier maillon est le
+membre retenu ; une case-nombre lit sa valeur par `eqxValeur` (« 21/3=7 »,
+« 15+5=20 »). Une chaîne fausse (« 30/3=11 ») rend l'étape ou la case
+fausse, et le message la nomme : « « 30/3=11 » est faux : 30/3 = 10 »
+(`eqxChainePourquoi`). Les lignes d'étapes du 9.10 et du 9.12, qui partagent
+le juge, l'acceptent aussi. Les cases de la solution et des réponses
+s'élargissent avec ce qu'on y écrit (`.eqx-chin`), et le pavé des tablettes
+offre « / » et « = ».
+`reps(q)` remplace `q2(q)` : une situation rend la liste des valeurs que
+demande son énoncé, une case chacune (`eqc-V`, `eqc-V2`, `eqc-V3`). Le
+triangle (« Combien mesure chaque côté ? ») demande les trois côtés, le
+rectangle (« Quelles sont les dimensions ? ») la largeur et la longueur, les
+trois entiers consécutifs les trois nombres ; les autres situations gardent
+leur seule réponse.
+
+Le banc du 9.12 a trouvé, à la fusion de main, un « −117/−9 = 13 » juste
+peint en rouge : `eqxLitMembre` coupait chaque « − » en soustraction, si bien
+qu'un diviseur négatif laissait « −117/ » et « −9 » en deux termes illisibles.
+Un « − » qui suit « × » ou « / » est désormais le signe de son facteur
+(« 2 × −3 », « −117/−9 ») ; « 3 − /2 » et « 4/−2x » restent illisibles.
+
+
+**Au 9.12, la case qui nomme l'équation se juge dès le choix, et ferme la
+résolution tant qu'elle est fausse (v757, novembre 2026).** Demande de
+Turquet : « mettre en rouge la case qui nomme [l'équation] quand c'est faux
+et bleu sinon. L'élève ne peut pas commencer sa résolution tant que la case
+n'est pas bleue. » `EQX.eqk.maj` (le crochet `maj` du moteur commun) peint
+la liste `eqk-C` à chaque choix, dans TOUS les modes — entraînement compris :
+c'est la porte de la résolution, pas une réponse qu'on cacherait jusqu'à
+« Vérifier ». Tant qu'elle n'est pas bleue, les lignes d'étapes et la case
+de la solution sont `disabled` (grisées), et une phrase le dit (« Choisis
+d'abord la bonne équation… »). Après la vérification, `maj` ne touche à rien
+(`fin` ou `test.locked`) : `corrChoix` garde la main sur la correction. Une
+liste rendue vide ne se peint pas (une case vide ne rougit jamais). Exécuté
+dans Chromium, entraînement et soutien : départ fermé, choix faux rouge et
+fermé, choix juste bleu et ouvert, copie juste comptée 2 / 2.
+
 ## {equation-resoudre-libre} — résoudre ax + b = cx + d ligne par ligne, sans étapes imposées (Seconde, 9.13, novembre 2026, v749 — le 1.10 avait pris les v747 et v748 sur `main` pendant les contrôles)
 
 **D'où il vient.** Demande de Turquet : « créer un exercice comme le 9.5,
@@ -608,3 +674,42 @@ avec ce nombre, … on obtient » est retirée avec son juge (`eqpVerif`), son
 message, sa ligne dans la réponse attendue et dans le contexte de l'aide ; le
 rappel de cours ne dit plus « on vérifie ». Deux cases par question :
 l'équation et la solution, plus les étapes facultatives.
+
+**Les côtés dans l'ordre qu'on veut, tous les types à la suite, et « …/… = … »
+dans chaque case de solution (9.7 à 9.12 — v770, novembre 2026).** Trois
+demandes de Turquet, le même jour, une capture à l'appui : un triangle où
+l'élève avait écrit 15, 12, 8 au lieu de 8, 12, 15 voyait deux côtés justes
+rougir. « accepter n'importe quel ordre pour les 3 côtés » ; « alterner tous
+les types d'exercices » ; « dans le 9.12 accepter aussi les divisions
+fractionnaires dans les cases avec un égale et la solution de la division ».
+
+*L'ordre libre.* Une situation porte `libre:true` (le triangle seul : la
+largeur et la longueur d'un rectangle, le premier des trois entiers
+consécutifs ont chacun un sens). `eqcAffecte(q)` juge les cases dans leur
+ordre : chacune prend une valeur attendue pas encore prise ; une case fausse
+ou vide reçoit en vert la première valeur restée libre — 15, 99, 8 pour 8,
+12, 15 donne 15 juste, 99 faux corrigé en 12, 8 juste ; 7, 7, 12 pour 7, 8,
+12 ne compte le 7 qu'une fois.
+
+*L'alternance.* `eqxAlterne(types, nb)` tire tous les types par tours
+mélangés, et retourne le premier d'un tour quand il répète le dernier du tour
+précédent : deux questions qui se suivent n'ont jamais le même type, même au
+delà d'un tour (le 9.7 et le 9.10 posent six questions sur trois types ; un
+devoir peut en demander vingt). Les 9.7, 9.9, 9.10, 9.11 et 9.12 tirent par
+elle ; 20 000 tirages par forme, zéro répétition, chaque tour complet.
+
+*Les chaînes.* `eqxNum` lit une case qui porte un « = » par `eqxValeur` :
+chaque membre doit valoir la même chose, et la valeur est la dernière. Les
+cases de solution des 9.7, 9.9, 9.10 et 9.12 prennent le format des chaînes
+(`eqx-chin`, pavé « + / = »). Une chaîne fausse se nomme désormais dans le
+moteur commun (`eqxCheck`) — seulement sur une case `eqx-chin`, sans quoi une
+équation fausse (« x + 3 = 10 ») se lirait comme une chaîne d'égalités
+illisible.
+
+*Et le 9.13, le même jour* : « dans le 9.13 accepter aussi les divisions
+fractionnaires dans les cases avec un égale et la solution de la division ».
+Chaque membre d'une ligne passe d'abord par `eqxChaine` : « x = 32/8=4 » se lit
+« x = 4 », et finit le calcul ; « x = −20/2=−9 » est faux, et le message le
+nomme (« À la ligne 2, « −20/2=−9 » est faux : −20/2 = −10. ») au lieu de dire
+la ligne non équivalente. Le pavé des tablettes y gagne « = ». Le « calcule … »
+du message de fin montre le dernier maillon de la chaîne.
