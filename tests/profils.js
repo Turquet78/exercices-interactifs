@@ -125,6 +125,13 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'premiere-specifique.html': {
+    /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
+       « appliquer cette consigne pour tous les nouveaux exercices du site »).
+       Ces exercices existaient avant la règle et gardent la parenthèse du
+       texte : ils sont NOMMÉS, pas dispensés en silence — un exercice ajouté
+       demain est mesuré sans rien déclarer, et un exercice d'ici corrigé fait
+       rougir sa déclaration, pour qu'on l'en retire (banc navigateur, section 9). */
+    parenthesesCases: { anterieurs: ['evolutions-successives','lire-image-animation','tracer-droite'] },
     /* Le thème 5, Calcul littéral (novembre 2026) : les 7.8 à 7.10 de la
        Seconde, portés avec leurs cases de TEXTE (litPave : x, x², +, ( )) —
        les mêmes déclarations que la Seconde, pour les mêmes contrôles. */
@@ -878,6 +885,12 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'secondes.html': {
+    /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
+       exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
+    parenthesesCases: { anterieurs: ['image-nombre','placer-image','antecedent-nombre','synthese-evolutions','evolutions-successives',
+      'schema-evolution','evolutions-successives-coef','evolutions-successives-phrases','python-input-sport','python-for-renommer',
+      'python-for-depart-fin','coordonnees-vecteur-quatrieme-point','coordonnees-vecteur-quatrieme-point-choisi',
+      'coordonnees-vecteur-somme','coordonnees-vecteur-somme-placer'] },
     /* des consoles Python dont les input() attendent une réponse : le banc
        navigateur exige « Appuyer sur la touche Entrée pour valider. » à côté
        de chaque case (section 9, novembre 2026). La Première et la Terminale
@@ -2667,6 +2680,18 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'terminale.html': {
+    /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
+       « appliquer cette consigne pour tous les nouveaux exercices du site »).
+       Ces exercices existaient avant la règle et gardent la parenthèse du
+       texte : ils sont NOMMÉS, pas dispensés en silence — un exercice ajouté
+       demain est mesuré sans rien déclarer, et un exercice d'ici corrigé fait
+       rougir sa déclaration, pour qu'on l'en retire (banc navigateur, section 9). */
+    parenthesesCases: { anterieurs: ['equation-droite-h-v','tvi-alpha-signe','derivee-exp','derivee-exp-3','derivee-exp-quotient',
+      'equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac',
+      'suite-auxiliaire-2','recurrence-encadrement','suite-variation-difference','recurrence-formule','suite-algo-approx',
+      'recurrence-limite','proba-suite','variable-aleatoire','probabilites-variable-aleatoire-bac','espace-coordonnees',
+      'espace-milieu-longueurs','espace-droites-secantes','espace-cube','espace-cube-droites','espace-bac-cube','ln-etude-carre',
+      'suite-tcm-limite','equadiff-verifier-solution'] },
     /* Le 7.1.3 (équation paramétrique d'une droite) : le coefficient de t
        (edp-s0u…) et le −xA qui change de membre (edp-0-f0b…) s'écrivent AVEC
        leur signe — « +3 ». Sur téléphone et tablette, le pavé ancré n'a que

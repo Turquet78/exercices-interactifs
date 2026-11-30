@@ -1806,6 +1806,14 @@ math-field.dexp-mf.lim-mf[disabled]{opacity:.5;}
    copier dans une figure : la règle vaut pour TOUT svg d'un écran d'exercice,
    et le banc navigateur (section 9) l'exige sur chaque exercice ouvert. */
 section.screen svg{-webkit-user-select:none;user-select:none}
+/* UNE PARENTHÈSE QUI ENTOURE UNE CASE EST À SA HAUTEUR (Turquet, novembre
+   2026, au 9.1.1 : « que les parenthèses puissent mieux encadrer les cases
+   verticalement » — « appliquer cette consigne pour tous les nouveaux
+   exercices du site »). La parenthèse ordinaire du texte fait les deux tiers
+   d'une case : la case déborde en haut et en bas. Tout exercice l'écrit
+   '<span class="par-case">(</span>' de part et d'autre de sa case ; le banc
+   navigateur (section 9) mesure chaque parenthèse collée à une case. */
+.par-case,.lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 .sv-ax{font-family:'Nunito',sans-serif;font-size:12px;fill:var(--ink-soft);}
 .sv-cf{font-family:KaTeX_Math,Georgia,'Times New Roman',serif;font-style:italic;font-weight:800;font-size:16px;fill:var(--green);}
 .sv-curve{fill:none;stroke:var(--green);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;}
@@ -2543,7 +2551,6 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnf .lnf-gc{display:inline-flex;align-items:center;justify-content:center}
 #scr-lnf .lnf-gc.lnf-lab{justify-content:flex-end;margin-right:4px}
 #scr-lnf .lnf-gc i{font-size:1.12em}
-#scr-lnf .lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 #scr-lnf .lnf-cap{margin-left:14px;white-space:nowrap}
 #scr-lnf .lnf-row .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 6px}
 #scr-lnq .mf-cor{margin-left:4px}
@@ -5030,7 +5037,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=553;
+const APP_VERSION=555;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -21458,6 +21465,8 @@ function lnfCases(q){
   return out;
 }
 function lnfFormHTML(q){
+  /* une parenthèse qui entoure une CASE est à sa hauteur (.par-case, la règle de tout le site, novembre 2026) */
+  const PC=c=>'<span class="par-case" aria-hidden="true">'+c+'</span>';
   const A=lnfAns(q), fp='<i>f</i> ′(<i>x</i>)';
   const bm=(id,cls,nom)=>'<math-field class="dexp-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+esc(nom)+'"></math-field>';
   const fr=(n,d)=>lnfFracH(n,d);
@@ -21474,7 +21483,7 @@ function lnfFormHTML(q){
     +'<p class="tvi-instr lnf-instr">On met au <b>même dénominateur</b> :</p>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(numFmt(A.a),U)
       +'<span class="op">'+(A.c>0?'+':'−')+'</span>'
-      +fr('<span class="lnf-numrow">1 × ('+bm('lnf-s4','','facteur du numérateur')+')</span>','<span class="lnf-numrow">1 × ('+bm('lnf-s5','','facteur du dénominateur')+')</span>')+'</div>'
+      +fr('<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s4','','facteur du numérateur')+PC(')')+'</span>','<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s5','','facteur du dénominateur')+PC(')')+'</span>')+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s6','dexp-mf-wide','numérateur développé'),U)+cap('développe le numérateur')+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s7','dexp-mf-wide','numérateur réduit'),U)+cap('réduis le numérateur')+'</div>';
   /* ---- 2. le tableau (le 4.4.2) ---- */
@@ -22258,7 +22267,7 @@ function lnpFormHTML(q){
     h+='<p class="tvi-instr lnf-instr"><i>f</i>(<i>x</i>) = '+mg+'<i>g</i>(<i>x</i>)'+lnpXH(A.p)+txB(A.k)+', avec <i>g</i>(<i>x</i>) = <i>u</i>(<i>x</i>) × <i>v</i>(<i>x</i>), <i>u</i>(<i>x</i>) = '+A.uH+' et <i>v</i>(<i>x</i>) = '+A.lnuH+' :</p>'
       +'<div class="dexp-formula">'+mlTex("\\left(uv\\right)'=u'v+uv'\\qquad\\left(\\ln u\\right)'=\\frac{u'}{u}", '(<i>uv</i>)′ = <i>u′v</i> + <i>uv′</i> &nbsp;&nbsp; (ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
       +row(eq('<i>u</i>′(<i>x</i>) =')+B('lnp-u1')+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+fr(B('lnp-v1'),B('lnp-v2')))
-      +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s1')+op('×')+'<span class="lnf-numrow">'+A.lnuH+'</span>'+op('+')+'( '+B('lnp-s2')+' )'+op('×')+fr(B('lnp-s3'),B('lnp-s4')))
+      +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s1')+op('×')+'<span class="lnf-numrow">'+A.lnuH+'</span>'+op('+')+'<span class="par-case" aria-hidden="true">(</span>'+B('lnp-s2')+'<span class="par-case" aria-hidden="true">)</span>'+op('×')+fr(B('lnp-s3'),B('lnp-s4')))
       +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s5')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'+op('+')+B('lnp-s6')+cap('simplifie'))
       +row(eq('('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-c1'))
       +row(eq(fp+' = '+mg+'<i>g</i>′(<i>x</i>) + ('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-f1')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'
@@ -22267,7 +22276,7 @@ function lnpFormHTML(q){
     h+='<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i>/<i>v</i>, avec <i>u</i>(<i>x</i>) = '+A.numH+' et <i>v</i>(<i>x</i>) = <i>x</i> :</p>'
       +'<div class="dexp-formula">'+mlTex("\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^2}", '(<i>u</i>/<i>v</i>)′ = (<i>u′v</i> − <i>uv′</i>)/<i>v</i>²')+'</div>'
       +row(eq('<i>u</i>′(<i>x</i>) =')+fr(B('lnp-u1'),B('lnp-u2'))+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+B('lnp-v1'))
-      +row(eq('<i>u</i>′(<i>x</i>)<i>v</i>(<i>x</i>) − <i>u</i>(<i>x</i>)<i>v</i>′(<i>x</i>) =')+fr(B('lnp-s1'),B('lnp-s2'))+op('×')+'<i>x</i>'+op('−')+'( '+B('lnp-s3')+' )'+op('×')+B('lnp-s4'))
+      +row(eq('<i>u</i>′(<i>x</i>)<i>v</i>(<i>x</i>) − <i>u</i>(<i>x</i>)<i>v</i>′(<i>x</i>) =')+fr(B('lnp-s1'),B('lnp-s2'))+op('×')+'<i>x</i>'+op('−')+'<span class="par-case" aria-hidden="true">(</span>'+B('lnp-s3')+'<span class="par-case" aria-hidden="true">)</span>'+op('×')+B('lnp-s4'))
       +row(eq(fp+' =')+fr(B('lnp-s5'),'<i>x</i>²')+cap('développe et réduis le numérateur'));
   }
   /* ---- 2. le signe de f′, puis le tableau ---- */
@@ -22587,7 +22596,7 @@ function lncFormHTML(q){
       +'<span class="eq">=</span>'
       +fr('<span class="lnf-numrow">'+numFmt(A.a)+' × '+bm('lnc-s4','dexp-mf-slim','facteur du numérateur')+'</span>','<span class="lnf-numrow">('+U+') × '+bm('lnc-s5','dexp-mf-slim','facteur du dénominateur')+'</span>')
       +sO
-      +fr('<span class="lnf-numrow"><i>x</i> × ('+bm('lnc-s6','','facteur du numérateur')+')</span>','<span class="lnf-numrow">'+A.Q+' × ('+bm('lnc-s7','','facteur du dénominateur')+')</span>')+'</div>'
+      +fr('<span class="lnf-numrow"><i>x</i> × <span class="par-case" aria-hidden="true">(</span>'+bm('lnc-s6','','facteur du numérateur')+'<span class="par-case" aria-hidden="true">)</span></span>','<span class="lnf-numrow">'+A.Q+' × <span class="par-case" aria-hidden="true">(</span>'+bm('lnc-s7','','facteur du dénominateur')+'<span class="par-case" aria-hidden="true">)</span></span>')+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnc-s8','dexp-mf-wide','numérateur développé et réduit'),D)+cap('développe et réduis le numérateur')+'</div>';
   /* ---- 2. le signe du numérateur, puis le tableau (le 4.4.2) ---- */
   h+='<p class="tx-part">2. Étudie les variations de <i>f</i> sur <i>I</i> = '+lncDomHtml(A)+'.</p>'
