@@ -10583,7 +10583,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=771;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=772;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -95041,6 +95041,7 @@ function eqxNettoie(s){ return String(s==null?'':s).replace(/\s+/g,'').replace(/
 /* un nombre écrit par l'élève : entier, décimal (virgule ou point) ou fraction a/b */
 function eqxNum(s){
   const v=eqxNettoie(s);
+  if(v.indexOf('=')>=0) return eqxValeur(s);   /* « 21/3=7 » : un calcul suivi de son résultat, chaque membre de même valeur */
   let m=/^([+-]?\d+(?:\.\d+)?)$/.exec(v); if(m) return parseFloat(m[1]);
   m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(v); if(m && +m[2]!==0) return parseInt(m[1],10)/parseInt(m[2],10);
   return NaN;
@@ -95252,7 +95253,8 @@ function eqxCheck(k, live){
   const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:S.juste(c,el,q), vide:eqxVide(el)}; });
   const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
   const etFaux=eqxEtapesJuge(k, q), etPourquoi=eqxEtapesPourquoi(etFaux, k, q);
-  const pourquoi=[S.pourquoi(q, subs), etPourquoi].filter(Boolean).join(' ');
+  const f1=eqxPremiere(subs), chf=(f1 && f1.el.classList.contains('eqx-chin'))?eqxChainePourquoi(f1.el.value):'';   /* « 90/6=14 » : la chaîne fausse se nomme d'abord */
+  const pourquoi=[chf||S.pourquoi(q, subs), etPourquoi].filter(Boolean).join(' ');
   const donne=subs.map(function(s){ return s.c.nom+' : '+(s.vide?'?':String(s.el.value).trim()); }).join(' ; ');
   subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
   eqxMiroirs(k+'Host'); if(S.maj) S.maj(q, true);
@@ -95317,8 +95319,7 @@ function eqnGen(type){
 EQX.eqn={
   id:'equation-nombre-solutions',
   build:function(){
-    const nb=dmNbQuestions(6), base=eqxMelange(['une','aucune','infinie']), types=[];
-    while(types.length<nb) types.push.apply(types, types.length?eqxMelange(['une','aucune','infinie']):base);
+    const nb=dmNbQuestions(6), types=eqxAlterne(['une','aucune','infinie'], nb);
     const qs=[];
     types.slice(0,nb).forEach(function(ty){ qs.push(distincte(qs, function(){ return eqnGen(ty); }, function(x){ return eqxEqT(x.G,x.D); })); });
     return qs;
@@ -95344,7 +95345,7 @@ EQX.eqn={
       +'<p class="eqx-p">On regroupe les termes en <i>x</i> à gauche et les nombres à droite :</p>'
       +'<div class="eqx-l">'+eqxInput('eqn-A','le nombre devant x, une fois les termes regroupés')+'<span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-B','le nombre de droite, une fois les nombres regroupés')+'</div>'
       +'<p class="eqx-p">Donc l’équation a '+eqxSelect('eqn-N','le nombre de solutions de l’équation',EQN_CHOIX)+'</p>'
-      +'<div class="eqx-l" id="eqn-Srow" hidden><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-S','la solution x')+'</div>'
+      +'<div class="eqx-l" id="eqn-Srow" hidden><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqn-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   /* la ligne de la solution ne se montre que si l'élève a choisi « une seule
@@ -95524,8 +95525,7 @@ function eqzFracBrute(n,d){
 EQX.eqz={
   id:'equation-trouver-erreur',
   build:function(){
-    const nb=dmNbQuestions(5), es=[];
-    while(es.length<nb) es.push.apply(es, eqxMelange([1,2,3,4,5]));
+    const nb=dmNbQuestions(5), es=eqxAlterne([1,2,3,4,5], nb);
     const qs=[]; es.slice(0,nb).forEach(function(e){ qs.push(distincte(qs, function(){ return eqzGen(e); }, function(x){ return x.a+'/'+x.b+'/'+x.c+'/'+x.d; })); });
     return qs;
   },
@@ -95545,7 +95545,7 @@ EQX.eqz={
       +'<div class="eqx-copie">'+L.map(function(l,i){ return '<div class="eqx-cl"><span class="eqx-num">'+'①②③④'.charAt(i)+'</span>'+l+'</div>'; }).join('')+'</div>'
       +'<p class="eqx-p">L’erreur est à la '+eqxSelect('eqz-L','la ligne fausse',[['1','ligne ①'],['2','ligne ②'],['3','ligne ③'],['4','ligne ④']])+'</p>'
       +'<p class="eqx-p">L’erreur : '+eqxSelect('eqz-E','le genre d’erreur',EQZ_TYPES)+'</p>'
-      +'<div class="eqx-l"><span>La bonne solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqz-S','la bonne solution x')+'</div>'
+      +'<div class="eqx-l"><span>La bonne solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqz-S','la bonne solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   pourquoi:function(q, subs){
@@ -95603,8 +95603,7 @@ EQX.eqp={
   id:'equation-programme-calcul',
   etapes:function(q){ return eqpTermes(q); }, apres:'eqp-E',
   build:function(){
-    const nb=dmNbQuestions(6), ts=[];
-    while(ts.length<nb) ts.push.apply(ts, eqxMelange([0,1,2]));
+    const nb=dmNbQuestions(6), ts=eqxAlterne([0,1,2], nb);
     const qs=[]; ts.slice(0,nb).forEach(function(t){ qs.push(distincte(qs, function(){ return eqpGen(t); }, function(x){ return JSON.stringify(x); })); });
     return qs;
   },
@@ -95632,7 +95631,7 @@ EQX.eqp={
       +'<p class="eqx-p">On note <i>x</i> le nombre choisi au départ. Écris l’équation qui traduit la question :</p>'
       +'<div class="eqx-l">'+eqxInput('eqp-E','l’équation qui traduit la question','eqx-eqin','x + =')+'</div>'
       +eqxEtapesHTML('eqp')
-      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqp-S','la solution x')+'</div>'
+      +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqp-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   pourquoi:function(q, subs){
@@ -95679,6 +95678,7 @@ const EQC_SIT=[
     inc:'On note <i>x</i> la longueur du premier côté, en cm.',
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:q.m,x:0},{k:1,x:1},{k:q.n,x:0}], D:[{k:q.P,x:0}]}; },
     fig:function(q){ return eqcFigTriangle(q); },
+    libre:true,   /* les trois côtés s'écrivent dans l'ordre qu'on veut */
     reps:function(q){ return [{lab:'Le premier côté mesure', val:q.x, unite:'cm'}, {lab:'Le deuxième côté mesure', val:q.x+q.m, unite:'cm'}, {lab:'Le troisième côté mesure', val:q.x+q.n, unite:'cm'}]; } },
   { /* 3 — âges */
     gen:function(){ const k=rand(3,5), x=rand(6,14), m=(k-1)*x; if(m<20 || m>40) return null; return {p:3, k:k, m:m, x:x}; },
@@ -95748,8 +95748,20 @@ function eqcFigRectangle(q){
 }
 function eqcFig(q){ const S=EQC_SIT[q.p]; return S.fig?'<div class="eqc-fig-cadre">'+S.fig(q)+'</div>':''; }
 function eqcGen(p){ for(let i=0;i<500;i++){ const q=EQC_SIT[p].gen(); if(q) return q; } return EQC_SIT[p].gen() || {p:5, S:33, x:10}; }
+/* Tous les types d'un exercice, à la suite : chaque tour les passe tous, dans
+   un ordre tiré, et deux questions qui se suivent n'ont jamais le même type
+   (pas même à la jonction de deux tours, quand la séance en compte plus). */
+function eqxAlterne(types, nb){
+  const out=[];
+  while(out.length<nb){
+    const t=eqxMelange(types);
+    if(out.length && t.length>1 && t[0]===out[out.length-1]){ const j=rand(1,t.length-1), x=t[0]; t[0]=t[j]; t[j]=x; }
+    out.push.apply(out, t);
+  }
+  return out.slice(0,nb);
+}
 function eqcBuild(nb){
-  const ps=[]; while(ps.length<nb) ps.push.apply(ps, eqxMelange(EQC_SIT.map(function(s,i){ return i; })));
+  const ps=eqxAlterne(EQC_SIT.map(function(s,i){ return i; }), nb);
   const qs=[]; ps.slice(0,nb).forEach(function(p){ qs.push(distincte(qs, function(){ return eqcGen(p); }, function(x){ return JSON.stringify(x); })); });
   return qs;
 }
@@ -95758,6 +95770,20 @@ function eqcEq(q){ return EQC_SIT[q.p].eq(q); }
    (les trois côtés, les deux dimensions, les trois nombres) */
 function eqcReps(q){ return EQC_SIT[q.p].reps(q); }
 const EQC_VID=['eqc-V','eqc-V2','eqc-V3'];
+/* Les réponses d'une situation « libre » (les trois côtés d'un triangle) se
+   jugent sans ordre : chaque case prend, dans l'ordre des cases, une valeur
+   attendue pas encore prise ; une case fausse ou vide reçoit en correction la
+   première valeur restée libre. Ailleurs, chaque case a sa valeur. */
+function eqcAffecte(q){
+  const v=eqcReps(q).map(function(r){ return r.val; });
+  if(!EQC_SIT[q.p].libre) return v.map(function(x,i){ const el=$(EQC_VID[i]); return {ok:!!el && eqxEgal(eqxValeur(el.value), x), bon:x}; });
+  const pris=v.map(function(){ return false; });
+  const out=v.map(function(x,i){ const el=$(EQC_VID[i]); const val=el?eqxValeur(el.value):NaN;
+    const j=v.findIndex(function(y,k){ return !pris[k] && eqxEgal(val, y); });
+    if(j>=0){ pris[j]=true; return {ok:true, bon:v[j]}; } return {ok:false, bon:null}; });
+  out.forEach(function(o){ if(!o.ok){ const j=pris.indexOf(false); pris[j]=true; o.bon=v[j]; } });
+  return out;
+}
 function eqcMinus(l){ return l.replace(/^(Le|La|Les|Ils|Elles)(?= )/, function(m){ return m.toLowerCase(); }); }
 function eqcRepT(r){ return r.lab+' '+eqxNb(r.val)+(r.unite?' '+r.unite:''); }
 EQX.eqc={
@@ -95767,13 +95793,13 @@ EQX.eqc={
   cases:function(q){ const t=eqcEq(q); return [
     {id:'eqc-E', nom:'équation', bon:eqxEqT(t.G,t.D)},
     {id:'eqc-S', nom:'x', bon:eqxNb(q.x)},
-  ].concat(eqcReps(q).map(function(r,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(r.val)}; })); },
+  ].concat(eqcAffecte(q).map(function(a,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(a.bon)}; })); },
   juste:function(c, el, q){
     if(!el) return false;
     const t=eqcEq(q);
     if(c.nom==='équation') return eqxEquationJuste(el.value, t.G, t.D);
     if(c.nom==='x') return eqxEgal(eqxValeur(el.value), q.x);
-    return eqxEgal(eqxValeur(el.value), eqcReps(q)[c.i].val);
+    return eqcAffecte(q)[c.i].ok;
   },
   instr:function(q){ return EQC_SIT[q.p].txt(q); },
   html:function(q){
@@ -95798,7 +95824,7 @@ EQX.eqc={
   reponse:function(q){ const t=eqcEq(q); return eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+' ; '+eqcReps(q).map(eqcRepT).join(' ; '); },
   ctx:function(q){ const t=eqcEq(q), S=EQC_SIT[q.p], v=eqcReps(q);
     return 'L’élève met en équation un problème concret : « '+S.txt(q).replace(/<[^>]+>/g,'')+' » '+S.inc.replace(/<[^>]+>/g,'')+' '
-      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' ». '
+      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' »'+(S.libre?' (les valeurs dans l’ordre qu’il veut)':'')+'. '
       +'Réponse attendue, STRICTEMENT SECRÈTE : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+', '+v.map(eqcRepT).join(' ; ')+'. '
       +'Les erreurs classiques : multiplier le mauvais nombre par x (le prix fixe au lieu du prix par séance), se tromper de signe (une cuve qui se vide), oublier un terme (un rectangle a quatre côtés : deux largeurs x et deux longueurs, sans parenthèses x + x + m + x + x + m).';
   }
@@ -95848,8 +95874,7 @@ EQX.eqk={
   id:'equation-choisir-traduction',
   etapes:function(q){ return eqcEq(q); }, apres:'eqk-C',
   build:function(){
-    const nb=dmNbQuestions(EQC_SIT.length), ps=[];   /* chaque situation une fois */
-    while(ps.length<nb) ps.push.apply(ps, eqxMelange(EQC_SIT.map(function(s,i){ return i; })));
+    const nb=dmNbQuestions(EQC_SIT.length), ps=eqxAlterne(EQC_SIT.map(function(s,i){ return i; }), nb);   /* chaque situation une fois */
     const qs=[]; ps.slice(0,nb).forEach(function(p){ qs.push(distincte(qs, function(){ return eqkGen(p); }, function(x){ return JSON.stringify(eqcEq(x)); })); });
     return qs;
   },
@@ -95869,7 +95894,7 @@ EQX.eqk={
       +'<p class="eqx-p">L’équation qui traduit l’énoncé est l’équation '+eqxSelect('eqk-C','l’équation qui traduit l’énoncé',EQK_LET.map(function(l){ return [l,l]; }))+'</p>'
       +'<p class="eqx-p eqk-attente" id="eqk-attente">Choisis d’abord la bonne équation : la résolution s’ouvre quand la case est bleue.</p>'
       +eqxEtapesHTML('eqk')
-      +'<div class="eqx-l"><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqk-S','la solution x')+'</div>'
+      +'<div class="eqx-l"><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqk-S','la solution x','eqx-chin','+ / =')+'</div>'
       +'</div>';
   },
   /* la case qui nomme l'équation se juge dès le choix, dans tous les modes :
@@ -96723,6 +96748,11 @@ function eqwJugeLigne(g, d, q){
   const r={vide:!g && !d, demi:(!g)!==(!d)};
   if(r.vide || r.demi) return r;
   const net=function(s){ return s.replace(/÷/g,'/').replace(/:/g,'/'); };
+  /* un membre peut être un calcul suivi de son résultat, « 32/8=4 » : chaque
+     maillon doit valoir le même, et la ligne se lit avec le dernier */
+  const gc=eqxChaine(net(g)), dc=eqxChaine(net(d));
+  if(gc==null || dc==null){ r.chaine=eqxChainePourquoi(gc==null?net(g):net(d)); return r; }
+  g=gc; d=dc;
   const e=eqxLitEquation(net(g)+'='+net(d));
   r.lue=!!e;
   if(!e || Math.abs(e.A)<1e-9) return r;
@@ -96735,7 +96765,7 @@ function eqwJugeLigne(g, d, q){
 }
 function eqwRangee(i, val, cls){
   const v=val||['',''], dis=cls?' disabled':'', c=cls?' '+cls:'';
-  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + /"'
+  const inp=function(cote, x){ return '<input class="rel-in eqw-in'+c+'" id="eqw-'+cote+i+'" type="text" inputmode="numeric" data-pave-plus="x + / ="'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(cote==='g'?'membre de gauche':'membre de droite')+' de la ligne '+(i+1)+'"'
     +(x?' value="'+esc(x)+'"':'')+dis+'>'; };
   return '<div class="eqw-rg" data-i="'+i+'"'+(i>0?' data-facultatif':'')+'><span class="eqw-lab">Donc :</span>'
@@ -96794,6 +96824,7 @@ function checkEqwAnswer(live){
   const derniere=ecrites[ecrites.length-1];
   const okLignes=ecrites.length>0 && ecrites.every(function(l){ return l.juste; });
   const okFin=!!(derniere && derniere.fin);
+  const reste=function(v){ const c=eqxChaine(String(v)); return c==null?String(v).trim():c; };
   const nCorrect=(okLignes?1:0)+(okFin?1:0), allOk=nCorrect===2;
   /* le pourquoi : la première ligne fausse, ou la fin qui manque */
   const fausse=ecrites.find(function(l){ return !l.juste; });
@@ -96802,11 +96833,12 @@ function checkEqwAnswer(live){
   if(!ecrites.length) pourquoi='Tu n’as écrit aucune ligne — la correction en propose une, en vert.';
   else if(fausse){
     if(fausse.demi) pourquoi='La ligne '+num(fausse)+' n’a qu’un membre : écris ce qui vient avant le « = » ET ce qui vient après.';
+    else if(fausse.chaine) pourquoi='À la ligne '+num(fausse)+', '+fausse.chaine;
     else if(!fausse.lue) pourquoi='Je n’arrive pas à lire la ligne '+num(fausse)+' : écris-la avec x, des nombres, les signes + et −, × ou / (une division par un nombre), sans parenthèses.';
     else pourquoi='La ligne '+num(fausse)+' n’est pas équivalente à l’équation de départ'+(fausse.sol!=null && Math.abs(fausse.sol*100-Math.round(fausse.sol*100))<1e-9?' : elle a pour solution x = '+eqxNb(fausse.sol)+', l’équation de départ x = '+eqxNb(S)+'.':', elle n’a pas la même solution.')
       +' Un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe de l’autre côté en division.';
   }
-  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+derniere.d.value.trim()+')':'')+'.';
+  else if(!okFin) pourquoi='Tes lignes sont justes, mais va jusqu’au bout : la dernière ligne doit être x = un nombre seul'+(derniere?' (calcule '+reste(derniere.d.value)+')':'')+'.';
   /* les couleurs : la ligne juste en bleu, la fausse en rouge, une case vide jamais */
   lignes.forEach(function(l){
     if(l.vide){ eqwMarque(l.g); eqwMarque(l.d); return; }
