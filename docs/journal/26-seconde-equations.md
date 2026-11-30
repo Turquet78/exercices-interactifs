@@ -722,3 +722,16 @@ fraction est à sa hauteur (.par-case) ») a rougi `main` sur le 9.8 :
 fractions de 60 px. Les deux parenthèses prennent la classe commune
 `par-case par-frac` (71 px, mesurés dans Chromium sur six tirages) et
 `.eqx-par`, qui ne servait plus qu'à elles, est retirée.
+
+**Trois nombres consécutifs : « On veut donc que… », puis la vérification
+(9.11 et 9.12 — v777, novembre 2026).** Demande de Turquet : sous la définition
+de x, la page écrit « On veut donc que : x + le suivant de x + le suivant du
+suivant de x = S » (`veut` de la situation 5, `eqcIncHTML`) ; à la fin, l'élève
+vérifie : « x + le suivant de x + le suivant du suivant de x = … + … + … = … ».
+Quatre cases (`eqc-W1`…`W4`, `eqk-W1`…`W4`, `eqcVerifCases`), x, x + 1, x + 2
+puis la somme de l'énoncé, jugées par `eqxValeur` (la dernière accepte une
+chaîne « … = … »). Elles comptent dans la note comme les autres. Au 9.12, elles
+restent fermées avec la résolution tant que la bonne équation n'est pas
+choisie (`maj`). Une vérification fausse se nomme : « Vérifie avec x = 35 :
+35 + 36 + 37 = 108, la somme de l'énoncé. » Les autres situations ne changent
+pas : `verif` et `veut` ne sont posés que sur la situation 5.
