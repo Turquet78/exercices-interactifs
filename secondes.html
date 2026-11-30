@@ -10585,7 +10585,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=774;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=775;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -95731,6 +95731,11 @@ const EQC_SIT=[
     gen:function(){ const x=rand(5,60); return {p:5, S:3*x+3, x:x}; },
     txt:function(q){ return 'La somme de trois nombres entiers consécutifs est <b>'+q.S+'</b>. Quels sont ces trois nombres ?'; },
     inc:'On note <i>x</i> le plus petit des trois nombres.',
+    /* sous la définition de x, ce qu'on veut ; à la fin, la vérification
+       x + suivant + suivant du suivant = … + … + … = … (demande de Turquet,
+       novembre 2026) */
+    veut:function(q){ return 'On veut donc que : <i>x</i> + le suivant de <i>x</i> + le suivant du suivant de <i>x</i> = <b>'+q.S+'</b>'; },
+    verif:true,
     eq:function(q){ return {G:[{k:1,x:1},{k:1,x:1},{k:1,x:0},{k:1,x:1},{k:2,x:0}], D:[{k:q.S,x:0}]}; },
     reps:function(q){ return [{lab:'Le premier nombre est', val:q.x, unite:''}, {lab:'Le deuxième nombre est', val:q.x+1, unite:''}, {lab:'Le troisième nombre est', val:q.x+2, unite:''}]; } },
   { /* 6 — deux cuves */
@@ -95821,6 +95826,28 @@ function eqcAffecte(q){
 }
 function eqcMinus(l){ return l.replace(/^(Le|La|Les|Ils|Elles)(?= )/, function(m){ return m.toLowerCase(); }); }
 function eqcRepT(r){ return r.lab+' '+eqxNb(r.val)+(r.unite?' '+r.unite:''); }
+/* « On veut donc que … » sous la définition de x, et la vérification finale
+   (les trois nombres consécutifs) : quatre cases, x, son suivant, le suivant
+   du suivant, puis leur somme — qui doit redonner celle de l'énoncé. */
+function eqcIncHTML(q, suite){
+  const S=EQC_SIT[q.p];
+  return S.veut ? '<p class="eqx-p">'+S.inc+'</p><p class="eqx-p eqc-veut">'+S.veut(q)+'</p><p class="eqx-p">'+suite+'</p>'
+    : '<p class="eqx-p">'+S.inc+' '+suite+'</p>';
+}
+const EQC_WID=['-W1','-W2','-W3','-W4'];
+const EQC_WLAB=['vérification : le nombre x','vérification : le suivant de x','vérification : le suivant du suivant de x','vérification : la somme des trois nombres'];
+function eqcVerifVals(q){ return [q.x, q.x+1, q.x+2, q.S]; }
+function eqcVerifIds(q, k){ return EQC_SIT[q.p].verif ? EQC_WID.map(function(w){ return k+w; }) : []; }
+function eqcVerifCases(q, k){ return eqcVerifIds(q,k).map(function(id,i){ return {id:id, nom:'vérification', i:i, bon:eqxNb(eqcVerifVals(q)[i])}; }); }
+function eqcVerifJuste(c, el, q){ return eqxEgal(eqxValeur(el.value), eqcVerifVals(q)[c.i]); }
+function eqcVerifHTML(q, k){
+  if(!EQC_SIT[q.p].verif) return '';
+  const c=function(i){ return eqxInput(k+EQC_WID[i], EQC_WLAB[i], i===3?'eqx-chin':'', i===3?'+ / =':'+'); };
+  return '<p class="eqx-p eqc-verif">Vérifie : <i>x</i> + le suivant de <i>x</i> + le suivant du suivant de <i>x</i></p>'
+    +'<div class="eqx-l"><span class="eqx-egal">=</span>'+c(0)+'<span>+</span>'+c(1)+'<span>+</span>'+c(2)+'<span class="eqx-egal">=</span>'+c(3)+'</div>';
+}
+function eqcVerifPourquoi(q){ const v=eqcVerifVals(q); return 'Vérifie avec x = '+eqxNb(q.x)+' : '+eqxNb(v[0])+' + '+eqxNb(v[1])+' + '+eqxNb(v[2])+' = '+eqxNb(v[3])+', la somme de l’énoncé.'; }
+function eqcVerifCtx(q){ return EQC_SIT[q.p].verif ? ' Sous la définition de x, la page écrit : « On veut donc que x + le suivant de x + le suivant du suivant de x = '+q.S+' ». À la fin, l’élève vérifie : x + le suivant de x + le suivant du suivant de x = … + … + … = … (les trois nombres puis leur somme).' : ''; }
 EQX.eqc={
   id:'equation-probleme-concret',
   etapes:function(q){ return eqcEq(q); }, apres:'eqc-E',
@@ -95828,23 +95855,25 @@ EQX.eqc={
   cases:function(q){ const t=eqcEq(q); return [
     {id:'eqc-E', nom:'équation', bon:eqxEqT(t.G,t.D)},
     {id:'eqc-S', nom:'x', bon:eqxNb(q.x)},
-  ].concat(eqcAffecte(q).map(function(a,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(a.bon)}; })); },
+  ].concat(eqcAffecte(q).map(function(a,i){ return {id:EQC_VID[i], nom:'réponse', i:i, bon:eqxNb(a.bon)}; }), eqcVerifCases(q,'eqc')); },
   juste:function(c, el, q){
     if(!el) return false;
     const t=eqcEq(q);
     if(c.nom==='équation') return eqxEquationJuste(el.value, t.G, t.D);
     if(c.nom==='x') return eqxEgal(eqxValeur(el.value), q.x);
+    if(c.nom==='vérification') return eqcVerifJuste(c, el, q);
     return eqcAffecte(q)[c.i].ok;
   },
   instr:function(q){ return EQC_SIT[q.p].txt(q); },
   html:function(q){
     const S=EQC_SIT[q.p];
     return '<div class="eqx-bloc">'+eqcFig(q)
-      +'<p class="eqx-p">'+S.inc+' Écris l’équation qui traduit l’énoncé :</p>'
+      +eqcIncHTML(q, 'Écris l’équation qui traduit l’énoncé :')
       +'<div class="eqx-l">'+eqxInput('eqc-E','l’équation qui traduit l’énoncé','eqx-eqin','x + =')+'</div>'
       +eqxEtapesHTML('eqc')
       +'<div class="eqx-l"><span>Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqc-S','la solution x','eqx-chin','+ / =')+'</div>'
       +eqcReps(q).map(function(r,i){ return '<div class="eqx-l eqx-l-txt"><span>'+r.lab+'</span>'+eqxInput(EQC_VID[i],i?'la réponse au problème ('+(i+1)+')':'la réponse au problème','eqx-chin','+ / =')+(r.unite?'<span>'+r.unite+'</span>':'')+'</div>'; }).join('')
+      +eqcVerifHTML(q,'eqc')
       +'</div>';
   },
   pourquoi:function(q, subs){
@@ -95853,13 +95882,14 @@ EQX.eqc={
     if(f.c.nom==='équation') return eqxEquationPourquoi(f.el.value, t.G, t.D, 'l’énoncé');
     const chf=eqxChainePourquoi(f.el.value); if(chf) return chf;
     if(f.c.nom==='x') return 'On résout '+eqxEqT(t.G,t.D)+' : '+eqxNb(r.A)+'x = '+eqxNb(r.B)+', donc x = '+eqxNb(q.x)+'.';
+    if(f.c.nom==='vérification') return eqcVerifPourquoi(q);
     return 'Avec x = '+eqxNb(q.x)+' : '+v.map(function(u){ return eqcMinus(eqcRepT(u)); }).join(', ')+'.';
   },
   texte:function(q){ return EQC_SIT[q.p].txt(q).replace(/<[^>]+>/g,''); },
   reponse:function(q){ const t=eqcEq(q); return eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+' ; '+eqcReps(q).map(eqcRepT).join(' ; '); },
   ctx:function(q){ const t=eqcEq(q), S=EQC_SIT[q.p], v=eqcReps(q);
     return 'L’élève met en équation un problème concret : « '+S.txt(q).replace(/<[^>]+>/g,'')+' » '+S.inc.replace(/<[^>]+>/g,'')+' '
-      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' »'+(S.libre?' (les valeurs dans l’ordre qu’il veut)':'')+'. '
+      +'Il écrit l’équation (toute équation équivalente, sans parenthèses, est acceptée), la résout étape par étape (une division peut s’écrire « 21/3=7 » dans une case), puis répond à la question : « '+v.map(function(u){ return u.lab+' …'; }).join(' ; ')+' »'+(S.libre?' (les valeurs dans l’ordre qu’il veut)':'')+'.'+eqcVerifCtx(q)+' '
       +'Réponse attendue, STRICTEMENT SECRÈTE : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x)+', '+v.map(eqcRepT).join(' ; ')+'. '
       +'Les erreurs classiques : multiplier le mauvais nombre par x (le prix fixe au lieu du prix par séance), se tromper de signe (une cuve qui se vide), oublier un terme (un rectangle a quatre côtés : deux largeurs x et deux longueurs, sans parenthèses x + x + m + x + x + m).';
   }
@@ -95915,21 +95945,23 @@ EQX.eqk={
   },
   cases:function(q){ return [
     {id:'eqk-C', nom:'équation', bon:EQK_LET[q.bon]},
-    {id:'eqk-S', nom:'x', bon:eqxNb(q.x)}]; },
+    {id:'eqk-S', nom:'x', bon:eqxNb(q.x)}].concat(eqcVerifCases(q,'eqk')); },
   juste:function(c, el, q){
     if(!el) return false;
     if(c.nom==='x') return eqxEgal(eqxNum(el.value), q.x);
+    if(c.nom==='vérification') return eqcVerifJuste(c, el, q);
     return el.value===EQK_LET[q.bon];
   },
   instr:function(q){ return EQC_SIT[q.p].txt(q); },
   html:function(q){
     return '<div class="eqx-bloc">'+eqcFig(q)
-      +'<p class="eqx-p">'+EQC_SIT[q.p].inc+' Une seule de ces équations traduit l’énoncé :</p>'
+      +eqcIncHTML(q, 'Une seule de ces équations traduit l’énoncé :')
       +'<div class="eqx-copie">'+q.o.map(function(o,i){ return '<div class="eqx-cl"><span class="eqx-num">'+EQK_LET[i]+'</span>'+eqxEqH(o.G,o.D)+'</div>'; }).join('')+'</div>'
       +'<p class="eqx-p">L’équation qui traduit l’énoncé est l’équation '+eqxSelect('eqk-C','l’équation qui traduit l’énoncé',EQK_LET.map(function(l){ return [l,l]; }))+'</p>'
       +'<p class="eqx-p eqk-attente" id="eqk-attente">Choisis d’abord la bonne équation : la résolution s’ouvre quand la case est bleue.</p>'
       +eqxEtapesHTML('eqk')
       +'<div class="eqx-l"><span>Sa solution :</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxInput('eqk-S','la solution x','eqx-chin','+ / =')+'</div>'
+      +eqcVerifHTML(q,'eqk')
       +'</div>';
   },
   /* la case qui nomme l'équation se juge dès le choix, dans tous les modes :
@@ -95943,7 +95975,7 @@ EQX.eqk={
     sel.classList.remove('ok','bad','sol');
     if(!vide) sel.classList.add(ok?'ok':'bad');
     const att=$('eqk-attente'); if(att) att.hidden=ok;
-    const ids=eqxEtapeIds('eqk').concat(['eqk-S']);
+    const ids=eqxEtapeIds('eqk').concat(['eqk-S'], eqcVerifIds(q,'eqk'));
     ids.forEach(function(id){ const el=$(id); if(el) el.disabled=!ok; });
     const et=$('eqk-etapes'); if(et) et.classList.toggle('eqk-ferme', !ok);
   },
@@ -95954,13 +95986,14 @@ EQX.eqk={
       const i=EQK_LET.indexOf(f.el.value), o=q.o[i];
       return 'L’équation '+EQK_LET[q.bon]+' traduit l’énoncé : '+eqxEqT(t.G,t.D)+'.'+(o?' Dans l’équation '+EQK_LET[i]+', remplace x par '+eqxNb(q.x)+' : les deux membres ne sont pas égaux, alors que '+eqxNb(q.x)+' est la réponse du problème.':'');
     }
+    if(f.c.nom==='vérification') return eqcVerifPourquoi(q);
     return 'On résout '+eqxEqT(t.G,t.D)+' : '+eqxNb(r.A)+'x = '+eqxNb(r.B)+', donc x = '+eqxNb(q.x)+'.';
   },
   texte:function(q){ return EQC_SIT[q.p].txt(q).replace(/<[^>]+>/g,''); },
   reponse:function(q){ const t=eqcEq(q); return 'équation '+EQK_LET[q.bon]+' : '+eqxEqT(t.G,t.D)+', x = '+eqxNb(q.x); },
   ctx:function(q){ const t=eqcEq(q);
     return 'L’élève lit un problème : « '+EQC_SIT[q.p].txt(q).replace(/<[^>]+>/g,'')+' » '+EQC_SIT[q.p].inc.replace(/<[^>]+>/g,'')+' '
-      +'Il choisit, parmi quatre équations, celle qui le traduit : '+q.o.map(function(o,i){ return EQK_LET[i]+' : '+eqxEqT(o.G,o.D); }).join(' ; ')+'. Puis il la résout. '
+      +'Il choisit, parmi quatre équations, celle qui le traduit : '+q.o.map(function(o,i){ return EQK_LET[i]+' : '+eqxEqT(o.G,o.D); }).join(' ; ')+'. Puis il la résout.'+eqcVerifCtx(q)+' '
       +'Réponse attendue, STRICTEMENT SECRÈTE : l’équation '+EQK_LET[q.bon]+', x = '+eqxNb(q.x)+'. '
       +'Méthode : traduire chaque phrase de l’énoncé ; vérifier une équation en remplaçant x par une valeur plausible. Les pièges : le x sur le mauvais nombre, un signe changé, un x oublié.';
   }
