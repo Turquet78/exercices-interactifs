@@ -7883,3 +7883,14 @@ ou le modèle), le soutien qui ne révèle rien, la copie vide qui ne rougit
 pas, et le PDF et le modèle comparés à un vrai CPython. Ce qu'aucun banc ne
 voit : que l'ami soit vraiment un autre élève — la page ne peut que
 constater qu'une exécution est allée au bout.
+
+**Le banc de la pause ne l'atteint pas, et c'est déclaré.** Dans l'action, `tests/pause.js`
+a rougi sur la PR : « aucune question corrigée : la copie ne se valide pas,
+même remplie de zéros ». Cela n'a rien d'étonnant : la question 1 demande
+d'exécuter le programme et de répondre dans la console, et la question 2
+juge un programme réécrit. Le banc générique ne sait faire ni l'un ni
+l'autre. L'exercice se déclare donc dans `pauseReprise.horsAtteinte`, à côté
+de ses voisins {python-if-qcm} (6.7.11) et {python-qcm-erreur} (6.7.9).
+La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
+exercice neuf de la Seconde doit le passer. Il se lance par
+`npm run test:pause` (ou `node tests/pause.js secondes.html`).
