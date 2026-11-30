@@ -7895,7 +7895,7 @@ La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
 
-## {python-if-qcm-une} — un QCM d'une seule question (6.7.13) ; et des QCM variés dès la première question (30 novembre 2026, v769)
+## {python-if-qcm-une} — un QCM d'une seule question (6.7.13) ; et des QCM variés dès la première question (30 novembre 2026, v771 — 769 et 770 pris pendant la file)
 
 Deux demandes de Turquet le même jour : « en seconde faire un exercice comme
 le 6.7.11 mais avec une seule question, donc le programme s'arrête au bout de
