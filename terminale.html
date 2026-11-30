@@ -1814,6 +1814,7 @@ section.screen svg{-webkit-user-select:none;user-select:none}
    '<span class="par-case">(</span>' de part et d'autre de sa case ; le banc
    navigateur (section 9) mesure chaque parenthèse collée à une case. */
 .par-case,.lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
+.par-case.par-frac{transform:scaleY(1.32)}   /* autour d'une FRACTION (deux étages) : un cran plus haute qu'autour d'une case — « (−x²/12) » du 9.1.5, novembre 2026 */
 .sv-ax{font-family:'Nunito',sans-serif;font-size:12px;fill:var(--ink-soft);}
 .sv-cf{font-family:KaTeX_Math,Georgia,'Times New Roman',serif;font-style:italic;font-weight:800;font-size:16px;fill:var(--green);}
 .sv-curve{fill:none;stroke:var(--green);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;}
@@ -22588,7 +22589,7 @@ function lncFormHTML(q){
   h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+fr(lncNHtml(A),D)+' :</p>'
     +'<div class="dexp-formula">'+mlTex("\\left(\\ln u\\right)'=\\frac{u'}{u}", '(ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">(ln('+U+'))′ =</span>'+fr(bm('lnc-n1','','numérateur : la dérivée de '+lncUPlain(A)),bm('lnc-dn1','','dénominateur'))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">(</span>'+cx2+'<span class="eq">)′ =</span>'+bm('lnc-c1','dexp-mf-wide','dérivée de '+(A.sg>0?'':'−')+'x²/'+(2*A.Q))+'</div>'
+    +'<div class="dexp-steprow lnf-row"><span class="par-case par-frac" aria-hidden="true">(</span>'+cx2+'<span class="par-case par-frac" aria-hidden="true">)</span><span class="eq">′ =</span>'+bm('lnc-c1','dexp-mf-wide','dérivée de '+(A.sg>0?'':'−')+'x²/'+(2*A.Q))+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(bm('lnc-s1','','numérateur'),bm('lnc-s2','','dénominateur'))
       +bm('lnc-s3','dexp-mf-wide','le terme avec son signe')+'</div>'
     +'<p class="tvi-instr lnf-instr">On met au <b>même dénominateur</b> '+D+' :</p>'
@@ -22933,7 +22934,7 @@ function lndAns(q){
 /* le rappel des propriétés utiles à la question, dit au-dessus des étapes */
 function lndAstuce(q){
   const a='<i>a</i>', b='<i>b</i>', n='<i>n</i>', fr=lnfFracH(a,b);
-  const prod='ln('+a+' × '+b+') = ln '+a+' + ln '+b, quot='ln('+fr+') = ln '+a+' − ln '+b, pui='ln('+a+'<sup>'+n+'</sup>) = '+n+' ln '+a;
+  const prod='ln('+a+' × '+b+') = ln '+a+' + ln '+b, quot='ln<span class="par-case par-frac" aria-hidden="true">(</span>'+fr+'<span class="par-case par-frac" aria-hidden="true">)</span> = ln '+a+' − ln '+b, pui='ln('+a+'<sup>'+n+'</sup>) = '+n+' ln '+a;
   if(q.t==='mod') return prod+', '+quot+', '+pui+' et ln 1 = 0.';
   if(q.t==='pui') return pui+'.';
   if(q.t==='let') return quot+' et '+pui+'.';
@@ -25729,6 +25730,8 @@ const EAV_LETTRES={a:1.73, b:-0.59};
 function eavPgcd(m,n){ m=Math.abs(m); n=Math.abs(n); while(n){ const t=m%n; m=n; n=t; } return m||1; }
 /* Une abscisse rationnelle num/den, réduite, le signe au numérateur. */
 function eavFrac(num,den){ if(den<0){ num=-num; den=-den; } const g=eavPgcd(num,den); return {n:num/g, d:den/g, v:num/den}; }
+/* f(1/3) : une parenthèse qui entoure une FRACTION est à sa hauteur (.par-case.par-frac, novembre 2026) ; autour d'un entier, la parenthèse du texte */
+function eavParF(h,F){ if(F.d===1) return '<span>('+h+')</span>'; const P=c=>'<span class="par-case par-frac" aria-hidden="true">'+c+'</span>'; return P('(')+h+P(')'); }
 function eavFracTxt(F){ return F.d===1?numFmt(F.n):numFmt(F.n)+'/'+F.d; }
 function eavFracHTML(F){
   if(F.d===1) return numFmt(F.n);
@@ -26019,8 +26022,8 @@ function eavFormHTML(q){
     +eavTableVarHTML(q);
   h+='<p class="tx-part">c. Démontre que l’équation '+fx+' = 0 admet une unique solution, notée α, sur '+branche+' :</p>'
     +'<div class="tg-line asg-line"><span>Sur '+branche+', '+f+' est</span> '+asgSelMot('eav-e1')+' <span>et strictement</span> '+asgSelMot('eav-e2')
-    +((q.k<0)?'<span>, elle varie de</span> '+asgLim('eav-e3')+' <span>à '+f+'('+XM+').</span>'
-             :'<span>, elle varie de '+f+'('+XM+') à</span> '+asgLim('eav-e3')+'<span>.</span>')+'</div>'
+    +((q.k<0)?'<span>, elle varie de</span> '+asgLim('eav-e3')+' <span>à '+f+'</span>'+eavParF(XM,A.xmF)+'<span>.</span>'
+             :'<span>, elle varie de '+f+'</span>'+eavParF(XM,A.xmF)+'<span>à</span> '+asgLim('eav-e3')+'<span>.</span>')+'</div>'
     +'<div class="tg-line asg-line"><span>0 est compris entre ces deux valeurs : d’après le</span> '+asgSelMot('eav-e4')
     +'<span>, l’équation '+fx+' = 0 admet une</span> '+asgSelMot('eav-e5')+' <span>solution α sur cet intervalle.</span></div>';
   /* l'algorithme de la fiche, en Python juste : « 3x » n'existe pas en Python, et e s'importe */
@@ -32609,7 +32612,7 @@ function checkAPF(live){
     fb.innerHTML=msgCorrCouleurs(false)+pourquoi
       +'<br>Sur un arbre : les branches d’un même nœud ont pour somme 1 ; on <b>multiplie</b> le long d’un chemin ; '
       +'<i>P</i>(<i>B</i>) est la <b>somme</b> des chemins qui mènent à <i>B</i> ; une branche inconnue se retrouve par une <b>division</b> '
-      +'('+apcFr('<i>P</i>(<i>A</i> ∩ <i>B</i>)','<i>P</i>(<i>A</i>)')+') ; et <i>P</i><sub><i>B</i></sub>(<i>A</i>) = '+apcFr('<i>P</i>(<i>A</i> ∩ <i>B</i>)','<i>P</i>(<i>B</i>)')+'.';
+      +'<span class="par-case par-frac" aria-hidden="true">(</span>'+apcFr('<i>P</i>(<i>A</i> ∩ <i>B</i>)','<i>P</i>(<i>A</i>)')+'<span class="par-case par-frac" aria-hidden="true">)</span> ; et <i>P</i><sub><i>B</i></sub>(<i>A</i>) = '+apcFr('<i>P</i>(<i>A</i> ∩ <i>B</i>)','<i>P</i>(<i>B</i>)')+'.';
     fb.className='mp-feedback bad';
     ids.forEach(function(id){
       if(/^apf-r/.test(id)) return;

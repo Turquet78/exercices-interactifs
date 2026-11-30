@@ -17235,6 +17235,7 @@ if(require.main === module) (async () => {
       /* les parenthèses collées à une case, exercice par exercice (voir
          « une parenthèse qui entoure une case est à sa hauteur ») */
       const parsParId = {};
+      const parsFracParId = {};
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
       for(const id of ids){
         for(const mode of ['train', 'soutien']){
@@ -17750,6 +17751,93 @@ if(require.main === module) (async () => {
             if(pars && pars.n){
               const e = parsParId[id] || (parsParId[id] = { n: 0, basses: [] });
               e.n += pars.n; e.basses.push(...pars.basses);
+            }
+            /* UNE PARENTHÈSE QUI ENTOURE UNE FRACTION EST À SA HAUTEUR
+               (Turquet, novembre 2026, au 9.1.5 de la Terminale : « des fois
+               les parenthèses ne sont pas assez hautes pour contenir
+               l'écriture fractionnaire », sur « (−x²/12)′ » — « le corriger
+               dans tous les exercices où il peut y avoir ce problème »). Une
+               fraction empilée fait deux étages, la parenthèse du texte un
+               seul : les deux nombres sortent de la parenthèse. Toute « ( »
+               posée juste avant une fraction (un signe « − » ou « + » permis
+               entre les deux), et toute « ) » posée juste après, mesure au
+               moins 85 % de la hauteur de la fraction — la classe .par-case
+               des trois pages le fait. Une fraction se reconnaît à sa FORME,
+               pas à sa classe (une douzaine de noms d'une page à l'autre) :
+               une boîte en ligne dont deux enfants s'empilent l'un sous
+               l'autre. Les écritures de MathLive (\left( … \right)) sont hors
+               champ : elles s'ajustent seules. Rien à déclarer. */
+            const parsFrac = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const vide = x => (x.nodeType === 3 && !x.textContent.trim()) || x.nodeType === 8;
+              const horsChamp = e => !!e.closest('math-field,svg,.katex,.ML__latex,#paveNum,.pave,script,style,select,option,textarea');
+              const estFraction = e => {
+                if(!vis(e) || horsChamp(e)) return false;
+                const cs = getComputedStyle(e), pcs = e.parentElement ? getComputedStyle(e.parentElement) : null;
+                if(!/^inline/.test(cs.display) && !(pcs && /flex|grid/.test(pcs.display))) return false;
+                const enf = [...e.children].filter(c => vis(c) && (c.textContent.trim() || c.querySelector('input,math-field')));
+                if(enf.length < 2 || enf.length > 3) return false;
+                for(let k = 0; k + 1 < enf.length; k++){
+                  const r1 = enf[k].getBoundingClientRect(), r2 = enf[k + 1].getBoundingClientRect();
+                  const recouvre = Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left);
+                  if(r1.height > 4 && r2.height > 4 && r2.top >= r1.bottom - 3 && recouvre >= 0.5 * Math.min(r1.width, r2.width)) return true;
+                }
+                return false;
+              };
+              /* le caractère voisin : on saute un signe seul (« (−x²/12) ») */
+              const carVoisin = (el, sens) => {
+                let v = sens < 0 ? el.previousSibling : el.nextSibling, signeVu = false;
+                for(let pas = 0; pas < 4 && v; pas++){
+                  if(vide(v)){ v = sens < 0 ? v.previousSibling : v.nextSibling; continue; }
+                  let t = v;
+                  if(t.nodeType === 1){
+                    if(horsChamp(t) || t.matches('input,math-field') || t.querySelector('input,math-field')) return null;
+                    const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), ts = [];
+                    while(w.nextNode()) if(w.currentNode.textContent.trim()) ts.push(w.currentNode);
+                    if(!ts.length) return null;
+                    t = sens < 0 ? ts[ts.length - 1] : ts[0];
+                  }
+                  if(t.nodeType !== 3) return null;
+                  const tx = t.textContent; let i = sens < 0 ? tx.length - 1 : 0;
+                  while(i >= 0 && i < tx.length && /\s/.test(tx[i])) i += sens < 0 ? -1 : 1;
+                  if(i < 0 || i >= tx.length) return null;
+                  if(sens < 0 && !signeVu && /[−+\-]/.test(tx[i])){
+                    /* le signe seul dans son nœud : on passe au voisin ; sinon on lit plus à gauche dans le même texte */
+                    let j = i - 1; while(j >= 0 && /\s/.test(tx[j])) j--;
+                    signeVu = true;
+                    if(j < 0){ v = v.previousSibling; continue; }
+                    i = j;
+                  }
+                  if(tx[i] !== (sens < 0 ? '(' : ')')) return null;
+                  return { node: t, i };
+                }
+                return null;
+              };
+              let n = 0; const basses = [];
+              const vues = new Set();
+              on.querySelectorAll('span,div').forEach(f => {
+                if(!estFraction(f)) return;
+                const rf = f.getBoundingClientRect(); if(rf.height < 20 || !rf.width) return;
+                [-1, 1].forEach(sens => {
+                  let v = carVoisin(f, sens), p = f.parentElement, k = 0;
+                  while(!v && p && p !== on && k < 2 && [...p.childNodes].filter(x => !vide(x)).length === 1){ v = carVoisin(p, sens); p = p.parentElement; k++; }
+                  if(!v) return;
+                  const r = document.createRange(); r.setStart(v.node, v.i); r.setEnd(v.node, v.i + 1);
+                  const rp = r.getBoundingClientRect(); if(!rp.height) return;
+                  const cle = Math.round(rp.left) + ':' + Math.round(rp.top); if(vues.has(cle)) return; vues.add(cle);
+                  const ecart = sens < 0 ? rf.left - rp.right : rp.left - rf.right;
+                  if(ecart > 24 || ecart < -6 || rp.bottom < rf.top || rp.top > rf.bottom) return;
+                  n++;
+                  if(rp.height < 0.85 * rf.height)
+                    basses.push('« ' + (sens < 0 ? '(' : ')') + ' » de ' + Math.round(rp.height) + ' px pour une fraction de ' + Math.round(rf.height) + ' px (« ' + f.textContent.replace(/\s+/g, ' ').trim().slice(0, 24) + ' »)');
+                });
+              });
+              return { n, basses };
+            });
+            if(parsFrac && parsFrac.n){
+              const e = parsFracParId[id] || (parsFracParId[id] = { n: 0, basses: [] });
+              e.n += parsFrac.n; e.basses.push(...parsFrac.basses);
             }
           }
           if(!vu.ia) sans.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ')');
@@ -18432,6 +18520,20 @@ if(require.main === module) (async () => {
            pas toutes ses lignes (le 8.1.1 et le 5.4.2 de la Terminale n'en
            montrent une qu'une fois sur plusieurs). On le SIGNALE, sans rougir. */
         if(corriges.length) console.log('   ℹ parenthèses : ' + corriges.length + ' exercice(s) déclaré(s) antérieur(s) sans parenthèse basse sur cette visite — peut-être corrigé(s), à vérifier sur plusieurs tirages avant de les retirer de parenthesesCases.anterieurs : ' + corriges.slice(0, 6).join(', '));
+        /* LES PARENTHÈSES À LA HAUTEUR DES FRACTIONS QU'ELLES ENTOURENT :
+           rien à déclarer, tout exercice est couvert. */
+        {
+          const idsF = Object.keys(parsFracParId), nF = idsF.reduce((a, i) => a + parsFracParId[i].n, 0);
+          const fautifsF = [];
+          for(const i of idsF){
+            const e = parsFracParId[i];
+            if(e.basses.length) fautifsF.push((await s.page.evaluate(x => TEST_NUM[x], i)) + ' ' + i + ' — ' + [...new Set(e.basses)].slice(0, 2).join(' ; '));
+          }
+          if(process.env.PARFRACDETAIL) fs.writeFileSync(process.env.PARFRACDETAIL, JSON.stringify(Object.fromEntries(idsF.map(i => [i, parsFracParId[i]])), null, 1));
+          if(nF === 0) ignorer('une parenthèse qui entoure une fraction est à sa hauteur (.par-case)', 'aucune parenthèse collée à une fraction sur cette visite');
+          else verifier('une parenthèse qui entoure une fraction est à sa hauteur (.par-case)',
+            fautifsF.length === 0, fautifsF.length + ' exercice(s) — ' + fautifsF.slice(0, 3).join(' | '));
+        }
       }
       verifier('un signe posé à côté d\'une fraction tombe sur son trait',
         dechires.length === 0, dechires.slice(0, 3).join(' | '));
