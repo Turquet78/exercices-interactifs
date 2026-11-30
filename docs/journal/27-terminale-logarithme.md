@@ -623,6 +623,20 @@ Le développé recopié directement réduit est juste.
 corrections est parfaite à chaque question (25 ou 26 cases) ; les deux
 sabotages ci-dessus rougissent seuls, la correction verte écrite à côté.
 
+### Puis u′ et v′ se sont alignés sous u et v dans TOUTE dérivée de produit ou de quotient du thème (v556)
+
+Demande de Turquet, dans la même séance : « que u′ = et v′ = soient alignés
+verticalement avec tous les u = et v = dans les exercices de dérivation avec
+ln quand il y a un produit ou un quotient ». La grille du 9.1.6 (`.lnk-uv`,
+`.lnk-c`, `.lnk-lab`, désormais communes à la page) porte aussi le 9.1.2 et le
+9.1.4 : u(x) et v(x) en haut, DONNÉS comme avant (ils étaient dans la phrase
+d'introduction), u′(x) et v′(x) dessous, chaque case dans la colonne de sa
+fonction. Au 9.1.2, v′(x) = 2 × □ × □ = □/□ tient dans la cellule de v′ ; la
+formule (w²)′ passe au-dessus de la grille. Aucun identifiant de case n'a
+changé, ni aucun juge. Mesuré dans Chromium : la case de u′ commence au pixel
+de u, celle de v′ au pixel de v, dans les trois exercices ; une case fausse
+pose sa correction à côté sans décaler la colonne.
+
 ## {ln-etude-fonction-carre} (9.1.5, v549) : l'étude de ln(ax + b) + cx²
 
 Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1

@@ -2593,11 +2593,12 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnp .lns-l{white-space:nowrap;margin:6px 0}
 #scr-lnp .lns-eqv{margin:0 8px 0 2px;font-weight:700}
 #scr-lnp .lns-car{margin-left:12px}
-/* 9.1.6 : la dérivée du quotient comme sur la fiche — u′, v′ sous u, v ; les « = » alignés */
-#scr-lnp .lnk-uv{display:inline-grid;grid-template-columns:auto auto auto auto;column-gap:8px;row-gap:16px;align-items:center;margin:8px 0 14px;white-space:nowrap;font-size:1.05rem}
-#scr-lnp .lnk-c{display:inline-flex;align-items:center;white-space:nowrap}
-#scr-lnp .lnk-uv>.lnk-c:nth-child(4n+2){margin-right:48px}
-#scr-lnp .lnk-lab{justify-self:end;white-space:nowrap}
+/* 9.1.2, 9.1.4, 9.1.6 : u′, v′ alignés sous u, v (Turquet, novembre 2026, toute dérivée de produit ou de quotient avec ln) */
+.lnk-uv{display:inline-grid;grid-template-columns:auto auto auto auto;column-gap:8px;row-gap:16px;align-items:center;margin:8px 0 14px;white-space:nowrap;font-size:1.05rem}
+.lnk-c{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lnk-uv>.lnk-c:nth-child(4n+2){margin-right:48px}
+.lnk-lab{justify-self:end;white-space:nowrap}
+.lnk-uv .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 4px}
 #scr-lnp .lnk-calc{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:22px;align-items:center;justify-content:start;margin:6px 0 14px;white-space:nowrap;font-size:1.05rem}
 #scr-lnp .lnk-calc>.lnf-frac,#scr-lnp .lnk-l{justify-self:start}
 #scr-lnp .lnk-l{display:inline-flex;align-items:center;white-space:nowrap}
@@ -21883,10 +21884,14 @@ function lnqFormHTML(q){
   let h='';
   /* ---- 1. la dérivée, comme au 4.1.1 ---- */
   h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+lnqFpHtml(A)+' :</p>'
-    +'<p class="tvi-instr lnf-instr">On pose <i>u</i>(<i>x</i>) = '+a+'<i>x</i> et <i>v</i>(<i>x</i>) = ('+lnx+')², donc <i>f</i> = <i>u</i> × <i>v</i>.</p>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq"><i>u</i> ′(<i>x</i>) =</span>'+bm('lnq-du','dexp-mf-slim','la dérivée de '+a+'x')+'</div>'
+    +'<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i> × <i>v</i> : <i>u</i>′ et <i>v</i>′ s’écrivent sous <i>u</i> et <i>v</i>.</p>'
     +'<div class="dexp-formula">'+mlTex("\\left(w^2\\right)'=2\\times w'\\times w", '(<i>w</i>²)′ = 2 × <i>w′</i> × <i>w</i>')+'<span class="dexp-hint lnf-cap">avec <i>w</i>(<i>x</i>) = '+lnx+'</span></div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq"><i>v</i> ′(<i>x</i>) = 2 ×</span>'+bm('lnq-v1','','premier facteur de v′(x)')+'<span class="op">×</span>'+bm('lnq-v2','','second facteur de v′(x)')+'<span class="eq">=</span>'+fr(bm('lnq-v3','','numérateur de v′(x)'),bm('lnq-v4','','dénominateur de v′(x)'))+'</div>'
+    +'<div class="lnk-uv">'
+      +'<span class="lnk-lab"><i>u</i>(<i>x</i>) =</span><span class="lnk-c">'+a+'<i>x</i></span>'
+      +'<span class="lnk-lab"><i>v</i>(<i>x</i>) =</span><span class="lnk-c">('+lnx+')²</span>'
+      +'<span class="lnk-lab"><i>u</i>′(<i>x</i>) =</span><span class="lnk-c">'+bm('lnq-du','dexp-mf-slim','la dérivée de '+a+'x')+'</span>'
+      +'<span class="lnk-lab"><i>v</i>′(<i>x</i>) =</span><span class="lnk-c">2<span class="op">×</span>'+bm('lnq-v1','','premier facteur de v′(x)')+'<span class="op">×</span>'+bm('lnq-v2','','second facteur de v′(x)')+'<span class="op">=</span>'+fr(bm('lnq-v3','','numérateur de v′(x)'),bm('lnq-v4','','dénominateur de v′(x)'))+'</span>'
+    +'</div>'
     +'<div class="dexp-formula">'+mlTex("f\;{}'(x)=u'\\times v+u\\times v'", "<i>f</i> ′(<i>x</i>) = <i>u′</i>×<i>v</i> + <i>u</i>×<i>v′</i>")+'</div>'
     +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+bm('lnq-s1','','u′(x)')+'<span class="op">×</span>'+bm('lnq-s2','','v(x)')
       +'<span class="op">+</span>'+bm('lnq-s3','','u(x)')+'<span class="op">×</span>'+bm('lnq-s4','','v′(x)')+'</div>'
@@ -22295,9 +22300,14 @@ function lnpFormHTML(q){
   h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+A.fpH+' :</p>';
   if(A.fam==='p'){
     const mg=(A.m===1?'':A.m===-1?'−':numFmt(A.m)+' × ');
-    h+='<p class="tvi-instr lnf-instr"><i>f</i>(<i>x</i>) = '+mg+'<i>g</i>(<i>x</i>)'+lnpXH(A.p)+txB(A.k)+', avec <i>g</i>(<i>x</i>) = <i>u</i>(<i>x</i>) × <i>v</i>(<i>x</i>), <i>u</i>(<i>x</i>) = '+A.uH+' et <i>v</i>(<i>x</i>) = '+A.lnuH+' :</p>'
+    h+='<p class="tvi-instr lnf-instr"><i>f</i>(<i>x</i>) = '+mg+'<i>g</i>(<i>x</i>)'+lnpXH(A.p)+txB(A.k)+', avec <i>g</i>(<i>x</i>) = <i>u</i>(<i>x</i>) × <i>v</i>(<i>x</i>) :</p>'
       +'<div class="dexp-formula">'+mlTex("\\left(uv\\right)'=u'v+uv'\\qquad\\left(\\ln u\\right)'=\\frac{u'}{u}", '(<i>uv</i>)′ = <i>u′v</i> + <i>uv′</i> &nbsp;&nbsp; (ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
-      +row(eq('<i>u</i>′(<i>x</i>) =')+B('lnp-u1')+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+fr(B('lnp-v1'),B('lnp-v2')))
+      +'<div class="lnk-uv">'
+        +'<span class="lnk-lab"><i>u</i>(<i>x</i>) =</span><span class="lnk-c">'+A.uH+'</span>'
+        +'<span class="lnk-lab"><i>v</i>(<i>x</i>) =</span><span class="lnk-c">'+A.lnuH+'</span>'
+        +'<span class="lnk-lab"><i>u</i>′(<i>x</i>) =</span><span class="lnk-c">'+B('lnp-u1')+'</span>'
+        +'<span class="lnk-lab"><i>v</i>′(<i>x</i>) =</span><span class="lnk-c">'+fr(B('lnp-v1'),B('lnp-v2'))+'</span>'
+      +'</div>'
       +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s1')+op('×')+'<span class="lnf-numrow">'+A.lnuH+'</span>'+op('+')+'<span class="par-case" aria-hidden="true">(</span>'+B('lnp-s2')+'<span class="par-case" aria-hidden="true">)</span>'+op('×')+fr(B('lnp-s3'),B('lnp-s4')))
       +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s5')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'+op('+')+B('lnp-s6')+cap('simplifie'))
       +row(eq('('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-c1'))
