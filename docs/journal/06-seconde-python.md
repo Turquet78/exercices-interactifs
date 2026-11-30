@@ -7823,3 +7823,74 @@ Le contrôle de place de {python-qcm-erreur} exigeait qu'il soit le DERNIER
 du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
 vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
 rougit toujours).
+
+## {python-qcm} — mon QCM en Python (6.7.12, Condition if else, novembre 2026, v768)
+
+**La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
+seconde dans if else créer un exercice où l'élève exécute le programme du
+pdf, puis lui demander de modifier ce programme pour qu'il crée son propre
+qcm avec ses questions et ses réponses. On lui dira qu'il pourra faire plus
+de questions à l'aide de copier-coller. Lui demander de le faire tester à un
+ami de la classe. » Le PDF est un QCM de deux questions (la couleur du
+cheval blanc d'Henri IV, la capitale de la France), la note comptée par
+`if reponse == … : note = note + 1` / `else`, puis un message selon la note.
+Prévu en 6.7.9, il est devenu le 6.7.12 aux fusions de `main` :
+{python-qcm-erreur} (6.7.9), {python-if-qcm-ordre} (6.7.10) et {python-if-qcm}
+(6.7.11), nés du même PDF, sont passés avant lui. Tous viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
+place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqp` — il était `pqm`, mais {python-if-qcm}, né du même PDF et
+fusionné avant lui, avait pris `pqm` (`scr-pqm`, `startPQM`, `RAP_PQM`) :
+fusionnés tels quels, les seconds `startPQM`/`renderPQM` auraient écrasé les
+premiers en silence (une fonction déclarée deux fois au niveau global).
+
+**Le programme du PDF ne s'exécutait pas** : guillemets typographiques « »,
+un seul « = » dans les conditions, une parenthèse fermante en trop
+(`input(…))`), une autre qui manquait (`print («…»`). Il est recopié CORRIGÉ
+(`PQP_PROG`), avec ses coquilles (« De quelle couleur », « Henri IV »,
+« Londres », « Saint-Denis », « tu marques », « Quelle est ta réponse ? ») ;
+rien n'est ajouté, « Tu as 1 points » reste tel quel.
+
+**Trois questions, une par écran, une case chacune** (`maxScore` 3) :
+1) le programme du PDF, en lecture seule ; l'élève l'exécute (le dialogue
+de la console du 6.7.8) et écrit la note obtenue. La page la lit dans la
+variable `note` de la DERNIÈRE exécution menée jusqu'au bout (`q.fin`,
+rangé dans la question : la pause le garde) — une note écrite sans avoir
+exécuté est refusée en le disant. 2) la cellule s'ouvre sur le programme du
+PDF, modifiable ; l'énoncé dit le copier-coller, et trois coups de pouce
+repliés disent quoi changer, comment copier un bloc, et les `if note == …`
+de la fin. 3) la cellule s'ouvre sur le QCM de l'élève (le modèle vert si le
+sien était faux) ; l'ami l'exécute, l'élève écrit la note de l'ami, lue
+comme au 1). Modifier le QCM au 3) efface l'exécution d'avant. On ne
+demande pas le prénom de l'ami : la note de son exécution est la preuve, et
+la page ne range rien sur un autre élève.
+
+**Le juge du 2) (`pqpDiag`) exécute la copie deux fois** (`pqpJouer` répond
+à chaque `input` qui attend) : toutes réponses fausses (« zzz »), puis les
+bonnes réponses lues dans les `if reponse == "…"` de la copie (`pqpBonnes`,
+la variable qui reçoit un `input`, dans l'ordre ; `or reponse == "B"`
+passe). Il faut au moins deux questions, plus aucune question du PDF, la
+variable `note`, 0 point tout faux, N points tout juste, et des messages de
+la fin qui testent `note == N` s'ils testent une note. Nommés : programme
+vide, rien modifié, guillemets « », un seul « = » dans un `if`, une seule
+question, une question du PDF restée, `note` disparue, le point compté hors
+du `if`, une question sans son `if reponse == …`, une bonne réponse qui
+n'ajoute rien, les messages de la fin restés à `note == 2`.
+
+**Contrôle** : `pythonQcm` (banc principal) — la place, le programme du PDF
+(deux questions, 2 et 0 points), le juge sur le modèle, 3 copies justes et
+10 fausses chacune avec son mot, les trois écrans (lecture seule, la
+dernière exécution qui compte, le 2) sur le PDF, le 3) sur le QCM de l'élève
+ou le modèle), le soutien qui ne révèle rien, la copie vide qui ne rougit
+pas, et le PDF et le modèle comparés à un vrai CPython. Ce qu'aucun banc ne
+voit : que l'ami soit vraiment un autre élève — la page ne peut que
+constater qu'une exécution est allée au bout.
+
+**Le banc de la pause ne l'atteint pas, et c'est déclaré.** Dans l'action, `tests/pause.js`
+a rougi sur la PR : « aucune question corrigée : la copie ne se valide pas,
+même remplie de zéros ». Cela n'a rien d'étonnant : la question 1 demande
+d'exécuter le programme et de répondre dans la console, et la question 2
+juge un programme réécrit. Le banc générique ne sait faire ni l'un ni
+l'autre. L'exercice se déclare donc dans `pauseReprise.horsAtteinte`, à côté
+de ses voisins {python-if-qcm} (6.7.11) et {python-qcm-erreur} (6.7.9).
+La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
+exercice neuf de la Seconde doit le passer. Il se lance par
+`npm run test:pause` (ou `node tests/pause.js secondes.html`).

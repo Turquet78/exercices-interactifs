@@ -2580,6 +2580,12 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnp .lnf-row .op{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 6px}
 #scr-lnp .lnf-par{display:inline-block;vertical-align:middle;position:relative;top:-0.05em;font-family:KaTeX_Main,'Times New Roman',serif;font-weight:400;font-size:2.1em;line-height:1;transform:scaleY(1.12);margin:0 2px;color:var(--ink)}
 #scr-lnp .lnp-grille{grid-template-columns:repeat(7,auto)}
+/* 9.1.4 et 9.1.6 : la chaîne et le tableau du 9.1.3 */
+#scr-lnp td:has(> #lnp-r0){overflow:visible;white-space:nowrap}
+#scr-lnp math-field#lnp-r0{max-width:none;position:relative;z-index:2}
+#scr-lnp .lns-l{white-space:nowrap;margin:6px 0}
+#scr-lnp .lns-eqv{margin:0 8px 0 2px;font-weight:700}
+#scr-lnp .lns-car{margin-left:12px}
 .lnf-donc{margin:0 14px}
 /* 9.2.1 — démontrer une égalité avec ln */
 .lnd-modes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
@@ -4003,8 +4009,8 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="mp-actions" id="lnsActions"></div>
     </div>
   </section>
-  <!-- 9.1.4 LOGARITHME NÉPÉRIEN — étude de (ax + b) ln x + c : dérivée, tableau, extremum en x = 1.
-       Le tableau porte les ids ef-* partagés : les hôtes des autres écrans sont vidés au rendu. -->
+  <!-- 9.1.4 LOGARITHME NÉPÉRIEN — étude de m(ax + b) ln(ax + b) + px + k, et 9.1.6 (a ln x + b)/x
+       (kind 'lnk', le même écran) : dérivée, signe de f′, tableau aux ids lnp-*, valeur de l'extremum. -->
   <section class="screen" id="scr-lnp">
     <div class="test-top">
       <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lnpModeTag"></span><span class="q-idx" id="lnpQIdx">Question 1 / 2</span></span>
@@ -5024,7 +5030,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=552;
+const APP_VERSION=553;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5285,7 +5291,8 @@ const TESTS={
   'ln-etude-fonction-carre': { name:'Étude de ln(ax + b) + cx²', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ln(ax + b) + cx\u00b2, aux extremums d\u2019abscisses entières\u00a0: la dérivée démontrée comme au {ln-etude-fonction} et mise au même dénominateur, le signe du numérateur du second degré (discriminant, racines \u2014 seules celles de l\u2019ensemble de définition comptent), le tableau de variations, puis la valeur exacte de chaque extremum.', start:()=>startLNC() },
   'ln-etude-carre': { name:'Étude de ax(ln x)²', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ax(ln x)²\u00a0: la dérivée d’un produit démontrée avec toutes les étapes comme au {derivee-exp} \u2014 u′, v′ par (w²)′ = 2w′w, simplifiée puis factorisée \u2014, le tableau de signes et de variations comme au {etude-exponentielle}, extremums en e\u207b\u00b2 et en 1, et leurs valeurs exactes.', start:()=>startLNQ() },
   'ln-signe-derivee': { name:'Signe de f′ avec ln ou exp', icon:'\ud83d\udcc9', desc:'On donne f′(x) avec un ln, puis avec une exponentielle, en alternance\u00a0: résoudre f′(x) ≥ 0 étape par étape comme sur la fiche (e^(ln x) = x, ln(e^x) = x), avec ou sans la courbe de f′, puis le tableau de signes de f′ et le tableau de variations de f.', start:()=>startLNS() },
-  'ln-etude-produit': { name:'Étude de (ax + b) ln x + c', icon:'\ud83d\udcc9', desc:'Comme au {ln-etude-fonction}, sur la courbe de f(x) = (ax + b) ln x + c\u00a0: la dérivée d\u2019un produit, (uv)\u2032 = u\u2032v + uv\u2032, case par case, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum, atteint en x = 1.', start:()=>startLNP() },
+  'ln-etude-produit': { name:'Étude de m(ax + b) ln(ax + b) + px + k', icon:'\ud83d\udcc9', desc:'Comme au {ln-etude-fonction}, sur la courbe de f(x) = (c/a)(ax + b) ln(ax + b) \u2212 (c + d)x + k\u00a0: la dérivée d\u2019un produit, (uv)\u2032 = u\u2032v + uv\u2032 et (ln u)\u2032 = u\u2032/u, case par case, jusqu\u2019à f\u2032(x) = c ln(ax + b) \u2212 d\u00a0; le signe de f\u2032 résolu comme au {ln-signe-derivee}, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum.', start:()=>startLNP() },
+  'ln-etude-quotient': { name:'Étude de (a ln x + b)/x', icon:'\ud83d\udcc8', desc:'La forme courante au bac, f(x) = (a ln x + b)/x sur ]0\u00a0; +\u221e[\u00a0: la dérivée d\u2019un quotient, (u/v)\u2032 = (u\u2032v \u2212 uv\u2032)/v\u00b2, case par case\u00a0; le signe de f\u2032 résolu comme au {ln-signe-derivee} \u2014 x\u00b2 > 0, il reste celui du numérateur \u2014, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum, atteint en 1/e, 1, e ou e\u00b2.', start:()=>startLNK() },
   'ln-demontrer-egalite': { name:'Démontrer une égalité avec ln', icon:'\ud83e\uddee', desc:'Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2, et cinq autres égalités\u00a0: ln(ab), ln(a/b), ln(a\u207f), ln 1, ln e et \u221ae \u2014 avec les étapes de la fiche, ou sans étape, une égalité par ligne.', start:()=>startLND() },
   'ln-resoudre-equation': { name:'Résoudre une équation avec ln', icon:'\ud83e\uddee', desc:'Résoudre ln(2<i>x</i> \u2212 1) = 0, 2 ln(<i>x</i> \u2212 1) \u2212 2 = 0 ou 2 ln(\u2212<i>x</i> + 1) \u2212 6 = 0\u00a0: isoler ln, passer à l\u2019exponentielle, isoler <i>x</i> \u2014 avec les étapes de la fiche, ou sans étape, une équation équivalente par ligne.', start:()=>startLNR() },
   'ln-resoudre-exp': { name:'Résoudre e\u02e3 \u2212 k = 0 avec ln', icon:'\ud83d\udd0d', desc:'Résoudre sur \u211d e\u02e3 \u2212 2 = 0, e\u02e3\u207b\u00b3 \u2212 2 = 0, e\u207b\u00b2\u02e3 \u2212 3 = 0\u00a0: isoler l\u2019exponentielle, prendre le ln, isoler x \u2014 avec les étapes de la fiche, ou sans étape, une équation équivalente par ligne.', start:()=>startLNX() },
@@ -5451,7 +5458,10 @@ const THEMES=[
         'ln-etude-produit',
         /* « le même exercice que le 9.1.1 avec ln(ax + b) + cx², les abscisses
            des extremums entières » (novembre 2026), 9.1.5 */
-        'ln-etude-fonction-carre'] },
+        'ln-etude-fonction-carre',
+        /* « créer un exercice comme le 9.1.4 avec f(x) = (a ln x + b)/x, forme
+           courante au bac » (novembre 2026), 9.1.6 */
+        'ln-etude-quotient'] },
       /* « Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2 » (novembre 2026) :
          les propriétés algébriques, avec ou sans les étapes, 9.2.1 */
       { num:2, nom:'Propriétés algébriques', ids:['ln-demontrer-egalite'] },
@@ -6168,7 +6178,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='lnf' && test.questions && test.questions[test.idx]){ c=lnfConseilCtx(); }
   else if(test && test.kind==='lnq' && test.questions && test.questions[test.idx]){ c=lnqConseilCtx(); }
   else if(test && test.kind==='lnc' && test.questions && test.questions[test.idx]){ c=lncConseilCtx(); }
-  else if(test && test.kind==='lnp' && test.questions && test.questions[test.idx]){ c=lnpConseilCtx(); }
+  else if(test && (test.kind==='lnp' || test.kind==='lnk') && test.questions && test.questions[test.idx]){ c=lnpConseilCtx(); }
   else if(test && test.kind==='lnd' && test.questions && test.questions[test.idx]){ c=lndConseilCtx(); }
   else if(test && test.kind==='lns' && test.questions && test.questions[test.idx]){ c=lnsConseilCtx(); }
   else if(test && test.kind==='lnr' && test.questions && test.questions[test.idx]){ c=lnrConseilCtx(); }
@@ -8122,7 +8132,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -13993,7 +14003,7 @@ function dexpLiveCheck(id){
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNX(true); },0);
     return;
   }
-  if(test && test.kind==='lnp'){   /* la dérivée du 9.1.4 : même route, vers checkLNP */
+  if(test && (test.kind==='lnp' || test.kind==='lnk')){   /* les champs du 9.1.4 (et du 9.1.6) : même route, vers checkLNP */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNP(true); },0);
     return;
   }
@@ -15377,13 +15387,12 @@ function efArrowChange(){
   /* le tableau du 5.3 sert aussi {etude-exponentielle} : même dessin, même
      fonction — la question de l'étude ne portant que (a, b), on reconstruit
      son tableau par ecTab() */
-  if(test.kind!=='ef' && test.kind!=='ec' && test.kind!=='afp' && test.kind!=='asg' && test.kind!=='sdq' && test.kind!=='ecv' && test.kind!=='lnf' && test.kind!=='lnq' && test.kind!=='lnp' && test.kind!=='lnc') return;
+  if(test.kind!=='ef' && test.kind!=='ec' && test.kind!=='afp' && test.kind!=='asg' && test.kind!=='sdq' && test.kind!=='ecv' && test.kind!=='lnf' && test.kind!=='lnq' && test.kind!=='lnc') return;
   const ov=$('ef-var-ov'); if(!ov) return;
   let c=test.questions[test.idx]; if(!c) return;
   if(test.kind==='ec'||test.kind==='asg'||test.kind==='ecv') c=ecTab(c);   /* asg et ecv réutilisent le tableau MÊME du 5.5 */
   if(test.kind==='afp') c=afpTab(c);
   if(test.kind==='lnf') c=lnfTab(c);
-  if(test.kind==='lnp') c=lnpTab(c);   /* le tableau du 9.1.4, depuis (a, c) */
   if(test.kind==='lnq') c=lnqTab(c);
   if(test.kind==='lnc') c=lncTab(c);   /* le tableau du 9.1.5, depuis (a, r1, r2) */   /* le tableau du 9.1.2, depuis a */   /* le tableau du 9.1.1, depuis (a, b, m) */
   if(test.kind==='sdq') c=sdqTab(c);   /* le tableau de la fiche 9, depuis la courbe de f' */
@@ -21989,67 +21998,178 @@ function lnqConseilCtx(){
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE case fausse ou vide.';
 }
 
-/* ====================== TEST : Étude de (ax + b) ln x + c (kind 'lnp') ====================== */
-/* Demande de Turquet (novembre 2026) : « faire le même exercice que le 9.1.1
-   avec une fonction de la forme f(x) = (ax + b) ln(x) + c ; les abscisses des
-   extremums doivent être entières ».
-   LA CONDITION FIXE b. f′(x) = a ln x + (ax + b)/x s'annule en un entier
-   n ≥ 1 si a ln n + a + b/n = 0, soit b = −a·n(ln n + 1) : un entier
-   seulement pour n = 1 (ln n irrationnel sinon). Donc b = −a, l'extremum est
-   en x = 1, et il vaut f(1) = 0 × ln 1 + c = c. a > 0 : un MINIMUM ; a < 0 :
-   un MAXIMUM — la séance montre les deux visages, en ordre mélangé.
-   LE SIGNE DE f′ se lit sans dérivée seconde : a ln x et (ax + b)/x =
-   a(x − 1)/x ont tous deux le signe de a(x − 1) — deux termes de même signe
-   ont une somme de ce signe. Le tableau du 4.4.2 porte ces trois lignes.
-   Les trois parties suivent celles du 9.1.1 : 1) la dérivée en cases, la
-   formule (uv)′ = u′v + uv′ écrite, chaque case jugée seule ; 2) le tableau
-   (efTableHTML, ids ef-* partagés : les hôtes des autres écrans se vident) ;
-   3) la valeur de l'extremum, f(x) rappelée au-dessus et des flèches des x
-   vers les cases (lnfTrace). La question ne porte que (a, c) : lnpAns
-   recalcule tout. */
-function lnpAns(q){
-  const a=q.a, b=-a, c=q.c;
-  return { a:a, b:b, c:c, t:(a>0?'min':'max'),
-           f:function(x){ return x>0?(a*x+b)*Math.log(x)+c:NaN; } };
-}
-function lnpGenCase(sg){ return {a:sg*pick([1,2,3]), c:pick([-2,-1,1,2,3])}; }
-function lnpGen(){
-  const q1=lnpGenCase(1);
-  let q2=lnpGenCase(-1);
-  for(let t=0;t<50 && q2.c===q1.c;t++) q2=lnpGenCase(-1);
-  return rand(0,1)===0 ? [q1,q2] : [q2,q1];
-}
-function lnpUHtml(A){ return efAffHtml(A.a,A.b); }
-function lnpUPlain(A){ return s1ExprText(A.a,A.b); }
-function lnpFx(A){ return '('+lnpUHtml(A)+') ln <i>x</i>'+txB(A.c); }
-function lnpFxPlain(A){ return '('+lnpUPlain(A)+') ln(x)'+txB(A.c); }
-/* « 2 ln x », « ln x », « −ln x » */
-function lnpALnHtml(A){ return (A.a===1?'':A.a===-1?'−':numFmt(A.a)+' ')+'ln <i>x</i>'; }
-function lnpALnPlain(A){ return (A.a===1?'':A.a===-1?'−':numFmt(A.a)+' ')+'ln(x)'; }
-function lnpFpHtml(A){ return lnpALnHtml(A)+' + '+lnfFracH(lnpUHtml(A),'<i>x</i>'); }
-function lnpFpPlain(A){ return lnpALnPlain(A)+' + ('+lnpUPlain(A)+')/x'; }
+/* ====================== TEST : Étude de m(ax + b) ln(ax + b) + px + k (kind 'lnp', 9.1.4) et de (a ln x + b)/x (kind 'lnk', 9.1.6) ====================== */
+/* Demande de Turquet (novembre 2026) : « changer le 9.1.4 avec
+   f(x) = (c/a)(ax + b) ln(ax + b) − (c + d)x + k et créer un exercice comme
+   le 9.1.4 avec f(x) = (a ln x + b)/x, forme courante au bac ». Les deux
+   exercices partagent ce moteur et l'écran du 9.1.4 (scr-lnp) ; la question
+   porte sa famille (q.fam = 'p' ou 'k') et ses paramètres, lnpAns recalcule
+   tout.
+   LE 9.1.4. Avec c/a = m entier : f(x) = m(ax + b) ln(ax + b) + px + k, et
+   p = −(c + d). La dérivée du produit g(x) = (ax + b) ln(ax + b) vaut
+   a ln(ax + b) + a, donc f′(x) = c ln(ax + b) − d. Elle s'annule en
+   x₀ = (e^(d/c) − b)/a — on prend d = c·t, t = 0 (x₀ entier, la première
+   question) ou t = 1 (x₀ = (e − b)/a, la seconde) — et f(x₀) se simplifie :
+   −m e^t + m(1 + t)b + k. c > 0 : un minimum ; c < 0 : un maximum.
+   LE 9.1.6. f(x) = (a ln x + b)/x sur ]0 ; +∞[ : f′(x) = (a − b − a ln x)/x².
+   On prend b = a(1 − t), t ∈ {−1, 0, 1, 2} : l'extremum est en x₀ = e^t
+   (1/e, 1, e, e²) et vaut a/e^t. a > 0 : un maximum ; a < 0 : un minimum.
+   LES TROIS PARTIES : 1) la dérivée en cases (produit ou quotient), chaque
+   case jugée seule ; 2) le signe de f′ résolu comme au 9.1.3 (une chaîne
+   d'équivalences, le sens imprimé), puis le tableau de signes et de
+   variations aux ids lnp-* (le dessin du 9.1.3, jamais les ids ef-*
+   partagés) ; 3) la valeur exacte de l'extremum. Toutes les cases sont des
+   champs MathLive lus par le juge du 9.1.3 (lnsLire, lndEval) : toute
+   écriture équivalente est juste, une valeur approchée ne l'est pas — sauf
+   dans le tableau, à 0,2 près, comme au 9.1.3. */
+function lnpCoH(c){ return c===1?'':c===-1?'−':numFmt(c)+' '; }   /* devant « ln » */
+function lnpCoT(c){ return c===1?'':c===-1?'-':String(c); }
+function lnpXH(p){ return (p>0?' + ':' − ')+(Math.abs(p)===1?'':numFmt(Math.abs(p)))+'<i>x</i>'; }
+function lnpXT(p){ return (p>0?'+':'-')+(Math.abs(p)===1?'':Math.abs(p))+'x'; }
+function lnpXP(p){ return (p>0?' + ':' − ')+(Math.abs(p)===1?'':numFmt(Math.abs(p)))+'x'; }
+/* e^t en valeur exacte : 1, e, 1/e, e² */
+function lnpExpT(t){ return t===0?'1':t===1?'e':t===-1?'\\frac{1}{e}':'e^{'+t+'}'; }
+function lnpExpP(t){ return t===0?'1':t===1?'e':t===-1?'1/e':t===2?'e²':'e^'+t; }
+function lnpNbT(v){ return String(v); }
+function lnpNbP(v){ return numFmt(v); }
 const LNP_NOM={min:'minimum', max:'maximum'};
-/* Le tableau du 4.4.2 : les deux termes de f′ ont le signe de a(x − 1) */
-function lnpTab(q){
-  const A=lnpAns(q), s=(A.a>0?['−','+']:['+','−']);
-  return { bornes:['0','+∞'], roots:[efNum(1)],
-    lignes:[ {lab:'Signe de '+lnpALnHtml(A), zero:[true], s:s},
-             {lab:'Signe de '+lnfFracH(lnpUHtml(A),'<i>x</i>'), zero:[true], s:s},
-             {lab:'Signe de <i>f</i> ′(<i>x</i>)', zero:[true], s:s} ],
-    fleches:(A.a>0?['down','up']:['up','down']),
-    synth:{mode:'sel', t:A.t, x:efNum(1)} };
+function lnpAns(q){ return (q && q.fam==='k') ? lnpAnsK(q) : lnpAnsP(q); }
+/* ---- 9.1.4 : m(ax + b) ln(ax + b) + px + k ---- */
+function lnpAnsP(q){
+  const m=q.m, a=q.a, b=q.b, t=q.t, k=q.k, c=m*a, d=c*t, p=-m*a*(1+t);
+  const E=Math.exp(t), xg=-b/a, x0=(E-b)/a, K=m*(1+t)*b+k, val=-m*E+K;
+  const uH=efAffHtml(a,b), uT=lnsAffTex(a,b), uP=s1ExprText(a,b);
+  const lnuH='ln('+uH+')', lnuT='\\ln\\left('+uT+'\\right)', lnuP='ln('+uP+')';
+  const mH=(m===1?'':m===-1?'−':numFmt(m));
+  const A={ fam:'p', q:q, m:m, a:a, b:b, t:t, k:k, c:c, d:d, p:p, E:E, xg:xg, x0:x0, val:val,
+    ext:(c>0?'min':'max'), uH:uH, uT:uT, uP:uP, lnuH:lnuH };
+  A.f=function(x){ const u=a*x+b; return u>0?m*u*Math.log(u)+p*x+k:NaN; };
+  A.fH=mH+'('+uH+') '+lnuH+lnpXH(p)+txB(k);
+  A.fP=mH+'('+uP+') '+lnuP+lnpXP(p)+txB(k);
+  A.fpH=lnpCoH(c)+lnuH+txB(-d);
+  A.fpP=lnpCoH(c)+lnuP+txB(-d);
+  const g=lnsRat(-b,a);
+  A.xgH=lnsRatHtml(g); A.xgT=lnsRatTex(g);
+  A.domH=']'+A.xgH+' ; +∞[';
+  A.bornes=[lnsMath(A.xgT,A.xgH),'+∞'];
+  A.pts=[0.31,0.92,1.7,2.9].map(e=>xg+e);
+  /* x₀, la valeur exacte : (1 − b)/a entier si t = 0, (e − b)/a sinon */
+  if(t===0){ A.x0T=lnpNbT(x0); A.x0P=lnpNbP(x0); }
+  else { const eT=(t===1?'e':'e^{'+t+'}'), eP=(t===1?'e':'e^'+t);
+    A.x0T=(a===1)?eT+lnsCstTex(-b):'\\frac{'+eT+lnsCstTex(-b)+'}{'+a+'}';
+    A.x0P=(a===1)?eP+txB(-b):'('+eP+txB(-b)+')/'+a; }
+  A.ET=lnpExpT(t); A.EP=lnpExpP(t);
+  if(t===0){ A.valT=lnpNbT(val); A.valP=lnpNbP(val); }
+  else { A.valT=lnpCoT(-m)+'e'+lnsCstTex(K); A.valP=(-m===1?'':-m===-1?'−':numFmt(-m))+'e'+txB(K); }
+  const C=[];
+  const fx=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'fx', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
+  const nb=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'num', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
+  const frV={n:'lnp-v1', d:'lnp-v2', v:x=>a/(a*x+b)}, frS={n:'lnp-s3', d:'lnp-s4', v:x=>a/(a*x+b)};
+  fx('lnp-u1',x=>a,String(a),numFmt(a),'u′(x), la dérivée de '+uP);
+  fx('lnp-v1',x=>a,String(a),numFmt(a),'numérateur de v′(x)',{fr:frV});
+  fx('lnp-v2',x=>a*x+b,uT,uP,'dénominateur de v′(x)',{fr:frV});
+  fx('lnp-s1',x=>a,String(a),numFmt(a),'u′(x)');
+  fx('lnp-s2',x=>a*x+b,uT,uP,'u(x)');
+  fx('lnp-s3',x=>a,String(a),numFmt(a),'numérateur de v′(x)',{fr:frS});
+  fx('lnp-s4',x=>a*x+b,uT,uP,'dénominateur de v′(x)',{fr:frS});
+  nb('lnp-s5',a,String(a),numFmt(a),'le coefficient de '+lnuP+' dans g′(x)');
+  nb('lnp-s6',a,String(a),numFmt(a),'le terme constant de g′(x)');
+  nb('lnp-c1',p,String(p),numFmt(p),'la dérivée de '+lnpXP(p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(k));
+  nb('lnp-f1',c,String(c),numFmt(c),'le coefficient de '+lnuP+' dans f′(x)');
+  if(d!==0) nb('lnp-f2',-d,String(-d),numFmt(-d),'le terme constant de f′(x), avec son signe');
+  /* la chaîne du 9.1.3 : f′(x) > 0 ⟺ … */
+  const S=(c>0?'>':'<');
+  A.chaine=[];
+  if(d!==0 && c!==1) A.chaine.push({h:lnpCoH(c)+lnuH+' &gt; ', x:nb('lnp-r1',d,String(d),numFmt(d),'le second membre')});
+  A.chaine.push({h:lnuH+' '+(S==='>'?'&gt;':'&lt;')+' ', x:nb('lnp-r2',t,String(t),numFmt(t),'le second membre')});
+  A.chaine.push({h:uH+' '+(S==='>'?'&gt;':'&lt;')+' ', x:nb('lnp-r3',E,A.ET,A.EP,'le second membre'), car:'car <i>e</i><sup><i>x</i></sup> est une fonction croissante sur ℝ, et <i>e</i><sup>ln <i>X</i></sup> = <i>X</i>'});
+  A.chaine.push({h:'<i>x</i> '+(S==='>'?'&gt;':'&lt;')+' ', x:nb('lnp-r4',x0,A.x0T,A.x0P,'la valeur de x')});
+  A.l0H=A.fpH+' &gt; 0';
+  /* le tableau */
+  A.signes=(c>0?['−','+']:['+','−']); A.fleches=(c>0?['down','up']:['up','down']);
+  C.push({id:'lnp-r0', kind:'num', tol:0.2, v:x0, tex:A.x0T, plain:A.x0P, nom:'la valeur où f′ s’annule'});
+  A.signes.forEach((s,i)=>C.push({id:'lnp-ts'+i, kind:'sel', good:s}));
+  A.fleches.forEach((s,i)=>C.push({id:'lnp-ta'+i, kind:'sel', good:s}));
+  C.push({id:'lnp-ext', kind:'sel', good:A.ext});
+  /* la valeur de l'extremum */
+  nb('lnp-d1',x0,A.x0T,A.x0P,'x₀, la valeur où f′ s’annule');
+  nb('lnp-d2',E,A.ET,A.EP,'la valeur de '+uP.replace('x','x₀'));
+  nb('lnp-d3',t,String(t),numFmt(t),'la valeur de ln('+uP.replace('x','x₀')+')');
+  nb('lnp-d4',val,A.valT,A.valP,'la valeur exacte de l’extremum');
+  A.cases=C;
+  return A;
 }
-/* La courbe du début : l'axe des ordonnées est l'asymptote, la fenêtre est
-   calée sur l'extremum (la branche qui s'en éloigne a la place de monter, ou
-   de descendre), quadrillée à l'unité. */
-function lnpGraphSVG(q){
-  const A=lnpAns(q);
-  const lo=-0.6, hi=4.6;
-  const ymin=(A.a>0)?Math.min(A.c-1.5,-1):Math.min(A.c-4.5,-1), ymax=(A.a>0)?Math.max(A.c+4.5,1):Math.max(A.c+1.5,1);
-  const W=360, H=Math.round(Math.max(200,Math.min(300,(ymax-ymin)*34))), L=8, R=W-8, T=8, B=H-8;
+/* ---- 9.1.6 : (a ln x + b)/x ---- */
+function lnpAnsK(q){
+  const a=q.a, t=q.t, b=a*(1-t), E=Math.exp(t), x0=E, val=a/E;
+  const A={ fam:'k', q:q, a:a, b:b, t:t, E:E, xg:0, x0:x0, val:val, ext:(a>0?'max':'min') };
+  A.f=function(x){ return x>0?(a*Math.log(x)+b)/x:NaN; };
+  const numH=lnpCoH(a)+'ln <i>x</i>'+txB(b), numP=lnpCoH(a)+'ln(x)'+txB(b), numT=lnpCoT(a)+'\\ln x'+lnsCstTex(b);
+  A.numH=numH; A.numP=numP;
+  A.fH=lnfFracH(numH,'<i>x</i>'); A.fP='('+numP+')/x';
+  /* le numérateur de f′ : at − a ln x */
+  const NH=(t===0)?lnpCoH(-a)+'ln <i>x</i>':numFmt(a*t)+(a<0?' + ':' − ')+lnpCoH(Math.abs(a))+'ln <i>x</i>';
+  const NP=(t===0)?lnpCoH(-a)+'ln(x)':numFmt(a*t)+(a<0?' + ':' − ')+lnpCoH(Math.abs(a))+'ln(x)';
+  const NT=(t===0)?lnpCoT(-a)+'\\ln x':String(a*t)+(a<0?'+':'-')+(Math.abs(a)===1?'':Math.abs(a))+'\\ln x';
+  A.NH=NH; A.NP=NP;
+  A.fpH=lnfFracH(NH,'<i>x</i>²'); A.fpP='('+NP+')/x²';
+  A.domH=']0 ; +∞['; A.bornes=['0','+∞'];
+  A.pts=[0.31,0.92,1.7,2.9];
+  A.ET=lnpExpT(t); A.EP=lnpExpP(t);
+  A.x0T=A.ET; A.x0P=A.EP;
+  A.valT=(t===0)?String(a):(t===-1?lnpCoT(a)+'e':'\\frac{'+a+'}{'+(t===1?'e':'e^{'+t+'}')+'}');
+  A.valP=(t===0)?numFmt(a):(t===-1?(a===1?'':a===-1?'−':numFmt(a))+'e':numFmt(a)+'/'+A.EP);
+  const C=[];
+  const fx=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'fx', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
+  const nb=(id,v,tex,plain,nom,o)=>{ const x=Object.assign({id:id, kind:'num', v:v, tex:tex, plain:plain, nom:nom}, o||{}); C.push(x); return x; };
+  const frU={n:'lnp-u1', d:'lnp-u2', v:x=>a/x}, frS={n:'lnp-s1', d:'lnp-s2', v:x=>a/x};
+  fx('lnp-u1',x=>a,String(a),numFmt(a),'numérateur de u′(x)',{fr:frU});
+  fx('lnp-u2',x=>x,'x','x','dénominateur de u′(x)',{fr:frU});
+  fx('lnp-v1',x=>1,'1','1','v′(x), la dérivée de x');
+  fx('lnp-s1',x=>a,String(a),numFmt(a),'numérateur de u′(x)',{fr:frS});
+  fx('lnp-s2',x=>x,'x','x','dénominateur de u′(x)',{fr:frS});
+  fx('lnp-s3',x=>a*Math.log(x)+b,numT,numP,'u(x)');
+  fx('lnp-s4',x=>1,'1','1','v′(x)');
+  fx('lnp-s5',x=>a*t-a*Math.log(x),NT,NP,'le numérateur de f′(x), réduit, sans parenthèse',{sansPar:true});
+  const S=(a>0?'<':'>');
+  A.chaine=[];
+  if(t!==0 && -a!==1) A.chaine.push({h:lnpCoH(-a)+'ln <i>x</i> &gt; ', x:nb('lnp-r1',-a*t,String(-a*t),numFmt(-a*t),'le second membre')});
+  A.chaine.push({h:'ln <i>x</i> '+(S==='>'?'&gt;':'&lt;')+' ', x:nb('lnp-r2',t,String(t),numFmt(t),'le second membre')});
+  A.chaine.push({h:'<i>x</i> '+(S==='>'?'&gt;':'&lt;')+' ', x:nb('lnp-r3',E,A.ET,A.EP,'la valeur de x'), car:'car <i>e</i><sup><i>x</i></sup> est une fonction croissante sur ℝ, et <i>e</i><sup>ln <i>x</i></sup> = <i>x</i>'});
+  A.l0H=NH+' &gt; 0 <span class="lns-car">car <i>x</i>² &gt; 0 sur <i>I</i></span>';
+  A.signes=(a>0?['+','−']:['−','+']); A.fleches=(a>0?['up','down']:['down','up']);
+  C.push({id:'lnp-r0', kind:'num', tol:0.2, v:x0, tex:A.x0T, plain:A.x0P, nom:'la valeur où f′ s’annule'});
+  A.signes.forEach((s,i)=>C.push({id:'lnp-ts'+i, kind:'sel', good:s}));
+  A.fleches.forEach((s,i)=>C.push({id:'lnp-ta'+i, kind:'sel', good:s}));
+  C.push({id:'lnp-ext', kind:'sel', good:A.ext});
+  nb('lnp-d1',x0,A.x0T,A.x0P,'x₀, la valeur où f′ s’annule');
+  nb('lnp-d2',t,String(t),numFmt(t),'la valeur de ln(x₀)');
+  nb('lnp-d3',a,String(a),numFmt(a),'la valeur de '+numP.replace('(x)','(x₀)'));
+  nb('lnp-d4',val,A.valT,A.valP,'la valeur exacte de l’extremum');
+  A.cases=C;
+  return A;
+}
+/* ---- les tirages : deux questions, un minimum et un maximum ---- */
+function lnpGenP(i,sg){
+  const t=(i===0?0:1), a=pick([1,2]), m=sg*pick([1,2]);
+  const b=(a===1)?pick([-2,-1,1,2]):pick([-1,1,3]);
+  return {fam:'p', m:m, a:a, b:b, t:t, k:pick([-2,-1,1,2,3])};
+}
+function lnpGen(){ const sg=pick([1,-1]); return distinctes(2, function(u,i){ return lnpGenP(i, i===0?sg:-sg); }); }
+function lnkGen(){
+  const sg=pick([1,-1]), T=[-1,0,1,2].sort(()=>Math.random()-0.5);
+  return distinctes(2, function(u,i){ return {fam:'k', a:(i===0?sg:-sg)*pick([1,2,3]), t:T[i]}; });
+}
+/* ---- la courbe : la fenêtre calée sur l'extremum ---- */
+function lnpGraphSVG(A){
+  const lo=Math.min(0,A.xg)-0.6, hi=Math.max(A.x0+3.2, A.xg+4.6, 4.6);
+  const v=A.val, mn=(A.ext==='min');
+  const ymin=mn?Math.min(Math.floor(v-1.5),-1):Math.min(Math.floor(v-4.5),-1), ymax=mn?Math.max(Math.ceil(v+4.5),1):Math.max(Math.ceil(v+1.5),1);
+  const W=360, H=Math.round(Math.max(200,Math.min(300,(ymax-ymin)*30))), L=8, R=W-8, T=8, B=H-8;
   const sx=x=>L+(x-lo)/(hi-lo)*(R-L), sy=y=>T+(ymax-y)/(ymax-ymin)*(B-T);
-  const X=[], Y=[], N=500;
-  for(let i=0;i<=N;i++){ const x=0.001+(hi-0.001)*i/N; X.push(x); Y.push(A.f(x)); }
+  const X=[], Y=[], N=600;
+  for(let i=0;i<=N;i++){ const x=A.xg+0.0005+(hi-A.xg-0.0005)*i/N; X.push(x); Y.push(A.f(x)); }
+  const pas=(hi-lo>11)?2:1;
   let g='';
   for(let gx=Math.ceil(lo); gx<=Math.floor(hi); gx++) g+='<line x1="'+sx(gx).toFixed(1)+'" y1="'+T+'" x2="'+sx(gx).toFixed(1)+'" y2="'+B+'" stroke="var(--grid)" stroke-width="1" opacity=".55"/>';
   for(let gy=Math.ceil(ymin); gy<=Math.floor(ymax); gy++) g+='<line x1="'+L+'" y1="'+sy(gy).toFixed(1)+'" x2="'+R+'" y2="'+sy(gy).toFixed(1)+'" stroke="var(--grid)" stroke-width="1" opacity=".55"/>';
@@ -22057,86 +22177,120 @@ function lnpGraphSVG(q){
   g+='<line x1="'+L+'" y1="'+oy+'" x2="'+R+'" y2="'+oy+'" stroke="var(--ink-soft)" stroke-width="1.4"/>';
   g+='<line x1="'+ox+'" y1="'+T+'" x2="'+ox+'" y2="'+B+'" stroke="var(--ink-soft)" stroke-width="1.4"/>';
   let lab='<text x="'+(sx(0)-4).toFixed(1)+'" y="'+(sy(0)+12).toFixed(1)+'" class="sv-ax" text-anchor="end">O</text>';
-  for(let gx=Math.ceil(lo); gx<=Math.floor(hi); gx++){ if(gx===0) continue;
+  for(let gx=Math.ceil(lo); gx<=Math.floor(hi); gx++){ if(gx===0 || gx%pas) continue;
     lab+='<text x="'+sx(gx).toFixed(1)+'" y="'+(sy(0)+12).toFixed(1)+'" class="sv-ax" text-anchor="middle">'+numFmt(gx)+'</text>'; }
-  for(let gy=Math.ceil(ymin); gy<=Math.floor(ymax); gy++){ if(gy===0) continue;
+  const pasY=(ymax-ymin>10)?2:1;
+  for(let gy=Math.ceil(ymin); gy<=Math.floor(ymax); gy++){ if(gy===0 || gy%pasY) continue;
     lab+='<text x="'+(sx(0)-4).toFixed(1)+'" y="'+(sy(gy)+4).toFixed(1)+'" class="sv-ax" text-anchor="end">'+numFmt(gy)+'</text>'; }
-  /* l'étiquette de la courbe, là où la branche de droite est encore dans le cadre */
   let cl='';
-  for(const xl of [3.4,3,2.6,2.2,1.9]){ const yl=A.f(xl);
-    if(isFinite(yl) && yl>ymin+0.6 && yl<ymax-0.6){ cl='<text class="sv-ax lnf-cf" x="'+(sx(xl)+10).toFixed(1)+'" y="'+(sy(yl)+(A.a>0?4:-6)).toFixed(1)+'" text-anchor="start" font-style="italic">C</text>'; break; } }
+  for(const dx of [2.6,2.2,1.8,1.4,1]){ const xl=A.x0+dx, yl=A.f(xl);
+    if(xl<hi-0.4 && isFinite(yl) && yl>ymin+0.6 && yl<ymax-0.6){ cl='<text class="sv-ax lnf-cf" x="'+(sx(xl)+4).toFixed(1)+'" y="'+(sy(yl)+(mn?-8:16)).toFixed(1)+'" text-anchor="start" font-style="italic">C</text>'; break; } }
   return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" class="sv-svg">'+g
     +'<path class="sv-curve" d="'+efTrace(X,Y,sx,sy,ymin,ymax)+'"/>'+lab+cl+'</svg>';
 }
-/* ---- la dérivée : (uv)′ = u′v + uv′, chaque case jugée SEULE ---- */
-const LNP_DER=['lnp-u1','lnp-v1','lnp-v2','lnp-c1','lnp-s1','lnp-s2','lnp-s3','lnp-s4','lnp-s5'];
-function lnpDerVerdicts(q){
-  const A=lnpAns(q), u=x=>A.a*x+A.b, aa=x=>A.a, inv=x=>1/x;
-  const V={}, eqF=(f,g)=>!!f && cmpFns(f,g), C=id=>dexpCompile(id), R=id=>dexpCellValue(id);
-  /* une fraction 1/x se juge d'abord en entier (2/(2x) comme 1/x) */
-  const frac=(n,d)=>{ const fn=C(n), fd=C(d);
-    if(fn && fd && cmpFns(x=>fn(x)/fd(x), inv)){ V[n]=V[d]=true; return; }
-    V[n]=eqF(fn,x=>1); V[d]=eqF(fd,x=>x); };
-  V['lnp-u1']=eqF(C('lnp-u1'),aa);                /* u′(x) = □ */
-  frac('lnp-v1','lnp-v2');                         /* v′(x) = □/□ */
-  V['lnp-c1']=eqF(C('lnp-c1'),x=>0);               /* (c)′ = □ */
-  V['lnp-s1']=eqF(C('lnp-s1'),aa);                 /* □ × ln x */
-  V['lnp-s2']=eqF(C('lnp-s2'),u);                  /* + (□) × □/□ */
-  frac('lnp-s3','lnp-s4');
-  V['lnp-s5']=eqF(C('lnp-s5'),u) && lnfSansParenthese(R('lnp-s5'));   /* □/x, sans produit */
-  const U=lnpUPlain(A), as=numFmt(A.a);
-  const sol={'lnp-u1':as,'lnp-v1':'1','lnp-v2':'x','lnp-c1':'0','lnp-s1':as,'lnp-s2':U,'lnp-s3':'1','lnp-s4':'x','lnp-s5':U};
-  return {verdicts:V, groups:{}, sol:sol};
+/* ---- le tableau : x, signe de f′(x), variations de f — ids lnp-* (le dessin du 9.1.3) ---- */
+function lnpArrowSel(id,x){ return '<select id="'+id+'" class="vt-sel2" onchange="lnpArrowChange()" aria-label="sens de variation" style="left:'+x+'px;top:'+(EF_H/2)+'px"><option value="">—</option><option value="up">↗</option><option value="down">↘</option></select>'; }
+function lnpTableHTML(A){
+  const nN=3, nS=2, innerW=nN*LNS_WN+nS*LNS_WS;
+  const scx=i=>(i*(LNS_WN+LNS_WS)+LNS_WN+LNS_WS/2);
+  let xr='<td class="vlab" style="width:190px"><i>x</i></td><td class="vnx" style="width:'+LNS_WN+'px">'+A.bornes[0]+'</td>'
+    +'<td class="vax" style="width:'+LNS_WS+'px"></td><td class="vnx" style="width:'+LNS_WN+'px"><math-field class="dexp-mf dexp-mf-slim" id="lnp-r0" aria-label="la valeur où f′ s’annule"></math-field></td>'
+    +'<td class="vax" style="width:'+LNS_WS+'px"></td><td class="vnx" style="width:'+LNS_WN+'px">'+A.bornes[1]+'</td>';
+  let rows='<tr class="vt-xr">'+xr+'</tr>';
+  let r='<td class="vlab">Signe de <i>f</i> ′(<i>x</i>)</td><td></td>';
+  for(let i=0;i<nS;i++){ r+='<td>'+efSign('lnp-ts'+i)+'</td>'; if(i===0) r+='<td class="ef-node"><b>0</b></td>'; }
+  rows+='<tr class="vt-xr">'+r+'<td></td></tr>';
+  const inner='<svg class="vt-overlay" id="lnp-var-ov" viewBox="0 0 '+innerW+' '+EF_H+'" preserveAspectRatio="none"></svg>'
+    +A.fleches.map((d,i)=>lnpArrowSel('lnp-ta'+i,scx(i))).join('');
+  rows+='<tr class="vt-fr"><td class="vlab">Variation de <i>f</i></td><td class="vfcell" colspan="'+(2*nN-1)+'" style="height:'+EF_H+'px">'+inner+'</td></tr>';
+  return '<div class="lv-tblwrap"><table class="lv-vartbl2" style="width:'+(190+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
 }
-function lnpCases(q){
-  const A=lnpAns(q), out=[];
-  const N=(id,good)=>out.push({id:id, type:'int', good:good});
-  LNP_DER.forEach(id=>out.push({id:id, type:'der'}));
-  efCases(lnpTab(q)).forEach(x=>out.push({id:x.id, type:(x.type==='sel'?'sel':'tabnum'), good:x.good}));
-  N('lnp-d1',1); N('lnp-d2',1); N('lnp-d3',1); N('lnp-d4',0); N('lnp-d5',A.c); N('lnp-d6',0); N('lnp-d7',A.c);
-  return out;
+function lnpArrowChange(){
+  if(!test || (test.kind!=='lnp' && test.kind!=='lnk')) return;
+  const ov=$('lnp-var-ov'); if(!ov) return;
+  const nA=ov.parentNode.querySelectorAll('select.vt-sel2').length, ncx=j=>(j*(LNS_WN+LNS_WS)+LNS_WN/2);
+  const dirs=[]; for(let i=0;i<nA;i++) dirs.push(($('lnp-ta'+i)||{}).value||'');
+  let g='';
+  for(let i=0;i<nA;i++){ if(!dirs[i]) continue;
+    const y0=(dirs[i]==='up')?EF_B:EF_T, y1=(dirs[i]==='up')?EF_T:EF_B;
+    g+=svArrowSVG(ncx(i),y0,ncx(i+1),y1); }
+  for(let j=0;j<=nA;j++){
+    const right=dirs[j]||'', left=(j>0?dirs[j-1]:'')||'';
+    let y=(EF_T+EF_B)/2;
+    if(right==='up') y=EF_B; else if(right==='down') y=EF_T; else if(left==='up') y=EF_T; else if(left==='down') y=EF_B;
+    g+='<circle class="vt-node" cx="'+ncx(j)+'" cy="'+y+'" r="4.5"/>';
+  }
+  ov.innerHTML=g;
 }
+/* ---- le juge : celui du 9.1.3, une fraction d'abord jugée entière ---- */
+/* un numérateur « réduit, sans parenthèse » : ni fraction, ni produit écrit,
+   aucune parenthèse hors de celles d'un ln(…) */
+function lnpSansPar(lx){
+  let s=String(lx||'').replace(/\\ln\s*\\left\(([^()]*?)\\right\)/g,'\\ln $1').replace(/\\ln\s*\(([^()]*)\)/g,'\\ln $1');
+  return !/[()*×·]|\\left|\\frac|\\times|\\cdot/.test(s);
+}
+function lnpJuger(A,x){
+  if(x.kind==='sel'){ const el=$(x.id); return !!el && el.value===x.good; }
+  if(x.fr){
+    const N=lnsLire(lnsLatex(x.fr.n)), D=lnsLire(lnsLatex(x.fr.d));
+    if(N && D){ try{ if(A.pts.every(p=>lnsEgal(lndEval(N,{a:p})/lndEval(D,{a:p}), x.fr.v(p)))) return true; }catch(e){} }
+  }
+  const ok=lnsJuger(A,x);
+  if(ok && x.sansPar) return lnpSansPar(lnsLatex(x.id));
+  return ok;
+}
+/* ---- l'écran ---- */
+function lnpBox(id,cls,nom){ return '<math-field class="dexp-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+esc(nom)+'"></math-field>'; }
 function lnpFormHTML(q){
-  const A=lnpAns(q), fp='<i>f</i> ′(<i>x</i>)', nom=LNP_NOM[A.t], Mn=(A.t==='min'?'m':'M');
-  const bm=(id,cls,n)=>'<math-field class="dexp-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+esc(n)+'"></math-field>';
+  const A=lnpAns(q), fp='<i>f</i> ′(<i>x</i>)', nom=LNP_NOM[A.ext], Mn=(A.ext==='min'?'m':'M');
+  const B=id=>{ const x=A.cases.find(y=>y.id===id); return lnpBox(id, (x && x.kind==='fx' && /ln/.test(x.plain||''))?'dexp-mf-wide':'dexp-mf-slim', x?x.nom:id); };
   const fr=(n,d)=>lnfFracH(n,d);
-  const U=lnpUHtml(A);
   const cap=t=>'<span class="dexp-hint lnf-cap">← '+t+'</span>';
+  const row=c=>'<div class="dexp-steprow lnf-row">'+c+'</div>';
+  const eq=t=>'<span class="eq">'+t+'</span>';
+  const op=t=>'<span class="op">'+t+'</span>';
+  const x0='<i>x</i>₀';
   let h='';
   /* ---- 1. la dérivée ---- */
-  h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+lnpFpHtml(A)+' :</p>'
-    +'<div class="dexp-formula">'+mlTex("\\left(uv\\right)'=u'v+uv'", '(<i>uv</i>)′ = <i>u′v</i> + <i>uv′</i>')+'</div>'
-    +'<p class="tvi-instr lnf-instr">On pose <i>u</i>(<i>x</i>) = '+U+' et <i>v</i>(<i>x</i>) = ln <i>x</i> :</p>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq"><i>u</i>′(<i>x</i>) =</span>'+bm('lnp-u1','dexp-mf-slim','u′(x), la dérivée de '+lnpUPlain(A))
-      +'<span class="lnf-donc"></span><span class="eq"><i>v</i>′(<i>x</i>) =</span>'+fr(bm('lnp-v1','','numérateur de v′(x)'),bm('lnp-v2','','dénominateur de v′(x)'))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">('+numFmt(A.c)+')′ =</span>'+bm('lnp-c1','dexp-mf-slim','dérivée de la constante '+numFmt(A.c))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+bm('lnp-s1','dexp-mf-slim','u′(x)')
-      +'<span class="op">×</span><span class="lnf-numrow">ln <i>x</i></span><span class="op">+</span>( '+bm('lnp-s2','','u(x)')+' )<span class="op">×</span>'
-      +fr(bm('lnp-s3','','numérateur de v′(x)'),bm('lnp-s4','','dénominateur de v′(x)'))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span><span class="lnf-numrow">'+lnpALnHtml(A)+'</span><span class="op">+</span>'
-      +fr(bm('lnp-s5','dexp-mf-wide','numérateur, sans parenthèse'),'<i>x</i>')+cap('écris le produit en une seule fraction')+'</div>';
-  /* ---- 2. le tableau (le 4.4.2) ---- */
-  const T=lnpTab(q);
-  h+='<p class="tx-part">2. Étudie les variations de <i>f</i> sur <i>I</i> = ]0 ; +∞[ — complète le tableau :</p>'
-    +'<p class="tvi-instr lnf-instr">Étudie le signe de chaque terme de '+fp+' : deux termes de même signe ont une somme de ce signe.</p>'
-    +efTableHTML(T)+efSyntHTML(T);
-  /* ---- 3. la valeur de l'extremum, f(x) rappelée au-dessus et des flèches
-     des x vers les cases (la grille et lnfTrace du 9.1.1) ---- */
-  const col=(c,cls)=>'<span class="lnf-gc'+(cls?' '+cls:'')+'">'+c+'</span>';
-  /* les parenthèses autour d'une CASE sont hautes (lnf-par), comme au 9.1.1 */
-  const P=c=>'<span class="lnf-par" aria-hidden="true">'+c+'</span>';
-  const kH=(A.a===1?'':A.a===-1?'−':numFmt(A.a)), kB=(A.a===1?'':A.a===-1?'−':numFmt(A.a)+' ×'), bB=txB(A.b)+' ) ln(', cC=')'+txB(A.c);
-  const bB2=txB(A.b)+' '+P(')')+' ln'+P('('), cC2=P(')')+txB(A.c);
-  h+='<p class="tx-part">3. Démontre que ce '+nom+' vaut '+Mn+' = '+numFmt(A.c)+' :</p>'
-    +'<div class="lnf-sch" data-fl=\'[["lnp-x1","lnp-d2"],["lnp-x2","lnp-d3"]]\'>'
-    +'<svg class="lnf-svg" aria-hidden="true" focusable="false"></svg><div class="lnf-grille lnp-grille">'
-    +col('<span class="tg-eq"><i>f</i>(<i>x</i>) =</span>','lnf-lab')+col('(')+col(kH)+col('<i id="lnp-x1">x</i>')+col(bB)+col('<i id="lnp-x2">x</i>')+col(cC)
-    +col('<span class="tg-eq">'+Mn+' =</span>&nbsp;<i>f</i>'+P('(')+txInp('lnp-d1')+P(')')+' <span class="tg-eq">=</span>','lnf-lab')
-    +col(P('('))+col(kB)+col(txInp('lnp-d2'))+col(bB2)+col(txInp('lnp-d3'))+col(cC2)
-    +'</div></div>'
-    +'<div class="tg-line"><span class="tg-eq">'+Mn+' =</span> '+txInp('lnp-d4')+' × ln( 1 ) '+txInp('lnp-d5','','+')
-      +' <span class="dexp-hint">(le nombre avec son signe)</span></div>'
-    +'<div class="tg-line">Or ln( 1 ) '+tEq('=', txInp('lnp-d6'))+', donc <span class="tg-eq">'+Mn+' =</span> '+txInp('lnp-d7')+'.</div>';
+  h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+A.fpH+' :</p>';
+  if(A.fam==='p'){
+    const mg=(A.m===1?'':A.m===-1?'−':numFmt(A.m)+' × ');
+    h+='<p class="tvi-instr lnf-instr"><i>f</i>(<i>x</i>) = '+mg+'<i>g</i>(<i>x</i>)'+lnpXH(A.p)+txB(A.k)+', avec <i>g</i>(<i>x</i>) = <i>u</i>(<i>x</i>) × <i>v</i>(<i>x</i>), <i>u</i>(<i>x</i>) = '+A.uH+' et <i>v</i>(<i>x</i>) = '+A.lnuH+' :</p>'
+      +'<div class="dexp-formula">'+mlTex("\\left(uv\\right)'=u'v+uv'\\qquad\\left(\\ln u\\right)'=\\frac{u'}{u}", '(<i>uv</i>)′ = <i>u′v</i> + <i>uv′</i> &nbsp;&nbsp; (ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
+      +row(eq('<i>u</i>′(<i>x</i>) =')+B('lnp-u1')+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+fr(B('lnp-v1'),B('lnp-v2')))
+      +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s1')+op('×')+'<span class="lnf-numrow">'+A.lnuH+'</span>'+op('+')+'( '+B('lnp-s2')+' )'+op('×')+fr(B('lnp-s3'),B('lnp-s4')))
+      +row(eq('<i>g</i>′(<i>x</i>) =')+B('lnp-s5')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'+op('+')+B('lnp-s6')+cap('simplifie'))
+      +row(eq('('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-c1'))
+      +row(eq(fp+' = '+mg+'<i>g</i>′(<i>x</i>) + ('+lnpXH(A.p).replace(/^ \+ /,'').replace(/^ − /,'−')+txB(A.k)+')′ =')+B('lnp-f1')+'<span class="lnf-numrow">&nbsp;'+A.lnuH+'</span>'
+        +(A.d!==0?B('lnp-f2')+cap('réduis — le terme constant avec son signe'):cap('réduis')));
+  } else {
+    h+='<p class="tvi-instr lnf-instr"><i>f</i> = <i>u</i>/<i>v</i>, avec <i>u</i>(<i>x</i>) = '+A.numH+' et <i>v</i>(<i>x</i>) = <i>x</i> :</p>'
+      +'<div class="dexp-formula">'+mlTex("\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^2}", '(<i>u</i>/<i>v</i>)′ = (<i>u′v</i> − <i>uv′</i>)/<i>v</i>²')+'</div>'
+      +row(eq('<i>u</i>′(<i>x</i>) =')+fr(B('lnp-u1'),B('lnp-u2'))+'<span class="lnf-donc"></span>'+eq('<i>v</i>′(<i>x</i>) =')+B('lnp-v1'))
+      +row(eq('<i>u</i>′(<i>x</i>)<i>v</i>(<i>x</i>) − <i>u</i>(<i>x</i>)<i>v</i>′(<i>x</i>) =')+fr(B('lnp-s1'),B('lnp-s2'))+op('×')+'<i>x</i>'+op('−')+'( '+B('lnp-s3')+' )'+op('×')+B('lnp-s4'))
+      +row(eq(fp+' =')+fr(B('lnp-s5'),'<i>x</i>²')+cap('développe et réduis le numérateur'));
+  }
+  /* ---- 2. le signe de f′, puis le tableau ---- */
+  h+='<p class="tx-part">2. Résous '+fp+' &gt; 0 sur <i>I</i> = '+A.domH+' en complétant chaque étape, puis complète le tableau :</p>';
+  h+='<div class="tg-line lns-l">'+fp+' &gt; 0 <span class="lns-eqv">⟺</span> '+A.l0H+'</div>';
+  A.chaine.forEach(function(L){
+    h+='<div class="tg-line lns-l"><span class="lns-eqv">⟺</span> '+L.h+lnpBox(L.x.id,'dexp-mf-slim',L.x.nom)+(L.car?' <span class="lns-car">'+L.car+'</span>':'')+'</div>';
+  });
+  h+='<p class="dexp-hint">Écris les valeurs exactes : <b>e</b>, <b>(e − 1)/2</b>… Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
+  h+=lnpTableHTML(A);
+  h+='<p class="dexp-hint">Dans le tableau, la valeur exacte ou une valeur approchée à 0,2 près.</p>';
+  h+='<div class="tg-line">Sur <i>I</i>, <i>f</i> admet donc un <select class="tvi-sel" id="lnp-ext" aria-label="minimum ou maximum"><option value="">…</option><option value="min">minimum</option><option value="max">maximum</option></select>.</div>';
+  /* ---- 3. la valeur exacte de l'extremum ---- */
+  h+='<p class="tx-part">3. Calcule la valeur exacte de ce '+nom+' '+Mn+'.</p>';
+  h+='<div class="tg-line">On note '+x0+' la valeur où '+fp+' s’annule : '+x0+' = '+B('lnp-d1')+'.</div>';
+  if(A.fam==='p'){
+    const u0=A.uH.replace('<i>x</i>', x0);
+    h+='<div class="tg-line">'+u0+' = '+B('lnp-d2')+', donc ln('+u0+') = '+B('lnp-d3')+'.</div>';
+    h+='<div class="tg-line"><span class="tg-eq">'+Mn+' =</span> <i>f</i>('+x0+') = '+A.fH.split('<i>x</i>').join(x0)+' = '+B('lnp-d4')+'.</div>';
+  } else {
+    h+='<div class="tg-line">ln('+x0+') = '+B('lnp-d2')+', donc '+A.numH.split('<i>x</i>').join(x0)+' = '+B('lnp-d3')+'.</div>';
+    h+='<div class="tg-line"><span class="tg-eq">'+Mn+' =</span> <i>f</i>('+x0+') = '+lnfFracH(A.numH.split('<i>x</i>').join(x0), x0)+' = '+B('lnp-d4')+'.</div>';
+  }
   return '<div class="tg-form">'+h+'</div>';
 }
 async function startLNP(){
@@ -22149,6 +22303,17 @@ async function startLNP(){
   test.maxScore=test.questions.length;
   show('lnp'); renderLNP();
 }
+/* 9.1.6 {ln-etude-quotient} : (a ln x + b)/x, sur l'écran du 9.1.4 (kind 'lnk') */
+async function startLNK(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='ln-etude-quotient'; test.kind='lnk';
+  test.questions=lnkGen();
+  test.idx=0;test.score=0;test.answers=[];test.startTime=Date.now();test.locked=false;
+  test.maxScore=test.questions.length;
+  show('lnp'); renderLNP();
+}
 function renderLNP(){
   const q=test.questions[test.idx]; test.locked=false;
   const A=lnpAns(q);
@@ -22157,83 +22322,70 @@ function renderLNP(){
   $('lnpLiveScore').textContent=test.score;
   $('lnpFeedback').textContent=''; $('lnpFeedback').className='mp-feedback';
   $('lnpActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNP()">Vérifier</button>';
-  $('lnpPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = ]0 ; +∞[ par <b><i>f</i>(<i>x</i>) = '+lnpFx(A)
+  $('lnpPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = '+A.domH+' par <b><i>f</i>(<i>x</i>) = '+A.fH
     +'</b>. On note C sa courbe représentative, tracée ci-dessous.';
-  $('lnpGraph').innerHTML=lnpGraphSVG(q);
-  /* le tableau porte les ids ef-* de six autres écrans : leurs hôtes se vident */
-  ['efTable','ecForm','afpHost','asgForm','sdqHost','ecvForm','lnfForm','lnqForm'].forEach(id=>{ const h=$(id); if(h) h.innerHTML=''; });
+  $('lnpGraph').innerHTML=lnpGraphSVG(A);
   $('lnpForm').innerHTML=lnpFormHTML(q);
   if(window.mlDexp) window.mlDexp.upgrade($('lnpForm'));
-  setTimeout(efArrowChange,0);
-  lnfSuivre();
+  setTimeout(lnpArrowChange,0);
   if(isSoutien()){
-    $('lnpForm').querySelectorAll('input,select').forEach(el=>{
-      el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>checkLNP(true)); });
+    $('lnpForm').querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>checkLNP(true)));
+    /* les math-field se colorent à leur SORTIE : dexpLiveCheck route vers checkLNP(true) */
   }
 }
 function checkLNP(live){
   if(test.locked && !live) return;
-  const q=test.questions[test.idx], cases=lnpCases(q);
-  const derV=lnpDerVerdicts(q);
+  const q=test.questions[test.idx], A=lnpAns(q), cases=A.cases, fb=$('lnpFeedback');
   const dis=(el,on)=>{ if(el.tagName==='MATH-FIELD') el.readOnly=on; else el.disabled=on; };
-  let allOk=true, vides=0, anyFilled=false;
-  const etats={};
+  let allOk=true, vides=0, anyFilled=false; const etats={};
   cases.forEach(x=>{
     const el=$(x.id); if(!el) return;
-    const raw=(el.tagName==='MATH-FIELD')?dexpCellValue(x.id):String(el.value==null?'':el.value);
-    let vide=raw.trim()==='', ok;
-    if(x.type==='der') ok=!vide && !!derV.verdicts[x.id];
-    else ok=!vide && asgOkCase(q,x,raw);
-    etats[x.id]={ok:ok,vide:vide};
+    const vide=(x.kind==='sel')?String(el.value||'')==='':lnsVide(x.id);
+    const ok=!vide && lnpJuger(A,x);
+    etats[x.id]={ok:ok, vide:vide};
     if(!vide) anyFilled=true;
     if(vide){ vides++; allOk=false; } else if(!ok) allOk=false;
     el.classList.remove('ok','bad');
     if(!vide) el.classList.add(ok?'ok':'bad');   /* une case VIDE ne reçoit jamais de couleur */
   });
   if(live) return;
-  if(!anyFilled){
-    $('lnpFeedback').textContent='Complète au moins une case avant de vérifier.';
-    $('lnpFeedback').className='mp-feedback';
-    return;
-  }
+  if(!anyFilled){ fb.textContent='Complète au moins une case avant de vérifier.'; fb.className='mp-feedback'; return; }
   if(!allOk && isSoutien()){
-    $('lnpFeedback').innerHTML=(vides>0?'Il te manque '+vides+' case(s) — complète-les, puis corrige les cases en rouge et revérifie.':'Presque ! Corrige les cases en rouge, puis revérifie.');
-    $('lnpFeedback').className='mp-feedback bad';
-    cases.forEach(x=>{ const el=$(x.id); if(!el) return; dis(el, !!(etats[x.id] && etats[x.id].ok)); });
+    fb.innerHTML=(vides>0?'Il te manque '+vides+' case(s) — complète-les, puis corrige les cases en rouge et revérifie.':'Presque ! Corrige les cases en rouge, puis revérifie.');
+    fb.className='mp-feedback bad';
+    cases.forEach(x=>{ const el=$(x.id); if(el) dis(el, !!(etats[x.id] && etats[x.id].ok)); });
     $('lnpActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNP()">Revérifier</button>';
     return;
   }
   test.locked=true;
   if(allOk){
     test.score++; $('lnpLiveScore').textContent=test.score;
-    $('lnpFeedback').textContent=pick(['Parfait !','Très bien !','Excellent !','Bravo, étude complète !']);
-    $('lnpFeedback').className='mp-feedback good';
+    fb.textContent=pick(['Parfait !','Très bien !','Excellent !','Bravo, étude complète !']); fb.className='mp-feedback good';
     cases.forEach(x=>{ const el=$(x.id); if(el) dis(el,true); });
   } else {
-    $('lnpFeedback').innerHTML=msgCorrCouleurs(vides>0);
-    $('lnpFeedback').className='mp-feedback bad';
-    cases.forEach(x=>{ const e=etats[x.id]||{ok:false,vide:true};
-      const el=$(x.id); if(!el) return;
-      const val=(x.type==='der')?derV.sol[x.id]:lnfVal(x);
-      if(el.tagName==='MATH-FIELD') rfReveal(x.id, asgML(val), val, e.ok, e.vide);
-      else corrCase(x.id, val, e.ok);
-    });
-    efArrowChange();
+    fb.innerHTML=msgCorrCouleurs(vides>0); fb.className='mp-feedback bad';
+    cases.forEach(x=>{ const e=etats[x.id]||{ok:false,vide:true}, el=$(x.id); if(!el) return;
+      if(x.kind==='sel') corrCase(x.id, x.good, e.ok);
+      else rfReveal(x.id, x.tex, x.plain, e.ok, e.vide); });
+    lnpArrowChange();
   }
-  const A=lnpAns(q);
-  test.answers.push({...(ptsExo()||{}),q:'Étude de f(x) = '+lnpFxPlain(A)+' : dérivée, tableau, '+LNP_NOM[A.t]+' '+numFmt(A.c)+' en x = 1', answer:'étude', given:allOk?'✓':'incomplet', correct:allOk, type:'tvi'});
+  test.answers.push({...(ptsExo()||{}), q:'Étude de f(x) = '+A.fP+' : dérivée, signe, tableau, '+LNP_NOM[A.ext]+' '+A.valP+' en x = '+A.x0P, answer:'étude', given:allOk?'✓':'incomplet', correct:allOk, type:'tvi'});
   const last=test.idx===test.questions.length-1;
   $('lnpActions').innerHTML='<button class="btn btn-primary" onclick="nextLNP()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
 }
 function nextLNP(){ if(test.idx<test.questions.length-1){ test.idx++; renderLNP(); } else finishTest(); }
 function lnpConseilCtx(){
   const q=test.questions[test.idx], A=lnpAns(q);
-  const lu=id=>{ const el=$(id); const v=el?((el.tagName==='MATH-FIELD')?dexpCellValue(id):String(el.value||'').trim()):''; return v===''?'(vide)':'« '+v+' »'; };
-  return 'Exercice LOGARITHME NÉPÉRIEN — étude de f(x) = '+lnpFxPlain(A)+' sur I = ]0 ; +∞[. '
-   +'1) Démontrer f′(x) = '+lnpFpPlain(A)+' : f est un produit u × v plus une constante, avec u(x) = '+lnpUPlain(A)+', v(x) = ln(x) ; (uv)′ = u′v + uv′, u′(x) = '+numFmt(A.a)+', v′(x) = 1/x, la dérivée de la constante est 0 ; puis ('+lnpUPlain(A)+') × 1/x s’écrit en une seule fraction. '
-   +'2) Tableau de signes : sur I, x > 0 ; les deux termes '+lnpALnPlain(A)+' et ('+lnpUPlain(A)+')/x ont le signe de '+numFmt(A.a)+'(x − 1) — ln x a le signe de x − 1 —, ils s’annulent en x = 1 ; deux termes de même signe ont une somme de ce signe ; tableau de variations : un '+LNP_NOM[A.t]+' en x = 1. '
-   +'3) Valeur : f(1) = ('+numFmt(A.a)+' × 1'+txB(A.b)+') × ln(1)'+txB(A.c)+' = 0 × ln(1)'+txB(A.c)+', et ln(1) = 0. '
-   +'Saisies de l’élève : u′ '+lu('lnp-u1')+', v′ '+lu('lnp-v1')+' / '+lu('lnp-v2')+', numérateur final '+lu('lnp-s5')+', racine '+lu('ef-r0')+', valeur '+lu('lnp-d7')+'. '
+  const lu=id=>{ const el=$(id); if(!el) return '(absente)'; const v=(el.tagName==='SELECT')?String(el.value||''):lnsLatex(id).trim(); return v===''?'(vide)':'« '+v+' »'; };
+  const der=(A.fam==='p')
+    ? '1) Démontrer f′(x) = '+A.fpP+' : f(x) = '+numFmt(A.m)+' × g(x)'+lnpXP(A.p)+txB(A.k)+' avec g(x) = u(x) × v(x), u(x) = '+A.uP+', v(x) = ln('+A.uP+') ; (uv)′ = u′v + uv′ et (ln u)′ = u′/u, donc v′(x) = '+numFmt(A.a)+'/('+A.uP+') ; ('+A.uP+') × '+numFmt(A.a)+'/('+A.uP+') se simplifie ; puis on multiplie g′ par '+numFmt(A.m)+' et on ajoute la dérivée de la partie affine. '
+    : '1) Démontrer f′(x) = '+A.fpP+' : f = u/v avec u(x) = '+A.numP+' et v(x) = x ; (u/v)′ = (u′v − uv′)/v², u′(x) = '+numFmt(A.a)+'/x, v′(x) = 1 ; le numérateur u′v − uv′ se développe et se réduit. ';
+  return 'Exercice LOGARITHME NÉPÉRIEN — étude de f(x) = '+A.fP+' sur I = '+A.domH+'. '
+   +der
+   +'2) Signe de f′(x) : on résout f′(x) > 0 par une chaîne d’équivalences — '+(A.fam==='k'?'x² > 0, donc f′(x) a le signe de son numérateur ; ':'')
+   +'diviser par un nombre négatif change le sens ; on applique exp, croissante sur ℝ (e^(ln X) = X). Puis le tableau de signes et de variations : un '+LNP_NOM[A.ext]+'. '
+   +'3) La valeur exacte de l’extremum, f(x₀), en utilisant ln(e^t) = t. '
+   +'Cases de l’élève : '+A.cases.map(x=>lu(x.id)).join(', ')+'. '
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE case fausse ou vide.';
 }
 
@@ -27019,12 +27171,18 @@ const RAP_LNS=`<b>Le signe d’une dérivée avec ln ou exp</b><br>
 • <b>Exemple</b> : <i>f</i> ′(<i>x</i>) ≥ 0 ⟺ ln <i>x</i> − 1 ≥ 0 ⟺ ln <i>x</i> ≥ 1 ⟺ <i>e</i><sup>ln <i>x</i></sup> ≥ <i>e</i><sup>1</sup> ⟺ <i>x</i> ≥ <i>e</i>. Donc <i>f</i> ′ est négative sur ]0 ; <i>e</i>] et positive sur [<i>e</i> ; +∞[ : <i>f</i> décroît puis croît.<br>
 • <b>Une exponentielle est toujours strictement positive</b> : <i>e</i><sup><i>x</i></sup> ≥ −2 est vraie pour tout réel <i>x</i>, <i>e</i><sup><i>x</i></sup> ≤ −1 n’a aucune solution — on s’arrête là, sans prendre le ln (ln d’un négatif n’existe pas).<br>
 • <b>Le tableau</b> : <i>f</i> croît là où <i>f</i> ′(<i>x</i>) &gt; 0, décroît là où <i>f</i> ′(<i>x</i>) &lt; 0.`;
-const RAP_LNP=`<b>Étudier (<i>ax</i> + <i>b</i>) ln <i>x</i> + <i>c</i></b><br>
+const RAP_LNP=`<b>Étudier <i>m</i>(<i>ax</i> + <i>b</i>) ln(<i>ax</i> + <i>b</i>) + <i>px</i> + <i>k</i></b><br>
+• <b>Ensemble de définition</b> : ln(<i>ax</i> + <i>b</i>) n’existe que si <i>ax</i> + <i>b</i> &gt; 0. Par exemple, ln(<i>x</i> + 2) est défini sur ]−2 ; +∞[.<br>
+• <b>La dérivée d’un produit</b> : (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′, avec (ln <i>u</i>)′ = <i>u</i>′/<i>u</i> ; la dérivée de <i>px</i> + <i>k</i> est <i>p</i>.<br>
+• <b>Exemple</b> : <i>g</i>(<i>x</i>) = (2<i>x</i> + 1) ln(2<i>x</i> + 1) : <i>u</i>′(<i>x</i>) = 2, <i>v</i>′(<i>x</i>) = 2/(2<i>x</i> + 1), donc <i>g</i>′(<i>x</i>) = 2 ln(2<i>x</i> + 1) + (2<i>x</i> + 1) × 2/(2<i>x</i> + 1) = 2 ln(2<i>x</i> + 1) + 2.<br>
+• <b>Le signe de <i>f</i> ′</b> : <i>f</i> ′(<i>x</i>) = <i>c</i> ln(<i>ax</i> + <i>b</i>) − <i>d</i> &gt; 0 ⟺ ln(<i>ax</i> + <i>b</i>) &gt; <i>d</i>/<i>c</i> (le sens change si <i>c</i> &lt; 0) ⟺ <i>ax</i> + <i>b</i> &gt; <i>e</i><sup><i>d</i>/<i>c</i></sup>, car <i>e</i><sup><i>x</i></sup> est croissante et <i>e</i><sup>ln <i>X</i></sup> = <i>X</i>.<br>
+• <b>La valeur de l’extremum</b> : en <i>x</i><sub>0</sub>, <i>ax</i><sub>0</sub> + <i>b</i> = <i>e</i><sup><i>d</i>/<i>c</i></sup>, donc ln(<i>ax</i><sub>0</sub> + <i>b</i>) = <i>d</i>/<i>c</i>. À retenir : <b>ln(1) = 0</b> et <b>ln(<i>e</i>) = 1</b>.`;
+const RAP_LNK=`<b>Étudier (<i>a</i> ln <i>x</i> + <i>b</i>)/<i>x</i></b><br>
 • <b>Ensemble de définition</b> : ln <i>x</i> n’existe que si <i>x</i> &gt; 0 : on étudie <i>f</i> sur ]0 ; +∞[.<br>
-• <b>La dérivée d’un produit</b> : (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′, avec (ln <i>x</i>)′ = 1/<i>x</i> ; la dérivée d’une constante est 0.<br>
-• <b>Exemple</b> : <i>f</i>(<i>x</i>) = (2<i>x</i> − 2) ln <i>x</i> + 3. <i>u</i>(<i>x</i>) = 2<i>x</i> − 2, <i>u</i>′(<i>x</i>) = 2, <i>v</i>(<i>x</i>) = ln <i>x</i>, <i>v</i>′(<i>x</i>) = 1/<i>x</i>, donc <i>f</i> ′(<i>x</i>) = 2 × ln <i>x</i> + (2<i>x</i> − 2) × 1/<i>x</i> = 2 ln <i>x</i> + (2<i>x</i> − 2)/<i>x</i>.<br>
-• <b>Le signe de <i>f</i> ′</b> : ln <i>x</i> est négatif sur ]0 ; 1[, nul en 1, positif sur ]1 ; +∞[ — comme <i>x</i> − 1. Sur ]0 ; +∞[, <i>x</i> &gt; 0 : (2<i>x</i> − 2)/<i>x</i> a le signe de 2<i>x</i> − 2. Les deux termes ont le même signe, et <b>deux nombres de même signe ont une somme de ce signe</b>.<br>
-• <b>La valeur de l’extremum</b> : on calcule <i>f</i>(1). À retenir : <b>ln(1) = 0</b>.`;
+• <b>La dérivée d’un quotient</b> : (<i>u</i>/<i>v</i>)′ = (<i>u</i>′<i>v</i> − <i>uv</i>′)/<i>v</i>², avec (ln <i>x</i>)′ = 1/<i>x</i>.<br>
+• <b>Exemple</b> : <i>f</i>(<i>x</i>) = (2 ln <i>x</i> + 1)/<i>x</i> : <i>u</i>′(<i>x</i>) = 2/<i>x</i>, <i>v</i>′(<i>x</i>) = 1, donc le numérateur vaut 2/<i>x</i> × <i>x</i> − (2 ln <i>x</i> + 1) × 1 = 1 − 2 ln <i>x</i>, et <i>f</i> ′(<i>x</i>) = (1 − 2 ln <i>x</i>)/<i>x</i>².<br>
+• <b>Le signe de <i>f</i> ′</b> : <i>x</i>² &gt; 0, donc <i>f</i> ′(<i>x</i>) a le signe de son numérateur. 1 − 2 ln <i>x</i> &gt; 0 ⟺ −2 ln <i>x</i> &gt; −1 ⟺ ln <i>x</i> &lt; \\(\\frac{1}{2}\\) (diviser par −2 change le sens) ⟺ <i>x</i> &lt; \\(e^{\\frac{1}{2}}\\).<br>
+• <b>La valeur de l’extremum</b> : on calcule <i>f</i>(<i>x</i><sub>0</sub>) avec <b>ln(<i>e</i><sup><i>t</i></sup>) = <i>t</i></b> : ln(1) = 0, ln(<i>e</i>) = 1, ln(1/<i>e</i>) = −1, ln(<i>e</i>²) = 2.`;
 const RAP_LNC=`<b>Étudier ln(<i>ax</i> + <i>b</i>) + <i>cx</i>²</b><br>
 • <b>Ensemble de définition</b> : ln(<i>u</i>(<i>x</i>)) n’existe que si <i>u</i>(<i>x</i>) &gt; 0. Par exemple, ln(<i>x</i> − 2) est défini sur ]2 ; +∞[.<br>
 • <b>La dérivée</b> : (ln <i>u</i>)′ = \\(\\frac{u'}{u}\\), et (<i>cx</i>²)′ = 2<i>cx</i>. Par exemple, \\(\\left(-\\frac{x^2}{6}\\right)'=-\\frac{2x}{6}=-\\frac{x}{3}\\).<br>
@@ -27127,7 +27285,7 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
-const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnp:RAP_LNP, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -47935,7 +48093,8 @@ const QIA_SUGG={
   lnd:["Faire un rappel de cours pour cet exercice.","Comment transformer ln(a × b) ?","Comment transformer ln(a/b) ?","Comment écrire ln 8 avec ln 2 ?","Que valent ln 1 et ln e ?","Comment écrire √e comme une puissance de e ?"],
   lnq:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Comment dériver (ln x)² ?","Comment résoudre ln(x) + 2 = 0 ?","Comment trouver le signe de f′ ?","Combien vaut ln(e⁻²) ?"],
   lns:["Faire un rappel de cours pour cet exercice.","Pourquoi e^(ln x) = x ?","Quand le sens de l’inégalité change-t-il ?","Pourquoi peut-on appliquer exp aux deux membres ?","Que faire si e^x ≥ −2 ?","Comment lire le signe de f′ sur sa courbe ?"],
-  lnp:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Quelle est la dérivée de ln x ?","Quel est le signe de ln x ?","Comment trouver le signe d’une somme ?","Pourquoi ln(1) = 0 ?"],
+  lnp:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Quelle est la dérivée de ln(ax + b) ?","Comment résoudre c ln(ax + b) − d > 0 ?","Pourquoi le sens change-t-il quand on divise par un nombre négatif ?","Que vaut ln(e) ?"],
+  lnk:["Faire un rappel de cours pour cet exercice.","Comment dériver un quotient ?","Quelle est la dérivée de ln x ?","Pourquoi f′(x) a-t-il le signe de son numérateur ?","Comment résoudre ln x < k ?","Que vaut ln(e²) ?"],
   lnc:["Faire un rappel de cours pour cet exercice.","Comment dériver cx² ?","Comment mettre au même dénominateur ?","Comment trouver les racines du numérateur ?","Pourquoi une racine n’apparaît-elle pas dans le tableau ?","Comment calculer la valeur exacte d’un extremum ?"],
   lnf:["Faire un rappel de cours pour cet exercice.","Comment dériver ln(u) ?","Comment mettre au même dénominateur ?","Pourquoi le dénominateur est-il positif ?","Comment trouver le signe de f′ ?","Pourquoi ln(1) = 0 ?"],
   edv:["Faire un rappel de cours pour cet exercice.","Comment vérifier qu’une fonction est solution d’une équation différentielle ?","Comment dériver e^(x²) ?","Comment dériver un produit u × v ?","Pourquoi factoriser par l’exponentielle ?","Que veut dire « réduire » un membre ?"],
