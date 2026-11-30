@@ -46332,7 +46332,7 @@ function pythonIfQcmOrdre(w, P){
     pqoExecuter();
     const inp=document.getElementById("pqoConsoleRep");
     if(!inp) vus.push("la console n’attend pas de réponse");
-    else { inp.value="b"; inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    else { inp.value=["a","b","c","d"].find(function(l){ return l!==PQO_QCM[q.p].b; }); inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
       if(!/Faux !/.test(document.getElementById("pqoConsole").textContent)) vus.push("la console verrouillée n’a pas joué : "+document.getElementById("pqoConsole").textContent); }
     nextPQO(); checkPQO();
     const L=document.getElementById("pqo-liste");
@@ -46576,6 +46576,8 @@ function pythonQcmErreur(w, P){
     const vus=[], k="${K}";
     currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${ID}";
     TESTS["${ID}"].start();
+    /* la première question se tire comme les autres (30 novembre 2026) : le banc y pose la fiche, dont la faute se voit en SyntaxError */
+    test.questions[0].s=0; renderPQE();
     const q=test.questions[0], S=pzrS(k,q);
     if(!document.querySelector("#"+k+"Instr img.pz-img")) vus.push("pas de dessin en tête");
     if(document.getElementById(k+"Avant").textContent.trim()) vus.push("une définition avant l’énoncé donnerait la faute");
