@@ -46293,17 +46293,19 @@ function pythonIfQcmOrdre(w, P){
   if(!present.ok || !present.valeur){
     verifier(nom, false, 'startPQO / pqoJuge / pqoBuildQuestions introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
-  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-qcm-erreur} ; la séance commence par la fiche, aucune question déjà en ordre', `(function(){
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-qcm-erreur} ; la première question varie (réserve commune des QCM), aucune question déjà en ordre', `(function(){
     const vus=[];
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8") vus.push("le 6.7.8 a bougé");
     if(TEST_NUM["python-qcm-erreur"]!=="6.7.9") vus.push("le 6.7.9 a bougé");
-    for(let k=0;k<20;k++){
-      const qs=pqoBuildQuestions();
-      if(qs[0].p!==0) vus.push("la fiche n’est pas la première question");
+    const premiers={};
+    for(let k=0;k<60;k++){
+      const qs=pqoBuildQuestions(); premiers[qs[0].p]=1;
       qs.forEach(function(q){ if(q.bouge) vus.push("déjà déplacé"); if(q.o.every(function(x,j){ return x===j; })) vus.push("déjà en ordre"); });
       if(new Set(qs.map(function(q){ return q.p; })).size!==qs.length) vus.push("deux fois le même QCM");
     }
+    if(PQO_QCM!==QCM_SIMPLES) vus.push("les questions ne viennent pas de la réserve commune des QCM");
+    if(Object.keys(premiers).length<4) vus.push("la première question ne varie pas : "+Object.keys(premiers).join(","));
     return Array.from(new Set(vus)).slice(0,4).join(" | ");
   })()`, v => v === '');
   verifierEval(w, nom + ' : le juge exécute sous a, b, c, d — deux ordres équivalents sont justes, chaque défaut est nommé', `(function(){
@@ -46527,18 +46529,21 @@ function pythonQcmErreur(w, P){
   const present = evaluer(w, "typeof PZR==='object' && !!PZR['" + K + "'] && typeof pzrJuge==='function' && typeof startPQE==='function'");
   if(!present.ok || !present.valeur){ verifier(nom, false, 'PZR.' + K + ' / pzrJuge / startPQE introuvables alors que tests/profils.js déclare l\'exercice'); return; }
 
-  verifierEval(w, nom + ' : il suit le bonus {python-if-plus-grand-trois} dans le sous-thème 6.7, numéroté ' + NUM + ', et rien d’autre ne bouge ; la séance compte ' + NB + ' questions, la fiche d’abord, toutes différentes', `(function(){
+  verifierEval(w, nom + ' : il suit le bonus {python-if-plus-grand-trois} dans le sous-thème 6.7, numéroté ' + NUM + ', et rien d’autre ne bouge ; la séance compte ' + NB + ' questions toutes différentes, la première tirée comme les autres', `(function(){
     const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||st.ids.indexOf("python-if-plus-grand-trois")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand-trois")+1) vus.push("il ne suit pas le bonus : "+(st?st.ids.join(","):"pas de 6.7"));
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     if(PZR_NB!==${NB}) vus.push("PZR_NB vaut "+PZR_NB);
-    for(let n=0;n<20;n++){
+    const premiers={};
+    for(let n=0;n<60;n++){
       const qs=pzrBuildQuestions("${K}");
-      if(qs.length!==${NB}||qs[0].s!==0) { vus.push("séance : "+JSON.stringify(qs.map(function(q){ return q.s; }))); break; }
+      if(qs.length!==${NB}) { vus.push("séance : "+JSON.stringify(qs.map(function(q){ return q.s; }))); break; }
+      premiers[qs[0].s]=1;
       if(new Set(qs.map(function(q){ return q.s; })).size!==qs.length){ vus.push("deux fois la même situation"); break; }
     }
+    if(Object.keys(premiers).length<3) vus.push("la première question ne varie pas : "+Object.keys(premiers).join(","));
     return vus.join(" | ");
   })()`, v => v === '');
 
@@ -46659,24 +46664,25 @@ function pythonIfQcm(w, P){
   })()`, v => v === '');
 
   /* ---- 2. la séance et le programme ---- */
-  verifierEval(w, 'la séance : ' + NB + ' questions, le QCM du PDF d’abord (le cheval blanc d’Henri 4, la capitale de la France), puis des QCM distincts ; la liste a quatre phrases dont la bonne, et chaque question du réservoir sort (300 séances)', `(function(){
-    const vus=[], sorties={};
+  verifierEval(w, 'la séance : ' + NB + ' questions, des QCM de deux questions de la réserve commune, la première question tirée comme les autres, aucune question deux fois ; la liste a quatre phrases dont la bonne, et chaque question de la réserve sort, en tête comme ailleurs (300 séances)', `(function(){
+    const vus=[], sorties={}, enTete={};
+    if(PQM_QUIZ.length!==QCM_SIMPLES.length||PQM_QUIZ.some(function(t, i){ return t[0]!==QCM_SIMPLES[i].q||t[2]!==QCM_SIMPLES[i].b; })) vus.push("les questions ne viennent pas de la réserve commune des QCM");
     for(let s=0;s<300&&vus.length<4;s++){
-      const qs=pqmBuildQuestions();
+      const qs=pqmBuildQuestions(2, PQM_NB);
       if(qs.length!==${NB}){ vus.push("séance de "+qs.length); break; }
-      if(qs[0].s.join()!=="0,1"){ vus.push("le PDF n’ouvre pas la séance : "+qs[0].s.join()); break; }
-      const cles=qs.map(function(q){ return q.s.slice().sort().join(); });
-      if(new Set(cles).size!==cles.length) vus.push("deux fois le même QCM : "+cles.join(" / "));
+      const toutes=[]; qs.forEach(function(q){ toutes.push.apply(toutes, q.s); });
+      if(new Set(toutes).size!==toutes.length) vus.push("une question revient dans la séance : "+toutes.join());
+      qs[0].s.forEach(function(i){ enTete[i]=1; });
       qs.forEach(function(q, k){
         if(q.perm.length!==4||q.perm.indexOf(0)<0||new Set(q.perm).size!==4) vus.push("la liste : "+q.perm.join());
-        if(k>0&&(q.s[0]<2||q.s[1]<2||q.s[0]===q.s[1])) vus.push("un QCM tiré reprend le PDF ou deux fois la même question : "+q.s.join());
+        if(q.s.length!==2) vus.push("un QCM n’a pas deux questions : "+q.s.join());
         q.s.forEach(function(i){ sorties[i]=1; });
         if(q.etape!=="a"||q.bOk!==null) vus.push("la question ne s’ouvre pas sur le a)");
       });
     }
-    for(let i=0;i<PQM_QUIZ.length;i++) if(!sorties[i]) vus.push("la question "+i+" ne sort jamais");
+    for(let i=0;i<PQM_QUIZ.length;i++){ if(!sorties[i]) vus.push("la question "+i+" ne sort jamais"); if(!enTete[i]) vus.push("la question "+i+" n’ouvre jamais la séance"); }
     const p=pqmProg({s:[0,1]}), NL=String.fromCharCode(10), Q=String.fromCharCode(34);
-    ["note = 0", "De quelle couleur est le cheval blanc d'Henri 4 ?", "if reponse == "+Q+"d"+Q+" :", "if reponse == "+Q+"a"+Q+" :", "    note = note + 1", "Quelle est la capitale de la France ?", "Londres"].forEach(function(t){ if(p.indexOf(t)<0) vus.push("le programme n’a pas « "+t+" »"); });
+    ["note = 0", "De quelle couleur est le cheval blanc d’Henri IV ?", "if reponse == "+Q+"d"+Q+" :", "if reponse == "+Q+"a"+Q+" :", "    note = note + 1", "Quelle est la capitale de la France ?", "Londres"].forEach(function(t){ if(p.indexOf(t)<0) vus.push("le programme n’a pas « "+t+" »"); });
     if((p.match(/note = note \\+ 1/g)||[]).length!==2) vus.push("le programme n’a pas deux lignes note = note + 1");
     if(/[«»“”]/.test(p)) vus.push("des guillemets typographiques dans le programme");
     const r=pyRun(p, ["d","b"]);
@@ -46697,7 +46703,8 @@ function pythonIfQcm(w, P){
     const v0=document.getElementById("pqmValidate"); if(!v0||!v0.disabled) vus.push("« Vérifier » n’est pas grisé avant l’exécution");
     if(!/STRICTEMENT SECRÈTE/.test(ctxPqm(test.questions[0]).contexte)) vus.push("le contexte de l’IA n’a pas sa clause de secret");
     pqmExecuter();
-    ["d","c"].forEach(function(v, i){
+    const s0=test.questions[0].s, bonne0=PQM_QUIZ[s0[0]][2], faux1=["a","b","c","d"].find(function(l){ return l!==PQM_QUIZ[s0[1]][2]; });
+    [bonne0, faux1].forEach(function(v, i){
       const r=document.getElementById("pqmConsoleRep");
       if(!r){ vus.push("la console ne demande pas la réponse "+(i+1)); return; }
       r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
@@ -46740,6 +46747,51 @@ function pythonIfQcm(w, P){
     if(document.querySelector("#pqmHost .pz-cor")||document.getElementById("pqmFeedback").textContent.indexOf(PQM_CHOIX[0])>=0) vus.push("soutien : la bonne phrase est révélée");
     currentMode="train";
     return vus.join(" | ");
+  })()`, v => v === '');
+
+  /* ---- 4 bis. {python-if-qcm-une} (6.7.13) : le même exercice sur un QCM
+     d'UNE question — un programme de 10 lignes (Turquet, 30 novembre 2026) ---- */
+  const U = P.pythonIfQcm.une;
+  if(!U) ignorer('{python-if-qcm-une} : un QCM d’une seule question', 'ce niveau ne le déclare pas');
+  else verifierEval(w, '{python-if-qcm-une} : numéroté ' + U.numero + ' après {python-qcm} ; ' + U.nb + ' questions, chacune un QCM d’UNE question de la réserve, tirée dès la première, jamais deux fois ; le programme a 10 lignes et s’arrête sur « Tu as … points. » ; l’écran : une réponse dans la console ouvre la question b), la bonne phrase vaut 1 case juste, son écran et son rappel sont à lui', `(function(){
+    const vus=[], th=THEMES.find(function(t){ return t.num===6; }), st=th&&th.sous&&th.sous.find(function(x){ return x.num===7; });
+    if(!st||st.ids.indexOf("${U.exercice}")!==st.ids.indexOf("python-qcm")+1) vus.push("il ne suit pas {python-qcm}");
+    if(TEST_NUM["${U.exercice}"]!=="${U.numero}"||TEST_NUM["python-qcm"]!=="6.7.12"||TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéros : "+TEST_NUM["${U.exercice}"]+", "+TEST_NUM["python-qcm"]);
+    if(!RAPPELS.pqu||!QIA_SUGG.pqu) vus.push("pas de rappel ou de questions à l’IA pour pqu");
+    const premiers={};
+    for(let n=0;n<200&&vus.length<4;n++){
+      const qs=pqmBuildQuestions(1, PQU_NB), toutes=qs.map(function(q){ return q.s[0]; });
+      if(qs.length!==${U.nb}||qs.some(function(q){ return q.s.length!==1; })){ vus.push("séance : "+JSON.stringify(qs.map(function(q){ return q.s; }))); break; }
+      if(new Set(toutes).size!==toutes.length) vus.push("une question revient : "+toutes.join());
+      premiers[toutes[0]]=1;
+    }
+    if(Object.keys(premiers).length<8) vus.push("la première question ne varie pas assez : "+Object.keys(premiers).length+" sur "+PQM_QUIZ.length);
+    for(let i=0;i<PQM_QUIZ.length;i++){
+      const p=pqmProg({s:[i]}), L=p.split(String.fromCharCode(10));
+      if(L.length!==10) vus.push("le programme de la question "+i+" a "+L.length+" lignes");
+      if(L[9]!=='print("Tu as", note, "points.")') vus.push("la ligne 10 : "+L[9]);
+      if(pyRun(p, [PQM_QUIZ[i][2]]).out.indexOf("Tu as 1 points.")<0||pyRun(p, ["z"]).out.indexOf("Tu as 0 points.")<0) vus.push("la question "+i+" ne compte pas son point");
+    }
+    currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId="${U.exercice}";
+    startPQU();
+    if(test.kind!=="pqu"||!document.getElementById("scr-pqu")||!document.getElementById("scr-pqu").classList.contains("on")) vus.push("l’écran pqu ne s’ouvre pas");
+    if(document.querySelectorAll("#pquHost .pyx-ligne").length!==10) vus.push("le programme n’est pas écrit en 10 lignes");
+    if(!/une seule question/.test(document.getElementById("pquInstr").textContent)) vus.push("l’énoncé ne dit pas « une seule question »");
+    if(document.getElementById("pqu-choix")) vus.push("la liste est là avant l’exécution");
+    pqmExecuter();
+    const r=document.getElementById("pquConsoleRep");
+    if(!r) vus.push("la console ne demande pas la réponse");
+    else { r.value=PQM_QUIZ[test.questions[0].s[0]][2]; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); }
+    if(document.getElementById("pquConsoleRep")) vus.push("la console attend une seconde réponse");
+    const c=document.getElementById("pquConsole"); if(!c||!/Tu as 1 points\\.$/.test(c.textContent)) vus.push("la console finit par "+JSON.stringify(c&&c.textContent.slice(-30)));
+    const sel=document.getElementById("pqu-choix");
+    if(!sel){ vus.push("la question b) ne s’ouvre pas"); return vus.join(" | "); }
+    sel.value="0"; sel.dispatchEvent(new Event("change",{bubbles:true})); checkPQU();
+    const ans=test.answers[test.answers.length-1];
+    if(!sel.classList.contains("ok")||test.score!==1||!ans||ans.cases!==1||ans.justes!==1) vus.push("la bonne phrase : "+sel.className+", "+JSON.stringify(ans));
+    if(!document.getElementById("pquNext")) vus.push("pas de « Question suivante »");
+    nextPQU(); if(test.idx!==1||!document.getElementById("pquRun")) vus.push("la question suivante ne s’ouvre pas sur le a)");
+    return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
   /* ---- 5. CPython ---- */
@@ -46837,18 +46889,22 @@ function pythonQcm(w, P){
     currentMode="train"; startPQP();
     if(test.maxScore!==3||test.questions.length!==3) vus.push("barème "+test.maxScore);
     let ta=document.getElementById("pqp-prog");
-    if(!ta||!ta.readOnly||ta.value!==PQP_PROG) vus.push("le 1) n’est pas le PDF en lecture seule");
+    const B=test.questions[0].base, bn=pqpBonnes(B||"");
+    if(!B||test.questions[1].base!==B) vus.push("le programme de départ n’est pas rangé dans la séance");
+    if(bn.length!==2||QCM_SIMPLES.filter(function(Q){ return B.indexOf(Q.q)>=0; }).length!==2) vus.push("le départ ne pose pas deux questions de la réserve commune des QCM");
+    if(!ta||!ta.readOnly||ta.value!==B) vus.push("le 1) n’est pas le programme de départ en lecture seule");
     if(document.querySelectorAll("#scr-pqp .pts-case").length!==1) vus.push("le 1) n’a pas une case");
     if(document.getElementById("pqpConsole").textContent) vus.push("la console n’est pas vide au départ");
-    pqpExecuter(); ent("d"); ent("a");
+    pqpExecuter(); ent(bn[0]); ent(bn[1]);
     if(document.getElementById("pqp-rep")) vus.push("la console attend encore");
     if(test.questions[0].fin!==2) vus.push("note lue "+test.questions[0].fin);
-    pqpExecuter(); ent("b"); ent("a");
+    pqpExecuter(); ent(bn[0]==="a"?"b":"a"); ent(bn[1]);
     if(test.questions[0].fin!==1) vus.push("la dernière exécution n’est pas celle qui compte");
     document.getElementById("pqp-case").value="1"; checkPQP();
     if(!document.getElementById("pqp-case").classList.contains("ok")||test.score!==1) vus.push("la note juste n’est pas comptée");
     nextPQP(); ta=document.getElementById("pqp-prog");
-    if(ta.readOnly||ta.value!==PQP_PROG||!ta.classList.contains("pts-case")) vus.push("le 2) ne s’ouvre pas sur le PDF modifiable");
+    if(ta.readOnly||ta.value!==B||!ta.classList.contains("pts-case")) vus.push("le 2) ne s’ouvre pas sur le programme de départ modifiable");
+    if(!/rien modifié/.test(pqpDiag(B, B).dits.join(" "))) vus.push("le départ de la séance, recopié tel quel, n’est pas « rien modifié »");
     if(document.querySelectorAll("#scr-pqp details.pyd-pouce").length!==3) vus.push("le 2) n’a pas ses trois coups de pouce");
     if(!/copier-coller/.test(document.getElementById("pqpEtape").textContent)) vus.push("l’énoncé du 2) ne dit pas le copier-coller");
     const mien=window.__pqpCas.justes[1]; ta.value=mien; ta.dispatchEvent(new Event("input")); checkPQP();
