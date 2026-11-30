@@ -46843,7 +46843,7 @@ function pythonQcm(w, P){
     if(/points as-tu|a-t-il obtenus/.test(document.getElementById("scr-pqp").textContent)) vus.push("le 1) demande encore la note");
     if(document.getElementById("pqpConsole").textContent) vus.push("la console n’est pas vide au départ");
     checkPQP();
-    if(test.locked||test.score!==0||!ta.classList.contains("bad")) vus.push("le 1) passe sans exécution");
+    if(!test.locked||test.score!==0||!ta.classList.contains("bad")) vus.push("le 1) passe sans exécution");
     startPQP(); ta=document.getElementById("pqp-prog");
     pqpExecuter(); ent("d"); ent("a");
     if(document.getElementById("pqp-rep")) vus.push("la console attend encore");
