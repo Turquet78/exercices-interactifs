@@ -1474,7 +1474,7 @@
      case où l'élève écrit a la taille de ce qui l'entoure). */
   .py-entree{font:inherit;color:var(--ink);background:#fff;border:2px solid #BBD0F7;border-radius:6px;padding:0 6px;margin:0 0 0 2px;width:14ch;max-width:60%;outline:none;vertical-align:baseline}
   .py-entree:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,80,200,.16)}
-  .py-entree-ok{font:inherit;margin-left:6px;padding:0 8px;border:1.5px solid #6c8ebf;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;vertical-align:baseline}
+  /* .py-entree-ok, le bouton ⏎ de la case : son style vit avec #console-entree-arret */
   /* LA CONSOLE QUI ATTEND DIT COMMENT VALIDER (demande de Turquet, novembre
      2026) : à côté de la case où l'élève tape sa réponse à un input(), la
      phrase « Appuyer sur la touche Entrée pour valider. », en gras et en
@@ -10585,7 +10585,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=773;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=774;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -101260,7 +101260,9 @@ POSE_DOIGT.svr={ hote:'svrGraph',
     if(!b){ b=document.createElement('div'); b.id='attendEntreeMsg'; b.setAttribute('role','alert'); }
     b.textContent=MSG;
     const c=inp.closest('pre, .py-console')||inp.parentNode;
-    if(b.previousElementSibling!==c || !b.isConnected) c.insertAdjacentElement('afterend', b);
+    /* après le bouton « Arrêter » (#console-entree-arret), qui reste collé à sa console */
+    const ap=(c.nextElementSibling && c.nextElementSibling.classList.contains('py-arret'))?c.nextElementSibling:c;
+    if(b.previousElementSibling!==ap || !b.isConnected) ap.insertAdjacentElement('afterend', b);
     b.classList.remove('montre'); void b.offsetWidth; b.classList.add('montre');
     clearTimeout(b._t); b._t=setTimeout(function(){ if(b.isConnected) b.remove(); }, 4000);
     if(!sansFocus) try{ inp.focus(); }catch(e){}
@@ -101272,7 +101274,7 @@ POSE_DOIGT.svr={ hote:'svrGraph',
     const bouton=t.closest('button');
     /* le bouton ⏎ de la case (son voisin), les claviers à l'écran : ils servent la case */
     if(bouton && bouton.previousElementSibling===inp) return;
-    if(t.closest('#paveNum, math-keyboard, .ML__keyboard, .pave, #attendEntreeMsg')) return;
+    if(t.closest('#paveNum, math-keyboard, .ML__keyboard, .pave, #attendEntreeMsg, .py-arret, .py-entree-ok')) return;
     /* « ▶ Exécuter », « ▶ Continuer »… : l'encadré orange s'affiche aussi
        (demande de Turquet, novembre 2026), mais le clic part — relancer le
        programme reste permis, il repose sa question ; le message, posé après
@@ -101300,6 +101302,103 @@ POSE_DOIGT.svr={ hote:'svrGraph',
     document.addEventListener('pointerup', function(){ setTimeout(rendre, 0); }, {once:true, capture:true});
     setTimeout(rendre, 60);
   }, true);
+})();
+</script>
+<style id="console-entree-arret-css">
+/* {console-entree-arret} : le bouton ⏎ de toute case d'input() en attente, et
+   le bouton rouge « Arrêter le programme » posé sous sa console. Le libellé
+   du ⏎ ajouté est un pseudo-élément : le textContent de la console — ce que
+   lisent les juges et les bancs — ne change pas. */
+.py-entree-ok{font:inherit;font-weight:800;margin-left:6px;padding:0 10px;border:1.5px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;cursor:pointer;vertical-align:baseline}
+.py-entree-ok:hover{filter:brightness(1.12)}
+.py-entree-ok.py-entree-pose::before{content:"⏎"}
+.py-arret{display:none;margin:8px 0 0;font-family:"Nunito",system-ui,sans-serif;font-size:.92rem;font-weight:800;padding:5px 14px;border:1.5px solid #B3261E;border-radius:8px;background:#D93025;color:#fff;cursor:pointer}
+:has(> input[aria-label="ta réponse à la question du programme"]) + .py-arret{display:inline-block}
+.py-arret:hover{background:#B3261E}
+.py-arret:focus-visible{outline:3px solid rgba(217,48,37,.35);outline-offset:1px}
+.py-arrete-msg{color:#B3261E;font-weight:700}
+</style>
+<script id="console-entree-arret">
+/* LA CASE D'UN input() A SON BOUTON ⏎, ET LE PROGRAMME SON BOUTON « ARRÊTER »
+   (demande de Turquet, 30 novembre 2026, capture du 6.7.12 : « il faudrait le
+   bouton avec le symbole entrée là où c'est écrit en bleu ; dans tous les
+   exercices Python, un bouton arrêt de l'exécution du programme, en rouge »).
+   Certaines consoles (pzLancer, pynLancer, pnpLancer) posaient déjà leur
+   bouton ⏎ ; les autres non. Une seule porte, rien à déclarer : toute case
+   reconnue à son étiquette reçoit
+   · juste après elle, un bouton ⏎ s'il n'en a pas — son clic vaut la touche
+     Entrée dans la case (un keydown « Enter » envoyé à la case : chaque
+     console l'écoute déjà) ; la phrase bleue suit (::after de la console) ;
+   · juste après sa console, un bouton rouge « ■ Arrêter le programme »,
+     visible tant que la console attend (CSS :has(), ci-dessus) : il retire
+     la case, écrit « ■ Programme arrêté. » dans la console, rend la main à
+     « Vérifier » (retenu tant que la console attend, #console-attend-entree)
+     et rouvre le bouton « ▶ » qui avait lancé le programme s'il s'était
+     désactivé.
+   Le programme Python s'exécute d'un trait, rejoué à chaque réponse : il
+   n'est « en cours » que lorsqu'il attend un input() — c'est là seulement
+   que l'arrêter a un sens, et que le bouton se montre.
+   La case se repère au focus (chaque console la focalise en l'ouvrant) et,
+   dans un vrai navigateur, par un observateur de mutations ; jamais sous
+   jsdom, où un observateur posé sur tout le document décalait les minuteries
+   du banc (voir #console-attend-entree). */
+(function(){
+  const CASE='input[aria-label="ta réponse à la question du programme"]';
+  let lanceur=null;
+  document.addEventListener('click', function(e){
+    const b=e.target && e.target.closest && e.target.closest('button');
+    if(b && /^\s*▶/.test(b.textContent||'')) lanceur=b;
+  }, true);
+  function arreter(c){
+    const inp=c && c.querySelector(':scope > '+CASE); if(!inp) return;
+    c.querySelectorAll(':scope > '+CASE+', :scope > .py-entree-ok').forEach(function(el){ el.remove(); });
+    const t=c.textContent||'';
+    const m=document.createElement('span'); m.className='py-arrete-msg';
+    m.textContent=(t && !/\n$/.test(t)?'\n':'')+'■ Programme arrêté.';
+    c.appendChild(m);
+    const msg=document.getElementById('attendEntreeMsg'); if(msg) msg.remove();
+    const verrou=(typeof test!=='undefined' && test && test.locked);
+    if(lanceur && lanceur.isConnected && lanceur.disabled && !verrou) lanceur.disabled=false;
+    if(lanceur && lanceur.isConnected) try{ lanceur.focus({preventScroll:true}); }catch(e){}
+  }
+  function equiper(inp){
+    if(!inp || inp._entreeArret || !inp.isConnected) return;
+    const c=inp.parentElement; if(!c) return;
+    inp._entreeArret=true;
+    const suiv=inp.nextElementSibling;
+    if(!(suiv && suiv.tagName==='BUTTON' && suiv.classList.contains('py-entree-ok'))){
+      const ok=document.createElement('button');
+      ok.type='button'; ok.className='py-entree-ok py-entree-pose'; ok.setAttribute('aria-label','Entrée');
+      ok.title='Valider la réponse (touche Entrée)';
+      ok.addEventListener('click', function(){
+        if(!inp.isConnected) return;
+        try{ inp.focus(); }catch(e){}
+        inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter', code:'Enter', keyCode:13, which:13, bubbles:true, cancelable:true}));
+      });
+      inp.insertAdjacentElement('afterend', ok);
+    }
+    /* un seul bouton par console, réutilisé d'une question à l'autre : il
+       arrête la console qui le précède, quelle que soit sa case du moment */
+    const n=c.nextElementSibling;
+    if(n && n.classList.contains('py-arret')) return;
+    const st=document.createElement('button');
+    st.type='button'; st.className='py-arret'; st.textContent='■ Arrêter le programme';
+    st.title='Arrêter l’exécution du programme';
+    st.addEventListener('click', function(){ const p=st.previousElementSibling; if(p) arreter(p); });
+    c.insertAdjacentElement('afterend', st);
+  }
+  function tout(){ document.querySelectorAll(CASE).forEach(equiper); }
+  window.consoleEntreeArret=tout;
+  document.addEventListener('focusin', function(e){
+    const t=e.target; if(t && t.matches && t.matches(CASE)) equiper(t);
+  }, true);
+  if(!/jsdom/i.test(navigator.userAgent||'') && typeof MutationObserver==='function'){
+    let prevu=false;
+    new MutationObserver(function(){
+      if(prevu) return; prevu=true;
+      Promise.resolve().then(function(){ prevu=false; tout(); });
+    }).observe(document.body||document.documentElement, {childList:true, subtree:true});
+  }
 })();
 </script>
 <style id="confirmer-vides-css">
