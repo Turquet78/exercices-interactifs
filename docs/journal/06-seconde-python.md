@@ -7895,6 +7895,22 @@ La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
 
+## Le 6.7.12 sans case de note (novembre 2026, v776)
+
+**Demande de Turquet, sur une capture du 6.7.12.** La première partie (« le
+bouton Entrée à côté du champ de saisie de input ») a d'abord été faite ici
+par une porte `#console-bouton-entree` ; la PR 1269, ouverte le même jour sur
+la même capture, a fusionné avant, avec `#console-entree-arret` (⏎ et
+« Arrêter le programme »). Ma porte et son contrôle ont été RETIRÉS à la
+reprise de `main` : deux boutons ⏎ côte à côte, c'est un de trop.
+
+**Puis, le même jour, sur une seconde capture** : « sous la fenêtre de la
+console il affiche combien as-tu de points ? alors que ce n'est pas
+demandé ». Le 1) et le 3) du 6.7.12 n'ont plus de case : la question est
+juste quand le QCM a été exécuté jusqu'au bout (`q.fin`), fausse sinon, et le
+message dit la note obtenue. Le programme (`#pqp-prog`) est la seule case
+notée des trois écrans ; le barème reste de 3.
+
 ## Puis les pointillés du 6.7.1 au 6.7.4 deviennent des LISTES (novembre 2026, v771)
 
 **La demande.** Turquet, novembre 2026 : « en seconde pour les exercices

@@ -46915,25 +46915,31 @@ function pythonQcm(w, P){
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'les trois écrans : le PDF en lecture seule au 1), la note lue dans la dernière exécution menée jusqu’au bout, le 2) ouvert sur le PDF, le 3) sur le QCM de l’élève, une case chacun, le soutien ne révèle rien', `(function(){
+  verifierEval(w, 'les trois écrans : le PDF en lecture seule au 1), aucune case à écrire au 1) ni au 3) — juste une fois le QCM exécuté jusqu’au bout, sa note dite —, le 2) ouvert sur le PDF, le 3) sur le QCM de l’élève, le soutien ne révèle rien', `(function(){
     const vus=[], ent=function(v){ const r=document.getElementById("pqp-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const avant=currentMode; currentEleve=currentEleve||{id:"t",prenom:"T"}; currentTestId="${ID}";
     currentMode="train"; startPQP();
     if(test.maxScore!==3||test.questions.length!==3) vus.push("barème "+test.maxScore);
     let ta=document.getElementById("pqp-prog");
-    const B=test.questions[0].base, bn=pqpBonnes(B||"");
+    let B=test.questions[0].base, bn=pqpBonnes(B||"");
     if(!B||test.questions[1].base!==B) vus.push("le programme de départ n’est pas rangé dans la séance");
     if(bn.length!==2||QCM_SIMPLES.filter(function(Q){ return B.indexOf(Q.q)>=0; }).length!==2) vus.push("le départ ne pose pas deux questions de la réserve commune des QCM");
     if(!ta||!ta.readOnly||ta.value!==B) vus.push("le 1) n’est pas le programme de départ en lecture seule");
-    if(document.querySelectorAll("#scr-pqp .pts-case").length!==1) vus.push("le 1) n’a pas une case");
+    if(document.querySelectorAll("#scr-pqp .pts-case").length!==1||!ta.classList.contains("pts-case")) vus.push("le 1) n’a pas le programme pour seule case");
+    if(document.querySelector("#scr-pqp input[type=text]")) vus.push("le 1) affiche une case à écrire que l’énoncé ne demande pas");
+    if(/points as-tu|a-t-il obtenus/.test(document.getElementById("scr-pqp").textContent)) vus.push("le 1) demande encore la note");
     if(document.getElementById("pqpConsole").textContent) vus.push("la console n’est pas vide au départ");
+    checkPQP();
+    if(!test.locked||test.score!==0||!ta.classList.contains("bad")) vus.push("le 1) passe sans exécution");
+    startPQP(); ta=document.getElementById("pqp-prog"); B=test.questions[0].base; bn=pqpBonnes(B||"");
     pqpExecuter(); ent(bn[0]); ent(bn[1]);
     if(document.getElementById("pqp-rep")) vus.push("la console attend encore");
     if(test.questions[0].fin!==2) vus.push("note lue "+test.questions[0].fin);
     pqpExecuter(); ent(bn[0]==="a"?"b":"a"); ent(bn[1]);
     if(test.questions[0].fin!==1) vus.push("la dernière exécution n’est pas celle qui compte");
-    document.getElementById("pqp-case").value="1"; checkPQP();
-    if(!document.getElementById("pqp-case").classList.contains("ok")||test.score!==1) vus.push("la note juste n’est pas comptée");
+    checkPQP();
+    if(!document.getElementById("pqp-prog").classList.contains("ok")||test.score!==1) vus.push("le QCM exécuté jusqu’au bout n’est pas compté");
+    if(!/obtenu 1 point\./.test(document.getElementById("pqpFeedback").textContent)) vus.push("le message ne dit pas la note : "+document.getElementById("pqpFeedback").textContent);
     nextPQP(); ta=document.getElementById("pqp-prog");
     if(ta.readOnly||ta.value!==B||!ta.classList.contains("pts-case")) vus.push("le 2) ne s’ouvre pas sur le programme de départ modifiable");
     if(!/rien modifié/.test(pqpDiag(B, B).dits.join(" "))) vus.push("le départ de la séance, recopié tel quel, n’est pas « rien modifié »");
@@ -46944,8 +46950,9 @@ function pythonQcm(w, P){
     nextPQP(); ta=document.getElementById("pqp-prog");
     if(ta.value!==mien) vus.push("le 3) ne reprend pas le QCM de l’élève");
     if(!/ami/.test(document.getElementById("pqpEtape").textContent)) vus.push("le 3) ne parle pas de l’ami");
-    document.getElementById("pqp-case").value="3"; checkPQP();
-    if(!document.getElementById("pqp-case").classList.contains("bad")) vus.push("une note sans exécution passe");
+    if(document.querySelector("#scr-pqp input[type=text]")) vus.push("le 3) affiche une case à écrire");
+    checkPQP();
+    if(!ta.classList.contains("bad")||test.score!==2) vus.push("le 3) passe sans exécution");
     currentMode="soutien"; startPQP(); nextPQP();
     ta=document.getElementById("pqp-prog"); ta.value="note = 0"; checkPQP();
     if(test.locked||document.querySelector("#pqpModele .sol")) vus.push("soutien : la copie fausse verrouille ou révèle le modèle");

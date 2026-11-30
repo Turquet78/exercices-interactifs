@@ -1586,8 +1586,6 @@
   .pgt-fig{display:flex;justify-content:center;margin:2px 0}
   .pgt-img{width:360px;max-width:80%;height:auto;border-radius:6px}
   /* {python-qcm} : la case de la note, sous la console — à la taille du texte qui l'entoure */
-  .pqp-note{margin:10px 0 2px;font-weight:600}
-  .pqp-case{width:4.5em;font:inherit;font-size:1em;padding:3px 8px;border:2px solid var(--line,#c9c9c9);border-radius:8px;text-align:center}
   .ptm-sortie{margin:8px 0 10px;padding:0 0 0 2.2em;background:none;border:0;font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:.95em;line-height:1.6;white-space:pre;overflow-x:auto;color:var(--ink)}
   /* {python-if-plus-grand} : le dessin de la fiche en premier — les deux serpents, « Je suis le plus grand ! » ; décoratif.
      Le « Rappel » de la fiche garde ses graisses : en gras ce qu'elle met en gras, le reste droit. */
@@ -2305,7 +2303,6 @@
   .eqx-mir{color:var(--blue-dark)}
   .eqx-vide{color:#94A3B8;font-weight:400}
   .eqx-mir-cor{color:var(--green)}
-  .eqx-par{font-size:1.5em;font-weight:400;line-height:1}
   .eqx-donc{font-family:Nunito,system-ui,sans-serif;font-size:1.05rem;color:var(--ink-soft);min-width:3.6em;text-align:right}
   .eqx-copie{background:#FFFBEA;border:1.5px solid #E7D9A8;border-radius:12px;padding:12px 24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
   .eqx-cl{display:flex;align-items:center;gap:14px}
@@ -10586,7 +10583,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=775;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=776;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -52370,15 +52367,15 @@ function ctxPgt(q){
    trop. Il est recopié CORRIGÉ (PQP_PROG), coquilles comprises (« De quelle
    couleur », « Henri IV », « Londres », « tu marques ») ; rien n'est ajouté.
 
-   TROIS QUESTIONS, UNE PAR ÉCRAN, une case chacune :
-   1) exécuter le programme du PDF (il est en lecture seule) et écrire la
-      note obtenue — la page la lit dans la variable note de la DERNIÈRE
-      exécution menée jusqu'au bout (q.fin) ;
+   TROIS QUESTIONS, UNE PAR ÉCRAN, le programme pour seule case :
+   1) exécuter le programme du PDF (il est en lecture seule) jusqu'au bout —
+      rien à écrire : la page lit la note dans la variable note de la
+      DERNIÈRE exécution menée jusqu'au bout (q.fin) et la dit ;
    2) le modifier pour en faire SON QCM : la cellule s'ouvre sur le programme
       du PDF ; l'énoncé dit le copier-coller pour ajouter des questions ;
    3) le faire tester par un ami de la classe : la cellule s'ouvre sur le QCM
-      de l'élève (le modèle vert si le sien était faux), l'ami l'exécute, et
-      l'élève écrit la note de l'ami — lue comme au 1).
+      de l'élève (le modèle vert si le sien était faux), l'ami l'exécute
+      jusqu'au bout — sa note est lue et dite comme au 1).
 
    LE JUGE DU 2) (pqpDiag) EXÉCUTE la copie deux fois : toutes réponses
    fausses (« zzz »), puis les bonnes réponses lues dans les if reponse ==
@@ -52497,11 +52494,12 @@ function pqpDiag(src, base){
   return {ok:true, vide:false, dits:[], n:N};
 }
 /* Le 1) et le 3) : la note écrite est celle de la dernière exécution menée jusqu'au bout. */
-function pqpDiagNote(q, v){
-  v=String(v||'').trim();
-  if(!v) return {ok:false, vide:true, dits:[q.etape===1?'Écris la note que le programme t’a donnée.':'Écris la note que ton ami a obtenue.']};
+/* Le 1) et le 3) ne demandent RIEN à écrire (demande de Turquet, novembre
+   2026 : la case « Combien de points as-tu obtenus ? » n'était pas dans
+   l'énoncé) : la question est juste quand le QCM a été exécuté jusqu'au
+   bout, et la note de cette exécution est dite dans le message. */
+function pqpDiagNote(q){
   if(q.fin===null || q.fin===undefined) return {ok:false, vide:false, dits:[q.etape===1?'Exécute d’abord le programme jusqu’au bout : réponds à ses questions dans la console.':'Ton ami doit d’abord exécuter ton QCM jusqu’au bout, en répondant dans la console.']};
-  if(!/^-?\d+$/.test(v) || +v!==q.fin) return {ok:false, vide:false, dits:['Ce n’est pas la note de la dernière exécution : relis la dernière ligne « Tu as … points » de la console.']};
   return {ok:true, vide:false, dits:[]};
 }
 
@@ -52517,9 +52515,6 @@ function pqpPoucesHTML(q){
     ['coup de pouce 1', 'Pour chaque question, change le texte de la question, les quatre propositions (a), (b), (c), (d), et la bonne lettre dans <code>if reponse == "…" :</code>'],
     ['coup de pouce 2', 'Pour ajouter une question : sélectionne son bloc, du <code>print</code> de la question jusqu’au <code>print("Tu as", note, "points")</code>, copie-le (Ctrl + C), colle-le en dessous (Ctrl + V), puis change ses textes.'],
     ['coup de pouce 3', 'Avec 3 questions, celui qui a tout bon a 3 points : change les nombres des <code>if note == … :</code> de la fin.']]);
-}
-function pqpQuestionCase(q){
-  return q.etape===1?'Combien de points as-tu obtenus ?':(q.etape===3?'Combien de points ton ami a-t-il obtenus ?':'');
 }
 
 /* ---- 3. Cycle de vie ---- */
@@ -52550,18 +52545,15 @@ function renderPQP(){
     +'<div class="pyn-etape" id="pqpEtape"><div class="pyn-titre">'+esc(pqpTitre(q))+'</div>'
     +pqpPoucesHTML(q)
     +'<p class="py-label">'+(q.etape===1?'Le programme':(q.etape===2?'Ton programme':'Ton QCM'))+'</p>'
-    +'<textarea id="pqp-prog" class="pyp-edit'+(q.etape===2?' pts-case':'')+'" rows="'+(q.etape===2?16:12)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="'+(q.etape===2?'ton programme Python':'le programme Python à exécuter')+'"'+(lecture?' readonly':'')+'></textarea>'
+    +'<textarea id="pqp-prog" class="pyp-edit pts-case" rows="'+(q.etape===2?16:12)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="'+(q.etape===2?'ton programme Python':'le programme Python à exécuter')+'"'+(lecture?' readonly':'')+'></textarea>'
     +'<div class="py-runrow"><button class="btn btn-ghost" id="pqpRun" type="button" onclick="pqpExecuter()">▶ Exécuter '+(q.etape===2?'mon programme':'le programme')+'</button></div>'
     +'<p class="py-label">La console</p>'
     +'<pre class="py-console" id="pqpConsole"></pre>'
-    +(q.etape===2?'':'<p class="pqp-note"><label for="pqp-case">'+esc(pqpQuestionCase(q))+'</label> <input type="text" id="pqp-case" class="pqp-case pts-case" inputmode="numeric" autocomplete="off" aria-label="'+esc(pqpQuestionCase(q))+'"> points</p>')
     +'</div>'
     +'<div id="pqpModele"></div>'
     +'</div>';
   const ta=$('pqp-prog'); ta.value=q.prog||'';
   if(!lecture){ ta.addEventListener('input', pqpSaisie); ta.addEventListener('keydown', pqpTouche); }
-  const c=$('pqp-case');
-  if(c){ c.value=q.rep||''; c.addEventListener('input', function(){ if(test.locked) return; q.rep=c.value; c.classList.remove('bad'); clearTimeout(_pqpSaveTimer); _pqpSaveTimer=setTimeout(autoSave,1000); }); }
 }
 /* Tab décale de quatre espaces, Entrée après « : » décale la ligne suivante — le geste du 6.7.8. */
 function pqpTouche(e){
@@ -52632,9 +52624,9 @@ function checkPQP(live){
   if(test.locked) return;
   const q=test.questions[test.idx], ta=$('pqp-prog'); if(!q||!ta) return;
   const fb=$('pqpFeedback');
-  const ec=q.etape===2?ta:$('pqp-case');
-  const d=q.etape===2?pqpDiag(ta.value, q.base):pqpDiagNote(q, ec.value);
-  if(q.etape===2) q.prog=ta.value; else q.rep=ec.value;
+  const ec=ta;
+  const d=q.etape===2?pqpDiag(ta.value, q.base):pqpDiagNote(q);
+  if(q.etape!==1) q.prog=ta.value;
   ec.classList.remove('ok','bad','sol');
   if(!d.ok && isSoutien()){
     if(!d.vide) ec.classList.add('bad');        /* une case vide ne rougit jamais */
@@ -52647,7 +52639,7 @@ function checkPQP(live){
   test.locked=true; ta.readOnly=true; if(ec!==ta) ec.readOnly=true;
   if(d.ok){
     ec.classList.add('ok'); test.score+=1;
-    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+(q.etape===1?' Tu as exécuté le QCM jusqu’au bout.':(q.etape===2?' Ton QCM pose '+d.n+' questions et compte bien les points.':' Ton QCM a été testé par ton ami.'));
+    fb.textContent=pick(['Bravo !','Parfait !','Excellent !'])+(q.etape===1?' Tu as exécuté le QCM jusqu’au bout : tu as obtenu '+q.fin+' point'+(Math.abs(q.fin)>1?'s':'')+'.':(q.etape===2?' Ton QCM pose '+d.n+' questions et compte bien les points.':' Ton QCM a été testé par ton ami : il a obtenu '+q.fin+' point'+(Math.abs(q.fin)>1?'s':'')+'.'));
     fb.className='mp-feedback good';
   } else if(q.etape===2){
     if(d.vide){ ta.value=pqpModele(); ta.classList.add('sol'); fb.textContent='Tu n’avais rien écrit — la correction a écrit en vert un QCM qui convient.'; }
@@ -52658,18 +52650,17 @@ function checkPQP(live){
     }
     fb.className='mp-feedback bad';
   } else {
-    if(d.vide){ if(q.fin!==null && q.fin!==undefined){ ec.value=String(q.fin); ec.classList.add('sol'); } }
-    else { ec.classList.add('bad'); }
-    fb.textContent=d.dits.join(' ')+(q.fin!==null && q.fin!==undefined?' La note de la dernière exécution était '+q.fin+'.':'');
+    ec.classList.add('bad');
+    fb.textContent=d.dits.join(' ');
     fb.className='mp-feedback bad';
   }
   /* le 3) teste le QCM de l'élève s'il était juste, le modèle vert sinon */
   if(q.etape===2){ const q3=test.questions.find(function(x){ return x.etape===3; }); if(q3){ q3.prog=d.ok?ta.value:pqpModele(); q3.fin=null; q3.rep=''; } }
   $('pqpLiveScore').textContent=test.score;
-  const quoi=q.etape===1?'exécuter le QCM et écrire sa note':(q.etape===2?'modifier le programme pour créer son propre QCM':'faire tester son QCM par un ami et écrire sa note');
+  const quoi=q.etape===1?'exécuter le QCM jusqu’au bout':(q.etape===2?'modifier le programme pour créer son propre QCM':'faire tester son QCM par un ami');
   test.answers.push({...(ptsExo()||{}), correct:d.ok, q:quoi,
-    answer:q.etape===2?pqpModele().replace(/\n+/g,' ⏎ '):(q.fin!==null && q.fin!==undefined?String(q.fin):'(programme non exécuté)'),
-    given:q.etape===2?(ta.value.trim()?ta.value.replace(/\n+/g,' ⏎ '):'(vide)'):(String(ec.value||'').trim()||'(vide)')});
+    answer:q.etape===2?pqpModele().replace(/\n+/g,' ⏎ '):'le QCM exécuté jusqu’au bout',
+    given:q.etape===2?(ta.value.trim()?ta.value.replace(/\n+/g,' ⏎ '):'(vide)'):(q.fin!==null && q.fin!==undefined?'exécuté jusqu’au bout : '+q.fin+' point(s)':'(programme non exécuté jusqu’au bout)')});
   const b=$('pqpRun'); if(b) b.disabled=true;
   const last=test.idx===test.questions.length-1;
   $('pqpActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" id="pqpNext" onclick="nextPQP()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
@@ -95474,7 +95465,7 @@ EQX.eqq={
     const op=function(n,d){ return (n<0?' − ':' + ')+eqxFracH(Math.abs(n),d); };
     return '<div class="eqx-bloc">'
       +'<p class="eqx-p">On regroupe les termes en <i>x</i> à gauche et les nombres à droite :</p>'
-      +'<div class="eqx-l"><span class="eqx-par">(</span>'+eqxFracH(q.a,q.b)+op(-q.e,q.f)+'<span class="eqx-par">)</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracH(q.g,q.h)+op(-q.c,q.d)+'</div>'
+      +'<div class="eqx-l"><span class="par-case par-frac">(</span>'+eqxFracH(q.a,q.b)+op(-q.e,q.f)+'<span class="par-case par-frac">)</span><span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracH(q.g,q.h)+op(-q.c,q.d)+'</div>'
       +'<div class="eqx-l"><span class="eqx-donc">Donc :</span>'+eqxFracIn('eqq-A','la fraction devant x')+'<span><i>x</i></span><span class="eqx-egal">=</span>'+eqxFracIn('eqq-B','la fraction de droite')+'</div>'
       +'<div class="eqx-l"><span class="eqx-donc">Donc :</span><span><i>x</i></span><span class="eqx-egal">=</span>'
         +'<span class="eqx-frac"><span>'+eqxMir('eqq-mBn','eqq-Bn')+'</span><span class="eqx-fbar"></span><span>'+eqxMir('eqq-mBd','eqq-Bd')+'</span></span>'
