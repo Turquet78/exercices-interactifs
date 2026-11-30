@@ -7652,12 +7652,15 @@ cheval blanc d'Henri IV, la capitale de la France), la note comptée par
 Prévu en 6.7.9, il est devenu le 6.7.11 aux fusions de `main` :
 {python-qcm-erreur} (6.7.9) et {python-if-qcm-ordre} (6.7.10), nés du même
 PDF, sont passés avant lui. Tous trois viennent après le bonus {python-if-plus-grand-trois}, et le contrôle de
-place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqm`.
+place dit « après le 6.7.8 », pas « juste derrière ». Préfixe `pqp` — il était `pqm`, mais {python-if-qcm}, né du même PDF et
+fusionné avant lui, avait pris `pqm` (`scr-pqm`, `startPQM`, `RAP_PQM`) :
+fusionnés tels quels, les seconds `startPQM`/`renderPQM` auraient écrasé les
+premiers en silence (une fonction déclarée deux fois au niveau global).
 
 **Le programme du PDF ne s'exécutait pas** : guillemets typographiques « »,
 un seul « = » dans les conditions, une parenthèse fermante en trop
 (`input(…))`), une autre qui manquait (`print («…»`). Il est recopié CORRIGÉ
-(`PQM_PROG`), avec ses coquilles (« De quelle couleur », « Henri IV »,
+(`PQP_PROG`), avec ses coquilles (« De quelle couleur », « Henri IV »,
 « Londres », « Saint-Denis », « tu marques », « Quelle est ta réponse ? ») ;
 rien n'est ajouté, « Tu as 1 points » reste tel quel.
 
@@ -7675,9 +7678,9 @@ comme au 1). Modifier le QCM au 3) efface l'exécution d'avant. On ne
 demande pas le prénom de l'ami : la note de son exécution est la preuve, et
 la page ne range rien sur un autre élève.
 
-**Le juge du 2) (`pqmDiag`) exécute la copie deux fois** (`pqmJouer` répond
+**Le juge du 2) (`pqpDiag`) exécute la copie deux fois** (`pqpJouer` répond
 à chaque `input` qui attend) : toutes réponses fausses (« zzz »), puis les
-bonnes réponses lues dans les `if reponse == "…"` de la copie (`pqmBonnes`,
+bonnes réponses lues dans les `if reponse == "…"` de la copie (`pqpBonnes`,
 la variable qui reçoit un `input`, dans l'ordre ; `or reponse == "B"`
 passe). Il faut au moins deux questions, plus aucune question du PDF, la
 variable `note`, 0 point tout faux, N points tout juste, et des messages de

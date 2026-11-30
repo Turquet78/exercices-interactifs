@@ -46578,14 +46578,14 @@ function pythonQcmErreur(w, P){
    seule au 1), la note lue dans la DERNIÈRE exécution menée jusqu'au bout,
    le QCM de l'élève repris au 3)), le soutien qui ne révèle rien, puis
    compare à un vrai CPython ce qu'affichent le programme et le modèle.
-   Les copies voyagent par window.__pqmCas : aucun antislash dans le code évalué. */
+   Les copies voyagent par window.__pqpCas : aucun antislash dans le code évalué. */
 function pythonQcm(w, P){
   const nom = '{python-qcm} : mon QCM en Python';
   if(!P.pythonQcm){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du QCM'); return; }
   const ID = P.pythonQcm.exercice, NUM = P.pythonQcm.numero;
-  const present = evaluer(w, "typeof startPQM==='function' && typeof pqmDiag==='function' && typeof pqmModele==='function' && typeof PQM_PROG==='string'");
+  const present = evaluer(w, "typeof startPQP==='function' && typeof pqpDiag==='function' && typeof pqpModele==='function' && typeof PQP_PROG==='string'");
   if(!present.ok || !present.valeur){
-    verifier(nom, false, 'startPQM / pqmDiag / pqmModele / PQM_PROG introuvables alors que tests/profils.js déclare l\'exercice'); return;
+    verifier(nom, false, 'startPQP / pqpDiag / pqpModele / PQP_PROG introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
   verifierEval(w, 'il vient après le bonus {python-if-plus-grand-trois}, dans le sous-thème 6.7 « Condition if else », numéroté ' + NUM + ', et rien d’autre ne bouge', `(function(){
     const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
@@ -46595,7 +46595,7 @@ function pythonQcm(w, P){
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-if-plus-grand-trois"]!=="6.7.8"||TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
-    if(!RAPPELS.pqm) vus.push("pas de rappel");
+    if(!RAPPELS.pqp) vus.push("pas de rappel");
     return vus.join(" | ");
   })()`, v => v === '');
 
@@ -46603,7 +46603,7 @@ function pythonQcm(w, P){
   const bloc = (qu, bonne, cond) => 'print("' + qu + '")' + NL + 'print("(a) 1   (b) 2   (c) 3   (d) 4")' + NL + 'reponse = input("Ta réponse ? ")' + NL
     + 'if ' + (cond || 'reponse == "' + bonne + '"') + ' :' + NL + '    print("Bravo !")' + NL + '    note = note + 1' + NL + 'else :' + NL + '    print("Faux !")' + NL + 'print("Tu as", note, "points")' + NL;
   const fin = k => 'if note == ' + k + ' :' + NL + '    print("Tout est bon !")' + NL;
-  w.__pqmCas = {
+  w.__pqpCas = {
     justes: [
       'note = 0' + NL + bloc('Combien font 1 + 1 ?', 'b') + bloc('Combien font 2 + 1 ?', 'c') + fin(2),
       'note = 0' + NL + bloc('Combien font 1 + 1 ?', 'b') + bloc('Combien font 2 + 1 ?', 'c') + bloc('Combien font 2 + 2 ?', 'd') + fin(3),
@@ -46623,50 +46623,50 @@ function pythonQcm(w, P){
     ]
   };
   verifierEval(w, 'le juge du 2) : le programme du PDF tourne (deux questions, 2 points tout juste, 0 tout faux), le modèle et 3 copies justes passent, 10 copies fausses sont refusées chacune avec son mot', `(function(){
-    const vus=[], C=window.__pqmCas;
-    const f=pqmJouer(PQM_PROG, function(){ return "zzz"; }), b=pqmBonnes(PQM_PROG), j=pqmJouer(PQM_PROG, function(i){ return b[i]; });
+    const vus=[], C=window.__pqpCas;
+    const f=pqpJouer(PQP_PROG, function(){ return "zzz"; }), b=pqpBonnes(PQP_PROG), j=pqpJouer(PQP_PROG, function(i){ return b[i]; });
     if(f.err||j.err) vus.push("le programme du PDF ne s’exécute pas");
-    else { if(f.r.entrees.length!==2) vus.push("le PDF pose "+f.r.entrees.length+" questions"); if(pqmNote(f.r)!==0||pqmNote(j.r)!==2) vus.push("notes du PDF "+pqmNote(f.r)+" / "+pqmNote(j.r)); if(b.join("")!=="da") vus.push("bonnes réponses lues "+b.join(",")); }
-    [pqmModele()].concat(C.justes).forEach(function(p){ const r=pqmDiag(p); if(!r.ok) vus.push("refusé : "+p.slice(0,60)+" — "+r.dits.join(" ")); });
-    C.fausses.forEach(function(c){ const src=c[0]===null?PQM_PROG:c[0], r=pqmDiag(src); if(r.ok) vus.push("accepté : "+c[1]); else if(r.dits.join(" ").indexOf(c[1])<0) vus.push(c[1]+" : « "+r.dits.join(" ")+" »"); });
+    else { if(f.r.entrees.length!==2) vus.push("le PDF pose "+f.r.entrees.length+" questions"); if(pqpNote(f.r)!==0||pqpNote(j.r)!==2) vus.push("notes du PDF "+pqpNote(f.r)+" / "+pqpNote(j.r)); if(b.join("")!=="da") vus.push("bonnes réponses lues "+b.join(",")); }
+    [pqpModele()].concat(C.justes).forEach(function(p){ const r=pqpDiag(p); if(!r.ok) vus.push("refusé : "+p.slice(0,60)+" — "+r.dits.join(" ")); });
+    C.fausses.forEach(function(c){ const src=c[0]===null?PQP_PROG:c[0], r=pqpDiag(src); if(r.ok) vus.push("accepté : "+c[1]); else if(r.dits.join(" ").indexOf(c[1])<0) vus.push(c[1]+" : « "+r.dits.join(" ")+" »"); });
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
 
   verifierEval(w, 'les trois écrans : le PDF en lecture seule au 1), la note lue dans la dernière exécution menée jusqu’au bout, le 2) ouvert sur le PDF, le 3) sur le QCM de l’élève, une case chacun, le soutien ne révèle rien', `(function(){
-    const vus=[], ent=function(v){ const r=document.getElementById("pqm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
+    const vus=[], ent=function(v){ const r=document.getElementById("pqp-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const avant=currentMode; currentEleve=currentEleve||{id:"t",prenom:"T"}; currentTestId="${ID}";
-    currentMode="train"; startPQM();
+    currentMode="train"; startPQP();
     if(test.maxScore!==3||test.questions.length!==3) vus.push("barème "+test.maxScore);
-    let ta=document.getElementById("pqm-prog");
-    if(!ta||!ta.readOnly||ta.value!==PQM_PROG) vus.push("le 1) n’est pas le PDF en lecture seule");
-    if(document.querySelectorAll("#scr-pqm .pts-case").length!==1) vus.push("le 1) n’a pas une case");
-    if(document.getElementById("pqmConsole").textContent) vus.push("la console n’est pas vide au départ");
-    pqmExecuter(); ent("d"); ent("a");
-    if(document.getElementById("pqm-rep")) vus.push("la console attend encore");
+    let ta=document.getElementById("pqp-prog");
+    if(!ta||!ta.readOnly||ta.value!==PQP_PROG) vus.push("le 1) n’est pas le PDF en lecture seule");
+    if(document.querySelectorAll("#scr-pqp .pts-case").length!==1) vus.push("le 1) n’a pas une case");
+    if(document.getElementById("pqpConsole").textContent) vus.push("la console n’est pas vide au départ");
+    pqpExecuter(); ent("d"); ent("a");
+    if(document.getElementById("pqp-rep")) vus.push("la console attend encore");
     if(test.questions[0].fin!==2) vus.push("note lue "+test.questions[0].fin);
-    pqmExecuter(); ent("b"); ent("a");
+    pqpExecuter(); ent("b"); ent("a");
     if(test.questions[0].fin!==1) vus.push("la dernière exécution n’est pas celle qui compte");
-    document.getElementById("pqm-case").value="1"; checkPQM();
-    if(!document.getElementById("pqm-case").classList.contains("ok")||test.score!==1) vus.push("la note juste n’est pas comptée");
-    nextPQM(); ta=document.getElementById("pqm-prog");
-    if(ta.readOnly||ta.value!==PQM_PROG||!ta.classList.contains("pts-case")) vus.push("le 2) ne s’ouvre pas sur le PDF modifiable");
-    if(document.querySelectorAll("#scr-pqm details.pyd-pouce").length!==3) vus.push("le 2) n’a pas ses trois coups de pouce");
-    if(!/copier-coller/.test(document.getElementById("pqmEtape").textContent)) vus.push("l’énoncé du 2) ne dit pas le copier-coller");
-    const mien=window.__pqmCas.justes[1]; ta.value=mien; ta.dispatchEvent(new Event("input")); checkPQM();
+    document.getElementById("pqp-case").value="1"; checkPQP();
+    if(!document.getElementById("pqp-case").classList.contains("ok")||test.score!==1) vus.push("la note juste n’est pas comptée");
+    nextPQP(); ta=document.getElementById("pqp-prog");
+    if(ta.readOnly||ta.value!==PQP_PROG||!ta.classList.contains("pts-case")) vus.push("le 2) ne s’ouvre pas sur le PDF modifiable");
+    if(document.querySelectorAll("#scr-pqp details.pyd-pouce").length!==3) vus.push("le 2) n’a pas ses trois coups de pouce");
+    if(!/copier-coller/.test(document.getElementById("pqpEtape").textContent)) vus.push("l’énoncé du 2) ne dit pas le copier-coller");
+    const mien=window.__pqpCas.justes[1]; ta.value=mien; ta.dispatchEvent(new Event("input")); checkPQP();
     if(test.score!==2) vus.push("le QCM juste n’est pas compté");
-    nextPQM(); ta=document.getElementById("pqm-prog");
+    nextPQP(); ta=document.getElementById("pqp-prog");
     if(ta.value!==mien) vus.push("le 3) ne reprend pas le QCM de l’élève");
-    if(!/ami/.test(document.getElementById("pqmEtape").textContent)) vus.push("le 3) ne parle pas de l’ami");
-    document.getElementById("pqm-case").value="3"; checkPQM();
-    if(!document.getElementById("pqm-case").classList.contains("bad")) vus.push("une note sans exécution passe");
-    currentMode="soutien"; startPQM(); nextPQM();
-    ta=document.getElementById("pqm-prog"); ta.value="note = 0"; checkPQM();
-    if(test.locked||document.querySelector("#pqmModele .sol")) vus.push("soutien : la copie fausse verrouille ou révèle le modèle");
+    if(!/ami/.test(document.getElementById("pqpEtape").textContent)) vus.push("le 3) ne parle pas de l’ami");
+    document.getElementById("pqp-case").value="3"; checkPQP();
+    if(!document.getElementById("pqp-case").classList.contains("bad")) vus.push("une note sans exécution passe");
+    currentMode="soutien"; startPQP(); nextPQP();
+    ta=document.getElementById("pqp-prog"); ta.value="note = 0"; checkPQP();
+    if(test.locked||document.querySelector("#pqpModele .sol")) vus.push("soutien : la copie fausse verrouille ou révèle le modèle");
     if(!ta.classList.contains("bad")) vus.push("soutien : la copie fausse ne rougit pas");
-    ta.value=""; checkPQM(); if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
-    currentMode="train"; startPQM(); nextPQM(); ta=document.getElementById("pqm-prog"); ta.value="note = 0"; checkPQM();
-    const mod=document.querySelector("#pqmModele .sol"); if(!mod||mod.textContent!==pqmModele()) vus.push("pas de modèle vert sous la copie fausse");
-    nextPQM(); if(document.getElementById("pqm-prog").value!==pqmModele()) vus.push("le 3) ne teste pas le modèle quand le QCM était faux");
+    ta.value=""; checkPQP(); if(ta.classList.contains("bad")) vus.push("la copie vide rougit");
+    currentMode="train"; startPQP(); nextPQP(); ta=document.getElementById("pqp-prog"); ta.value="note = 0"; checkPQP();
+    const mod=document.querySelector("#pqpModele .sol"); if(!mod||mod.textContent!==pqpModele()) vus.push("pas de modèle vert sous la copie fausse");
+    nextPQP(); if(document.getElementById("pqp-prog").value!==pqpModele()) vus.push("le 3) ne teste pas le modèle quand le QCM était faux");
     currentMode=avant;
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
@@ -46680,7 +46680,7 @@ function pythonQcm(w, P){
   }
   const paires = evaluer(w, `JSON.stringify((function(){
     const res=[];
-    [[PQM_PROG,["d","a"]],[PQM_PROG,["b","a"]],[PQM_PROG,["x","y"]],[pqmModele(),["b","c","a"]],[pqmModele(),["a","c","d"]],[pqmModele(),["a","a","b"]]].forEach(function(c){
+    [[PQP_PROG,["d","a"]],[PQP_PROG,["b","a"]],[PQP_PROG,["x","y"]],[pqpModele(),["b","c","a"]],[pqpModele(),["a","c","d"]],[pqpModele(),["a","a","b"]]].forEach(function(c){
       res.push([c[0], c[1], pyRun(c[0], c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]);
     });
     return res;
