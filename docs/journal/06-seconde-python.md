@@ -7895,7 +7895,7 @@ La leçon : ce banc ne tournait pas en local avant la PR, alors qu'un
 exercice neuf de la Seconde doit le passer. Il se lance par
 `npm run test:pause` (ou `node tests/pause.js secondes.html`).
 
-## Le 6.7.12 sans case de note (novembre 2026, v775)
+## Le 6.7.12 sans case de note (novembre 2026, v776)
 
 **Demande de Turquet, sur une capture du 6.7.12.** La première partie (« le
 bouton Entrée à côté du champ de saisie de input ») a d'abord été faite ici
