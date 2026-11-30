@@ -7824,7 +7824,7 @@ du sous-thème : il exige désormais qu'il suive le bonus, ce qu'il disait
 vérifier (une liste sabotée, {python-qcm-erreur} rejeté derrière le 6.7.10,
 rougit toujours).
 
-## {python-qcm} — mon QCM en Python (6.7.12, Condition if else, novembre 2026, v767)
+## {python-qcm} — mon QCM en Python (6.7.12, Condition if else, novembre 2026, v768)
 
 **La demande.** Turquet, novembre 2026, avec un PDF (« qcm 2 ») : « en
 seconde dans if else créer un exercice où l'élève exécute le programme du
