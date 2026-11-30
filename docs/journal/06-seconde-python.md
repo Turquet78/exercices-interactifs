@@ -7988,3 +7988,38 @@ de la réserve ouvre une séance en 300 séances), et le banc de l'écran répon
 avec les lettres lues dans la question tirée, plus avec « d » puis « c ».
 Ce qu'aucun banc ne voit : qu'une question soit « simple » pour un élève de
 Seconde. C'est une affaire de relecture.
+
+### Le bouton ⏎ et le bouton rouge « Arrêter le programme » (v774, 30 novembre 2026)
+
+Demande de Turquet, capture du 6.7.12 : « il faudrait le bouton avec le
+symbole entrée là où c'est écrit en bleu ; dans tous les exercices Python, un
+bouton arrêt de l'exécution du programme, en rouge ». Trois consoles
+(`pzLancer`, `pynLancer`, `pnpLancer`) posaient déjà leur bouton ⏎, blanc et
+discret ; les dix-huit autres (`pyiPas`, `pqpPas`… et `piiDemande`) n'en
+avaient aucun : sur tablette, seule la touche du clavier validait.
+
+Une porte commune, `#console-entree-arret` (fin de fichier), rien à
+déclarer : toute case reconnue à son étiquette (« ta réponse à la question du
+programme ») reçoit un ⏎ s'il lui manque — son clic envoie un `keydown`
+« Enter » à la case, que chaque console écoute déjà — et sa console un bouton
+rouge « ■ Arrêter le programme », posé JUSTE APRÈS elle, montré par CSS
+(`:has(> case) + .py-arret`) tant qu'elle attend. Le ⏎ est désormais bleu
+plein, pour tous. L'encadré orange « appuie sur Entrée » (`dire()`) se pose
+après ce bouton.
+
+Pourquoi l'arrêt n'existe QUE pendant un `input()` : `pyRun` exécute le
+programme d'un trait, et le rejoue depuis le début à chaque réponse. Un
+programme n'est « en cours » que lorsqu'il attend une réponse ; l'arrêter,
+c'est retirer la case, écrire « ■ Programme arrêté. » en rouge dans la
+console, rendre la main à « Vérifier » (retenu tant qu'une case attend) et
+rouvrir le « ▶ » qui l'avait lancé s'il s'était désactivé (6.3.1) — le « ▶ »
+cliqué est retenu par une écoute en capture, jamais deviné. Le juge rejoue
+de toute façon le programme lui-même à la vérification.
+
+La case se repère au focus (chaque console la focalise en l'ouvrant) et, dans
+un vrai navigateur, par un observateur de mutations regroupé par micro-tâche ;
+jamais sous jsdom (le piège de `#console-attend-entree`).
+
+Contrôle : section 9 du banc navigateur, greffé sur la visite qui clique
+chaque « ▶ » en entraînement — chaque case a son ⏎ et sa console son
+« Arrêter », et un clic sur « Arrêter » retire la case et écrit l'arrêt.
