@@ -72,3 +72,39 @@ bande se cale à côté d'elle, comme au 1.3.
 « x » et « ) » dans les phrases à puces — la ligne était un `inline-flex`, dont
 chaque morceau de texte devient un élément espacé ; elle est redevenue du
 texte. La liste de la racine coupait « −1,5 » : colonne élargie.
+
+## {fonction-affine-taux} — la fiche 1 : le tableau lu sur le graphique, puis les quotients (11.2, Seconde v779, décembre 2026)
+
+**La demande** (Turquet, décembre 2026), sur la « Fiche 1 sur les fonctions
+affines » (f(x) = 2x − 3, son graphique, le tableau de valeurs « à l'aide du
+graphique » et ses bulles « + … » au-dessus et au-dessous, la question b sur
+la proportionnalité, puis six quotients (f(b) − f(a))/(b − a)) : « faire un
+exercice comme le pdf ; le graphique sera donné ; on supprimera la question
+b ». Demandée « en première dans le thème fonction affine » : la Première n'a
+pas ce thème, Turquet a choisi le 11 de la Seconde. Ajouté EN DERNIER : rien
+n'est renuméroté. Kind `fta`.
+
+**Deux questions par fonction** (`q.p`, `FTA_PARTIES`) : « tab », le graphique
+donné et le tableau à compléter en le lisant (sept cases), les bulles du haut
+(x augmente de 1, six cases) et du bas (f(x) augmente de a, six cases) ;
+« taux », le tableau rempli et les six calculs de la fiche, sur ses couples et
+dans son ordre (`FTA_COUPLES` : (1 ; 0), (2 ; 0), (3 ; 1), (0 ; 1), (1 ; −1),
+(−3 ; −1)), chacun « f(b) − f(a) sur b − a = (… − …)/(… − …) = …/… = … »,
+sept cases. Deux fonctions par défaut, quatre questions ; « Questions »
+au-delà ajoute des fonctions (`distincte()` sur (a, b)). Le barème compte les
+cases (`ftaCases`).
+
+**Le tirage** : a ∈ {±1, ±2, ±3}, b entier non nul, |a|·3 + |b| ≤ 10 : les
+sept points tombent sur des nœuds et se lisent. a = ±1 s'écrit « x », « −x »
+(`ftaExprT`, `ftaFxH`) — les aides du 11.1 écrivaient « 1x », le 11.1 ne tirant
+que ±2.
+
+**Repris du 11.1** : le repère (`fafGraphSVG(q,'lu')`), la lecture d'un nombre
+(`fafLit` : « (−3) » se pardonne, un calcul suivi de son résultat aussi), les
+cases qui grandissent, les bulles et leurs pointillés (`ftaTracer`, la recette
+de `fafTracer`, une rangée au-dessus en plus). Les colonnes du tableau sont
+fixées à 104 px : à 64, les bulles se chevauchaient (vu à la capture).
+
+**Vu à la capture** (Chromium, 1 280 et 390 px) : à 390 px, les rangées de
+calcul dépassaient de 5 px — cases à 40 px et défilement de la grille sur
+téléphone.
