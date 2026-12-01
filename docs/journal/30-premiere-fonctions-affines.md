@@ -77,3 +77,97 @@ fraction s'écrit en vert APRÈS la fraction (`.eag-frac-cor`).
 
 **Le rappel** (`RAP_EAG`) écrit ses fractions en `\(\frac{h}{L}\)` : le banc
 principal a rougi au premier jet sur « 3/2 » en prose.
+
+## Les pointillés du 9.2 refaits en couloirs (Première v496, décembre 2026)
+
+**La demande** (Turquet, avec deux captures du 9.2) : que les flèches en
+pointillés « ne soient pas trop proches quelquefois entre elles, ni trop
+proches de la case L = … à compléter, ni qu'elles passent par l'écriture
+f(x) = ». Les courbes de Bézier du premier jet (une par flèche, ses points de
+contrôle calés sur les cases) ne savaient rien des autres flèches : le
+pointillé de L contournait « f (x) = » en passant dessus, celui du point de
+l'axe frôlait le cadre L, celui de h descendait contre le cadre L.
+
+**Le tracé** (`eagFleches`, `eagChemin`) : des segments droits aux coins
+arrondis, dans des COULOIRS. h sort de son cadre par la droite, descend dans
+un couloir à droite des DEUX cadres, longe le haut de l'expression et entre
+dans le numérateur par le haut. L sort de son cadre par le bas, ENTRE l'axe
+rouge et la flèche verticale (`q.L/2`), part à gauche sous le point de l'axe,
+descend dans un couloir à gauche de « f (x) = », passe sous l'expression et
+entre dans le dénominateur par le bas. Le point de l'axe descend en biais
+(ni sur l'axe rouge, ni sur son nombre), part à gauche, descend dans le
+couloir EXTÉRIEUR, passe plus bas et entre dans le terme constant par le bas.
+Les deux couloirs de gauche s'emboîtent : le chemin qui va le plus à droite
+(le terme constant) doit être à l'extérieur, sinon sa remontée coupe le
+palier de l'autre — et celui de L doit donc descendre à DROITE du point de
+l'axe avant de partir à gauche, même quand son cadre est au-dessus. Les
+paliers tombent à mi-carreau, entre les nombres de l'axe.
+
+**Le cadre L s'écarte de l'axe** : sur un téléphone ses 80 px valent plus de
+trois carreaux et il venait coller l'axe rouge, où passe le pointillé du
+point de l'axe. `eagFleches` le décale à un demi-carreau de l'axe au moins ;
+il est aussi posé un peu plus à droite (centre à x ≥ 1,6 au lieu de 1,3).
+
+**Le contrôle** (banc navigateur, « 11 tervicies ») mesure les trois chemins
+(`getPointAtLength`) sur les 84 droites que le tirage peut donner, à 1280 et
+à 390 px : deux pointillés jamais à moins de 14 px, aucun à moins de 6 px de
+« f (x) = », du x ou d'une case qui n'est pas la sienne, ni à moins de 12 px
+d'un cadre qui n'est pas le sien ; chacun part de son cadre et arrive à sa
+case. Au premier passage sur téléphone, il a trouvé 18 droites (L = 1, la
+droite qui descend) où le pointillé de L passait à 11 px du cadre h : le
+départ sous le cadre L serrait trop son bord gauche (`L.l + 8` → `L.l + 4`).
+Passé aussi à 600, 768 et 1024 px, hors banc : zéro défaut.
+
+## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v496, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice comme le 9.2 où
+il y a deux points sur la droite et on demande de tracer la flèche largeur
+vers la droite puis la flèche hauteur entre les deux points. Quand la flèche
+est fausse, mettre en rouge la flèche et donner un indice pour l'élève. Tant
+que la flèche n'est pas réussie, ne pas passer à la suite. Il faut ensuite
+que l'exercice se présente de la même façon [que le 9.2], avec L et h à
+compléter à côté des flèches et l'expression de f(x) à compléter en bas du
+dessin avec des flèches pour indiquer l'emplacement des nombres. » Ajouté EN
+DERNIER au thème 9 : rien ne se renumérote.
+
+**Le même moteur** : kind `eag`, même écran, même tirage, même juge ;
+l'identité vit sur `test.qId` (`EAGF_ID`, `eagFl()`), comme les familles du
+6.x. `restartCurrentTest` relance l'un ou l'autre, `renderEag` dessine l'un
+ou l'autre selon l'étape (`eagEtape()` : toujours 2 au 9.2).
+
+**L'état de la question** (`test.eagE`) : l'étape (0 la largeur, 1 la
+hauteur, 2 les flèches justes), les essais faux de chaque flèche, la
+dernière flèche fausse et le message. Il part avec la pause. Le départ d'un
+geste en cours (`st.dep`) ne se range pas.
+
+**Le geste** : appuyer sur un nœud, glisser, lâcher sur un autre — ou
+toucher le départ (il s'entoure) puis l'arrivée ; toucher deux fois le
+départ annule. Le SVG porte `touch-action:none` pendant le tracé seulement.
+Un piège vu au premier essai sur téléphone : le toucher du départ réécrivait
+la consigne (« Touche maintenant le point d'arrivée… »), le texte passait sur
+une ligne de plus et le dessin descendait sous le doigt avant le second
+toucher. La consigne ne bouge plus pendant un geste.
+
+**Le juge d'une flèche** (`eagJugeFleche`) nomme la PREMIÈRE erreur : le sens
+(une flèche tracée à l'envers), le départ, l'horizontale ou la verticale, le
+côté (gauche, haut ou bas), puis la longueur (« trop tôt », « trop loin »).
+La flèche fausse reste en rouge jusqu'au geste suivant ; au troisième essai
+faux d'une même flèche, son point d'arrivée s'entoure d'orange sur le dessin.
+Avant les deux flèches justes, ni case ni « Vérifier » : la suite reste
+fermée, dans les deux modes. Une flèche fausse ne coûte rien à la note, comme
+un point mal placé au 6.3 (elle doit être juste pour avancer, et `ptsExo` ne
+compte que des cases) ; le nombre d'essais faux s'écrit dans la réponse
+enregistrée, pour le professeur.
+
+**Puis le 9.2** : les flèches grises de l'élève, les cadres L et h, f(x) et
+ses trois pointillés (dans les couloirs ci-dessus), la phrase du coefficient
+directeur ; les parties sont numérotées 2 et 3. Les noms A et B s'effacent
+alors, les cadres prennent leur place.
+
+**Les bancs** : le banc des notes le mène par la fin directe (aucun bouton
+avant le tracé) ; le banc de la pause le déclare (`horsAtteinte`, il ne sait
+pas tracer) — le moteur et sa reprise sont ceux du 9.2, qu'il mène ; le
+tracé lui-même a son contrôle au banc navigateur (« 11 tervicies ») : une
+largeur trop longue, puis à l'envers, rougit et le dit, la suite fermée ; la
+largeur juste efface le rouge ; une hauteur penchée rougit (« verticale ») ;
+la hauteur touchée départ puis arrivée ouvre les huit cases et « Vérifier ».

@@ -22334,6 +22334,128 @@ if(require.main === module) (async () => {
       }
       await s.nav.close(); s = null;
     }
+
+    /* ---- 11 tervicies. Au 9.2 et au 9.3 (Première), les flèches en pointillés et le tracé ----
+       Demande de Turquet (décembre 2026), deux captures du 9.2 à l'appui : les
+       flèches en pointillés qui mènent de L, de h et du point de l'axe à
+       f (x) = □/□ x □ passaient sur « f (x) = », se serraient l'une contre
+       l'autre et contre la case « L = ». Le tracé est devenu des couloirs
+       (eagFleches) ; ce contrôle le MESURE sur TOUTES les droites du tirage
+       (L = 1, 2, 3 ; chaque h, chaque b permis), sur ordinateur et sur
+       téléphone : deux pointillés jamais à moins de 14 px, aucun à moins de
+       6 px de « f (x) = », du x ou d'une case qui n'est pas la sienne, ni à
+       moins de 12 px d'un cadre L ou h qui n'est pas le sien ; chacun part de
+       son cadre et arrive à sa case. Puis le 9.3 : une flèche fausse rougit,
+       un indice s'écrit, la suite reste fermée ; les deux flèches justes —
+       glissée, puis touchée départ et arrivée — ouvrent la question du 9.2. */
+    titre('11 tervicies. AU 9.2 ET AU 9.3, LES POINTILLÉS VERS f (x), ET LES DEUX FLÈCHES TRACÉES');
+    {
+      const MESURE = (() => {
+  const formes = [];
+  for(const L of [1, 2, 3]) for(let h = -4; h <= 4; h++){ if(!h || (L > 1 && h % L === 0)) continue;
+    for(let b = -3; b <= 3; b++){ if(!b || b + h < -4 || b + h > 4) continue; formes.push({ L, h, b }); } }
+  const defauts = [];
+  const gonfle = (r, m) => ({ l: r.l - m, r: r.r + m, t: r.t - m, b: r.b + m });
+  const dedans = (pt, r) => pt.x > r.l && pt.x < r.r && pt.y > r.t && pt.y < r.b;
+  const distR = (pt, r) => Math.hypot(Math.max(r.l - pt.x, 0, pt.x - r.r), Math.max(r.t - pt.y, 0, pt.y - r.b));
+  for(const f of formes){
+    test.questions[test.idx] = f;
+    if(eagFl()){ eagEtat().etape = 2; }
+    renderEag(); eagFleches();
+    const z = document.getElementById('eagZone'), Z = z.getBoundingClientRect();
+    const rel = e => { const r = e.getBoundingClientRect(); return { l: r.left - Z.left, r: r.right - Z.left, t: r.top - Z.top, b: r.bottom - Z.top }; };
+    const chemins = [...z.querySelectorAll('svg.eag-fl path')].map(pa => { const n = pa.getTotalLength(), pts = []; for(let k = 0; k <= n; k += 2) pts.push(pa.getPointAtLength(k)); return pts; });
+    const nom = ['h', 'L', 'A'];
+    if(chemins.length !== 3){ defauts.push(JSON.stringify(f) + ' : ' + chemins.length + ' chemins'); continue; }
+    const boites = { F: rel(document.getElementById('eagF')), X: rel(document.getElementById('eagX')),
+      cadreL: rel(z.querySelector('.eag-cadre-l')), cadreH: rel(z.querySelector('.eag-cadre-h')),
+      n: rel(document.getElementById('eag-n')), d: rel(document.getElementById('eag-d')), b: rel(document.getElementById('eag-b')) };
+    const source = ['cadreH', 'cadreL', null], cible = ['n', 'd', 'b'];
+    const tag = JSON.stringify(f);
+    /* deux chemins jamais à moins de 14 px */
+    for(let i = 0; i < 3; i++) for(let j = i + 1; j < 3; j++){
+      let m = 1e9; chemins[i].forEach(a => chemins[j].forEach(c => { m = Math.min(m, Math.hypot(a.x - c.x, a.y - c.y)); }));
+      if(m < 14) defauts.push(tag + ' : ' + nom[i] + '/' + nom[j] + ' à ' + m.toFixed(1) + ' px');
+    }
+    chemins.forEach((c, i) => {
+      Object.keys(boites).forEach(k => {
+        if(k === source[i] || k === cible[i]) return;
+        const marge = /^cadre/.test(k) ? 12 : 6;
+        const m = Math.min(...c.map(pt => distR(pt, boites[k])));
+        if(m < marge) defauts.push(tag + ' : ' + nom[i] + ' à ' + m.toFixed(1) + ' px de ' + k);
+      });
+      const fin = c[c.length - 1];
+      if(distR(fin, boites[cible[i]]) > 6) defauts.push(tag + ' : ' + nom[i] + ' n\'arrive pas à sa case');
+      if(source[i] && distR(c[0], boites[source[i]]) > 3) defauts.push(tag + ' : ' + nom[i] + ' ne part pas de son cadre');
+    });
+  }
+  return { n: formes.length, defauts };
+});
+      for(const largeur of [1280, 390]){
+        s = await ouvrir(chromium, ml, { viewport: { width: largeur, height: 900 } });
+        const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['expression-affine-graphique'] && !!TESTS['expression-affine-fleches']);
+        if(!present){
+          ignorer('au 9.2 et au 9.3, les pointillés ne se croisent pas et ne passent ni sur « f (x) = » ni contre les cadres', 'ce niveau n\'a pas les 9.2 et 9.3 (Première)');
+          await s.nav.close(); s = null; break;
+        }
+        const p = s.page;
+        await connecter(p);
+        const ouvrirExo = async id => {
+          await p.evaluate(i => openTest(i), id); await p.waitForTimeout(300);
+          await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+          await p.waitForTimeout(900);
+        };
+        for(const id of ['expression-affine-graphique', 'expression-affine-fleches']){
+          await ouvrirExo(id);
+          const r = await p.evaluate(MESURE);
+          verifier(id + ' (' + largeur + ' px) : sur les ' + r.n + ' droites du tirage, les trois pointillés vont chacun à leur case sans se croiser ni passer sur « f (x) = » ou contre un cadre',
+            r.n > 50 && r.defauts.length === 0, r.defauts.length + ' défaut(s) : ' + r.defauts.slice(0, 4).join(' | '));
+        }
+        if(largeur === 1280){
+          /* le tracé du 9.3, au geste de l'élève */
+          await ouvrirExo('expression-affine-fleches');
+          const q = await p.evaluate(() => test.questions[test.idx]);
+          const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
+          const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+            await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+            await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+          const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
+            rouge: !!document.querySelector('#eagDessin .eag-faux'), cases: document.querySelectorAll('#eagHost input').length,
+            verifier: /Vérifier/.test(document.getElementById('eagActions').textContent) }));
+          const R = {}; let souci = '';
+          try{
+            R.debut = await etat();
+            await glisser([0, q.b], [q.L + 1, q.b]);          /* trop loin */
+            R.loin = await etat();
+            await glisser([q.L, q.b], [0, q.b]);              /* à l'envers */
+            R.envers = await etat();
+            await glisser([0, q.b], [q.L, q.b]);              /* juste */
+            R.largeur = await etat();
+            await glisser([q.L, q.b], [q.L + 1, q.b + q.h]);  /* penchée */
+            R.penchee = await etat();
+            const C = await pt(q.L, q.b), B = await pt(q.L, q.b + q.h);
+            await p.mouse.click(C.x, C.y); await p.waitForTimeout(200);
+            await p.mouse.click(B.x, B.y); await p.waitForTimeout(500);
+            R.fin = await etat();
+          }catch(e){ souci = e.message; }
+          const dit = souci || JSON.stringify(R);
+          verifier('au 9.3, avant le tracé : ni case ni « Vérifier », la suite est fermée',
+            R.debut && R.debut.etape === 0 && R.debut.cases === 0 && !R.debut.verifier, dit);
+          verifier('au 9.3, une largeur trop longue rougit, dit pourquoi, et la suite reste fermée',
+            R.loin && R.loin.etape === 0 && R.loin.rouge && /trop loin/.test(R.loin.consigne) && R.loin.cases === 0, dit);
+          verifier('au 9.3, une largeur tracée à l\'envers rougit et le dit',
+            R.envers && R.envers.etape === 0 && R.envers.rouge && /mauvais sens/.test(R.envers.consigne), dit);
+          verifier('au 9.3, la largeur juste efface le rouge et passe à la hauteur',
+            R.largeur && R.largeur.etape === 1 && !R.largeur.rouge && R.largeur.cases === 0, dit);
+          verifier('au 9.3, une hauteur penchée rougit (« verticale ») et la suite reste fermée',
+            R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
+          verifier('au 9.3, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
+            R.fin && R.fin.etape === 2 && R.fin.cases === 8 && R.fin.verifier, dit);
+        }
+        verifier('les 9.2 et 9.3 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+        await s.nav.close(); s = null;
+      }
+    }
   } catch(e){
     verifier('le parcours se déroule sans incident', false, e.message);
   } finally {
