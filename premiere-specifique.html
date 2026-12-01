@@ -4366,7 +4366,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=496;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=497;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -11618,7 +11618,7 @@ function renderAfv(){
     +'<span class="afv-t">• La fonction affine</span>'
     +'<span class="f-whole"><i>f</i>(<i>x</i>) = '+afvExpr(l)+'</span>'
     +'<span class="afv-t">est</span>'+afvSensSel(i)
-    +'<span class="afv-t">car</span><span class="afv-ca"><span class="f-whole"><i>a</i></span>'
+    +'<span class="afv-t">car le coefficient directeur est</span><span class="afv-ca"><span class="f-whole"><i>a</i></span>'
     +fEq('<math-field class="dexp-mf pm-mf f-dec" id="afvA'+i+'" aria-label="le coefficient directeur a, ligne '+(i+1)+'"></math-field>')
     +afvCmpSel(i)+'</span></div>').join('');
   for(let i=0;i<4;i++){ const el=$('afvA'+i); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const s=$('afvC'+i); if(s) s.focus(); } }); }
@@ -11655,7 +11655,7 @@ function afvCorSel(id,v){
 function afvLive(){ if(isSoutien()) checkAfvAnswer(true); }
 function afvCorrection(l){
   const neg=l.a<0;
-  return 'f(x) = '+afvExpr(l,true)+' est '+(neg?'décroissante':'croissante')+' car a = '+afvNb(l.a)+(neg?' < 0':' > 0');
+  return 'f(x) = '+afvExpr(l,true)+' est '+(neg?'décroissante':'croissante')+' car le coefficient directeur est a = '+afvNb(l.a)+(neg?' < 0':' > 0');
 }
 function checkAfvAnswer(live){
   if(test.locked) return;
@@ -11675,7 +11675,7 @@ function checkAfvAnswer(live){
   });
   if(!ok && soutien){ soutienAgain('afvFeedback','afvActions','checkAfvAnswer','afvHost'); return; }
   test.locked=true;
-  const lu=i=>{ const s=afvVal('afvS'+i), c=afvVal('afvC'+i), a=afvVal('afvA'+i); return (s?(s==='c'?'croissante':'décroissante'):'…')+' car a = '+(a||'…')+' '+(c?c+' 0':'…'); };
+  const lu=i=>{ const s=afvVal('afvS'+i), c=afvVal('afvC'+i), a=afvVal('afvA'+i); return (s?(s==='c'?'croissante':'décroissante'):'…')+' car le coefficient directeur est a = '+(a||'…')+' '+(c?c+' 0':'…'); };
   const vide=q.L.every((l,i)=>!afvVal('afvS'+i)&&!afvVal('afvC'+i)&&!afvVal('afvA'+i));
   const given=vide?null:q.L.map((l,i)=>lu(i)).join(' ; ');
   if(ok){ test.score++; $('afvLiveScore').textContent=test.score;
@@ -38409,7 +38409,7 @@ const RAP_AFV=`<b>Le sens de variation d’une fonction affine</b><br>
 Une fonction affine s’écrit f(<i>x</i>) = <i>a</i><i>x</i> + <i>b</i> : <i>a</i> est le <b>coefficient directeur</b>, le nombre qui multiplie <i>x</i>.<br>
 · Si <b><i>a</i> &gt; 0</b>, la fonction est <b>croissante</b> (sa droite monte).<br>
 · Si <b><i>a</i> &lt; 0</b>, la fonction est <b>décroissante</b> (sa droite descend).<br>
-Exemples : f(<i>x</i>) = 0,5<i>x</i> − 2 est croissante car <i>a</i> = 0,5 &gt; 0 ; f(<i>x</i>) = −0,5<i>x</i> + 2 est décroissante car <i>a</i> = −0,5 &lt; 0.<br>
+Exemples : f(<i>x</i>) = 0,5<i>x</i> − 2 est croissante car le coefficient directeur est <i>a</i> = 0,5 &gt; 0 ; f(<i>x</i>) = −0,5<i>x</i> + 2 est décroissante car le coefficient directeur est <i>a</i> = −0,5 &lt; 0.<br>
 <b>Le piège :</b> dans f(<i>x</i>) = 5 − 2<i>x</i>, le coefficient directeur est <b>−2</b> (le nombre devant <i>x</i>, avec son signe), pas 5 : la fonction est décroissante. Dans f(<i>x</i>) = −5 + 2<i>x</i>, <i>a</i> = 2 &gt; 0 : elle est croissante.`;
 const RAPPELS={ eds:RAP_EDS, cm:RAP_CM, augq:RAP_AUGQ, pct:RAP_PCT, pctq:RAP_PCTQ, aug:RAP_AUG, dim:RAP_DIM,
                 mp:RAP_MP, md:RAP_MD, u:RAP_U, fracp:RAP_FRAC, tm:RAP_TM, fp:RAP_FP, pcol:RAP_PCOL, ag2:RAP_AG2, ag2q:RAP_AG2Q, syn:RAP_SYN, bs:RAP_BS, lc:RAP_LC, sdec:RAP_SDEC, rgc:RAP_RGC, vap:RAP_VAP, voc:RAP_VOC, hs:RAP_HS, hsc:RAP_HSC, sf:RAP_SF, pb:RAP_PB, rvf:RAP_RVF, mlt:RAP_MLT, spf:RAP_SPF, ima:RAP_IMA, afv:RAP_AFV };
@@ -38796,7 +38796,7 @@ function conseilCtxCourant(){
       +'Vocabulaire enseigné : double, triple, quadruple = multiplier par 2, 3, 4 ; moitié, tiers, quart, dixième = diviser par 2, 3, 4, 10 ; inverse de a = 1/a (pas −a, qui est l’opposé) ; somme +, différence −, produit ×, quotient ÷. '
       +'Erreurs classiques : confondre le double et la moitié, l’inverse et l’opposé, le produit et la somme ; dans un calcul en étapes, ne pas commencer par l’expression la plus « intérieure » (le tiers de 12 avant son double).';
   } else if(k==='afv' && q){
-    att='Quatre lignes « La fonction affine f(x) = … est [croissante/décroissante] car a = [case] [> 0 / < 0] » : '+q.L.map(l=>'f(x) = '+afvExpr(l,true)).join(' ; ')+'. '
+    att='Quatre lignes « La fonction affine f(x) = … est [croissante/décroissante] car le coefficient directeur est a = [case] [> 0 / < 0] » : '+q.L.map(l=>'f(x) = '+afvExpr(l,true)).join(' ; ')+'. '
       +'Réponses attendues, STRICTEMENT SECRÈTES : '+q.L.map(afvCorrection).join(' ; ')+'. '
       +'Méthode enseignée : le coefficient directeur a est le nombre qui multiplie x, avec son signe, même quand il est écrit en second (5 − 2x : a = −2) ; a > 0 donne une fonction croissante, a < 0 une fonction décroissante. La case de a accepte un décimal ou une fraction. '
       +'Erreurs classiques : prendre le terme constant pour a (5 dans 5 − 2x), oublier le signe moins de a.';
