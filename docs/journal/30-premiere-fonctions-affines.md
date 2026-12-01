@@ -77,3 +77,34 @@ fraction s'écrit en vert APRÈS la fraction (`.eag-frac-cor`).
 
 **Le rappel** (`RAP_EAG`) écrit ses fractions en `\(\frac{h}{L}\)` : le banc
 principal a rougi au premier jet sur « 3/2 » en prose.
+
+## {fonction-affine-exemple} — l'exemple de la fiche, porté du 11.1 de la Seconde (9.3, Première v496, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « mets cet exercice en première
+aussi », du 11.1 de la Seconde. Ajouté EN DERNIER au thème 9 : rien ne se
+renumérote. Le moteur, le tirage, les flèches, le repère point par point et le
+tableau de variation et de signes sont ceux de la Seconde : leur chronique vit
+dans `docs/journal/29-seconde-fonctions-affines.md`.
+
+**Ce qui change en Première.** La note est à la question (un point par
+question parfaite, « Exercices parfaits », `maxScore` = nombre de questions),
+comme le reste du niveau ; les boutons d'aide IA sont posés par l'enveloppe
+des rendus (`iaBoutons`), pas par `conseilInlineBtn()` ; l'énoncé est un
+`.enonce`. La Première n'avait ni les lectures de calcul de la Seconde
+(`eqx*`) ni la flèche du tableau (`lvArrowSVG`) : elles viennent avec le
+moteur, renommées `fax*` et `fafFlecheVar` (copies : rien ne les relie aux
+originaux). Les feuilles de styles de la Seconde que le moteur emploie
+(`.rel-in`, `.tvi-sel`, `.eqf-*`, `.lv-vartbl2` et la bande des flèches) sont
+copiées dans le bloc du 9.3.
+
+**Vu à la capture** (Chromium) : au premier jet, toute la page était sans
+mise en forme après le bloc — la règle `.eqf-g` de la Seconde s'écrit sur
+DEUX lignes, la copie n'en avait pris que la première, et l'accolade ouverte
+avalait la suite (le piège du « bloc CSS tronqué »). Accolades recomptées
+(115 / 115).
+
+**Ce que la note ne voit pas.** Au repère, chaque point posé porte
+`.pts-case`, que le `ptsEcran()` de la Première ne compte pas : « 1 case
+juste sur 1 » s'affiche sous la question 4. La note de la question n'en
+dépend pas (elle exige tous les points justes), ni celle d'une évaluation à
+crédit partiel autrement que par ces sept points absents du compte.

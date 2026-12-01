@@ -108,3 +108,15 @@ fixées à 104 px : à 64, les bulles se chevauchaient (vu à la capture).
 **Vu à la capture** (Chromium, 1 280 et 390 px) : à 390 px, les rangées de
 calcul dépassaient de 5 px — cases à 40 px et défilement de la grille sur
 téléphone.
+
+### Puis le tableau de valeurs a pris des cadres noirs (Seconde v780, décembre 2026)
+
+**La demande** (Turquet, sur une capture du 11.1) : « pour le tableau faire
+des cadres noirs ». Les bords du tableau de valeurs (`.faf-tab`) et du tableau
+lu des questions 3 et 4 (`.faf-lu`) étaient à la couleur du quadrillage
+(`--grid`), presque invisibles sur le papier quadrillé de la page : ils sont
+à l'encre (`--ink`). Le même jour, l'exercice est porté en Première (9.3,
+`docs/journal/30-premiere-fonctions-affines.md`) avec ces cadres.
+Le même jour, seul le coefficient de x est entouré quand il descend au
+dénominateur (« Donc : (2)x = … ») — la règle et son relevé dans
+`docs/journal/26-seconde-equations.md`.

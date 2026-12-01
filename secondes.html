@@ -2189,7 +2189,7 @@
   .faf-titre{font-weight:700;margin:0 0 8px}
   .faf-tabw{position:relative;overflow-x:auto;padding:0 0 4px}
   .faf-tab{border-collapse:collapse;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark);margin:0 auto}
-  .faf-tab th,.faf-tab td{border:1.6px solid var(--grid);padding:6px 6px;text-align:center;white-space:nowrap}
+  .faf-tab th,.faf-tab td{border:1.6px solid var(--ink);padding:6px 6px;text-align:center;white-space:nowrap}
   .faf-tab th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
   .faf-cel{display:flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap;margin:2px 0}
   .faf-bulles{position:relative;height:62px;min-width:100%}
@@ -2197,7 +2197,7 @@
   .faf-in.faf-dd{width:50px;height:34px}
   .faf-luw{overflow-x:auto;margin:0 0 12px}
   .faf-lu{border-collapse:collapse;margin:0 auto;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark)}
-  .faf-lu th,.faf-lu td{border:1.6px solid var(--grid);padding:5px 10px;text-align:center;min-width:34px;white-space:nowrap}
+  .faf-lu th,.faf-lu td{border:1.6px solid var(--ink);padding:5px 10px;text-align:center;min-width:34px;white-space:nowrap}
   .faf-lu th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700;font-size:.95rem}
   .faf-lu td.faf-cur{background:#FEF3C7;box-shadow:inset 0 0 0 2px #F59E0B}
   .faf-etat{display:inline-block;min-width:1.4em;min-height:1.2em;font-weight:800}
@@ -10680,7 +10680,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=779;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=780;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -93443,7 +93443,7 @@ function renderEqfTest(){
     +'<span></span><span class="eqf-l">'+d.a+'<i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-acc" id="eqfAcc">0 '+d.sg2+' '
       +eqfInput('eqf-2','le nombre qui arrive après « 0 '+d.sg2+' » sur la deuxième ligne')+'</span></span><span></span><span></span>'
     /* ligne 3 : « Donc : ax = …… » */
-    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="eqfC2">'+d.a+'<i>x</i></span></span><span>=</span><span class="eqf-r" id="eqfL3">'
+    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="eqfC2">'+d.a+'</span><i>x</i></span><span>=</span><span class="eqf-r" id="eqfL3">'
       +(d.moins?eqfMiroir('eqf-m3','la valeur de 0 + '+d.n+', recopiée'):eqfInput('eqf-3','la valeur de 0 − '+d.n))+'</span><span></span><span></span>'
     /* ligne 4 : « Donc : x = ……/…… = …… » */
     +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-frac">'
@@ -93490,7 +93490,7 @@ function eqfTracer(){
     s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
       +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
   /* 3. le facteur entouré descend au dénominateur */
-  { const x1=X(c2.left+c2.width*0.18), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
+  { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
     s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+trait+'/>'+pointe(x2,y2,0); }
   let svg=bloc.querySelector('svg.eqf-dessin');
   if(!svg){ bloc.insertAdjacentHTML('beforeend','<svg class="eqf-dessin" aria-hidden="true"></svg>'); svg=bloc.querySelector('svg.eqf-dessin'); }
@@ -93734,7 +93734,7 @@ function fafEqHTML(q,k){
     +'<span></span><span class="eqf-l">'+ax+' <span class="eqf-cer" id="fafC1">'+op+' '+n+'</span></span><span>=</span><span class="eqf-r">'+fafNb(k)+'</span><span></span><span></span>'
     +'<span></span><span class="eqf-l">'+ax+'</span><span>=</span><span class="eqf-r"><span class="eqf-acc" id="fafAcc">'+fafNb(k)+' '
       +fafIn('faf-e2','le terme déplacé de l’autre côté du « = », avec son signe','faf-eq')+'</span></span><span></span><span></span>'
-    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="fafC2">'+ax+'</span></span><span>=</span><span class="eqf-r">'
+    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="fafC2">'+(q.a<0?'−':'')+Math.abs(q.a)+'</span><i>x</i></span><span>=</span><span class="eqf-r">'
       +fafIn('faf-e3','le résultat du membre de droite','faf-eq')+'</span><span></span><span></span>'
     +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-frac">'
       +'<span class="eqf-mir hors-note" id="faf-mn" aria-label="le numérateur, recopié de la ligne du dessus" title="Recopié automatiquement"></span><span class="eqf-bar"></span>'
@@ -93933,7 +93933,7 @@ function fafTracer(){
     { const xa=X(acc.left)+1, xb=X(acc.right)-1, y=Y(acc.bottom)+3, h=7, xm=(xa+xb)/2;
       s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
         +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
-    { const x1=X(c2.left+c2.width*0.18), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
+    { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
       s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,0); }
     fafSvgDans(bloc, s);
   }
