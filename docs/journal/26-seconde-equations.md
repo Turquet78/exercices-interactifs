@@ -735,3 +735,18 @@ restent fermées avec la résolution tant que la bonne équation n'est pas
 choisie (`maj`). Une vérification fausse se nomme : « Vérifie avec x = 35 :
 35 + 36 + 37 = 108, la somme de l'énoncé. » Les autres situations ne changent
 pas : `verif` et `veut` ne sont posés que sur la situation 5.
+
+## Le facteur qui descend au dénominateur : seul le coefficient est entouré (décembre 2026, Seconde v780)
+
+**La demande** (Turquet, sur une capture du 11.1) : « entourer uniquement le
+coefficient du x, sans le x, quand on le met en bas au dénominateur ; faire
+cette correction pour tous les exercices avec résolution d'équation où il y a
+un coefficient entouré de x qui doit aller en bas avec une flèche ». Relevé
+dans les trois pages : seuls le 9.3 (`eqf`, « Donc : (2x) = … ») et le moteur
+`faf` (11.1 de la Seconde, 9.3 de la Première) entouraient « ax » entier. Le
+9.4 (`eqm`, `R('r2',[K()])`), le 9.6 (`eqb`, « A × x ») et le tracer de droite
+de la Première (`trd-cercle-a`) n'entouraient déjà que le coefficient ; la
+Terminale n'a pas cette figure. Le cercle (`eqfC2`, `fafC2`) ne porte plus que
+le nombre, signe compris (« −2 »), le x suit hors du cercle, et la flèche part
+du MILIEU du cercle (elle partait à 18 % de sa largeur, pour ne pas traverser
+le x de la ligne 4 : le cercle n'enjambe plus le x, son milieu est à gauche).

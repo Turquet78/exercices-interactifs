@@ -108,3 +108,34 @@ fixées à 104 px : à 64, les bulles se chevauchaient (vu à la capture).
 **Vu à la capture** (Chromium, 1 280 et 390 px) : à 390 px, les rangées de
 calcul dépassaient de 5 px — cases à 40 px et défilement de la grille sur
 téléphone.
+
+### Puis le tableau de valeurs a pris des cadres noirs (Seconde v780, décembre 2026)
+
+**La demande** (Turquet, sur une capture du 11.1) : « pour le tableau faire
+des cadres noirs ». Les bords du tableau de valeurs (`.faf-tab`) et du tableau
+lu des questions 3 et 4 (`.faf-lu`) étaient à la couleur du quadrillage
+(`--grid`), presque invisibles sur le papier quadrillé de la page : ils sont
+à l'encre (`--ink`) — et celui du 11.2 avec eux, qui porte la même classe
+(« en seconde dans le 11.2 mettre les cadres du tableau en noir aussi »). Le même jour, l'exercice est porté en Première (9.3,
+`docs/journal/30-premiere-fonctions-affines.md`) avec ces cadres.
+Le même jour, seul le coefficient de x est entouré quand il descend au
+dénominateur (« Donc : (2)x = … ») — la règle et son relevé dans
+`docs/journal/26-seconde-equations.md`.
+
+### Puis la question 7 a écrit « On résout : f(x) = … x … = 0 » (Seconde v780, Première v498)
+
+**La demande** (Turquet, sur une capture) : « dans la question 7 écrire : on
+résout : f(x) = … x … = 0 à la place » de « Par le calcul : f(x) = [2x − 2]
+= 0 ». L'expression entière dans une seule case (`faf-fx`, lue par
+`fafLitAffine`) devient deux cases : le coefficient (`faf-fa`) puis le nombre
+ajouté, écrit avec son signe (`faf-fb`, « + » offert au pavé) ; le pourquoi
+nomme chacune. Même moteur aux deux niveaux.
+
+### Puis la question 2 du 11.2 n'a gardé que les trois premiers quotients (Seconde v780)
+
+**La demande** (Turquet, décembre 2026) : « dans le 11.2, dans la question 2,
+ne demander de calculer que les 3 premiers quotients ». `FTA_COUPLES` ne
+garde que [1, 0], [2, 0], [3, 1] — les trois premiers de la fiche, dans son
+ordre ; ses trois autres ([0, 1], [1, −1], [−3, −1]) sont nommés en
+commentaire. Le barème suit (`ftaCases` lit la liste : 21 cases au lieu de
+42 par question « taux »), et le contexte envoyé au modèle dit « trois ».

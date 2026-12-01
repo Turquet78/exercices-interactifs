@@ -2189,7 +2189,7 @@
   .faf-titre{font-weight:700;margin:0 0 8px}
   .faf-tabw{position:relative;overflow-x:auto;padding:0 0 4px}
   .faf-tab{border-collapse:collapse;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark);margin:0 auto}
-  .faf-tab th,.faf-tab td{border:1.6px solid var(--grid);padding:6px 6px;text-align:center;white-space:nowrap}
+  .faf-tab th,.faf-tab td{border:1.6px solid var(--ink);padding:6px 6px;text-align:center;white-space:nowrap}
   .faf-tab th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
   .faf-cel{display:flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap;margin:2px 0}
   .faf-bulles{position:relative;height:62px;min-width:100%}
@@ -2197,7 +2197,7 @@
   .faf-in.faf-dd{width:50px;height:34px}
   .faf-luw{overflow-x:auto;margin:0 0 12px}
   .faf-lu{border-collapse:collapse;margin:0 auto;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark)}
-  .faf-lu th,.faf-lu td{border:1.6px solid var(--grid);padding:5px 10px;text-align:center;min-width:34px;white-space:nowrap}
+  .faf-lu th,.faf-lu td{border:1.6px solid var(--ink);padding:5px 10px;text-align:center;min-width:34px;white-space:nowrap}
   .faf-lu th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700;font-size:.95rem}
   .faf-lu td.faf-cur{background:#FEF3C7;box-shadow:inset 0 0 0 2px #F59E0B}
   .faf-etat{display:inline-block;min-width:1.4em;min-height:1.2em;font-weight:800}
@@ -10680,7 +10680,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=779;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=780;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -93443,7 +93443,7 @@ function renderEqfTest(){
     +'<span></span><span class="eqf-l">'+d.a+'<i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-acc" id="eqfAcc">0 '+d.sg2+' '
       +eqfInput('eqf-2','le nombre qui arrive après « 0 '+d.sg2+' » sur la deuxième ligne')+'</span></span><span></span><span></span>'
     /* ligne 3 : « Donc : ax = …… » */
-    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="eqfC2">'+d.a+'<i>x</i></span></span><span>=</span><span class="eqf-r" id="eqfL3">'
+    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="eqfC2">'+d.a+'</span><i>x</i></span><span>=</span><span class="eqf-r" id="eqfL3">'
       +(d.moins?eqfMiroir('eqf-m3','la valeur de 0 + '+d.n+', recopiée'):eqfInput('eqf-3','la valeur de 0 − '+d.n))+'</span><span></span><span></span>'
     /* ligne 4 : « Donc : x = ……/…… = …… » */
     +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-frac">'
@@ -93490,7 +93490,7 @@ function eqfTracer(){
     s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
       +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
   /* 3. le facteur entouré descend au dénominateur */
-  { const x1=X(c2.left+c2.width*0.18), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
+  { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
     s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+trait+'/>'+pointe(x2,y2,0); }
   let svg=bloc.querySelector('svg.eqf-dessin');
   if(!svg){ bloc.insertAdjacentHTML('beforeend','<svg class="eqf-dessin" aria-hidden="true"></svg>'); svg=bloc.querySelector('svg.eqf-dessin'); }
@@ -93669,7 +93669,7 @@ function fafCases(q){
   if(P==='tsv') return [{id:'faf-r', bon:String(fafRac(q)), t:'sel', role:'rac'}, {id:'faf-v', bon:q.a>0?'up':'down', t:'sel', role:'var'},
     {id:'faf-sl', bon:q.a>0?'−':'+', t:'sel', role:'sg'}, {id:'faf-sr', bon:q.a>0?'+':'−', t:'sel', role:'sd'}];
   if(P==='im0') return [{id:'faf-g0', bon:q.b, t:'num', role:'g0'}, {id:'faf-c0', bon:0, t:'num', role:'c0'}, {id:'faf-c1', bon:q.b, t:'num', role:'c1'}];
-  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-fx', bon:null, t:'expr', role:'fx'}].concat(fafEqCases(q,0));
+  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-fa', bon:q.a, t:'num', role:'fa'}, {id:'faf-fb', bon:q.b, t:'signe', role:'fb'}].concat(fafEqCases(q,0));
 }
 function fafVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
 /* un nombre écrit par l'élève — une parenthèse autour d'un négatif se pardonne : « (−3) » */
@@ -93734,7 +93734,7 @@ function fafEqHTML(q,k){
     +'<span></span><span class="eqf-l">'+ax+' <span class="eqf-cer" id="fafC1">'+op+' '+n+'</span></span><span>=</span><span class="eqf-r">'+fafNb(k)+'</span><span></span><span></span>'
     +'<span></span><span class="eqf-l">'+ax+'</span><span>=</span><span class="eqf-r"><span class="eqf-acc" id="fafAcc">'+fafNb(k)+' '
       +fafIn('faf-e2','le terme déplacé de l’autre côté du « = », avec son signe','faf-eq')+'</span></span><span></span><span></span>'
-    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="fafC2">'+ax+'</span></span><span>=</span><span class="eqf-r">'
+    +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><span class="eqf-cer" id="fafC2">'+(q.a<0?'−':'')+Math.abs(q.a)+'</span><i>x</i></span><span>=</span><span class="eqf-r">'
       +fafIn('faf-e3','le résultat du membre de droite','faf-eq')+'</span><span></span><span></span>'
     +'<span class="eqf-donc">Donc :</span><span class="eqf-l"><i>x</i></span><span>=</span><span class="eqf-r"><span class="eqf-frac">'
       +'<span class="eqf-mir hors-note" id="faf-mn" aria-label="le numérateur, recopié de la ligne du dessus" title="Recopié automatiquement"></span><span class="eqf-bar"></span>'
@@ -93933,7 +93933,7 @@ function fafTracer(){
     { const xa=X(acc.left)+1, xb=X(acc.right)-1, y=Y(acc.bottom)+3, h=7, xm=(xa+xb)/2;
       s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
         +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
-    { const x1=X(c2.left+c2.width*0.18), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
+    { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
       s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,0); }
     fafSvgDans(bloc, s);
   }
@@ -94001,7 +94001,7 @@ function renderFafTest(){
   } else {
     h+='<div class="faf-graw">'+fafGraphSVG(q,'lu')+'</div>'
       +fafPuce('Graphiquement, l’antécédent de 0 est : '+fafIn('faf-gr','l’antécédent de 0, lu sur le graphique'))
-      +fafPuce('Par le calcul : <i>f</i>(<i>x</i>) = '+fafIn('faf-fx','l’expression de f(x)','faf-expr')+' = 0')
+      +fafPuce('On résout : <i>f</i>(<i>x</i>) = '+fafIn('faf-fa','le coefficient de x dans f(x)')+'<i>x</i> '+fafIn('faf-fb','le nombre ajouté dans f(x), écrit avec son signe')+' = 0')
       +fafEqHTML(q,0);
   }
   $('fafHost').innerHTML=h;
@@ -94052,7 +94052,8 @@ function fafPourquoi(q, subs){
     case 'c0': return 'Pour calculer f(0), on remplace x par 0.';
     case 'c1': return 'f(0) = '+fafNb(q.a)+' × 0 '+(q.b<0?'−':'+')+' '+n+' = '+fafNb(q.b)+'.';
     case 'gr': return 'L’antécédent de 0 se lit là où la droite coupe l’axe des abscisses : x = '+fafNb(fafRac(q))+'.';
-    case 'fx': return 'On recopie l’expression de f(x) : '+fafExprT(q)+'.';
+    case 'fa': return 'Dans f(x) = '+fafExprT(q)+', le nombre devant x est '+fafNb(q.a)+' (avec son signe).';
+    case 'fb': return 'Dans f(x) = '+fafExprT(q)+', le nombre ajouté est « '+fafSigne(q.b)+' » : on l’écrit avec son signe.';
   }
   return '';
 }
@@ -94146,7 +94147,7 @@ function ctxFaf(q){
   else if(P==='gra') c+='Il place les sept points du tableau de valeurs, colonne par colonne, sur un repère ; un point faux est rouge et il doit le reprendre. Puis il dit que la représentation graphique est une droite. ';
   else if(P==='tsv') c+='Il complète, à l’aide de la droite, le tableau de variation (une flèche) et de signes (la valeur où f(x) s’annule, les signes de part et d’autre). ';
   else if(P==='im0') c+='Il lit l’image de 0 sur la droite (là où elle coupe l’axe des ordonnées), puis la calcule : f(0) = a × 0 + b. ';
-  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), recopie l’expression de f(x), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
+  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), écrit f(x) = … x … = 0 (le coefficient, puis le nombre avec son signe), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
   c+='Réponses attendues, STRICTEMENT SECRÈTES : a = '+q.a+', b = '+q.b+' ; '+tab+' ; f(x) = 0 pour x = '+String(fafRac(q)).replace('.',',')
     +' ; f est '+(q.a>0?'croissante':'décroissante')+(P==='ant'?' ; l’antécédent de '+k+' est '+q.k:'')+'. '
     +'Méthode enseignée : un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe au dénominateur. '
@@ -94169,7 +94170,7 @@ function ctxFaf(q){
        compléter en le lisant ; au-dessus, les bulles « + … » entre deux
        valeurs de x (toujours + 1) ; au-dessous, entre deux valeurs de f(x)
        (toujours + a) — les flèches en pointillés de la fiche ;
-     1 « taux » — le tableau de valeurs rempli, et les six calculs de la
+     1 « taux » — le tableau de valeurs rempli, et les trois premiers calculs de la
        fiche, dans son ordre et sur ses couples (FTA_COUPLES) :
        (f(b) − f(a))/(b − a) = (… − …)/(… − …) = …/… = … — toujours a.
    Deux fonctions par défaut (quatre questions) ; « Questions » d'un devoir
@@ -94185,8 +94186,10 @@ function ctxFaf(q){
 const FTA_PARTIES=['tab','taux'];
 const FTA_TITRES={tab:'Le tableau de valeurs, lu sur le graphique', taux:'Les quotients (f(b) − f(a)) / (b − a)'};
 const FTA_TITRES_H={tab:FTA_TITRES.tab, taux:'Les quotients (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)'};
-/* les six calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre */
-const FTA_COUPLES=[[1,0],[2,0],[3,1],[0,1],[1,-1],[-3,-1]];
+/* les calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre — les TROIS
+   premiers seulement (demande de Turquet, décembre 2026 : « dans la question 2 ne demander
+   de calculer que les 3 premiers quotients ») ; la fiche continuait par [0,1], [1,−1], [−3,−1] */
+const FTA_COUPLES=[[1,0],[2,0],[3,1]];
 function ftaPart(q){ return FTA_PARTIES[q.p]||'tab'; }
 function ftaF(q,x){ return q.a*x+q.b; }
 function ftaCases(q){
@@ -94402,7 +94405,7 @@ function ctxFta(q){
   const tab=FAF_X.map(function(x){ return 'f('+x+') = '+ftaF(q,x); }).join(', ');
   let c='L’élève travaille la fiche « Sur les fonctions affines » avec f(x) = '+ftaExprT(q)+', définie sur ℝ. Partie en cours : '+FTA_TITRES[P]+'. ';
   if(P==='tab') c+='Le graphique de f est donné (une droite sur un quadrillage). Il complète le tableau de valeurs de x = −3 à 3 EN LISANT le graphique, puis des bulles « + … » : au-dessus, de combien x augmente d’une colonne à la suivante (1) ; au-dessous, de combien f(x) augmente (toujours a). ';
-  else c+='Le tableau de valeurs est donné. Il calcule six quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
+  else c+='Le tableau de valeurs est donné. Il calcule trois quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
   c+='Réponses attendues, STRICTEMENT SECRÈTES : '+tab+' ; chaque quotient vaut '+q.a+'. '
     +'Les erreurs classiques : lire l’abscisse au lieu de l’ordonnée, se tromper de signe en soustrayant un nombre négatif, inverser l’ordre entre le numérateur et le dénominateur.';
   if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
