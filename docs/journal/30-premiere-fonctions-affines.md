@@ -91,7 +91,7 @@ l, INTÉRIEURE, descend à droite de l'axe et contourne « f (x) = » au plus
 près ; celle du point, EXTÉRIEURE, part vers la gauche, descend ~95 px plus
 loin et passe sous la ligne — elles ne se croisent plus. Retenue à 8 px du
 bord de la zone : sur un téléphone, la boucle sortait de l'écran.
-## Les pointillés du 9.2 refaits en couloirs (Première v497, décembre 2026)
+## Les pointillés du 9.2 refaits en couloirs (Première v498, décembre 2026)
 
 **La demande** (Turquet, avec deux captures du 9.2, faite en même temps à
 deux sessions : l'une a livré la v496 ci-dessus, l'autre ce tracé, qui la
@@ -134,7 +134,7 @@ droite qui descend) où le pointillé de L passait à 11 px du cadre h : le
 départ sous le cadre L serrait trop son bord gauche (`L.l + 8` → `L.l + 4`).
 Passé aussi à 600, 768 et 1024 px, hors banc : zéro défaut.
 
-## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v497, décembre 2026)
+## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v498, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice comme le 9.2 où
 il y a deux points sur la droite et on demande de tracer la flèche largeur
