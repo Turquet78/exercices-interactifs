@@ -122,7 +122,7 @@ Le même jour, seul le coefficient de x est entouré quand il descend au
 dénominateur (« Donc : (2)x = … ») — la règle et son relevé dans
 `docs/journal/26-seconde-equations.md`.
 
-### Puis la question 7 a écrit « On résout : f(x) = … x … = 0 » (Seconde v780, Première v496)
+### Puis la question 7 a écrit « On résout : f(x) = … x … = 0 » (Seconde v780, Première v498)
 
 **La demande** (Turquet, sur une capture) : « dans la question 7 écrire : on
 résout : f(x) = … x … = 0 à la place » de « Par le calcul : f(x) = [2x − 2]
