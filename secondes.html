@@ -94170,7 +94170,7 @@ function ctxFaf(q){
        compléter en le lisant ; au-dessus, les bulles « + … » entre deux
        valeurs de x (toujours + 1) ; au-dessous, entre deux valeurs de f(x)
        (toujours + a) — les flèches en pointillés de la fiche ;
-     1 « taux » — le tableau de valeurs rempli, et les six calculs de la
+     1 « taux » — le tableau de valeurs rempli, et les trois premiers calculs de la
        fiche, dans son ordre et sur ses couples (FTA_COUPLES) :
        (f(b) − f(a))/(b − a) = (… − …)/(… − …) = …/… = … — toujours a.
    Deux fonctions par défaut (quatre questions) ; « Questions » d'un devoir
@@ -94186,8 +94186,10 @@ function ctxFaf(q){
 const FTA_PARTIES=['tab','taux'];
 const FTA_TITRES={tab:'Le tableau de valeurs, lu sur le graphique', taux:'Les quotients (f(b) − f(a)) / (b − a)'};
 const FTA_TITRES_H={tab:FTA_TITRES.tab, taux:'Les quotients (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)'};
-/* les six calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre */
-const FTA_COUPLES=[[1,0],[2,0],[3,1],[0,1],[1,-1],[-3,-1]];
+/* les calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre — les TROIS
+   premiers seulement (demande de Turquet, décembre 2026 : « dans la question 2 ne demander
+   de calculer que les 3 premiers quotients ») ; la fiche continuait par [0,1], [1,−1], [−3,−1] */
+const FTA_COUPLES=[[1,0],[2,0],[3,1]];
 function ftaPart(q){ return FTA_PARTIES[q.p]||'tab'; }
 function ftaF(q,x){ return q.a*x+q.b; }
 function ftaCases(q){
@@ -94403,7 +94405,7 @@ function ctxFta(q){
   const tab=FAF_X.map(function(x){ return 'f('+x+') = '+ftaF(q,x); }).join(', ');
   let c='L’élève travaille la fiche « Sur les fonctions affines » avec f(x) = '+ftaExprT(q)+', définie sur ℝ. Partie en cours : '+FTA_TITRES[P]+'. ';
   if(P==='tab') c+='Le graphique de f est donné (une droite sur un quadrillage). Il complète le tableau de valeurs de x = −3 à 3 EN LISANT le graphique, puis des bulles « + … » : au-dessus, de combien x augmente d’une colonne à la suivante (1) ; au-dessous, de combien f(x) augmente (toujours a). ';
-  else c+='Le tableau de valeurs est donné. Il calcule six quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
+  else c+='Le tableau de valeurs est donné. Il calcule trois quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
   c+='Réponses attendues, STRICTEMENT SECRÈTES : '+tab+' ; chaque quotient vaut '+q.a+'. '
     +'Les erreurs classiques : lire l’abscisse au lieu de l’ordonnée, se tromper de signe en soustrayant un nombre négatif, inverser l’ordre entre le numérateur et le dénominateur.';
   if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';

@@ -130,3 +130,12 @@ résout : f(x) = … x … = 0 à la place » de « Par le calcul : f(x) = [2x �
 `fafLitAffine`) devient deux cases : le coefficient (`faf-fa`) puis le nombre
 ajouté, écrit avec son signe (`faf-fb`, « + » offert au pavé) ; le pourquoi
 nomme chacune. Même moteur aux deux niveaux.
+
+### Puis la question 2 du 11.2 n'a gardé que les trois premiers quotients (Seconde v780)
+
+**La demande** (Turquet, décembre 2026) : « dans le 11.2, dans la question 2,
+ne demander de calculer que les 3 premiers quotients ». `FTA_COUPLES` ne
+garde que [1, 0], [2, 0], [3, 1] — les trois premiers de la fiche, dans son
+ordre ; ses trois autres ([0, 1], [1, −1], [−3, −1]) sont nommés en
+commentaire. Le barème suit (`ftaCases` lit la liste : 21 cases au lieu de
+42 par question « taux »), et le contexte envoyé au modèle dit « trois ».
