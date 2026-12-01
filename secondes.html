@@ -93669,7 +93669,7 @@ function fafCases(q){
   if(P==='tsv') return [{id:'faf-r', bon:String(fafRac(q)), t:'sel', role:'rac'}, {id:'faf-v', bon:q.a>0?'up':'down', t:'sel', role:'var'},
     {id:'faf-sl', bon:q.a>0?'−':'+', t:'sel', role:'sg'}, {id:'faf-sr', bon:q.a>0?'+':'−', t:'sel', role:'sd'}];
   if(P==='im0') return [{id:'faf-g0', bon:q.b, t:'num', role:'g0'}, {id:'faf-c0', bon:0, t:'num', role:'c0'}, {id:'faf-c1', bon:q.b, t:'num', role:'c1'}];
-  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-fx', bon:null, t:'expr', role:'fx'}].concat(fafEqCases(q,0));
+  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-fa', bon:q.a, t:'num', role:'fa'}, {id:'faf-fb', bon:q.b, t:'signe', role:'fb'}].concat(fafEqCases(q,0));
 }
 function fafVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
 /* un nombre écrit par l'élève — une parenthèse autour d'un négatif se pardonne : « (−3) » */
@@ -94001,7 +94001,7 @@ function renderFafTest(){
   } else {
     h+='<div class="faf-graw">'+fafGraphSVG(q,'lu')+'</div>'
       +fafPuce('Graphiquement, l’antécédent de 0 est : '+fafIn('faf-gr','l’antécédent de 0, lu sur le graphique'))
-      +fafPuce('Par le calcul : <i>f</i>(<i>x</i>) = '+fafIn('faf-fx','l’expression de f(x)','faf-expr')+' = 0')
+      +fafPuce('On résout : <i>f</i>(<i>x</i>) = '+fafIn('faf-fa','le coefficient de x dans f(x)')+'<i>x</i> '+fafIn('faf-fb','le nombre ajouté dans f(x), écrit avec son signe')+' = 0')
       +fafEqHTML(q,0);
   }
   $('fafHost').innerHTML=h;
@@ -94052,7 +94052,8 @@ function fafPourquoi(q, subs){
     case 'c0': return 'Pour calculer f(0), on remplace x par 0.';
     case 'c1': return 'f(0) = '+fafNb(q.a)+' × 0 '+(q.b<0?'−':'+')+' '+n+' = '+fafNb(q.b)+'.';
     case 'gr': return 'L’antécédent de 0 se lit là où la droite coupe l’axe des abscisses : x = '+fafNb(fafRac(q))+'.';
-    case 'fx': return 'On recopie l’expression de f(x) : '+fafExprT(q)+'.';
+    case 'fa': return 'Dans f(x) = '+fafExprT(q)+', le nombre devant x est '+fafNb(q.a)+' (avec son signe).';
+    case 'fb': return 'Dans f(x) = '+fafExprT(q)+', le nombre ajouté est « '+fafSigne(q.b)+' » : on l’écrit avec son signe.';
   }
   return '';
 }
@@ -94146,7 +94147,7 @@ function ctxFaf(q){
   else if(P==='gra') c+='Il place les sept points du tableau de valeurs, colonne par colonne, sur un repère ; un point faux est rouge et il doit le reprendre. Puis il dit que la représentation graphique est une droite. ';
   else if(P==='tsv') c+='Il complète, à l’aide de la droite, le tableau de variation (une flèche) et de signes (la valeur où f(x) s’annule, les signes de part et d’autre). ';
   else if(P==='im0') c+='Il lit l’image de 0 sur la droite (là où elle coupe l’axe des ordonnées), puis la calcule : f(0) = a × 0 + b. ';
-  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), recopie l’expression de f(x), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
+  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), écrit f(x) = … x … = 0 (le coefficient, puis le nombre avec son signe), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
   c+='Réponses attendues, STRICTEMENT SECRÈTES : a = '+q.a+', b = '+q.b+' ; '+tab+' ; f(x) = 0 pour x = '+String(fafRac(q)).replace('.',',')
     +' ; f est '+(q.a>0?'croissante':'décroissante')+(P==='ant'?' ; l’antécédent de '+k+' est '+q.k:'')+'. '
     +'Méthode enseignée : un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe au dénominateur. '
