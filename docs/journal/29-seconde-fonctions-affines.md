@@ -1,0 +1,74 @@
+# Seconde — fonctions affines (thème 11)
+
+## {fonction-affine-exemple} — l'exemple 1 de la fiche, question par question (11.1, Seconde v778, décembre 2026)
+
+**La demande** (Turquet, décembre 2026), sur la fiche « I. Définition » (la
+fonction affine f(x) = 2x − 1, son tableau de valeurs et ses bulles « + … »,
+l'antécédent de 3 résolu avec flèche et accolade, le repère à compléter, le
+tableau de variation et de signes, l'image et l'antécédent de 0) : « en
+seconde créer un thème fonction affine et faire un exercice comme le pdf avec
+les flèches. Pour le graphique on mettra le tableau de valeurs à côté du
+graphique ou au-dessus et on demandera de placer les points colonne par
+colonne. Quand le point est faux le mettre en rouge et ne pas passer au point
+suivant (on fera comme dans l'exercice 8.4.14 question 1). Pour le tableau de
+signes et de variation on fera comme l'exercice 1.3 de Terminale. » Thème 11
+ajouté EN DERNIER : rien n'est renuméroté. Kind `faf`.
+
+**Une question par partie de la fiche, sur la même fonction** (`q.p`,
+`FAF_PARTIES`) : la définition, le tableau de valeurs, un antécédent par le
+calcul, le repère, le tableau de variation et de signes, l'image de 0,
+l'antécédent de 0. Sept questions ; la coupe d'un devoir garde les premières ;
+« Questions » au-delà de 7 ajoute une seconde fonction (`dmNbQuestions`,
+`distincte()` sur (a, b)). Le barème compte les cases (`fafCases`, que
+`dmPoidsQuestion` lit pour la coupe).
+
+**Le tirage** : a = ±2, b ∈ {±1, ±2, ±3}. La racine −b/a se lit sur le repère
+(entière ou demi-entière : « 0,5 », « 1/2 » se valent) et les sept images
+tiennent dans un repère de hauteur raisonnable. Le nombre dont on cherche
+l'antécédent (question 3) est l'image d'un x du tableau, ni 0 ni la racine.
+On range a, b, k, la partie et les points posés (`q.pl`), jamais les réponses.
+
+**Les flèches de la fiche** sont un SVG posé par-dessus, mesuré sur les
+positions RENDUES (`fafTracer`, la recette d'`eqfTracer`) et retracé au
+redimensionnement, à l'arrivée des polices, à chaque frappe et après la
+correction : à la définition, de a et b de la formule vers leurs mots, puis de
+−2 et −3 de l'exemple vers leurs cases (attribut `data-fl` : la source nomme
+sa cible) ; sous le tableau de valeurs, les bulles « + … » posées entre deux
+colonnes (leur `left` se calcule sur les colonnes rendues, dans le conteneur
+qui défile sur un écran étroit) et leurs deux traits en pointillés ; dans les
+résolutions, le moteur du 9.3 (classes `eqf-*` partagées) : le terme entouré
+passe sur une flèche vers la case de la ligne 2, l'accolade descend vers
+« Donc : ax = … », le facteur entouré descend au dénominateur, le numérateur
+recopie la ligne du dessus (`faf-mn`, `.hors-note`).
+
+**La ligne 2 de la fiche écrit le signe** (« 2x = 3 … » : l'élève écrit
+« + 1 ») : la case attend le terme AVEC son signe, et le pourquoi le dit si
+le signe manque. Elle offre « + » au pavé (`data-pave-plus`).
+
+**Une case de calcul accepte un calcul suivi de son résultat** (la règle des
+résolutions d'équation) : « −9 + 3 = −6 », « −6/−2 = 3 » (`eqxNum`), et
+grandit avec ce qu'on y écrit (`fafGrandir`). Une parenthèse autour d'un
+négatif se pardonne dans le tableau : « (−3) ».
+
+**Le repère (question 4)** : le tableau de valeurs AU-DESSUS du repère, la
+colonne en cours surlignée, une troisième rangée « Point placé ». Un clic pose
+le point au nœud le plus proche (`fafClicRepere`) : faux, il est ROUGE, la
+consigne le dit et la colonne ne change pas (le geste du 8.4.14, question a) ;
+juste, il est noir, la case de la rangée reçoit ✓ et la colonne suivante
+s'allume (`fafCourant` : la première colonne dont le point n'est pas juste).
+Les sept points posés, la droite se trace. Chaque point est une réponse
+comptée (`.pts-case` sur sa case de la rangée) ; vérifiée avant la fin, la
+question montre en vert les points qui manquent et la droite. Puis « La
+représentation graphique est une … » (liste).
+
+**Le tableau de variation et de signes (question 5)** : la géométrie du 1.3 de
+la Terminale (`lv-vartbl2`, menu ↗/↘ au milieu de la bande, flèche dessinée
+par `lvArrowSVG`), en un seul tableau comme sur la fiche : la rangée x (−∞,
+la valeur où f s'annule à choisir, +∞), la variation (une flèche de −∞ à +∞),
+le signe (deux listes, le 0 sous la racine). Le badge vert d'une liste de la
+bande se cale à côté d'elle, comme au 1.3.
+
+**Vu à la capture** (Chromium, 1 280 px) : des espaces entre « f », « ( »,
+« x » et « ) » dans les phrases à puces — la ligne était un `inline-flex`, dont
+chaque morceau de texte devient un élément espacé ; elle est redevenue du
+texte. La liste de la racine coupait « −1,5 » : colonne élargie.
