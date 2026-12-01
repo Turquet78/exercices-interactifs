@@ -1,0 +1,49 @@
+# Première — fonctions affines (thème 9)
+
+## {expression-affine-graphique} — l'expression lue sur la droite (9.1, Première v494, décembre 2026)
+
+**La demande** (Turquet, décembre 2026), sur une fiche jointe en image
+(« Exercice 1 : Déterminer graphiquement l'expression de la fonction affine
+dont on a tracé la courbe », trois repères, l'axe des ordonnées en rouge, deux
+flèches grises depuis le point de l'axe, deux cadres « L = … » et « h = … »,
+et f(x) = ⋯/⋯ x … sous chaque repère, des flèches en pointillés qui y mènent) :
+« en première dans fonctions affines faire un exercice comme l'image, avec des
+flèches et sur le dessin la largeur et la hauteur à compléter sur le dessin,
+les flèches qui indiquent où mettre les résultats dans l'expression de f(x).
+À la fin demander de compléter : le coefficient directeur de f(x) est … et
+l'ordonnée à l'origine de f(x) est … ». La Première n'avait pas de thème
+« Fonctions affines » : thème 9 ajouté EN DERNIER, rien n'est renuméroté.
+Kind `eag`.
+
+**Une question = une droite**, comme un repère de la fiche. Le repère va de
+−4 à 5 en abscisse et de −5 à 5 en ordonnée ; une marge blanche à droite
+(`EAG_G.MD`) reçoit le cadre « h = » quand L vaut 3. Les deux cadres sont des
+éléments HTML posés SUR le dessin en pourcentage de son repère
+(`eagCadres`) : L sous la flèche horizontale quand la droite monte, au-dessus
+quand elle descend — du côté où la droite ne passe pas —, décalé vers la
+droite (centre à x ≥ 1,3) pour ne pas mordre sur la droite à gauche de l'axe ;
+h à droite de la flèche verticale.
+
+**Les flèches en pointillés** (`eagFleches`) sont un SVG posé sur la zone,
+recalculé à chaque mise en page comme celles du 6.3 (`trdFleches`) : h → le
+numérateur (par la droite), L → le dénominateur (en contournant « f (x) = »
+par la gauche, entrée par le coin bas de la case — le premier jet entrait par
+la gauche et passait sur le « = », le second descendait tout droit et
+traversait la fraction), le point de l'axe → le terme constant (par la gauche,
+sous la ligne, puis vers le haut dans la case).
+
+**Le tirage** (`eagTirage`, par `distinctes()`, lit `dmNbQuestions`) : la
+forme suit le rang — L = 1 et la droite monte, L = 1 et elle descend, puis
+L = 2 ou 3 avec h non multiple de L —, et recommence au-delà de trois ;
+b ∈ [−3 ; 3] sans 0, b + h ∈ [−4 ; 4].
+
+**Le juge** (`eagCheck`) : huit cases. Une fraction se juge en paire — toute
+fraction égale à h/L est juste, sinon chaque étage est comparé à h et à L
+(`eagPaire`). Le terme constant de f(x) exige son signe (« +2 » ; « 2 » seul
+rougit, et le soutien le dit) — `data-pave-plus="+"` ; l'ordonnée à l'origine
+est un nombre sans exigence de signe. Dans une fraction, la correction écrite
+à côté d'une case casserait les étages : la case fausse rougit et la bonne
+fraction s'écrit en vert APRÈS la fraction (`.eag-frac-cor`).
+
+**Le rappel** (`RAP_EAG`) écrit ses fractions en `\(\frac{h}{L}\)` : le banc
+principal a rougi au premier jet sur « 3/2 » en prose.
