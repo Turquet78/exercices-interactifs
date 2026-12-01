@@ -77,3 +77,17 @@ fraction s'écrit en vert APRÈS la fraction (`.eag-frac-cor`).
 
 **Le rappel** (`RAP_EAG`) écrit ses fractions en `\(\frac{h}{L}\)` : le banc
 principal a rougi au premier jet sur « 3/2 » en prose.
+
+**Puis « l » minuscule, et des flèches écartées** (Turquet, décembre 2026,
+v496, deux captures jointes) : « mettre l minuscule plutôt que L pour la
+largeur ; faire en sorte que les flèches ne soient pas trop proches ». Tout ce
+que l'élève et le modèle lisent dit « largeur l » (cadre, consigne, rappel,
+correction, contexte, questions proposées) ; l'identifiant `eag-L` et le champ
+`q.L` ne changent pas — un brouillon en pause se reprend. La flèche l → le
+dénominateur partait du bas du cadre l, à quelques pixels du point de l'axe,
+et longeait puis croisait celle du point → le terme constant. Elles sont
+devenues deux courbes lisses par des points (`lisse`, Catmull-Rom) : celle de
+l, INTÉRIEURE, descend à droite de l'axe et contourne « f (x) = » au plus
+près ; celle du point, EXTÉRIEURE, part vers la gauche, descend ~95 px plus
+loin et passe sous la ligne — elles ne se croisent plus. Retenue à 8 px du
+bord de la zone : sur un téléphone, la boucle sortait de l'écran.
