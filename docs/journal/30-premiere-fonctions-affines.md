@@ -78,9 +78,25 @@ fraction s'écrit en vert APRÈS la fraction (`.eag-frac-cor`).
 **Le rappel** (`RAP_EAG`) écrit ses fractions en `\(\frac{h}{L}\)` : le banc
 principal a rougi au premier jet sur « 3/2 » en prose.
 
-## Les pointillés du 9.2 refaits en couloirs (Première v496, décembre 2026)
+**Puis « l » minuscule, et des flèches écartées** (Turquet, décembre 2026,
+v496, deux captures jointes) : « mettre l minuscule plutôt que L pour la
+largeur ; faire en sorte que les flèches ne soient pas trop proches ». Tout ce
+que l'élève et le modèle lisent dit « largeur l » (cadre, consigne, rappel,
+correction, contexte, questions proposées) ; l'identifiant `eag-L` et le champ
+`q.L` ne changent pas — un brouillon en pause se reprend. La flèche l → le
+dénominateur partait du bas du cadre l, à quelques pixels du point de l'axe,
+et longeait puis croisait celle du point → le terme constant. Elles sont
+devenues deux courbes lisses par des points (`lisse`, Catmull-Rom) : celle de
+l, INTÉRIEURE, descend à droite de l'axe et contourne « f (x) = » au plus
+près ; celle du point, EXTÉRIEURE, part vers la gauche, descend ~95 px plus
+loin et passe sous la ligne — elles ne se croisent plus. Retenue à 8 px du
+bord de la zone : sur un téléphone, la boucle sortait de l'écran.
+## Les pointillés du 9.2 refaits en couloirs (Première v497, décembre 2026)
 
-**La demande** (Turquet, avec deux captures du 9.2) : que les flèches en
+**La demande** (Turquet, avec deux captures du 9.2, faite en même temps à
+deux sessions : l'une a livré la v496 ci-dessus, l'autre ce tracé, qui la
+remplace à la reprise de `main` — le « l » minuscule de la v496 est gardé,
+le 9.3 compris) : que les flèches en
 pointillés « ne soient pas trop proches quelquefois entre elles, ni trop
 proches de la case L = … à compléter, ni qu'elles passent par l'écriture
 f(x) = ». Les courbes de Bézier du premier jet (une par flèche, ses points de
@@ -118,7 +134,7 @@ droite qui descend) où le pointillé de L passait à 11 px du cadre h : le
 départ sous le cadre L serrait trop son bord gauche (`L.l + 8` → `L.l + 4`).
 Passé aussi à 600, 768 et 1024 px, hors banc : zéro défaut.
 
-## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v496, décembre 2026)
+## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v497, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice comme le 9.2 où
 il y a deux points sur la droite et on demande de tracer la flèche largeur
