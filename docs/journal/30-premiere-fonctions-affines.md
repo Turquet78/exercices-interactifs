@@ -91,12 +91,44 @@ l, INTÉRIEURE, descend à droite de l'axe et contourne « f (x) = » au plus
 près ; celle du point, EXTÉRIEURE, part vers la gauche, descend ~95 px plus
 loin et passe sous la ligne — elles ne se croisent plus. Retenue à 8 px du
 bord de la zone : sur un téléphone, la boucle sortait de l'écran.
-## Les pointillés du 9.2 refaits en couloirs (Première v498, décembre 2026)
+
+## {fonction-affine-exemple} — l'exemple de la fiche, porté du 11.1 de la Seconde (9.3, Première v498, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « mets cet exercice en première
+aussi », du 11.1 de la Seconde. Ajouté EN DERNIER au thème 9 : rien ne se
+renumérote. Le moteur, le tirage, les flèches, le repère point par point et le
+tableau de variation et de signes sont ceux de la Seconde : leur chronique vit
+dans `docs/journal/29-seconde-fonctions-affines.md`.
+
+**Ce qui change en Première.** La note est à la question (un point par
+question parfaite, « Exercices parfaits », `maxScore` = nombre de questions),
+comme le reste du niveau ; les boutons d'aide IA sont posés par l'enveloppe
+des rendus (`iaBoutons`), pas par `conseilInlineBtn()` ; l'énoncé est un
+`.enonce`. La Première n'avait ni les lectures de calcul de la Seconde
+(`eqx*`) ni la flèche du tableau (`lvArrowSVG`) : elles viennent avec le
+moteur, renommées `fax*` et `fafFlecheVar` (copies : rien ne les relie aux
+originaux). Les feuilles de styles de la Seconde que le moteur emploie
+(`.rel-in`, `.tvi-sel`, `.eqf-*`, `.lv-vartbl2` et la bande des flèches) sont
+copiées dans le bloc du 9.3.
+
+**Vu à la capture** (Chromium) : au premier jet, toute la page était sans
+mise en forme après le bloc — la règle `.eqf-g` de la Seconde s'écrit sur
+DEUX lignes, la copie n'en avait pris que la première, et l'accolade ouverte
+avalait la suite (le piège du « bloc CSS tronqué »). Accolades recomptées
+(115 / 115).
+
+**Ce que la note ne voit pas.** Au repère, chaque point posé porte
+`.pts-case`, que le `ptsEcran()` de la Première ne compte pas : « 1 case
+juste sur 1 » s'affiche sous la question 4. La note de la question n'en
+dépend pas (elle exige tous les points justes), ni celle d'une évaluation à
+crédit partiel autrement que par ces sept points absents du compte.
+
+## Les pointillés du 9.2 refaits en couloirs (Première v499, décembre 2026)
 
 **La demande** (Turquet, avec deux captures du 9.2, faite en même temps à
 deux sessions : l'une a livré la v496 ci-dessus, l'autre ce tracé, qui la
 remplace à la reprise de `main` — le « l » minuscule de la v496 est gardé,
-le 9.3 compris) : que les flèches en
+le 9.4 compris) : que les flèches en
 pointillés « ne soient pas trop proches quelquefois entre elles, ni trop
 proches de la case L = … à compléter, ni qu'elles passent par l'écriture
 f(x) = ». Les courbes de Bézier du premier jet (une par flèche, ses points de
@@ -134,7 +166,7 @@ droite qui descend) où le pointillé de L passait à 11 px du cadre h : le
 départ sous le cadre L serrait trop son bord gauche (`L.l + 8` → `L.l + 4`).
 Passé aussi à 600, 768 et 1024 px, hors banc : zéro défaut.
 
-## {expression-affine-fleches} — tracer la largeur et la hauteur (9.3, Première v498, décembre 2026)
+## {expression-affine-fleches} — tracer la largeur et la hauteur (9.4, Première v499, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice comme le 9.2 où
 il y a deux points sur la droite et on demande de tracer la flèche largeur
@@ -144,7 +176,8 @@ que la flèche n'est pas réussie, ne pas passer à la suite. Il faut ensuite
 que l'exercice se présente de la même façon [que le 9.2], avec L et h à
 compléter à côté des flèches et l'expression de f(x) à compléter en bas du
 dessin avec des flèches pour indiquer l'emplacement des nombres. » Ajouté EN
-DERNIER au thème 9 : rien ne se renumérote.
+DERNIER au thème 9, après le 9.3 ({fonction-affine-exemple}, fusionné
+pendant l'attente d'une place) : rien ne se renumérote.
 
 **Le même moteur** : kind `eag`, même écran, même tirage, même juge ;
 l'identité vit sur `test.qId` (`EAGF_ID`, `eagFl()`), comme les familles du

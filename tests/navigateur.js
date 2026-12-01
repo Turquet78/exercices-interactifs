@@ -22335,7 +22335,7 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
-    /* ---- 11 tervicies. Au 9.2 et au 9.3 (Première), les flèches en pointillés et le tracé ----
+    /* ---- 11 tervicies. Au 9.2 et au 9.4 (Première), les flèches en pointillés et le tracé ----
        Demande de Turquet (décembre 2026), deux captures du 9.2 à l'appui : les
        flèches en pointillés qui mènent de L, de h et du point de l'axe à
        f (x) = □/□ x □ passaient sur « f (x) = », se serraient l'une contre
@@ -22345,10 +22345,10 @@ if(require.main === module) (async () => {
        téléphone : deux pointillés jamais à moins de 14 px, aucun à moins de
        6 px de « f (x) = », du x ou d'une case qui n'est pas la sienne, ni à
        moins de 12 px d'un cadre L ou h qui n'est pas le sien ; chacun part de
-       son cadre et arrive à sa case. Puis le 9.3 : une flèche fausse rougit,
+       son cadre et arrive à sa case. Puis le 9.4 : une flèche fausse rougit,
        un indice s'écrit, la suite reste fermée ; les deux flèches justes —
        glissée, puis touchée départ et arrivée — ouvrent la question du 9.2. */
-    titre('11 tervicies. AU 9.2 ET AU 9.3, LES POINTILLÉS VERS f (x), ET LES DEUX FLÈCHES TRACÉES');
+    titre('11 tervicies. AU 9.2 ET AU 9.4, LES POINTILLÉS VERS f (x), ET LES DEUX FLÈCHES TRACÉES');
     {
       const MESURE = (() => {
   const formes = [];
@@ -22395,7 +22395,7 @@ if(require.main === module) (async () => {
         s = await ouvrir(chromium, ml, { viewport: { width: largeur, height: 900 } });
         const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['expression-affine-graphique'] && !!TESTS['expression-affine-fleches']);
         if(!present){
-          ignorer('au 9.2 et au 9.3, les pointillés ne se croisent pas et ne passent ni sur « f (x) = » ni contre les cadres', 'ce niveau n\'a pas les 9.2 et 9.3 (Première)');
+          ignorer('au 9.2 et au 9.4, les pointillés ne se croisent pas et ne passent ni sur « f (x) = » ni contre les cadres', 'ce niveau n\'a pas les 9.2 et 9.4 (Première)');
           await s.nav.close(); s = null; break;
         }
         const p = s.page;
@@ -22412,7 +22412,7 @@ if(require.main === module) (async () => {
             r.n > 50 && r.defauts.length === 0, r.defauts.length + ' défaut(s) : ' + r.defauts.slice(0, 4).join(' | '));
         }
         if(largeur === 1280){
-          /* le tracé du 9.3, au geste de l'élève */
+          /* le tracé du 9.4, au geste de l'élève */
           await ouvrirExo('expression-affine-fleches');
           const q = await p.evaluate(() => test.questions[test.idx]);
           const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
@@ -22439,20 +22439,20 @@ if(require.main === module) (async () => {
             R.fin = await etat();
           }catch(e){ souci = e.message; }
           const dit = souci || JSON.stringify(R);
-          verifier('au 9.3, avant le tracé : ni case ni « Vérifier », la suite est fermée',
+          verifier('au 9.4, avant le tracé : ni case ni « Vérifier », la suite est fermée',
             R.debut && R.debut.etape === 0 && R.debut.cases === 0 && !R.debut.verifier, dit);
-          verifier('au 9.3, une largeur trop longue rougit, dit pourquoi, et la suite reste fermée',
+          verifier('au 9.4, une largeur trop longue rougit, dit pourquoi, et la suite reste fermée',
             R.loin && R.loin.etape === 0 && R.loin.rouge && /trop loin/.test(R.loin.consigne) && R.loin.cases === 0, dit);
-          verifier('au 9.3, une largeur tracée à l\'envers rougit et le dit',
+          verifier('au 9.4, une largeur tracée à l\'envers rougit et le dit',
             R.envers && R.envers.etape === 0 && R.envers.rouge && /mauvais sens/.test(R.envers.consigne), dit);
-          verifier('au 9.3, la largeur juste efface le rouge et passe à la hauteur',
+          verifier('au 9.4, la largeur juste efface le rouge et passe à la hauteur',
             R.largeur && R.largeur.etape === 1 && !R.largeur.rouge && R.largeur.cases === 0, dit);
-          verifier('au 9.3, une hauteur penchée rougit (« verticale ») et la suite reste fermée',
+          verifier('au 9.4, une hauteur penchée rougit (« verticale ») et la suite reste fermée',
             R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
-          verifier('au 9.3, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
+          verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
             R.fin && R.fin.etape === 2 && R.fin.cases === 8 && R.fin.verifier, dit);
         }
-        verifier('les 9.2 et 9.3 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+        verifier('les 9.2 et 9.4 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
         await s.nav.close(); s = null;
       }
     }
