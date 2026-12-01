@@ -115,7 +115,8 @@ téléphone.
 des cadres noirs ». Les bords du tableau de valeurs (`.faf-tab`) et du tableau
 lu des questions 3 et 4 (`.faf-lu`) étaient à la couleur du quadrillage
 (`--grid`), presque invisibles sur le papier quadrillé de la page : ils sont
-à l'encre (`--ink`). Le même jour, l'exercice est porté en Première (9.3,
+à l'encre (`--ink`) — et celui du 11.2 avec eux, qui porte la même classe
+(« en seconde dans le 11.2 mettre les cadres du tableau en noir aussi »). Le même jour, l'exercice est porté en Première (9.3,
 `docs/journal/30-premiere-fonctions-affines.md`) avec ces cadres.
 Le même jour, seul le coefficient de x est entouré quand il descend au
 dénominateur (« Donc : (2)x = … ») — la règle et son relevé dans
