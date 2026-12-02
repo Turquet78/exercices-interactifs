@@ -1397,9 +1397,11 @@ alors le « x = » de la ligne 4 pour gagner le dénominateur.
 * **Le contrôle** (banc navigateur, section 9, en entraînement, rien à
   déclarer) : « aucune flèche ne passe sur une écriture ». Une flèche est un
   trait d'un calque SVG posé en absolu sur l'écran qui finit sur une POINTE
-  (forme pleine de moins de 30 px qui touche un de ses bouts, ou un marker) :
-  les branches d'un arbre de probabilités (Terminale 6.2.1, 6.3.1), qui
-  portent leurs cases exprès, n'en sont pas. Le trait est échantillonné tous
+  (forme pleine de moins de 30 px qui touche un de ses bouts, ou un marker).
+  Une case INCLINÉE se mesure tournée : aux arbres de la Terminale (6.2.1,
+  6.3.1), les probabilités longent leurs branches, penchées ; leur boîte
+  englobante, droite et plus grande, touchait la flèche — le premier relevé
+  les accusait à tort. Le trait est échantillonné tous
   les 2 px contre l'encre des caractères (moins 22 %) et les cases ; ce que
   touchent son départ et son arrivée (6 px) est exclu, avec tout le texte de
   son élément.
