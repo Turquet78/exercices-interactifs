@@ -1037,3 +1037,73 @@ signe » et le contrôle relevait le coefficient de x à côté de la constante.
 Seul compte un nom sans « … ».
 Au premier passage : la Seconde n'avait rien à corriger, la Première le seul
 6.3, la Terminale six cases (`docs/journal/14-terminale.md`).
+
+**En entraînement, une erreur de signe SEULE se corrige par l'élève — dans
+TOUS les exercices** (`#signe-indice`, fin de fichier, les trois niveaux ;
+demande de Turquet, décembre 2026 : « en mode entraînement quand c'est une
+erreur de signe seulement, laisser l'élève se corriger en mettant les
+indices là où il y a un problème »). Une copie juste à un signe près était
+corrigée comme une copie fausse : la correction verte s'écrivait, la
+question était perdue pour une faute que l'élève aurait vue seul.
+
+Ce que voit l'élève : rien n'est compté, la question reste ouverte, ses
+saisies restent dans leurs cases, chaque case en cause s'entoure d'orange
+avec « signe ? » au-dessus, le curseur va dans la première, et un message
+dit « Attention au signe : corrige la case entourée d'orange, puis
+revérifie. » Taper dans la case retire son indice. La vérification suivante
+de la même question est ORDINAIRE : un seul indice par question (et par
+bouton de vérification — une question vérifiée ligne par ligne en a un par
+ligne), sinon l'indice deviendrait un jeu d'essais. Une nouvelle séance
+repart à zéro (la clé porte `test.startTime`).
+
+Comment, sans toucher aux centaines de juges. Chaque exercice a le sien ;
+aucun ne dit « j'attendais −3 ». La porte, en capture sur le document,
+prend une PHOTO avant que la vérification parte (`JSON` de `test`,
+`captureBoxes()`, la valeur de chaque case, la clé du bouton), laisse
+partir la VRAIE vérification, et regarde à la fin du trajet du clic
+(un écouteur posé sur `window`, en remontée — avant que la page ne se
+peigne). Les cases que l'élève avait remplies et qui sont maintenant
+fausses (`bad`, ou `sol` : leur correction écrite dedans) sont les
+suspectes. Si la correction que la page a écrite pour l'une d'elles —
+dans la case, ou juste à côté (`.sol`, `.mf-cor`) — est l'OPPOSÉ de la
+saisie, et qu'aucune autre ne contredit, la porte REJOUE la question sous
+garde : la photo remise par le geste même de la reprise
+(`afficherQuestionEnCours()`, `remettreSaisies()`, sortis de
+`resumeTest()` pour être partagés — deux copies auraient divergé), les
+suspectes aux signes retournés, la même vérification. Juste partout (aucune
+marque `bad`/`sol` visible) : c'était le signe seul — la photo revient, et
+l'indice. Sinon la vraie vérification est rejouée telle quelle : l'élève
+voit la correction qu'il aurait vue. « Sous garde » : `sb.from` rend un
+refus, `autoSave` et `toast` se taisent — la vraie vérification est déjà
+partie, une seconde écriture serait un doublon. Après l'indice,
+`autoSave()` réécrit le brouillon de la question rouverte.
+
+Deux pièges, tous deux rencontrés au premier essai :
+* **`click()` ne fait rien sur un bouton dont un clic est en cours** (le
+  drapeau « click in progress » du DOM). La première version arrêtait le
+  clic et le relançait par `b.click()` : rien ne partait, et la porte
+  regardait une page jamais vérifiée. Les clics rejoués passent par
+  `dispatchEvent(new MouseEvent('click'))`.
+* **Une case qui reçoit le curseur se dépouille de ses couleurs** (la case
+  où l'élève écrit ne se colore pas) : le curseur d'abord, la classe
+  `signe-a-revoir` ensuite.
+
+Hors champ, et c'est voulu : le soutien (il ne corrige pas), l'évaluation,
+le rejeu, une question chronométrée (`test.qDeadline`), une feuille libre
+ou une ardoise, une liste ou un choix faux, une case dont la correction ne
+s'écrit nulle part (une opération posée), zéro (pas de signe). « Passer à
+la suite » du soutien (`#passer-soutien`) coupe la porte le temps de son
+clic (`indiceSigneMuet`). Les bancs la coupent par
+`window.indiceSigneActif=false` (`tests/harnais.js`, `ouvrir()`).
+
+Le banc, `tests/signe.js` (action, travail « pause ») : sur CHAQUE exercice
+du menu, (1) le RETOUR forcé (`window.indiceSigneForcer`) — une copie de
+« 3 », la porte prend toute case fausse pour une erreur de signe ; exigé :
+ni réponse ni point de plus, la question ouverte, le même écran, chaque
+saisie à sa place, la figure inchangée (ses tracés SVG comptés), les cases
+entourées, rien qui bouge 2,5 s plus tard, puis la vérification suivante
+corrige ; (2) la RECONNAISSANCE vraie — la même séance relancée (tirage à
+graine), chaque case fausse remplie de la correction que la page avait
+écrite, une seule à l'opposé : l'indice doit venir, et la case remise au
+bon signe, la copie est juste. Un exercice où la porte ne s'applique pas
+est compté hors champ ; une reconnaissance manquée est listée.

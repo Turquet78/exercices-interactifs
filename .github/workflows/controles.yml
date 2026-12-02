@@ -325,3 +325,9 @@ jobs:
       - name: ${{ matrix.niveau }} — la sortie garde l'exercice, la reprise demande continuer ou recommencer
         if: env.CONCERNE == 'true'
         run: node tests/sortie.js ${{ matrix.niveau }}
+      # En entraînement, une erreur de signe seule se corrige par l'élève
+      # (#signe-indice, décembre 2026) : la vérification défaite sur chaque
+      # exercice du menu, sans rien perdre, et de vraies erreurs reconnues.
+      - name: ${{ matrix.niveau }} — une erreur de signe seule se corrige par l'élève
+        if: env.CONCERNE == 'true'
+        run: node tests/signe.js ${{ matrix.niveau }}

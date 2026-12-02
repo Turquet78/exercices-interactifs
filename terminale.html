@@ -5059,7 +5059,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=558;
+const APP_VERSION=559;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8184,8 +8184,16 @@ async function resumeTest(mode){
   recoveryRowId=row.id; recoveryClosed=false; pausedRows[mode]=null;   // on réutilise cette ligne pour la suite de l'auto-enregistrement
   const draft=d._boxes;          // saisies en cours à remettre dans les cases
   rehydrateQuestions();          // recrée les fonctions des graphes (SV, tangente)
-  if(!afficherEcranDe(test.kind)){ toast('Reprise impossible — on recommence.','err'); recoveryRowId=null; recoveryClosed=false; TESTS[currentTestId].start(); return; }
+  if(!afficherQuestionEnCours()){ toast('Reprise impossible — on recommence.','err'); recoveryRowId=null; recoveryClosed=false; TESTS[currentTestId].start(); return; }
   if(suite){ test.locked=true; toast('Question déjà corrigée : on passe à la suivante.','ok'); window[suite](); return; }   /* ni les cases ni le verdict ne reviennent : la question est faite */
+  remettreSaisies(draft);
+}
+/* REDESSINER LA QUESTION EN COURS, PUIS Y REMETTRE LES SAISIES — le geste de
+   la reprise, sorti de resumeTest() pour être partagé : l'indice d'une erreur
+   de signe (#signe-indice, fin de fichier) défait une vérification par le
+   même chemin. Une seule table, un seul geste : deux copies divergeraient. */
+function afficherQuestionEnCours(){ return afficherEcranDe(test.kind); }
+function remettreSaisies(draft){
   restoreBoxes(draft);   // et on recolore les cases déjà complètes
   if(test.kind==='apc'){ apcPreparer(test.questions[test.idx]);   /* les étapes de la résolution suivent la ligne P(B) remise en place */
     document.querySelectorAll('#scr-apc .apf-in').forEach(sa2Ajuster); }   /* les cases des arbres reprennent la largeur de leur saisie */
@@ -50968,9 +50976,9 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     const b=boutons(scr).find(estVerifier); if(!b) return false;
     const ancien=document.getElementById(ID); if(ancien) ancien.remove();
     const cv=window.confirmerCasesVides;
-    passe=true; prete=true; currentMode='train'; window.confirmerCasesVides=false;
+    passe=true; prete=true; currentMode='train'; window.confirmerCasesVides=false; window.indiceSigneMuet=true;   /* ni la boîte des cases vides, ni l'indice de signe (#signe-indice) : l'élève a choisi de voir la correction */
     try{ b.click(); }
-    finally{ window.confirmerCasesVides=cv; passe=false; }
+    finally{ window.confirmerCasesVides=cv; window.indiceSigneMuet=false; passe=false; }
     /* une vérification peut répondre EN DIFFÉRÉ (relue par l'IA) : le mode
        entraînement tient jusqu'à ce que la question soit corrigée (verrou,
        bouton pour avancer, autre écran), au geste suivant de l'élève, ou au
@@ -51010,6 +51018,328 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     if(passe || e.key!=='Enter' || !enSoutien()) return;
     const t=e.target; if(!t || !t.closest || !t.closest('section.screen')) return;
     plusTard();
+  }, true);
+})();
+</script>
+<style>
+/* l'indice d'une erreur de signe (#signe-indice) : la case s'entoure d'orange,
+   une étiquette « signe ? » se pose au-dessus — ni rouge (rien n'est compté
+   faux), ni l'ambre pointillé des cases oubliées (#confirmer-vides) */
+.signe-a-revoir{outline:3px solid #EA7A12!important;outline-offset:2px;background-color:#FFF4E6!important}
+.signe-bulle{position:fixed;z-index:2147482000;pointer-events:none;white-space:nowrap;background:#FFF4E6;color:#9A3C06;border:2px solid #EA7A12;border-radius:9px;padding:0 6px;font-weight:800;font-size:.8rem;line-height:1.45;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+</style>
+<script id="signe-indice">
+/* EN ENTRAÎNEMENT, UNE ERREUR DE SIGNE SEULE SE CORRIGE PAR L'ÉLÈVE (demande
+   de Turquet, décembre 2026 : « quand c'est une erreur de signe seulement,
+   laisser l'élève se corriger en mettant les indices là où il y a un
+   problème »). Une copie juste à un signe près était corrigée comme une copie
+   fausse : la correction verte s'écrivait, la question était perdue pour une
+   faute que l'élève aurait vue seul.
+   Désormais, en mode entraînement, quand « Vérifier » / « Revérifier » /
+   « Valider » (ou Entrée) ne trouve fausses que des cases dont le SIGNE seul
+   est faux, la vérification est défaite : rien n'est compté, la question
+   reste ouverte, les saisies de l'élève restent dans leurs cases, et chaque
+   case en cause s'entoure d'orange, une étiquette « signe ? » au-dessus. La
+   vérification suivante de la même question est ordinaire : un seul indice
+   par question (et par bouton de vérification), sinon l'indice deviendrait un
+   jeu d'essais.
+   UNE SEULE PORTE, rien à déclarer, et AUCUN JUGE TOUCHÉ : le juge de
+   chaque exercice décide. La porte laisse partir la vraie vérification, puis
+   regarde : les cases que l'élève avait remplies et qui sont maintenant
+   fausses (bad, ou sol : leur correction écrite). Si la correction lue à côté
+   de l'une d'elles est l'opposé de la saisie, elle REJOUE la question, sous
+   garde (base, enregistrement, messages coupés) : la photo d'avant (test,
+   saisies) remise par le geste de la reprise — afficherQuestionEnCours() et
+   remettreSaisies(), les mêmes que resumeTest() —, les cases fausses aux
+   signes retournés, la même vérification. Si cette copie-là est juste
+   partout, c'était une erreur de signe seule : la photo d'avant revient, et
+   l'indice. Sinon la vraie vérification est rejouée, telle quelle, sous
+   garde : l'élève voit la correction qu'il aurait vue.
+   Hors champ : le soutien (il ne corrige pas), l'évaluation, le rejeu, une
+   question chronométrée, une feuille libre, un choix dans une liste, une
+   case dont la correction ne s'écrit nulle part — l'indice ne vient que là
+   où la page dit elle-même ce qu'elle attendait.
+   Les bancs coupent la porte (window.indiceSigneActif=false, posé avant la
+   page) ; tests/signe.js la rallume et l'éprouve sur chaque exercice. */
+(function(){
+  const SAISIES='input,textarea,select,math-field';
+  const TYPES_HORS=/^(hidden|checkbox|radio|button|submit|reset|file|range|color|image)$/i;
+  const FACULTATIF='.pose-fac,.hors-note,.dexp-facblock,.dq-mirror,.mp-carry,.carry1,.ret,.asp-ret,.sub-ret,.sub-retb,[data-facultatif]';
+  const GROUPES='.dexp2-sheet,.ardoise';
+  const HORS='#paveNum,#paveSup,math-keyboard,.ML__keyboard,.pave,#confirmVides';
+  const GARDE_TEST={qTimer:1,qRaf:1,qDeadline:1,qTotal:1,fbTimer:1,startTime:1};
+  let sonde=false;
+  const avertis=new Set();
+  function actif(){
+    if(window.indiceSigneActif===false || window.indiceSigneMuet) return false;
+    if(typeof currentMode==='undefined' || currentMode!=='train') return false;
+    try{ if(REJEU) return false; }catch(x){}
+    if(typeof enEvaluation==='function' && enEvaluation()) return false;
+    return true;
+  }
+  function estVerifier(b){ return !!b && !b.disabled && /^\s*(re)?(vérifier|valider)\b/i.test(b.textContent||''); }
+  function visible(e){
+    if(!e || !e.isConnected || !e.getClientRects().length) return false;
+    return getComputedStyle(e).visibility!=='hidden';
+  }
+  function valeur(e){
+    if(e.tagName==='MATH-FIELD'){ try{ return String((typeof e.getValue==='function' ? e.getValue() : e.value)||''); }catch(x){ return String(e.value||''); } }
+    return String(e.value==null ? '' : e.value);
+  }
+  function poser(e, v){
+    if(e.tagName==='MATH-FIELD'){ try{ if(typeof e.setValue==='function') e.setValue(v); else e.value=v; }catch(x){ e.value=v; } }
+    else e.value=v;
+  }
+  function reponse(e){
+    if(e.disabled || e.readOnly) return false;
+    if(e.hasAttribute('readonly') || e.hasAttribute('read-only') || e.getAttribute('aria-readonly')==='true') return false;
+    if(e.tagName==='INPUT' && TYPES_HORS.test(e.type||'')) return false;
+    if(e.closest(FACULTATIF) || e.closest(HORS)) return false;
+    return visible(e);
+  }
+  function cases(scr){ return [...scr.querySelectorAll(SAISIES)].filter(reponse); }
+  /* l'identité d'une case d'un rendu au suivant : son id, sinon son rang parmi
+     les cases sans id de même nature — le rendu d'une question est
+     déterministe, comme captureBoxes() le suppose */
+  function cle(e, scr){
+    if(e.id) return 'id:'+e.id;
+    const t=e.tagName.toLowerCase();
+    return t+':'+[...scr.querySelectorAll(t+':not([id])')].indexOf(e);
+  }
+  function trouver(c, scr){
+    if(c.indexOf('id:')===0){ const e=document.getElementById(c.slice(3)); return e && scr.contains(e) ? e : null; }
+    const i=c.indexOf(':'), t=c.slice(0,i), n=+c.slice(i+1);
+    return scr.querySelectorAll(t+':not([id])')[n]||null;
+  }
+  function faux(e){ const c=e.classList; return c.contains('bad') || c.contains('sol'); }
+  function ecran(){ return document.querySelector('section.screen.on'); }
+  function cleBouton(b){ return (b.getAttribute('onclick')||'')+'|'+(b.id||'')+'|'+(b.textContent||'').replace(/\s+/g,' ').trim(); }
+  function boutonRetrouve(scr, c){
+    const l=[...scr.querySelectorAll('button')].filter(function(b){ return visible(b) && estVerifier(b); });
+    const p=c.split('|');
+    return l.find(function(b){ return cleBouton(b)===c; })
+      || (p[0] ? l.find(function(b){ return (b.getAttribute('onclick')||'')===p[0]; }) : null)
+      || (p[1] ? l.find(function(b){ return b.id===p[1]; }) : null)
+      || (l.length===1 ? l[0] : null);
+  }
+  /* ---- le signe ---- */
+  function norm(v){
+    let s=String(v==null?'':v);
+    s=s.replace(/\\left|\\right|\\mathrm|\\text|\\displaystyle/g,'').replace(/\\[,;:! ]/g,'');
+    for(let k=0;k<3;k++) s=s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');
+    s=s.replace(/\\times|\\cdot|×/g,'*').replace(/[{}\s   ]/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');
+    s=s.replace(/^[→=:]+/,'').replace(/^\+/,'');
+    while(/^\((.*)\)$/.test(s) && equilibre(s.slice(1,-1))) s=s.slice(1,-1);
+    s=s.replace(/\((-?[0-9.]+)\)/g,'$1');
+    return s;
+  }
+  function equilibre(s){ let p=0; for(const c of s){ if(c==='(') p++; else if(c===')'){ p--; if(p<0) return false; } } return p===0; }
+  function nombre(s){
+    let m=/^(-?)(\d+(?:\.\d+)?)$/.exec(s); if(m) return (m[1]?-1:1)*parseFloat(m[2]);
+    m=/^(-?)(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(s); if(m && parseFloat(m[3])) return (m[1]?-1:1)*parseFloat(m[2])/parseFloat(m[3]);
+    return null;
+  }
+  function egal(a, b){
+    const x=norm(a), y=norm(b); if(!x || !y) return false;
+    if(x===y) return true;
+    const p=nombre(x), q=nombre(y);
+    return p!==null && q!==null && Math.abs(p-q)<1e-9*Math.max(1,Math.abs(p));
+  }
+  /* l'opposé d'une saisie : le signe de tête retourné ; rien pour zéro */
+  function oppose(v){
+    const s=String(v||'').trim(); if(!s) return null;
+    const m=norm(s); if(!/^[-+]?[0-9(.]/.test(m)) return null;   /* un nombre, une fraction, 2x… — pas un mot */
+    const n=nombre(m); if(n===0) return null;
+    if(/^[-−]/.test(s)) return s.replace(/^[-−]\s*/,'');
+    if(/^\+/.test(s)) return '-'+s.replace(/^\+\s*/,'');
+    return '-'+s;
+  }
+  /* la correction que la page a écrite pour une case : dans la case (sol), ou
+     juste à côté d'elle (un .sol, un .mf-cor) — sinon on ne sait pas */
+  function correctionLue(e){
+    if(e.classList.contains('sol')) return valeur(e);
+    const lire=function(s){ return s.tagName==='MATH-FIELD' || s.tagName==='INPUT' ? valeur(s) : (s.textContent||''); };
+    const est=function(s){ return s && s.classList && (s.classList.contains('sol') || s.classList.contains('mf-cor')); };
+    let s=e.nextElementSibling;
+    for(let k=0; s && k<3; k++, s=s.nextElementSibling){
+      if(est(s)) return lire(s);
+      if(s.matches(SAISIES)) break;
+    }
+    const p=e.parentElement, q=p && p.nextElementSibling;
+    if(est(q) && p.querySelectorAll(SAISIES).length===1) return lire(q);
+    return null;
+  }
+  /* ---- la photo d'avant, et son retour ---- */
+  function photo(scr, b){
+    if(typeof test==='undefined' || !test || test.locked || test.qDeadline) return null;
+    const cs=cases(scr); if(!cs.length) return null;
+    const bc=b ? cleBouton(b) : '';
+    const q=[typeof currentTestId!=='undefined'?currentTestId:'', test.kind, test.idx, test.levelIdx, test.startTime, bc].join('¦');
+    if(avertis.has(q)) return null;
+    let json; try{ json=JSON.stringify(test); }catch(x){ return null; }
+    return { ecran:scr.id, bouton:bc, q:q, json:json, fb:test.fbTimer,
+      boites:(typeof captureBoxes==='function' ? captureBoxes() : {}),
+      vals:cs.map(function(e){ return { c:cle(e,scr), v:valeur(e), tag:e.tagName, libre:!!e.closest(GROUPES) }; }),
+      rec:{ clos:recoveryClosed, id:recoveryRowId } };
+  }
+  function remettre(av){
+    const garde={}; Object.keys(GARDE_TEST).forEach(function(k){ garde[k]=test[k]; });
+    if(test.fbTimer && test.fbTimer!==av.fb){ clearTimeout(test.fbTimer); garde.fbTimer=av.fb; }
+    Object.keys(test).forEach(function(k){ delete test[k]; });
+    Object.assign(test, JSON.parse(av.json), garde);
+    test.locked=false;
+    if(typeof rehydrateQuestions==='function'){ try{ rehydrateQuestions(); }catch(x){} }
+    recoveryClosed=av.rec.clos; recoveryRowId=av.rec.id;
+    if(typeof bexpMasquer==='function'){ try{ bexpMasquer(); }catch(x){} }
+    afficherQuestionEnCours();
+    remettreSaisies(av.boites);
+    const scr=ecran(); if(!scr) return null;
+    /* chaque saisie remise passe par « input » : une étape que la saisie
+       ouvrait (l'étape facultative, un miroir) se rouvre comme sous les doigts */
+    av.vals.forEach(function(x){ const e=trouver(x.c, scr); if(!e) return;
+      if(valeur(e)!==x.v) poser(e, x.v);
+      if(x.v!==''){ try{ e.dispatchEvent(new Event('input',{bubbles:true})); }catch(y){} } });
+    return scr;
+  }
+  /* une vérification rejouée ne laisse rien partir : ni la base, ni le
+     brouillon, ni un message — la vraie est déjà partie */
+  function sousGarde(fn){
+    const t=window.toast, a=window.autoSave, cv=window.confirmerCasesVides;
+    const refus=function(){ return Promise.resolve({data:null,error:{message:'vérification rejouée (#signe-indice)'}}); };
+    const chaine={ insert:refus, update:refus, upsert:refus, delete:refus, eq:refus, single:refus, then:function(r){ return refus().then(r); },
+                   select:function(){ return chaine; }, order:function(){ return chaine; }, limit:refus, in:refus, neq:refus, match:refus };
+    let from=null;
+    window.toast=function(){}; window.autoSave=function(){}; window.confirmerCasesVides=false;
+    try{ if(sb && typeof sb.from==='function'){ from=sb.from; sb.from=function(){ return chaine; }; } }catch(x){}
+    sonde=true;
+    try{ return fn(); }
+    finally{ sonde=false; window.toast=t; window.autoSave=a; window.confirmerCasesVides=cv; if(from) sb.from=from; }
+  }
+  /* un clic rejoué : dispatchEvent, et non click() — click() ne fait rien
+     sur un bouton dont un clic est en cours de route */
+  function cliquer(b){ b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); }
+  function apres(av){
+    const dernier=window.indiceSigneDernier={ issue:'aucune' };
+    const scr=ecran(); if(!scr || scr.id!==av.ecran) return;
+    const fausses=[];
+    for(const x of av.vals){
+      if(!x.v.trim()) continue;
+      const e=trouver(x.c, scr); if(!e) return;
+      if(faux(e)) fausses.push(Object.assign({ e:e }, x));
+    }
+    if(!fausses.length) return;
+    dernier.issue='hors';
+    const autre=fausses.filter(function(x){ return x.libre || (x.tag!=='INPUT' && x.tag!=='MATH-FIELD') || !oppose(x.v); });
+    if(autre.length){ dernier.raison=autre.map(function(x){ return x.tag+' '+x.v; }).join(' ; ').slice(0,200); return; }
+    const force=window.indiceSigneForcer===true;
+    if(!force){
+      let un=false;
+      for(const x of fausses){
+        const c=correctionLue(x.e); if(c===null || !norm(c)) continue;
+        if(egal(c, oppose(x.v))) un=true; else { dernier.raison='corrigée en '+String(c).slice(0,40)+' : « '+x.v+' »'; return; }
+      }
+      if(!un) return;
+    }
+    let juste=force, fin=null;
+    sousGarde(function(){
+      if(!force){
+        let s=remettre(av);
+        const b=s && boutonRetrouve(s, av.bouton);
+        if(b){
+          fausses.forEach(function(x){ const e=trouver(x.c, s); if(e){ poser(e, oppose(x.v)); try{ e.dispatchEvent(new Event('input',{bubbles:true})); }catch(y){} } });
+          cliquer(b);
+          const s2=ecran();
+          juste=!!s2 && s2.id===av.ecran
+            && ![...s2.querySelectorAll('.bad')].some(visible)
+            && !cases(s2).some(function(e){ return e.classList.contains('sol'); })
+            && fausses.every(function(x){ const e=trouver(x.c, s2); return e && !faux(e); });
+        }
+      }
+      fin=remettre(av);
+      if(!juste){
+        /* ce n'était pas le signe seul : la vraie vérification, rejouée telle quelle */
+        const b=fin && boutonRetrouve(fin, av.bouton);
+        if(b) cliquer(b);
+      }
+    });
+    if(!juste || !fin){ dernier.issue='correction'; return; }
+    avertis.add(av.q);
+    const l=[];
+    fausses.forEach(function(x){ const e=trouver(x.c, fin); if(e) l.push(e); });
+    /* le curseur d'abord : une case qui le reçoit se dépouille de ses
+       couleurs (la case où l'élève écrit ne se colore pas) */
+    oter();
+    if(l[0]){ try{ l[0].focus(); }catch(x){} }
+    l.forEach(function(e){ e.classList.add('signe-a-revoir'); });
+    dernier.issue='indice'; dernier.cases=l.length;
+    bulles(l);
+    try{ toast(l.length>1 ? 'Attention au signe : corrige les cases entourées d’orange, puis revérifie.' : 'Attention au signe : corrige la case entourée d’orange, puis revérifie.','err'); }catch(x){}
+    if(typeof autoSave==='function'){ try{ autoSave(); }catch(x){} }
+  }
+  /* ---- les étiquettes « signe ? » ---- */
+  let suivies=[], boucle=0;
+  function bulles(l){
+    suivies=l.map(function(e){
+      const d=document.createElement('div'); d.className='signe-bulle'; d.textContent='signe ?';
+      d.setAttribute('aria-hidden','true'); document.body.appendChild(d);
+      return { e:e, d:d };
+    });
+    if(!boucle) boucle=requestAnimationFrame(placer);
+  }
+  function placer(){
+    boucle=0;
+    suivies=suivies.filter(function(x){
+      if(!x.e.isConnected || !x.e.classList.contains('signe-a-revoir') || !visible(x.e)){ x.d.remove(); x.e.classList.remove('signe-a-revoir'); return false; }
+      const r=x.e.getBoundingClientRect();
+      x.d.style.left=Math.max(2, r.left+r.width/2-x.d.offsetWidth/2)+'px';
+      x.d.style.top=Math.max(2, r.top-x.d.offsetHeight-5)+'px';
+      return true;
+    });
+    if(suivies.length) boucle=requestAnimationFrame(placer);
+  }
+  function oter(){
+    suivies.forEach(function(x){ x.d.remove(); x.e.classList.remove('signe-a-revoir'); });
+    suivies=[];
+    document.querySelectorAll('.signe-a-revoir').forEach(function(e){ e.classList.remove('signe-a-revoir'); });
+  }
+  window.indiceSigneOter=oter;
+  window.indiceSigneOutils={ correctionLue:correctionLue, oppose:oppose, egal:egal };   /* tests/signe.js */
+  /* ---- les portes ---- */
+  document.addEventListener('click', function(e){
+    if(sonde) return;
+    const t=e.target; if(!t || !t.closest) return;
+    const b=t.closest('button'); if(!estVerifier(b)) return;
+    const scr=b.closest('section.screen'); if(!scr || !scr.classList.contains('on')) return;
+    oter();
+    if(!actif()) return;
+    const av=photo(scr, b); if(!av) return;
+    /* la vraie vérification part telle quelle ; le regard se pose à la fin
+       du trajet du clic (window, en remontée), avant que la page ne se peigne
+       — ou au tour suivant, si un gestionnaire arrête la remontée */
+    let fait=false;
+    const regarder=function(){ if(fait) return; fait=true; window.removeEventListener('click', regarder);
+      try{ apres(av); }catch(x){ console.warn('indice de signe :', x); } };
+    window.addEventListener('click', regarder);
+    setTimeout(regarder, 0);
+  }, true);
+  /* Entrée dans une case vérifie dans beaucoup d'exercices, sans passer par le
+     bouton : la photo est prise avant, le regard se pose juste après */
+  document.addEventListener('keydown', function(e){
+    if(sonde || e.key!=='Enter' || e.shiftKey || e.isComposing || !actif()) return;
+    const t=e.target; if(!t || !t.matches || !t.matches('input,math-field') || t.closest(GROUPES)) return;
+    const scr=t.closest('section.screen'); if(!scr || !scr.classList.contains('on')) return;
+    const b=[...scr.querySelectorAll('button')].filter(visible).find(estVerifier); if(!b) return;
+    const av=photo(scr, b); if(!av) return;
+    setTimeout(function(){
+      if(typeof test==='undefined' || !test.locked && ![...scr.querySelectorAll('.bad,.sol')].some(visible)) return;
+      try{ apres(av); }catch(x){ console.warn('indice de signe :', x); }
+    }, 0);
+  }, true);
+  /* une case reprise par l'élève perd son indice */
+  document.addEventListener('input', function(e){
+    if(sonde) return;
+    const t=e.target; if(!t || !t.classList || !t.classList.contains('signe-a-revoir')) return;
+    t.classList.remove('signe-a-revoir');
   }, true);
 })();
 </script>
