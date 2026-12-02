@@ -269,7 +269,7 @@ rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
 
-## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.7, Première v504, décembre 2026)
+## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.8, Première v506, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice dans fonction
 affine où l'on demande de tracer une fonction f(x) = ax + b avec a et b des
@@ -303,7 +303,7 @@ droite qui monte et celle qui descend en alternance ; b ∈ [−3 ; 3] sans 0
 (« + 0 » ne s'écrit pas) ; a + b ∈ [−5 ; 5] : la pointe de la hauteur tient
 dans le repère. `startEag` choisit le tirage selon l'identifiant : au
 premier jet il tirait pour les trois identités celui du 9.2 (largeur 1, 2
-ou 3), et la troisième question du 9.7 aurait demandé une largeur 1 sur une
+ou 3), et la troisième question du 9.8 aurait demandé une largeur 1 sur une
 droite de pente 3/2 — vu en relisant la reprise de `main`, le contrôle n'en
 menait que la première. Il lit désormais le tirage de toute la séance.
 
@@ -406,3 +406,31 @@ une case fausse rouge avec sa correction verte et le pourquoi lu sur le
 graphique (0,9 / 1, 18 cases justes sur 19, aucun point) ; une copie juste
 des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
 un point.
+
+
+## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.7, Première v504, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
+le 9.4, où l'élève ne trace ni point ni flèche, il doit simplement compléter
+les cases f(x) = …/… x + … à l'aide du dessin. Il n'y aura pas de phrase avec
+coefficient directeur ou ordonnée à l'origine. » Ajouté EN DERNIER au thème 9, après le 9.5 ({expression-affine-marche}) et le 9.6 ({fonction-affine-taux}),
+fusionnés pendant l’attente d’une place :
+rien ne se renumérote.
+
+**Le même moteur** : kind `eag`, même écran, même tirage, même juge ;
+l'identité vit sur `test.qId` (`EAGL_ID`, `eagLu()`), comme le 9.4.
+`restartCurrentTest` relance désormais `startEag(test.qId)`, quel que soit
+l'exercice de la famille.
+
+**Ce que l'élève voit** : la droite et ses deux points A et B nommés, comme au
+départ du 9.4 — ni flèches grises, ni cadres l et h, ni pointillés (`eagFleches`
+ne trouve pas de cadre et ne dessine rien) ; sous le dessin, f (x) = □/□ x □.
+Trois cases : la fraction se juge en paire (toute fraction égale à h/l), le
+terme constant exige son signe. La phrase du coefficient directeur et de
+l'ordonnée à l'origine n'existe pas : `eagCheck` rend trois cases, et la note
+de la question (un point par question parfaite) n'en compte que trois.
+
+**Vu à la capture** (Chromium, 1280 et 390 px) : trois cases, aucune flèche,
+aucun cadre, A et B nommés ; une copie juste vaut 1 / 1 ; un dénominateur faux
+et un terme constant vide rougissent et la correction s'écrit en vert après
+la fraction.
