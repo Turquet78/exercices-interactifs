@@ -17230,6 +17230,7 @@ if(require.main === module) (async () => {
       const casesCalculDits = []; let nCasesCalcul = 0, nCasesFois = 0;
       const avecTables = new Set(), sansTables = new Set();
       const svgSelectionnables = []; let nSvgVus = 0, nMfVus = 0;
+      const tdTransparentes = []; let nTdVus = 0;
       const corPyCopiables = [], enoncePyBloque = []; let nCorPy = 0;
       const casesEntreeMuettes = []; let nCasesEntree = 0;
       const casesSansBoutons = []; let nArretsEprouves = 0;
@@ -17602,6 +17603,22 @@ if(require.main === module) (async () => {
                        de l'écran — y compris celui qu'on dessinera demain. */
                     svgSel: [...on.querySelectorAll('svg')].filter(visible).filter(g => getComputedStyle(g).userSelect !== 'none').length,
                     nSvg: [...on.querySelectorAll('svg')].filter(visible).length,
+                    /* LES CELLULES D'UN TABLEAU ONT UN FOND (demande de
+                       Turquet, décembre 2026, fonctions affines : « les
+                       cellules ne sont pas transparentes, mais avec un fond
+                       blanc »). Une cellule est transparente quand ni elle,
+                       ni sa rangée, ni son corps, ni son tableau ne peint de
+                       fond : le quadrillage de la page passe à travers. On
+                       relit le fond EN USAGE de chaque cellule visible. */
+                    tdTransp: (() => { const r = [];
+                      [...on.querySelectorAll('td,th')].filter(visible).forEach(c => {
+                        const t = c.closest('table'); let e = c, plein = false;
+                        while(e){ const b = getComputedStyle(e).backgroundColor;
+                          if(b && !/^rgba\(.*,\s*0\)$/.test(b) && b !== 'transparent'){ plein = true; break; }
+                          if(e === t) break; e = e.parentElement; }
+                        if(!plein) r.push((t && t.className ? 'table.' + String(t.className).trim().split(/\s+/)[0] : 'table') + ' « ' + c.textContent.replace(/\s+/g, ' ').trim().slice(0, 16) + ' »');
+                      }); return r; })(),
+                    nTd: [...on.querySelectorAll('td,th')].filter(visible).length,
                     indices: [...new Set(indices)], nIndices: nIndices,
                     limCases: limCases, limKb: limKb};
           }, !!(P.xItalique && P.xItalique.arrondi));
@@ -17957,6 +17974,8 @@ if(require.main === module) (async () => {
           if(vu.etiquettes && vu.etiquettes.length)
             surCourbe.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.etiquettes[0]);
           nSvgVus += (vu.nSvg || 0);
+          nTdVus += (vu.nTd || 0);
+          if(vu.tdTransp && vu.tdTransp.length) tdTransparentes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.tdTransp.length + ' cellule(s), ' + [...new Set(vu.tdTransp)].slice(0, 2).join(', '));
           if(vu.svgSel) svgSelectionnables.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.svgSel + ' figure(s)');
           nLimCases += (vu.limCases || 0);
           if(vu.limKb && !(vu.limKb.infini && vu.limKb.vers))
@@ -18857,6 +18876,14 @@ if(require.main === module) (async () => {
       verifier('aucune figure SVG d\'un exercice ne se sélectionne comme du texte (user-select : none)',
         nSvgVus > 0 && svgSelectionnables.length === 0,
         svgSelectionnables.length ? svgSelectionnables.slice(0, 4).join(' | ') : (nSvgVus ? nSvgVus + ' figure(s) relues' : 'aucune figure visible : rien mesuré'));
+      /* AUCUNE CELLULE DE TABLEAU N'EST TRANSPARENTE (demande de Turquet,
+         décembre 2026) : la règle `:where(td,th){background-color:#fff}` des
+         trois pages donne un fond blanc à toute cellule qui n'en a pas
+         d'autre. Un niveau qui n'a montré aucun tableau n'a rien mesuré, et
+         le dit. */
+      verifier('aucune cellule de tableau d\'un exercice n\'est transparente (fond blanc)',
+        nTdVus > 0 && tdTransparentes.length === 0,
+        tdTransparentes.length ? tdTransparentes.length + ' écran(s) — ' + tdTransparentes.slice(0, 4).join(' | ') : (nTdVus ? nTdVus + ' cellule(s) relues' : 'aucun tableau visible : rien mesuré'));
       /* La correction verte d'un exercice Python ne se sélectionne ni ne se
          copie — le texte de l'énoncé, si. Un niveau à thème Python qui n'a
          relu aucune correction n'a rien mesuré, et le dit. */

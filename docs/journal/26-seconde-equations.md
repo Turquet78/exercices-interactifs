@@ -751,7 +751,7 @@ le nombre, signe compris (« −2 »), le x suit hors du cercle, et la flèche p
 du MILIEU du cercle (elle partait à 18 % de sa largeur, pour ne pas traverser
 le x de la ligne 4 : le cercle n'enjambe plus le x, son milieu est à gauche).
 
-## Les flèches contournent les écritures (décembre 2026, Seconde v781)
+## Les flèches contournent les écritures (décembre 2026, Seconde v782)
 
 Turquet, sur une capture du 9.3 : la flèche du « 2 » entouré passait sur le
 « x = » de la ligne du dessous. Tous les tracés du thème (9.1, 9.3, 9.4, 9.5,
