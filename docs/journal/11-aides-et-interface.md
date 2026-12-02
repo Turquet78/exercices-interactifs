@@ -1372,3 +1372,37 @@ sortent de la parenthèse.
   visite ne montre pas tous les tirages : un exercice qui montrerait demain
   une parenthèse basse autour d'une fraction rougit, et se corrige alors.
 
+
+**Une cellule de tableau a un fond blanc, jamais transparent.** Demande de
+Turquet (décembre 2026), sur les fonctions affines : « quand il y a un
+tableau, faire en sorte que les cellules ne soient pas transparentes mais
+avec un fond blanc ; vérifie que c'est le cas pour tous les tableaux du site
+et le mettre en consigne ». Le corps de la page est un papier quadrillé : une
+cellule sans fond laisse passer le quadrillage, qui se mêle aux nombres.
+
+* **Le relevé** (chaque exercice ouvert en entraînement, une cellule comptée
+  transparente quand ni elle, ni sa rangée, ni son tableau ne peint de fond) :
+  20 exercices en Seconde (11.2 des fonctions affines, tableaux de variations
+  du thème 3, tableaux de proportions 4.6.x, distances des graphes 10.1.x),
+  10 en Première (tous les tableaux de probabilités du thème 3), 31 en
+  Terminale (signes, variations, tableaux d'algorithmes, lois de variables
+  aléatoires, le vrai ou faux du 5.4.4).
+* **La règle** : `:where(td,th){background-color:#fff}`, dans les trois pages,
+  sous la règle des figures SVG. `:where()` ne pèse rien : un en-tête
+  `var(--paper)`, une case juste, une colonne surlignée gardent leur couleur.
+  Aucune rangée ni aucun `<col>` du site ne porte de fond, que la cellule
+  blanche aurait caché ; les flèches des tableaux de variations sont dans la
+  cellule (`.vt-overlay`), au-dessus de son fond.
+* **Le piège qu'il a montré** : un `background:` RACCOURCI remet la couleur à
+  transparent. La colonne de la racine des tableaux de signes
+  (`td.s-rootcol`, `td.tsg-zero`) trace son trait vertical par
+  `background:linear-gradient(…) center/2px 100% no-repeat` — la règle sans
+  poids n'y pouvait rien, la cellule restait transparente (Terminale 1.1, 1.3,
+  3.6, 4.3.2, 4.3.4, 4.5.1). Le raccourci écrit désormais sa couleur :
+  `… no-repeat #fff`.
+* **Le contrôle** (banc navigateur, section 9, les deux modes, rien à
+  déclarer) : « aucune cellule de tableau d'un exercice n'est transparente
+  (fond blanc) ». Un niveau qui n'a montré aucun tableau n'a rien mesuré, et
+  le dit. Une seule visite ne montre pas tous les écrans : un tableau
+  transparent qui n'apparaît qu'en cours d'exercice rougira le jour où la
+  visite l'ouvrira.
