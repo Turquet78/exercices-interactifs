@@ -220,3 +220,34 @@ tracé lui-même a son contrôle au banc navigateur (« 11 tervicies ») : une
 largeur trop longue, puis à l'envers, rougit et le dit, la suite fermée ; la
 largeur juste efface le rouge ; une hauteur penchée rougit (« verticale ») ;
 la hauteur touchée départ puis arrivée ouvre les huit cases et « Vérifier ».
+
+## 9.5 — Le tableau de valeurs lu sur le graphique, puis les quotients (v500)
+
+Demande de Turquet, décembre 2026 : « mettre les deux exercices sur les
+fonctions affines de seconde en première ». Le premier, le 11.1, l'était déjà
+depuis la veille (9.3) ; le second, le 11.2 (`fonction-affine-taux`, kind
+`fta`), arrive en 9.5, ajouté EN DERNIER au thème : rien ne se renumérote.
+
+Le moteur est celui de la Seconde (`docs/journal/29-seconde-fonctions-affines.md`),
+recopié tel quel : le graphique donné, le tableau de valeurs lu dessus avec
+ses bulles « + … » au-dessus (x, toujours + 1) et au-dessous (f(x), toujours
++ a) et leurs pointillés ; puis le tableau rempli et les trois premiers
+quotients (f(b) − f(a))/(b − a) de la fiche, recopie, numérateur et
+dénominateur calculés, résultat. Il repose sur ce que le 9.3 a déjà apporté
+en Première : `fafGraphSVG`, `fafLit`, `fafGrandir`, `fafVide`, les bulles et
+le tracé des pointillés (`fafSvgDans`, `fafPointe`), les classes `faf-*`.
+
+Les trois différences sont celles du 9.3 : les lectures de calcul sont les
+`fax*` (`faxEgal`, `faxChainePourquoi` pour les `eqx*` de la Seconde) ; les
+boutons d'aide IA sont posés par l'enveloppe des rendus (`iaBoutons`), pas
+par `conseilInlineBtn()` ; et la Première note À LA QUESTION — un point par
+question parfaite (« Exercices parfaits », `maxScore` = le nombre de
+questions), là où la Seconde compte les cases justes. La description du menu
+dit « trois quotients » (la Seconde disait encore « six », d'avant la coupe
+à trois calculs).
+
+Exécuté dans Chromium (1280 × 900 et 390 × 780) : le numéro 9.5 en tête,
+une case fausse rouge avec sa correction verte et le pourquoi lu sur le
+graphique (0,9 / 1, 18 cases justes sur 19, aucun point) ; une copie juste
+des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
+un point.
