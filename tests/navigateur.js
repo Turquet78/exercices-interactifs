@@ -150,7 +150,7 @@ async function ouvrir(chromium, ml, options){
   /* la boîte « Il reste des cases vides » (#confirmer-vides) est coupée par
      défaut : bien des contrôles vérifient exprès une copie incomplète. La
      visite de tous les exercices (section 9) la rallume et l'éprouve. */
-  await page.addInitScript(() => { window.confirmerCasesVides = false; });
+  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; });
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message)));
   /* Les avertissements que la page ÉCRIT EN CONSOLE sont une promesse faite à
