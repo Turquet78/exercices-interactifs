@@ -426,7 +426,7 @@ les six ; « −3 » dans la première du bas, les six ; au pavé (390 × 780,
 tactile), « 1 » touché dans la quatrième bulle remplit les six ; une copie
 complète, 19 cases justes sur 19, un point.
 
-### Puis quatre abscisses, des images entières et positives, et le dessin aux deux questions (Première v509)
+### Puis quatre abscisses, des images entières et positives, et le dessin aux deux questions (Première v511)
 
 **La demande** (Turquet, décembre 2026) : « dans le 9.6, ne donner que des
 tableaux avec x = 0 ; 1 ; 2 ; 3 qui ont des images positives et entières ; le

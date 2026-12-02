@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=509;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=511;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39959,7 +39959,7 @@ function ctxFaf(q){
    Deux fonctions par défaut (quatre questions) ; « Questions » d'un devoir
    en ajoute d'autres (dmNbQuestions, distincte() sur (a, b)).
 
-   LE TIRAGE (Première v509, voir plus bas) : a ∈ {±0,5, ±1, ±2, ±3}, x = 0 ; 1 ; 2 ; 3
+   LE TIRAGE (Première v511, voir plus bas) : a ∈ {±0,5, ±1, ±2, ±3}, x = 0 ; 1 ; 2 ; 3
    (0 ; 2 ; 4 ; 6 pour ±0,5), quatre images entières de 1 à 12 : les points tombent sur
    des nœuds du quadrillage, et se LISENT. Le dessin précède le tableau aux deux questions. On
    range a, b et la partie ; jamais les réponses (ftaCases les déduit).
@@ -39970,7 +39970,7 @@ function ctxFaf(q){
 const FTA_PARTIES=['tab','taux'];
 const FTA_TITRES={tab:'Le tableau de valeurs, lu sur le graphique', taux:'Les quotients (f(b) − f(a)) / (b − a)'};
 const FTA_TITRES_H={tab:FTA_TITRES.tab, taux:'Les quotients (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)'};
-/* Puis (Turquet, décembre 2026, Première v509) : « ne donner que des tableaux avec x = 0 ; 1 ;
+/* Puis (Turquet, décembre 2026, Première v511) : « ne donner que des tableaux avec x = 0 ; 1 ;
    2 ; 3 qui ont des images positives et entières ; le coefficient directeur ne sera que parmi
    0,5 ; 1 ; 2 ; 3 en positif ou négatif ; on fera un dessin avant le tableau ; pour la
    question 2 on utilisera ce tableau avec les 4 abscisses, même chose pour les questions 3 et
@@ -40031,7 +40031,7 @@ function ftaTableauLu(q){
   xs.forEach(function(x){ h+='<td>'+fafNb(ftaF(q,x))+'</td>'; });
   return h+'</tr></table></div>';
 }
-/* LE DESSIN, avant le tableau (v509) : le repère de −1 au-delà de la dernière abscisse, de
+/* LE DESSIN, avant le tableau (v511) : le repère de −1 au-delà de la dernière abscisse, de
    −1 à l'image la plus haute + 1, la droite, et les quatre points du tableau marqués d'une
    croix sur des nœuds du quadrillage — sans leurs valeurs, que l'élève lit. */
 function ftaGeo(q){
