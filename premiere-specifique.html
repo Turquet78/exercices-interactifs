@@ -1664,7 +1664,7 @@ i.pb-P{margin-right:.14em}
   .fta-txt .fta-fl{color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
   .fta-in.faf-in.rel-in{width:50px}
   .fta-calc .mf-cor{font-size:calc(.85rem * var(--tab-nb,1))}
-  @media(max-width:560px){ .fta-tab td{min-width:82px;width:82px} .fta-calcs{grid-template-columns:1fr} .fta-calcs{overflow-x:auto} .fta-calc{font-size:.95rem;gap:.2em} .fta-in.faf-in.rel-in{width:40px} .fta-fl{gap:.15em} }
+  @media(max-width:560px){ .fta-tab td{min-width:66px;width:66px} .fta-tabw .faf-bul{padding:2px 5px;gap:2px} .fta-tabw .fta-in.faf-in.rel-in{width:32px} .fta-calcs{grid-template-columns:1fr} .fta-calcs{overflow-x:auto} .fta-calc{font-size:.95rem;gap:.2em} .fta-in.faf-in.rel-in{width:40px} .fta-fl{gap:.15em} }
   /* les classes du 9.3 de la Seconde (eqf), que le moteur faf partage — copiées telles quelles */
   .eqf-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-weight:600;color:var(--ink);text-align:left}
   .eqf-let{font-family:"Fredoka";font-weight:700;font-size:1.2rem;color:var(--ink)}
@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=506;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=507;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5213,7 +5213,7 @@ const TESTS={
   'fonction-affine-exemple': { name:'Une fonction affine, comme sur la fiche', icon:'📈', desc:'L’exemple de la fiche, question par question, sur la même fonction f(x) = ax + b : affine, coefficient directeur et ordonnée à l’origine, le tableau de valeurs et ses écarts, un antécédent par le calcul, les points placés colonne par colonne, la droite, le tableau de variation et de signes, l’image et l’antécédent de 0.', start:()=>startFaf() },
   'expression-affine-fleches': { name:'Tracer la largeur et la hauteur, puis lire l\u2019expression', icon:'\u2197\ufe0f', desc:'Deux points sur la droite\u00a0: trace toi-m\u00eame la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019au second point (une fl\u00e8che fausse rougit, un indice t\u2019aide), puis lis L et h et compl\u00e8te f(x) comme \u00e0 l\u2019exercice {expression-affine-graphique}.', start:()=>startEagFl() },
   'expression-affine-marche': { name:'Tracer une marche sur la droite, puis lire l\u2019expression', icon:'\ud83e\ude9c', desc:'Aucun point n\u2019est marqu\u00e9\u00a0: choisis toi-m\u00eame un point de la droite, trace la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019\u00e0 la droite (un point mal choisi rougit, une explication t\u2019aide), puis lis l et h et compl\u00e8te f(x).', start:()=>startEag('expression-affine-marche') },
-  'fonction-affine-taux': { name:'Le tableau de valeurs lu sur le graphique, puis les quotients', icon:'📊', desc:'La fiche 1 sur les fonctions affines : le graphique de f(x) = ax + b est donné. Complète le tableau de valeurs en le lisant, avec les bulles « + … » au-dessus (x) et au-dessous (f(x)), puis calcule trois quotients (f(b) − f(a)) / (b − a) — ils valent tous a.', start:()=>startFta() },
+  'fonction-affine-taux': { name:'Le tableau de valeurs lu sur le graphique, puis les quotients', icon:'📊', desc:'La fiche 1 sur les fonctions affines : le graphique de f(x) = ax + b est donné. Complète le tableau de valeurs en le lisant, avec les bulles « + … » au-dessus (x) et au-dessous (f(x)), puis calcule trois quotients (f(b) − f(a)) / (b − a) — ils valent tous a. Quatre abscisses, des images entières et positives.', start:()=>startFta() },
   'expression-affine-lecture': { name:'Lire l\u2019expression d\u2019une fonction affine, sans aide', icon:'\ud83d\udd0d', desc:'Deux points sur la droite\u00a0: sans tracer ni fl\u00e8che ni point, lis sur le dessin de quoi compl\u00e9ter f(x) = \u2026/\u2026 x \u2026', start:()=>startEag('expression-affine-lecture') },
   'tracer-fonction-affine': { name:'Tracer une droite avec la largeur et la hauteur', icon:'\u270f\ufe0f', desc:'f(x) = ax + b, a et b relatifs\u00a0: \u00e9cris d\u2019abord a comme une fraction (a/1), place le point de l\u2019ordonn\u00e9e \u00e0 l\u2019origine, trace la fl\u00e8che de la largeur puis celle de la hauteur, et enfin la droite. Une erreur rougit et un indice t\u2019aide\u00a0; chaque \u00e9tape doit \u00eatre juste pour passer \u00e0 la suivante.', start:()=>startEagTr() },
   'tracer-droite': { name:'Tracer la droite d\u2019une fonction affine', icon:'\ud83d\udcc8', desc:'Pour f(x) = ax + b\u00a0: calcule deux images, place les deux points sur le rep\u00e8re \u2014 un point mal plac\u00e9 devient rouge et le suivant attend \u2014, compl\u00e8te la r\u00e8gle \u2014 \u00ab\u00a0une droite\u00a0\u00bb trace la droite et ouvre la suite \u2014, lis l\u2019ant\u00e9c\u00e9dent d\u2019un nombre par le chemin anim\u00e9, calcule-le en r\u00e9solvant l\u2019\u00e9quation, r\u00e8gle par r\u00e8gle, puis compl\u00e8te le tableau de signes.', start:()=>startTrd() },
@@ -39956,8 +39956,9 @@ function ctxFaf(q){
    Deux fonctions par défaut (quatre questions) ; « Questions » d'un devoir
    en ajoute d'autres (dmNbQuestions, distincte() sur (a, b)).
 
-   LE TIRAGE : a ∈ {±1, ±2, ±3}, b entier non nul, |f(x)| ≤ 10 sur [−3 ; 3] :
-   les sept points tombent sur des nœuds du quadrillage, et se LISENT. On
+   LE TIRAGE (Première v507, voir plus bas) : a ∈ {±0,5, ±1, ±2, ±3}, x = 0 ; 1 ; 2 ; 3
+   (0 ; 2 ; 4 ; 6 pour ±0,5), quatre images entières de 1 à 12 : les points tombent sur
+   des nœuds du quadrillage, et se LISENT. Le dessin précède le tableau aux deux questions. On
    range a, b et la partie ; jamais les réponses (ftaCases les déduit).
 
    Le graphique, la lecture des nombres et les cases sont ceux du 11.1
@@ -39966,22 +39967,30 @@ function ctxFaf(q){
 const FTA_PARTIES=['tab','taux'];
 const FTA_TITRES={tab:'Le tableau de valeurs, lu sur le graphique', taux:'Les quotients (f(b) − f(a)) / (b − a)'};
 const FTA_TITRES_H={tab:FTA_TITRES.tab, taux:'Les quotients (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)'};
-/* les calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre — les TROIS
-   premiers seulement (demande de Turquet, décembre 2026 : « dans la question 2 ne demander
-   de calculer que les 3 premiers quotients ») ; la fiche continuait par [0,1], [1,−1], [−3,−1] */
+/* Puis (Turquet, décembre 2026, Première v507) : « ne donner que des tableaux avec x = 0 ; 1 ;
+   2 ; 3 qui ont des images positives et entières ; le coefficient directeur ne sera que parmi
+   0,5 ; 1 ; 2 ; 3 en positif ou négatif ; on fera un dessin avant le tableau ; pour la
+   question 2 on utilisera ce tableau avec les 4 abscisses, même chose pour les questions 3 et
+   4 ». Avec a = ±0,5, quatre images entières sont impossibles sur 0 ; 1 ; 2 ; 3 : Turquet a
+   choisi « x = 0 ; 2 ; 4 ; 6 » (ftaXs). Les quatre images sont entières, de 1 à 12 (ftaGen).
+   Les calculs : [indice de b, indice de a] dans ftaXs, les trois premiers de la fiche. */
 const FTA_COUPLES=[[1,0],[2,0],[3,1]];
+const FTA_A=[0.5,1,2,3,-0.5,-1,-2,-3], FTA_YMAX=12;
 function ftaPart(q){ return FTA_PARTIES[q.p]||'tab'; }
 function ftaF(q,x){ return q.a*x+q.b; }
+function ftaPas(q){ return Math.abs(q.a)===0.5?2:1; }
+function ftaXs(q){ const h=ftaPas(q); return [0,h,2*h,3*h]; }
+function ftaCouple(q,i){ const xs=ftaXs(q); return [xs[FTA_COUPLES[i][0]], xs[FTA_COUPLES[i][1]]]; }
 function ftaCases(q){
-  const r=[];
+  const r=[], xs=ftaXs(q), n=xs.length-1;
   if(ftaPart(q)==='tab'){
-    FAF_X.forEach(function(x,i){ r.push({id:'fta-y'+i, bon:ftaF(q,x), role:'y', x:x}); });
-    for(let i=0;i<6;i++) r.push({id:'fta-h'+i, bon:1, role:'h', i:i});
-    for(let i=0;i<6;i++) r.push({id:'fta-b'+i, bon:q.a, role:'b', i:i});
+    xs.forEach(function(x,i){ r.push({id:'fta-y'+i, bon:ftaF(q,x), role:'y', x:x}); });
+    for(let i=0;i<n;i++) r.push({id:'fta-h'+i, bon:ftaPas(q), role:'h', i:i});
+    for(let i=0;i<n;i++) r.push({id:'fta-b'+i, bon:q.a*ftaPas(q), role:'b', i:i});
     return r;
   }
-  FTA_COUPLES.forEach(function(c,i){
-    const xb=c[0], xa=c[1], N=ftaF(q,xb)-ftaF(q,xa), D=xb-xa;
+  FTA_COUPLES.forEach(function(_,i){
+    const c=ftaCouple(q,i), xb=c[0], xa=c[1], N=ftaF(q,xb)-ftaF(q,xa), D=xb-xa;
     r.push({id:'fta-n'+i+'a', bon:ftaF(q,xb), role:'fb', k:i}, {id:'fta-n'+i+'b', bon:ftaF(q,xa), role:'fa', k:i},
            {id:'fta-d'+i+'a', bon:xb, role:'xb', k:i}, {id:'fta-d'+i+'b', bon:xa, role:'xa', k:i},
            {id:'fta-N'+i, bon:N, role:'N', k:i}, {id:'fta-D'+i, bon:D, role:'D', k:i}, {id:'fta-r'+i, bon:q.a, role:'r', k:i});
@@ -39999,7 +40008,7 @@ function ftaFracH(num, den, cls){
   return '<span class="fta-frac'+(cls?' '+cls:'')+'"><span class="fta-fl">'+num+'</span><span class="fta-bar"></span><span class="fta-fl">'+den+'</span></span>';
 }
 function ftaCalcHTML(q,i){
-  const xb=FTA_COUPLES[i][0], xa=FTA_COUPLES[i][1], fb=function(v){ return '<i>f</i>('+fafNb(v)+')'; };
+  const c=ftaCouple(q,i), xb=c[0], xa=c[1], fb=function(v){ return '<i>f</i>('+fafNb(v)+')'; };
   const l=function(s){ return s+' du calcul '+(i+1); };
   return '<div class="fta-calc" id="ftaCalc'+i+'">'
     +ftaFracH(fb(xb)+' − '+fb(xa), fafNb(xb)+' − '+(xa<0?'(−'+Math.abs(xa)+')':fafNb(xa)), 'fta-txt')
@@ -40012,11 +40021,44 @@ function ftaCalcHTML(q,i){
     +'</div>';
 }
 function ftaTableauLu(q){
+  const xs=ftaXs(q);
   let h='<div class="faf-luw"><table class="faf-lu"><tr><th><i>x</i></th>';
-  FAF_X.forEach(function(x){ h+='<td>'+fafNb(x)+'</td>'; });
+  xs.forEach(function(x){ h+='<td>'+fafNb(x)+'</td>'; });
   h+='</tr><tr><th><i>f</i>(<i>x</i>)</th>';
-  FAF_X.forEach(function(x){ h+='<td>'+fafNb(ftaF(q,x))+'</td>'; });
+  xs.forEach(function(x){ h+='<td>'+fafNb(ftaF(q,x))+'</td>'; });
   return h+'</tr></table></div>';
+}
+/* LE DESSIN, avant le tableau (v507) : le repère de −1 au-delà de la dernière abscisse, de
+   −1 à l'image la plus haute + 1, la droite, et les quatre points du tableau marqués d'une
+   croix sur des nœuds du quadrillage — sans leurs valeurs, que l'élève lit. */
+function ftaGeo(q){
+  const xs=ftaXs(q), v=xs.map(function(x){ return ftaF(q,x); });
+  const x0=-1, x1=xs[xs.length-1]+1, y0=-1, y1=Math.max.apply(null,v)+1;
+  const ux=Math.min(54, Math.floor(400/(x1-x0))), uy=Math.min(26, Math.floor(340/(y1-y0))), L=20, T=12;
+  return {x0:x0, x1:x1, y0:y0, y1:y1, ux:ux, uy:uy, L:L, T:T, W:L+(x1-x0)*ux+14, H:T+(y1-y0)*uy+14,
+    sx:function(x){ return L+(x-x0)*ux; }, sy:function(y){ return T+(y1-y)*uy; }};
+}
+function ftaGraphSVG(q){
+  const g=ftaGeo(q), xs=ftaXs(q);
+  let s='';
+  for(let x=g.x0;x<=g.x1;x++) s+='<line class="faf-grille" x1="'+g.sx(x)+'" y1="'+g.T+'" x2="'+g.sx(x)+'" y2="'+g.sy(g.y0)+'"/>';
+  for(let y=g.y0;y<=g.y1;y++) s+='<line class="faf-grille" x1="'+g.L+'" y1="'+g.sy(y)+'" x2="'+g.sx(g.x1)+'" y2="'+g.sy(y)+'"/>';
+  s+='<line class="faf-axe" x1="'+g.L+'" y1="'+g.sy(0)+'" x2="'+(g.sx(g.x1)+8)+'" y2="'+g.sy(0)+'" marker-end="url(#ftaAxe)"/>';
+  s+='<line class="faf-axe" x1="'+g.sx(0)+'" y1="'+g.sy(g.y0)+'" x2="'+g.sx(0)+'" y2="'+(g.T-8)+'" marker-end="url(#ftaAxe)"/>';
+  for(let x=g.x0;x<=g.x1;x++) if(x) s+='<text class="faf-grad" x="'+g.sx(x)+'" y="'+(g.sy(0)+13)+'" text-anchor="middle">'+fafNb(x)+'</text>';
+  /* à 8 px de l'axe : la croix d'un point posé sur l'axe (x = 0) déborde de 5 px */
+  for(let y=g.y0;y<=g.y1;y++) if(y) s+='<text class="faf-grad" x="'+(g.sx(0)-8)+'" y="'+(g.sy(y)+3.5)+'" text-anchor="end">'+fafNb(y)+'</text>';
+  s+='<text class="faf-grad" x="'+(g.sx(0)-8)+'" y="'+(g.sy(0)+13)+'" text-anchor="end">0</text>';
+  /* la droite, coupée au cadre */
+  const xa=(g.y0-q.b)/q.a, xb=(g.y1-q.b)/q.a;
+  const lo=Math.max(g.x0,Math.min(xa,xb)), hi=Math.min(g.x1,Math.max(xa,xb));
+  const yhi=ftaF(q,hi), lx=g.sx(hi)+(hi<g.x1-0.3?6:-26), ly=g.sy(yhi)+(q.a>0?16:-6);
+  s+='<line class="faf-droite" x1="'+g.sx(lo).toFixed(1)+'" y1="'+g.sy(ftaF(q,lo)).toFixed(1)+'" x2="'+g.sx(hi).toFixed(1)+'" y2="'+g.sy(yhi).toFixed(1)+'"/>'
+    +'<text class="faf-cf" x="'+lx.toFixed(1)+'" y="'+Math.max(g.T+12,Math.min(g.H-6,ly)).toFixed(1)+'">C<tspan dy="4" font-size="11">f</tspan></text>';
+  xs.forEach(function(x){ s+=fafCroix(g,[x,ftaF(q,x)],'n'); });
+  return '<svg class="faf-svg fta-svg" viewBox="0 0 '+g.W+' '+g.H+'" width="'+g.W+'" height="'+g.H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="la droite représentant f et ses quatre points">'
+    +'<defs><marker id="ftaAxe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>'
+    +s+'</svg>';
 }
 /* les bulles et leurs flèches en pointillés, mesurées sur les positions RENDUES */
 function ftaTracer(){
@@ -40024,10 +40066,11 @@ function ftaTracer(){
   const q=test.questions&&test.questions[test.idx]; if(!q || ftaPart(q)!=='tab') return;
   const w=$('ftaTabW'); if(!w) return;
   const rw=w.getBoundingClientRect(); if(!rw.width) return;
+  const n=ftaXs(q).length-1;
   const X=function(x){ return x-rw.left+w.scrollLeft; }, Y=function(y){ return y-rw.top+w.scrollTop; };
   const lignes=[['ftaTx','ftaH',-1],['ftaTy','ftaB',1]];
   lignes.forEach(function(L){
-    for(let i=0;i<6;i++){
+    for(let i=0;i<n;i++){
       const c1=$(L[0]+i), c2=$(L[0]+(i+1)), b=$(L[1]+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect();
       b.style.left=((X(r1.left+r1.width/2)+X(r2.left+r2.width/2))/2)+'px';
@@ -40036,7 +40079,7 @@ function ftaTracer(){
   let s='';
   lignes.forEach(function(L){
     const haut=L[2]<0;
-    for(let i=0;i<6;i++){
+    for(let i=0;i<n;i++){
       const c1=$(L[0]+i), c2=$(L[0]+(i+1)), b=$(L[1]+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect(), rb=b.getBoundingClientRect();
       const ya=haut?Y(r1.top)-2:Y(r1.bottom)+2, yd=haut?Y(r2.top)-3:Y(r2.bottom)+3;
@@ -40049,35 +40092,35 @@ function ftaTracer(){
   fafSvgDans(w, s);
 }
 window.addEventListener('resize', function(){ clearTimeout(window.__ftaRz); window.__ftaRz=setTimeout(function(){ if(test && test.kind==='fta') ftaTracer(); },120); });
-/* a = ±1 s'écrit « x » ou « −x », jamais « 1x » */
-function ftaAxH(q){ return (q.a<0?'−':'')+(Math.abs(q.a)===1?'':Math.abs(q.a))+'<i>x</i>'; }
-function ftaExprT(q){ return (q.a<0?'−':'')+(Math.abs(q.a)===1?'':Math.abs(q.a))+'x '+(q.b<0?'−':'+')+' '+Math.abs(q.b); }
+/* a = ±1 s'écrit « x » ou « −x », jamais « 1x » ; a = ±0,5 s'écrit « 0,5x » */
+function ftaAxT(q){ return (q.a<0?'−':'')+(Math.abs(q.a)===1?'':fafNb(Math.abs(q.a))); }
+function ftaAxH(q){ return ftaAxT(q)+'<i>x</i>'; }
+function ftaExprT(q){ return ftaAxT(q)+'x '+(q.b<0?'−':'+')+' '+Math.abs(q.b); }
 function ftaFxH(q){ return '<i>f</i>(<i>x</i>) = '+ftaAxH(q)+' '+(q.b<0?'−':'+')+' '+Math.abs(q.b); }
 function ftaConsigne(q){
-  if(ftaPart(q)==='tab') return 'On considère la fonction définie sur ]−∞ ; +∞[ par '+ftaFxH(q)+'. Complète le <b>tableau de valeurs à l’aide du graphique</b>, puis, dans les bulles, de combien <i>x</i> augmente d’une colonne à la suivante (au-dessus) et de combien <i>f</i>(<i>x</i>) augmente (au-dessous).';
-  return 'Avec '+ftaFxH(q)+' et son tableau de valeurs, <b>calcule</b> chaque quotient : recopie les valeurs, calcule le numérateur et le dénominateur, puis le résultat.';
+  if(ftaPart(q)==='tab') return 'On considère la fonction définie sur ]−∞ ; +∞[ par '+ftaFxH(q)+'. Sa droite est dessinée, avec quatre de ses points. Complète le <b>tableau de valeurs à l’aide du graphique</b>, puis, dans les bulles, de combien <i>x</i> augmente d’une colonne à la suivante (au-dessus) et de combien <i>f</i>(<i>x</i>) augmente (au-dessous).';
+  return 'Avec '+ftaFxH(q)+', sa droite et son tableau de valeurs, <b>calcule</b> chaque quotient : recopie les valeurs, calcule le numérateur et le dénominateur, puis le résultat.';
 }
 function renderFtaTest(){
   const q=test.questions[test.idx]; test.locked=false;
-  const P=ftaPart(q);
+  const P=ftaPart(q), xs=ftaXs(q), n=xs.length-1;
   $('ftaIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagFta').innerHTML=modeTagHTML();
   $('ftaLiveScore').textContent=test.score;
   $('ftaFeedback').textContent=''; $('ftaFeedback').className='mp-feedback';
   $('ftaActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkFtaAnswer()">Vérifier</button>';
   $('ftaInstr').innerHTML='<b>'+FTA_TITRES_H[P]+'.</b> '+ftaConsigne(q);
-  let h='';
+  let h='<div class="faf-graw">'+ftaGraphSVG(q)+'</div>';
   if(P==='tab'){
-    h+='<div class="faf-graw">'+fafGraphSVG(q,'lu')+'</div>'
-      +'<p class="faf-titre">● Compléter ce tableau des valeurs (à l’aide du graphique) :</p>'
+    h+='<p class="faf-titre">● Compléter ce tableau des valeurs (à l’aide du graphique) :</p>'
       +'<div class="faf-tabw fta-tabw" id="ftaTabW"><div class="faf-bulles fta-bulles-h">';
-    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="ftaH'+i+'">+ '+ftaIn('fta-h'+i,'de combien x augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    for(let i=0;i<n;i++) h+='<span class="faf-bul" id="ftaH'+i+'">+ '+ftaIn('fta-h'+i,'de combien x augmente entre x = '+fafNb(xs[i])+' et x = '+fafNb(xs[i+1]),'faf-dd')+'</span>';
     h+='</div><table class="faf-tab fta-tab"><tr><th><i>x</i></th>';
-    FAF_X.forEach(function(x,i){ h+='<td id="ftaTx'+i+'">'+fafNb(x)+'</td>'; });
+    xs.forEach(function(x,i){ h+='<td id="ftaTx'+i+'">'+fafNb(x)+'</td>'; });
     h+='</tr><tr><th><i>f</i>(<i>x</i>)</th>';
-    FAF_X.forEach(function(x,i){ h+='<td id="ftaTy'+i+'">'+ftaIn('fta-y'+i,'f('+x+'), lu sur le graphique')+'</td>'; });
+    xs.forEach(function(x,i){ h+='<td id="ftaTy'+i+'">'+ftaIn('fta-y'+i,'f('+x+'), lu sur le graphique')+'</td>'; });
     h+='</tr></table><div class="faf-bulles">';
-    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="ftaB'+i+'">+ '+ftaIn('fta-b'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    for(let i=0;i<n;i++) h+='<span class="faf-bul" id="ftaB'+i+'">+ '+ftaIn('fta-b'+i,'de combien f(x) augmente entre x = '+fafNb(xs[i])+' et x = '+fafNb(xs[i+1]),'faf-dd')+'</span>';
     h+='</div></div>';
   } else {
     h+=ftaTableauLu(q)+'<p class="faf-titre">● Calculer :</p><div class="fta-calcs">';
@@ -40108,11 +40151,11 @@ function ftaPourquoi(q, subs){
   if(!f) return '';
   const c=f.c, v=f.el&&f.el.value!=null?String(f.el.value):'', ch=faxChainePourquoi(v);
   if(ch) return ch;
-  const cp=c.k!=null?FTA_COUPLES[c.k]:null;
+  const cp=c.k!=null?ftaCouple(q,c.k):null, h=ftaPas(q);
   switch(c.role){
-    case 'y': return 'Sur le graphique, on part de x = '+fafNb(c.x)+' sur l’axe des abscisses, on monte (ou on descend) jusqu’à la droite, puis on lit l’ordonnée : f('+fafNb(c.x)+') = '+fafNb(c.bon)+'.';
-    case 'h': return 'D’une colonne à la suivante, x augmente toujours de 1.';
-    case 'b': return 'D’une colonne à la suivante, f(x) augmente toujours du même nombre, '+fafNb(q.a)+' — on l’écrit avec son signe.';
+    case 'y': return 'Sur le graphique, on part de x = '+fafNb(c.x)+' sur l’axe des abscisses, on monte jusqu’au point de la droite, puis on lit son ordonnée : f('+fafNb(c.x)+') = '+fafNb(c.bon)+'.';
+    case 'h': return 'D’une colonne à la suivante, x augmente toujours de '+fafNb(h)+'.';
+    case 'b': return 'D’une colonne à la suivante, f(x) augmente toujours du même nombre, '+fafNb(c.bon)+(h===1?'':' (x augmente de '+h+', f(x) de '+h+' × '+fafNb(q.a)+')')+' — on l’écrit avec son signe.';
     case 'fb': case 'fa': return 'Au numérateur, on recopie f('+fafNb(cp[0])+') = '+fafNb(ftaF(q,cp[0]))+' puis f('+fafNb(cp[1])+') = '+fafNb(ftaF(q,cp[1]))+', lus dans le tableau.';
     case 'xb': case 'xa': return 'Au dénominateur, on recopie les deux valeurs de x, dans le même ordre : '+fafNb(cp[0])+' puis '+fafNb(cp[1])+'.';
     case 'N': return fafNb(ftaF(q,cp[0]))+' − '+ftaArg(ftaF(q,cp[1]))+' = '+fafNb(c.bon)+'.';
@@ -40155,10 +40198,12 @@ function checkFtaAnswer(live){
   const nb=$('ftaNext'); if(nb) nb.focus();
 }
 function nextFtaQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderFtaTest(); autoSave(); } else finishTest(); }
+/* a parmi ±0,5, ±1, ±2, ±3 ; b entier tel que les quatre images soient entières, de 1 à 12 */
 function ftaGen(){
-  let a, b;
-  do{ a=pick([1,2,3,-1,-2,-3]); b=pick([-4,-3,-2,-1,1,2,3,4]); }while(Math.abs(a)*3+Math.abs(b)>10);
-  return {a:a, b:b};
+  const a=pick(FTA_A), q={a:a, b:0}, xs=ftaXs(q);
+  const v=xs.map(function(x){ return a*x; }), lo=1-Math.min.apply(null,v), hi=FTA_YMAX-Math.max.apply(null,v);
+  q.b=lo+Math.floor(Math.random()*(hi-lo+1));
+  return {a:a, b:q.b};
 }
 function ftaBuildQuestions(){
   const nb=dmNbQuestions(2*FTA_PARTIES.length), fs=[];
@@ -40182,11 +40227,12 @@ function startFta(){
 function ctxFta(q){
   const P=ftaPart(q), cs=ftaCases(q);
   const faux=cs.filter(function(c){ const el=$(c.id); return el && !fafVide(el) && !ftaJuste(q,c,el); }).length;
-  const tab=FAF_X.map(function(x){ return 'f('+x+') = '+ftaF(q,x); }).join(', ');
+  const xs=ftaXs(q), tab=xs.map(function(x){ return 'f('+fafNb(x)+') = '+fafNb(ftaF(q,x)); }).join(', ');
   let c='L’élève travaille la fiche « Sur les fonctions affines » avec f(x) = '+ftaExprT(q)+', définie sur ℝ. Partie en cours : '+FTA_TITRES[P]+'. ';
-  if(P==='tab') c+='Le graphique de f est donné (une droite sur un quadrillage). Il complète le tableau de valeurs de x = −3 à 3 EN LISANT le graphique, puis des bulles « + … » : au-dessus, de combien x augmente d’une colonne à la suivante (1) ; au-dessous, de combien f(x) augmente (toujours a). ';
-  else c+='Le tableau de valeurs est donné. Il calcule trois quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
-  c+='Réponses attendues, STRICTEMENT SECRÈTES : '+tab+' ; chaque quotient vaut '+q.a+'. '
+  c+='Le graphique de f est donné (une droite sur un quadrillage, ses quatre points du tableau marqués d’une croix), avant le tableau de valeurs pour x = '+xs.map(fafNb).join(' ; ')+'. ';
+  if(P==='tab') c+='Il complète le tableau EN LISANT le graphique, puis des bulles « + … » : au-dessus, de combien x augmente d’une colonne à la suivante ('+fafNb(ftaPas(q))+') ; au-dessous, de combien f(x) augmente (toujours '+fafNb(q.a*ftaPas(q))+'). ';
+  else c+='Le tableau de valeurs est donné. Il calcule trois quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(_,i){ const p=ftaCouple(q,i); return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
+  c+='Réponses attendues, STRICTEMENT SECRÈTES : '+tab+' ; chaque quotient vaut '+fafNb(q.a)+'. '
     +'Les erreurs classiques : lire l’abscisse au lieu de l’ordonnée, se tromper de signe en soustrayant un nombre négatif, inverser l’ordre entre le numérateur et le dénominateur.';
   if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
   return {nombre:'', contexte:c};
@@ -40229,8 +40275,8 @@ Piège classique : ne confonds pas le nombre et son image — le nombre se lit s
    en toutes lettres — la leçon du rappel de {placer-image} de la Seconde. */
 const RAP_FTA=`<b>Lire un tableau de valeurs, et le quotient (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)</b><br>
 <b>Lire <i>f</i>(<i>x</i>) sur le graphique</b> : on part de <i>x</i> sur l'axe des abscisses, on va verticalement jusqu'à la droite, puis horizontalement jusqu'à l'axe des ordonnées : on lit <i>f</i>(<i>x</i>).<br>
-<b>Les écarts</b> : quand <i>x</i> augmente de 1, <i>f</i>(<i>x</i>) = <i>ax</i> + <i>b</i> augmente toujours de <i>a</i>. Exemple : <i>f</i>(<i>x</i>) = 2<i>x</i> − 3 donne −9, −7, −5… : + 2 à chaque fois.<br>
-<b>Le quotient</b> : \\(\\frac{f(2) - f(0)}{2 - 0}\\) = \\(\\frac{1 - (-3)}{2 - 0}\\) = \\(\\frac{4}{2}\\) = 2. Attention au signe : 1 − (−3) = 1 + 3 = 4.<br>
+<b>Les écarts</b> : quand <i>x</i> augmente de 1, <i>f</i>(<i>x</i>) = <i>ax</i> + <i>b</i> augmente toujours de <i>a</i>. Exemple : <i>f</i>(<i>x</i>) = 2<i>x</i> + 1 donne 1, 3, 5, 7 pour <i>x</i> = 0 ; 1 ; 2 ; 3 : + 2 à chaque fois. Quand <i>x</i> augmente de 2, <i>f</i>(<i>x</i>) augmente de 2 × <i>a</i> : <i>f</i>(<i>x</i>) = 0,5<i>x</i> + 1 donne 1, 2, 3, 4 pour <i>x</i> = 0 ; 2 ; 4 ; 6.<br>
+<b>Le quotient</b> : \\(\\frac{f(2) - f(0)}{2 - 0}\\) = \\(\\frac{5 - 1}{2 - 0}\\) = \\(\\frac{4}{2}\\) = 2. Si <i>f</i>(<i>x</i>) diminue, le numérateur est négatif : 1 − 7 = −6.<br>
 <b>À retenir</b> : pour une fonction affine, \\(\\frac{f(b) - f(a)}{b - a}\\) vaut toujours <i>a</i>, le <b>coefficient directeur</b>, quels que soient les deux nombres <i>a</i> et <i>b</i> choisis.`;
 const RAP_FAF=`<b>Fonction affine</b><br>
 Une <b>fonction affine</b> s'écrit <i>f</i>(<i>x</i>) = <i>ax</i> + <i>b</i> : <i>a</i> est le <b>coefficient directeur</b>, <i>b</i> l'<b>ordonnée à l'origine</b>. Exemple : <i>f</i>(<i>x</i>) = 2<i>x</i> − 1, <i>a</i> = 2 et <i>b</i> = −1.<br>
