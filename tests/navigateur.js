@@ -22348,7 +22348,7 @@ if(require.main === module) (async () => {
        son cadre et arrive à sa case. Puis le 9.4 : une flèche fausse rougit,
        un indice s'écrit, la suite reste fermée ; les deux flèches justes —
        glissée, puis touchée départ et arrivée — ouvrent la question du 9.2. */
-    titre('11 tervicies. AU 9.2 ET AU 9.4, LES POINTILLÉS VERS f (x), ET LES DEUX FLÈCHES TRACÉES');
+    titre('11 tervicies. AU 9.2 ET AU 9.4, LES POINTILLÉS VERS f (x), ET LES DEUX FLÈCHES TRACÉES — PUIS LA MARCHE DU 9.5');
     {
       const MESURE = (() => {
   const formes = [];
@@ -22393,7 +22393,7 @@ if(require.main === module) (async () => {
 });
       for(const largeur of [1280, 390]){
         s = await ouvrir(chromium, ml, { viewport: { width: largeur, height: 900 } });
-        const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['expression-affine-graphique'] && !!TESTS['expression-affine-fleches']);
+        const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['expression-affine-graphique'] && !!TESTS['expression-affine-fleches'] && !!TESTS['expression-affine-marche']);
         if(!present){
           ignorer('au 9.2 et au 9.4, les pointillés ne se croisent pas et ne passent ni sur « f (x) = » ni contre les cadres', 'ce niveau n\'a pas les 9.2 et 9.4 (Première)');
           await s.nav.close(); s = null; break;
@@ -22451,6 +22451,54 @@ if(require.main === module) (async () => {
             R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
           verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
             R.fin && R.fin.etape === 2 && R.fin.cases === 8 && R.fin.verifier, dit);
+        }
+        if(largeur === 1280){
+          /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
+             s'il est sur la droite et permet la marche, en rouge sinon (avec
+             une explication) ; le bout de la hauteur hors de la droite rougit ;
+             aucun pointillé sous le dessin une fois la marche juste. */
+          await ouvrirExo('expression-affine-marche');
+          const q = await p.evaluate(() => test.questions[test.idx]);
+          const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
+          const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+            await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+            await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+          const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
+            rouge: !!document.querySelector('#eagDessin .eag-faux'), ptRouge: !!document.querySelector('#eagDessin .eag-pt-rouge'),
+            ptNoir: document.querySelectorAll('#eagDessin .eag-pt').length, cases: document.querySelectorAll('#eagHost input').length,
+            pointilles: document.querySelectorAll('#eagZone svg.eag-fl path').length,
+            verifier: /Vérifier/.test(document.getElementById('eagActions').textContent) }));
+          /* un nœud hors de la droite, et le départ le plus à gauche qui convient */
+          const a = q.h / q.L;
+          let hors = null; for(let x = -4; x <= 5 && !hors; x++) for(let y = -5; y <= 5; y++){ if(Math.abs(q.b + a * x - y) > 1e-9){ hors = [x, y]; break; } }
+          const dep = await p.evaluate(qq => eagDepartPossible(qq), q);
+          const R = {}; let souci = '';
+          try{
+            R.debut = await etat();
+            await glisser(hors, [hors[0] + 1, hors[1]]);
+            R.hors = await etat();
+            await glisser([dep.x, dep.y], [dep.x + q.L, dep.y]);
+            R.largeur = await etat();
+            const C = [dep.x + q.L, dep.y], fin = [dep.x + q.L, dep.y + q.h];
+            let yl = fin[1] + (q.h > 0 ? 1 : -1); if(yl > 5 || yl < -5) yl = fin[1] - (q.h > 0 ? 1 : -1);
+            await glisser(C, [C[0], yl]);   /* trop loin (ou trop tôt) : le bout hors de la droite */
+            R.loin = await etat();
+            await glisser(C, fin);
+            R.fin = await etat();
+            R.juste = await p.evaluate(() => { const m = eagMarche(test.questions[test.idx]); return m; });
+          }catch(e){ souci = e.message; }
+          const dit = souci || JSON.stringify(R);
+          verifier('au 9.5, aucun point marqué au départ, ni case ni « Vérifier »',
+            R.debut && R.debut.etape === 0 && R.debut.ptNoir === 0 && !R.debut.ptRouge && R.debut.cases === 0 && !R.debut.verifier, dit);
+          verifier('au 9.5, un départ hors de la droite se peint en rouge et l\'explication le dit',
+            R.hors && R.hors.etape === 0 && R.hors.ptRouge && R.hors.ptNoir === 0 && /pas sur la droite/.test(R.hors.consigne), dit);
+          verifier('au 9.5, un départ sur la droite qui permet la marche se peint en noir, et la largeur juste passe à la hauteur',
+            R.largeur && R.largeur.etape === 1 && !R.largeur.ptRouge && R.largeur.ptNoir === 1 && !R.largeur.rouge, dit);
+          verifier('au 9.5, une hauteur dont le bout n\'est pas sur la droite rougit, son bout en rouge, et l\'explication le dit',
+            R.loin && R.loin.etape === 1 && R.loin.rouge && R.loin.ptRouge && /pas sur la droite/.test(R.loin.consigne), dit);
+          verifier('au 9.5, la hauteur jusqu\'à la droite peint son bout en noir et ouvre les huit cases, sans pointillé sous le dessin',
+            R.fin && R.fin.etape === 2 && R.fin.ptNoir === 2 && R.fin.cases === 8 && R.fin.verifier && R.fin.pointilles === 0
+              && R.juste && R.juste.L === q.L && R.juste.h === q.h, dit);
         }
         verifier('les 9.2 et 9.4 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
         await s.nav.close(); s = null;
