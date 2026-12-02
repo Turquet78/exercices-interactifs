@@ -22456,6 +22456,82 @@ if(require.main === module) (async () => {
         await s.nav.close(); s = null;
       }
     }
+
+    /* ---- 11 quatervicies. Au 9.5 (Première), tracer la droite de f(x) = ax + b, étape par étape ----
+       Demande de Turquet (décembre 2026) : compléter a/… (a = a/1), placer
+       l'ordonnée à l'origine, tracer la largeur, puis la hauteur, puis la
+       droite ; tant qu'une étape est fausse, elle rougit, un indice s'écrit,
+       et la suivante reste fermée. Le contrôle mène une question entière au
+       geste de l'élève, une erreur à chaque étape, puis la bonne réponse. */
+    titre('11 quatervicies. AU 9.5, TRACER LA DROITE DE f (x) = ax + b : CHAQUE ÉTAPE FAUSSE ROUGIT ET BLOQUE');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['tracer-fonction-affine']);
+      if(!present){
+        ignorer('au 9.5, chaque étape fausse rougit, donne un indice et bloque la suivante', 'ce niveau n\'a pas le 9.5 (Première)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('tracer-fonction-affine')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const q = await p.evaluate(() => test.questions[test.idx]);
+        const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
+        const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+          await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+          await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+        const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
+        const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
+          rouge: !!document.querySelector('#eagDessin .eag-faux, #eagDessin .eag-faux-pt, #eagt-d.bad'),
+          droite: !!document.querySelector('#eagDessin .eag-droite'), suite: !!document.getElementById('eagNext'), score: test.score,
+          rangees: test.answers.length, retour: (document.getElementById('eagFeedback') || {}).textContent || '' }));
+        const R = {}; let souci = '';
+        try{
+          R.debut = await etat();
+          await p.fill('#eagt-d', '2'); await p.click('#eagtOk'); await p.waitForTimeout(200);
+          R.denFaux = await etat();
+          await p.fill('#eagt-d', '1'); await p.click('#eagtOk'); await p.waitForTimeout(300);
+          R.den = await etat();
+          await toucher(q.b, 0);                               /* sur l'axe des abscisses */
+          R.ptFaux = await etat();
+          await toucher(0, q.b);
+          R.pt = await etat();
+          await glisser([0, q.b], [2, q.b]);                   /* deux carreaux */
+          R.lFaux = await etat();
+          await glisser([0, q.b], [1, q.b]);
+          R.l = await etat();
+          await glisser([1, q.b], [1, q.b - Math.sign(q.h)]);  /* le mauvais sens */
+          R.hFaux = await etat();
+          await toucher(1, q.b); await toucher(1, q.b + q.h);  /* touchée départ puis arrivée */
+          R.h = await etat();
+          await glisser([0, q.b], [1, q.b + q.h + (q.h > 0 ? -1 : 1)]);   /* à côté de la pointe */
+          R.dFaux = await etat();
+          await glisser([0, q.b], [1, q.b + q.h]);
+          R.fin = await etat();
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 9.5, au départ : le dénominateur à compléter, rien sur le dessin à tracer',
+          R.debut && R.debut.etape === 0 && !R.debut.rouge, dit);
+        verifier('au 9.5, un dénominateur faux rougit, donne l\'indice « dénominateur 1 » et reste à l\'étape 1',
+          R.denFaux && R.denFaux.etape === 0 && R.denFaux.rouge && /dénominateur 1/.test(R.denFaux.consigne), dit);
+        verifier('au 9.5, un point posé sur l\'axe des abscisses rougit, le dit, et la largeur reste fermée',
+          R.den && R.den.etape === 1 && R.ptFaux && R.ptFaux.etape === 1 && R.ptFaux.rouge && /axe des (abscisses|ordonnées)/.test(R.ptFaux.consigne), dit);
+        verifier('au 9.5, le point juste efface le rouge et ouvre la largeur',
+          R.pt && R.pt.etape === 2 && !R.pt.rouge, dit);
+        verifier('au 9.5, une largeur de deux carreaux rougit (« l = 1 »), la hauteur reste fermée',
+          R.lFaux && R.lFaux.etape === 2 && R.lFaux.rouge && /l = 1/.test(R.lFaux.consigne), dit);
+        verifier('au 9.5, une hauteur dans le mauvais sens rougit et nomme le signe de h',
+          R.l && R.l.etape === 3 && R.hFaux && R.hFaux.etape === 3 && R.hFaux.rouge && /(positif|négatif)/.test(R.hFaux.consigne), dit);
+        verifier('au 9.5, la hauteur touchée départ puis arrivée ouvre la droite',
+          R.h && R.h.etape === 4 && !R.h.rouge && !R.h.droite, dit);
+        verifier('au 9.5, un trait qui ne passe pas par la droite rougit et la question reste ouverte',
+          R.dFaux && R.dFaux.etape === 4 && R.dFaux.rouge && !R.dFaux.suite, dit);
+        verifier('au 9.5, deux points de la droite la tracent, ouvrent « Question suivante », et la question n\'est pas parfaite après des erreurs',
+          R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && R.fin.rangees === 1 && /essais faux/.test(R.fin.retour), dit);
+        verifier('le 9.5 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
   } catch(e){
     verifier('le parcours se déroule sans incident', false, e.message);
   } finally {
