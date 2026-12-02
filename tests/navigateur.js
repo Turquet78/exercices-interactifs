@@ -22588,6 +22588,31 @@ if(require.main === module) (async () => {
           });
           verifier('au 9.4, l et h laissés vides sur le dessin ne comptent pas faux : le reste juste, la question est parfaite, rien ne rougit',
             V.point === 1 && V.juste === true && !V.rouge && V.lh.every(Boolean) && V.fac.every(Boolean), JSON.stringify(V));
+          /* un coefficient entier s'écrit sans dénominateur (Turquet, décembre
+             2026, sur une capture du 9.7) : numérateur = a, dénominateur
+             laissé vide — la question est parfaite, la case vide ne s'écrit
+             pas en vert et ne rougit pas ; un numérateur faux sous un
+             dénominateur vide reste faux. */
+          await ouvrirExo('expression-affine-lecture');
+          /* depuis la v512, les coordonnées de A et B d'abord (11 quinvicies) */
+          const qL = await p.evaluate(() => eagluAttendu(test.questions[test.idx]));
+          const idsC = ['eagc-ax', 'eagc-ay', 'eagc-bx', 'eagc-by'];
+          for(let k = 0; k < 4; k++) await p.fill('#' + idsC[k], String(qL[k]).replace('-', '−'));
+          await p.click('#eagluOk'); await p.waitForTimeout(300);
+          const U = await p.evaluate(() => {
+            const q = test.questions[test.idx], ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+            const r = { L: q.L, h: q.h };
+            ecr('eag-n', String(q.h / q.L + 1)); ecr('eag-d', ''); ecr('eag-b', (q.b > 0 ? '+' : '') + q.b);
+            r.faux = eagCheck(q).allOk;
+            ecr('eag-n', String(q.h / q.L));
+            const avant = test.score; submitEag();
+            const d = document.getElementById('eag-d');
+            return Object.assign(r, { point: test.score - avant, juste: (test.answers[test.answers.length - 1] || {}).correct,
+              rouge: !!document.querySelector('#eagHost .bad'), dVide: d.value === '', dSol: d.classList.contains('sol'),
+              fac: d.hasAttribute('data-facultatif') });
+          });
+          verifier('au 9.7, un coefficient entier écrit sans dénominateur est juste : la case vide ne s\'écrit pas en vert, rien ne rougit',
+            U.L === 1 && Number.isInteger(U.h) && U.faux === false && U.point === 1 && U.juste === true && !U.rouge && U.dVide && !U.dSol && U.fac, JSON.stringify(U));
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
