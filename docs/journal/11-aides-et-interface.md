@@ -1373,7 +1373,7 @@ sortent de la parenthèse.
   une parenthèse basse autour d'une fraction rougit, et se corrige alors.
 
 
-## Une flèche ne passe jamais sur une écriture (décembre 2026, Seconde v782, Première v502)
+## Une flèche ne passe jamais sur une écriture (décembre 2026, Seconde v782, Première v504)
 
 **La demande** (Turquet, 2 décembre 2026, capture du 9.3 de la Seconde) :
 « dans tous les exercices de résolutions d'équation il ne faut pas que les

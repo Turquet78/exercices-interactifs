@@ -268,3 +268,58 @@ largeur juste passe à la hauteur ; une hauteur dont le bout manque la droite
 rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
+## Les écarts du tableau de valeurs du 9.3 se recopient (Première v502, décembre 2026)
+
+Demande de Turquet : « dans les exercices où il faut compléter les flèches qui
+donnent les écarts entre les x ou entre les images f(x), une fois qu'une case
+est complétée, compléter les autres automatiquement ». En Première, un seul
+exercice en a : la question 2 du 9.3 (`faf`, partie `tab`), ses six bulles
+« + … » sous le tableau de valeurs, qui valent toutes a (les x vont de 1 en 1,
+aucune bulle n'est posée au-dessus ; le 9.2 et le 9.4 n'ont qu'UNE largeur et
+UNE hauteur).
+
+`fafEcartsRecopies(el)`, appelée par l'écouteur de saisie de chaque case : la
+bulle que l'élève écrit se recopie dans les cinq autres qui sont vides ou déjà
+recopiées (`data-faf-auto`) ; une recopiée suit sa source, même effacée ; une
+bulle que l'élève tape lui-même devient la sienne (son marqueur tombe) et n'est
+plus touchée — c'est elle qui mène les copies dès lors. Les copies restent des
+cases NOTÉES (le même a, écrit une fois, rend les six justes ; un faux les rend
+fausses) : l'écart se comprend une fois, la fiche le fait écrire six fois.
+Entrée dans une bulle saute les bulles recopiées et va à « Vérifier ».
+
+Éprouvé dans Chromium (a = 2) : « 2 » dans la troisième bulle → les six à 2 ;
+effacée → les six vides ; « 7 » dans la cinquième puis « 9 » ajouté à la
+deuxième → la deuxième garde « 79 », mène les copies ; la cinquième reprise à
+« 2 » ne touche plus la deuxième ; vérifiée : cinq bulles bleues, la deuxième
+rouge.
+
+## 9.6 — Le tableau de valeurs lu sur le graphique, puis les quotients (v503)
+
+Demande de Turquet, décembre 2026 : « mettre les deux exercices sur les
+fonctions affines de seconde en première ». Le premier, le 11.1, l'était déjà
+depuis la veille (9.3) ; le second, le 11.2 (`fonction-affine-taux`, kind
+`fta`), arrive en 9.6, ajouté EN DERNIER au thème : rien ne se renumérote.
+
+Le moteur est celui de la Seconde (`docs/journal/29-seconde-fonctions-affines.md`),
+recopié tel quel : le graphique donné, le tableau de valeurs lu dessus avec
+ses bulles « + … » au-dessus (x, toujours + 1) et au-dessous (f(x), toujours
++ a) et leurs pointillés ; puis le tableau rempli et les trois premiers
+quotients (f(b) − f(a))/(b − a) de la fiche, recopie, numérateur et
+dénominateur calculés, résultat. Il repose sur ce que le 9.3 a déjà apporté
+en Première : `fafGraphSVG`, `fafLit`, `fafGrandir`, `fafVide`, les bulles et
+le tracé des pointillés (`fafSvgDans`, `fafPointe`), les classes `faf-*`.
+
+Les trois différences sont celles du 9.3 : les lectures de calcul sont les
+`fax*` (`faxEgal`, `faxChainePourquoi` pour les `eqx*` de la Seconde) ; les
+boutons d'aide IA sont posés par l'enveloppe des rendus (`iaBoutons`), pas
+par `conseilInlineBtn()` ; et la Première note À LA QUESTION — un point par
+question parfaite (« Exercices parfaits », `maxScore` = le nombre de
+questions), là où la Seconde compte les cases justes. La description du menu
+dit « trois quotients » (la Seconde disait encore « six », d'avant la coupe
+à trois calculs).
+
+Exécuté dans Chromium (1280 × 900 et 390 × 780) : le numéro 9.5 en tête (9.6 depuis la reprise de main, le 9.5 étant pris par la marche sans point marqué),
+une case fausse rouge avec sa correction verte et le pourquoi lu sur le
+graphique (0,9 / 1, 18 cases justes sur 19, aucun point) ; une copie juste
+des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
+un point.
