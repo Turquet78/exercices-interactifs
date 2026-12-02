@@ -296,6 +296,14 @@ math-field.bba-auto{background:#EEF2F8}
    copier dans une figure : la règle vaut pour TOUT svg d'un écran d'exercice,
    et le banc navigateur (section 9) l'exige sur chaque exercice ouvert. */
 section.screen svg{-webkit-user-select:none;user-select:none}
+/* LES CELLULES D'UN TABLEAU ONT UN FOND BLANC (demande de Turquet, décembre
+   2026, sur les fonctions affines : « que les cellules ne soient pas
+   transparentes, mais avec un fond blanc », et pour tous les tableaux du
+   site). Sans fond, le quadrillage de la page passe à travers la cellule et
+   se mêle aux nombres. :where() ne pèse RIEN : toute règle qui colore déjà
+   une cellule (en-tête, case juste, colonne choisie…) garde la main. Le banc
+   navigateur (section 9) l'exige sur chaque exercice ouvert. */
+:where(td,th){background-color:#fff}
 /* UNE PARENTHÈSE QUI ENTOURE UNE CASE EST À SA HAUTEUR (Turquet, novembre
    2026 : « appliquer cette consigne pour tous les nouveaux exercices du
    site ») : '<span class="par-case">(</span>' de part et d'autre de la case.
@@ -1929,7 +1937,7 @@ i.pb-P{margin-right:.14em}
   .tsg-tbl td.tsg-bl{text-align:left}
   .tsg-tbl td.tsg-br{text-align:right}
   .tsg-tbl td.tsg-root{font-weight:800;color:var(--ink)}
-  .tsg-tbl td.tsg-zero{font-weight:800;color:var(--ink);background:linear-gradient(var(--ink-soft),var(--ink-soft)) center/2px 100% no-repeat}
+  .tsg-tbl td.tsg-zero{font-weight:800;color:var(--ink);background:linear-gradient(var(--ink-soft),var(--ink-soft)) center/2px 100% no-repeat #fff}
   .tsg-tbl td.tsg-zero span{display:inline-block;background:var(--surface);padding:2px 7px}
   .tsg-tbl .itv-sel{width:64px;min-width:64px}
   /* la ligne de l'équation ne doit pas se replier dans la colonne de 560 px */
@@ -4499,7 +4507,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=499;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=500;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
