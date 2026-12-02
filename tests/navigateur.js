@@ -22532,18 +22532,18 @@ if(require.main === module) (async () => {
       }
     }
 
-    /* ---- 11 quatervicies. Au 9.6 (Première), tracer la droite de f(x) = ax + b, étape par étape ----
+    /* ---- 11 quatervicies. Au 9.7 (Première), tracer la droite de f(x) = ax + b, étape par étape ----
        Demande de Turquet (décembre 2026) : compléter a/… (a = a/1), placer
        l'ordonnée à l'origine, tracer la largeur, puis la hauteur, puis la
        droite ; tant qu'une étape est fausse, elle rougit, un indice s'écrit,
        et la suivante reste fermée. Le contrôle mène une question entière au
        geste de l'élève, une erreur à chaque étape, puis la bonne réponse. */
-    titre('11 quatervicies. AU 9.6, TRACER LA DROITE DE f (x) = ax + b : CHAQUE ÉTAPE FAUSSE ROUGIT ET BLOQUE');
+    titre('11 quatervicies. AU 9.7, TRACER LA DROITE DE f (x) = ax + b : CHAQUE ÉTAPE FAUSSE ROUGIT ET BLOQUE');
     {
       s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
       const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['tracer-fonction-affine']);
       if(!present){
-        ignorer('au 9.6, chaque étape fausse rougit, donne un indice et bloque la suivante', 'ce niveau n\'a pas le 9.6 (Première)');
+        ignorer('au 9.7, chaque étape fausse rougit, donne un indice et bloque la suivante', 'ce niveau n\'a pas le 9.7 (Première)');
       } else {
         const p = s.page;
         await connecter(p);
@@ -22555,10 +22555,10 @@ if(require.main === module) (async () => {
         const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
           await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
           await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
-        /* le tirage du 9.6 : a entier, largeur 1, sur toute la séance (le
+        /* le tirage du 9.7 : a entier, largeur 1, sur toute la séance (le
            démarreur partagé tirait d'abord les droites du 9.2, largeur 2 ou 3) */
         const tirage = await p.evaluate(() => test.questions.map(x => x.L + '/' + x.h + '/' + x.b));
-        verifier('au 9.6, chaque droite tirée a une largeur 1 et un coefficient entier', tirage.length >= 3 && tirage.every(t => /^1\//.test(t)), tirage.join(' ; '));
+        verifier('au 9.7, chaque droite tirée a une largeur 1 et un coefficient entier', tirage.length >= 3 && tirage.every(t => /^1\//.test(t)), tirage.join(' ; '));
         const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
         const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
           rouge: !!document.querySelector('#eagDessin .eag-faux, #eagDessin .eag-faux-pt, #eagt-d.bad'),
@@ -22589,25 +22589,25 @@ if(require.main === module) (async () => {
           R.fin = await etat();
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
-        verifier('au 9.6, au départ : le dénominateur à compléter, rien sur le dessin à tracer',
+        verifier('au 9.7, au départ : le dénominateur à compléter, rien sur le dessin à tracer',
           R.debut && R.debut.etape === 0 && !R.debut.rouge, dit);
-        verifier('au 9.6, un dénominateur faux rougit, donne l\'indice « dénominateur 1 » et reste à l\'étape 1',
+        verifier('au 9.7, un dénominateur faux rougit, donne l\'indice « dénominateur 1 » et reste à l\'étape 1',
           R.denFaux && R.denFaux.etape === 0 && R.denFaux.rouge && /dénominateur 1/.test(R.denFaux.consigne), dit);
-        verifier('au 9.6, un point posé sur l\'axe des abscisses rougit, le dit, et la largeur reste fermée',
+        verifier('au 9.7, un point posé sur l\'axe des abscisses rougit, le dit, et la largeur reste fermée',
           R.den && R.den.etape === 1 && R.ptFaux && R.ptFaux.etape === 1 && R.ptFaux.rouge && /axe des (abscisses|ordonnées)/.test(R.ptFaux.consigne), dit);
-        verifier('au 9.6, le point juste efface le rouge et ouvre la largeur',
+        verifier('au 9.7, le point juste efface le rouge et ouvre la largeur',
           R.pt && R.pt.etape === 2 && !R.pt.rouge, dit);
-        verifier('au 9.6, une largeur de deux carreaux rougit (« l = 1 »), la hauteur reste fermée',
+        verifier('au 9.7, une largeur de deux carreaux rougit (« l = 1 »), la hauteur reste fermée',
           R.lFaux && R.lFaux.etape === 2 && R.lFaux.rouge && /l = 1/.test(R.lFaux.consigne), dit);
-        verifier('au 9.6, une hauteur dans le mauvais sens rougit et nomme le signe de h',
+        verifier('au 9.7, une hauteur dans le mauvais sens rougit et nomme le signe de h',
           R.l && R.l.etape === 3 && R.hFaux && R.hFaux.etape === 3 && R.hFaux.rouge && /(positif|négatif)/.test(R.hFaux.consigne), dit);
-        verifier('au 9.6, la hauteur touchée départ puis arrivée ouvre la droite',
+        verifier('au 9.7, la hauteur touchée départ puis arrivée ouvre la droite',
           R.h && R.h.etape === 4 && !R.h.rouge && !R.h.droite, dit);
-        verifier('au 9.6, un trait qui ne passe pas par la droite rougit et la question reste ouverte',
+        verifier('au 9.7, un trait qui ne passe pas par la droite rougit et la question reste ouverte',
           R.dFaux && R.dFaux.etape === 4 && R.dFaux.rouge && !R.dFaux.suite, dit);
-        verifier('au 9.6, deux points de la droite la tracent, ouvrent « Question suivante », et la question n\'est pas parfaite après des erreurs',
+        verifier('au 9.7, deux points de la droite la tracent, ouvrent « Question suivante », et la question n\'est pas parfaite après des erreurs',
           R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && R.fin.rangees === 1 && /essais faux/.test(R.fin.retour), dit);
-        verifier('le 9.6 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+        verifier('le 9.7 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }

@@ -269,7 +269,7 @@ rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
 
-## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.6, Première v503, décembre 2026)
+## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.7, Première v504, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice dans fonction
 affine où l'on demande de tracer une fonction f(x) = ax + b avec a et b des
@@ -303,7 +303,7 @@ droite qui monte et celle qui descend en alternance ; b ∈ [−3 ; 3] sans 0
 (« + 0 » ne s'écrit pas) ; a + b ∈ [−5 ; 5] : la pointe de la hauteur tient
 dans le repère. `startEag` choisit le tirage selon l'identifiant : au
 premier jet il tirait pour les trois identités celui du 9.2 (largeur 1, 2
-ou 3), et la troisième question du 9.6 aurait demandé une largeur 1 sur une
+ou 3), et la troisième question du 9.7 aurait demandé une largeur 1 sur une
 droite de pente 3/2 — vu en relisant la reprise de `main`, le contrôle n'en
 menait que la première. Il lit désormais le tirage de toute la séance.
 
@@ -375,3 +375,34 @@ effacée → les six vides ; « 7 » dans la cinquième puis « 9 » ajouté à 
 deuxième → la deuxième garde « 79 », mène les copies ; la cinquième reprise à
 « 2 » ne touche plus la deuxième ; vérifiée : cinq bulles bleues, la deuxième
 rouge.
+
+## 9.6 — Le tableau de valeurs lu sur le graphique, puis les quotients (v503)
+
+Demande de Turquet, décembre 2026 : « mettre les deux exercices sur les
+fonctions affines de seconde en première ». Le premier, le 11.1, l'était déjà
+depuis la veille (9.3) ; le second, le 11.2 (`fonction-affine-taux`, kind
+`fta`), arrive en 9.6, ajouté EN DERNIER au thème : rien ne se renumérote.
+
+Le moteur est celui de la Seconde (`docs/journal/29-seconde-fonctions-affines.md`),
+recopié tel quel : le graphique donné, le tableau de valeurs lu dessus avec
+ses bulles « + … » au-dessus (x, toujours + 1) et au-dessous (f(x), toujours
++ a) et leurs pointillés ; puis le tableau rempli et les trois premiers
+quotients (f(b) − f(a))/(b − a) de la fiche, recopie, numérateur et
+dénominateur calculés, résultat. Il repose sur ce que le 9.3 a déjà apporté
+en Première : `fafGraphSVG`, `fafLit`, `fafGrandir`, `fafVide`, les bulles et
+le tracé des pointillés (`fafSvgDans`, `fafPointe`), les classes `faf-*`.
+
+Les trois différences sont celles du 9.3 : les lectures de calcul sont les
+`fax*` (`faxEgal`, `faxChainePourquoi` pour les `eqx*` de la Seconde) ; les
+boutons d'aide IA sont posés par l'enveloppe des rendus (`iaBoutons`), pas
+par `conseilInlineBtn()` ; et la Première note À LA QUESTION — un point par
+question parfaite (« Exercices parfaits », `maxScore` = le nombre de
+questions), là où la Seconde compte les cases justes. La description du menu
+dit « trois quotients » (la Seconde disait encore « six », d'avant la coupe
+à trois calculs).
+
+Exécuté dans Chromium (1280 × 900 et 390 × 780) : le numéro 9.5 en tête (9.6 depuis la reprise de main, le 9.5 étant pris par la marche sans point marqué),
+une case fausse rouge avec sa correction verte et le pourquoi lu sur le
+graphique (0,9 / 1, 18 cases justes sur 19, aucun point) ; une copie juste
+des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
+un point.
