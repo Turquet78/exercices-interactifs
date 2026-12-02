@@ -459,7 +459,7 @@ le nombre avec son signe — deux cases qui ne disaient rien de l’antécédent
 phrase où l’expression est écrite et où l’élève complète seulement le second membre : une case
 `faf-f0`, attendue à 0 (rôle `f0`, son « pourquoi » rappelle qu’un antécédent de 0 est un x tel que
 f(x) = 0). Le 11.1 de la Seconde garde son ancienne ligne : la demande ne portait que sur la Première.
-### Puis les coordonnées de A et B d'abord (Première v508, décembre 2026)
+### Puis les coordonnées de A et B d'abord (Première v509, décembre 2026)
 
 **La demande** (Turquet) : « dans le 9.7, demander d'abord de trouver les
 coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ; tant que
