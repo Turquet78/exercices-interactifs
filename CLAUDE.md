@@ -102,6 +102,7 @@ couvert sans rien avoir à déclarer.
 | Règle | Ce qu'elle empêche | Contrôle |
 |---|---|---|
 | Une case où l'élève écrit a la **taille des nombres qui l'entourent** | la réponse de l'élève passe pour une note en bas de page | « les cases de saisie ont la taille des nombres qui les entourent » |
+| Une **cellule de tableau a un fond blanc**, jamais transparent — `:where(td,th){background-color:#fff}` (les trois pages, sans poids : une cellule déjà colorée garde sa couleur) ; un `background:` raccourci sur une cellule (un trait en `linear-gradient`) écrit sa couleur, `… no-repeat #fff`, sinon il la remet à transparent — rien à déclarer | le quadrillage de la page passe à travers les cellules et se mêle aux nombres (fonctions affines, décembre 2026 : 61 exercices des trois niveaux) | « aucune cellule de tableau d'un exercice n'est transparente (fond blanc) » (section 9) |
 | Une **parenthèse qui entoure une case est à sa hauteur** — `<span class="par-case">(</span>` de part et d'autre de la case (classe commune aux trois pages) ; les exercices antérieurs à la règle (novembre 2026) sont nommés dans `tests/profils.js` (`parenthesesCases.anterieurs`), tout nouveau est couvert sans rien déclarer | la case déborde en haut et en bas d'une parenthèse de texte, f( □ ) se lit mal (9.1.1 de la Terminale, novembre 2026) | « une parenthèse qui entoure une case est à sa hauteur (.par-case) » (section 9) ; un exercice déclaré qui n'en montre plus est signalé, sans rougir — les énoncés sont tirés |
 | Une **parenthèse qui entoure une fraction est à sa hauteur** — `<span class="par-case">(</span>` de part et d'autre de la fraction, comme autour d'une case ; la fraction se reconnaît à sa forme (deux étages empilés), un signe « − » entre la parenthèse et la fraction est permis ; les écritures MathLive (`\left(`) sont hors champ — rien à déclarer | les deux nombres de la fraction sortent d'une parenthèse de texte, « (−x²/12)′ » se lit mal (9.1.5 de la Terminale, novembre 2026) | « une parenthèse qui entoure une fraction est à sa hauteur (.par-case) » (section 9) |
 | Un **signe posé à côté d'une fraction tombe sur son trait** | le « + » monte au-dessus du trait, la ligne se lit de travers | « un signe posé à côté d'une fraction tombe sur son trait » |
@@ -336,6 +337,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Les dessins vivent en FICHIERS, jamais en base64 dans la page.**
 - **Les cadres sont tracés au marqueur bleu, comme sur le portail — en petites images de fond (`#cadres-marqueur`), jamais par un SVG posé dans la carte.**
 - **Le trait de fraction couvre le produit qui le précède — comme la NumWorks.**
+- **Une cellule de tableau a un fond blanc, jamais transparent** (`:where(td,th)`, les trois pages, rien à déclarer).
 - **Une parenthèse qui entoure une case est à sa hauteur** (`.par-case`, les trois pages) — tout nouvel exercice ; les anciens sont nommés (`parenthesesCases.anterieurs`).
 - **Une parenthèse qui entoure une fraction est à sa hauteur** (`.par-case`, les trois pages, tous les exercices, rien à déclarer).
 
