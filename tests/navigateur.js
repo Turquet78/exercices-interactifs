@@ -22572,8 +22572,8 @@ if(require.main === module) (async () => {
             R.largeur && R.largeur.etape === 1 && !R.largeur.rouge && R.largeur.cases === 0, dit);
           verifier('au 9.4, une hauteur penchée rougit (« verticale ») et la suite reste fermée',
             R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
-          verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
-            R.fin && R.fin.etape === 2 && R.fin.cases === 8 && R.fin.verifier, dit);
+          verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les cinq cases (l, h, f(x)), sans la phrase du 9.2, et « Vérifier »',
+            R.fin && R.fin.etape === 2 && R.fin.cases === 5 && R.fin.verifier, dit);
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
@@ -22619,8 +22619,8 @@ if(require.main === module) (async () => {
             R.largeur && R.largeur.etape === 1 && !R.largeur.ptRouge && R.largeur.ptNoir === 1 && !R.largeur.rouge, dit);
           verifier('au 9.5, une hauteur dont le bout n\'est pas sur la droite rougit, son bout en rouge, et l\'explication le dit',
             R.loin && R.loin.etape === 1 && R.loin.rouge && R.loin.ptRouge && /pas sur la droite/.test(R.loin.consigne), dit);
-          verifier('au 9.5, la hauteur jusqu\'à la droite peint son bout en noir et ouvre les huit cases, sans pointillé sous le dessin',
-            R.fin && R.fin.etape === 2 && R.fin.ptNoir === 2 && R.fin.cases === 8 && R.fin.verifier && R.fin.pointilles === 0
+          verifier('au 9.5, la hauteur jusqu\'à la droite peint son bout en noir et ouvre les cinq cases (l, h, f(x)), sans la phrase du 9.2 ni pointillé sous le dessin',
+            R.fin && R.fin.etape === 2 && R.fin.ptNoir === 2 && R.fin.cases === 5 && R.fin.verifier && R.fin.pointilles === 0
               && R.juste && R.juste.L === q.L && R.juste.h === q.h, dit);
         }
         verifier('les 9.2 et 9.4 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
