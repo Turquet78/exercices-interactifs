@@ -268,6 +268,89 @@ largeur juste passe à la hauteur ; une hauteur dont le bout manque la droite
 rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
+
+## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.8, Première v506, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice dans fonction
+affine où l'on demande de tracer une fonction f(x) = ax + b avec a et b des
+relatifs, où on demande de compléter d'abord la formule f(x) = a/….. x + b,
+où a et b sont les nombres choisis pour l'exercice. Ensuite on demande de
+placer l'ordonnée à l'origine sur le dessin ; tant que le point est mal
+placé, le mettre en rouge et donner un indice. Ensuite demander de tracer la
+flèche représentant la largeur, tant que c'est faux la mettre en rouge et
+donner un indice ; puis la flèche représentant la hauteur, de même ; puis
+demander de tracer la droite correspondante. » Ajouté EN DERNIER au thème 9 :
+rien ne se renumérote. Préparé en même temps que le 9.5
+({expression-affine-marche}), en attente d'une place : il a repris `main`
+après sa fusion et pris le numéro suivant ; les deux partagent `eagEtat`
+(`err` sur cinq cases, plus les champs de la marche).
+
+**Lu ainsi** : a et b sont des entiers relatifs (« des relatifs ») ; la
+formule à compléter est f (x) = a/□ x + b, numérateur et terme constant
+écrits par la page, l'élève n'écrit que le dénominateur, 1. C'est ce 1 qui
+donne la largeur, et a la hauteur.
+
+**Le même moteur** : kind `eag`, l'écran, le repère, la droite, le geste et
+la reprise des 9.2 et 9.4 ; l'identité vit sur `test.qId` (`EAGT_ID`,
+`eagTr()`). Une question se range `{L:1, h:a, b:b}` : `eagDroite`,
+`eagFleche` et `eagGrille` servent tels quels. `renderEag`, `submitEag`,
+`eagLive` et `ctxEag` aiguillent vers `renderEagTr`, rien, rien et
+`ctxEagTr` ; `restartCurrentTest` relance `startEag(test.qId)`, les trois
+identités d'un coup.
+
+**Le tirage** (`eagtTirage`, par `distinctes()`) : a ∈ {±1, ±2, ±3}, la
+droite qui monte et celle qui descend en alternance ; b ∈ [−3 ; 3] sans 0
+(« + 0 » ne s'écrit pas) ; a + b ∈ [−5 ; 5] : la pointe de la hauteur tient
+dans le repère. `startEag` choisit le tirage selon l'identifiant : au
+premier jet il tirait pour les trois identités celui du 9.2 (largeur 1, 2
+ou 3), et la troisième question du 9.8 aurait demandé une largeur 1 sur une
+droite de pente 3/2 — vu en relisant la reprise de `main`, le contrôle n'en
+menait que la première. Il lit désormais le tirage de toute la séance.
+
+**Cinq étapes** (`test.eagE.etape`, rangé avec la pause, `err` sur cinq
+cases) : 0 le dénominateur (« Étape suivante » ou Entrée), 1 le point (un
+toucher sur un nœud — rien ne suit le doigt), 2 la largeur, 3 la hauteur
+(le geste du 9.4, glisser ou toucher départ puis arrivée), 4 la droite (un
+trait d'un point de la droite à un autre, deux points quelconques de la
+droite dans le repère), 5 tracée. Chaque étape fausse rougit (la case, le
+point, la flèche, le trait), écrit un indice et garde l'étape ; au troisième
+essai faux d'une même étape, la cible s'entoure d'orange (la droite : ses
+deux points). Le bouton de l'étape 0 s'appelle « Étape suivante », exprès :
+ni « Vérifier » ni « Valider » — l'étape n'a pas de correction à montrer, et
+`#passer-soutien` aurait proposé « Passer à la suite » sur une case rouge,
+pour la revérifier… à l'identique.
+
+**Les indices** (`eagtJugePoint`, `eagtJugeFleche`, `eagtJugeDroite`)
+nomment la PREMIÈRE erreur : le point posé sur l'axe des abscisses (b lu en
+abscisse), hors de l'axe rouge, au signe opposé, ou à la mauvaise hauteur ;
+une flèche à l'envers, mal partie, penchée, dans le mauvais sens, ou trop
+longue ou trop courte, avec la raison (« la largeur est le dénominateur :
+l = 1 », « la hauteur est le numérateur : h = −2, négatif, donc la flèche
+descend ») ; un trait dont un point ou les deux ne sont pas sur la droite.
+
+**La note** : la question est parfaite si TOUTES les étapes sont justes du
+premier coup ; sinon la droite se trace quand même, et l'écran le dit
+(« après 2 essais faux »). Le nombre d'essais faux de chaque étape s'écrit
+dans la réponse enregistrée, pour le professeur. La case du dénominateur,
+une fois juste, porte `.hors-note` : sans quoi l'écran affichait « 0 case
+juste sur 1 » sous une case bleue (`ptsRep` ramène à 0 le crédit d'une case
+unique d'une question non parfaite) — vu à la capture.
+
+**Vu à la capture** (Chromium, 1280 et 390 px) : au premier jet, la dernière
+étape ne rangeait pas la question — le rendu de l'étape 5 posait le verrou,
+puis `eagtFin` le trouvait posé et rendait la main sans rien enregistrer. Le
+contrôle le tient désormais (une réponse rangée, le message des essais
+faux). L'étiquette « l = 1 » centrée sur la flèche débordait sur l'axe rouge
+et le « 3 » de l'axe : elle part de l'axe.
+
+**Les bancs** : le banc de la pause le déclare (`horsAtteinte`) ; le banc
+des notes le mène par la fin directe ; le geste a son contrôle au banc
+navigateur (« 11 quatervicies ») : un dénominateur faux, un point sur l'axe
+des abscisses, une largeur de deux carreaux, une hauteur dans le mauvais
+sens, un trait à côté de la droite — chacun rougit, le dit et garde l'étape ;
+la bonne réponse ouvre la suivante, et la droite tracée ouvre « Question
+suivante », la question rangée non parfaite.
+
 ## Les écarts du tableau de valeurs du 9.3 se recopient (Première v502, décembre 2026)
 
 Demande de Turquet : « dans les exercices où il faut compléter les flèches qui

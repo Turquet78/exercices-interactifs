@@ -701,7 +701,8 @@ module.exports = {
       'tables-multiplication-2': 'une table se joue au clavier contre la montre : pas de « Vérifier », pas de question verrouillée à mettre en pause',
       'trois-fractions-ppcm-redige': 'calcul libre que la page refuse tant qu\'il n\'est pas écrit à la suite de l\'énoncé : le banc ne sait pas l\'écrire (comme les exercices libres de la Seconde ; la rédigée du 4.11, même feuille, est reprise par sa guidée)',
       'expression-affine-fleches': 'les cases et « Vérifier » ne s\'ouvrent qu\'une fois les deux flèches tracées justes sur le dessin : le banc ne sait pas les tracer — le moteur et sa reprise sont ceux du 9.2, mené par ce banc ; le tracé a son contrôle au banc navigateur (« 11 tervicies »)',
-      'expression-affine-marche': 'les cases et « Vérifier » ne s\'ouvrent qu\'une fois la marche tracée juste sur le dessin (départ choisi sur la droite, largeur, hauteur) : le banc ne sait pas la tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 tervicies »)'
+      'expression-affine-marche': 'les cases et « Vérifier » ne s\'ouvrent qu\'une fois la marche tracée juste sur le dessin (départ choisi sur la droite, largeur, hauteur) : le banc ne sait pas la tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 tervicies »)',
+      'tracer-fonction-affine': 'chaque étape (le dénominateur, le point, les deux flèches, la droite) bloque jusqu\'à la bonne réponse, et quatre sur cinq se tracent sur le dessin : le banc ne sait pas les tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 quatervicies »)'
     } },
     /* tests/notes.js — la note enregistrée est celle qui s'affiche. Quand
        une copie vide n'atteint pas la fin (une colonne à colorier, une table
