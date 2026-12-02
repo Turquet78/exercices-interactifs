@@ -268,3 +268,27 @@ largeur juste passe à la hauteur ; une hauteur dont le bout manque la droite
 rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
+## Les écarts du tableau de valeurs du 9.3 se recopient (Première v502, décembre 2026)
+
+Demande de Turquet : « dans les exercices où il faut compléter les flèches qui
+donnent les écarts entre les x ou entre les images f(x), une fois qu'une case
+est complétée, compléter les autres automatiquement ». En Première, un seul
+exercice en a : la question 2 du 9.3 (`faf`, partie `tab`), ses six bulles
+« + … » sous le tableau de valeurs, qui valent toutes a (les x vont de 1 en 1,
+aucune bulle n'est posée au-dessus ; le 9.2 et le 9.4 n'ont qu'UNE largeur et
+UNE hauteur).
+
+`fafEcartsRecopies(el)`, appelée par l'écouteur de saisie de chaque case : la
+bulle que l'élève écrit se recopie dans les cinq autres qui sont vides ou déjà
+recopiées (`data-faf-auto`) ; une recopiée suit sa source, même effacée ; une
+bulle que l'élève tape lui-même devient la sienne (son marqueur tombe) et n'est
+plus touchée — c'est elle qui mène les copies dès lors. Les copies restent des
+cases NOTÉES (le même a, écrit une fois, rend les six justes ; un faux les rend
+fausses) : l'écart se comprend une fois, la fiche le fait écrire six fois.
+Entrée dans une bulle saute les bulles recopiées et va à « Vérifier ».
+
+Éprouvé dans Chromium (a = 2) : « 2 » dans la troisième bulle → les six à 2 ;
+effacée → les six vides ; « 7 » dans la cinquième puis « 9 » ajouté à la
+deuxième → la deuxième garde « 79 », mène les copies ; la cinquième reprise à
+« 2 » ne touche plus la deuxième ; vérifiée : cinq bulles bleues, la deuxième
+rouge.

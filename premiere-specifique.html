@@ -4511,7 +4511,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=501;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=502;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39015,6 +39015,25 @@ function fafGrandir(el){
   const n=String(el.value||'').length;
   el.style.width = n>3 ? 'calc('+(n+1)+'ch + 22px)' : '';
 }
+/* Les six bulles « + … » sous le tableau de valeurs (question 2) valent toutes a :
+   la première que l'élève écrit se RECOPIE dans les autres (demande de Turquet,
+   décembre 2026). Une bulle recopiée porte data-faf-auto et suit sa source — même
+   quand celle-ci est effacée ; celle que l'élève tape lui-même devient la sienne et
+   n'est plus jamais touchée. Les copies restent des cases notées : écrire une fois
+   le bon écart les rend justes toutes les six, une fausse les rend fausses. */
+function fafEcartsRecopies(el){
+  if(!el || !/^faf-d\d$/.test(el.id)) return;
+  delete el.dataset.fafAuto;
+  const v=String(el.value==null?'':el.value);
+  for(let j=0;j<6;j++){
+    const c=$('faf-d'+j); if(!c || c===el || c.disabled) continue;
+    if(!fafVide(c) && c.dataset.fafAuto!=='1') continue;
+    c.value=v;
+    if(v.trim()==='') delete c.dataset.fafAuto; else c.dataset.fafAuto='1';
+    c.classList.remove('ok','bad');
+    fafGrandir(c);
+  }
+}
 /* le numérateur de la dernière ligne recopie la ligne du dessus (le 9.3) */
 function fafMiroirs(){
   if(!test || test.kind!=='faf') return;
@@ -39310,11 +39329,11 @@ function renderFafTest(){
   const cs=fafCases(q).filter(function(c){ return c.t!=='pt'; });
   cs.forEach(function(c, i){ const el=$(c.id); if(!el) return;
     const ev=el.tagName==='SELECT'?'change':'input';
-    el.addEventListener(ev, function(){ fafGrandir(el); fafMiroirs(); fafTracer(); if(isSoutien()) checkFafAnswer(true);
+    el.addEventListener(ev, function(){ fafGrandir(el); fafEcartsRecopies(el); fafMiroirs(); fafTracer(); if(isSoutien()) checkFafAnswer(true);
       clearTimeout(test.fafSave); test.fafSave=setTimeout(autoSave,1000); });
     if(el.tagName==='INPUT') el.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return; e.preventDefault();
-      const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
+      const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled && x.dataset.fafAuto!=='1'; });
       if(suiv) suiv.focus(); else checkFafAnswer();
     });
   });
