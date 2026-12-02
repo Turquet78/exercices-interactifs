@@ -22594,6 +22594,11 @@ if(require.main === module) (async () => {
              pas en vert et ne rougit pas ; un numérateur faux sous un
              dénominateur vide reste faux. */
           await ouvrirExo('expression-affine-lecture');
+          /* depuis la v512, les coordonnées de A et B d'abord (11 quinvicies) */
+          const qL = await p.evaluate(() => eagluAttendu(test.questions[test.idx]));
+          const idsC = ['eagc-ax', 'eagc-ay', 'eagc-bx', 'eagc-by'];
+          for(let k = 0; k < 4; k++) await p.fill('#' + idsC[k], String(qL[k]).replace('-', '−'));
+          await p.click('#eagluOk'); await p.waitForTimeout(300);
           const U = await p.evaluate(() => {
             const q = test.questions[test.idx], ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
             const r = { L: q.L, h: q.h };
