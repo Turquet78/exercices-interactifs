@@ -1372,3 +1372,39 @@ sortent de la parenthèse.
   visite ne montre pas tous les tirages : un exercice qui montrerait demain
   une parenthèse basse autour d'une fraction rougit, et se corrige alors.
 
+
+## Une flèche ne passe jamais sur une écriture (décembre 2026, Seconde v781, Première v500)
+
+**La demande** (Turquet, 2 décembre 2026, capture du 9.3 de la Seconde) :
+« dans tous les exercices de résolutions d'équation il ne faut pas que les
+flèches passent sur les écritures ». Depuis la v780, la flèche du facteur
+entouré (« 2 ») part du MILIEU du cercle : sa courbe (`Q x1 y2`) balayait
+alors le « x = » de la ligne 4 pour gagner le dénominateur.
+
+* **L'outil** : `flecheSansEcriture(bloc, d, A, B, o)` (Seconde, Première),
+  appelé par chaque tracé de flèche d'une résolution — `eqrTracer` (9.1),
+  `eqfTracer` (9.3), `eqmTracer` (9.4), `eqeTracer` (9.5), `eqbTracer`
+  (9.6), `fafTracer` (11.1 de la Seconde, 9.3 de la Première). Il relève
+  l'encre de chaque caractère du bloc (`Range`, la boîte de ligne moins 20 %
+  en haut et en bas), chaque case et chaque cadre bordé, sauf la source
+  (`o.de`) et la cible (`o.vers`). La flèche de la fiche qui ne touche rien
+  est GARDÉE telle quelle ; sinon, le plus court trajet à angles arrondis qui
+  ne touche rien (niveaux pris dans les interlignes libres, couloirs le long
+  des écritures), parti dans le sens d'origine (`depart`) et entré dans la
+  cible comme la pointe d'origine (`arrivee`). La pointe suit le dernier
+  segment (`ang`). Aucun trajet libre : la flèche d'origine reste, et le banc
+  rougit.
+* **Le contrôle** (banc navigateur, section 9, en entraînement, rien à
+  déclarer) : « aucune flèche ne passe sur une écriture ». Une flèche est un
+  trait d'un calque SVG posé en absolu sur l'écran qui finit sur une POINTE
+  (forme pleine de moins de 30 px qui touche un de ses bouts, ou un marker) :
+  les branches d'un arbre de probabilités (Terminale 6.2.1, 6.3.1), qui
+  portent leurs cases exprès, n'en sont pas. Le trait est échantillonné tous
+  les 2 px contre l'encre des caractères (moins 22 %) et les cases ; ce que
+  touchent son départ et son arrivée (6 px) est exclu, avec tout le texte de
+  son élément.
+* **Le relevé** (chaque question de chaque exercice d'équation, à 1280, 820
+  et 390 px) : avant, le 9.3 seul (« x » de la ligne 4) ; sur téléphone, le
+  9.4 trouvait son trajet dans un interligne de quelques pixels une fois les
+  bandes des obstacles ramenées à la marge du test (2,5 px) — à 4 px, aucun
+  niveau libre, et la flèche d'origine restait sur le « 12 ».

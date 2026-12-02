@@ -17237,6 +17237,8 @@ if(require.main === module) (async () => {
          « une parenthèse qui entoure une case est à sa hauteur ») */
       const parsParId = {};
       const parsFracParId = {};
+      /* les flèches tracées sur un écran (voir « aucune flèche ne passe sur une écriture ») */
+      const flechesSurEcriture = []; let nFlechesTracees = 0;
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
       for(const id of ids){
         for(const mode of ['train', 'soutien']){
@@ -17839,6 +17841,82 @@ if(require.main === module) (async () => {
             if(parsFrac && parsFrac.n){
               const e = parsFracParId[id] || (parsFracParId[id] = { n: 0, basses: [] });
               e.n += parsFrac.n; e.basses.push(...parsFrac.basses);
+            }
+            /* AUCUNE FLÈCHE NE PASSE SUR UNE ÉCRITURE (Turquet, 2 décembre
+               2026, capture du 9.3 de la Seconde : la flèche du facteur
+               entouré « 2 » balayait le « x = » de la ligne du dessous —
+               « dans tous les exercices de résolutions d'équation il ne faut
+               pas que les flèches passent sur les écritures »). Une flèche,
+               c'est un trait d'un calque SVG posé en absolu sur l'écran, qui
+               finit sur une POINTE (une forme pleine qui touche son bout, ou
+               un marker) : les branches d'un arbre, qui portent leurs cases
+               exprès, n'en sont pas. Ses obstacles : l'encre de chaque
+               caractère écrit hors du calque (la boîte de ligne moins 22 %
+               en haut et en bas) et chaque case ; ce que touchent son départ
+               et son arrivée (6 px) est sa source et sa cible, exclues avec
+               tout le texte de leur élément. Le trait est échantillonné tous
+               les 2 px. Rien à déclarer : toute flèche d'un exercice ajouté
+               demain est mesurée. Les pages le tiennent par
+               flecheSansEcriture() (Seconde, Première), qui garde la flèche
+               de la fiche quand elle ne touche rien et la fait contourner
+               sinon. */
+            const fl = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const calques = [...on.querySelectorAll('svg')].filter(x => vis(x) && getComputedStyle(x).position === 'absolute' && !x.closest('button,.pave,#paveNum'));
+              if(!calques.length) return { n: 0, fautes: [] };
+              let obst = null;
+              const relever = () => {
+                obst = [];
+                const w = document.createTreeWalker(on, NodeFilter.SHOW_TEXT), r = document.createRange();
+                while(w.nextNode()){
+                  const t = w.currentNode, p = t.parentElement;
+                  if(!p || p.closest('svg,script,style,option,select,.pave,#paveNum,button') || !vis(p)) continue;
+                  const tx = t.textContent;
+                  for(let i = 0; i < tx.length; i++){
+                    if(/\s/.test(tx[i])) continue;
+                    r.setStart(t, i); r.setEnd(t, i + 1);
+                    const b = r.getBoundingClientRect(); if(!b.width || !b.height) continue;
+                    const dy = b.height * 0.22;
+                    obst.push({ l: b.left + 0.5, r: b.right - 0.5, t: b.top + dy, b: b.bottom - dy, txt: tx[i], el: p });
+                  }
+                }
+                on.querySelectorAll('input,math-field').forEach(e => { if(!vis(e)) return; const b = e.getBoundingClientRect(); if(!b.width) return;
+                  obst.push({ l: b.left, r: b.right, t: b.top, b: b.bottom, txt: '□' + (e.id ? '#' + e.id : ''), el: e }); });
+              };
+              const plein = e => { const f = getComputedStyle(e).fill; return f && f !== 'none' && !/rgba\(0, 0, 0, 0\)/.test(f); };
+              const fautes = []; let n = 0;
+              calques.forEach(svg => {
+                const formes = [...svg.querySelectorAll('path,polygon')].filter(plein);
+                svg.querySelectorAll('path,line,polyline').forEach(p => {
+                  if(plein(p) || getComputedStyle(p).stroke === 'none') return;
+                  let L; try { L = p.getTotalLength(); } catch(e){ return; }
+                  if(!(L > 12)) return;
+                  const M = p.getScreenCTM(); if(!M) return;
+                  const pt = s => { const q = p.getPointAtLength(s); return { x: M.a * q.x + M.c * q.y + M.e, y: M.b * q.x + M.d * q.y + M.f }; };
+                  const A = pt(0), B = pt(L);
+                  /* une pointe : un marker, ou une forme pleine dont la boîte touche un bout du trait */
+                  const touche = P => formes.some(f => { const b = f.getBoundingClientRect(); return b.width < 30 && b.height < 30 && P.x >= b.left - 2 && P.x <= b.right + 2 && P.y >= b.top - 2 && P.y <= b.bottom + 2; });
+                  const marker = p.getAttribute('marker-end') || p.getAttribute('marker-start') || getComputedStyle(p).markerEnd !== 'none';
+                  if(!marker && !touche(B) && !touche(A)) return;
+                  if(!obst) relever();
+                  const dans = (o, P, m) => P.x >= o.l - m && P.x <= o.r + m && P.y >= o.t - m && P.y <= o.b + m;
+                  const exclus = new Set(obst.filter(o => dans(o, A, 6) || dans(o, B, 6)));
+                  obst.forEach(o => { if(o.el.tagName !== 'INPUT' && [...exclus].some(x => x.el === o.el)) exclus.add(o); });
+                  n++;
+                  const touches = new Set();
+                  for(let s = 0; s <= L; s += 2){
+                    const P = pt(s);
+                    obst.forEach(o => { if(!exclus.has(o) && dans(o, P, 0)) touches.add(o.txt); });
+                  }
+                  if(touches.size) fautes.push((svg.getAttribute('class') || 'svg') + ' passe sur « ' + [...touches].slice(0, 6).join(' ') + ' »');
+                });
+              });
+              return { n, fautes };
+            });
+            if(fl){
+              nFlechesTracees += fl.n;
+              if(fl.fautes.length) flechesSurEcriture.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' ' + id + ' — ' + fl.fautes.slice(0, 2).join(' ; '));
             }
           }
           if(!vu.ia) sans.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ')');
@@ -18550,6 +18628,12 @@ if(require.main === module) (async () => {
             fautifsF.length === 0, fautifsF.length + ' exercice(s) — ' + fautifsF.slice(0, 3).join(' | '));
         }
       }
+      /* LES FLÈCHES NE PASSENT SUR AUCUNE ÉCRITURE : un niveau sans flèche
+         tracée sur cette visite se déclare non applicable ; la flèche
+         ajoutée demain le réveille. */
+      if(nFlechesTracees === 0) ignorer('aucune flèche ne passe sur une écriture', 'aucune flèche tracée sur cette visite');
+      else verifier('aucune flèche ne passe sur une écriture',
+        flechesSurEcriture.length === 0, flechesSurEcriture.length + ' exercice(s) — ' + flechesSurEcriture.slice(0, 3).join(' | '));
       verifier('un signe posé à côté d\'une fraction tombe sur son trait',
         dechires.length === 0, dechires.slice(0, 3).join(' | '));
       verifier('le calcul en tête de rangée s\'écrit à la taille de sa rangée',

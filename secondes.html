@@ -10680,7 +10680,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=780;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=781;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -93236,6 +93236,155 @@ function renderEqrTest(){
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(eqrTracer); }catch(e){}
   setTimeout(eqrTracer, 300);
 }
+/* ===== UNE FLÈCHE NE PASSE JAMAIS SUR UNE ÉCRITURE ========================
+   Demande de Turquet (2 décembre 2026, capture du 9.3 de la Seconde : la
+   flèche du facteur entouré, « 2 », balayait le « x = » de la ligne du
+   dessous pour gagner le dénominateur) : « dans tous les exercices de
+   résolution d'équation il ne faut pas que les flèches passent sur les
+   écritures ».
+
+   flecheSansEcriture(bloc, d, A, B, o) reçoit le chemin que l'exercice a
+   dessiné (d, dans les coordonnées du calque posé sur `bloc`), son départ A
+   et son arrivée B ([x, y]). Il relève ce qui est ÉCRIT dans le bloc —
+   l'encre de chaque caractère, chaque case, chaque cadre (un miroir, un
+   terme entouré) — sauf le départ (o.de) et l'arrivée (o.vers). Si le
+   chemin ne touche rien, il le rend tel quel : la flèche de la fiche garde
+   sa forme. Sinon il cherche le plus court trajet à angles arrondis qui ne
+   touche rien, en partant dans le sens de la flèche d'origine (o.depart :
+   'bas' ou 'haut') et en entrant dans la cible comme elle (o.arrivee :
+   'bas', 'haut' ou 'droite' — le sens de la pointe). Il rend {d, ang} :
+   le chemin et l'angle de la pointe en B.
+
+   Le banc navigateur tient la règle PARTOUT (section 9, « aucune flèche ne
+   passe sur une écriture ») : toute flèche d'un calque posé sur un écran
+   d'exercice, mesurée comme ici. */
+function flecheObstacles(bloc, A, B, exclus){
+  const rb=bloc.getBoundingClientRect(), out=[];
+  const hors=function(e){ return exclus.some(function(x){ return x && (x===e || x.contains(e)); }); };
+  const contient=function(r, P){ return P[0]>=r.l-1 && P[0]<=r.r+1 && P[1]>=r.t-1 && P[1]<=r.b+1; };
+  const rel=function(r){ return {l:r.left-rb.left, r:r.right-rb.left, t:r.top-rb.top, b:r.bottom-rb.top}; };
+  const w=document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT), rg=document.createRange();
+  while(w.nextNode()){
+    const t=w.currentNode, p=t.parentElement;
+    if(!p || p.closest('svg,script,style,option') || hors(p)) continue;
+    const tx=t.textContent;
+    for(let i=0;i<tx.length;i++){
+      if(/\s/.test(tx[i])) continue;
+      rg.setStart(t,i); rg.setEnd(t,i+1);
+      const r=rg.getBoundingClientRect(); if(!r.width || !r.height) continue;
+      /* l'encre d'un caractère : sa boîte de ligne, moins l'interligne */
+      const q=rel(r), dy=(q.b-q.t)*0.2; q.t+=dy; q.b-=dy;
+      out.push(q);
+    }
+  }
+  /* les cases et les cadres : tout élément bordé ou de saisie, qui n'est ni
+     le départ, ni l'arrivée, ni un conteneur de l'un d'eux */
+  bloc.querySelectorAll('*').forEach(function(e){
+    if(e.closest('svg') || hors(e)) return;
+    const saisie=/^(INPUT|MATH-FIELD|SELECT|TEXTAREA)$/.test(e.tagName);
+    let borde=false;
+    if(!saisie){
+      const cs=getComputedStyle(e);
+      borde=['Top','Right','Bottom','Left'].some(function(k){ return parseFloat(cs['border'+k+'Width'])>0 && cs['border'+k+'Style']!=='none' && cs['border'+k+'Style']!=='hidden'; });
+    }
+    if(!saisie && !borde) return;
+    const r=e.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const q=rel(r);
+    if(contient(q, A) || contient(q, B)) return;
+    out.push(q);
+  });
+  return out;
+}
+/* le chemin à angles arrondis d'une ligne brisée */
+function flecheArrondie(pts, rayon){
+  const p=[];
+  pts.forEach(function(q){ const d=p[p.length-1]; if(!d || Math.abs(d[0]-q[0])>0.5 || Math.abs(d[1]-q[1])>0.5) p.push(q); });
+  let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+  for(let i=1;i<p.length-1;i++){
+    const A=p[i-1], B=p[i], C=p[i+1];
+    const l1=Math.hypot(B[0]-A[0],B[1]-A[1]), l2=Math.hypot(C[0]-B[0],C[1]-B[1]);
+    const r=Math.min(rayon, l1/2, l2/2);
+    const u=[B[0]-(B[0]-A[0])/l1*r, B[1]-(B[1]-A[1])/l1*r], v=[B[0]+(C[0]-B[0])/l2*r, B[1]+(C[1]-B[1])/l2*r];
+    d+=' L'+u[0].toFixed(1)+' '+u[1].toFixed(1)+' Q'+B[0].toFixed(1)+' '+B[1].toFixed(1)+' '+v[0].toFixed(1)+' '+v[1].toFixed(1);
+  }
+  const z=p[p.length-1];
+  return d+' L'+z[0].toFixed(1)+' '+z[1].toFixed(1);
+}
+/* un chemin quelconque (courbe de la fiche) : échantillonné tous les 2 px */
+function flecheCheminLibre(d, obs, marge){
+  let s=document.getElementById('flecheMesure');
+  if(!s){
+    s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.id='flecheMesure';
+    s.setAttribute('aria-hidden','true'); s.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none';
+    s.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'));
+    document.body.appendChild(s);
+  }
+  const p=s.firstChild; p.setAttribute('d', d);
+  let L=0; try{ L=p.getTotalLength(); }catch(e){ return true; }
+  for(let t=3;t<=L-3;t+=2){
+    const P=p.getPointAtLength(t);
+    for(let k=0;k<obs.length;k++){ const o=obs[k];
+      if(P.x>o.l-marge && P.x<o.r+marge && P.y>o.t-marge && P.y<o.b+marge) return false; }
+  }
+  return true;
+}
+/* une ligne brisée faite de segments droits : le test est exact */
+function flecheBriseeLibre(pts, obs, marge, W, H){
+  for(let i=0;i+1<pts.length;i++){
+    const a=pts[i], b=pts[i+1];
+    if(Math.min(a[0],b[0])<1 || Math.max(a[0],b[0])>W-1 || Math.min(a[1],b[1])<1 || Math.max(a[1],b[1])>H-1) return false;
+    /* on rogne 3 px au départ et à l'arrivée de la flèche entière */
+    const la=Math.hypot(b[0]-a[0], b[1]-a[1]); if(!la) continue;
+    const ux=(b[0]-a[0])/la, uy=(b[1]-a[1])/la;
+    const ra=i===0?3:0, rz=i+2===pts.length?3:0;
+    const x1=a[0]+ux*ra, y1=a[1]+uy*ra, x2=b[0]-ux*rz, y2=b[1]-uy*rz;
+    const l=Math.min(x1,x2)-marge, r=Math.max(x1,x2)+marge, t=Math.min(y1,y2)-marge, bb=Math.max(y1,y2)+marge;
+    for(let k=0;k<obs.length;k++){ const o=obs[k];
+      if(o.r>l && o.l<r && o.b>t && o.t<bb) return false; }
+  }
+  return true;
+}
+function flecheSansEcriture(bloc, d, A, B, o){
+  o=o||{};
+  const angle=function(p){ const a=p[p.length-1], z=p[p.length-2]; return Math.atan2(a[1]-z[1], a[0]-z[0]); };
+  const garde={d:d, ang:o.ang!=null?o.ang:null};
+  if(!bloc) return garde;
+  const rb=bloc.getBoundingClientRect(); if(!rb.width) return garde;
+  const W=Math.max(rb.width, bloc.scrollWidth||0), H=Math.max(rb.height, bloc.scrollHeight||0);
+  const obs=flecheObstacles(bloc, A, B, [o.de, o.vers]);
+  const marge=2.5;
+  if(flecheCheminLibre(d, obs, marge)) return garde;
+  /* les niveaux libres (entre deux lignes d'écriture) et les couloirs */
+  const bandes=obs.map(function(q){ return [q.t-marge-0.5, q.b+marge+0.5]; }).sort(function(a,b){ return a[0]-b[0]; });
+  const Ys=[A[1], B[1]];
+  let y=2;
+  bandes.forEach(function(bd){ if(bd[0]>y+0.5) Ys.push((y+bd[0])/2); y=Math.max(y, bd[1]); });
+  if(H-2>y+1) Ys.push((y+H-2)/2);
+  const Xs=[A[0], B[0]];
+  obs.forEach(function(q){ Xs.push(q.l-6, q.r+6); });
+  const dep=o.depart||'bas', arr=o.arrivee||'bas';
+  const okDep=function(y){ return dep==='bas'?y>A[1]+3:(dep==='haut'?y<A[1]-3:true); };
+  const vertical=arr==='bas' || arr==='haut';
+  const okArrY=function(y){ return arr==='bas'?y<B[1]-6:(arr==='haut'?y>B[1]+6:true); };
+  const cands=[];
+  const cout=function(p){ let L=0; for(let i=0;i+1<p.length;i++) L+=Math.abs(p[i+1][0]-p[i][0])+Math.abs(p[i+1][1]-p[i][1]); return L+18*(p.length-2); };
+  const essai=function(p){ if(flecheBriseeLibre(p, obs, marge, W, H)) cands.push({p:p, c:cout(p)}); };
+  if(vertical){
+    Ys.forEach(function(y){ if(okDep(y) && okArrY(y)) essai([A,[A[0],y],[B[0],y],B]); });
+    if(!cands.length) Ys.forEach(function(y1){ if(!okDep(y1)) return;
+      Ys.forEach(function(y2){ if(!okArrY(y2)) return;
+        Xs.forEach(function(x){ essai([A,[A[0],y1],[x,y1],[x,y2],[B[0],y2],B]); }); }); });
+  } else {
+    const okX=function(x){ return arr==='droite'?x<B[0]-6:x>B[0]+6; };
+    if(okX(A[0]) && okDep(B[1])) essai([A,[A[0],B[1]],B]);
+    Ys.forEach(function(y){ if(!okDep(y)) return;
+      Xs.forEach(function(x){ if(okX(x)) essai([A,[A[0],y],[x,y],[x,B[1]],B]); }); });
+  }
+  if(!cands.length) return garde;
+  cands.sort(function(a,b){ return a.c-b.c; });
+  const p=cands[0].p;
+  return {d:flecheArrondie(p, 10), ang:angle(p), refait:true};
+}
 /* Le trajet du terme déplacé : du terme entouré (ligne 1) à la place après
    le second membre (ligne 2). On mesure, on pose --dx/--dy sur le jeton
    mobile des exemples, et on trace la flèche en pointillés de la fiche. */
@@ -93257,9 +93406,11 @@ function eqrTracer(){
     svg.setAttribute('width', rb.width); svg.setAttribute('height', rb.height);
     svg.setAttribute('viewBox','0 0 '+rb.width+' '+rb.height);
     /* la pointe suit la tangente d'arrivée de la courbe */
-    const ang=Math.atan2(y2-top, x2-cx), L=8;
+    const fl=flecheSansEcriture(bloc, 'M'+x1+' '+y1+' Q'+cx+' '+(2*top-(y1+y2)/2)+' '+x2+' '+y2, [x1,y1], [x2,y2],
+      {de:o, vers:d, depart:'haut', arrivee:'bas', ang:Math.atan2(y2-top, x2-cx)});
+    const ang=fl.ang, L=8;
     const p1=[x2-L*Math.cos(ang-0.45), y2-L*Math.sin(ang-0.45)], p2=[x2-L*Math.cos(ang+0.45), y2-L*Math.sin(ang+0.45)];
-    svg.innerHTML='<path d="M'+x1+' '+y1+' Q'+cx+' '+(2*top-(y1+y2)/2)+' '+x2+' '+y2+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
+    svg.innerHTML='<path d="'+fl.d+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
       +'<path d="M'+x2+' '+y2+' L'+p1[0]+' '+p1[1]+' L'+p2[0]+' '+p2[1]+' Z" fill="#334155"/>';
   });
 }
@@ -93484,14 +93635,18 @@ function eqfTracer(){
   /* 1. le terme entouré passe de l'autre côté du « = » : il arrive dans la case de la ligne 2 */
   { const x1=X(c1.left+c1.width/2), y1=Y(c1.bottom)+1, x2=X(d2.left+Math.min(d2.width/2,18)), y2=Y(d2.top)-2;
     const ym=y1+Math.max(6,(y2-y1)*0.55);
-    s+='<path d="M'+x1+' '+y1+' C'+x1+' '+ym+' '+x2+' '+(y1+2)+' '+x2+' '+y2+'"'+trait+'/>'+pointe(x2,y2,Math.PI/2); }
+    const fl=flecheSansEcriture(bloc, 'M'+x1+' '+y1+' C'+x1+' '+ym+' '+x2+' '+(y1+2)+' '+x2+' '+y2, [x1,y1], [x2,y2],
+      {de:$('eqfC1'), vers:$('eqf-2'), depart:'bas', arrivee:'bas', ang:Math.PI/2});
+    s+='<path d="'+fl.d+'"'+trait+'/>'+pointe(x2,y2,fl.ang); }
   /* 2. l'accolade sous « 0 + …… », sa pointe vers la ligne 3 */
   { const xa=X(acc.left)+1, xb=X(acc.right)-1, y=Y(acc.bottom)+3, h=7, xm=(xa+xb)/2;
     s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
       +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
   /* 3. le facteur entouré descend au dénominateur */
   { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
-    s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+trait+'/>'+pointe(x2,y2,0); }
+    const fl=flecheSansEcriture(bloc, 'M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2, [x1,y1], [x2,y2],
+      {de:$('eqfC2'), vers:$('eqf-d'), depart:'bas', arrivee:'droite', ang:0});
+    s+='<path d="'+fl.d+'"'+trait+'/>'+pointe(x2,y2,fl.ang); }
   let svg=bloc.querySelector('svg.eqf-dessin');
   if(!svg){ bloc.insertAdjacentHTML('beforeend','<svg class="eqf-dessin" aria-hidden="true"></svg>'); svg=bloc.querySelector('svg.eqf-dessin'); }
   svg.setAttribute('width', rb.width); svg.setAttribute('height', rb.height);
@@ -93929,12 +94084,16 @@ function fafTracer(){
     let s='';
     { const x1=X(c1.left+c1.width/2), y1=Y(c1.bottom)+1, x2=X(d2.left+Math.min(d2.width/2,18)), y2=Y(d2.top)-2;
       const ym=y1+Math.max(6,(y2-y1)*0.55);
-      s+='<path d="M'+x1+' '+y1+' C'+x1+' '+ym+' '+x2+' '+(y1+2)+' '+x2+' '+y2+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,Math.PI/2); }
+      const fl=flecheSansEcriture(bloc, 'M'+x1+' '+y1+' C'+x1+' '+ym+' '+x2+' '+(y1+2)+' '+x2+' '+y2, [x1,y1], [x2,y2],
+        {de:$('fafC1'), vers:$('faf-e2'), depart:'bas', arrivee:'bas', ang:Math.PI/2});
+      s+='<path d="'+fl.d+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,fl.ang); }
     { const xa=X(acc.left)+1, xb=X(acc.right)-1, y=Y(acc.bottom)+3, h=7, xm=(xa+xb)/2;
       s+='<path d="M'+xa+' '+y+' Q'+xa+' '+(y+h)+' '+(xa+h)+' '+(y+h)+' L'+(xm-h)+' '+(y+h)+' Q'+xm+' '+(y+h)+' '+xm+' '+(y+2*h)
         +' Q'+xm+' '+(y+h)+' '+(xm+h)+' '+(y+h)+' L'+(xb-h)+' '+(y+h)+' Q'+xb+' '+(y+h)+' '+xb+' '+y+'" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>'; }
     { const x1=X(c2.left+c2.width/2), y1=Y(c2.bottom)+1, x2=X(den.left)-4, y2=Y(den.top+den.height/2);
-      s+='<path d="M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,0); }
+      const fl=flecheSansEcriture(bloc, 'M'+x1+' '+y1+' Q'+x1+' '+y2+' '+x2+' '+y2, [x1,y1], [x2,y2],
+        {de:$('fafC2'), vers:$('faf-ed'), depart:'bas', arrivee:'droite', ang:0});
+      s+='<path d="'+fl.d+'"'+FAF_POINTILLE+'/>'+fafPointe(x2,y2,fl.ang); }
     fafSvgDans(bloc, s);
   }
 }
@@ -94586,6 +94745,8 @@ function eqbTracer(){
       const xg=Math.min(x1, x2-18);
       chemin='M'+x1+' '+y1+' C'+x1+' '+(y1+14)+' '+xg+' '+(y1+10)+' '+xg+' '+((y1+y2)/2)+' S'+(xg+2)+' '+y2+' '+x2+' '+y2; ang=0;
     }
+    const fl=flecheSansEcriture(g, chemin, [x1,y1], [x2,y2], {de:o, vers:d, depart:'bas', arrivee:f[2]==='haut'?'bas':'droite', ang:ang});
+    chemin=fl.d; ang=fl.ang;
     const L=8, p1=[x2-L*Math.cos(ang-0.45), y2-L*Math.sin(ang-0.45)], p2=[x2-L*Math.cos(ang+0.45), y2-L*Math.sin(ang+0.45)];
     s+='<path d="'+chemin+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
       +'<path d="M'+x2+' '+y2+' L'+p1[0]+' '+p1[1]+' L'+p2[0]+' '+p2[1]+' Z" fill="#334155"/>';
@@ -95404,14 +95565,18 @@ function eqeTracer(){
     const a=pts[pts.length-1], z=pts[pts.length-2], ang=Math.atan2(a[1]-z[1], a[0]-z[0]), k=8;
     return '<path d="M'+a[0]+' '+a[1]+' L'+(a[0]-k*Math.cos(ang-0.45))+' '+(a[1]-k*Math.sin(ang-0.45))+' L'+(a[0]-k*Math.cos(ang+0.45))+' '+(a[1]-k*Math.sin(ang+0.45))+' Z" fill="#334155"/>';
   };
-  const trace=function(pts){
-    return '<path d="'+eqeChemin(pts, 14)+'" fill="none" stroke="#64748B" stroke-width="1.7" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'+pointe(pts);
+  const trace=function(pts, de, vers, depart){
+    const a=pts[pts.length-1], z=pts[pts.length-2];
+    const fl=flecheSansEcriture(bloc, eqeChemin(pts, 14), pts[0], a, {de:de, vers:vers, depart:depart, arrivee:'bas', ang:Math.atan2(a[1]-z[1], a[0]-z[0])});
+    const k=8, ang=fl.ang;
+    return '<path d="'+fl.d+'" fill="none" stroke="#64748B" stroke-width="1.7" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
+      +'<path d="M'+a[0]+' '+a[1]+' L'+(a[0]-k*Math.cos(ang-0.45))+' '+(a[1]-k*Math.sin(ang-0.45))+' L'+(a[0]-k*Math.cos(ang+0.45))+' '+(a[1]-k*Math.sin(ang+0.45))+' Z" fill="#334155"/>';
   };
   let svg=bloc.querySelector('svg.eqe-fleche');
   if(!svg){ bloc.insertAdjacentHTML('beforeend','<svg class="eqe-fleche" aria-hidden="true"></svg>'); svg=bloc.querySelector('svg.eqe-fleche'); }
   svg.setAttribute('width', rb.width); svg.setAttribute('height', rb.height);
   svg.setAttribute('viewBox','0 0 '+rb.width+' '+rb.height);
-  svg.innerHTML=trace(ptsH)+trace(ptsB);
+  svg.innerHTML=trace(ptsH, ox, dL, 'haut')+trace(ptsB, oc, dR, 'bas');
 }
 window.addEventListener('resize', function(){ clearTimeout(window.__eqeRz); window.__eqeRz=setTimeout(function(){ if(test && test.kind==='eqe') eqeTracer(); },120); });
 /* Le pourquoi, dit sur la PREMIÈRE case fausse. */
@@ -95840,9 +96005,11 @@ function eqmTracer(){
         ctl=Math.min(y1,y2)-24;
       }
       const cx=(x1+x2)/2, qy=2*ctl-(y1+y2)/2;
-      const ang=Math.atan2(y2-ctl, x2-cx), L=8;
+      const fl=flecheSansEcriture(g, 'M'+x1+' '+y1+' Q'+cx+' '+qy+' '+x2+' '+y2, [x1,y1], [x2,y2],
+        {de:o, depart:f.bas?'bas':'haut', arrivee:f.bas?'haut':'bas', ang:Math.atan2(y2-ctl, x2-cx)});
+      const ang=fl.ang, L=8;
       const p1=[x2-L*Math.cos(ang-0.45), y2-L*Math.sin(ang-0.45)], p2=[x2-L*Math.cos(ang+0.45), y2-L*Math.sin(ang+0.45)];
-      h+='<path d="M'+x1+' '+y1+' Q'+cx+' '+qy+' '+x2+' '+y2+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
+      h+='<path d="'+fl.d+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>'
         +'<path d="M'+x2+' '+y2+' L'+p1[0]+' '+p1[1]+' L'+p2[0]+' '+p2[1]+' Z" fill="#334155"/>';
     });
   });
