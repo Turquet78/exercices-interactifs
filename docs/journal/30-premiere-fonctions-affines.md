@@ -477,3 +477,27 @@ l'ordonnée à l'origine comme attendus séparés.
 
 Banc navigateur (« 11 tervicies ») : le tracé juste du 9.4 et du 9.5 ouvre
 désormais cinq cases, et non plus huit.
+
+## Les cases l et h du dessin sont facultatives (9.2, 9.4, 9.5 — Première v510, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « dans tous les exercices sur les
+fonctions affines, quand il y a une marche dessinée sur une droite et qu'un
+élève ne remplit pas les cases de l et h sur le dessin, ne pas compter
+faux ». Les cases « l = … » et « h = … » n'existent qu'aux 9.2, 9.4 et 9.5
+(kind `eag`) ; le 9.7 n'a que f(x), le 9.8 écrit « l = 1 » lui-même.
+
+**Lu ainsi** : VIDES, elles ne comptent pas ; REMPLIES, elles se jugent comme
+avant (une largeur fausse est une erreur écrite). `EAG_FAC` les nomme ;
+`eagSub` marque `fac` une case facultative vide, que `eagCheck` sort du
+compte (`nTotal`, `allOk`) : les autres justes, la question est parfaite.
+À la correction (`eagCorriger`), une case facultative vide ne rougit jamais :
+en entraînement sa valeur s'écrit en vert avec `.hors-note` (que `ptsEcran()`
+ne compte pas) ; en soutien elle ne s'entoure pas de rouge et n'entre pas
+dans « Complète les cases… ». Le message « Il te manquait n cases » ne les
+compte pas. Elles portent `data-facultatif` : `#confirmer-vides` ne demande
+pas confirmation pour elles.
+
+**Le contrôle** (banc navigateur, « 11 tervicies ») : au 9.4, les deux
+flèches tracées, les trois cases de f(x) justes, l et h vides
+— un point, la réponse rangée juste, aucune case rouge, l et h vertes et
+`.hors-note`.
