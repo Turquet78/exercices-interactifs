@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=506;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=507;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38458,7 +38458,13 @@ function eagCadres(q){
   return '<span class="eag-cadre eag-cadre-l'+(ma?' eag-cadre-lg':'')+'" style="left:'+pc(lx,EAG_G.W)+';top:'+pc(ly,EAG_G.H)+'"><i>l</i>&nbsp;=&nbsp;'+eagIn('eag-L','la largeur l de la flèche horizontale')+'</span>'
     +'<span class="eag-cadre eag-cadre-h" style="left:'+pc(hx,EAG_G.W)+';top:'+pc(hy,EAG_G.H)+'"><i>h</i>&nbsp;=&nbsp;'+eagIn('eag-h','la hauteur h de la flèche verticale, négative si elle descend')+'</span>';
 }
-function eagIn(id, aria, plus){ return '<input id="'+id+'" class="lv-in eag-in" inputmode="numeric"'+(plus?' data-pave-plus="+"':'')+' autocomplete="off" aria-label="'+esc(aria)+'">'; }
+/* LES CASES l ET h DU DESSIN SONT FACULTATIVES (Turquet, décembre 2026 : « quand
+   un élève ne remplit pas les cases de l et h sur le dessin, ne pas compter
+   faux ») : vides, elles ne comptent ni dans la note, ni dans les cases
+   manquantes, ni dans la confirmation des cases vides (data-facultatif) ;
+   remplies, elles se jugent comme les autres. */
+const EAG_FAC={'eag-L':1,'eag-h':1};
+function eagIn(id, aria, plus){ return '<input id="'+id+'" class="lv-in eag-in" inputmode="numeric"'+(plus?' data-pave-plus="+"':'')+(EAG_FAC[id]?' data-facultatif':'')+' autocomplete="off" aria-label="'+esc(aria)+'">'; }
 function eagFrac(idn, idd, nom){
   return '<span class="trd-frac eag-frac" id="'+idn+'-frac">'+eagIn(idn,'le numérateur de '+nom)+'<span class="trd-bar"></span>'+eagIn(idd,'le dénominateur de '+nom)+'</span>';
 }
@@ -38784,7 +38790,7 @@ const EAG_NOMS={'eag-L':'l','eag-h':'h','eag-n':'le numérateur de la fraction d
   'eag-cn':'le numérateur du coefficient directeur','eag-cd':'le dénominateur du coefficient directeur','eag-o':'l’ordonnée à l’origine'};
 function eagVal(id){ const v=lvReadInt(id); return (v===null||Number.isNaN(v))?null:v; }
 function eagVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
-function eagSub(id, val, aff, ok){ const el=$(id); return {id:id, el:el, val:val, aff:aff, ok:ok, vide:eagVide(el)}; }
+function eagSub(id, val, aff, ok){ const el=$(id), vide=eagVide(el); return {id:id, el:el, val:val, aff:aff, ok:ok, vide:vide, fac:!!EAG_FAC[id] && vide}; }
 /* une fraction en paire : toute fraction égale à h/L, sinon étage par étage */
 function eagPaire(idn, idd, q){
   const n=eagVal(idn), d=eagVal(idd);
@@ -38807,8 +38813,10 @@ function eagCheck(q){
     [eagSub('eag-b', q.b, eagTerme(q.b), okB)],
     eagPaire('eag-cn','eag-cd',q),
     [eagSub('eag-o', q.b, numFmt(q.b), eagVal('eag-o')===q.b)]);
-  const nCorrect=subs.filter(function(s){ return s.ok; }).length;
-  return {subs:subs, nCorrect:nCorrect, nTotal:subs.length, allOk:nCorrect===subs.length};
+  /* l ou h laissé vide ne compte pas (EAG_FAC) */
+  const comptees=subs.filter(function(s){ return !s.fac; });
+  const nCorrect=comptees.filter(function(s){ return s.ok; }).length;
+  return {subs:subs, nCorrect:nCorrect, nTotal:comptees.length, allOk:nCorrect===comptees.length};
 }
 /* Soutien : chaque case au fil de la frappe — une case vide ne reçoit RIEN. */
 function eagLive(){
@@ -38824,7 +38832,10 @@ function eagPourquoi(q){
 function eagCorriger(subs){
   subs.forEach(function(s){
     if(!s.el) return;
-    s.el.classList.remove('trd-manque','ok','bad','sol');
+    s.el.classList.remove('trd-manque','ok','bad','sol','hors-note');
+    /* l ou h laissé vide : jamais rouge ; en entraînement la valeur s'écrit
+       en vert, hors de la note (.hors-note) */
+    if(s.fac){ if(!isSoutien()){ s.el.value=s.aff; s.el.classList.add('sol','hors-note'); } s.el.disabled=!isSoutien()||!!test.locked; return; }
     const frac=s.el.closest('.eag-frac');
     if(!frac){ corrChoix(s.el, s.aff, s.ok); return; }
     /* dans une fraction, la correction écrite à côté casserait les étages :
@@ -38851,7 +38862,7 @@ function submitEag(){
   if(isSoutien() && !res.allOk){
     eagCorriger(res.subs);
     let manque=0;
-    res.subs.forEach(function(s){ if(s.el && s.vide){ s.el.classList.add('trd-manque'); manque++; } });
+    res.subs.forEach(function(s){ if(s.el && s.vide && !s.fac){ s.el.classList.add('trd-manque'); manque++; } });
     soutienAgain('eagFeedback','eagActions','submitEag','eagHost');
     if(manque) $('eagFeedback').textContent=($('eagHost').querySelector('.bad')?'Corrige les cases en rouge, et complète celles entourées de rouge, puis revérifie.':'Complète les cases entourées de rouge, puis revérifie.');
     else if($('eag-b') && $('eag-b').classList.contains('bad') && eagVal('eag-b')===q.b) $('eagFeedback').textContent='Après le x, le nombre s’écrit avec son signe : « +'+q.b+' ».';
@@ -38863,7 +38874,7 @@ function submitEag(){
   requestAnimationFrame(eagFleches);
   if(res.allOk) test.score++; $('eagLiveScore').textContent=test.score;   /* Première : un point par question parfaite */
   if(res.allOk){ $('eagFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('eagFeedback').className='mp-feedback good'; }
-  else { $('eagFeedback').textContent=msgAvecVides(res.subs, eagPourquoi(q)); $('eagFeedback').className='mp-feedback bad'; }
+  else { $('eagFeedback').textContent=msgAvecVides(res.subs.filter(function(s){ return !s.fac; }), eagPourquoi(q)); $('eagFeedback').className='mp-feedback bad'; }
   const aTxt=q.L===1 ? numFmt(q.h) : numFmt(q.h)+'/'+q.L;
   test.answers.push({...(ptsExo()||{}), correct:res.allOk,
     q:'Droite : l = '+eagMarche(q).L+', h = '+eagMarche(q).h+(eagMa()?' (marche depuis ('+eagMarche(q).x+' ; '+eagMarche(q).y+'))':'')+', ordonnée à l’origine '+q.b+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'
