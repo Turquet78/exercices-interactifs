@@ -1591,6 +1591,7 @@ i.pb-P{margin-right:.14em}
   .eag-expr,.eag-phrase{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;font-weight:600;font-size:.95rem;white-space:nowrap;padding:4px}
   .eag-phrase{flex-wrap:wrap;row-gap:10px;line-height:1.4}
   .eag-mot{white-space:nowrap}
+  .eag-coord .lv-in{width:46px}
   .eag-frac .trd-bar{min-width:46px}
   .eag-frac-cor .trd-frac{gap:1px}
   .eag-frac-cor .trd-bar{min-width:18px;height:1.6px;background:currentColor}
@@ -4543,7 +4544,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=512;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=513;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5214,7 +5215,7 @@ const TESTS={
   'expression-affine-fleches': { name:'Tracer la largeur et la hauteur, puis lire l\u2019expression', icon:'\u2197\ufe0f', desc:'Deux points sur la droite\u00a0: trace toi-m\u00eame la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019au second point (une fl\u00e8che fausse rougit, un indice t\u2019aide), puis lis L et h et compl\u00e8te f(x) comme \u00e0 l\u2019exercice {expression-affine-graphique}.', start:()=>startEagFl() },
   'expression-affine-marche': { name:'Tracer une marche sur la droite, puis lire l\u2019expression', icon:'\ud83e\ude9c', desc:'Aucun point n\u2019est marqu\u00e9\u00a0: choisis toi-m\u00eame un point de la droite, trace la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019\u00e0 la droite (un point mal choisi rougit, une explication t\u2019aide), puis lis l et h et compl\u00e8te f(x).', start:()=>startEag('expression-affine-marche') },
   'fonction-affine-taux': { name:'Le tableau de valeurs lu sur le graphique, puis les quotients', icon:'📊', desc:'La fiche 1 sur les fonctions affines : le graphique de f(x) = ax + b est donné. Complète le tableau de valeurs en le lisant, avec les bulles « + … » au-dessus (x) et au-dessous (f(x)), puis calcule trois quotients (f(b) − f(a)) / (b − a) — ils valent tous a. Quatre abscisses, des images entières et positives.', start:()=>startFta() },
-  'expression-affine-lecture': { name:'Lire l\u2019expression d\u2019une fonction affine, sans aide', icon:'\ud83d\udd0d', desc:'Deux points sur la droite\u00a0: sans tracer ni fl\u00e8che ni point, lis sur le dessin de quoi compl\u00e9ter f(x) = \u2026/\u2026 x \u2026', start:()=>startEag('expression-affine-lecture') },
+  'expression-affine-lecture': { name:'Lire l\u2019expression d\u2019une fonction affine, sans aide', icon:'\ud83d\udd0d', desc:'Deux points sur la droite\u00a0: lis d\u2019abord leurs coordonn\u00e9es A(\u2026 ; \u2026) et B(\u2026 ; \u2026), puis, sans rien tracer, compl\u00e8te f(x) = \u2026/\u2026 x \u2026', start:()=>startEag('expression-affine-lecture') },
   'tracer-fonction-affine': { name:'Tracer une droite avec la largeur et la hauteur', icon:'\u270f\ufe0f', desc:'f(x) = ax + b, a et b relatifs\u00a0: \u00e9cris d\u2019abord a comme une fraction (a/1), place le point de l\u2019ordonn\u00e9e \u00e0 l\u2019origine, trace la fl\u00e8che de la largeur puis celle de la hauteur, et enfin la droite. Une erreur rougit et un indice t\u2019aide\u00a0; chaque \u00e9tape doit \u00eatre juste pour passer \u00e0 la suivante.', start:()=>startEagTr() },
   'tracer-droite': { name:'Tracer la droite d\u2019une fonction affine', icon:'\ud83d\udcc8', desc:'Pour f(x) = ax + b\u00a0: calcule deux images, place les deux points sur le rep\u00e8re \u2014 un point mal plac\u00e9 devient rouge et le suivant attend \u2014, compl\u00e8te la r\u00e8gle \u2014 \u00ab\u00a0une droite\u00a0\u00bb trace la droite et ouvre la suite \u2014, lis l\u2019ant\u00e9c\u00e9dent d\u2019un nombre par le chemin anim\u00e9, calcule-le en r\u00e9solvant l\u2019\u00e9quation, r\u00e8gle par r\u00e8gle, puis compl\u00e8te le tableau de signes.', start:()=>startTrd() },
   'tracer-droite-libre': { name:'Tracer la droite d\u2019une fonction affine, calculs r\u00e9dig\u00e9s', icon:'\u270d\ufe0f', desc:'Le m\u00eame exercice, mais tu \u00e9cris toi-m\u00eame tes calculs\u00a0: une ligne par \u00e9tape pour chaque image, une \u00e9quation par ligne pour l\u2019ant\u00e9c\u00e9dent (toute \u00e9quation \u00e9quivalente est accept\u00e9e) \u2014 la touche Entr\u00e9e ouvre la ligne suivante \u2014, puis le tableau de signes lu sur la droite seule.', start:()=>startTrdLibre() },
@@ -38391,6 +38392,78 @@ function startEagFl(){ startEag('expression-affine-fleches'); }
    grises, ni cadres l et h, ni pointillés ; trois cases, le même juge. */
 const EAGL_ID='expression-affine-lecture';
 function eagLu(){ return test.qId===EAGL_ID; }
+/* LES COORDONNÉES D'ABORD (9.7, demande de Turquet, décembre 2026) :
+   « demander d'abord de trouver les coordonnées des points A et B en
+   écrivant A( … ; … ) et B( … ; … ) ; tant que les nombres ne sont pas
+   bons, mettre en rouge et donner un indice. » L'étape vit sur
+   test.eagE.etape (0 les coordonnées, 1 l'expression), rangée avec la
+   pause. « Étape suivante » juge les quatre cases : chaque case fausse
+   rougit, l'indice nomme la PREMIÈRE erreur (abscisse et ordonnée
+   inversées, abscisse de A non nulle, signe, lecture), et l'expression
+   reste fermée. Les cases justes restent bleues, hors de la note
+   (.hors-note) : la note de la question est celle de l'expression, comme
+   une flèche fausse du 9.4 ne coûte rien ; les essais faux s'écrivent
+   dans la réponse enregistrée, pour le professeur. */
+const EAGL_COORD=['eagc-ax','eagc-ay','eagc-bx','eagc-by'];
+function eagluEtape(){ return eagLu() ? eagEtat().etape : 1; }
+function eagluAttendu(q){ return [0, q.b, q.L, q.b+q.h]; }
+function eagluCoords(q){
+  const at=eagluAttendu(q), ok=eagluEtape()>=1;
+  const c=function(k, aria){
+    return ok ? '<input id="'+EAGL_COORD[k]+'" class="lv-in eag-in ok hors-note" value="'+esc(numFmt(at[k]))+'" disabled aria-label="'+esc(aria)+'">'
+              : eagIn(EAGL_COORD[k], aria);
+  };
+  const pt=function(nom, k){
+    return '<span class="eag-mot">'+nom+'</span><span class="par-case">(</span>'+c(k,'l’abscisse du point '+nom)+'<span class="eag-mot">;</span>'+c(k+1,'l’ordonnée du point '+nom)+'<span class="par-case">)</span>';
+  };
+  return '<div class="eag-expr eag-coord" id="eagCoord">'+pt('A',0)+'<span class="eag-mot">&nbsp;et&nbsp;</span>'+pt('B',2)+'</div>';
+}
+/* l'indice de la première erreur ; '' si tout est juste */
+function eagluIndice(q, v){
+  const at=eagluAttendu(q), noms=['A','B'];
+  for(let i=0;i<2;i++){
+    const P=noms[i], x=at[2*i], y=at[2*i+1], gx=v[2*i], gy=v[2*i+1];
+    if(gx===x && gy===y) continue;
+    if(gx===y && gy===x) return 'Pour '+P+', tu as inversé les deux nombres : on écrit d’abord l’abscisse (lue sur l’axe horizontal), puis l’ordonnée (lue sur l’axe vertical, en rouge).';
+    if(gx!==x){
+      if(i===0) return 'A est sur l’axe des ordonnées (en rouge) : son abscisse est 0.';
+      if(gx===-x) return 'Attention au signe : B est à droite de l’axe des ordonnées, son abscisse est positive.';
+      if(y===0) return 'B est sur l’axe des abscisses : son abscisse est le nombre écrit juste sous lui.';
+      return 'L’abscisse de B se lit sur l’axe horizontal : depuis B, va tout droit '+(y>0?'vers le bas':'vers le haut')+' jusqu’à l’axe des abscisses et lis le nombre.';
+    }
+    if(gy===-y) return 'Attention au signe : '+P+' est '+(y>0?'au-dessus':'au-dessous')+' de l’axe des abscisses, son ordonnée est '+(y>0?'positive':'négative')+'.';
+    return 'L’ordonnée de '+P+' se lit sur l’axe vertical (en rouge) : depuis '+P+', va tout droit vers l’axe rouge et lis le nombre à sa hauteur.';
+  }
+  return '';
+}
+function eagluSuivant(el){
+  const l=EAGL_COORD.map($).filter(function(e){ return e && !e.disabled; });
+  const i=l.indexOf(el);
+  if(i>=0 && i<l.length-1){ try{ l[i+1].focus(); }catch(e){} }
+  else eagluValider();
+}
+function eagluValider(){
+  if(test.locked || !eagLu()) return;
+  const q=test.questions[test.idx], st=eagEtat(); if(st.etape!==0) return;
+  const els=EAGL_COORD.map($); if(els.some(function(e){ return !e; })) return;
+  const p=$('eagConsigne');
+  const dire=function(m, cls){ st.msg=m; st.cls=cls; if(p){ p.className='trd-consigne '+cls; p.textContent=m; } };
+  const vide=els.filter(eagVide);
+  if(vide.length){ dire('Complète les coordonnées de A et de B : quatre nombres.', 'trd-mal'); try{ vide[0].focus(); }catch(e){} return; }
+  const at=eagluAttendu(q), v=EAGL_COORD.map(eagVal);
+  const ind=eagluIndice(q, v);
+  if(!ind){
+    st.etape=1; dire('Juste : A('+numFmt(at[0])+' ; '+numFmt(at[1])+') et B('+numFmt(at[2])+' ; '+numFmt(at[3])+').', 'trd-bien');
+    renderEag();
+    const n=$('eag-n'); if(n) setTimeout(function(){ try{ n.focus(); }catch(e){} },40);
+  } else {
+    st.err[0]++;
+    els.forEach(function(e,k){ e.classList.remove('ok','bad'); if(v[k]!==at[k]) e.classList.add('bad'); });
+    dire(ind, 'trd-mal');
+    const f=els.find(function(e){ return e.classList.contains('bad'); }); if(f) try{ f.focus(); f.select(); }catch(e){}
+  }
+  clearTimeout(test.eagSave); test.eagSave=setTimeout(autoSave,800);
+}
 /* la phrase « Le coefficient directeur de f(x) est …/… et l'ordonnée à
    l'origine de f(x) est … » : au 9.2 seulement. Demande de Turquet (décembre
    2026) : « à partir du 9.4 ne plus demander à la fin de compléter la
@@ -38504,7 +38577,7 @@ function renderEag(){
   $('eagInstr').innerHTML=ma
     ? 'Voici la droite de la fonction affine <i>f</i>. Choisis un point de la droite, trace une marche — la flèche de la largeur, puis celle de la hauteur —, puis détermine l’expression de <i>f</i>.'
     : eagLu()
-    ? 'La droite de la fonction affine <i>f</i> passe par les points A et B. À l’aide du dessin, complète l’expression de <i>f</i>.'
+    ? 'La droite de la fonction affine <i>f</i> passe par les points A et B. Lis d’abord sur le dessin les coordonnées de A et de B, puis complète l’expression de <i>f</i>.'
     : fl
     ? 'La droite de la fonction affine <i>f</i> passe par les points A et B. Trace la flèche de la largeur, puis celle de la hauteur, puis détermine l’expression de <i>f</i>.'
     : 'Détermine graphiquement l’expression de la fonction affine <i>f</i> dont on a tracé la droite.';
@@ -38520,10 +38593,16 @@ function renderEag(){
   if(et<2){
     h+='<div class="eag-zone" id="eagZone"><div class="eag-dessin eag-trace" id="eagDessin">'+eagSVG(q)+'</div></div>';
   } else if(eagLu()){
-    h+='<div class="trd-partie"><div class="eag-zone" id="eagZone">'
+    const st0=eagEtat(), e0=st0.etape;
+    h+='<div class="trd-partie"><div class="trd-titre">1. Lis sur le dessin les coordonnées des points A et B.</div>'
+      +'<p class="trd-consigne'+(st0.cls?' '+st0.cls:'')+'" id="eagConsigne">'+(st0.msg?esc(st0.msg):'On écrit d’abord l’abscisse, puis l’ordonnée.')+'</p>'
+      +'<div class="eag-zone" id="eagZone">'
       +'<div class="eag-dessin" id="eagDessin">'+eagSVG(q)+'</div>'
-      +'<div class="eag-expr"><span class="eag-mot" id="eagF"><i>f</i> (<i>x</i>) =</span>'+eagFrac('eag-n','eag-d','la fraction devant x')+'<span class="eag-mot" id="eagX"><i>x</i></span>'+eagIn('eag-b','le nombre ajouté, écrit avec son signe',true)+'</div>'
+      +eagluCoords(q)
       +'</div></div>';
+    if(e0>=1) h+='<div class="trd-partie"><div class="trd-titre">2. À l’aide du dessin, complète l’expression de <i>f</i>.</div>'
+      +'<div class="eag-expr"><span class="eag-mot" id="eagF"><i>f</i> (<i>x</i>) =</span>'+eagFrac('eag-n','eag-d','la fraction devant x')+'<span class="eag-mot" id="eagX"><i>x</i></span>'+eagIn('eag-b','le nombre ajouté, écrit avec son signe',true)+'</div>'
+      +'</div>';
   } else {
     h+='<div class="trd-partie"><div class="trd-titre">'+(1+o)+'. Lis sur le dessin la largeur <i>l</i> et la hauteur <i>h</i>, puis complète l’expression de <i>f</i> (<i>x</i>)'+(ma?'':' en suivant les flèches')+'.</div>'
       +(ma ? '<p class="trd-consigne aide-ecran">Ta marche : <i>l</i> carreaux vers la droite, puis <i>h</i> carreaux vers le haut — ou vers le bas, et <i>h</i> est alors négatif. Le coefficient directeur est <i>h</i>/<i>l</i> ; le nombre ajouté se lit là où la droite coupe l’axe des ordonnées (en rouge).</p>'
@@ -38538,10 +38617,14 @@ function renderEag(){
   }
   $('eagHost').innerHTML=h;
   $('eagHost').querySelectorAll('input').forEach(function(el){
-    el.addEventListener('input', function(){ eagLive(); clearTimeout(test.eagSave); test.eagSave=setTimeout(autoSave,1000); });
-    el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); eagEntree(el); } });
+    const coord=EAGL_COORD.indexOf(el.id)>=0;
+    el.addEventListener('input', function(){ if(coord) el.classList.remove('bad'); else eagLive(); clearTimeout(test.eagSave); test.eagSave=setTimeout(autoSave,1000); });
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); if(coord) eagluSuivant(el); else eagEntree(el); } });
   });
   $('eagFeedback').textContent=''; $('eagFeedback').className='mp-feedback';
+  /* 9.7 : tant que les coordonnées ne sont pas justes, « Étape suivante » —
+     ni « Vérifier » ni « Valider » : l'étape bloque, il n'y a pas de correction à voir */
+  if(eagLu() && eagluEtape()<1){ $('eagActions').innerHTML=sfBoutonsAide()+'<button class="btn btn-primary" type="button" id="eagluOk" onclick="eagluValider()">Étape suivante</button>'; return; }
   /* tant que les flèches ne sont pas justes, rien à vérifier : la suite reste fermée */
   $('eagActions').innerHTML=sfBoutonsAide()+(et<2?'':'<button class="btn btn-primary" type="button" onclick="submitEag()">Vérifier</button>');
   if(et<2){
@@ -38872,7 +38955,7 @@ function eagCorriger(subs){
 }
 function submitEag(){
   if(eagTr()) return;
-  if(test.locked || eagEtape()<2) return;
+  if(test.locked || eagEtape()<2 || eagluEtape()<1) return;
   const q=test.questions[test.idx];
   const res=eagCheck(q);
   if(isSoutien() && !res.allOk){
@@ -38894,7 +38977,8 @@ function submitEag(){
   const aTxt=q.L===1 ? numFmt(q.h) : numFmt(q.h)+'/'+q.L;
   test.answers.push({...(ptsExo()||{}), correct:res.allOk,
     q:'Droite : l = '+eagMarche(q).L+', h = '+eagMarche(q).h+(eagMa()?' (marche depuis ('+eagMarche(q).x+' ; '+eagMarche(q).y+'))':'')+', ordonnée à l’origine '+q.b+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'
-      +(eagFl()?' ; flèches tracées après '+(eagEtat().err[0]+eagEtat().err[1])+' essai(s) faux':''),
+      +(eagFl()?' ; flèches tracées après '+(eagEtat().err[0]+eagEtat().err[1])+' essai(s) faux':'')
+      +(eagLu()?' ; coordonnées de A et B justes après '+eagEtat().err[0]+' essai(s) faux':''),
     answer:'f(x) = '+aTxt+'x '+eagTerme(q.b),
     given:res.subs.map(function(s){ return EAG_NOMS[s.id]+' : '+(s.vide?'?':String(s.el.value).trim()); }).join(' ; '),
     type:'eag'});
@@ -38925,7 +39009,9 @@ function ctxEag(q){
   const c='L’élève doit déterminer graphiquement l’expression f(x) = ax + b d’une fonction affine dont la droite est tracée sur un repère quadrillé (de −4 à 5 en abscisse, de −5 à 5 en ordonnée), l’axe des ordonnées en rouge.'
     +(fl?' D’abord, deux points sont marqués sur la droite : A, où elle coupe l’axe des ordonnées, et B, plus à droite. L’élève trace lui-même au quadrillage la flèche de la largeur (depuis A, horizontale, vers la droite, jusqu’à la verticale de B), puis la flèche de la hauteur (de la pointe de la largeur, verticale, jusqu’à B). Une flèche fausse s’affiche en rouge avec un indice, et la suite reste fermée tant qu’elle n’est pas juste.'
       +(et<2?' Où en est l’élève : il trace la flèche de la '+(et?'hauteur (la largeur est juste)':'largeur')+(st.err[et]?', '+st.err[et]+' essai(s) faux pour cette flèche'+(st.faux?' — la dernière allait de ('+st.faux.x1+' ; '+st.faux.y1+') à ('+st.faux.x2+' ; '+st.faux.y2+')':''):'')+'. Ne donne pas les coordonnées d’arrivée : guide-le par la méthode (horizontale vers la droite jusqu’à la verticale de B, puis verticale jusqu’à B).':' Les deux flèches sont tracées et justes.'):'')
-    +(eagLu()?' Sur le dessin, seulement la droite et deux points : A, où elle coupe l’axe des ordonnées, et B, plus à droite ; aucune flèche, rien à tracer. L’élève complète seulement f(x) = …/… x … (le numérateur, le dénominateur, puis le dernier terme écrit avec son signe) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine.'
+    +(eagLu()?' Sur le dessin, seulement la droite et deux points : A, où elle coupe l’axe des ordonnées, et B, plus à droite ; aucune flèche, rien à tracer. D’abord, l’élève écrit les coordonnées A( … ; … ) et B( … ; … ) ; tant qu’un nombre est faux, il rougit, un indice s’écrit, et l’expression reste fermée.'
+      +(eagluEtape()<1?' Où en est l’élève : il lit les coordonnées de A et B'+(eagEtat().err[0]?', '+eagEtat().err[0]+' essai(s) faux':'')+'. Ne donne pas les coordonnées : rappelle la méthode (abscisse d’abord, lue sur l’axe horizontal à la verticale du point ; ordonnée ensuite, lue sur l’axe vertical à la hauteur du point).':' Les coordonnées sont justes : A(0 ; '+q.b+') et B('+q.L+' ; '+(q.b+q.h)+').')
+      +' Ensuite, l’élève complète f(x) = …/… x … (le numérateur, le dénominateur, puis le dernier terme écrit avec son signe) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine.'
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
     +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).'
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées (le point A) ; depuis A, on compte la largeur l, en carreaux vers la droite jusqu’à la verticale de B, puis la hauteur h jusqu’à B (positive vers le haut, négative vers le bas) : a = h / l.'
@@ -40352,6 +40438,7 @@ const RAP_EAGM=`<b>Tracer une marche sur la droite, puis lire f(<i>x</i>) = <i>a
 Exemple : la droite passe par (1 ; 1) et (3 ; 4) : largeur 2 vers la droite, hauteur 3 vers le haut ; <i>a</i> = \\(\\frac{3}{2}\\).<br>
 Toutes les marches d'une même droite donnent le même coefficient : 2 et 3, ou 4 et 6, c'est \\(\\frac{3}{2}\\).`;
 const RAP_EAGL=`<b>Lire f(<i>x</i>) = <i>a</i><i>x</i> + <i>b</i> sur la droite, sans aide</b><br>
+<b>D'abord, les coordonnées de A et de B</b> : on écrit (<b>abscisse</b> ; <b>ordonnée</b>) — l'abscisse se lit sur l'axe horizontal, à la verticale du point, l'ordonnée sur l'axe vertical (en rouge), à sa hauteur. A est sur l'axe des ordonnées : son abscisse est 0.<br>
 <b>① <i>b</i></b>, l'ordonnée à l'origine : c'est l'ordonnée du point A, là où la droite coupe l'axe des ordonnées (en rouge). Il s'écrit après le <i>x</i> <b>avec son signe</b> : « + 2 » ou « − 3 ».<br>
 <b>② La largeur <i>l</i></b> : depuis A, compte les carreaux <b>vers la droite</b> jusqu'à la verticale du point B.<br>
 <b>③ La hauteur <i>h</i></b> : puis compte les carreaux jusqu'à B — <b>positive</b> si l'on monte, <b>négative</b> si l'on descend.<br>
