@@ -408,6 +408,24 @@ des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
 un point.
 
 
+### Un écart écrit remplit toute sa rangée (v507, décembre 2026)
+
+Demande de Turquet : « compléter automatiquement les cases qui donnent tous
+les écarts entre les x ou tous les écarts des f(x) dans le tableau quand un
+élève remplit un écart ». `ftaEcarts()` : la frappe dans une bulle du haut
+(rôle `h`) s'écrit dans les cinq autres bulles du haut, celle d'une bulle du
+bas (rôle `b`) dans les cinq autres du bas — sur l'événement `input`, donc au
+clavier comme au pavé des tablettes. Les sœurs restent modifiables : la
+dernière écrite gagne et se recopie à son tour. Entrée dans une bulle saute
+les bulles de sa rangée, déjà remplies. Un écart faux se recopie faux : la
+Première note à la question, une seule case fausse suffisait déjà à la
+perdre. Seule la Première est touchée ; le 11.2 de la Seconde reste tel quel.
+
+Exécuté dans Chromium : « 1 » tapé dans la troisième bulle du haut remplit
+les six ; « −3 » dans la première du bas, les six ; au pavé (390 × 780,
+tactile), « 1 » touché dans la quatrième bulle remplit les six ; une copie
+complète, 19 cases justes sur 19, un point.
+
 ## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.7, Première v504, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
