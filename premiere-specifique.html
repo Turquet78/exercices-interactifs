@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=507;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=508;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -40086,11 +40086,13 @@ function renderFtaTest(){
   $('ftaHost').innerHTML=h;
   const cs=ftaCases(q);
   cs.forEach(function(c, i){ const el=$(c.id); if(!el) return;
-    el.addEventListener('input', function(){ fafGrandir(el); ftaTracer(); if(isSoutien()) checkFtaAnswer(true);
+    el.addEventListener('input', function(){ fafGrandir(el); ftaEcarts(cs, c, el); ftaTracer(); if(isSoutien()) checkFtaAnswer(true);
       clearTimeout(test.ftaSave); test.ftaSave=setTimeout(autoSave,1000); });
     el.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return; e.preventDefault();
-      const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
+      /* une bulle d'écart remplit ses sœurs : Entrée saute à la rangée suivante */
+      const suiv=cs.slice(i+1).filter(function(s){ return !((c.role==='h'||c.role==='b') && s.role===c.role); })
+        .map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
       if(suiv) suiv.focus(); else checkFtaAnswer();
     });
   });
@@ -40100,6 +40102,16 @@ function renderFtaTest(){
   /* restoreBoxes() pose « .value » sans lever d'événement, APRÈS le rendu : on relit */
   setTimeout(relire, 0); setTimeout(relire, 300);
   const tw=$('ftaTabW'); if(tw) tw.addEventListener('scroll', ftaTracer);
+}
+/* Un écart écrit dans une bulle s'écrit dans toutes les bulles de sa rangée
+   (demande de Turquet, décembre 2026) : au-dessus, de combien x augmente ;
+   au-dessous, de combien f(x) augmente — l'écart est le même d'une colonne à
+   l'autre. Les sœurs restent modifiables, et la dernière écrite gagne. */
+function ftaEcarts(cs, c, el){
+  if(c.role!=='h' && c.role!=='b') return;
+  cs.forEach(function(s){ if(s.role!==c.role || s.id===c.id) return;
+    const o=$(s.id); if(!o || o.disabled) return;
+    o.value=el.value; fafGrandir(o); });
 }
 /* Le pourquoi, dit sur la PREMIÈRE case fausse. */
 function ftaPourquoi(q, subs){
