@@ -4544,7 +4544,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=514;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=515;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39119,7 +39119,8 @@ function renderEagTr(){
      question est « toutes les étapes justes du premier coup », pas cette case */
   const d=et>0 ? '<input id="eagt-d" class="lv-in eag-in ok hors-note" value="1" disabled aria-label="le dénominateur du coefficient directeur">'
                : eagIn('eagt-d','le dénominateur du coefficient directeur');
-  let h='<div class="eag-expr" id="eagtExpr"><span class="eag-mot"><i>f</i> (<i>x</i>) =</span>'
+  /* l'expression de l'énoncé d'abord : f(x) = ax + b = a/□ x + b (demande de Turquet, décembre 2026) */
+  let h='<div class="eag-expr" id="eagtExpr"><span class="eag-mot">'+eagtF(q)+' =</span>'
     +'<span class="trd-frac eag-frac" id="eagt-frac"><span class="eagt-num">'+numFmt(q.h)+'</span><span class="trd-bar"></span>'+d+'</span>'
     +'<span class="eag-mot"><i>x</i> '+eagTerme(q.b).replace(/^([+−])/,'$1 ')+'</span></div>';
   const n=Math.min(et,4);
