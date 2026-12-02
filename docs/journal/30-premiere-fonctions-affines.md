@@ -452,3 +452,10 @@ de la question (un point par question parfaite) n'en compte que trois.
 aucun cadre, A et B nommés ; une copie juste vaut 1 / 1 ; un dénominateur faux
 et un terme constant vide rougissent et la correction s'écrit en vert après
 la fraction.
+
+**Le 9.3, question 7 : « Pour déterminer l’antécédent de 0, on résout 2x + 3 = … »** (décembre 2026,
+demande de Turquet). La ligne « On résout : f(x) = □ x □ = 0 » faisait recopier le coefficient et
+le nombre avec son signe — deux cases qui ne disaient rien de l’antécédent. Elle devient une
+phrase où l’expression est écrite et où l’élève complète seulement le second membre : une case
+`faf-f0`, attendue à 0 (rôle `f0`, son « pourquoi » rappelle qu’un antécédent de 0 est un x tel que
+f(x) = 0). Le 11.1 de la Seconde garde son ancienne ligne : la demande ne portait que sur la Première.
