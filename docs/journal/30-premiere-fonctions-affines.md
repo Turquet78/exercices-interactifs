@@ -426,6 +426,48 @@ les six ; « −3 » dans la première du bas, les six ; au pavé (390 × 780,
 tactile), « 1 » touché dans la quatrième bulle remplit les six ; une copie
 complète, 19 cases justes sur 19, un point.
 
+### Puis quatre abscisses, des images entières et positives, et le dessin aux deux questions (Première v511)
+
+**La demande** (Turquet, décembre 2026) : « dans le 9.6, ne donner que des
+tableaux avec x = 0 ; 1 ; 2 ; 3 qui ont des images positives et entières ; le
+coefficient directeur ne sera que parmi 0,5 ; 1 ; 2 ; 3 en positif ou
+négatif ; on fera un dessin avant le tableau représentant cette situation ;
+pour la question 2 on utilisera ce tableau avec les 4 abscisses ; même chose
+pour les questions 3 et 4 ».
+
+**La contradiction, tranchée par Turquet** : avec a = ±0,5, f(0) et f(1)
+diffèrent de 0,5 — quatre images entières sur 0 ; 1 ; 2 ; 3 sont impossibles.
+Réponse : « donner comme x = 0 ; 2 ; 4 ; 6 » (`ftaXs`, `ftaPas`). Les bulles
+du haut valent alors + 2, celles du bas ± 1 ; le quotient vaut toujours a.
+
+**Le tirage** (`ftaGen`) : a parmi `FTA_A` (±0,5, ±1, ±2, ±3), b entier
+choisi pour que les quatre images soient entières, de 1 à 12 (`FTA_YMAX`) —
+a = 3 ne laisse que b = 1, a = −3 que b de 10 à 12.
+
+**Le dessin** (`ftaGeo`, `ftaGraphSVG`) : le repère de −1 à la dernière
+abscisse + 1, de −1 à la plus haute image + 1, la droite, et les quatre points
+du tableau en croix noires (`fafCroix`), sans leurs valeurs. Il est posé avant
+le tableau aux DEUX questions de chaque fonction (à lire à la 1 et à la 3, à
+côté du tableau rempli à la 2 et à la 4). Le repère du 9.3 (`fafGraphSVG`, de
+−4 à 4) n'est plus appelé par le 9.6. Les graduations de l'axe des ordonnées
+sont à 8 px de l'axe : à 5, la croix d'un point posé en x = 0 cachait la sienne.
+
+**Les quotients** : `FTA_COUPLES` désigne désormais des INDICES du tableau
+([1, 0], [2, 0], [3, 1]) — `ftaCouple(q, i)` les traduit en abscisses : (f(1) −
+f(0))/(1 − 0), (f(2) − f(0))/(2 − 0), (f(3) − f(1))/(3 − 1), ou (f(2) − f(0))/(2 −
+0), (f(4) − f(0))/(4 − 0), (f(6) − f(2))/(6 − 2) pour a = ±0,5. Le barème suit :
+10 cases à la question du tableau, 21 à celle des quotients.
+
+Exécuté dans Chromium (1 280 et 390 px) : a = 0,5, b = 2 puis a = −3, b = 11 ;
+deux copies justes (10 et 21 cases, « Chaque quotient vaut 0,5 »), une copie
+fausse en f(1) (pourquoi lu sur le graphique), 3 000 tirages sans une image
+hors de 1 à 12 ni non entière, les huit coefficients tirés. À 390 px, le
+tableau dépassait de l'écran à 82 px par colonne : colonnes à 66 px, bulles
+resserrées (cases de 32 px), il tient.
+
+L'écart écrit qui remplit sa rangée (`ftaEcarts`, v508) suit les rôles des cases : il remplit
+les TROIS bulles de la rangée, plus six. Éprouvé dans Chromium après la reprise de `main`.
+
 ## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.7, Première v504, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
@@ -459,7 +501,49 @@ le nombre avec son signe — deux cases qui ne disaient rien de l’antécédent
 phrase où l’expression est écrite et où l’élève complète seulement le second membre : une case
 `faf-f0`, attendue à 0 (rôle `f0`, son « pourquoi » rappelle qu’un antécédent de 0 est un x tel que
 f(x) = 0). Le 11.1 de la Seconde garde son ancienne ligne : la demande ne portait que sur la Première.
-### Puis les coordonnées de A et B d'abord (Première v509, décembre 2026)
+
+## Plus de phrase à compléter à partir du 9.4 (v509)
+
+Demande de Turquet (décembre 2026) : « en première à partir du 9.4 ne plus
+demander à la fin de compléter la phrase » — « Le coefficient directeur de
+f (x) est □/□ et l'ordonnée à l'origine de f (x) est □. »
+
+`eagPhrase()` (vraie au 9.2 seulement : ni `eagFl()`, ni `eagLu()`) garde la
+partie « Complète. » au rendu, et ses trois cases (`eag-cn`, `eag-cd`,
+`eag-o`) dans `eagCheck`. Aux 9.4 et 9.5, la question s'arrête à
+f (x) = □/□ x □ : cinq cases (l, h, la fraction, le terme constant), et la
+note d'une question parfaite ne compte plus que celles-là. Le 9.7 n'avait
+déjà pas la phrase ; le 9.8 a son propre écran. Le contexte envoyé au modèle
+dit qu'il n'y a pas de phrase à compléter, et ne donne plus le coefficient ni
+l'ordonnée à l'origine comme attendus séparés.
+
+Banc navigateur (« 11 tervicies ») : le tracé juste du 9.4 et du 9.5 ouvre
+désormais cinq cases, et non plus huit.
+
+## Les cases l et h du dessin sont facultatives (9.2, 9.4, 9.5 — Première v510, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « dans tous les exercices sur les
+fonctions affines, quand il y a une marche dessinée sur une droite et qu'un
+élève ne remplit pas les cases de l et h sur le dessin, ne pas compter
+faux ». Les cases « l = … » et « h = … » n'existent qu'aux 9.2, 9.4 et 9.5
+(kind `eag`) ; le 9.7 n'a que f(x), le 9.8 écrit « l = 1 » lui-même.
+
+**Lu ainsi** : VIDES, elles ne comptent pas ; REMPLIES, elles se jugent comme
+avant (une largeur fausse est une erreur écrite). `EAG_FAC` les nomme ;
+`eagSub` marque `fac` une case facultative vide, que `eagCheck` sort du
+compte (`nTotal`, `allOk`) : les autres justes, la question est parfaite.
+À la correction (`eagCorriger`), une case facultative vide ne rougit jamais :
+en entraînement sa valeur s'écrit en vert avec `.hors-note` (que `ptsEcran()`
+ne compte pas) ; en soutien elle ne s'entoure pas de rouge et n'entre pas
+dans « Complète les cases… ». Le message « Il te manquait n cases » ne les
+compte pas. Elles portent `data-facultatif` : `#confirmer-vides` ne demande
+pas confirmation pour elles.
+
+**Le contrôle** (banc navigateur, « 11 tervicies ») : au 9.4, les deux
+flèches tracées, les trois cases de f(x) justes, l et h vides
+— un point, la réponse rangée juste, aucune case rouge, l et h vertes et
+`.hors-note`.
+### Puis les coordonnées de A et B d'abord (Première v512, décembre 2026)
 
 **La demande** (Turquet) : « dans le 9.7, demander d'abord de trouver les
 coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ; tant que
