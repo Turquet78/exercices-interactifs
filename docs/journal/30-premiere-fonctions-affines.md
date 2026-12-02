@@ -269,7 +269,7 @@ rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
 
-## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.6, Première v501, décembre 2026)
+## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.6, Première v503, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
 le 9.4, où l'élève ne trace ni point ni flèche, il doit simplement compléter
