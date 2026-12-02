@@ -595,7 +595,7 @@ fausse du 9.4 ne coûte rien.
 case rouge et le bon indice ; justes, l'expression s'ouvre. Contrôle au banc
 navigateur : « 11 quinvicies ».
 
-## 9.8 — l'expression de l'énoncé devant celle à compléter (Première v513, décembre 2026)
+## 9.8 — l'expression de l'énoncé devant celle à compléter (Première v514, décembre 2026)
 
 Demande de Turquet : « écrire l'expression de l'énoncé devant l'expression à
 compléter : f(x) = ax + b = a/…. x + b ». La ligne du haut du 9.8 se lit
