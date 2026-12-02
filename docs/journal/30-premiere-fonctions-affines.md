@@ -426,6 +426,48 @@ les six ; « −3 » dans la première du bas, les six ; au pavé (390 × 780,
 tactile), « 1 » touché dans la quatrième bulle remplit les six ; une copie
 complète, 19 cases justes sur 19, un point.
 
+### Puis quatre abscisses, des images entières et positives, et le dessin aux deux questions (Première v511)
+
+**La demande** (Turquet, décembre 2026) : « dans le 9.6, ne donner que des
+tableaux avec x = 0 ; 1 ; 2 ; 3 qui ont des images positives et entières ; le
+coefficient directeur ne sera que parmi 0,5 ; 1 ; 2 ; 3 en positif ou
+négatif ; on fera un dessin avant le tableau représentant cette situation ;
+pour la question 2 on utilisera ce tableau avec les 4 abscisses ; même chose
+pour les questions 3 et 4 ».
+
+**La contradiction, tranchée par Turquet** : avec a = ±0,5, f(0) et f(1)
+diffèrent de 0,5 — quatre images entières sur 0 ; 1 ; 2 ; 3 sont impossibles.
+Réponse : « donner comme x = 0 ; 2 ; 4 ; 6 » (`ftaXs`, `ftaPas`). Les bulles
+du haut valent alors + 2, celles du bas ± 1 ; le quotient vaut toujours a.
+
+**Le tirage** (`ftaGen`) : a parmi `FTA_A` (±0,5, ±1, ±2, ±3), b entier
+choisi pour que les quatre images soient entières, de 1 à 12 (`FTA_YMAX`) —
+a = 3 ne laisse que b = 1, a = −3 que b de 10 à 12.
+
+**Le dessin** (`ftaGeo`, `ftaGraphSVG`) : le repère de −1 à la dernière
+abscisse + 1, de −1 à la plus haute image + 1, la droite, et les quatre points
+du tableau en croix noires (`fafCroix`), sans leurs valeurs. Il est posé avant
+le tableau aux DEUX questions de chaque fonction (à lire à la 1 et à la 3, à
+côté du tableau rempli à la 2 et à la 4). Le repère du 9.3 (`fafGraphSVG`, de
+−4 à 4) n'est plus appelé par le 9.6. Les graduations de l'axe des ordonnées
+sont à 8 px de l'axe : à 5, la croix d'un point posé en x = 0 cachait la sienne.
+
+**Les quotients** : `FTA_COUPLES` désigne désormais des INDICES du tableau
+([1, 0], [2, 0], [3, 1]) — `ftaCouple(q, i)` les traduit en abscisses : (f(1) −
+f(0))/(1 − 0), (f(2) − f(0))/(2 − 0), (f(3) − f(1))/(3 − 1), ou (f(2) − f(0))/(2 −
+0), (f(4) − f(0))/(4 − 0), (f(6) − f(2))/(6 − 2) pour a = ±0,5. Le barème suit :
+10 cases à la question du tableau, 21 à celle des quotients.
+
+Exécuté dans Chromium (1 280 et 390 px) : a = 0,5, b = 2 puis a = −3, b = 11 ;
+deux copies justes (10 et 21 cases, « Chaque quotient vaut 0,5 »), une copie
+fausse en f(1) (pourquoi lu sur le graphique), 3 000 tirages sans une image
+hors de 1 à 12 ni non entière, les huit coefficients tirés. À 390 px, le
+tableau dépassait de l'écran à 82 px par colonne : colonnes à 66 px, bulles
+resserrées (cases de 32 px), il tient.
+
+L'écart écrit qui remplit sa rangée (`ftaEcarts`, v508) suit les rôles des cases : il remplit
+les TROIS bulles de la rangée, plus six. Éprouvé dans Chromium après la reprise de `main`.
+
 ## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.7, Première v504, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
