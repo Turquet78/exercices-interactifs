@@ -22574,6 +22574,20 @@ if(require.main === module) (async () => {
             R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
           verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les cinq cases (l, h, f(x)), sans la phrase du 9.2, et « Vérifier »',
             R.fin && R.fin.etape === 2 && R.fin.cases === 5 && R.fin.verifier, dit);
+          /* l et h laissés vides sur le dessin ne comptent pas faux (Turquet,
+             décembre 2026) : le reste juste, la question est parfaite, les
+             deux cases vertes hors de la note, aucune rouge. */
+          const V = await p.evaluate(() => {
+            const q = test.questions[test.idx], m = eagMarche(q), ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+            ecr('eag-n', String(m.h)); ecr('eag-d', String(m.L)); ecr('eag-b', (q.b > 0 ? '+' : '') + q.b);
+                        const avant = test.score; submitEag();
+            const L = document.getElementById('eag-L'), H = document.getElementById('eag-h');
+            return { point: test.score - avant, juste: (test.answers[test.answers.length - 1] || {}).correct,
+              rouge: !!document.querySelector('#eagHost .bad'), lh: [L, H].map(e => e && e.classList.contains('sol') && e.classList.contains('hors-note')),
+              fac: [L, H].map(e => e && e.hasAttribute('data-facultatif')), msg: document.getElementById('eagFeedback').textContent };
+          });
+          verifier('au 9.4, l et h laissés vides sur le dessin ne comptent pas faux : le reste juste, la question est parfaite, rien ne rougit',
+            V.point === 1 && V.juste === true && !V.rouge && V.lh.every(Boolean) && V.fac.every(Boolean), JSON.stringify(V));
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
