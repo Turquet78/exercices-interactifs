@@ -221,7 +221,55 @@ largeur trop longue, puis à l'envers, rougit et le dit, la suite fermée ; la
 largeur juste efface le rouge ; une hauteur penchée rougit (« verticale ») ;
 la hauteur touchée départ puis arrivée ouvre les huit cases et « Vérifier ».
 
-## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.5, Première v500, décembre 2026)
+## {expression-affine-marche} — la marche sans point marqué (9.5, Première v500, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice comme le 9.4
+mais il n'y a pas de point déjà tracé ; quand il commence à tracer la flèche
+de la largeur, s'il est bien sur un point de la droite qui permet de dessiner
+la marche, dessiner le point en noir ; si le point n'est pas sur la droite ou
+s'il ne permet pas de tracer la marche, le mettre en rouge et donner une
+explication. Pour la deuxième flèche, faire la même chose si la fin de la
+flèche arrive sur la droite. Ne plus mettre de flèche qui indique les cases
+à remplir en dessous du dessin. » Ajouté EN DERNIER au thème 9.
+
+**Le même moteur** (kind `eag`) : `eagFl()` vaut pour le 9.4 ET le 9.5 (l'élève
+trace), `eagMa()` distingue le 9.5. `restartCurrentTest` relance
+`startEag(test.qId)`.
+
+**La marche est celle de l'élève** (`st.m = {x, y, L, h}`, rangée avec la
+pause). Le départ se juge AU TOUCHER (`eagDown` → `eagJugeDepart`) : un nœud
+hors de la droite, ou sur la droite mais d'où aucune marche ne tient dans le
+quadrillage (`eagLargeurs` vide), se peint en rouge (`.eag-pt-rouge`),
+l'explication s'écrit, le geste ne part pas ; un nœud qui convient se peint en
+noir sans redessiner (le doigt glisse déjà). La largeur est juste si elle est
+horizontale, vers la droite, et de longueur dans `eagLargeurs` — un multiple de
+q.L dont la hauteur reste dans le repère : la droite repasse alors par un nœud.
+La hauteur part de la pointe, verticale ; son bout sur la droite se peint en
+noir, sinon en rouge avec la flèche et l'explication (« trop tôt », « trop
+loin », mauvais sens). Au troisième essai faux, un départ possible, puis la
+pointe juste, s'entoure d'orange.
+
+**Les cases jugent SA marche** (`eagMarche`) : l et h celles qu'il a tracées
+(4 et 6 pour une droite de pente 3/2, s'il a pris une marche double), la
+fraction toute fraction égale à h/l comme au 9.2, le terme constant et
+l'ordonnée à l'origine lus là où la droite coupe l'axe rouge (aucun point n'y
+est marqué). La correction verte d'une fraction écrit SA marche.
+
+**Plus de pointillés** : `eagFleches` ne dessine rien au 9.5, la zone perd la
+réserve qu'ils prenaient (`.eag-sans-fl`), l'intitulé ne dit plus « en suivant
+les flèches ». Le cadre l s'ancre par son bord GAUCHE juste après le départ :
+centré sous la largeur, il débordait à gauche du départ, là où passe la
+droite (vu à la capture, 1280 px). Le cadre h reste à droite de la hauteur, où
+la droite ne passe pas.
+
+**Les bancs** : banc navigateur, « 11 tervicies » — aucun point au départ ; un
+départ hors de la droite rougit et le dit ; un départ qui convient noircit, la
+largeur juste passe à la hauteur ; une hauteur dont le bout manque la droite
+rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
+cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
+le 9.4.
+
+## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.6, Première v501, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice dans fonction
 affine où l'on demande de tracer une fonction f(x) = ax + b avec a et b des
@@ -232,7 +280,10 @@ placé, le mettre en rouge et donner un indice. Ensuite demander de tracer la
 flèche représentant la largeur, tant que c'est faux la mettre en rouge et
 donner un indice ; puis la flèche représentant la hauteur, de même ; puis
 demander de tracer la droite correspondante. » Ajouté EN DERNIER au thème 9 :
-rien ne se renumérote.
+rien ne se renumérote. Préparé en même temps que le 9.5
+({expression-affine-marche}), en attente d'une place : il a repris `main`
+après sa fusion et pris le numéro suivant ; les deux partagent `eagEtat`
+(`err` sur cinq cases, plus les champs de la marche).
 
 **Lu ainsi** : a et b sont des entiers relatifs (« des relatifs ») ; la
 formule à compléter est f (x) = a/□ x + b, numérateur et terme constant
@@ -250,7 +301,11 @@ identités d'un coup.
 **Le tirage** (`eagtTirage`, par `distinctes()`) : a ∈ {±1, ±2, ±3}, la
 droite qui monte et celle qui descend en alternance ; b ∈ [−3 ; 3] sans 0
 (« + 0 » ne s'écrit pas) ; a + b ∈ [−5 ; 5] : la pointe de la hauteur tient
-dans le repère.
+dans le repère. `startEag` choisit le tirage selon l'identifiant : au
+premier jet il tirait pour les trois identités celui du 9.2 (largeur 1, 2
+ou 3), et la troisième question du 9.6 aurait demandé une largeur 1 sur une
+droite de pente 3/2 — vu en relisant la reprise de `main`, le contrôle n'en
+menait que la première. Il lit désormais le tirage de toute la séance.
 
 **Cinq étapes** (`test.eagE.etape`, rangé avec la pause, `err` sur cinq
 cases) : 0 le dénominateur (« Étape suivante » ou Entrée), 1 le point (un
