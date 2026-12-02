@@ -822,7 +822,7 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
      #testCtrls : sans cette réserve, elles recouvrent le bas de la carte et
      l'élève ne peut plus atteindre sa dernière case. La liste doit donc suivre
      testScreens EXACTEMENT — deux écrans y manquaient. Un contrôle les compare. */
-  #scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-faf{padding-bottom:84px}
+  #scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-faf,#scr-fta{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   /* Demande de Turquet, septembre 2026 : plus d'espace entre les étapes du 2.2.1
      ({augmenter-pourcentage}) — scopé à #aHost, .pt-step est partagée par toute
@@ -1652,6 +1652,19 @@ i.pb-P{margin-right:.14em}
   @media(max-width:560px){ .faf-def,.faf-puce{font-size:1rem} .faf-form{font-size:1.1rem} .faf-tab,.faf-lu{font-size:.98rem} .faf-in.rel-in{width:48px;height:36px}
     .faf-deux{gap:10px} .faf-deux>span{flex:1 1 0} .faf-deux-ex{white-space:normal} .faf-ligne{white-space:normal} }
 
+  /* ===== 9.6 — Fonctions affines : la fiche 1, tableau lu et quotients (fta), porté du 11.2 de la Seconde ===== */
+  #ftaHost{text-align:left;color:var(--ink)}
+  .fta-tab td{min-width:104px;width:104px}
+  .fta-bulles-h .faf-bul{top:8px}
+  .fta-calcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:22px 28px;margin:6px 0 4px}
+  .fta-calc{display:flex;align-items:center;gap:.4em;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark);white-space:nowrap}
+  .fta-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+  .fta-fl{display:flex;align-items:center;justify-content:center;gap:.25em;min-height:40px;padding:2px 0}
+  .fta-bar{align-self:stretch;height:2.5px;background:var(--ink);border-radius:2px}
+  .fta-txt .fta-fl{color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
+  .fta-in.faf-in.rel-in{width:50px}
+  .fta-calc .mf-cor{font-size:calc(.85rem * var(--tab-nb,1))}
+  @media(max-width:560px){ .fta-tab td{min-width:82px;width:82px} .fta-calcs{grid-template-columns:1fr} .fta-calcs{overflow-x:auto} .fta-calc{font-size:.95rem;gap:.2em} .fta-in.faf-in.rel-in{width:40px} .fta-fl{gap:.15em} }
   /* les classes du 9.3 de la Seconde (eqf), que le moteur faf partage — copiées telles quelles */
   .eqf-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-weight:600;color:var(--ink);text-align:left}
   .eqf-let{font-family:"Fredoka";font-weight:700;font-size:1.2rem;color:var(--ink)}
@@ -4149,6 +4162,22 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
     </div>
   </section>
 
+  <!-- 9.6 LE TABLEAU DE VALEURS LU SUR LE GRAPHIQUE, PUIS LES QUOTIENTS — porté du 11.2 de la Seconde (kind 'fta') -->
+  <section class="screen" id="scr-fta">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagFta"></span><span class="q-idx" id="ftaIdx">Question 1 / 4</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="ftaLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce" id="ftaInstr">Le tableau de valeurs lu sur le graphique, puis les quotients.</p>
+      <div class="mp-stage"><div style="width:100%" id="ftaHost"></div></div>
+      <div class="mp-feedback" id="ftaFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="ftaActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkFtaAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
   <!-- ÉTUDE DE FONCTION (6.1) : le tableau de signes lu sur une courbe à deux encres — porté du tableau de signes graphique de la Seconde -->
   <section class="screen" id="scr-tsc">
     <div class="test-top">
@@ -4511,7 +4540,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=502;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=503;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5181,6 +5210,7 @@ const TESTS={
   'fonction-affine-exemple': { name:'Une fonction affine, comme sur la fiche', icon:'📈', desc:'L’exemple de la fiche, question par question, sur la même fonction f(x) = ax + b : affine, coefficient directeur et ordonnée à l’origine, le tableau de valeurs et ses écarts, un antécédent par le calcul, les points placés colonne par colonne, la droite, le tableau de variation et de signes, l’image et l’antécédent de 0.', start:()=>startFaf() },
   'expression-affine-fleches': { name:'Tracer la largeur et la hauteur, puis lire l\u2019expression', icon:'\u2197\ufe0f', desc:'Deux points sur la droite\u00a0: trace toi-m\u00eame la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019au second point (une fl\u00e8che fausse rougit, un indice t\u2019aide), puis lis L et h et compl\u00e8te f(x) comme \u00e0 l\u2019exercice {expression-affine-graphique}.', start:()=>startEagFl() },
   'expression-affine-marche': { name:'Tracer une marche sur la droite, puis lire l\u2019expression', icon:'\ud83e\ude9c', desc:'Aucun point n\u2019est marqu\u00e9\u00a0: choisis toi-m\u00eame un point de la droite, trace la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019\u00e0 la droite (un point mal choisi rougit, une explication t\u2019aide), puis lis l et h et compl\u00e8te f(x).', start:()=>startEag('expression-affine-marche') },
+  'fonction-affine-taux': { name:'Le tableau de valeurs lu sur le graphique, puis les quotients', icon:'📊', desc:'La fiche 1 sur les fonctions affines : le graphique de f(x) = ax + b est donné. Complète le tableau de valeurs en le lisant, avec les bulles « + … » au-dessus (x) et au-dessous (f(x)), puis calcule trois quotients (f(b) − f(a)) / (b − a) — ils valent tous a.', start:()=>startFta() },
   'tracer-droite': { name:'Tracer la droite d\u2019une fonction affine', icon:'\ud83d\udcc8', desc:'Pour f(x) = ax + b\u00a0: calcule deux images, place les deux points sur le rep\u00e8re \u2014 un point mal plac\u00e9 devient rouge et le suivant attend \u2014, compl\u00e8te la r\u00e8gle \u2014 \u00ab\u00a0une droite\u00a0\u00bb trace la droite et ouvre la suite \u2014, lis l\u2019ant\u00e9c\u00e9dent d\u2019un nombre par le chemin anim\u00e9, calcule-le en r\u00e9solvant l\u2019\u00e9quation, r\u00e8gle par r\u00e8gle, puis compl\u00e8te le tableau de signes.', start:()=>startTrd() },
   'tracer-droite-libre': { name:'Tracer la droite d\u2019une fonction affine, calculs r\u00e9dig\u00e9s', icon:'\u270d\ufe0f', desc:'Le m\u00eame exercice, mais tu \u00e9cris toi-m\u00eame tes calculs\u00a0: une ligne par \u00e9tape pour chaque image, une \u00e9quation par ligne pour l\u2019ant\u00e9c\u00e9dent (toute \u00e9quation \u00e9quivalente est accept\u00e9e) \u2014 la touche Entr\u00e9e ouvre la ligne suivante \u2014, puis le tableau de signes lu sur la droite seule.', start:()=>startTrdLibre() },
   'sens-variation-affine': { name:'Croissante ou d\u00e9croissante\u00a0?', icon:'\u2197\ufe0f', desc:'Quatre fonctions affines par question, comme sur la fiche\u00a0: dis si chacune est croissante ou d\u00e9croissante, et justifie avec son coefficient directeur\u00a0: a = \u2026 > 0 ou a = \u2026 < 0. Attention aux fonctions \u00e9crites \u00ab\u00a05 \u2212 2x\u00a0\u00bb\u00a0: a est le nombre devant x.', start:()=>startAfv() },
@@ -5328,7 +5358,11 @@ const THEMES=[
     /* Puis (décembre 2026) le même tracé SANS point marqué : l'élève choisit
        le départ de la marche sur la droite, noir s'il convient, rouge sinon
        (9.5), et plus de pointillés sous le dessin. Ajouté EN DERNIER. */
-    'expression-affine-marche'] }
+    'expression-affine-marche',
+    /* Puis (décembre 2026) la fiche 1 du 11.2 de la Seconde, le tableau lu sur
+       le graphique et les quotients (9.6 : « mettre les deux exercices sur les
+       fonctions affines de seconde en première »), ajoutée EN DERNIER. */
+    'fonction-affine-taux'] }
 ];
 /* « ids » reste la liste plate des exercices du thème, dans l'ordre : tout le reste du
    fichier (côté prof, comptages, devoirs) ne connaît que celle-là et n'a pas à savoir
@@ -5492,7 +5526,7 @@ function modeOf(r){ const d=r&&r.details; if(d&&!Array.isArray(d)&&d.mode) retur
 function isPaused(r){ const d=r&&r.details; return !!(d&&!Array.isArray(d)&&d.state==='paused'); }
 function modeName(m){ return m==='train'?'Entraînement':(m==='soutien'?'Soutien':'Évaluation'); }
 function testName(id){ return (TESTS[id]&&TESTS[id].name) || (FRAC_INFO[id]?('Fractions — '+FRAC_INFO[id].name):'Test'); }
-function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='faf') startFaf(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
+function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='faf') startFaf(); else if(test.kind==='fta') startFta(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
 function isSoutien(){ return currentMode==='soutien'; }
 function soutienAgain(fbId, actionsId, fn, host){
   /* le message dit la vérité : une case laissée vide ne rougit plus, et
@@ -5780,6 +5814,7 @@ function liveCheckCurrent(){
   else if(k==='trd') trdLive();
   else if(k==='eag') eagLive();
   else if(k==='faf') checkFafAnswer(true);
+  else if(k==='fta') checkFtaAnswer(true);
   else if(k==='dvl') checkDvlAnswer(true);
   else if(k==='dvd') checkDvdAnswer(true);
   else if(k==='tsc') checkTscAnswer(true);
@@ -6627,7 +6662,7 @@ function afficherEcranDe(k){
     aug:['atest',renderATest], augq:['vtest',renderVTest], dim:['dtest',renderDTest],
     fp:['fptest',renderFPTest], pcol:['pcol',renderPctCol], ag2:['ag2test',renderAG2Test], ag2q:['a2qtest',renderWTest],
     syn:['syntest',renderSynTest], bs:['bstest',renderBSTest], lc:['lctest',renderLCTest], ck:['cktest',renderCKTest], ac:['actest',renderACTest], hs:['hstest',renderHSTest], hsc:['hsctest',renderHSCTest], evs:['evs',renderEvsTest], bsd:['bsd',renderBsdTest], ess:['esstest',renderEssTest], esl:['esl',renderEsl], sgl:[sglEcran(),renderSgl], dbp:[dbpEcran(),renderDbp], bba:[bbaEcran(),renderBba],
-    sf:['sf',renderSFTest], pb:['pbtest',renderPBTest], rvf:['rvf',renderRvfTest], mlt:['mlt',renderMltTest], spf:['spf',renderSpfTest], pqd:['pqd',renderPqdTest], tsf:['tsf',renderTsfTest], rpd:['rpd',renderRpdTest], isd:['isd',renderIsdTest], isdl:['isdl',renderIsdl], dvl:['dvl',renderDvlTest], dvd:['dvd',renderDvdTest], trd:['trd',renderTrd], eag:['eag',renderEag], faf:['faf',renderFafTest], tsc:['tsc',renderTscTest], sui:['sui',renderSuiTest], suil:[suilEcran(),renderSuil], ima:['ima',renderIma], sdec:['sdtest',renderSdTest], rgc:['rgctest',renderRgc], vap:['vaptest',renderVap], voc:['voctest',renderVoc], rlf:['rlftest',renderRlf]
+    sf:['sf',renderSFTest], pb:['pbtest',renderPBTest], rvf:['rvf',renderRvfTest], mlt:['mlt',renderMltTest], spf:['spf',renderSpfTest], pqd:['pqd',renderPqdTest], tsf:['tsf',renderTsfTest], rpd:['rpd',renderRpdTest], isd:['isd',renderIsdTest], isdl:['isdl',renderIsdl], dvl:['dvl',renderDvlTest], dvd:['dvd',renderDvdTest], trd:['trd',renderTrd], eag:['eag',renderEag], faf:['faf',renderFafTest], fta:['fta',renderFtaTest], tsc:['tsc',renderTscTest], sui:['sui',renderSuiTest], suil:[suilEcran(),renderSuil], ima:['ima',renderIma], sdec:['sdtest',renderSdTest], rgc:['rgctest',renderRgc], vap:['vaptest',renderVap], voc:['voctest',renderVoc], rlf:['rlftest',renderRlf]
   };
   const e=table[k];
   if(!e) return false;
@@ -7045,7 +7080,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','faf','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
+  const testScreens=['test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','faf','fta','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
   document.body.classList.toggle('plein-ecran', testScreens.indexOf(name)>=0);
   /* L'ÉVALUATION À L'AVEUGLE : sur l'écran d'un exercice lancé depuis une
      évaluation, et sur son écran de fin, ni verdict ni correction — voir
@@ -39475,6 +39510,268 @@ function ctxFaf(q){
   return {nombre:'', contexte:c};
 }
 
+/* ===== 9.6 FONCTIONS AFFINES : la fiche 1, le tableau lu sur le graphique et les taux =====
+   (identifiant « fonction-affine-taux », kind « fta », 9.6 — porté du 11.2 de la
+   Seconde, demande de Turquet, décembre 2026 : « mettre les deux exercices sur les
+   fonctions affines de seconde en première » ; le premier, le 11.1, l'était déjà, 9.3).
+   Mêmes différences qu'au 9.3 : la Première note À LA QUESTION (un point par question
+   parfaite, « Exercices parfaits »), ses boutons d'aide IA sont posés par l'enveloppe
+   des rendus (iaBoutons), et les lectures de calcul sont les fax* du 9.3.
+   Ce qui suit est le commentaire de la Seconde, tel quel.
+   Demandé par Turquet en décembre 2026, sur la « Fiche 1 sur les fonctions
+   affines » (f(x) = 2x − 3, son graphique, le tableau de valeurs à compléter
+   à l'aide du graphique avec ses bulles « + … » au-dessus et au-dessous, puis
+   six quotients (f(b) − f(a))/(b − a) à calculer) : « faire un exercice comme
+   le pdf ; le graphique sera donné ; on supprimera la question b » (la
+   proportionnalité).
+
+   LA SÉANCE : deux questions par fonction (q.p, FTA_PARTIES) :
+     0 « tab » — le GRAPHIQUE donné, le tableau de valeurs de −3 à 3 à
+       compléter en le lisant ; au-dessus, les bulles « + … » entre deux
+       valeurs de x (toujours + 1) ; au-dessous, entre deux valeurs de f(x)
+       (toujours + a) — les flèches en pointillés de la fiche ;
+     1 « taux » — le tableau de valeurs rempli, et les trois premiers calculs de la
+       fiche, dans son ordre et sur ses couples (FTA_COUPLES) :
+       (f(b) − f(a))/(b − a) = (… − …)/(… − …) = …/… = … — toujours a.
+   Deux fonctions par défaut (quatre questions) ; « Questions » d'un devoir
+   en ajoute d'autres (dmNbQuestions, distincte() sur (a, b)).
+
+   LE TIRAGE : a ∈ {±1, ±2, ±3}, b entier non nul, |f(x)| ≤ 10 sur [−3 ; 3] :
+   les sept points tombent sur des nœuds du quadrillage, et se LISENT. On
+   range a, b et la partie ; jamais les réponses (ftaCases les déduit).
+
+   Le graphique, la lecture des nombres et les cases sont ceux du 11.1
+   (fafGraphSVG, fafLit, fafGrandir) : une case accepte « (−3) » et un calcul
+   suivi de son résultat. */
+const FTA_PARTIES=['tab','taux'];
+const FTA_TITRES={tab:'Le tableau de valeurs, lu sur le graphique', taux:'Les quotients (f(b) − f(a)) / (b − a)'};
+const FTA_TITRES_H={tab:FTA_TITRES.tab, taux:'Les quotients (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)'};
+/* les calculs de la fiche, [b, a] pour (f(b) − f(a))/(b − a), dans son ordre — les TROIS
+   premiers seulement (demande de Turquet, décembre 2026 : « dans la question 2 ne demander
+   de calculer que les 3 premiers quotients ») ; la fiche continuait par [0,1], [1,−1], [−3,−1] */
+const FTA_COUPLES=[[1,0],[2,0],[3,1]];
+function ftaPart(q){ return FTA_PARTIES[q.p]||'tab'; }
+function ftaF(q,x){ return q.a*x+q.b; }
+function ftaCases(q){
+  const r=[];
+  if(ftaPart(q)==='tab'){
+    FAF_X.forEach(function(x,i){ r.push({id:'fta-y'+i, bon:ftaF(q,x), role:'y', x:x}); });
+    for(let i=0;i<6;i++) r.push({id:'fta-h'+i, bon:1, role:'h', i:i});
+    for(let i=0;i<6;i++) r.push({id:'fta-b'+i, bon:q.a, role:'b', i:i});
+    return r;
+  }
+  FTA_COUPLES.forEach(function(c,i){
+    const xb=c[0], xa=c[1], N=ftaF(q,xb)-ftaF(q,xa), D=xb-xa;
+    r.push({id:'fta-n'+i+'a', bon:ftaF(q,xb), role:'fb', k:i}, {id:'fta-n'+i+'b', bon:ftaF(q,xa), role:'fa', k:i},
+           {id:'fta-d'+i+'a', bon:xb, role:'xb', k:i}, {id:'fta-d'+i+'b', bon:xa, role:'xa', k:i},
+           {id:'fta-N'+i, bon:N, role:'N', k:i}, {id:'fta-D'+i, bon:D, role:'D', k:i}, {id:'fta-r'+i, bon:q.a, role:'r', k:i});
+  });
+  return r;
+}
+function ftaJuste(q,c,el){ return !!el && faxEgal(fafLit(el.value), c.bon); }
+function ftaIn(id, label, cls){
+  return '<input class="rel-in faf-in fta-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="numeric" data-pave-plus="+"'
+    +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(label)+'">';
+}
+/* « f(1) − f(−1) » sur « 1 − (−1) », comme sur la fiche */
+function ftaArg(v){ return v<0?'(−'+Math.abs(v)+')':String(v); }
+function ftaFracH(num, den, cls){
+  return '<span class="fta-frac'+(cls?' '+cls:'')+'"><span class="fta-fl">'+num+'</span><span class="fta-bar"></span><span class="fta-fl">'+den+'</span></span>';
+}
+function ftaCalcHTML(q,i){
+  const xb=FTA_COUPLES[i][0], xa=FTA_COUPLES[i][1], fb=function(v){ return '<i>f</i>('+fafNb(v)+')'; };
+  const l=function(s){ return s+' du calcul '+(i+1); };
+  return '<div class="fta-calc" id="ftaCalc'+i+'">'
+    +ftaFracH(fb(xb)+' − '+fb(xa), fafNb(xb)+' − '+(xa<0?'(−'+Math.abs(xa)+')':fafNb(xa)), 'fta-txt')
+    +'<span class="fta-eg">=</span>'
+    +ftaFracH(ftaIn('fta-n'+i+'a', l('f('+xb+')'))+'<span class="fta-op">−</span>'+ftaIn('fta-n'+i+'b', l('f('+xa+')')),
+              ftaIn('fta-d'+i+'a', l('la première valeur de x'))+'<span class="fta-op">−</span>'+ftaIn('fta-d'+i+'b', l('la seconde valeur de x')))
+    +'<span class="fta-eg">=</span>'
+    +ftaFracH(ftaIn('fta-N'+i, l('le numérateur calculé')), ftaIn('fta-D'+i, l('le dénominateur calculé')))
+    +'<span class="fta-eg">=</span>'+ftaIn('fta-r'+i, l('le quotient'))
+    +'</div>';
+}
+function ftaTableauLu(q){
+  let h='<div class="faf-luw"><table class="faf-lu"><tr><th><i>x</i></th>';
+  FAF_X.forEach(function(x){ h+='<td>'+fafNb(x)+'</td>'; });
+  h+='</tr><tr><th><i>f</i>(<i>x</i>)</th>';
+  FAF_X.forEach(function(x){ h+='<td>'+fafNb(ftaF(q,x))+'</td>'; });
+  return h+'</tr></table></div>';
+}
+/* les bulles et leurs flèches en pointillés, mesurées sur les positions RENDUES */
+function ftaTracer(){
+  if(!test || test.kind!=='fta') return;
+  const q=test.questions&&test.questions[test.idx]; if(!q || ftaPart(q)!=='tab') return;
+  const w=$('ftaTabW'); if(!w) return;
+  const rw=w.getBoundingClientRect(); if(!rw.width) return;
+  const X=function(x){ return x-rw.left+w.scrollLeft; }, Y=function(y){ return y-rw.top+w.scrollTop; };
+  const lignes=[['ftaTx','ftaH',-1],['ftaTy','ftaB',1]];
+  lignes.forEach(function(L){
+    for(let i=0;i<6;i++){
+      const c1=$(L[0]+i), c2=$(L[0]+(i+1)), b=$(L[1]+i); if(!c1 || !c2 || !b) continue;
+      const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect();
+      b.style.left=((X(r1.left+r1.width/2)+X(r2.left+r2.width/2))/2)+'px';
+    }
+  });
+  let s='';
+  lignes.forEach(function(L){
+    const haut=L[2]<0;
+    for(let i=0;i<6;i++){
+      const c1=$(L[0]+i), c2=$(L[0]+(i+1)), b=$(L[1]+i); if(!c1 || !c2 || !b) continue;
+      const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect(), rb=b.getBoundingClientRect();
+      const ya=haut?Y(r1.top)-2:Y(r1.bottom)+2, yd=haut?Y(r2.top)-3:Y(r2.bottom)+3;
+      const xa=X(r1.left+r1.width*0.62), xb=X(rb.left)-2, yb=Y(rb.top+rb.height/2);
+      s+='<path d="M'+xa+' '+ya+' Q'+xa+' '+yb+' '+xb+' '+yb+'"'+FAF_POINTILLE+'/>';
+      const xc=X(rb.right)+2, xd=X(r2.left+r2.width*0.38);
+      s+='<path d="M'+xc+' '+yb+' Q'+xd+' '+yb+' '+xd+' '+yd+'"'+FAF_POINTILLE+'/>'+fafPointe(xd,yd,haut?Math.PI/2:-Math.PI/2);
+    }
+  });
+  fafSvgDans(w, s);
+}
+window.addEventListener('resize', function(){ clearTimeout(window.__ftaRz); window.__ftaRz=setTimeout(function(){ if(test && test.kind==='fta') ftaTracer(); },120); });
+/* a = ±1 s'écrit « x » ou « −x », jamais « 1x » */
+function ftaAxH(q){ return (q.a<0?'−':'')+(Math.abs(q.a)===1?'':Math.abs(q.a))+'<i>x</i>'; }
+function ftaExprT(q){ return (q.a<0?'−':'')+(Math.abs(q.a)===1?'':Math.abs(q.a))+'x '+(q.b<0?'−':'+')+' '+Math.abs(q.b); }
+function ftaFxH(q){ return '<i>f</i>(<i>x</i>) = '+ftaAxH(q)+' '+(q.b<0?'−':'+')+' '+Math.abs(q.b); }
+function ftaConsigne(q){
+  if(ftaPart(q)==='tab') return 'On considère la fonction définie sur ]−∞ ; +∞[ par '+ftaFxH(q)+'. Complète le <b>tableau de valeurs à l’aide du graphique</b>, puis, dans les bulles, de combien <i>x</i> augmente d’une colonne à la suivante (au-dessus) et de combien <i>f</i>(<i>x</i>) augmente (au-dessous).';
+  return 'Avec '+ftaFxH(q)+' et son tableau de valeurs, <b>calcule</b> chaque quotient : recopie les valeurs, calcule le numérateur et le dénominateur, puis le résultat.';
+}
+function renderFtaTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  const P=ftaPart(q);
+  $('ftaIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagFta').innerHTML=modeTagHTML();
+  $('ftaLiveScore').textContent=test.score;
+  $('ftaFeedback').textContent=''; $('ftaFeedback').className='mp-feedback';
+  $('ftaActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkFtaAnswer()">Vérifier</button>';
+  $('ftaInstr').innerHTML='<b>'+FTA_TITRES_H[P]+'.</b> '+ftaConsigne(q);
+  let h='';
+  if(P==='tab'){
+    h+='<div class="faf-graw">'+fafGraphSVG(q,'lu')+'</div>'
+      +'<p class="faf-titre">● Compléter ce tableau des valeurs (à l’aide du graphique) :</p>'
+      +'<div class="faf-tabw fta-tabw" id="ftaTabW"><div class="faf-bulles fta-bulles-h">';
+    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="ftaH'+i+'">+ '+ftaIn('fta-h'+i,'de combien x augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    h+='</div><table class="faf-tab fta-tab"><tr><th><i>x</i></th>';
+    FAF_X.forEach(function(x,i){ h+='<td id="ftaTx'+i+'">'+fafNb(x)+'</td>'; });
+    h+='</tr><tr><th><i>f</i>(<i>x</i>)</th>';
+    FAF_X.forEach(function(x,i){ h+='<td id="ftaTy'+i+'">'+ftaIn('fta-y'+i,'f('+x+'), lu sur le graphique')+'</td>'; });
+    h+='</tr></table><div class="faf-bulles">';
+    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="ftaB'+i+'">+ '+ftaIn('fta-b'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    h+='</div></div>';
+  } else {
+    h+=ftaTableauLu(q)+'<p class="faf-titre">● Calculer :</p><div class="fta-calcs">';
+    FTA_COUPLES.forEach(function(_,i){ h+=ftaCalcHTML(q,i); });
+    h+='</div>';
+  }
+  $('ftaHost').innerHTML=h;
+  const cs=ftaCases(q);
+  cs.forEach(function(c, i){ const el=$(c.id); if(!el) return;
+    el.addEventListener('input', function(){ fafGrandir(el); ftaTracer(); if(isSoutien()) checkFtaAnswer(true);
+      clearTimeout(test.ftaSave); test.ftaSave=setTimeout(autoSave,1000); });
+    el.addEventListener('keydown', function(e){
+      if(e.key!=='Enter') return; e.preventDefault();
+      const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
+      if(suiv) suiv.focus(); else checkFtaAnswer();
+    });
+  });
+  const relire=function(){ cs.forEach(function(c){ fafGrandir($(c.id)); }); ftaTracer(); };
+  relire();
+  try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(ftaTracer); }catch(e){}
+  /* restoreBoxes() pose « .value » sans lever d'événement, APRÈS le rendu : on relit */
+  setTimeout(relire, 0); setTimeout(relire, 300);
+  const tw=$('ftaTabW'); if(tw) tw.addEventListener('scroll', ftaTracer);
+}
+/* Le pourquoi, dit sur la PREMIÈRE case fausse. */
+function ftaPourquoi(q, subs){
+  const f=subs.find(function(s){ return !s.ok && !s.vide; });
+  if(!f) return '';
+  const c=f.c, v=f.el&&f.el.value!=null?String(f.el.value):'', ch=faxChainePourquoi(v);
+  if(ch) return ch;
+  const cp=c.k!=null?FTA_COUPLES[c.k]:null;
+  switch(c.role){
+    case 'y': return 'Sur le graphique, on part de x = '+fafNb(c.x)+' sur l’axe des abscisses, on monte (ou on descend) jusqu’à la droite, puis on lit l’ordonnée : f('+fafNb(c.x)+') = '+fafNb(c.bon)+'.';
+    case 'h': return 'D’une colonne à la suivante, x augmente toujours de 1.';
+    case 'b': return 'D’une colonne à la suivante, f(x) augmente toujours du même nombre, '+fafNb(q.a)+' — on l’écrit avec son signe.';
+    case 'fb': case 'fa': return 'Au numérateur, on recopie f('+fafNb(cp[0])+') = '+fafNb(ftaF(q,cp[0]))+' puis f('+fafNb(cp[1])+') = '+fafNb(ftaF(q,cp[1]))+', lus dans le tableau.';
+    case 'xb': case 'xa': return 'Au dénominateur, on recopie les deux valeurs de x, dans le même ordre : '+fafNb(cp[0])+' puis '+fafNb(cp[1])+'.';
+    case 'N': return fafNb(ftaF(q,cp[0]))+' − '+ftaArg(ftaF(q,cp[1]))+' = '+fafNb(c.bon)+'.';
+    case 'D': return fafNb(cp[0])+' − '+ftaArg(cp[1])+' = '+fafNb(c.bon)+'.';
+    case 'r': return fafNb(ftaF(q,cp[0])-ftaF(q,cp[1]))+' divisé par '+fafNb(cp[0]-cp[1])+' donne '+fafNb(q.a)+' : c’est toujours le coefficient directeur a.';
+  }
+  return '';
+}
+function checkFtaAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx];
+  const cases=ftaCases(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      if(fafVide(el)) return;
+      el.classList.add(ftaJuste(q,c,el)?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:ftaJuste(q,c,el), vide:fafVide(el)}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  const pourquoi=ftaPourquoi(q, subs);
+  subs.forEach(function(s){ corrChoix(s.el, fafNb(s.c.bon), s.ok); fafGrandir(s.el); });
+  if(!allOk && isSoutien()){
+    soutienAgain('ftaFeedback','ftaActions','checkFtaAnswer','ftaHost');
+    ftaTracer(); return;
+  }
+  test.locked=true;
+  ftaTracer(); setTimeout(ftaTracer, 60);
+  if(allOk) test.score++; $('ftaLiveScore').textContent=test.score;   /* Première : un point par question parfaite */
+  if(allOk){ $('ftaFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !'])+(ftaPart(q)==='taux'?' Chaque quotient vaut '+fafNb(q.a)+', le coefficient directeur.':''); $('ftaFeedback').className='mp-feedback good'; }
+  else { $('ftaFeedback').textContent=msgAvecVides(subs, pourquoi); $('ftaFeedback').className='mp-feedback bad'; }
+  test.answers.push({...(ptsExo()||{}),correct:allOk, q:'f(x) = '+ftaExprT(q)+' — '+FTA_TITRES[ftaPart(q)],
+    answer:subs.map(function(s){ return fafNb(s.c.bon); }).join(' ; '),
+    given:subs.map(function(s){ return s.vide?'?':String(s.el.value).trim(); }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  $('ftaActions').innerHTML='<button class="btn btn-primary" id="ftaNext" onclick="nextFtaQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('ftaNext'); if(nb) nb.focus();
+}
+function nextFtaQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderFtaTest(); autoSave(); } else finishTest(); }
+function ftaGen(){
+  let a, b;
+  do{ a=pick([1,2,3,-1,-2,-3]); b=pick([-4,-3,-2,-1,1,2,3,4]); }while(Math.abs(a)*3+Math.abs(b)>10);
+  return {a:a, b:b};
+}
+function ftaBuildQuestions(){
+  const nb=dmNbQuestions(2*FTA_PARTIES.length), fs=[];
+  while(fs.length*FTA_PARTIES.length<nb) fs.push(distincte(fs, ftaGen, function(f){ return f.a+'/'+f.b; }));
+  const qs=[];
+  fs.forEach(function(f){ FTA_PARTIES.forEach(function(_,p){ qs.push({a:f.a, b:f.b, p:p}); }); });
+  return qs.slice(0, nb);
+}
+function startFta(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=ftaBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'fta', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='fonction-affine-taux';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('fta'); renderFtaTest();
+}
+function ctxFta(q){
+  const P=ftaPart(q), cs=ftaCases(q);
+  const faux=cs.filter(function(c){ const el=$(c.id); return el && !fafVide(el) && !ftaJuste(q,c,el); }).length;
+  const tab=FAF_X.map(function(x){ return 'f('+x+') = '+ftaF(q,x); }).join(', ');
+  let c='L’élève travaille la fiche « Sur les fonctions affines » avec f(x) = '+ftaExprT(q)+', définie sur ℝ. Partie en cours : '+FTA_TITRES[P]+'. ';
+  if(P==='tab') c+='Le graphique de f est donné (une droite sur un quadrillage). Il complète le tableau de valeurs de x = −3 à 3 EN LISANT le graphique, puis des bulles « + … » : au-dessus, de combien x augmente d’une colonne à la suivante (1) ; au-dessous, de combien f(x) augmente (toujours a). ';
+  else c+='Le tableau de valeurs est donné. Il calcule trois quotients (f(b) − f(a))/(b − a) : il recopie f(b), f(a), b et a, calcule le numérateur et le dénominateur, puis le quotient — qui vaut toujours a, le coefficient directeur. Couples : '+FTA_COUPLES.map(function(p){ return '('+p[0]+' ; '+p[1]+')'; }).join(', ')+'. ';
+  c+='Réponses attendues, STRICTEMENT SECRÈTES : '+tab+' ; chaque quotient vaut '+q.a+'. '
+    +'Les erreurs classiques : lire l’abscisse au lieu de l’ordonnée, se tromper de signe en soustrayant un nombre négatif, inverser l’ordre entre le numérateur et le dénominateur.';
+  if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
+  return {nombre:'', contexte:c};
+}
+
 function nextTrdQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderTrd(); autoSave(); } else finishTest(); }
 /* Le contexte envoyé au modèle : la fonction, ce que montre l'écran, l'étape,
    ce que l'élève a écrit, les attendus sous la clause de secret, la méthode. */
@@ -39510,6 +39807,11 @@ Piège classique : ne confonds pas le nombre et son image — le nombre se lit s
 
 /* HTML pur, sans un seul \( : la seule fraction du calcul s'écrit « 2 / (−2) »
    en toutes lettres — la leçon du rappel de {placer-image} de la Seconde. */
+const RAP_FTA=`<b>Lire un tableau de valeurs, et le quotient (<i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)) / (<i>b</i> − <i>a</i>)</b><br>
+<b>Lire <i>f</i>(<i>x</i>) sur le graphique</b> : on part de <i>x</i> sur l'axe des abscisses, on va verticalement jusqu'à la droite, puis horizontalement jusqu'à l'axe des ordonnées : on lit <i>f</i>(<i>x</i>).<br>
+<b>Les écarts</b> : quand <i>x</i> augmente de 1, <i>f</i>(<i>x</i>) = <i>ax</i> + <i>b</i> augmente toujours de <i>a</i>. Exemple : <i>f</i>(<i>x</i>) = 2<i>x</i> − 3 donne −9, −7, −5… : + 2 à chaque fois.<br>
+<b>Le quotient</b> : \\(\\frac{f(2) - f(0)}{2 - 0}\\) = \\(\\frac{1 - (-3)}{2 - 0}\\) = \\(\\frac{4}{2}\\) = 2. Attention au signe : 1 − (−3) = 1 + 3 = 4.<br>
+<b>À retenir</b> : pour une fonction affine, \\(\\frac{f(b) - f(a)}{b - a}\\) vaut toujours <i>a</i>, le <b>coefficient directeur</b>, quels que soient les deux nombres <i>a</i> et <i>b</i> choisis.`;
 const RAP_FAF=`<b>Fonction affine</b><br>
 Une <b>fonction affine</b> s'écrit <i>f</i>(<i>x</i>) = <i>ax</i> + <i>b</i> : <i>a</i> est le <b>coefficient directeur</b>, <i>b</i> l'<b>ordonnée à l'origine</b>. Exemple : <i>f</i>(<i>x</i>) = 2<i>x</i> − 1, <i>a</i> = 2 et <i>b</i> = −1.<br>
 <b>Une image</b> : on remplace <i>x</i>. <i>f</i>(−3) = 2 × (−3) − 1 = −6 − 1 = −7. Quand <i>x</i> augmente de 1, <i>f</i>(<i>x</i>) augmente toujours de <i>a</i>.<br>
@@ -39695,7 +39997,7 @@ const RAP_BBA=`<b>Bac blanc : les automatismes</b> — douze questions, chacune 
 <b>Écritures</b> : 7 + 0,04 + \\(\\frac{3}{10}\\) = 7,34 = \\(\\frac{734}{100}\\) ; 10² + 10⁻¹ = 100 + 0,1 = 100,1 ; 99 × 1001 ≈ 100 × 1000 = 100 000.<br>
 <b>Ranger</b> : chaque fraction en nombre décimal, puis du plus petit au plus grand avec « < ».<br>
 Bloqué ? Le bouton <b>Coup de pouce</b> montre la question en étapes ; un autre bouton te ramène à la version rédigée.`;
-const RAPPELS_ID={ 'fonction-affine-exemple':RAP_FAF, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
+const RAPPELS_ID={ 'fonction-affine-exemple':RAP_FAF, 'fonction-affine-taux':RAP_FTA, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
 function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[test.kind])); }
 /* Le rappel de cours n'a PAS de bouton « explique-moi plus simplement », et
    c'est un arbitrage assumé (décision de Turquet, août 2026) : il n'y a plus
@@ -39813,6 +40115,7 @@ const QIA_SUGG={
    'expression-affine-marche':["Quel point de la droite choisir pour commencer ?","Pourquoi mon point devient-il rouge ?","Jusqu\u2019o\u00f9 va la fl\u00e8che de la largeur ?","Comment trouver le coefficient directeur avec l et h ?"],
   'expression-affine-fleches':["D\u2019o\u00f9 part la fl\u00e8che de la largeur ?","Jusqu\u2019o\u00f9 va la fl\u00e8che de la largeur ?","Pourquoi la hauteur part-elle du bout de la largeur ?","Comment trouver le coefficient directeur avec l et h ?"],
   eag:["Comment lire l\u2019ordonn\u00e9e \u00e0 l\u2019origine sur le dessin ?","Comment trouver le coefficient directeur avec l et h ?","Pourquoi h est-il n\u00e9gatif quand la droite descend ?","Que se passe-t-il si l vaut 2 ou 3 ?"],
+  fta:["Comment lire f(x) sur le graphique ?","Pourquoi f(x) augmente-t-il toujours du même nombre ?","Comment soustraire un nombre négatif ?","Pourquoi tous les quotients sont-ils égaux ?","Que représente ce quotient sur la droite ?"],
   faf:["Pourquoi dit-on que la fonction est affine ?","Comment calculer l’image d’un nombre négatif ?","Pourquoi f(x) augmente-t-il toujours du même nombre ?","Comment lire un antécédent sur le graphique ?","Comment savoir si f est croissante ou décroissante ?"],
   trd:["Pourquoi la repr\u00e9sentation d\u2019une fonction affine est-elle une droite ?","Comment placer un point sur un rep\u00e8re ?","Comment calculer la somme de deux nombres relatifs ?","Que veut dire transposer un terme ?","Comment lire un ant\u00e9c\u00e9dent sur le graphique ?","Comment trouver le signe de f(x) sur le dessin ?"],
   ima:["Comment lire l\u2019image d\u2019un nombre sur une courbe ?","Comment trouver les ant\u00e9c\u00e9dents d\u2019un nombre sur une courbe ?","Pourquoi un nombre peut-il avoir plusieurs ant\u00e9c\u00e9dents ?","Quelle est la diff\u00e9rence entre image et ant\u00e9c\u00e9dent ?","Que veut dire f(2) = 3 ?"],
@@ -40267,6 +40570,7 @@ function conseilCtxCourant(){
   if(k==='ima' && q) att=ctxIma(q).contexte;
   if(k==='eag' && q) att=ctxEag(q).contexte;
   if(k==='faf' && q) att=ctxFaf(q).contexte;
+  if(k==='fta' && q) att=ctxFta(q).contexte;
   if(k==='trd' && q) att=(trdLibre()?ctxTrdLibre(q):ctxTrd(q)).contexte;
   if(k==='sui' && q) att=ctxSui(q).contexte;
   if(k==='suil' && q) att=ctxSuil(q).contexte;
@@ -40585,7 +40889,7 @@ function pmJetons(scr){
   if(cible) cible.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 (function(){
-  const noms=['renderTrd','renderEag','renderFafTest','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
+  const noms=['renderTrd','renderEag','renderFafTest','renderFtaTest','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
               'renderDTest','renderVTest','renderMDTest','renderUTest','renderFPTest','renderPctCol','renderAG2Test','renderWTest','renderSynTest','renderBSTest','renderLCTest','renderSdTest','renderRgc','renderVap','renderAfv','renderVoc','renderRlf','renderHSTest','renderHSCTest','renderEssTest','renderSFTest','renderRvfTest','renderMltTest','renderSpfTest','renderPqdTest','renderTsfTest','renderRpdTest','renderIsdTest','renderIsdl','renderDvlTest','renderDvdTest','renderTscTest','renderSuiTest','renderSuil','renderIma','renderPsl','renderSal','renderEsl','renderDbp','renderDbpRed','renderBbaRed','renderBbaProp','renderCKTest','renderACTest','renderEvsTest','renderBsdTest','renderPBTest'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
