@@ -408,6 +408,24 @@ des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
 un point.
 
 
+### Un écart écrit remplit toute sa rangée (v508, décembre 2026)
+
+Demande de Turquet : « compléter automatiquement les cases qui donnent tous
+les écarts entre les x ou tous les écarts des f(x) dans le tableau quand un
+élève remplit un écart ». `ftaEcarts()` : la frappe dans une bulle du haut
+(rôle `h`) s'écrit dans les cinq autres bulles du haut, celle d'une bulle du
+bas (rôle `b`) dans les cinq autres du bas — sur l'événement `input`, donc au
+clavier comme au pavé des tablettes. Les sœurs restent modifiables : la
+dernière écrite gagne et se recopie à son tour. Entrée dans une bulle saute
+les bulles de sa rangée, déjà remplies. Un écart faux se recopie faux : la
+Première note à la question, une seule case fausse suffisait déjà à la
+perdre. Seule la Première est touchée ; le 11.2 de la Seconde reste tel quel.
+
+Exécuté dans Chromium : « 1 » tapé dans la troisième bulle du haut remplit
+les six ; « −3 » dans la première du bas, les six ; au pavé (390 × 780,
+tactile), « 1 » touché dans la quatrième bulle remplit les six ; une copie
+complète, 19 cases justes sur 19, un point.
+
 ## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.7, Première v504, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
@@ -435,7 +453,14 @@ aucun cadre, A et B nommés ; une copie juste vaut 1 / 1 ; un dénominateur faux
 et un terme constant vide rougissent et la correction s'écrit en vert après
 la fraction.
 
-## Plus de phrase à compléter à partir du 9.4 (v507)
+**Le 9.3, question 7 : « Pour déterminer l’antécédent de 0, on résout 2x + 3 = … »** (décembre 2026,
+demande de Turquet). La ligne « On résout : f(x) = □ x □ = 0 » faisait recopier le coefficient et
+le nombre avec son signe — deux cases qui ne disaient rien de l’antécédent. Elle devient une
+phrase où l’expression est écrite et où l’élève complète seulement le second membre : une case
+`faf-f0`, attendue à 0 (rôle `f0`, son « pourquoi » rappelle qu’un antécédent de 0 est un x tel que
+f(x) = 0). Le 11.1 de la Seconde garde son ancienne ligne : la demande ne portait que sur la Première.
+
+## Plus de phrase à compléter à partir du 9.4 (v509)
 
 Demande de Turquet (décembre 2026) : « en première à partir du 9.4 ne plus
 demander à la fin de compléter la phrase » — « Le coefficient directeur de

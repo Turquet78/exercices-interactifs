@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=507;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=509;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39275,7 +39275,7 @@ function fafCases(q){
   if(P==='tsv') return [{id:'faf-r', bon:String(fafRac(q)), t:'sel', role:'rac'}, {id:'faf-v', bon:q.a>0?'up':'down', t:'sel', role:'var'},
     {id:'faf-sl', bon:q.a>0?'−':'+', t:'sel', role:'sg'}, {id:'faf-sr', bon:q.a>0?'+':'−', t:'sel', role:'sd'}];
   if(P==='im0') return [{id:'faf-g0', bon:q.b, t:'num', role:'g0'}, {id:'faf-c0', bon:0, t:'num', role:'c0'}, {id:'faf-c1', bon:q.b, t:'num', role:'c1'}];
-  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-fa', bon:q.a, t:'num', role:'fa'}, {id:'faf-fb', bon:q.b, t:'signe', role:'fb'}].concat(fafEqCases(q,0));
+  return [{id:'faf-gr', bon:fafRac(q), t:'num', role:'gr'}, {id:'faf-f0', bon:0, t:'num', role:'f0'}].concat(fafEqCases(q,0));
 }
 function fafVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
 /* un nombre écrit par l'élève — une parenthèse autour d'un négatif se pardonne : « (−3) » */
@@ -39779,7 +39779,7 @@ function renderFafTest(){
   } else {
     h+='<div class="faf-graw">'+fafGraphSVG(q,'lu')+'</div>'
       +fafPuce('Graphiquement, l’antécédent de 0 est : '+fafIn('faf-gr','l’antécédent de 0, lu sur le graphique'))
-      +fafPuce('On résout : <i>f</i>(<i>x</i>) = '+fafIn('faf-fa','le coefficient de x dans f(x)')+'<i>x</i> '+fafIn('faf-fb','le nombre ajouté dans f(x), écrit avec son signe')+' = 0')
+      +fafPuce('Pour déterminer l’antécédent de 0, on résout '+fafExprH(q)+' = '+fafIn('faf-f0','le nombre auquel f(x) doit être égal'))
       +fafEqHTML(q,0);
   }
   $('fafHost').innerHTML=h;
@@ -39830,8 +39830,7 @@ function fafPourquoi(q, subs){
     case 'c0': return 'Pour calculer f(0), on remplace x par 0.';
     case 'c1': return 'f(0) = '+fafNb(q.a)+' × 0 '+(q.b<0?'−':'+')+' '+n+' = '+fafNb(q.b)+'.';
     case 'gr': return 'L’antécédent de 0 se lit là où la droite coupe l’axe des abscisses : x = '+fafNb(fafRac(q))+'.';
-    case 'fa': return 'Dans f(x) = '+fafExprT(q)+', le nombre devant x est '+fafNb(q.a)+' (avec son signe).';
-    case 'fb': return 'Dans f(x) = '+fafExprT(q)+', le nombre ajouté est « '+fafSigne(q.b)+' » : on l’écrit avec son signe.';
+    case 'f0': return 'Un antécédent de 0 est un nombre x tel que f(x) = 0 : on résout '+fafExprT(q)+' = 0.';
   }
   return '';
 }
@@ -39925,7 +39924,7 @@ function ctxFaf(q){
   else if(P==='gra') c+='Il place les sept points du tableau de valeurs, colonne par colonne, sur un repère ; un point faux est rouge et il doit le reprendre. Puis il dit que la représentation graphique est une droite. ';
   else if(P==='tsv') c+='Il complète, à l’aide de la droite, le tableau de variation (une flèche) et de signes (la valeur où f(x) s’annule, les signes de part et d’autre). ';
   else if(P==='im0') c+='Il lit l’image de 0 sur la droite (là où elle coupe l’axe des ordonnées), puis la calcule : f(0) = a × 0 + b. ';
-  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), écrit f(x) = … x … = 0 (le coefficient, puis le nombre avec son signe), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
+  else c+='Il lit l’antécédent de 0 sur la droite (là où elle coupe l’axe des abscisses), complète « pour déterminer l’antécédent de 0, on résout '+fafExprT(q)+' = … » (la case vaut 0), puis résout '+fafExprT(q)+' = 0 comme sur la fiche. ';
   c+='Réponses attendues, STRICTEMENT SECRÈTES : a = '+q.a+', b = '+q.b+' ; '+tab+' ; f(x) = 0 pour x = '+String(fafRac(q)).replace('.',',')
     +' ; f est '+(q.a>0?'croissante':'décroissante')+(P==='ant'?' ; l’antécédent de '+k+' est '+q.k:'')+'. '
     +'Méthode enseignée : un terme qui passe de l’autre côté du « = » change de signe ; le facteur de x passe au dénominateur. '
@@ -40091,11 +40090,13 @@ function renderFtaTest(){
   $('ftaHost').innerHTML=h;
   const cs=ftaCases(q);
   cs.forEach(function(c, i){ const el=$(c.id); if(!el) return;
-    el.addEventListener('input', function(){ fafGrandir(el); ftaTracer(); if(isSoutien()) checkFtaAnswer(true);
+    el.addEventListener('input', function(){ fafGrandir(el); ftaEcarts(cs, c, el); ftaTracer(); if(isSoutien()) checkFtaAnswer(true);
       clearTimeout(test.ftaSave); test.ftaSave=setTimeout(autoSave,1000); });
     el.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return; e.preventDefault();
-      const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
+      /* une bulle d'écart remplit ses sœurs : Entrée saute à la rangée suivante */
+      const suiv=cs.slice(i+1).filter(function(s){ return !((c.role==='h'||c.role==='b') && s.role===c.role); })
+        .map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
       if(suiv) suiv.focus(); else checkFtaAnswer();
     });
   });
@@ -40105,6 +40106,16 @@ function renderFtaTest(){
   /* restoreBoxes() pose « .value » sans lever d'événement, APRÈS le rendu : on relit */
   setTimeout(relire, 0); setTimeout(relire, 300);
   const tw=$('ftaTabW'); if(tw) tw.addEventListener('scroll', ftaTracer);
+}
+/* Un écart écrit dans une bulle s'écrit dans toutes les bulles de sa rangée
+   (demande de Turquet, décembre 2026) : au-dessus, de combien x augmente ;
+   au-dessous, de combien f(x) augmente — l'écart est le même d'une colonne à
+   l'autre. Les sœurs restent modifiables, et la dernière écrite gagne. */
+function ftaEcarts(cs, c, el){
+  if(c.role!=='h' && c.role!=='b') return;
+  cs.forEach(function(s){ if(s.role!==c.role || s.id===c.id) return;
+    const o=$(s.id); if(!o || o.disabled) return;
+    o.value=el.value; fafGrandir(o); });
 }
 /* Le pourquoi, dit sur la PREMIÈRE case fausse. */
 function ftaPourquoi(q, subs){
