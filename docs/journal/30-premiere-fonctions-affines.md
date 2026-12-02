@@ -268,7 +268,7 @@ largeur juste passe à la hauteur ; une hauteur dont le bout manque la droite
 rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
-## Les écarts du tableau de valeurs du 9.3 se recopient (Première v501, décembre 2026)
+## Les écarts du tableau de valeurs du 9.3 se recopient (Première v502, décembre 2026)
 
 Demande de Turquet : « dans les exercices où il faut compléter les flèches qui
 donnent les écarts entre les x ou entre les images f(x), une fois qu'une case
