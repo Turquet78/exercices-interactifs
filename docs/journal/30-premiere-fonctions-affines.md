@@ -543,3 +543,35 @@ pas confirmation pour elles.
 flèches tracées, les trois cases de f(x) justes, l et h vides
 — un point, la réponse rangée juste, aucune case rouge, l et h vertes et
 `.hors-note`.
+### Puis les coordonnées de A et B d'abord (Première v512, décembre 2026)
+
+**La demande** (Turquet) : « dans le 9.7, demander d'abord de trouver les
+coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ; tant que
+les nombres ne sont pas bons, mettre en rouge et donner un indice. »
+
+**Deux étapes** sur `test.eagE.etape` (rangé avec la pause) : 0 les
+coordonnées, 1 l'expression. Sous le dessin, A( □ ; □ ) et B( □ ; □ ), les
+parenthèses en `.par-case` ; le bouton s'appelle « Étape suivante », comme
+au 9.8 — l'étape bloque, il n'y a pas de correction à montrer, et
+`#confirmer-vides` / `#passer-soutien` ne s'en mêlent pas. Entrée passe à la
+case suivante, puis juge. L'expression et « Vérifier » n'existent pas tant
+que les quatre nombres ne sont pas justes.
+
+**Le juge** (`eagluIndice`) rougit chaque case fausse et nomme la PREMIÈRE
+erreur, A avant B : les deux nombres inversés, l'abscisse de A non nulle
+(« A est sur l'axe des ordonnées »), le signe (« B est à droite de l'axe »,
+« A est au-dessous de l'axe des abscisses »), sinon la lecture (« depuis B,
+va tout droit vers le bas jusqu'à l'axe des abscisses » ; B sur l'axe des
+abscisses a sa phrase). Une case vide ne rougit pas : la consigne demande
+les quatre nombres. Une case rouge perd son rouge à la frappe.
+
+**La note** ne change pas : la question vaut un point si l'expression est
+juste. Les coordonnées justes restent bleues, désactivées, `.hors-note` ;
+leurs essais faux s'écrivent dans la réponse enregistrée (« coordonnées de A
+et B justes après 2 essai(s) faux »), pour le professeur — comme une flèche
+fausse du 9.4 ne coûte rien.
+
+**Exécuté** dans Chromium : inversées, signe faux, abscisse de B fausse
+(B sur l'axe des abscisses), ordonnée de B fausse — chaque fois la bonne
+case rouge et le bon indice ; justes, l'expression s'ouvre. Contrôle au banc
+navigateur : « 11 quinvicies ».
