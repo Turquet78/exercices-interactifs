@@ -22721,6 +22721,71 @@ if(require.main === module) (async () => {
       }
       await s.nav.close(); s = null;
     }
+
+    /* ---- 11 quinvicies. Au 9.7 (Première), les coordonnées de A et B d'abord ----
+       Demande de Turquet (décembre 2026) : « demander d'abord de trouver les
+       coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ;
+       tant que les nombres ne sont pas bons, mettre en rouge et donner un
+       indice. » Le contrôle écrit des coordonnées inversées, puis un signe
+       faux, puis la bonne réponse, et mène l'expression jusqu'à la note. */
+    titre('11 quinvicies. AU 9.7, LES COORDONNÉES DE A ET B D\'ABORD : FAUSSES, ELLES ROUGISSENT ET BLOQUENT');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['expression-affine-lecture']);
+      if(!present){
+        ignorer('au 9.7, les coordonnées fausses rougissent, donnent un indice et bloquent l\'expression', 'ce niveau n\'a pas le 9.7 (Première)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('expression-affine-lecture')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const q = await p.evaluate(() => test.questions[test.idx]);
+        const ecrire = async v => { const ids = ['eagc-ax', 'eagc-ay', 'eagc-bx', 'eagc-by'];
+          for(let k = 0; k < 4; k++) await p.fill('#' + ids[k], v[k] === '' ? '' : String(v[k]).replace('-', '−'));
+          await p.click('#eagluOk'); await p.waitForTimeout(300); };
+        const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
+          rouges: [...document.querySelectorAll('#eagCoord input.bad')].map(e => e.id),
+          parCase: document.querySelectorAll('#eagCoord .par-case').length,
+          expr: !!document.getElementById('eag-n'), verifier: [...document.querySelectorAll('#eagActions button')].some(b => /Vérifier/.test(b.textContent)),
+          bleues: document.querySelectorAll('#eagCoord input.ok.hors-note[disabled]').length }));
+        const R = {}; let souci = '';
+        try{
+          R.debut = await etat();
+          await ecrire([0, q.b, '', q.b + q.h]);
+          R.vide = await etat();
+          await ecrire([q.b, 0, q.L, q.b + q.h]);           /* A inversé */
+          R.inverse = await etat();
+          await ecrire([0, q.b, -q.L, q.b + q.h]);          /* signe de l'abscisse de B */
+          R.signe = await etat();
+          await p.fill('#eagc-bx', '9'); 
+          R.frappe = await etat();
+          await ecrire([0, q.b, q.L, q.b + q.h]);
+          R.juste = await etat();
+          await p.fill('#eag-n', String(q.h).replace('-', '−')); await p.fill('#eag-d', String(q.L));
+          await p.fill('#eag-b', (q.b > 0 ? '+' : '−') + Math.abs(q.b));
+          await p.evaluate(() => submitEag()); await p.waitForTimeout(300);
+          R.fin = await p.evaluate(() => ({ score: test.score, suite: !!document.getElementById('eagNext'), rang: (test.answers[0] || {}).q || '' }));
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 9.7, au départ : A( □ ; □ ) et B( □ ; □ ) entre parenthèses .par-case, l\'expression fermée, « Étape suivante »',
+          R.debut && R.debut.etape === 0 && R.debut.parCase === 4 && !R.debut.expr && !R.debut.verifier, dit);
+        verifier('au 9.7, une coordonnée oubliée ne rougit rien et le dit',
+          R.vide && R.vide.etape === 0 && R.vide.rouges.length === 0 && /Complète/.test(R.vide.consigne), dit);
+        verifier('au 9.7, des coordonnées inversées rougissent et l\'indice dit « inversé »',
+          R.inverse && R.inverse.etape === 0 && R.inverse.rouges.join() === 'eagc-ax,eagc-ay' && /inversé/.test(R.inverse.consigne), dit);
+        verifier('au 9.7, un signe faux rougit cette case seule et l\'indice parle du signe',
+          R.signe && R.signe.etape === 0 && R.signe.rouges.join() === 'eagc-bx' && /signe/.test(R.signe.consigne) && !R.signe.expr, dit);
+        verifier('au 9.7, la case rouge perd son rouge à la frappe',
+          R.frappe && R.frappe.rouges.length === 0, dit);
+        verifier('au 9.7, les coordonnées justes restent bleues hors de la note et ouvrent l\'expression et « Vérifier »',
+          R.juste && R.juste.etape === 1 && R.juste.bleues === 4 && R.juste.expr && R.juste.verifier && /Juste/.test(R.juste.consigne), dit);
+        verifier('au 9.7, l\'expression juste vaut le point, et la réponse rangée compte les essais faux des coordonnées',
+          R.fin && R.fin.score === 1 && R.fin.suite && /coordonnées de A et B justes après 2 essai/.test(R.fin.rang), dit);
+        verifier('le 9.7 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
   } catch(e){
     verifier('le parcours se déroule sans incident', false, e.message);
   } finally {
