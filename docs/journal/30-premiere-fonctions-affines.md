@@ -434,3 +434,21 @@ de la question (un point par question parfaite) n'en compte que trois.
 aucun cadre, A et B nommés ; une copie juste vaut 1 / 1 ; un dénominateur faux
 et un terme constant vide rougissent et la correction s'écrit en vert après
 la fraction.
+
+## Plus de phrase à compléter à partir du 9.4 (v507)
+
+Demande de Turquet (décembre 2026) : « en première à partir du 9.4 ne plus
+demander à la fin de compléter la phrase » — « Le coefficient directeur de
+f (x) est □/□ et l'ordonnée à l'origine de f (x) est □. »
+
+`eagPhrase()` (vraie au 9.2 seulement : ni `eagFl()`, ni `eagLu()`) garde la
+partie « Complète. » au rendu, et ses trois cases (`eag-cn`, `eag-cd`,
+`eag-o`) dans `eagCheck`. Aux 9.4 et 9.5, la question s'arrête à
+f (x) = □/□ x □ : cinq cases (l, h, la fraction, le terme constant), et la
+note d'une question parfaite ne compte plus que celles-là. Le 9.7 n'avait
+déjà pas la phrase ; le 9.8 a son propre écran. Le contexte envoyé au modèle
+dit qu'il n'y a pas de phrase à compléter, et ne donne plus le coefficient ni
+l'ordonnée à l'origine comme attendus séparés.
+
+Banc navigateur (« 11 tervicies ») : le tracé juste du 9.4 et du 9.5 ouvre
+désormais cinq cases, et non plus huit.
