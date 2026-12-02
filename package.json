@@ -22,7 +22,8 @@
     "test:pause:premiere": "node tests/pause.js premiere-specifique.html",
     "test:pause:terminale": "node tests/pause.js terminale.html",
     "test:pause:secondes": "node tests/pause.js secondes.html",
-    "test:sortie": "node tests/sortie.js secondes.html && node tests/sortie.js premiere-specifique.html && node tests/sortie.js terminale.html"
+    "test:sortie": "node tests/sortie.js secondes.html && node tests/sortie.js premiere-specifique.html && node tests/sortie.js terminale.html",
+    "test:signe": "node tests/signe.js secondes.html && node tests/signe.js premiere-specifique.html && node tests/signe.js terminale.html"
   },
   "devDependencies": {
     "html2canvas": "1.4.1",
