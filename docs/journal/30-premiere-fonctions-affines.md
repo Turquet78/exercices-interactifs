@@ -269,7 +269,7 @@ rougit, son bout rouge ; la hauteur juste noircit son bout, ouvre les huit
 cases, sans pointillé. Le banc de la pause le déclare (`horsAtteinte`), comme
 le 9.4.
 
-## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.6, Première v501, décembre 2026)
+## {tracer-fonction-affine} — tracer la droite de f(x) = ax + b (9.6, Première v502, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice dans fonction
 affine où l'on demande de tracer une fonction f(x) = ax + b avec a et b des
