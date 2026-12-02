@@ -22572,16 +22572,15 @@ if(require.main === module) (async () => {
             R.largeur && R.largeur.etape === 1 && !R.largeur.rouge && R.largeur.cases === 0, dit);
           verifier('au 9.4, une hauteur penchée rougit (« verticale ») et la suite reste fermée',
             R.penchee && R.penchee.etape === 1 && R.penchee.rouge && /verticale/.test(R.penchee.consigne) && R.penchee.cases === 0, dit);
-          verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les huit cases et « Vérifier »',
-            R.fin && R.fin.etape === 2 && R.fin.cases === 8 && R.fin.verifier, dit);
+          verifier('au 9.4, la hauteur touchée départ puis arrivée ouvre la question : les cinq cases (l, h, f(x)), sans la phrase du 9.2, et « Vérifier »',
+            R.fin && R.fin.etape === 2 && R.fin.cases === 5 && R.fin.verifier, dit);
           /* l et h laissés vides sur le dessin ne comptent pas faux (Turquet,
              décembre 2026) : le reste juste, la question est parfaite, les
              deux cases vertes hors de la note, aucune rouge. */
           const V = await p.evaluate(() => {
             const q = test.questions[test.idx], m = eagMarche(q), ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
             ecr('eag-n', String(m.h)); ecr('eag-d', String(m.L)); ecr('eag-b', (q.b > 0 ? '+' : '') + q.b);
-            ecr('eag-cn', String(m.h)); ecr('eag-cd', String(m.L)); ecr('eag-o', String(q.b));
-            const avant = test.score; submitEag();
+                        const avant = test.score; submitEag();
             const L = document.getElementById('eag-L'), H = document.getElementById('eag-h');
             return { point: test.score - avant, juste: (test.answers[test.answers.length - 1] || {}).correct,
               rouge: !!document.querySelector('#eagHost .bad'), lh: [L, H].map(e => e && e.classList.contains('sol') && e.classList.contains('hors-note')),
@@ -22634,8 +22633,8 @@ if(require.main === module) (async () => {
             R.largeur && R.largeur.etape === 1 && !R.largeur.ptRouge && R.largeur.ptNoir === 1 && !R.largeur.rouge, dit);
           verifier('au 9.5, une hauteur dont le bout n\'est pas sur la droite rougit, son bout en rouge, et l\'explication le dit',
             R.loin && R.loin.etape === 1 && R.loin.rouge && R.loin.ptRouge && /pas sur la droite/.test(R.loin.consigne), dit);
-          verifier('au 9.5, la hauteur jusqu\'à la droite peint son bout en noir et ouvre les huit cases, sans pointillé sous le dessin',
-            R.fin && R.fin.etape === 2 && R.fin.ptNoir === 2 && R.fin.cases === 8 && R.fin.verifier && R.fin.pointilles === 0
+          verifier('au 9.5, la hauteur jusqu\'à la droite peint son bout en noir et ouvre les cinq cases (l, h, f(x)), sans la phrase du 9.2 ni pointillé sous le dessin',
+            R.fin && R.fin.etape === 2 && R.fin.ptNoir === 2 && R.fin.cases === 5 && R.fin.verifier && R.fin.pointilles === 0
               && R.juste && R.juste.L === q.L && R.juste.h === q.h, dit);
         }
         verifier('les 9.2 et 9.4 (' + largeur + ' px) ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));

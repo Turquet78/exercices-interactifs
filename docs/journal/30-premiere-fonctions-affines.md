@@ -460,7 +460,25 @@ phrase où l’expression est écrite et où l’élève complète seulement le 
 `faf-f0`, attendue à 0 (rôle `f0`, son « pourquoi » rappelle qu’un antécédent de 0 est un x tel que
 f(x) = 0). Le 11.1 de la Seconde garde son ancienne ligne : la demande ne portait que sur la Première.
 
-## Les cases l et h du dessin sont facultatives (9.2, 9.4, 9.5 — Première v509, décembre 2026)
+## Plus de phrase à compléter à partir du 9.4 (v509)
+
+Demande de Turquet (décembre 2026) : « en première à partir du 9.4 ne plus
+demander à la fin de compléter la phrase » — « Le coefficient directeur de
+f (x) est □/□ et l'ordonnée à l'origine de f (x) est □. »
+
+`eagPhrase()` (vraie au 9.2 seulement : ni `eagFl()`, ni `eagLu()`) garde la
+partie « Complète. » au rendu, et ses trois cases (`eag-cn`, `eag-cd`,
+`eag-o`) dans `eagCheck`. Aux 9.4 et 9.5, la question s'arrête à
+f (x) = □/□ x □ : cinq cases (l, h, la fraction, le terme constant), et la
+note d'une question parfaite ne compte plus que celles-là. Le 9.7 n'avait
+déjà pas la phrase ; le 9.8 a son propre écran. Le contexte envoyé au modèle
+dit qu'il n'y a pas de phrase à compléter, et ne donne plus le coefficient ni
+l'ordonnée à l'origine comme attendus séparés.
+
+Banc navigateur (« 11 tervicies ») : le tracé juste du 9.4 et du 9.5 ouvre
+désormais cinq cases, et non plus huit.
+
+## Les cases l et h du dessin sont facultatives (9.2, 9.4, 9.5 — Première v510, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « dans tous les exercices sur les
 fonctions affines, quand il y a une marche dessinée sur une droite et qu'un
@@ -471,7 +489,7 @@ faux ». Les cases « l = … » et « h = … » n'existent qu'aux 9.2, 9.4 et 
 **Lu ainsi** : VIDES, elles ne comptent pas ; REMPLIES, elles se jugent comme
 avant (une largeur fausse est une erreur écrite). `EAG_FAC` les nomme ;
 `eagSub` marque `fac` une case facultative vide, que `eagCheck` sort du
-compte (`nTotal`, `allOk`) : les six autres justes, la question est parfaite.
+compte (`nTotal`, `allOk`) : les autres justes, la question est parfaite.
 À la correction (`eagCorriger`), une case facultative vide ne rougit jamais :
 en entraînement sa valeur s'écrit en vert avec `.hors-note` (que `ptsEcran()`
 ne compte pas) ; en soutien elle ne s'entoure pas de rouge et n'entre pas
@@ -480,6 +498,6 @@ compte pas. Elles portent `data-facultatif` : `#confirmer-vides` ne demande
 pas confirmation pour elles.
 
 **Le contrôle** (banc navigateur, « 11 tervicies ») : au 9.4, les deux
-flèches tracées, les six cases de f(x) et de la phrase justes, l et h vides
+flèches tracées, les trois cases de f(x) justes, l et h vides
 — un point, la réponse rangée juste, aucune case rouge, l et h vertes et
 `.hors-note`.

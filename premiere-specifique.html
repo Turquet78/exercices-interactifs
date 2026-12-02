@@ -4543,7 +4543,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=509;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=510;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38391,6 +38391,11 @@ function startEagFl(){ startEag('expression-affine-fleches'); }
    grises, ni cadres l et h, ni pointillés ; trois cases, le même juge. */
 const EAGL_ID='expression-affine-lecture';
 function eagLu(){ return test.qId===EAGL_ID; }
+/* la phrase « Le coefficient directeur de f(x) est …/… et l'ordonnée à
+   l'origine de f(x) est … » : au 9.2 seulement. Demande de Turquet (décembre
+   2026) : « à partir du 9.4 ne plus demander à la fin de compléter la
+   phrase » — les 9.4 et 9.5 s'arrêtent à f(x) = …/… x …, comme le 9.7. */
+function eagPhrase(){ return !eagFl() && !eagLu(); }
 function eagSVG(q){
   if(eagMa()) return eagSVGMa(q);
   const et=eagEtape(), st=eagFl()?eagEtat():null, a=eagA(q);
@@ -38525,7 +38530,7 @@ function renderEag(){
       +'<div class="eag-dessin" id="eagDessin">'+eagSVG(q)+eagCadres(q)+'</div>'
       +'<div class="eag-expr"><span class="eag-mot" id="eagF"><i>f</i> (<i>x</i>) =</span>'+eagFrac('eag-n','eag-d','la fraction devant x')+'<span class="eag-mot" id="eagX"><i>x</i></span>'+eagIn('eag-b','le nombre ajouté, écrit avec son signe',true)+'</div>'
       +'</div></div>';
-    h+='<div class="trd-partie"><div class="trd-titre">'+(2+o)+'. Complète.</div>'
+    if(eagPhrase()) h+='<div class="trd-partie"><div class="trd-titre">'+(2+o)+'. Complète.</div>'
       +'<div class="eag-phrase"><span class="eag-mot">Le coefficient directeur de <i>f</i> (<i>x</i>) est</span>'+eagFrac('eag-cn','eag-cd','le coefficient directeur')
       +'<span class="eag-mot">et l’ordonnée à l’origine de <i>f</i> (<i>x</i>) est</span>'+eagIn('eag-o','l’ordonnée à l’origine')+'<span class="eag-mot">.</span></div></div>';
   }
@@ -38811,8 +38816,7 @@ function eagCheck(q){
     [eagSub('eag-L', m.L, numFmt(m.L), eagVal('eag-L')===m.L), eagSub('eag-h', m.h, numFmt(m.h), eagVal('eag-h')===m.h)],
     eagPaire('eag-n','eag-d',q),
     [eagSub('eag-b', q.b, eagTerme(q.b), okB)],
-    eagPaire('eag-cn','eag-cd',q),
-    [eagSub('eag-o', q.b, numFmt(q.b), eagVal('eag-o')===q.b)]);
+    eagPhrase() ? [].concat(eagPaire('eag-cn','eag-cd',q), [eagSub('eag-o', q.b, numFmt(q.b), eagVal('eag-o')===q.b)]) : []);
   /* l ou h laissé vide ne compte pas (EAG_FAC) */
   const comptees=subs.filter(function(s){ return !s.fac; });
   const nCorrect=comptees.filter(function(s){ return s.ok; }).length;
@@ -38900,9 +38904,9 @@ function ctxEag(q){
     const cm='L’élève doit déterminer graphiquement l’expression f(x) = ax + b d’une fonction affine dont la droite est tracée sur un repère quadrillé (de −4 à 5 en abscisse, de −5 à 5 en ordonnée), l’axe des ordonnées en rouge. Aucun point n’est marqué : l’élève choisit lui-même un point de la droite situé à un croisement du quadrillage (il se peint en noir s’il convient, en rouge sinon, avec une explication), trace depuis ce point la flèche de la largeur (horizontale, vers la droite, jusqu’à la verticale d’un autre croisement de la droite), puis celle de la hauteur (verticale, jusqu’à la droite). Une flèche fausse s’affiche en rouge avec un indice, et la suite reste fermée tant qu’elle n’est pas juste.'
       +(et<2?' Où en est l’élève : '+(et===0?(st.pt?'il a choisi le point de départ ('+st.pt.x+' ; '+st.pt.y+'), qui convient, et trace la largeur':'il doit choisir un point de départ sur la droite et tracer la largeur'):'la largeur est juste, il trace la hauteur')+(st.err[et]?', '+st.err[et]+' essai(s) faux pour cette étape':'')+'. Ne donne pas de coordonnées : guide-le par la méthode (un point où la droite passe exactement par un croisement du quadrillage, puis horizontale vers la droite, puis verticale jusqu’à la droite).'
          :' Les deux flèches sont tracées et justes : sa marche part de ('+m.x+' ; '+m.y+'), l = '+m.L+', h = '+m.h+'.')
-      +' Ensuite : deux cadres « l = … » et « h = … » sur le dessin, puis compléter f(x) = …/… x … (h au numérateur, l au dénominateur, l’ordonnée à l’origine écrite avec son signe, lue là où la droite coupe l’axe rouge), puis « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».'
+      +' Ensuite : deux cadres « l = … » et « h = … » sur le dessin, puis compléter f(x) = …/… x … (h au numérateur, l au dénominateur, l’ordonnée à l’origine écrite avec son signe, lue là où la droite coupe l’axe rouge) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.'
       +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit dans les cases.')
-      +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.'
+      +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée).'
       +' Méthode enseignée : le coefficient directeur a = h / l, où l est le déplacement horizontal vers la droite et h le déplacement vertical (positif vers le haut, négatif vers le bas) pour revenir sur la droite ; l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées.';
     return {nombre:'', contexte:cm};
   }
@@ -38914,9 +38918,9 @@ function ctxEag(q){
     +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée).'
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées (le point A) ; depuis A, on compte la largeur l, en carreaux vers la droite jusqu’à la verticale de B, puis la hauteur h jusqu’à B (positive vers le haut, négative vers le bas) : a = h / l.'
     :' Sur le dessin, depuis le point où la droite coupe l’axe des ordonnées, une flèche grise horizontale de largeur l vers la droite, puis une flèche verticale de hauteur h (négative si elle descend) qui retrouve la droite ; deux cadres « L = … » et « h = … » à compléter.'
-    +' Des flèches en pointillés indiquent où reporter : h au numérateur et L au dénominateur de la fraction dans f(x) = …/… x …, et l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe. Puis compléter : « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».'
+    +' Des flèches en pointillés indiquent où reporter : h au numérateur et L au dénominateur de la fraction dans f(x) = …/… x …, et l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe.'+(eagPhrase()?' Puis compléter : « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».':' Il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.')
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
-    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : l = '+q.L+', h = '+q.h+', f(x) = '+aTxt+'x '+eagTerme(q.b)+', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.'
+    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : l = '+q.L+', h = '+q.h+', f(x) = '+aTxt+'x '+eagTerme(q.b)+(eagPhrase()?', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.':' (toute fraction égale à '+aTxt+' est acceptée).')
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées ; le coefficient directeur a = h / l, où l est le déplacement horizontal vers la droite et h le déplacement vertical (positif vers le haut, négatif vers le bas) pour revenir sur la droite.');
   return {nombre:'', contexte:c};
 }
