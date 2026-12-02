@@ -543,6 +543,25 @@ pas confirmation pour elles.
 flèches tracées, les trois cases de f(x) justes, l et h vides
 — un point, la réponse rangée juste, aucune case rouge, l et h vertes et
 `.hors-note`.
+
+### Un coefficient entier s'écrit sans dénominateur (v513)
+
+Demande de Turquet (décembre 2026, capture du 9.7 : « 3 / □ », le □ rempli
+d'un 1 vert) : « quand on donne un coefficient directeur, on n'est pas obligé
+de mettre 1 au dénominateur ». Dans `eagPaire` (9.2, 9.4, 9.5, 9.7 — la
+fraction de f(x) comme celle de la phrase du 9.2) : dénominateur laissé vide
+et numérateur égal à a, la fraction est juste. La case vide porte `sansUn` :
+elle ne compte pas (`fac`), ne s'écrit pas en vert, ne rougit pas ; elle porte
+`data-facultatif`, et la boîte des cases vides ne la réclame pas. Le 9.8, dont
+la première étape est justement d'écrire a/1, ne passe pas par `eagPaire` et
+garde sa case obligatoire. Un numérateur faux sous un dénominateur vide reste
+faux (le dénominateur vide s'écrit alors en vert, comme avant).
+
+**Le contrôle** (banc navigateur, « 11 tervicies ») : au 9.7, première
+question (l = 1), « a » au numérateur, dénominateur vide — un point, la
+réponse rangée juste, aucune case rouge, la case vide reste vide et sans
+`.sol` ; le même dénominateur vide sous a + 1 laisse la question fausse.
+
 ### Puis les coordonnées de A et B d'abord (Première v512, décembre 2026)
 
 **La demande** (Turquet) : « dans le 9.7, demander d'abord de trouver les

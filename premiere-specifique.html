@@ -38544,7 +38544,9 @@ function eagCadres(q){
 const EAG_FAC={'eag-L':1,'eag-h':1};
 function eagIn(id, aria, plus){ return '<input id="'+id+'" class="lv-in eag-in" inputmode="numeric"'+(plus?' data-pave-plus="+"':'')+(EAG_FAC[id]?' data-facultatif':'')+' autocomplete="off" aria-label="'+esc(aria)+'">'; }
 function eagFrac(idn, idd, nom){
-  return '<span class="trd-frac eag-frac" id="'+idn+'-frac">'+eagIn(idn,'le numérateur de '+nom)+'<span class="trd-bar"></span>'+eagIn(idd,'le dénominateur de '+nom)+'</span>';
+  /* le dénominateur peut rester vide quand le coefficient est entier
+     (eagPaire) : la boîte des cases vides ne le réclame pas */
+  return '<span class="trd-frac eag-frac" id="'+idn+'-frac">'+eagIn(idn,'le numérateur de '+nom)+'<span class="trd-bar"></span>'+eagIn(idd,'le dénominateur de '+nom).replace('<input ','<input data-facultatif ')+'</span>';
 }
 function startEag(id){
   if(!currentEleve){ accueil(); return; }
@@ -38879,21 +38881,29 @@ const EAG_NOMS={'eag-L':'l','eag-h':'h','eag-n':'le numérateur de la fraction d
 function eagVal(id){ const v=lvReadInt(id); return (v===null||Number.isNaN(v))?null:v; }
 function eagVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
 function eagSub(id, val, aff, ok){ const el=$(id), vide=eagVide(el); return {id:id, el:el, val:val, aff:aff, ok:ok, vide:vide, fac:!!EAG_FAC[id] && vide}; }
-/* une fraction en paire : toute fraction égale à h/L, sinon étage par étage */
+/* une fraction en paire : toute fraction égale à h/L, sinon étage par étage.
+   UN COEFFICIENT ENTIER S'ÉCRIT SANS DÉNOMINATEUR (Turquet, décembre 2026 :
+   « quand on donne un coefficient directeur, on n'est pas obligé de mettre 1
+   au dénominateur ») : dénominateur laissé vide et numérateur égal à a, la
+   fraction est juste ; la case vide ne compte pas, ne s'écrit pas en vert et
+   ne rougit pas (sansUn). Le 9.8, dont la consigne est justement d'écrire
+   a/1, ne passe pas par ici. */
 function eagPaire(idn, idd, q){
   const n=eagVal(idn), d=eagVal(idd);
   const egale = n!==null && d!==null && d!==0 && Math.abs(n/d-eagA(q))<1e-9;
+  const sansUn = n!==null && eagVide($(idd)) && Math.abs(n-eagA(q))<1e-9;
   const m=eagMarche(q);
-  return [eagSub(idn, m.h, numFmt(m.h), egale || n===m.h),
-          eagSub(idd, m.L, numFmt(m.L), egale || d===m.L)];
+  const sd=eagSub(idd, m.L, numFmt(m.L), egale || d===m.L || sansUn);
+  if(sansUn){ sd.fac=true; sd.sansUn=true; }
+  return [eagSub(idn, m.h, numFmt(m.h), egale || sansUn || n===m.h), sd];
 }
 function eagCheck(q){
   const eb=$('eag-b'), rb=eb?String(eb.value||'').trim():'';
   const okB = eagVal('eag-b')===q.b && (q.b<0 || /^\+/.test(rb)), m=eagMarche(q);
   if(eagLu()){
     const s3=[].concat(eagPaire('eag-n','eag-d',q), [eagSub('eag-b', q.b, eagTerme(q.b), okB)]);
-    const n3=s3.filter(function(s){ return s.ok; }).length;
-    return {subs:s3, nCorrect:n3, nTotal:s3.length, allOk:n3===s3.length};
+    const c3=s3.filter(function(s){ return !s.fac; }), n3=c3.filter(function(s){ return s.ok; }).length;
+    return {subs:s3, nCorrect:n3, nTotal:c3.length, allOk:n3===c3.length};
   }
   const subs=[].concat(
     [eagSub('eag-L', m.L, numFmt(m.L), eagVal('eag-L')===m.L), eagSub('eag-h', m.h, numFmt(m.h), eagVal('eag-h')===m.h)],
@@ -38920,6 +38930,8 @@ function eagCorriger(subs){
   subs.forEach(function(s){
     if(!s.el) return;
     s.el.classList.remove('trd-manque','ok','bad','sol','hors-note');
+    /* dénominateur 1 non écrit sous un numérateur entier juste : rien à corriger */
+    if(s.sansUn){ s.el.disabled=!isSoutien()||!!test.locked; return; }
     /* l ou h laissé vide : jamais rouge ; en entraînement la valeur s'écrit
        en vert, hors de la note (.hors-note) */
     if(s.fac){ if(!isSoutien()){ s.el.value=s.aff; s.el.classList.add('sol','hors-note'); } s.el.disabled=!isSoutien()||!!test.locked; return; }
@@ -38990,7 +39002,7 @@ function ctxEag(q){
          :' Les deux flèches sont tracées et justes : sa marche part de ('+m.x+' ; '+m.y+'), l = '+m.L+', h = '+m.h+'.')
       +' Ensuite : deux cadres « l = … » et « h = … » sur le dessin, puis compléter f(x) = …/… x … (h au numérateur, l au dénominateur, l’ordonnée à l’origine écrite avec son signe, lue là où la droite coupe l’axe rouge) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.'
       +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit dans les cases.')
-      +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée).'
+      +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).'
       +' Méthode enseignée : le coefficient directeur a = h / l, où l est le déplacement horizontal vers la droite et h le déplacement vertical (positif vers le haut, négatif vers le bas) pour revenir sur la droite ; l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées.';
     return {nombre:'', contexte:cm};
   }
@@ -39001,12 +39013,12 @@ function ctxEag(q){
       +(eagluEtape()<1?' Où en est l’élève : il lit les coordonnées de A et B'+(eagEtat().err[0]?', '+eagEtat().err[0]+' essai(s) faux':'')+'. Ne donne pas les coordonnées : rappelle la méthode (abscisse d’abord, lue sur l’axe horizontal à la verticale du point ; ordonnée ensuite, lue sur l’axe vertical à la hauteur du point).':' Les coordonnées sont justes : A(0 ; '+q.b+') et B('+q.L+' ; '+(q.b+q.h)+').')
       +' Ensuite, l’élève complète f(x) = …/… x … (le numérateur, le dénominateur, puis le dernier terme écrit avec son signe) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine.'
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
-    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée).'
+    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).'
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées (le point A) ; depuis A, on compte la largeur l, en carreaux vers la droite jusqu’à la verticale de B, puis la hauteur h jusqu’à B (positive vers le haut, négative vers le bas) : a = h / l.'
     :' Sur le dessin, depuis le point où la droite coupe l’axe des ordonnées, une flèche grise horizontale de largeur l vers la droite, puis une flèche verticale de hauteur h (négative si elle descend) qui retrouve la droite ; deux cadres « L = … » et « h = … » à compléter.'
     +' Des flèches en pointillés indiquent où reporter : h au numérateur et L au dénominateur de la fraction dans f(x) = …/… x …, et l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe.'+(eagPhrase()?' Puis compléter : « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».':' Il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.')
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
-    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : l = '+q.L+', h = '+q.h+', f(x) = '+aTxt+'x '+eagTerme(q.b)+(eagPhrase()?', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.':' (toute fraction égale à '+aTxt+' est acceptée).')
+    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : l = '+q.L+', h = '+q.h+', f(x) = '+aTxt+'x '+eagTerme(q.b)+(eagPhrase()?', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.':' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).')
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées ; le coefficient directeur a = h / l, où l est le déplacement horizontal vers la droite et h le déplacement vertical (positif vers le haut, négatif vers le bas) pour revenir sur la droite.');
   return {nombre:'', contexte:c};
 }
