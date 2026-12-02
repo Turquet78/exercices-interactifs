@@ -17849,8 +17849,9 @@ if(require.main === module) (async () => {
                pas que les flèches passent sur les écritures »). Une flèche,
                c'est un trait d'un calque SVG posé en absolu sur l'écran, qui
                finit sur une POINTE (une forme pleine qui touche son bout, ou
-               un marker) : les branches d'un arbre, qui portent leurs cases
-               exprès, n'en sont pas. Ses obstacles : l'encre de chaque
+               un marker) : un trait sans pointe n'en est pas. Une case
+               inclinée se mesure tournée (les probabilités qui longent les
+               branches des arbres de la Terminale). Ses obstacles : l'encre de chaque
                caractère écrit hors du calque (la boîte de ligne moins 22 %
                en haut et en bas) et chaque case ; ce que touchent son départ
                et son arrivée (6 px) est sa source et sa cible, exclues avec
@@ -17881,8 +17882,14 @@ if(require.main === module) (async () => {
                     obst.push({ l: b.left + 0.5, r: b.right - 0.5, t: b.top + dy, b: b.bottom - dy, txt: tx[i], el: p });
                   }
                 }
+                /* une case INCLINÉE (les probabilités des arbres de la
+                   Terminale) se mesure tournée : sa boîte englobante, droite
+                   et plus grande, touche la branche qu'elle longe */
                 on.querySelectorAll('input,math-field').forEach(e => { if(!vis(e)) return; const b = e.getBoundingClientRect(); if(!b.width) return;
-                  obst.push({ l: b.left, r: b.right, t: b.top, b: b.bottom, txt: '□' + (e.id ? '#' + e.id : ''), el: e }); });
+                  let ang = 0;
+                  for(let x = e; x && x !== on; x = x.parentElement){ const m = getComputedStyle(x).transform; if(m && m !== 'none'){ const v = m.match(/-?[\d.e]+/g).map(Number); ang += Math.atan2(v[1], v[0]); } }
+                  obst.push({ l: b.left, r: b.right, t: b.top, b: b.bottom, txt: '□' + (e.id ? '#' + e.id : ''), el: e,
+                    rot: Math.abs(ang) > 0.01 ? { cx: (b.left + b.right) / 2, cy: (b.top + b.bottom) / 2, hw: e.offsetWidth / 2, hh: e.offsetHeight / 2, c: Math.cos(ang), s: Math.sin(ang) } : null }); });
               };
               const plein = e => { const f = getComputedStyle(e).fill; return f && f !== 'none' && !/rgba\(0, 0, 0, 0\)/.test(f); };
               const fautes = []; let n = 0;
@@ -17900,7 +17907,12 @@ if(require.main === module) (async () => {
                   const marker = p.getAttribute('marker-end') || p.getAttribute('marker-start') || getComputedStyle(p).markerEnd !== 'none';
                   if(!marker && !touche(B) && !touche(A)) return;
                   if(!obst) relever();
-                  const dans = (o, P, m) => P.x >= o.l - m && P.x <= o.r + m && P.y >= o.t - m && P.y <= o.b + m;
+                  const dans = (o, P, m) => {
+                    if(!(P.x >= o.l - m && P.x <= o.r + m && P.y >= o.t - m && P.y <= o.b + m)) return false;
+                    const k = o.rot; if(!k) return true;
+                    const dx = P.x - k.cx, dy = P.y - k.cy;
+                    return Math.abs(dx * k.c + dy * k.s) <= k.hw + m && Math.abs(-dx * k.s + dy * k.c) <= k.hh + m;
+                  };
                   const exclus = new Set(obst.filter(o => dans(o, A, 6) || dans(o, B, 6)));
                   obst.forEach(o => { if(o.el.tagName !== 'INPUT' && [...exclus].some(x => x.el === o.el)) exclus.add(o); });
                   n++;
