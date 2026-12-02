@@ -22677,6 +22677,7 @@ if(require.main === module) (async () => {
         const R = {}; let souci = '';
         try{
           R.debut = await etat();
+          R.expr = await p.evaluate(() => { const e = document.getElementById('eagtExpr'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });
           await p.fill('#eagt-d', '2'); await p.click('#eagtOk'); await p.waitForTimeout(200);
           R.denFaux = await etat();
           await p.fill('#eagt-d', '1'); await p.click('#eagtOk'); await p.waitForTimeout(300);
@@ -22698,6 +22699,14 @@ if(require.main === module) (async () => {
           await glisser([0, q.b], [1, q.b + q.h]);
           R.fin = await etat();
         }catch(e){ souci = e.message; }
+        {
+          /* l'expression de l'énoncé précède celle à compléter : f (x) = ax + b = a/□ x + b */
+          const a = q.h, bt = q.b > 0 ? '+ ' + q.b : '− ' + (-q.b);
+          const ax = (a === 1 ? '' : a === -1 ? '−' : String(a).replace('-', '−')) + 'x';
+          const attendu = 'f (x) = ' + ax + ' ' + bt + ' =';
+          verifier('au 9.8, l\'expression de l\'énoncé s\'écrit devant celle à compléter (f (x) = ax + b = a/… x + b)',
+            (R.expr || '').indexOf(attendu) === 0, (R.expr || '(rien)') + ' — attendu en tête : ' + attendu);
+        }
         const dit = souci || JSON.stringify(R);
         verifier('au 9.8, au départ : le dénominateur à compléter, rien sur le dessin à tracer',
           R.debut && R.debut.etape === 0 && !R.debut.rouge, dit);

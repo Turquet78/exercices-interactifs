@@ -575,3 +575,14 @@ fausse du 9.4 ne coûte rien.
 (B sur l'axe des abscisses), ordonnée de B fausse — chaque fois la bonne
 case rouge et le bon indice ; justes, l'expression s'ouvre. Contrôle au banc
 navigateur : « 11 quinvicies ».
+
+## 9.8 — l'expression de l'énoncé devant celle à compléter (Première v513, décembre 2026)
+
+Demande de Turquet : « écrire l'expression de l'énoncé devant l'expression à
+compléter : f(x) = ax + b = a/…. x + b ». La ligne du haut du 9.8 se lit
+désormais d'un trait, f (x) = −x + 2 = −1/□ x + 2 : l'élève voit que la
+fraction n'est qu'une autre écriture du même coefficient. `renderEagTr()`
+reprend `eagtF(q)` (l'écriture de l'énoncé) en tête de `#eagtExpr`, suivie
+d'un « = » — même span, donc le « = » ne se sépare pas de la fraction.
+Contrôle : « 11 quatervicies » du banc navigateur, « au 9.8, l'expression de
+l'énoncé s'écrit devant celle à compléter ».
