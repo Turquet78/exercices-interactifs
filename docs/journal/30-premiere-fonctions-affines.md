@@ -220,3 +220,29 @@ tracé lui-même a son contrôle au banc navigateur (« 11 tervicies ») : une
 largeur trop longue, puis à l'envers, rougit et le dit, la suite fermée ; la
 largeur juste efface le rouge ; une hauteur penchée rougit (« verticale ») ;
 la hauteur touchée départ puis arrivée ouvre les huit cases et « Vérifier ».
+
+## {expression-affine-lecture} — lire f(x) sur le dessin, sans aide (9.5, Première v500, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « en première créer un exercice comme
+le 9.4, où l'élève ne trace ni point ni flèche, il doit simplement compléter
+les cases f(x) = …/… x + … à l'aide du dessin. Il n'y aura pas de phrase avec
+coefficient directeur ou ordonnée à l'origine. » Ajouté EN DERNIER au thème 9 :
+rien ne se renumérote.
+
+**Le même moteur** : kind `eag`, même écran, même tirage, même juge ;
+l'identité vit sur `test.qId` (`EAGL_ID`, `eagLu()`), comme le 9.4.
+`restartCurrentTest` relance désormais `startEag(test.qId)`, quel que soit
+l'exercice de la famille.
+
+**Ce que l'élève voit** : la droite et ses deux points A et B nommés, comme au
+départ du 9.4 — ni flèches grises, ni cadres l et h, ni pointillés (`eagFleches`
+ne trouve pas de cadre et ne dessine rien) ; sous le dessin, f (x) = □/□ x □.
+Trois cases : la fraction se juge en paire (toute fraction égale à h/l), le
+terme constant exige son signe. La phrase du coefficient directeur et de
+l'ordonnée à l'origine n'existe pas : `eagCheck` rend trois cases, et la note
+de la question (un point par question parfaite) n'en compte que trois.
+
+**Vu à la capture** (Chromium, 1280 et 390 px) : trois cases, aucune flèche,
+aucun cadre, A et B nommés ; une copie juste vaut 1 / 1 ; un dénominateur faux
+et un terme constant vide rougissent et la correction s'écrit en vert après
+la fraction.
