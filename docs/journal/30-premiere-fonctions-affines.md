@@ -408,7 +408,7 @@ des quotients, bleue, « Chaque quotient vaut a, le coefficient directeur »,
 un point.
 
 
-### Un écart écrit remplit toute sa rangée (v507, décembre 2026)
+### Un écart écrit remplit toute sa rangée (v508, décembre 2026)
 
 Demande de Turquet : « compléter automatiquement les cases qui donnent tous
 les écarts entre les x ou tous les écarts des f(x) dans le tableau quand un
