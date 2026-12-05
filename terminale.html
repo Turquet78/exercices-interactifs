@@ -884,6 +884,47 @@
   .vae-qcm.ok{border-color:var(--blue)}
   .vae-qcm.bad{border-color:#dc2626}
   .vae-qcm.sol{border-color:var(--green,#15803d);border-style:dashed}
+  /* 6.4.1 LOI BINOMIALE : les lignes de la fiche, les aides à côté des énoncés, les remarques sous les cases */
+  .lbi-part{margin:14px 0 4px}
+  .lbi-part>h3{font-size:1.1rem;margin:12px 0 6px;color:var(--blue-dark,#1e3a8a)}
+  .lbi-mode{display:block;font-size:.92em;margin-top:6px;opacity:.85}
+  .lbi-q{margin:14px 0 8px}
+  .lbi-qt{margin:0 0 6px;line-height:1.6}
+  .lbi-btn{font:inherit;font-size:.85rem;margin-left:6px;padding:2px 10px;border:1.5px solid var(--blue,#2563eb);border-radius:999px;background:#fff;color:var(--blue-dark,#1e3a8a);cursor:pointer;vertical-align:middle;white-space:nowrap}
+  .lbi-btn[aria-expanded="true"]{background:#eaf1ff}
+  .lbi-aide{margin:4px 0 10px;padding:8px 14px;border:1.5px solid #1e293b;border-radius:4px;background:#fff;max-width:640px;font-size:1.05rem;line-height:1.7}
+  .lbi-aide-rap{border-color:var(--blue,#2563eb);background:#f5f8ff}
+  .lbi-ti-titre{font-size:.85rem;opacity:.75;margin-bottom:2px}
+  .lbi-ti-ecran{display:inline-block;margin-top:4px;padding:1px 10px;font-family:"Courier New",monospace;background:#e2e8f0;border-radius:6px}
+  .lbi-aide kbd{font:inherit;font-size:.85em;padding:0 6px;border:1px solid #94a3b8;border-radius:4px;background:#f8fafc}
+  .lbi-defile{overflow-x:auto;max-width:100%}
+  .lbi-ligne{flex-wrap:nowrap;width:max-content;margin:4px 0}
+  .lbi-ligne>*{flex-shrink:0}
+  .lbi-ligne .sa2-in.sa2-mot{font-size:.85em}
+  #lbi-a4{min-width:9em}
+  math-field.dexp-mf.lbi-mf{min-width:2.6em;font-size:1.15rem;padding:1px 4px;text-align:center}
+  math-field.dexp-mf.lbi-mf.lbi-mf-exp{font-size:1.05rem;min-width:2em}
+  math-field.dexp-mf.lbi-mf.lbi-mf-calc{min-width:8em;text-align:left}
+  math-field.dexp-mf.lbi-mf.lbi-mf-rel{min-width:2em}
+  math-field.dexp-mf.lbi-mf[disabled]{opacity:1;color:var(--ink)}
+  math-field.dexp-mf.lbi-mf[disabled]::part(content){opacity:1}
+  .lbi-exp{align-self:center;margin-left:-4px;transform:translateY(-.75em)}
+  .lbi-supn{align-self:center;margin-left:-5px;font-size:.8em;transform:translateY(-.85em)}
+  .lbi-binom{display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
+  .lbi-binom-t{gap:0;line-height:1.15}
+  .par-case.lbi-par-binom{font-size:3.6em}
+  .par-case.lbi-par-binom-t{font-size:2.3em}
+  .lbi-interp{display:flex;align-items:center;gap:8px;font-size:1.1rem;margin:6px 0}
+  .lbi-phrase{flex:1;min-width:0;font:inherit;font-size:1rem;padding:4px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .lbi-phrase:focus{outline:none;border-color:var(--blue)}
+  .lbi-phrase.ok{border-color:var(--blue);background:#eaf1ff}
+  .lbi-phrase.bad{border-color:#dc2626;background:#fee2e2}
+  .lbi-phrase.sol{border-color:var(--green,#15803d);background:#dcfce7;border-style:dashed}
+  .lbi-rem{margin:2px 0 8px;padding:4px 10px;border-left:4px solid #d97706;background:#fffbeb;color:#92400e;font-size:.95rem;max-width:680px}
+  .lbi-eqv{display:inline-block;min-width:1.6em;text-align:center}
+  .lbi-meth{margin:12px 0 4px}
+  .lbi-cons{margin:6px 0}
+  .lbi-chaine{margin-left:8px}
   .apf-arbre-defile{overflow-x:auto;max-width:100%;margin:6px 0 10px;padding-bottom:4px}
   /* {arbre-probabilites-bac} (6.1.3) : L'ARBRE RESTE EN HAUT DE L'ÉCRAN
      (demande de Turquet, octobre 2026 : « que l'arbre reste en haut de
@@ -1317,7 +1358,7 @@
   .svd-tbl td.svd-sgc{text-align:center}
   .svd-tbl .tvi-sel.svd-sg{min-width:64px}
   .svd-tbl .mf-cor{font-size:.85rem;padding:1px 6px;margin-left:4px}
-  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-vae,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
+  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-vae,#scr-lbi,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   #dHost .f-num,#dHost .f-den{width:94px} #dHost .f-dec{width:130px}
   .step-hidden{display:none}
@@ -4436,6 +4477,20 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="mp-actions" id="vaeActions"></div>
     </div>
   </section>
+  <!-- 6.4.1 LOI BINOMIALE — LA FICHE : JUSTIFIER, CALCULER, ESPÉRANCE, VARIANCE, SEUIL -->
+  <section class="screen" id="scr-lbi">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lbiModeTag"></span><span class="q-idx" id="lbiQIdx">Exercice 1 / 2</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="lbiLiveScore">0</b></span>
+    </div>
+    <div class="card tvi-card s1-card">
+      <div class="enonce" id="lbiPrompt"></div>
+      <div class="lbi-part"><h3>Partie A</h3><div id="lbiPartA"></div></div>
+      <div class="lbi-part"><h3>Partie B</h3><div id="lbiPartB"></div></div>
+      <div class="mp-feedback" id="lbiFeedback" aria-live="polite"></div>
+      <div class="mp-actions" id="lbiActions"></div>
+    </div>
+  </section>
   <!-- 6.1.2 PROBABILITÉS — L'ARBRE DE LA FICHE (cinq situations, calculs détaillés) -->
   <section class="screen" id="scr-apf">
     <div class="test-top">
@@ -5059,7 +5114,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=559;
+const APP_VERSION=560;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5335,6 +5390,7 @@ const TESTS={
   'probabilites-variable-aleatoire-bac': { name:'Probabilités et variable aléatoire \u2014 un exercice de bac', icon:'\ud83d\udce6', desc:'Un exercice de bac en deux parties. A : l\u2019arbre pondéré, une intersection, une branche x retrouvée par les probabilités totales, la réunion P(A \u222a B), puis une probabilité qui « remonte » l\u2019arbre. B : le bénéfice X, sa loi, son espérance et son interprétation, sa variance, et le bénéfice espéré sur un lot. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPV() },
   'variable-aleatoire': { name:'Variable aléatoire \u2014 loi, espérance, écart type', icon:'\ud83c\udfb2', desc:'Un jeu en deux tirages avec remise, une mise et des gains : complète l\u2019arbre, donne la loi du gain X, calcule l\u2019espérance, la variance et l\u2019écart type, puis choisis la phrase qui les interprète. Plusieurs situations, d\u2019autres nombres à chaque fois ; les fractions sont acceptées.', start:()=>startVAE() },
   'proba-suite': { name:'Probabilités et suites \u2014 un exercice de bac', icon:'\ud83d\udd01', desc:'Un même arbre qui se répète d\u2019un jour à l\u2019autre, comme au bac : l\u2019arbre des deux premiers rangs, une probabilité qui « remonte » l\u2019arbre, puis l\u2019arbre aux rangs n et n + 1 et la relation aₙ₊₁ = q aₙ + r ; la formule explicite par récurrence ou par une suite auxiliaire, la limite et le seuil, chacun interprété. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPS() },
+  'loi-binomiale': { name:'Loi binomiale \u2014 la fiche : justifier, calculer, espérance, variance', icon:'\ud83c\udfaf', desc:'Un échantillon tiré au hasard, X le nombre de succès : explique pourquoi X suit une loi binomiale, calcule P(X = k), P(X \u2264 k) et P(X \u2265 k) au millième (une aide pour la TI à côté de chaque question), l\u2019espérance et son interprétation, la variance ; puis, avec n inconnu, P(X = 0), P(X \u2265 1) et le nombre minimal pour être sûr à 99 % d\u2019avoir au moins un succès, à la calculatrice puis avec ln. Six situations, d\u2019autres nombres à chaque fois.', start:()=>startLBI() },
   'espace-coordonnees': { name:'Espace \u2014 coordonn\u00e9es, milieu, vecteur et longueur', icon:'\ud83e\uddca', desc:'Un rep\u00e8re de l\u2019espace dessin\u00e9 en perspective et deux points A et B\u00a0: lis leurs coordonn\u00e9es, puis calcule le milieu de [AB], les coordonn\u00e9es du vecteur AB et la longueur AB, en compl\u00e9tant les formules comme sur la fiche.', start:()=>startEPC() },
   'suite-limite-puissance': { name:'Suites \u2014 limite de q\u207f', icon:'\u221e', desc:'La fiche \u00ab limite q\u207f \u00bb\u00a0: pour chaque suite, d\u00e9termine sa limite en justifiant \u2014 \u00ab lim U\u2099 = \u2026 car \u2026 \u00bb, o\u00f9 l\u2019on choisit comment est la base de la puissance (2 > 1, ou \u22121 < 0,5 < 1). Huit suites, de q\u207f seul aux quotients et aux produits de puissances.', start:()=>startLQN() },
   'suite-algo-seuil': { name:'Suites \u2014 tableau de valeurs et algorithme Python', icon:'\ud83d\udd01', desc:'Une suite (U\u2099) d\u00e9finie par r\u00e9currence, toujours monotone et convergente\u00a0: a) \u00e0 l\u2019aide d\u2019un tableau de valeurs que l\u2019on peut faire d\u00e9filer au-del\u00e0 du rang 10, conjecture ses variations et sa limite\u00a0; b) compl\u00e8te l\u2019algorithme Python (une boucle while) pour qu\u2019il renvoie le rang du premier terme franchissant un seuil\u00a0; c) retrouve ce rang dans le tableau.', start:()=>startSAG() },
@@ -5440,7 +5496,11 @@ const THEMES=[
       /* Troisième partie (demande de Turquet, novembre 2026 : « créer un
          sous-thème variable aléatoire et faire un exercice comme le pdf » —
          la fiche « espérance ») : {variable-aleatoire}, 6.3.1. */
-      { num:3, nom:'Variable aléatoire', ids:['variable-aleatoire','probabilites-variable-aleatoire-bac'] }
+      { num:3, nom:'Variable aléatoire', ids:['variable-aleatoire','probabilites-variable-aleatoire-bac'] },
+      /* Quatrième partie (demande de Turquet, décembre 2026 : « créer un thème
+         loi binomiale dans probabilité et y créer un exercice comme le pdf ») :
+         {loi-binomiale}, 6.4.1. */
+      { num:4, nom:'Loi binomiale', ids:['loi-binomiale'] }
     ] },
   /* Le thème de la Géométrie dans l'espace (demande de Turquet, octobre 2026 :
      « créer un thème espace et un sous-thème vecteurs et droites de
@@ -6187,6 +6247,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='aps' && test.questions && test.questions[test.idx]){ c=apsConseilCtx(); }
   else if(test && test.kind==='sbe' && test.questions && test.questions[test.idx]){ c=sbeConseilCtx(); }
   else if(test && test.kind==='vae' && test.questions && test.questions[test.idx]){ c=vaeConseilCtx(); }
+  else if(test && test.kind==='lbi' && test.questions && test.questions[test.idx]){ c=lbiConseilCtx(); }
   else if(test && test.kind==='cqp' && test.questions && test.questions[test.idx]){ c=cqpConseilCtx(); }
   else if(test && test.kind==='cvp' && test.questions && test.questions[test.idx]){ c=cvpConseilCtx(); }
   else if(test && test.kind==='elg' && test.questions && test.questions[test.idx]){ c=elgConseilCtx(); }
@@ -8161,7 +8222,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -8201,6 +8262,7 @@ function remettreSaisies(draft){
   if(test.kind==='aps'){ document.querySelectorAll('#scr-aps .apf-in').forEach(sa2Ajuster); aptTraits('apq'); aptTraits('apr'); }   /* le 6.2.1, de même */
   if(test.kind==='sbe') sbeAjusterTout();   /* le 5.7.1 : les cases reprennent la largeur de leur saisie (l'escalier, lui, est dans la question) */
   if(test.kind==='vae') vaeRestaurer();   /* le 6.3.1 : les phrases choisies, les cases à leur largeur */
+  if(test.kind==='lbi') lbiRestaurer();   /* le 6.4.1 : les cases en mots reprennent leur largeur */
 }
 
 /* ---------- Connexion à Supabase ---------- */
@@ -8301,7 +8363,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','vae','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
+  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','vae','lbi','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
   document.body.classList.toggle('ecran-exo', testScreens.includes(name));   /* le portrait y donne au cadre toute la largeur */
   if(testScreens.includes(name) && ecranQuitte && !testScreens.includes(ecranQuitte) && ecranQuitte!=='results') ecranAvantExo=ecranQuitte;
   if(name==='mode' && ecranQuitte && !testScreens.includes(ecranQuitte) && !['mode','results','dmenonce','s2lvl'].includes(ecranQuitte)) ecranAvantModes=ecranQuitte;
@@ -27338,6 +27400,12 @@ const RAP_APV=`<b>Arbre pondéré, réunion, variable aléatoire</b><br>
 • <b>Variable aléatoire</b> : on écrit ses valeurs dans l’ordre croissant, et la probabilité de chacune (total 1).<br>
 • <b>Espérance</b> : \\( E(X)=p_1x_1+p_2x_2 \\), la valeur MOYENNE de <i>X</i> sur un grand nombre d’épreuves ; sur un lot de <i>N</i>, on peut espérer environ \\( N\\times E(X) \\).<br>
 • <b>Variance</b> : \\( V(X)=p_1\\left(x_1-E(X)\\right)^2+p_2\\left(x_2-E(X)\\right)^2 \\).`;
+const RAP_LBI=`<b>Loi binomiale</b><br>
+• <b>Pourquoi une loi binomiale</b> : on répète <i>n</i> fois la MÊME expérience (à deux issues, succès ou échec) de façon INDÉPENDANTE ; <i>X</i> compte le NOMBRE de succès, et <i>p</i> est la probabilité d’un succès. Alors <i>X</i> suit la loi binomiale de paramètres <i>n</i> et <i>p</i>.<br>
+• <b><i>P</i>(<i>X</i> = <i>k</i>) = \\( \\binom{n}{k} \\) <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup></b> — sur une TI : binomFdp(<i>n</i>, <i>p</i>, <i>k</i>).<br>
+• <b><i>P</i>(<i>X</i> ≤ <i>k</i>)</b>, « au plus <i>k</i> » : binomFRép(<i>n</i>, <i>p</i>, <i>k</i>). <b><i>P</i>(<i>X</i> ≥ <i>k</i>)</b>, « au moins <i>k</i> » : 1 − <i>P</i>(<i>X</i> ≤ <i>k</i> − 1) = 1 − binomFRép(<i>n</i>, <i>p</i>, <i>k</i> − 1).<br>
+• <b>Espérance</b> : <i>E</i> = <i>n</i> × <i>p</i> — c’est le nombre MOYEN de succès que l’on peut espérer sur <i>n</i> répétitions. <b>Variance</b> : <i>V</i> = <i>n</i> × <i>p</i> × (1 − <i>p</i>).<br>
+• <b>Au moins un succès</b> : <i>P</i>(<i>X</i> = 0) = (1 − <i>p</i>)<sup><i>n</i></sup> et <i>P</i>(<i>X</i> ≥ 1) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup>. Pour résoudre 1 − 0,9<sup><i>n</i></sup> ≥ 0,99 : 0,9<sup><i>n</i></sup> ≤ 0,01, puis <i>n</i> ln 0,9 ≤ ln 0,01, et l’on divise par ln 0,9 &lt; 0 : l’inégalité CHANGE DE SENS.`;
 const RAP_VAE=`<b>Variable aléatoire, espérance, variance, écart type</b><br>
 • <b>Arbre avec remise</b> : on remet l’objet tiré, donc la probabilité de chaque couleur est la MÊME au second tirage. La probabilité d’une issue est le PRODUIT des probabilités le long de son chemin : \\( P(JJ)=\\frac{3}{5}\\times\\frac{3}{5}=\\frac{9}{25} \\).<br>
 • <b>Le gain d’une issue</b> : on ajoute les gains des deux tirages et l’on retire la mise. Plusieurs issues peuvent donner le même gain : on les <b>regroupe</b> et on ADDITIONNE leurs probabilités.<br>
@@ -27369,7 +27437,7 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
-const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -36785,6 +36853,501 @@ function vaeConseilCtx(){
     +'le gain d’une issue est la somme des gains des deux tirages moins la mise ; on regroupe les issues de même gain en additionnant leurs probabilités ; '
     +'E(X) est la somme des p_i × x_i ; V(X) la somme des p_i × (x_i − E(X))² ; σ(X) = √V(X) ; E(X) est un gain moyen sur un grand nombre de parties, '
     +'σ(X) mesure l’écart moyen des gains à l’espérance. '
+    +'Aide-le sur la PREMIÈRE case fausse ou vide, sans donner la réponse.';
+}
+/* ================= 6.4.1 LOI BINOMIALE (kind 'lbi') =================
+   Demande de Turquet (décembre 2026) : « en terminale, créer un thème loi
+   binomiale dans probabilité et y créer un exercice comme le pdf » — la fiche
+   « loi binomiale » : un échantillon de 100 personnes, X le nombre de malades.
+   L'exercice suit la fiche, dans son ordre :
+     Partie A  a) pourquoi X suit une loi binomiale — les phrases à trous de la
+                  fiche (« On répète … fois la … expérience de façon … ») ;
+               b) P(X = k) au millième, la formule écrite case par case ;
+               c) P(X ≤ k) et d) P(X ≥ k) au millième, à la calculatrice ;
+               e) E = n × p, et son interprétation EN PHRASE ;
+               f) V = n × p × (1 − p).
+     Partie B  a) P(X = 0) et b) P(X ≥ 1) en fonction de n ;
+               c) le nombre de personnes pour être sûr à s % d'en avoir au
+                  moins une : à la calculatrice, puis par l'inéquation et ln.
+   LES AIDES DE LA FICHE, À CÔTÉ DE CHAQUE ÉNONCÉ : « 📘 Rappel » là où la
+   fiche écrit une ligne « Rappel » (b, e, f, B a, B b) ; « 🧮 Aide TI » aux
+   b, c, d — l'une des trois fenêtres de la fin de la fiche (binomFdp,
+   binomFRép, 1 − binomFRép(n, p, k − 1)). Chacune s'ouvre et se referme
+   d'un clic, sous l'énoncé.
+   AUCUNE PROPOSITION : l'élève écrit tout, mots compris (« même »,
+   « indépendante », « binomiale », « le nombre de … ») ; un juge local lit
+   les mots sans accent ni majuscule.
+   CE QUE LA PAGE DIT QUAND L'ÉLÈVE VALIDE SA CASE (Entrée, ou il la quitte —
+   et de nouveau à la vérification), sous la case, en ambre :
+     • E et V sans étape de calcul (« 10 » seul) : « écris au moins une étape
+       de calcul » ; un calcul sans son résultat, de même ; chaque membre de
+       la chaîne doit valoir la réponse (la règle des calculs dans une case) ;
+     • l'interprétation de E : ce qui manque à la phrase — l'idée de moyenne
+       (« en moyenne », « espérer »), pour combien de personnes, la valeur,
+       ce que l'on compte ;
+     • un résultat arrondi : la précision demandée n'est pas respectée (trop
+       ou pas assez de chiffres après la virgule), ou l'arrondi est faux.
+   Ces remarques se taisent en évaluation : elles disent ce qui manque.
+   PLUSIEURS ÉNONCÉS : six situations (virus, ampoules, graines, allergie,
+   tickets, spams), n, p, les trois k et le seuil s tirés ; les arrondis
+   demandés ne tombent jamais sur un « 5 » ambigu. Une écriture équivalente
+   de l'événement est juste (X ≤ 12 ou X < 13). Rien de la question n'est
+   une fonction : elle reste du JSON (q.ci, q.n, q.pc, q.k1…q.k3, q.s). */
+const LBI_CTX=[
+  { stem:['infect','malad','porteu'], succ:'personnes infectées', ind:'personnes', fem:true, avoir:'d’avoir', choisir:'choisir',
+    un:'une personne infectée', aucun:'aucune personne infectée',
+    intro:q=>'Dans une région, '+lbiPct(q.pc)+' des habitants sont infectés par un virus. On étudie un échantillon de '+q.n+' personnes choisies au hasard dans la population, assez grande pour que ce choix soit assimilé à des tirages avec remise, et on souhaite étudier la proportion des personnes infectées. Pour cela, on considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire de personnes infectées dans l’échantillon.',
+    partieB:'On choisit maintenant au hasard <i>n</i> personnes dans la population (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre de personnes infectées parmi elles.' },
+  { stem:['defectu','defaut'], succ:'ampoules défectueuses', ind:'ampoules', fem:true, avoir:'d’obtenir', choisir:'prélever',
+    un:'une ampoule défectueuse', aucun:'aucune ampoule défectueuse',
+    intro:q=>'Une usine fabrique des ampoules : '+lbiPct(q.pc)+' d’entre elles sont défectueuses. On prélève au hasard un lot de '+q.n+' ampoules dans la production, assez importante pour que ce prélèvement soit assimilé à des tirages avec remise. On considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire d’ampoules défectueuses du lot.',
+    partieB:'On prélève maintenant au hasard <i>n</i> ampoules dans la production (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre d’ampoules défectueuses parmi elles.' },
+  { stem:['steril'], succ:'graines stériles', ind:'graines', fem:true, avoir:'d’avoir', choisir:'prendre',
+    un:'une graine stérile', aucun:'aucune graine stérile',
+    intro:q=>'Un grainetier sait que '+lbiPct(q.pc)+' des graines de son très grand stock sont stériles : elles ne germeront pas. Un jardinier achète un sachet de '+q.n+' graines prises au hasard dans ce stock, ce que l’on assimile à des tirages avec remise. On considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire de graines stériles du sachet.',
+    partieB:'On prend maintenant au hasard <i>n</i> graines dans le stock (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre de graines stériles parmi elles.' },
+  { stem:['allerg'], succ:'enfants allergiques', ind:'enfants', fem:false, avoir:'d’avoir', choisir:'examiner',
+    un:'un enfant allergique', aucun:'aucun enfant allergique',
+    intro:q=>'Dans un pays, '+lbiPct(q.pc)+' des enfants sont allergiques au pollen. Un médecin scolaire examine '+q.n+' enfants choisis au hasard ; la population est assez grande pour que ce choix soit assimilé à des tirages avec remise. On considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire d’enfants allergiques parmi eux.',
+    partieB:'Le médecin examine maintenant <i>n</i> enfants choisis au hasard (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre d’enfants allergiques parmi eux.' },
+  { stem:['gagnant'], succ:'tickets gagnants', ind:'tickets', fem:false, avoir:'d’avoir', choisir:'acheter',
+    un:'un ticket gagnant', aucun:'aucun ticket gagnant',
+    intro:q=>lbiCap(lbiPct(q.pc))+' des tickets d’un jeu à gratter sont gagnants. Un joueur achète '+q.n+' tickets pris au hasard dans un stock assez grand pour que cet achat soit assimilé à des tirages avec remise. On considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire de tickets gagnants parmi ses tickets.',
+    partieB:'Le joueur achète maintenant <i>n</i> tickets pris au hasard (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre de tickets gagnants parmi eux.' },
+  { stem:['spam','indesirable'], succ:'spams', ind:'courriels', fem:false, avoir:'d’avoir', choisir:'examiner',
+    un:'un spam', aucun:'aucun spam',
+    intro:q=>lbiCap(lbiPct(q.pc))+' des courriels reçus par une entreprise sont des spams. On examine '+q.n+' courriels pris au hasard parmi un très grand nombre de courriels reçus, ce que l’on assimile à des tirages avec remise. On considère la variable aléatoire <i>X</i> qui donne le nombre aléatoire de spams parmi ces courriels.',
+    partieB:'On examine maintenant <i>n</i> courriels pris au hasard (<i>n</i> entier naturel non nul) ; <i>X</i> désigne le nombre de spams parmi eux.' }
+];
+const LBI_N=[50,60,80,100,120,150,200], LBI_PC=[4,5,6,8,10,12,15,20,25,30], LBI_S=[900,950,990,999];
+function lbiCap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function lbiNb(x){ const r=+(+x).toFixed(10); return (r<0?'−':'')+String(Math.abs(r)).replace('.',','); }
+function lbiPct(pc){ return lbiNb(pc)+' %'; }
+/* un arrondi au 10^-dec près qui ne tombe pas sur un « 5 » ambigu */
+function lbiSur(x, dec){ const y=x*Math.pow(10,dec), f=y-Math.floor(y); return Math.abs(f-0.5)>0.02; }
+function lbiValeurs(q){
+  const n=q.n, p=q.pc/100, r=(100-q.pc)/100;
+  const pmf=[Math.pow(r,n)]; for(let i=0;i<n;i++) pmf[i+1]=pmf[i]*(n-i)/(i+1)*p/r;
+  const cdf=k=>{ let s=0; for(let i=0;i<=k;i++) s+=pmf[i]; return s; };
+  const s=q.s/1000, rs=(1000-q.s)/1000, X=Math.log(rs)/Math.log(r);
+  return { n:n, p:p, r:r, Pb:pmf[q.k1], Pc:cdf(q.k2), Pd:1-cdf(q.k3-1),
+    E:n*q.pc/100, V:n*q.pc*(100-q.pc)/10000, s:s, rs:rs, X:X, N:Math.ceil(X) };
+}
+function lbiGen(ci){
+  for(let t=0;t<400;t++){
+    const n=pick(LBI_N), pc=pick(LBI_PC), E=n*pc/100;
+    if(E<4 || E>45) continue;
+    const m=Math.round(E), k1=m+rand(-3,3), k2=m+rand(-3,3), k3=m+rand(-3,3);
+    if(k1<1 || k2<1 || k3<2) continue;
+    const q={ci:ci, n:n, pc:pc, k1:k1, k2:k2, k3:k3, s:pick(LBI_S)}, V=lbiValeurs(q);
+    if(V.Pb<0.02 || V.Pc<0.02 || V.Pc>0.98 || V.Pd<0.02 || V.Pd>0.98) continue;
+    if(!lbiSur(V.Pb,3) || !lbiSur(V.Pc,3) || !lbiSur(V.Pd,3) || !lbiSur(V.X,2)) continue;
+    const f=V.X-Math.floor(V.X); if(f<0.03 || f>0.97) continue;
+    return q;
+  }
+  return {ci:ci, n:100, pc:10, k1:12, k2:12, k3:12, s:990};   /* les nombres de la fiche */
+}
+function lbiGenSession(){
+  const ordre=apcMelange(LBI_CTX.map(function(u,i){ return i; }));
+  return distinctes(Math.min(dmNbQuestions(2), LBI_CTX.length), function(u,i){ return lbiGen(ordre[i%ordre.length]); });
+}
+/* ---- lire une case ---- */
+function lbiLu(id){
+  const el=$(id); if(!el) return '';
+  if(el.tagName==='MATH-FIELD') return String(dexpCellValue(id)||'').trim();
+  return String(el.value==null?'':el.value).trim();
+}
+function lbiNorm(s){
+  return String(s==null?'':s).replace(/\\approx|≈/g,'≈').replace(/[−–]/g,'-').replace(/,/g,'.')
+    .replace(/\\times|\\cdot|×|·/g,'*').replace(/\\%/g,'%').replace(/\\/g,'').replace(/\s+/g,'');
+}
+/* une expression : nombres (décimaux, %), + − × / ^, parenthèses, multiplication
+   sous-entendue, et les lettres de vars ; NaN si elle ne se lit pas */
+function lbiEval(s, vars){
+  s=lbiNorm(s); if(!s) return NaN;
+  let i=0;
+  const estVar=c=>!!(c && vars && Object.prototype.hasOwnProperty.call(vars,c));
+  function num(){ const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if(!m) throw 0; i+=m[0].length; let v=parseFloat(m[0]); if(s[i]==='%'){ i++; v/=100; } return v; }
+  function atom(){
+    const c=s[i];
+    if(c==='('){ i++; const v=expr(); if(s[i]!==')') throw 0; i++; return v; }
+    if(c!==undefined && /[\d.]/.test(c)) return num();
+    if(estVar(c)){ i++; return vars[c]; }
+    throw 0;
+  }
+  function power(){ const b=atom(); if(s[i]==='^'){ i++; return Math.pow(b, unary()); } return b; }
+  function unary(){ if(s[i]==='-'){ i++; return -unary(); } if(s[i]==='+'){ i++; return unary(); } return power(); }
+  function term(){ let v=unary(); for(;;){ const c=s[i];
+    if(c==='*'){ i++; v*=unary(); } else if(c==='/' || c===':'){ i++; v/=unary(); }
+    else if(c==='(' || (c!==undefined && /[\d.]/.test(c)) || estVar(c)){ v*=power(); } else return v; } }
+  function expr(){ let v=term(); for(;;){ if(s[i]==='+'){ i++; v+=term(); } else if(s[i]==='-'){ i++; v-=term(); } else return v; } }
+  try{ const v=expr(); return i===s.length && isFinite(v) ? v : NaN; }catch(e){ return NaN; }
+}
+function lbiEgal(a, b){ return Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)); }
+/* les membres d'une chaîne « 100 × 0,1 = 10 » ; « E = » en tête est toléré */
+function lbiMembres(raw){
+  const s=lbiNorm(raw).replace(/^(E|V)(\(X\))?=/i,'').replace(/^[=≈]+/,'');
+  return s.split(/=|≈/);
+}
+function lbiSansAccent(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’`]/g,"'"); }
+/* ---- les juges : {vide} ou {ok, rem} ---- */
+function lbiJugeNb(raw, val){
+  if(!lbiNorm(raw)) return {vide:true};
+  const M=lbiMembres(raw);
+  return {ok:M.length>0 && M.every(function(m){ const v=lbiEval(m); return !isNaN(v) && lbiEgal(v,val); })};
+}
+function lbiJugeEntier(raw){
+  const M=lbiMembres(raw); if(M.length!==1) return NaN;
+  const v=lbiEval(M[0]); return (!isNaN(v) && Math.abs(v-Math.round(v))<1e-9) ? Math.round(v) : NaN;
+}
+function lbiJugeCalc(raw, val, nom){
+  if(!lbiNorm(raw)) return {vide:true};
+  const M=lbiMembres(raw);
+  const etape=M.some(function(m){ return /[*\/^+:]/.test(m) || /.-/.test(m); });
+  if(!etape) return {ok:false, rem:'Écris au moins une étape de calcul : '+nom+' = … = résultat (par exemple le produit, puis sa valeur).'};
+  if(M.some(function(m){ return m===''; })) return {ok:false};
+  if(!M.every(function(m){ const v=lbiEval(m); return !isNaN(v) && lbiEgal(v,val); })) return {ok:false};
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(M[M.length-1])) return {ok:false, rem:'Termine ton calcul par son résultat : '+nom+' = … = résultat.'};
+  return {ok:true};
+}
+function lbiNomPrec(dec){ return dec===3 ? 'au millième (3 chiffres après la virgule)' : 'au centième (2 chiffres après la virgule)'; }
+function lbiJugeArr(raw, exact, dec){
+  const s=lbiNorm(raw).replace(/^[≈=]+/,'');
+  if(!s) return {vide:true};
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return {ok:false};
+  const v=parseFloat(s), nd=(s.split('.')[1]||'').length, R=Math.round(exact*Math.pow(10,dec))/Math.pow(10,dec);
+  if(Math.abs(v-R)<1e-9) return {ok:true};
+  if(Math.abs(v-exact)<Math.pow(10,-Math.min(nd,dec))+1e-12){
+    if(nd>dec) return {ok:false, rem:'La précision demandée n’est pas respectée : trop de chiffres après la virgule. Arrondis '+lbiNomPrec(dec)+'.'};
+    if(nd<dec) return {ok:false, rem:'La précision demandée n’est pas respectée : pas assez de chiffres après la virgule. Arrondis '+lbiNomPrec(dec)+'.'};
+    return {ok:false, rem:'Vérifie ton arrondi '+(dec===3?'au millième':'au centième')+' : regarde le chiffre qui suit le dernier que tu gardes.'};
+  }
+  return {ok:false};
+}
+function lbiJugeMot(raw, re){ const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true}; return {ok:re.test(t)}; }
+function lbiJugeCompte(raw, C){
+  const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
+  const st=C.stem.some(function(m){ return t.indexOf(m)>=0; }), nb=/nombre/.test(t);
+  if(st && nb) return {ok:true};
+  if(st) return {ok:false, rem:'X compte un NOMBRE : écris « le nombre de … ».'};
+  return {ok:false};
+}
+/* L'INTERPRÉTATION DE E (demande de Turquet) : la phrase dit qu'il s'agit
+   d'une MOYENNE (« en moyenne », « espérer », « s'attendre à »), POUR combien
+   de personnes (n), la valeur de E, et ce que l'on compte. Ce qui manque se
+   dit, une précision à la fois, dans l'ordre de la phrase. */
+function lbiJugeInterp(raw, q){
+  const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
+  const C=LBI_CTX[q.ci], V=lbiValeurs(q);
+  const nbs=(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){ return parseFloat(x.replace(',','.')); });
+  const moy=/moyen|esper|attend/.test(t);
+  const aN=nbs.some(function(x){ return lbiEgal(x,V.n); }), aE=nbs.some(function(x){ return lbiEgal(x,V.E); });
+  const aS=C.stem.some(function(m){ return t.indexOf(m)>=0; });
+  const manque=[];
+  if(!moy) manque.push('l’idée de moyenne : écris « en moyenne » ou « on peut espérer »');
+  if(!aN) manque.push('précise pour combien de '+C.ind+' : « pour … '+C.ind+' »');
+  if(!aE) manque.push('ta phrase doit donner la valeur de l’espérance');
+  if(!aS) manque.push('dis ce que l’on compte : des '+C.succ);
+  if(!manque.length) return {ok:true};
+  return {ok:false, rem:'Il manque une précision dans ta phrase — '+manque.join(' ; ')+'.'};
+}
+function lbiRel(raw){
+  const s=String(raw==null?'':raw).replace(/\\leqslant|\\leq|\\le|<=|=<|≤/g,'≤').replace(/\\geqslant|\\geq|\\ge|>=|=>|≥/g,'≥')
+    .replace(/\\lt/g,'<').replace(/\\gt/g,'>').replace(/\s+/g,'');
+  return /^(≤|≥|<|>|=)$/.test(s) ? s : null;
+}
+function lbiEvt(rel, k){ return function(x){ return rel==='=' ? x===k : rel==='≤' ? x<=k : rel==='<' ? x<k : rel==='≥' ? x>=k : x>k; }; }
+function lbiMemeEvt(r1, k1, r2, k2, N){ const a=lbiEvt(r1,k1), b=lbiEvt(r2,k2); for(let x=0;x<=N;x++) if(a(x)!==b(x)) return false; return true; }
+/* une expression en n : juste si elle vaut f(n) pour plusieurs n (chaque membre d'une chaîne) */
+function lbiJugeExpr(raw, f){
+  if(!lbiNorm(raw)) return {vide:true};
+  const M=lbiMembres(raw);
+  return {ok:M.every(function(m){ return [1,2,3,7,12].every(function(n){ const v=lbiEval(m,{n:n}); return !isNaN(v) && lbiEgal(v,f(n)); }); })};
+}
+/* ---- les cases : {id, t (le juge), v, …, tex (correction MathLive), txt (correction en clair)} ---- */
+function lbiTex(x){ return mlTexN(lbiNb(x)); }
+function lbiSpecs(q){
+  const V=lbiValeurs(q), C=LBI_CTX[q.ci], L=[];
+  const nb=(id,v,lab)=>L.push({id:id, t:'nb', v:v, tex:lbiTex(v), txt:lbiNb(v), lab:lab});
+  const rel=(id,r,lab)=>L.push({id:id, t:'rel', v:r, tex:r==='≤'?'\\le':r==='≥'?'\\ge':r, txt:r, lab:lab});
+  const arr=(id,x,dec,lab)=>{ const R=Math.round(x*Math.pow(10,dec))/Math.pow(10,dec); L.push({id:id, t:'arr', v:x, dec:dec, tex:lbiTex(R), txt:lbiNb(R), lab:lab}); };
+  nb('lbi-a1', V.n, 'a) nombre de répétitions');
+  L.push({id:'lbi-a2', t:'mot', re:/mem|identi|pareil/, txt:'même', lab:'a) la … expérience'});
+  L.push({id:'lbi-a3', t:'mot', re:/independ/, txt:'indépendante', lab:'a) de façon …'});
+  L.push({id:'lbi-a4', t:'compte', txt:'le nombre de '+C.succ, lab:'a) X compte …'});
+  nb('lbi-a5', V.p, 'a) p');
+  L.push({id:'lbi-a6', t:'mot', re:/binomi/, txt:'binomiale', lab:'a) une loi …'});
+  nb('lbi-a7', V.n, 'a) paramètre n'); nb('lbi-a8', V.p, 'a) paramètre p');
+  nb('lbi-b1', q.k1, 'b) P(X = …)'); nb('lbi-b2', V.n, 'b) coefficient binomial, en haut'); nb('lbi-b3', q.k1, 'b) coefficient binomial, en bas');
+  nb('lbi-b4', V.p, 'b) p'); nb('lbi-b5', q.k1, 'b) exposant de p'); nb('lbi-b6', V.r, 'b) 1 − p'); nb('lbi-b7', V.n-q.k1, 'b) exposant de 1 − p');
+  arr('lbi-b8', V.Pb, 3, 'b) P(X = k) au millième');
+  rel('lbi-c1', '≤', 'c) le signe de l’événement'); nb('lbi-c2', q.k2, 'c) la borne'); arr('lbi-c3', V.Pc, 3, 'c) P(X ≤ k) au millième');
+  rel('lbi-d1', '≥', 'd) le signe de l’événement'); nb('lbi-d2', q.k3, 'd) la borne'); arr('lbi-d3', V.Pd, 3, 'd) P(X ≥ k) au millième');
+  L.push({id:'lbi-e1', t:'calc', v:V.E, nom:'E', tex:lbiNb(V.n)+'\\times '+lbiTex(V.p)+'='+lbiTex(V.E), txt:lbiNb(V.n)+' × '+lbiNb(V.p)+' = '+lbiNb(V.E), lab:'e) E, avec une étape'});
+  L.push({id:'lbi-e2', t:'interp', txt:'En moyenne, sur '+V.n+' '+C.ind+', on peut espérer '+lbiNb(V.E)+' '+C.succ+'.', lab:'e) interprétation'});
+  L.push({id:'lbi-f1', t:'calc', v:V.V, nom:'V', tex:lbiNb(V.n)+'\\times '+lbiTex(V.p)+'\\times '+lbiTex(V.r)+'='+lbiTex(V.V), txt:lbiNb(V.n)+' × '+lbiNb(V.p)+' × '+lbiNb(V.r)+' = '+lbiNb(V.V), lab:'f) V, avec une étape'});
+  rel('lbi-ga1', '=', 'B a) le signe'); nb('lbi-ga2', 0, 'B a) la valeur');
+  L.push({id:'lbi-ga3', t:'expr', f:n=>Math.pow(V.r,n), tex:lbiTex(V.r)+'^{n}', txt:lbiNb(V.r)+'ⁿ', lab:'B a) P(X = 0) en fonction de n'});
+  rel('lbi-gb1', '≥', 'B b) le signe'); nb('lbi-gb2', 1, 'B b) la valeur');
+  L.push({id:'lbi-gb3', t:'expr', f:n=>1-Math.pow(V.r,n), tex:'1-'+lbiTex(V.r)+'^{n}', txt:'1 − '+lbiNb(V.r)+'ⁿ', lab:'B b) P(X ≥ 1) en fonction de n'});
+  nb('lbi-m1', V.r, 'méthode 1 : 1 − p'); nb('lbi-m2', V.s, 'méthode 1 : le seuil'); arr('lbi-m3', V.X, 2, 'méthode 1 : x au centième'); nb('lbi-m4', V.N, 'méthode 1 : l’entier');
+  nb('lbi-n1', V.r, 'méthode 2, ligne 1 : 1 − p'); nb('lbi-n2', V.s, 'méthode 2, ligne 1 : le seuil');
+  nb('lbi-n3', V.s, 'méthode 2, ligne 1 : le seuil passé à gauche'); nb('lbi-n4', V.r, 'méthode 2, ligne 1 : 1 − p passé à droite');
+  nb('lbi-n5', V.r, 'méthode 2, ligne 2 : 1 − p'); nb('lbi-n6', V.rs, 'méthode 2, ligne 2 : 1 − seuil');
+  nb('lbi-n7', V.r, 'méthode 2, ligne 3 : 1 − p'); nb('lbi-n8', V.rs, 'méthode 2, ligne 3 : 1 − seuil');
+  nb('lbi-n9', V.r, 'méthode 2, ligne 4 : 1 − p'); nb('lbi-n10', V.rs, 'méthode 2, ligne 4 : 1 − seuil');
+  nb('lbi-n11', V.rs, 'méthode 2, ligne 5 : numérateur'); nb('lbi-n12', V.r, 'méthode 2, ligne 5 : dénominateur'); nb('lbi-n13', V.r, 'méthode 2, ligne 5 : car ln(…) < 0');
+  arr('lbi-n14', V.X, 2, 'méthode 2 : n ≥ … au centième'); nb('lbi-n15', V.N, 'méthode 2 : l’entier');
+  return L;
+}
+/* les signes d'événement et leur borne se jugent ensemble : X < 13 vaut X ≤ 12 */
+const LBI_EVTS=[['lbi-c1','lbi-c2'],['lbi-d1','lbi-d2'],['lbi-ga1','lbi-ga2'],['lbi-gb1','lbi-gb2']];
+function lbiJuger(q){
+  const C=LBI_CTX[q.ci], S=lbiSpecs(q), par={}, J={};
+  S.forEach(function(c){ par[c.id]=c; });
+  S.forEach(function(c){
+    const raw=lbiLu(c.id); let r;
+    if(c.t==='nb') r=lbiJugeNb(raw, c.v);
+    else if(c.t==='arr') r=lbiJugeArr(raw, c.v, c.dec);
+    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom);
+    else if(c.t==='mot') r=lbiJugeMot(raw, c.re);
+    else if(c.t==='compte') r=lbiJugeCompte(raw, C);
+    else if(c.t==='interp') r=lbiJugeInterp(raw, q);
+    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
+    else if(c.t==='rel'){ const s=lbiNorm(raw); r=s ? {ok:lbiRel(raw)===c.v} : {vide:true}; }
+    else r={vide:true};
+    J[c.id]={rempli:!r.vide, ok:!!r.ok, rem:r.rem||''};
+  });
+  LBI_EVTS.forEach(function(g){
+    const r=lbiRel(lbiLu(g[0])), k=lbiJugeEntier(lbiLu(g[1]));
+    if(r && !isNaN(k) && lbiMemeEvt(r, k, par[g[0]].v, par[g[1]].v, Math.max(q.n,60)+2)){ J[g[0]].ok=true; J[g[1]].ok=true; }
+  });
+  return J;
+}
+/* ---- l'écran ---- */
+function lbiM(id, lab, cls){ return '<math-field class="dexp-mf lbi-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+lab+'"></math-field>'; }
+function lbiW(id, lab){ return '<input class="sa2-in sa2-mot lbi-mot" id="'+id+'" type="text" autocomplete="off" aria-label="'+lab+'" oninput="sa2Ajuster(this)">'; }
+function lbiP(c){ return '<span class="par-case" aria-hidden="true">'+c+'</span>'; }
+function lbiT(h){ return '<span class="sa2-t">'+h+'</span>'; }
+function lbiLigne(h){ return '<div class="lbi-defile"><div class="sa2-row lbi-ligne">'+h+'</div></div>'; }
+function lbiRem(id){ return '<div class="lbi-rem" id="'+id+'-rem" hidden></div>'; }
+function lbiSupN(l){ return '<span class="lbi-supn"><i>'+l+'</i></span>'; }
+function lbiPX(rel, k){ return lbiT('<i>P</i>')+lbiP('(')+lbiT('<i>X</i>')+rel+k+lbiP(')'); }
+function lbiBinomTxt(h, b){ return '<span class="par-case lbi-par-binom-t" aria-hidden="true">(</span><span class="lbi-binom lbi-binom-t"><span><i>'+h+'</i></span><span><i>'+b+'</i></span></span><span class="par-case lbi-par-binom-t" aria-hidden="true">)</span>'; }
+/* LES TROIS FENÊTRES D'AIDE DE LA FICHE, avec une TI */
+const LBI_TI={
+  eq:'<div class="lbi-ti-titre">Avec une TI</div>• Pour <b><i>P</i>(<i>X</i> = <i>k</i>)</b> « probabilité d’avoir <b>exactement</b> <i>k</i> »<br>touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), puis choisir la ligne <b>A: binomFdp(</b><br><span class="lbi-ti-ecran">binomFdp(<i>n</i>, <i>p</i>, <i>k</i>)</span>',
+  le:'<div class="lbi-ti-titre">Avec une TI</div>• Pour <b><i>P</i>(<i>X</i> ≤ <i>k</i>)</b> « probabilité d’avoir <b><u>au plus</u></b> <i>k</i> »<br>touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), puis choisir la ligne <b>B: binomFRép(</b><br><span class="lbi-ti-ecran">binomFRép(<i>n</i>, <i>p</i>, <i>k</i>)</span>',
+  ge:'<div class="lbi-ti-titre">Avec une TI</div><b><i>P</i>(<i>X</i> ≥ <i>k</i>) = 1 − <i>P</i>(<i>X</i> &lt; <i>k</i>) = 1 − <i>P</i>(<i>X</i> ≤ <i>k</i> − 1)</b><br>Écrire dans la fenêtre de calcul : <span class="lbi-ti-ecran">1 − binomFRép(<i>n</i>, <i>p</i>, <i>k</i> − 1)</span>'
+};
+const LBI_RAP={
+  b:'<b>Rappel :</b> <i>P</i>(<i>X</i> = <i>k</i>) = '+lbiBinomTxt('n','k')+' <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup>',
+  e:'<b>Rappel :</b> <b><i>E</i> = <i>n</i> × <i>p</i></b>',
+  f:'<b>Rappel :</b> <b><i>V</i> = <i>n</i> × <i>p</i> × (1 − <i>p</i>)</b>',
+  ga:'<b>Rappel :</b> <i>P</i>(<i>X</i> = 0) = (1 − <i>p</i>)<sup><i>n</i></sup>',
+  gb:'<b>Rappel :</b> <i>P</i>(<i>X</i> ≥ 1) = 1 − <i>P</i>(<i>X</i> = 0)'
+};
+/* l'énoncé d'une question, et ses boutons d'aide À CÔTÉ ; chaque aide s'ouvre sous l'énoncé */
+function lbiQ(cle, lettre, texte, aides){
+  aides=aides||[];
+  return '<div class="lbi-qt"><b>'+lettre+')</b> '+texte
+    +aides.map(function(a){ return ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="lbi-aide-'+cle+'-'+a[0]+'" onclick="lbiBascule(this)">'+(a[0]==='rap'?'📘 Rappel':'🧮 Aide TI')+'</button>'; }).join('')
+    +'</div>'
+    +aides.map(function(a){ return '<div class="lbi-aide lbi-aide-'+a[0]+'" id="lbi-aide-'+cle+'-'+a[0]+'" hidden>'+a[1]+'</div>'; }).join('');
+}
+function lbiBascule(b){
+  const box=$(b.getAttribute('aria-controls')); if(!box) return;
+  box.hidden=!box.hidden; b.setAttribute('aria-expanded', box.hidden?'false':'true');
+}
+function lbiPartieAHTML(q){
+  const C=LBI_CTX[q.ci], M=lbiM;
+  const prec=lbiT('à 10<sup>−3</sup> près à la calculatrice');
+  return '<div class="lbi-q">'+lbiQ('a','a','Expliquer pourquoi <i>X</i> suit une loi binomiale.')
+      +lbiLigne(lbiT('On répète')+M('lbi-a1','nombre de répétitions')+lbiT('fois la')+lbiW('lbi-a2','la … expérience')+lbiT('<b>expérience</b> de façon')+lbiW('lbi-a3','de façon …')+lbiT('.'))
+      +lbiLigne(lbiT('<i>X</i> compte')+lbiW('lbi-a4','X compte …')+lbiT('donc <i>p</i> =')+M('lbi-a5','p'))+lbiRem('lbi-a4')
+      +lbiLigne(lbiT('Donc <i>X</i> suit une loi')+lbiW('lbi-a6','une loi …')+lbiT('de paramètres <i>n</i> =')+M('lbi-a7','paramètre n')+lbiT('et <i>p</i> =')+M('lbi-a8','paramètre p')+lbiT('.'))
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('b','b','Donner la probabilité '+C.avoir+' <b>exactement '+q.k1+'</b> '+C.succ+' au <b>millième près</b> :', [['rap',LBI_RAP.b],['ti',LBI_TI.eq]])
+      +lbiLigne(lbiPX(lbiT('='), M('lbi-b1','P(X = …)'))+lbiT('=')
+        +'<span class="par-case lbi-par-binom" aria-hidden="true">(</span><span class="lbi-binom"><span>'+M('lbi-b2','coefficient binomial, en haut')+'</span><span>'+M('lbi-b3','coefficient binomial, en bas')+'</span></span><span class="par-case lbi-par-binom" aria-hidden="true">)</span>'
+        +lbiT('×')+M('lbi-b4','p')+'<span class="lbi-exp">'+M('lbi-b5','exposant de p','lbi-mf-exp')+'</span>'
+        +lbiT('×')+M('lbi-b6','1 − p')+'<span class="lbi-exp">'+M('lbi-b7','exposant de 1 − p','lbi-mf-exp')+'</span>'
+        +lbiT('≈')+M('lbi-b8','P(X = k) au millième')+prec)+lbiRem('lbi-b8')
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('c','c','Donner la probabilité '+C.avoir+' <b>au plus '+q.k2+'</b> '+C.succ+' au millième près :', [['ti',LBI_TI.le]])
+      +lbiLigne(lbiPX(M('lbi-c1','signe de l’événement','lbi-mf-rel'), M('lbi-c2','borne de l’événement'))+lbiT('≈')+M('lbi-c3','P(X ≤ k) au millième')+prec)+lbiRem('lbi-c3')
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('d','d','Donner la probabilité '+C.avoir+' <b>au moins '+q.k3+'</b> '+C.succ+' au millième près :', [['ti',LBI_TI.ge]])
+      +lbiLigne(lbiPX(M('lbi-d1','signe de l’événement','lbi-mf-rel'), M('lbi-d2','borne de l’événement'))+lbiT('≈')+M('lbi-d3','P(X ≥ k) au millième')+prec)+lbiRem('lbi-d3')
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('e','e','Calculer l’espérance de la variable aléatoire <i>X</i> et interpréter le résultat.', [['rap',LBI_RAP.e]])
+      +lbiLigne(lbiT('<b><i>E</i></b> =')+M('lbi-e1','E, avec une étape de calcul','lbi-mf-calc'))+lbiRem('lbi-e1')
+      +'<div class="lbi-interp"><span class="sa2-t">Interprétation :</span> <input class="lbi-phrase" id="lbi-e2" type="text" autocomplete="off" aria-label="interprétation de l’espérance"></div>'+lbiRem('lbi-e2')
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('f','f','Calculer la variance de la variable aléatoire <i>X</i>.', [['rap',LBI_RAP.f]])
+      +lbiLigne(lbiT('<b><i>V</i></b> =')+M('lbi-f1','V, avec une étape de calcul','lbi-mf-calc'))+lbiRem('lbi-f1')
+    +'</div>';
+}
+function lbiPartieBHTML(q){
+  const C=LBI_CTX[q.ci], V=lbiValeurs(q), M=lbiM, eqv='<span class="sa2-t lbi-eqv">⟺</span>', sTxt=lbiNb(V.s);
+  const lnB=(id,lab)=>lbiT('ln')+lbiP('(')+M(id,lab)+lbiP(')');
+  return '<p class="lbi-cons">'+C.partieB+'</p>'
+    +'<div class="lbi-q">'+lbiQ('ga','a','Exprimer en fonction de <i>n</i> la probabilité '+C.avoir+' '+C.aucun+' :', [['rap',LBI_RAP.ga]])
+      +lbiLigne(lbiPX(M('lbi-ga1','signe de l’événement','lbi-mf-rel'), M('lbi-ga2','borne de l’événement'))+lbiT('=')+M('lbi-ga3','P(X = 0) en fonction de n','lbi-mf-calc'))
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('gb','b','Exprimer en fonction de <i>n</i> la probabilité '+C.avoir+' au moins '+C.un+' :', [['rap',LBI_RAP.gb]])
+      +lbiLigne(lbiPX(M('lbi-gb1','signe de l’événement','lbi-mf-rel'), M('lbi-gb2','borne de l’événement'))+lbiT('=')+M('lbi-gb3','P(X ≥ 1) en fonction de n','lbi-mf-calc'))
+    +'</div>'
+    +'<div class="lbi-q">'+lbiQ('gc','c','Déterminer le nombre de '+C.ind+' qu’il faut '+C.choisir+' pour être sûr à '+lbiPct(q.s/10)+' '+C.avoir+' au moins '+C.un+'.')
+      +'<p class="lbi-cons">On veut que : <i>P</i>(<i>X</i> ≥ 1) ≥ '+sTxt+'.</p>'
+      +'<p class="lbi-meth"><b>1<sup>re</sup> méthode :</b> avec la calculatrice, on résout l’équation</p>'
+      +lbiLigne(lbiT('1 −')+M('lbi-m1','méthode 1 : 1 − p')+lbiSupN('x')+lbiT('=')+M('lbi-m2','méthode 1 : le seuil'))
+      +lbiLigne(lbiT('on obtient : <i>x</i> ≈')+M('lbi-m3','méthode 1 : x au centième')+lbiT('(arrondi au centième)'))+lbiRem('lbi-m3')
+      +lbiLigne(lbiT('donc <i>n</i> est supérieur ou égal à l’entier')+M('lbi-m4','méthode 1 : l’entier'))
+      +'<p class="lbi-meth"><b>2<sup>e</sup> méthode :</b> on résout l’inéquation</p>'
+      +'<div class="lbi-chaine">'
+      +lbiLigne(lbiT('1 −')+M('lbi-n1','ligne 1 : 1 − p')+lbiSupN('n')+lbiT('≥')+M('lbi-n2','ligne 1 : le seuil')+eqv+lbiT('1 −')+M('lbi-n3','ligne 1 : le seuil, à gauche')+lbiT('≥')+M('lbi-n4','ligne 1 : 1 − p, à droite')+lbiSupN('n'))
+      +lbiLigne(eqv+M('lbi-n5','ligne 2 : 1 − p')+lbiSupN('n')+lbiT('≤')+M('lbi-n6','ligne 2 : 1 − seuil'))
+      +lbiLigne(eqv+lbiT('ln')+lbiP('(')+M('lbi-n7','ligne 3 : 1 − p')+lbiSupN('n')+lbiP(')')+lbiT('≤')+lnB('lbi-n8','ligne 3 : 1 − seuil'))
+      +lbiLigne(eqv+lbiT('<i>n</i> ln')+lbiP('(')+M('lbi-n9','ligne 4 : 1 − p')+lbiP(')')+lbiT('≤')+lnB('lbi-n10','ligne 4 : 1 − seuil'))
+      +lbiLigne(eqv+lbiT('<i>n</i> ≥')+sa2Frac(lnB('lbi-n11','ligne 5 : numérateur'), lnB('lbi-n12','ligne 5 : dénominateur'))
+        +lbiT('car ln')+lbiP('(')+M('lbi-n13','ligne 5 : car ln(…) < 0')+lbiP(')')+lbiT('&lt; 0'))
+      +lbiLigne(eqv+lbiT('<i>n</i> ≥')+M('lbi-n14','n ≥ … au centième')+lbiT('(arrondi au centième)'))+lbiRem('lbi-n14')
+      +'</div>'
+      +lbiLigne(lbiT('donc <i>n</i> est supérieur ou égal à l’entier')+M('lbi-n15','méthode 2 : l’entier'))
+    +'</div>';
+}
+function lbiPlain(q){
+  const C=LBI_CTX[q.ci];
+  return C.intro(q).replace(/<[^>]+>/g,'')+' Questions : pourquoi X suit une loi binomiale ; P(X = '+q.k1+'), P(X ≤ '+q.k2+'), P(X ≥ '+q.k3+') au millième ; E(X) et son interprétation ; V(X). '
+    +C.partieB.replace(/<[^>]+>/g,'')+' P(X = 0) et P(X ≥ 1) en fonction de n ; le nombre minimal pour être sûr à '+lbiNb(q.s/10)+' % d’en avoir au moins un.';
+}
+/* ---- les remarques sous les cases ---- */
+function lbiMontrerRem(id, txt){
+  const r=$(id+'-rem'); if(!r) return;
+  r.textContent=txt||''; r.hidden=!txt;
+}
+function lbiRemarquer(id){
+  if(currentMode==='eval' || test.kind!=='lbi' || !test.questions || !test.questions[test.idx]) return;
+  const J=lbiJuger(test.questions[test.idx]), r=J[id]; if(!r) return;
+  lbiMontrerRem(id, r.rempli ? r.rem : '');
+}
+/* ---- cycle de vie ---- */
+async function startLBI(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='loi-binomiale'; test.kind='lbi';
+  test.questions=lbiGenSession();
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.maxScore=test.questions.length;
+  show('lbi'); renderLBI();
+}
+function renderLBI(){
+  const q=test.questions[test.idx], C=LBI_CTX[q.ci]; test.locked=false;
+  $('lbiQIdx').textContent='Exercice '+(test.idx+1)+' / '+test.questions.length;
+  $('lbiModeTag').innerHTML=modeTagHTML();
+  $('lbiLiveScore').textContent=test.score;
+  $('lbiFeedback').textContent=''; $('lbiFeedback').className='mp-feedback';
+  $('lbiActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLBI()">Vérifier</button>';
+  $('lbiPrompt').innerHTML=C.intro(q)
+    +'<span class="lbi-mode">Les nombres s’écrivent en décimal ou en fraction ; une case accepte un calcul suivi de son résultat (« 1 − 0,99 = 0,01 »). Les boutons 📘 et 🧮 à côté d’une question ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
+  $('lbiPartA').innerHTML=lbiPartieAHTML(q);
+  $('lbiPartB').innerHTML=lbiPartieBHTML(q);
+  if(window.mlDexp) ['lbiPartA','lbiPartB'].forEach(function(b){ window.mlDexp.upgrade($(b)); });
+  lbiSpecs(q).forEach(function(c){
+    const el=$(c.id); if(!el) return;
+    if(el.classList.contains('sa2-in')) sa2Ajuster(el);
+    if(isSoutien()) el.addEventListener('input', function(){ checkLBI(true); });
+    el.addEventListener('change', function(){ lbiRemarquer(c.id); });
+  });
+}
+function lbiCorr(c, ok){
+  const el=$(c.id); if(!el) return;
+  const mf=el.tagName==='MATH-FIELD', vide=lbiLu(c.id)==='';
+  el.classList.remove('ok','bad','sol');
+  if(ok) el.classList.add('ok');
+  else if(vide){
+    if(mf){ try{ el.setValue(c.tex); }catch(e){} } else el.value=c.txt;
+    el.classList.add('sol');
+    if(el.classList.contains('sa2-in')) sa2Ajuster(el);
+  } else {
+    el.classList.add('bad');
+    const nx=el.nextElementSibling;
+    if(!(nx && nx.classList && nx.classList.contains('mf-cor'))) el.insertAdjacentHTML('afterend','<span class="mf-cor">'+esc(c.txt)+'</span>');
+  }
+  el.disabled=true;
+}
+function checkLBI(live){
+  if(test.locked && !live) return;
+  const q=test.questions[test.idx], S=lbiSpecs(q), J=lbiJuger(q);
+  let allOk=true, anyFilled=false; const verd={};
+  S.forEach(function(c){
+    const el=$(c.id); if(!el) return;
+    const r=J[c.id];
+    if(r.rempli) anyFilled=true;
+    el.classList.remove('ok','bad','sol');
+    /* UNE CASE VIDE NE REÇOIT AUCUNE COULEUR — en direct comme à la vérification. */
+    if(r.rempli) el.classList.add(r.ok?'ok':'bad');
+    if(!r.ok) allOk=false;
+    if(live) return;
+    verd[c.id]=r.ok;
+    if(currentMode!=='eval') lbiMontrerRem(c.id, r.rempli ? r.rem : '');
+    el.disabled=!!(r.ok||!isSoutien());
+  });
+  if(live) return;
+  const fb=$('lbiFeedback');
+  if(!anyFilled){
+    fb.textContent='Complète au moins une case avant de vérifier.';
+    fb.className='mp-feedback';
+    S.forEach(function(c){ const el=$(c.id); if(el){ el.classList.remove('ok','bad','sol'); el.disabled=false; } });
+    return;
+  }
+  if(!allOk && isSoutien()){
+    fb.textContent='Presque ! Corrige les cases en rouge (lis les remarques sous les cases), puis revérifie.';
+    fb.className='mp-feedback bad';
+    $('lbiActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLBI()">Revérifier</button>';
+    return;
+  }
+  test.locked=true;
+  if(allOk){
+    test.score++; $('lbiLiveScore').textContent=test.score;
+    fb.textContent=pick(['Parfait !','Très bien !','Excellent !','Bravo, la loi binomiale n’a plus de secret pour toi !']);
+    fb.className='mp-feedback good';
+  } else {
+    fb.innerHTML=msgCorrCouleurs(false)
+      +'<br>Les règles : <i>X</i> suit la loi binomiale de paramètres <i>n</i> et <i>p</i> ; '
+      +'<i>P</i>(<i>X</i> = <i>k</i>) se calcule avec binomFdp, <i>P</i>(<i>X</i> ≤ <i>k</i>) avec binomFRép, <i>P</i>(<i>X</i> ≥ <i>k</i>) = 1 − <i>P</i>(<i>X</i> ≤ <i>k</i> − 1) ; '
+      +'<i>E</i> = <i>n</i> × <i>p</i>, <i>V</i> = <i>n</i> × <i>p</i> × (1 − <i>p</i>) ; <i>P</i>(<i>X</i> = 0) = (1 − <i>p</i>)<sup><i>n</i></sup>.';
+    fb.className='mp-feedback bad';
+    S.forEach(function(c){ lbiCorr(c, verd[c.id]===true); });
+  }
+  const V=lbiValeurs(q);
+  test.answers.push(Object.assign({}, ptsExo()||{}, {
+    q:lbiPlain(q),
+    answer:'B('+V.n+' ; '+lbiNb(V.p)+') ; P(X = '+q.k1+') ≈ '+lbiNb(Math.round(V.Pb*1000)/1000)+' ; P(X ≤ '+q.k2+') ≈ '+lbiNb(Math.round(V.Pc*1000)/1000)
+      +' ; P(X ≥ '+q.k3+') ≈ '+lbiNb(Math.round(V.Pd*1000)/1000)+' ; E = '+lbiNb(V.E)+' ; V = '+lbiNb(V.V)+' ; n ≥ '+V.N,
+    given:allOk?'✓':'incomplet', correct:allOk, type:'lbi'}));
+  const last=test.idx===test.questions.length-1;
+  $('lbiActions').innerHTML='<button class="btn btn-primary" onclick="nextLBI()">'+(last?'Voir mes résultats':'Exercice suivant')+'</button>';
+}
+function nextLBI(){ if(test.idx<test.questions.length-1){ test.idx++; renderLBI(); } else finishTest(); }
+/* la reprise d'une pause : les cases en texte reprennent leur largeur */
+function lbiRestaurer(){ document.querySelectorAll('#scr-lbi input.sa2-in').forEach(sa2Ajuster); }
+/* Le contexte envoyé au modèle : l'énoncé, l'état des cases, et la clause de
+   secret — les réponses attendues sont STRICTEMENT SECRÈTES. */
+function lbiConseilCtx(){
+  const q=test.questions[test.idx], S=lbiSpecs(q), V=lbiValeurs(q);
+  return 'Exercice de Terminale : loi binomiale. '+lbiPlain(q)+' '
+    +'L’élève complète des phrases et des calculs à trous, comme sur la fiche : pourquoi X suit une loi binomiale (répétition de la même expérience de façon indépendante, X compte le nombre de succès), '
+    +'P(X = k) avec la formule puis au millième, P(X ≤ k) et P(X ≥ k) à la calculatrice au millième, E = n × p avec au moins une étape et son interprétation en phrase, V = n × p × (1 − p) avec au moins une étape ; '
+    +'puis P(X = 0) = (1 − p)^n et P(X ≥ 1) = 1 − (1 − p)^n en fonction de n, et le plus petit n tel que P(X ≥ 1) ≥ '+lbiNb(V.s)+' (à la calculatrice, puis par l’inéquation résolue avec ln : attention, on divise par ln(1 − p) < 0, l’inégalité change de sens). Cases : '
+    +S.map(function(c){ return c.id+' = '+c.lab; }).join(' ; ')+'. '
+    +'Réponses attendues, à ne JAMAIS révéler : '+S.map(function(c){ return c.id+' = '+c.txt; }).join(' ; ')+'. '
+    +'Saisies actuelles de l’élève : '+S.map(function(c){ return c.id+'='+(lbiLu(c.id)||'(vide)'); }).join(', ')+'. '
+    +'CONTRAINTE ANTI-RECOPIE : ne donne AUCUNE de ces valeurs. '
+    +'Sur une TI : binomFdp(n, p, k) pour P(X = k), binomFRép(n, p, k) pour P(X ≤ k), 1 − binomFRép(n, p, k − 1) pour P(X ≥ k) (menu 2nde var, distrib). '
+    +'Les résultats se donnent arrondis au millième (au centième pour la valeur de n de la partie B). L’interprétation de E dit « en moyenne » ou « on peut espérer », pour combien de personnes, la valeur, et ce que l’on compte. '
     +'Aide-le sur la PREMIÈRE case fausse ou vide, sans donner la réponse.';
 }
 /* ================= 6.1.4 PROBABILITÉS — COMPRENDRE UNE QUESTION (kind 'cqp') =================
@@ -48195,6 +48758,7 @@ const QIA_SUGG={
   apf:["Faire un rappel de cours pour cet exercice.","Quelles probabilités puis-je écrire directement sur l’arbre ?","Comment calculer la probabilité d’une intersection ?","Comment retrouver P sachant A de B quand je connais P(A ∩ B) ?","Comment calculer P(B) avec la formule des probabilités totales ?","Comment exprimer P(B) en fonction de x ?","Comment résoudre l’équation pour trouver x ?"],
   apc:["Faire un rappel de cours pour cet exercice.","Quel événement dois-je placer sur les premières branches ?","Comment transformer un pourcentage de l’énoncé en probabilité ?","Comment savoir quelle formule choisir ?","Comment calculer P(B) avec la formule des probabilités totales ?","Comment calculer une probabilité « sachant que » qui n’est pas sur l’arbre ?","Que veut dire « poser P(A) = x » ?","Comment résoudre l’équation pour trouver x ?"],
   sbe:["Faire un rappel de cours pour cet exercice.","Pourquoi multiplie-t-on par 0,8 quand on perd 20 % ?","Comment construire les termes en escalier ?","Comment rédiger l’hérédité de la récurrence ?","Comment justifier qu’une suite converge ?","Comment calculer la limite ℓ ?","Comment montrer que (vₙ) est géométrique ?","Comment écrire la condition du while ?"],
+  lbi:["Faire un rappel de cours pour cet exercice.","Pourquoi X suit-elle une loi binomiale ?","Comment calculer P(X = k) avec la calculatrice ?","Comment calculer P(X ≥ k) avec la calculatrice ?","Comment interpréter l’espérance ?","Pourquoi l’inégalité change-t-elle de sens quand on divise par ln 0,9 ?"],
   vae:["Faire un rappel de cours pour cet exercice.","Pourquoi les probabilités sont-elles les mêmes au second tirage ?","Comment calculer le gain d’une issue ?","Comment regrouper les issues qui donnent le même gain ?","Comment calculer l’espérance E(X) ?","Comment calculer la variance V(X) sans se tromper de signe ?","Que veut dire l’écart type ?"],
   aps:["Faire un rappel de cours pour cet exercice.","Comment compléter l’arbre aux rangs n et n + 1 ?","Pourquoi a(n+1) s’écrit-il avec a(n) et 1 − a(n) ?","Comment choisir l’écriture de la probabilité à calculer ?","Comment rédiger l’hérédité de la récurrence ?","Comment montrer qu’une suite auxiliaire est géométrique ?","Comment justifier la limite de qⁿ ?","Comment trouver le seuil avec la calculatrice ?"],
   apv:["Faire un rappel de cours pour cet exercice.","Comment compléter l’arbre quand une branche vaut x ?","Comment montrer que x vaut la valeur donnée avec les probabilités totales ?","Comment calculer la probabilité d’une réunion « ou » ?","Comment calculer une probabilité « sachant que » qui n’est pas sur l’arbre ?","Comment trouver les valeurs possibles du bénéfice X ?","Comment interpréter l’espérance E(X) ?","Comment calculer la variance V(X) ?"],
@@ -48945,7 +49509,7 @@ function fermerFenetresIA(vider){
      l'élève qui y arrive en premier, et le banc ne le voyait pas parce que la
      visite séquentielle passait par le 2.1 d'abord, qui posait la rangée sur
      l'écran PARTAGÉ (signalé par Turquet, capture du 2.2, août 2026). */
-  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderVAE','renderEPC','renderEDV'];
+  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderVAE','renderLBI','renderEPC','renderEDV'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ const r=f.apply(this,arguments);
@@ -49662,6 +50226,8 @@ function kbVarsFor(id){
   if(id === 'etude-algo-convexite') return [{latex:"f"},{latex:"x"},{latex:"a"},{latex:"b"}];
   /* 6.1.2 et 6.1.3 : les lignes de calcul sont des champs MathLive — x (l'inconnue) et ≈ (la valeur approchée) sur le clavier A */
   if(id === 'arbre-probabilites-fiche' || id === 'arbre-probabilites-bac' || id === 'arbre-probabilites-bac-types' || id === 'probabilites-variable-aleatoire-bac') return [{latex:"x"},{latex:"\\approx",tooltip:"environ égal"}];
+  /* 6.4.1 : n (la partie B), x (l'équation de la calculatrice), les signes des événements et ≈ */
+  if(id === 'loi-binomiale') return [KB_N, {latex:"x"}, {latex:"\\le",tooltip:"inférieur ou égal"}, {latex:"\\ge",tooltip:"supérieur ou égal"}, {latex:"<",tooltip:"strictement inférieur"}, {latex:">",tooltip:"strictement supérieur"}, {latex:"\\approx",tooltip:"environ égal"}];
   /* 6.2.1 : la suite aₙ et le rang n (les suites), ≈ (la valeur approchée) */
   if(id === 'proba-suite') return [{latex:"a_{n}",tooltip:"a indice n"},KB_N,{latex:"\\approx",tooltip:"environ égal"}];
   /* 5.7.1 : la suite uₙ et le rang n */
