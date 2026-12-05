@@ -1184,13 +1184,21 @@ Trois demandes de Turquet, le lendemain de la mise en ligne :
   en position fixe : la ligne, qui ne se replie pas (`.lbi-defile`, défilement
   horizontal), la coupait à sa première version. Taper `<`, `>` au clavier reste
   possible. Fermée sur une case corrigée (`ok`, `sol`, lecture seule).
-- **Fautes d'orthographe et de frappe** : `lbiProche` reconnaît un mot (ou un
-  radical, pour « X compte » et l'interprétation) à une distance d'édition au
-  plus `min(4, ⌊longueur/3⌋)` — quatre caractères pour « indépendante », un pour
-  « même », pour qu'un mot court n'accepte pas n'importe quoi (« une » n'est pas
-  « même »). Majuscules et accents ne comptaient déjà pas (`lbiSansAccent`).
-  Essayés : « indépandante », « independente », « Meme », « binomialle »,
-  « le nonbre d'enfant alérgique » justes ; « normale », « aléatoire » faux.
+- **Fautes d'orthographe et de frappe** : `lbiProche` reconnaît un mot à une
+  distance d'édition de **quatre** au plus (« 4 caractères de tolérance
+  partout », seconde demande de Turquet, qui a écarté une première borne à un
+  caractère par tranche de trois lettres), bornée à la longueur du mot moins un
+  — « même » : trois, donc « une » ou « mm » passent, c'est accepté. Les
+  RADICAUX cherchés dans une phrase (« X compte … » : `stem`, « nombre » ;
+  l'interprétation : moyen, esper, attend) gardent la moitié de leur longueur :
+  à quatre, « le nombre de chats » comptait des spams et « personnes » disait
+  « espérer » ; et le morceau de mot comparé fait au moins la longueur du radical
+  moins un (« per » était à deux de « esper »). Majuscules et accents ne
+  comptaient déjà pas (`lbiSansAccent`). Essayés : « indépandante »,
+  « independente », « Meme », « binomialle », « normale » (accepté à quatre),
+  « le nonbre d'enfant alérgique », « le nombre de spma », « on peut esprer »,
+  « en moyene » justes ; « aléatoire », « bernoulli », « le nombre de chats »,
+  « le nombre de courriels », « il y aura 12 personnes » refusés.
 - **Les cases de mots ont au repos la largeur de la réponse attendue**
   (`min-width` en `ch` posé au rendu depuis `c.txt`), et le plafond de 220 px de
   `.sa2-in` est levé dans les lignes du 6.4.1 : « X compte … » grandit avec toute

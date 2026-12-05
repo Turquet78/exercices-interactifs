@@ -37029,23 +37029,29 @@ function lbiJugeArr(raw, exact, dec){
   return {ok:false};
 }
 /* LES FAUTES D'ORTHOGRAPHE ET DE FRAPPE (demande de Turquet, décembre 2026) : un mot
-   est reconnu à quatre caractères près au plus — un par tranche de trois lettres du mot
-   attendu, pour qu'un mot court ne reconnaisse pas n'importe quoi (« même » : un
-   caractère, « indépendante » : quatre). Majuscules et accents ne comptent pas. */
+   est reconnu à QUATRE caractères près, partout (seconde demande : « 4 caractères de
+   tolérance partout »). Seule borne : moins que la longueur du mot attendu (« même » :
+   trois), sans quoi n'importe quel mot court serait « même » ; et un radical ne se
+   cherche que dans un mot d'au moins sa longueur moins un (« on » n'est pas « moyenne »).
+   Un RADICAL cherché dans une phrase (« X compte … », l'interprétation) garde une borne :
+   la moitié de sa longueur, quatre au plus — à quatre, « le nombre de chats » comptait des
+   « spams » et « personnes » disait « moyenne ».
+   Majuscules et accents ne comptent pas. */
 function lbiLev(a, b){
   const m=a.length, n=b.length; let d=[]; for(let j=0;j<=n;j++) d[j]=j;
   for(let i=1;i<=m;i++){ let pr=d[0]; d[0]=i;
     for(let j=1;j<=n;j++){ const t=d[j]; d[j]=Math.min(d[j]+1, d[j-1]+1, pr+(a[i-1]===b[j-1]?0:1)); pr=t; } }
   return d[n];
 }
-function lbiTol(m){ return Math.min(4, Math.floor(m.length/3)); }
+function lbiTol(m){ return Math.min(4, m.length-1); }
 function lbiMotsDe(t){ return t.split(/[^a-z0-9]+/).filter(Boolean); }
 /* un mot de la réponse est-il le mot m (mot entier), ou commence-t-il par le radical m (pref) ? */
 function lbiProche(t, m, pref){
-  const tol=lbiTol(m);
+  const tol=pref ? Math.min(4, Math.floor(m.length/2)) : lbiTol(m);
   return lbiMotsDe(t).some(function(w){
     if(!pref) return lbiLev(w, m)<=tol;
-    for(let L=Math.max(1,m.length-tol); L<=m.length+tol; L++) if(lbiLev(w.slice(0,L), m)<=tol) return true;
+    if(w.length<m.length-1) return false;
+    for(let L=Math.max(1,m.length-1); L<=m.length+tol; L++) if(lbiLev(w.slice(0,L), m)<=tol) return true;
     return false;
   });
 }
@@ -37068,7 +37074,7 @@ function lbiJugeInterp(raw, q){
   const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
   const C=LBI_CTX[q.ci], V=lbiValeurs(q);
   const nbs=(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){ return parseFloat(x.replace(',','.')); });
-  const moy=/moyen|esper|attend/.test(t) || ['moyenne','esperer','attendre'].some(function(m){ return lbiProche(t, m.slice(0,6), true); });
+  const moy=/moyen|esper|attend/.test(t) || ['moyen','esper','attend'].some(function(m){ return lbiProche(t, m, true); });
   const aN=nbs.some(function(x){ return lbiEgal(x,V.n); }), aE=nbs.some(function(x){ return lbiEgal(x,V.E); });
   const aS=C.stem.some(function(m){ return t.indexOf(m)>=0 || lbiProche(t, m, true); });
   const manque=[];
