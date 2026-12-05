@@ -901,11 +901,15 @@
   .lbi-ligne{flex-wrap:nowrap;width:max-content;margin:4px 0}
   .lbi-ligne>*{flex-shrink:0}
   .lbi-ligne .sa2-in.sa2-mot{font-size:.85em}
-  #lbi-a4{min-width:9em}
+  .lbi-ligne .sa2-in.sa2-mot{max-width:none}   /* la case grandit avec la phrase écrite (sa2Ajuster) : le plafond de 220 px des .sa2-in la coupait */
   math-field.dexp-mf.lbi-mf{min-width:2.6em;font-size:1.15rem;padding:1px 4px;text-align:center}
   math-field.dexp-mf.lbi-mf.lbi-mf-exp{font-size:1.05rem;min-width:2em}
   math-field.dexp-mf.lbi-mf.lbi-mf-calc{min-width:8em;text-align:left}
   math-field.dexp-mf.lbi-mf.lbi-mf-rel{min-width:2em}
+  #lbiRelPal{position:fixed;z-index:9000;display:inline-flex;gap:3px;padding:3px;background:#fff;border:1.5px solid var(--line,#cbd5e1);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);white-space:nowrap}
+  #lbiRelPal[hidden]{display:none}
+  .lbi-relbtn{font:inherit;font-size:1.15rem;min-width:2.1em;padding:2px 6px;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:#f8fafc;cursor:pointer;color:var(--ink,#1f2937)}
+  .lbi-relbtn:hover{background:#e0ecff}
   math-field.dexp-mf.lbi-mf[disabled]{opacity:1;color:var(--ink)}
   math-field.dexp-mf.lbi-mf[disabled]::part(content){opacity:1}
   .lbi-exp{align-self:center;margin-left:-4px;transform:translateY(-.75em)}
@@ -5114,7 +5118,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=560;
+const APP_VERSION=561;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -37024,10 +37028,34 @@ function lbiJugeArr(raw, exact, dec){
   }
   return {ok:false};
 }
-function lbiJugeMot(raw, re){ const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true}; return {ok:re.test(t)}; }
+/* LES FAUTES D'ORTHOGRAPHE ET DE FRAPPE (demande de Turquet, décembre 2026) : un mot
+   est reconnu à quatre caractères près au plus — un par tranche de trois lettres du mot
+   attendu, pour qu'un mot court ne reconnaisse pas n'importe quoi (« même » : un
+   caractère, « indépendante » : quatre). Majuscules et accents ne comptent pas. */
+function lbiLev(a, b){
+  const m=a.length, n=b.length; let d=[]; for(let j=0;j<=n;j++) d[j]=j;
+  for(let i=1;i<=m;i++){ let pr=d[0]; d[0]=i;
+    for(let j=1;j<=n;j++){ const t=d[j]; d[j]=Math.min(d[j]+1, d[j-1]+1, pr+(a[i-1]===b[j-1]?0:1)); pr=t; } }
+  return d[n];
+}
+function lbiTol(m){ return Math.min(4, Math.floor(m.length/3)); }
+function lbiMotsDe(t){ return t.split(/[^a-z0-9]+/).filter(Boolean); }
+/* un mot de la réponse est-il le mot m (mot entier), ou commence-t-il par le radical m (pref) ? */
+function lbiProche(t, m, pref){
+  const tol=lbiTol(m);
+  return lbiMotsDe(t).some(function(w){
+    if(!pref) return lbiLev(w, m)<=tol;
+    for(let L=Math.max(1,m.length-tol); L<=m.length+tol; L++) if(lbiLev(w.slice(0,L), m)<=tol) return true;
+    return false;
+  });
+}
+function lbiJugeMot(raw, re, mots){
+  const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
+  return {ok:re.test(t) || (mots||[]).some(function(m){ return lbiProche(t, m); })};
+}
 function lbiJugeCompte(raw, C){
   const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
-  const st=C.stem.some(function(m){ return t.indexOf(m)>=0; }), nb=/nombre/.test(t);
+  const st=C.stem.some(function(m){ return t.indexOf(m)>=0 || lbiProche(t, m, true); }), nb=/nombre/.test(t) || lbiProche(t, 'nombre', true);
   if(st && nb) return {ok:true};
   if(st) return {ok:false, rem:'X compte un NOMBRE : écris « le nombre de … ».'};
   return {ok:false};
@@ -37040,9 +37068,9 @@ function lbiJugeInterp(raw, q){
   const t=lbiSansAccent(raw).trim(); if(!t) return {vide:true};
   const C=LBI_CTX[q.ci], V=lbiValeurs(q);
   const nbs=(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){ return parseFloat(x.replace(',','.')); });
-  const moy=/moyen|esper|attend/.test(t);
+  const moy=/moyen|esper|attend/.test(t) || ['moyenne','esperer','attendre'].some(function(m){ return lbiProche(t, m.slice(0,6), true); });
   const aN=nbs.some(function(x){ return lbiEgal(x,V.n); }), aE=nbs.some(function(x){ return lbiEgal(x,V.E); });
-  const aS=C.stem.some(function(m){ return t.indexOf(m)>=0; });
+  const aS=C.stem.some(function(m){ return t.indexOf(m)>=0 || lbiProche(t, m, true); });
   const manque=[];
   if(!moy) manque.push('l’idée de moyenne : écris « en moyenne » ou « on peut espérer »');
   if(!aN) manque.push('précise pour combien de '+C.ind+' : « pour … '+C.ind+' »');
@@ -37072,11 +37100,11 @@ function lbiSpecs(q){
   const rel=(id,r,lab)=>L.push({id:id, t:'rel', v:r, tex:r==='≤'?'\\le':r==='≥'?'\\ge':r, txt:r, lab:lab});
   const arr=(id,x,dec,lab)=>{ const R=Math.round(x*Math.pow(10,dec))/Math.pow(10,dec); L.push({id:id, t:'arr', v:x, dec:dec, tex:lbiTex(R), txt:lbiNb(R), lab:lab}); };
   nb('lbi-a1', V.n, 'a) nombre de répétitions');
-  L.push({id:'lbi-a2', t:'mot', re:/mem|identi|pareil/, txt:'même', lab:'a) la … expérience'});
-  L.push({id:'lbi-a3', t:'mot', re:/independ/, txt:'indépendante', lab:'a) de façon …'});
+  L.push({id:'lbi-a2', t:'mot', re:/mem|identi|pareil/, mots:['meme','identique','pareille'], txt:'même', lab:'a) la … expérience'});
+  L.push({id:'lbi-a3', t:'mot', re:/independ/, mots:['independante','independamment'], txt:'indépendante', lab:'a) de façon …'});
   L.push({id:'lbi-a4', t:'compte', txt:'le nombre de '+C.succ, lab:'a) X compte …'});
   nb('lbi-a5', V.p, 'a) p');
-  L.push({id:'lbi-a6', t:'mot', re:/binomi/, txt:'binomiale', lab:'a) une loi …'});
+  L.push({id:'lbi-a6', t:'mot', re:/binomi/, mots:['binomiale'], txt:'binomiale', lab:'a) une loi …'});
   nb('lbi-a7', V.n, 'a) paramètre n'); nb('lbi-a8', V.p, 'a) paramètre p');
   nb('lbi-b1', q.k1, 'b) P(X = …)'); nb('lbi-b2', V.n, 'b) coefficient binomial, en haut'); nb('lbi-b3', q.k1, 'b) coefficient binomial, en bas');
   nb('lbi-b4', V.p, 'b) p'); nb('lbi-b5', q.k1, 'b) exposant de p'); nb('lbi-b6', V.r, 'b) 1 − p'); nb('lbi-b7', V.n-q.k1, 'b) exposant de 1 − p');
@@ -37110,7 +37138,7 @@ function lbiJuger(q){
     if(c.t==='nb') r=lbiJugeNb(raw, c.v);
     else if(c.t==='arr') r=lbiJugeArr(raw, c.v, c.dec);
     else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom);
-    else if(c.t==='mot') r=lbiJugeMot(raw, c.re);
+    else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
     else if(c.t==='compte') r=lbiJugeCompte(raw, C);
     else if(c.t==='interp') r=lbiJugeInterp(raw, q);
     else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
@@ -37132,6 +37160,51 @@ function lbiT(h){ return '<span class="sa2-t">'+h+'</span>'; }
 function lbiLigne(h){ return '<div class="lbi-defile"><div class="sa2-row lbi-ligne">'+h+'</div></div>'; }
 function lbiRem(id){ return '<div class="lbi-rem" id="'+id+'-rem" hidden></div>'; }
 function lbiSupN(l){ return '<span class="lbi-supn"><i>'+l+'</i></span>'; }
+/* la case du signe d'un événement : ≤, = ou ≥ proposés dans une palette posée sous la case tant
+   qu'elle a le focus (un clic écrit le signe et passe à la borne) ; taper un signe au clavier reste
+   possible. La palette flotte sur la page (position fixe) : la ligne, qui ne se replie pas, la couperait. */
+function lbiRelPal(){
+  let pal=document.getElementById('lbiRelPal'); if(pal) return pal;
+  pal=document.createElement('div'); pal.id='lbiRelPal'; pal.className='lbi-relpal'; pal.hidden=true;
+  pal.setAttribute('role','group'); pal.setAttribute('aria-label','signes proposés');
+  pal.innerHTML=['≤','=','≥'].map(function(g){ return '<button type="button" tabindex="-1" class="lbi-relbtn" data-rel="'+g+'" aria-label="écrire '+g+'">'+g+'</button>'; }).join('');
+  document.body.appendChild(pal); return pal;
+}
+let lbiRelCible=null;
+function lbiRelLibre(el){ return !!el && !el.readOnly && !el.disabled && !el.classList.contains('ok') && !el.classList.contains('sol') && !test.locked; }
+function lbiRelPlacer(){
+  const pal=document.getElementById('lbiRelPal'); if(!pal) return;
+  const el=lbiRelCible;
+  if(!el || !el.isConnected || !lbiRelLibre(el)){ pal.hidden=true; return; }
+  const r=el.getBoundingClientRect();
+  if(r.width===0 || r.bottom<0 || r.top>innerHeight){ pal.hidden=true; return; }
+  pal.hidden=false;
+  const w=pal.offsetWidth;
+  pal.style.left=Math.max(4, Math.min(innerWidth-w-4, r.left+r.width/2-w/2))+'px';
+  pal.style.top=(r.bottom+4)+'px';
+}
+function lbiRelChoisir(btn){
+  const el=lbiRelCible; if(!lbiRelLibre(el)) return;
+  const g=btn.getAttribute('data-rel'), tex=g==='≤'?'\\le':g==='≥'?'\\ge':'=';
+  try{ el.setValue(tex); }catch(e){ return; }
+  el.classList.remove('bad');
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+  const lig=el.parentNode, cases=lig?Array.prototype.slice.call(lig.querySelectorAll('math-field')):[], i=cases.indexOf(el);
+  const suiv=i>=0?cases[i+1]:null;
+  if(suiv && !suiv.readOnly){ try{ suiv.focus(); }catch(e){} } else { try{ el.blur(); }catch(e){} }
+}
+document.addEventListener('focusin', function(e){
+  const el=e.target&&e.target.closest&&e.target.closest('math-field.lbi-mf-rel');
+  if(el){ lbiRelCible=el; lbiRelPal(); lbiRelPlacer(); }
+  else if(!(e.target&&e.target.closest&&e.target.closest('#lbiRelPal'))){ lbiRelCible=null; lbiRelPlacer(); }
+}, true);
+document.addEventListener('focusout', function(){ setTimeout(function(){
+  const a=document.activeElement; if(!(a&&a.closest&&a.closest('math-field.lbi-mf-rel'))){ lbiRelCible=null; lbiRelPlacer(); }
+}, 0); }, true);
+addEventListener('scroll', lbiRelPlacer, true); addEventListener('resize', lbiRelPlacer);
+document.addEventListener('pointerdown', function(e){ if(e.target&&e.target.closest&&e.target.closest('#lbiRelPal')) e.preventDefault(); }, true);
+document.addEventListener('click', function(e){ const b=e.target&&e.target.closest&&e.target.closest('.lbi-relbtn'); if(b){ e.preventDefault(); lbiRelChoisir(b); } });
 function lbiPX(rel, k){ return lbiT('<i>P</i>')+lbiP('(')+lbiT('<i>X</i>')+rel+k+lbiP(')'); }
 function lbiBinomTxt(h, b){ return '<span class="par-case lbi-par-binom-t" aria-hidden="true">(</span><span class="lbi-binom lbi-binom-t"><span><i>'+h+'</i></span><span><i>'+b+'</i></span></span><span class="par-case lbi-par-binom-t" aria-hidden="true">)</span>'; }
 /* LES TROIS FENÊTRES D'AIDE DE LA FICHE, avec une TI */
@@ -37257,7 +37330,7 @@ function renderLBI(){
   if(window.mlDexp) ['lbiPartA','lbiPartB'].forEach(function(b){ window.mlDexp.upgrade($(b)); });
   lbiSpecs(q).forEach(function(c){
     const el=$(c.id); if(!el) return;
-    if(el.classList.contains('sa2-in')) sa2Ajuster(el);
+    if(el.classList.contains('sa2-in')){ if(c.txt && el.classList.contains('lbi-mot')) el.style.minWidth=(String(c.txt).length+1.2)+'ch'; sa2Ajuster(el); }   /* la case a la largeur de la réponse attendue */
     if(isSoutien()) el.addEventListener('input', function(){ checkLBI(true); });
     el.addEventListener('change', function(){ lbiRemarquer(c.id); });
   });

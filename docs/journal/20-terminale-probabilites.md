@@ -1172,3 +1172,26 @@ Demande de Turquet : « en terminale créer un thème loi binomiale dans probabi
 **Six situations** (virus, ampoules, graines stériles, enfants allergiques, tickets gagnants, spams), n de 50 à 200, p de 4 à 30 %, E entre 4 et 45, trois k autour de E ; aucun arrondi demandé ne tombe à 0,02 près d'un « 5 » (`lbiSur`), la valeur de n de la partie B jamais à 0,03 d'un entier. Deux exercices par séance (`dmNbQuestions(2)`), deux situations différentes. Repli : les nombres de la fiche (100, 10 %, 12, 99 %).
 
 Essayé dans Chromium (graines, n = 150, p = 0,25) : remarques de précision trop/pas assez, d'étape manquante et de phrase incomplète affichées sous leurs cases ; X > 37 accepté pour « au moins 38 » ; 0,75ⁿ et 1 − 0,75ⁿ justes ; à la vérification, corrections vertes à côté des fausses, « 19 cases justes sur 50 ». Terminale v560.
+
+### 6.4.1 — les signes proposés, les fautes tolérées, les cases à la largeur de la réponse (v561, décembre 2026)
+
+Trois demandes de Turquet, le lendemain de la mise en ligne :
+
+- **Les signes ≤, = et ≥ sont proposés** dans les cases du signe d'un événement
+  (`lbi-c1`, `lbi-d1`, `lbi-ga1`, `lbi-gb1`) : une palette `#lbiRelPal` flotte
+  sous la case tant qu'elle a le focus, un clic écrit le signe (`\le`, `=`, `\ge`),
+  déclenche `input` et `change` (soutien, remarques) et passe à la borne. Elle est
+  en position fixe : la ligne, qui ne se replie pas (`.lbi-defile`, défilement
+  horizontal), la coupait à sa première version. Taper `<`, `>` au clavier reste
+  possible. Fermée sur une case corrigée (`ok`, `sol`, lecture seule).
+- **Fautes d'orthographe et de frappe** : `lbiProche` reconnaît un mot (ou un
+  radical, pour « X compte » et l'interprétation) à une distance d'édition au
+  plus `min(4, ⌊longueur/3⌋)` — quatre caractères pour « indépendante », un pour
+  « même », pour qu'un mot court n'accepte pas n'importe quoi (« une » n'est pas
+  « même »). Majuscules et accents ne comptaient déjà pas (`lbiSansAccent`).
+  Essayés : « indépandante », « independente », « Meme », « binomialle »,
+  « le nonbre d'enfant alérgique » justes ; « normale », « aléatoire » faux.
+- **Les cases de mots ont au repos la largeur de la réponse attendue**
+  (`min-width` en `ch` posé au rendu depuis `c.txt`), et le plafond de 220 px de
+  `.sa2-in` est levé dans les lignes du 6.4.1 : « X compte … » grandit avec toute
+  la phrase écrite.
