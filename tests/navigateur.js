@@ -22613,6 +22613,25 @@ if(require.main === module) (async () => {
           });
           verifier('au 9.7, un coefficient entier écrit sans dénominateur est juste : la case vide ne s\'écrit pas en vert, rien ne rougit',
             U.L === 1 && Number.isInteger(U.h) && U.faux === false && U.point === 1 && U.juste === true && !U.rouge && U.dVide && !U.dSol && U.fac, JSON.stringify(U));
+          /* le tableau de valeurs du 9.3 (question 2) ne prend que les
+             abscisses positives ou nulles (Turquet, décembre 2026) : 0, 1, 2,
+             3, trois bulles « + … » ; une bulle écrite se recopie dans les
+             deux autres, et la copie juste est parfaite. */
+          await ouvrirExo('fonction-affine-exemple');
+          const T = await p.evaluate(() => {
+            test.idx = 1; renderFafTest(); fafTracer();
+            const q = test.questions[1], ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+            const r = { part: fafPart(q), xs: [...document.querySelectorAll('#fafHost .faf-tx')].map(e => e.textContent),
+              bulles: document.querySelectorAll('#fafHost .faf-bul').length, fleches: document.querySelectorAll('#fafTabW svg.eqf-dessin path').length };
+            [0, 1, 2, 3].forEach((x, i) => { ecr('faf-x' + i, String(x)); ecr('faf-y' + i, String(fafF(q, x))); });
+            const d = document.getElementById('faf-d1'); d.value = String(q.a); fafEcartsRecopies(d);
+            r.copies = [0, 1, 2].map(i => document.getElementById('faf-d' + i).value);
+            const avant = test.score; checkFafAnswer();
+            r.point = test.score - avant; r.rouge = !!document.querySelector('#fafHost .bad'); r.a = q.a;
+            return r;
+          });
+          verifier('au 9.3, le tableau de valeurs de la question 2 ne prend que x = 0, 1, 2, 3, ses trois bulles se recopient, la copie juste est parfaite',
+            T.part === 'tab' && T.xs.join(',') === '0,1,2,3' && T.bulles === 3 && T.fleches >= 6 && T.copies.every(v => v === String(T.a)) && T.point === 1 && !T.rouge, JSON.stringify(T));
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir

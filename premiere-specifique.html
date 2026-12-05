@@ -4544,7 +4544,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=515;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=516;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39337,7 +39337,7 @@ function fafFlecheVar(x0,y0,x1,y1){
    f(x) = ax + b (q.p, FAF_PARTIES) :
      0 « def » — fonction affine (liste), coefficient directeur, ordonnée à
        l'origine, avec les flèches de la fiche ;
-     1 « tab » — le tableau de valeurs « a × … + b = … » de −3 à 3, et sous
+     1 « tab » — le tableau de valeurs « a × … + b = … » de 0 à 3 (abscisses positives ou nulles), et sous
        lui les bulles « + … » entre deux colonnes (l'écart, toujours a) ;
      2 « ant » — l'antécédent d'un nombre du tableau, lu puis calculé : la
        résolution de la fiche (le moteur du 9.3 : terme entouré, flèche,
@@ -39365,6 +39365,8 @@ function fafFlecheVar(x0,y0,x1,y1){
    « 4/2 = 2 ») — la règle des résolutions d'équation (faxNum) — et grandit
    avec ce qu'on y écrit. */
 const FAF_X=[-3,-2,-1,0,1,2,3];
+/* le tableau de valeurs de la question 2 : les abscisses positives ou nulles seules (demande de Turquet, décembre 2026) */
+const FAF_XT=[0,1,2,3], FAF_NB=FAF_XT.length-1;
 const FAF_PARTIES=['def','tab','ant','gra','tsv','im0','an0'];
 const FAF_TITRES={def:'La définition', tab:'Le tableau de valeurs', ant:'Un antécédent, par le calcul', gra:'La représentation graphique',
   tsv:'Le tableau de variation et de signes', im0:'L’image de 0', an0:'L’antécédent de 0'};
@@ -39388,8 +39390,8 @@ function fafCases(q){
   const P=fafPart(q), r=[];
   if(P==='def') return [{id:'faf-nat', bon:'affine', t:'sel', role:'nat'}, {id:'faf-a', bon:q.a, t:'num', role:'a'}, {id:'faf-b', bon:q.b, t:'num', role:'b'}];
   if(P==='tab'){
-    FAF_X.forEach(function(x,i){ r.push({id:'faf-x'+i, bon:x, t:'num', role:'x'}, {id:'faf-y'+i, bon:fafF(q,x), t:'num', role:'y', x:x}); });
-    for(let i=0;i<6;i++) r.push({id:'faf-d'+i, bon:q.a, t:'num', role:'d'});
+    FAF_XT.forEach(function(x,i){ r.push({id:'faf-x'+i, bon:x, t:'num', role:'x'}, {id:'faf-y'+i, bon:fafF(q,x), t:'num', role:'y', x:x}); });
+    for(let i=0;i<FAF_NB;i++) r.push({id:'faf-d'+i, bon:q.a, t:'num', role:'d'});
     return r;
   }
   if(P==='ant') return [{id:'faf-al', bon:q.k, t:'num', role:'lu'}].concat(fafEqCases(q, fafF(q,q.k)));
@@ -39444,17 +39446,17 @@ function fafGrandir(el){
   const n=String(el.value||'').length;
   el.style.width = n>3 ? 'calc('+(n+1)+'ch + 22px)' : '';
 }
-/* Les six bulles « + … » sous le tableau de valeurs (question 2) valent toutes a :
+/* Les bulles « + … » sous le tableau de valeurs (question 2) valent toutes a :
    la première que l'élève écrit se RECOPIE dans les autres (demande de Turquet,
    décembre 2026). Une bulle recopiée porte data-faf-auto et suit sa source — même
    quand celle-ci est effacée ; celle que l'élève tape lui-même devient la sienne et
    n'est plus jamais touchée. Les copies restent des cases notées : écrire une fois
-   le bon écart les rend justes toutes les six, une fausse les rend fausses. */
+   le bon écart les rend toutes justes, une fausse les rend fausses. */
 function fafEcartsRecopies(el){
   if(!el || !/^faf-d\d$/.test(el.id)) return;
   delete el.dataset.fafAuto;
   const v=String(el.value==null?'':el.value);
-  for(let j=0;j<6;j++){
+  for(let j=0;j<FAF_NB;j++){
     const c=$('faf-d'+j); if(!c || c===el || c.disabled) continue;
     if(!fafVide(c) && c.dataset.fafAuto!=='1') continue;
     c.value=v;
@@ -39800,12 +39802,12 @@ function fafTracer(){
     const rw=w.getBoundingClientRect(); if(!rw.width) return;
     const X=function(x){ return x-rw.left+w.scrollLeft; }, Y=function(y){ return y-rw.top+w.scrollTop; };
     let s='';
-    for(let i=0;i<6;i++){
+    for(let i=0;i<FAF_NB;i++){
       const c1=$('fafTd'+i), c2=$('fafTd'+(i+1)), b=$('fafB'+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect();
       b.style.left=((X(r1.left+r1.width/2)+X(r2.left+r2.width/2))/2)+'px';
     }
-    for(let i=0;i<6;i++){
+    for(let i=0;i<FAF_NB;i++){
       const c1=$('fafTd'+i), c2=$('fafTd'+(i+1)), b=$('fafB'+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect(), rb=b.getBoundingClientRect();
       const xa=X(r1.left+r1.width*0.62), ya=Y(r1.bottom)+2, xb=X(rb.left)-2, yb=Y(rb.top+rb.height/2);
@@ -39876,12 +39878,12 @@ function renderFafTest(){
       +'</div>';
   } else if(P==='tab'){
     h+='<p class="faf-titre">● Tableau de valeurs :</p><div class="faf-tabw" id="fafTabW"><table class="faf-tab"><tr><th><i>x</i></th>';
-    FAF_X.forEach(function(x){ h+='<td class="faf-tx">'+fafNb(x)+'</td>'; });
+    FAF_XT.forEach(function(x){ h+='<td class="faf-tx">'+fafNb(x)+'</td>'; });
     h+='</tr><tr><th>'+fafFxH(q)+'</th>';
-    FAF_X.forEach(function(x,i){ h+='<td id="fafTd'+i+'"><div class="faf-cel">'+fafProdH(q, fafIn('faf-x'+i,'la valeur de x à remplacer dans la colonne '+fafNb(x)))+'</div>'
+    FAF_XT.forEach(function(x,i){ h+='<td id="fafTd'+i+'"><div class="faf-cel">'+fafProdH(q, fafIn('faf-x'+i,'la valeur de x à remplacer dans la colonne '+fafNb(x)))+'</div>'
       +'<div class="faf-cel">= '+fafIn('faf-y'+i,'l’image de '+fafNb(x),'faf-eq')+'</div></td>'; });
     h+='</tr></table><div class="faf-bulles">';
-    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="fafB'+i+'">+ '+fafIn('faf-d'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    for(let i=0;i<FAF_NB;i++) h+='<span class="faf-bul" id="fafB'+i+'">+ '+fafIn('faf-d'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_XT[i])+' et x = '+fafNb(FAF_XT[i+1]),'faf-dd')+'</span>';
     h+='</div></div>';
   } else if(P==='ant'){
     h+=fafTableauLu(q,-1)
@@ -40042,7 +40044,7 @@ function ctxFaf(q){
   const tab=FAF_X.map(function(x){ return 'f('+x+') = '+fafF(q,x); }).join(', ');
   let c='L’élève étudie la fonction affine f(x) = '+fafExprT(q)+' en suivant l’exemple d’une fiche de cours, une partie par question. Partie en cours : '+FAF_TITRES[P]+'. ';
   if(P==='def') c+='Il choisit le mot « affine » et écrit le coefficient directeur a et l’ordonnée à l’origine b (des flèches partent de a et de b dans l’expression). ';
-  else if(P==='tab') c+='Il complète le tableau de valeurs de x = −3 à 3, chaque case sous la forme « a × … + b = … », puis, sous le tableau, des bulles « + … » : f(x) augmente toujours du même nombre d’une colonne à la suivante. ';
+  else if(P==='tab') c+='Il complète le tableau de valeurs de x = 0 à 3 (abscisses positives ou nulles seulement), chaque case sous la forme « a × … + b = … », puis, sous le tableau, des bulles « + … » : f(x) augmente toujours du même nombre d’une colonne à la suivante. ';
   else if(P==='ant') c+='Il lit l’antécédent de '+k+' dans le tableau, puis résout '+fafExprT(q)+' = '+k+' comme sur la fiche : le terme b entouré passe de l’autre côté du « = » en changeant de signe, on calcule, puis a va au dénominateur. ';
   else if(P==='gra') c+='Il place les sept points du tableau de valeurs, colonne par colonne, sur un repère ; un point faux est rouge et il doit le reprendre. Puis il dit que la représentation graphique est une droite. ';
   else if(P==='tsv') c+='Il complète, à l’aide de la droite, le tableau de variation (une flèche) et de signes (la valeur où f(x) s’annule, les signes de part et d’autre). ';

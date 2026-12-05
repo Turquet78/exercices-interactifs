@@ -605,3 +605,22 @@ reprend `eagtF(q)` (l'écriture de l'énoncé) en tête de `#eagtExpr`, suivie
 d'un « = » — même span, donc le « = » ne se sépare pas de la fraction.
 Contrôle : « 11 quatervicies » du banc navigateur, « au 9.8, l'expression de
 l'énoncé s'écrit devant celle à compléter ».
+
+## Le tableau de valeurs du 9.3 : les abscisses positives ou nulles (Première v516, décembre 2026)
+
+Demande de Turquet : « dans le 9.3 question deux, ne faire un tableau que
+pour les abscisses de x positives ou nulles ». La question 2 (`faf`, partie
+`tab`) va de x = 0 à 3 : quatre colonnes, trois bulles « + … » (`FAF_XT`,
+`FAF_NB`) ; la recopie des écarts, le tracé des pointillés et le juge les
+suivent. `FAF_X` (−3 à 3) ne change pas ailleurs : le tableau lu des
+questions 3 et 4, les sept points du repère et le tirage de l'antécédent.
+
+Dans la même demande, pour le 9.2 : « on n'est pas obligé de remplir les
+cases de h et l sur le dessin, et pas obligé de mettre 1 au dénominateur » —
+déjà en ligne depuis la v510 et la v513 (plus haut). Revérifié dans Chromium
+au 9.2 même, en entraînement et en soutien, au clic de « Vérifier » : l = 1,
+l et h vides, les deux dénominateurs vides — un point, aucune case rouge,
+aucune boîte « cases vides ».
+
+Contrôle : « 11 tervicies » du banc navigateur, « au 9.3, le tableau de
+valeurs de la question 2 ne prend que x = 0, 1, 2, 3… ».
