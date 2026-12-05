@@ -193,3 +193,90 @@ Relecture de Turquet sur la page en ligne, le PDF à côté :
   resserrait et la flèche passait sous la liste. Les listes des schémas ont
   une largeur en `em`. Et `justify-content:safe center` : un centrage simple
   dans une boîte qui défile coupe le début du tableau sur téléphone.
+
+## Formats de fichiers et métadonnées (Seconde, 10.2.2, décembre 2026)
+
+**D'où il vient.** Demande de Turquet, sur la fiche PDF « Thème II : données
+structurées — Chapitre 1 : format de fichier et métadonnées » (deux pages
+élève, deux corrigées) : « fais un exercice comme le 10.2.1 avec le PDF
+joint. Il y aura un bouton indice à côté des champs de réponses qui peut
+donner l'accès à une recherche internet. L'élève ne peut pas coller du texte
+dans les champs de saisie de cet exercice. Pour les descripteurs, le bouton
+indice rappellera avec des mots simples la définition d'un descripteur avec un
+exemple. Pour les questions 3 et 4, on donnera des indices quand l'élève se
+trompera dans le tableau ou dans les répertoires. Pour la question 2 b),
+vérifier que l'adresse internet permette de répondre aux questions, sinon en
+trouver une autre. La vidéo sera incrustée dans l'exercice comme dans le
+10.2.1. »
+
+| | kind | identifiant | ce que fait l'élève |
+|---|---|---|---|
+| 10.2.2 | `snf` | `snt-formats-metadonnees` | la fiche entière : 4 extensions, descripteurs et valeurs, la table 4 × 3, un CSV et un JSON à écrire, 5 + 4 métadonnées, les 3 métadonnées d'un fichier de data.gouv.fr |
+
+**Le moteur du 10.2.1, tel quel** : une feuille, « Valider ma feuille » à
+volonté, une note sur 20 par un juge local, la correction de ce qui manque à
+90 % de réponses justes (40 sur 44), « Terminer et enregistrer ma note ». Les
+classes `.snh-*` servent aux deux ; `.snf-*` n'ajoute que ce qui est neuf. Les
+saisies vivent dans `test.snfRep` (la reprise les rend). La note est
+PONDÉRÉE : une case de la table compte 0,5, chaque autre réponse 1 ; le CSV
+compte cinq réponses (la ligne des descripteurs, une par aliment), le JSON
+cinq (l'enveloppe, un objet par aliment) — une ligne ou un objet à deux
+valeurs justes sur trois vaut la moitié.
+
+**Les groupes sont SANS ORDRE** : descripteurs, valeurs du nom, métadonnées
+d'un courriel et d'une photo — chaque case prend le premier attendu libre
+qu'elle porte (`snfEnsemble`), la correction donne à chaque case fausse un
+attendu manquant. La table lit l'ordre de ses colonnes sur sa ligne de titres,
+et l'ordre de ses lignes sur les noms : l'élève qui écrit « adresse » en
+première colonne n'est pas compté faux.
+
+**Les indices d'erreur** (questions 3 et 4) sont écrits par le juge, sous la
+table et sous chaque répertoire, à chaque validation et quel que soit le
+score — JAMAIS la valeur attendue : « une valeur est dans la mauvaise
+colonne », « un numéro de téléphone a 10 chiffres, tu en as écrit 9 », « il
+faut 3 valeurs séparées par des « ; » », « les accolades ne vont pas par
+paires : tu en as ouvert 5 et fermé 4 », « entre deux objets, il faut une
+virgule », « entre un descripteur et sa valeur, il faut deux-points ». Le
+JSON passe par un analyseur TOLÉRANT (`snfJetons`) : un `JSON.parse` aurait
+refusé la notation de la fiche elle-même (apostrophes simples, objets entre
+`{ }` sans crochets) et n'aurait rien su dire de la faute. Il accepte les
+apostrophes et guillemets de toutes sortes (le clavier d'une tablette écrit
+’), les crochets `[ ]` du JSON strict, un nombre sans guillemets ; le CSV
+accepte « ; » ou « , », guillemets ou non, « Calories pour 100g ».
+
+**Le bouton « 💡 Indice »** est à côté de chaque question (un par extension,
+un par question, un par répertoire, un par métadonnée du b)) : un texte en
+mots simples, et un lien « 🔎 Chercher sur Internet » vers Qwant, la requête
+écrite. Celui des descripteurs donne la définition et un exemple pris HORS de
+la fiche (un tableau de notes : prénom, matière, note). Ceux de l'auteur et de
+la date ouvrent, au besoin, la fenêtre « Propriétés » de la fiche
+(`snt-meta-proprietes.webp`) — pour l'élève sur tablette qui ne peut pas
+faire un clic droit ; elle reste repliée derrière un `<details>`.
+
+**Le collage est refusé** dans toutes les cases de l'écran (`snfSansCollage` :
+`paste`, `drop` et `beforeinput` d'insertion par collage, en capture sur
+l'hôte) ; un message dit pourquoi sous la case, puis s'efface. L'aide par IA
+reçoit la consigne de ne pas donner de réponse à recopier.
+
+**L'adresse du b), vérifiée le 5 décembre 2026.** Celle de la fiche
+(`data.gouv.fr/fr/datasets/frequentation-et-films-en-salle/`) redirige vers
+« Fréquentation des salles de cinéma »
+(`data.gouv.fr/datasets/frequentation-des-salles-de-cinema`), que la page
+cite directement. Le fichier qu'on y télécharge (un .xlsx du CNC) a été ouvert :
+`dc:creator` CNC, `dcterms:created` 2000-11-02 — les deux réponses de la fiche
+tiennent. Sa TAILLE, non : 374 Ko sur la fiche, 436 623 octets (426 Ko) en
+décembre 2026 — le CNC le met à jour chaque année. Le juge accepte une
+fourchette (`SNF_TAILLE_MIN` 330 Ko, `SNF_TAILLE_MAX` 540 Ko), l'unité
+exigée, octets et Mo convertis ; l'indice prévient que la taille change.
+**À revoir si le fichier grossit au-delà** : relire `docProps/core.xml` du
+fichier et la taille servie.
+
+**La vidéo** (Le Monde, « Comment les métadonnées permettent de vous
+surveiller (expliqué en patates) », Dailymotion `x2u0rj1`, 4 min 55,
+`allow_embed` vrai selon l'API de Dailymotion) se joue dans le cadre à cliquer
+du 10.2.1 (`snhVideoHTML`, lecteur `dailymotion.com/embed/video/…`), avec son
+QR code REGÉNÉRÉ (`snt-qr-metadonnees.webp`, relu par le décodeur d'OpenCV) et
+le lien vers Dailymotion. Les deux dessins du a) sont découpés de la page 2
+(élève, traits vides) à 300 dpi : `snt-meta-courriel.webp`,
+`snt-meta-photo.webp`, les cases posées de part et d'autre comme au bout des
+traits (une grille ; sur téléphone, sous le dessin).
