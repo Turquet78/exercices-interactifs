@@ -10758,7 +10758,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=785;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=786;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -98105,9 +98105,9 @@ function snfHTML(){
     +'<div class="snf-ligne"><span class="snf-lab">Les descripteurs sont :</span>'+liste('snf-desc-',3,'un descripteur')+'</div>'
     +'<p class="snh-p snf-q"><b>2.</b> Quelles sont les différentes valeurs du descripteur : nom ? '+snfIndiceBtn('val')+'</p>'+snfIndiceBoite('val')
     +'<div class="snf-ligne"><span class="snf-lab">Les différentes valeurs sont :</span>'+liste('snf-val-',3,'une valeur du descripteur nom')+'</div>'
-    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON. '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
+    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON (voir l’exemple du tableau de la question 4). '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
     +'<div class="snf-tabhost">'+tab+'</div><div class="snf-erreurs" id="snf-err-table" hidden></div>'
-    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON.</p>'
+    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON, en vous aidant des exemples plus haut de fichiers CSV et JSON.</p>'
     +'<table class="snf-tab snf-alim"><tr><th>Aliment</th><th>Nutrinote</th><th>Calories pour 100g</th></tr>'
       +SNF_ALIMENTS.map(function(x){ return '<tr><td>'+esc(x.a)+'</td><td>'+x.n+'</td><td>'+x.c+'</td></tr>'; }).join('')+'</table>'
     +'<div class="snf-reps snf-ecrire"><div><p class="snf-rt">Répertoire au format CSV '+snfIndiceBtn('csv')+'</p>'+snfIndiceBoite('csv')
