@@ -246,7 +246,7 @@ accepte « ; » ou « , », guillemets ou non, « Calories pour 100g ».
 
 **Le bouton « 💡 Indice »** est à côté de chaque question (un par extension,
 un par question, un par répertoire, un par métadonnée du b)) : un texte en
-mots simples, et un lien « 🔎 Chercher sur Internet » vers Qwant (Google depuis la v786), la requête
+mots simples, et un lien « 🔎 Chercher sur Internet » vers Qwant (Google depuis la v787), la requête
 écrite. Celui des descripteurs donne la définition et un exemple pris HORS de
 la fiche (un tableau de notes : prénom, matière, note). Ceux de l'auteur et de
 la date ouvrent, au besoin, la fenêtre « Propriétés » de la fiche
@@ -325,7 +325,7 @@ condition `k===0` héritée d'un `slice` qui l'avait déjà retirée) — l'indi
 redemandait la Gaufre déjà écrite, et le juge ne signalait pas un premier
 aliment inconnu. Les deux sont corrigés.
 
-### Puis la vidéo du 10.2.2 a quitté son cadre, et l'indice est passé à Google (v786, décembre 2026)
+### Puis la vidéo du 10.2.2 a quitté son cadre, et l'indice est passé à Google (v787, décembre 2026)
 
 Signalement de Turquet (Firefox) : le cadre de la vidéo affichait « Forbidden »
 sur fond noir. L'ancienne adresse `dailymotion.com/embed/video/x2u0rj1`
