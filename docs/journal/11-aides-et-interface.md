@@ -970,7 +970,7 @@ banc à la date du jour ne le voit jamais ; c'est la copie à saison forcée qui
 le mesure.
 
 **Puis le décor de NOËL, en Seconde, sur le même modèle (demande de Turquet,
-décembre 2026, v788).** « Il fonctionnera de la même façon que pour Halloween,
+décembre 2026, v789).** « Il fonctionnera de la même façon que pour Halloween,
 avec un bouton pour l'enlever ou le remettre ». Script `#decor-noel`, juste
 après `#decor-halloween` : allumé du 1er au 25 décembre INCLUS, rien à retirer
 ensuite ; le bouton 🎄 de l'en-tête l'éteint ou le rallume, le choix est retenu
