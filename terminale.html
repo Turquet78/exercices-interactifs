@@ -934,7 +934,8 @@
   #scr-lbr .lbr-sym:hover{background:#eaf1ff}
   #scr-lbr .lbr-ind-btn{border-color:#d97706;color:#92400e}
   .lbr-binom-b{display:inline-flex;align-items:center;gap:1px;line-height:1}
-  .lbr-binom-b>span{display:inline-flex;flex-direction:column;font-size:.72em;line-height:1.05;padding:0 1px}
+  .lbr-binom-b>span:not(.par-case){display:inline-flex;flex-direction:column;font-size:.72em;line-height:1.05;padding:0 1px}
+  .lbr-binom-b>.par-case.lbr-par-b{font-size:1.5em;margin:0;top:0;color:inherit}
   #scr-lbr .dexp2-sheet.lbr-sheet{margin:4px 0 6px;min-height:2.6em}
   #scr-lbr .lbr-sheet.ok{border-color:var(--blue)}
   #scr-lbr .lbr-sheet.bad{border-color:var(--red)}
@@ -37880,7 +37881,7 @@ function lbrCorrection(q, key){
 /* ---- l'écran ---- */
 const lbrFeuilles={};
 const LBR_SYM=[['≤','\\le','inférieur ou égal'],['≥','\\ge','supérieur ou égal'],['≈','\\approx','environ égal'],
-  ['<span class="lbr-binom-b" aria-hidden="true">(<span><i>n</i><i>k</i></span>)</span>','\\binom{#0}{#?}','combinaison : n en haut, k en bas']];
+  ['<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span>','\\binom{#0}{#?}','combinaison : n en haut, k en bas']];
 function lbrOutils(key, indice){
   return '<div class="lbr-outils" role="group" aria-label="symboles">'
     +LBR_SYM.map(function(s, i){ return '<button type="button" class="lbr-sym" onmousedown="event.preventDefault()" onclick="lbrSymbole(\''+key+'\','+i+')" aria-label="écrire '+s[2]+'" title="'+s[2]+'">'+s[0]+'</button>'; }).join('')
@@ -37988,7 +37989,7 @@ function renderLBR(){
   $('lbrActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLBR()">Vérifier</button>';
   $('lbrPrompt').innerHTML=C.intro(q)
     +'<span class="lbi-mode">Rédige chaque réponse dans sa feuille : <b>Entrée</b> ajoute une ligne, la barre d’espace écrit une espace. Les boutons ≤, ≥, ≈ et '
-    +'<span class="lbr-binom-b" aria-hidden="true">(<span><i>n</i><i>k</i></span>)</span> écrivent dans la ligne où tu es (ils sont aussi sur le clavier à l’écran). '
+    +'<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span> écrivent dans la ligne où tu es (ils sont aussi sur le clavier à l’écran). '
     +'Les boutons 📘 et 🧮 ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
   $('lbrPartA').innerHTML=lbrPartieAHTML(q);
   $('lbrPartB').innerHTML=lbrPartieBHTML(q);
