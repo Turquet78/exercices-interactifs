@@ -2046,3 +2046,27 @@ garde existant « le contrôle a des cases à mesurer ». Avant : `rgb(30, 42,
 74)` ; après : `rgba(0, 0, 0, 0)`. Ce qu'aucun banc ne voit : le dessin
 lui-même — le Chromium de banc respecte le découpage et ne montrait rien ;
 seule la tablette tranche.
+
+**Dans la fenêtre flottante de l'ordinateur, la couche des lettres coupait ses
+touches — aux trois niveaux (décembre 2026).** Signalé par Turquet sur le 6.4.2
+de la Terminale, capture à l'appui : « le clavier C virtuel coupe certains
+caractères ou symboles ». Mesuré dans un Chromium à 1280 × 900 : la fenêtre
+`#kbwin` fait 460 px, et la rangée la plus large de la couche des lettres
+(« ⇧ w x c v b n ' : espace clavier A ») compte treize unités — les touches
+tombaient à 24 px, et « ⇧ », « espace », « clavier A » (« clavier B » en
+Seconde et en Première), « ⌫ », « ⏎ » débordaient de leur touche
+(`scrollWidth` > `clientWidth`). En Seconde et en Première, un second défaut
+s'y ajoutait : MathLive fixe `--_keyboard-height` d'après la couche montrée à
+l'ouverture — le clavier A à TROIS rangées —, et la quatrième rangée des
+lettres (les signes `< > ≤ ≥ …`) sortait par le bas de la fenêtre. Remède, à
+l'identique dans les trois pages : la fenêtre s'élargit à 680 px tant que la
+couche des lettres est montrée (`#kbwin:has(.MLK__layer.is-visible[id$="-lettres"])`,
+borné à la largeur de l'écran), ses touches perdent leur rembourrage
+horizontal (2 px) ; un `MutationObserver` sur la fenêtre relève la hauteur du
+clavier quand la couche visible déborde de la plaque, et ramène dans l'écran
+une fenêtre déplacée près du bord droit que l'élargissement ferait sortir.
+Ce qu'un banc voit : la section 11 decies du banc navigateur ouvre l'exercice
+témoin sur un ordinateur, le clavier en fenêtre, passe aux lettres, et exige
+que chaque touche tienne dans la fenêtre avec son libellé entier (« dans la
+fenêtre flottante de l'ordinateur, chaque touche de la couche des lettres
+tient entière »). Avant : cinq touches coupées par niveau ; après : aucune.

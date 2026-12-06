@@ -20789,6 +20789,55 @@ if(require.main === module) (async () => {
           s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
+      /* LA COUCHE DES LETTRES DANS LA FENÊTRE FLOTTANTE DE L'ORDINATEUR
+         (décembre 2026, 6.4.2 de la Terminale : « le clavier C virtuel coupe
+         certains caractères »). Dans la fenêtre de 460 px, la rangée de treize
+         unités donnait des touches de 24 px : « ⇧ », « espace », « clavier A »
+         sortaient de leur touche, aux trois niveaux ; en Seconde et en
+         Première, la quatrième rangée (les signes) sortait en plus par le bas,
+         la hauteur restant celle du clavier A à trois rangées. On ouvre
+         l'exercice témoin sur un ordinateur, le clavier en fenêtre, on passe
+         aux lettres, et chaque touche doit tenir dans la fenêtre et garder
+         son libellé entier. */
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      if(await connecter(s.page) !== 'scr-space'){
+        ignorer('dans la fenêtre flottante, la couche des lettres tient entière', 'connexion impossible');
+      } else {
+        await s.page.evaluate(i => openTest(i), exo);
+        await s.page.waitForTimeout(300);
+        await s.page.evaluate(() => {
+          const b = [...document.querySelectorAll('#modeChoices button')]
+            .find(x => (x.getAttribute('onclick') || '').indexOf("train") >= 0);
+          if(b) b.click();
+        });
+        await s.page.waitForTimeout(900);
+        const bilan = await s.page.evaluate(async KL => {
+          const pause = ms => new Promise(r => setTimeout(r, ms));
+          const mf = document.querySelector('.screen.on math-field'); if(!mf) return { raison: 'aucun champ mathématique sur l\'écran' };
+          mf.focus(); await pause(500);
+          const vk = window.mathVirtualKeyboard; if(!vk) return { raison: 'pas de clavier MathLive' };
+          if(!vk.visible) toggleKB();
+          const win = document.getElementById('kbwin');
+          const caps = () => [...(win ? win.querySelectorAll('.MLK__layer.is-visible .MLK__rows > .MLK__row > *') : [])]
+            .filter(el => { const q = el.getBoundingClientRect(); return q.width > 2 && q.height > 2; });
+          const nom = el => [...el.childNodes].filter(n => !(n.classList && n.classList.contains('MLK__shift'))).map(n => n.textContent).join('').trim();
+          let versC = null; const t0 = Date.now();
+          while(!versC && Date.now() - t0 < 4000){ versC = caps().find(el => nom(el) === KL.versC); if(!versC) await pause(150); }
+          if(!win || !win.classList.contains('open')) return { raison: 'le clavier ne s\'ouvre pas en fenêtre flottante' };
+          if(!versC) return { raison: 'aucune touche « ' + KL.versC + ' » dans la fenêtre' };
+          versC.click(); await pause(600);
+          const lettres = caps(); if(!lettres.some(el => nom(el) === 'a')) return { raison: 'la touche « ' + KL.versC + ' » ne mène pas aux lettres' };
+          const w = win.getBoundingClientRect();
+          const fautes = lettres.filter(el => { const q = el.getBoundingClientRect();
+            return q.left < w.left - 1 || q.right > w.right + 1 || q.bottom > w.bottom + 1 || el.scrollWidth > el.clientWidth + 1; })
+            .map(el => (nom(el) || el.className.replace(/\s+/g, '.')) + ' (' + Math.round(el.getBoundingClientRect().width) + ' px)');
+          return { n: lettres.length, fautes, w: Math.round(w.width) };
+        }, KL);
+        verifier('dans la fenêtre flottante de l\'ordinateur, chaque touche de la couche des lettres tient entière',
+          !bilan.raison && bilan.n >= 40 && bilan.fautes.length === 0,
+          bilan.raison || (bilan.n < 40 ? bilan.n + ' touches seulement' : 'fenêtre de ' + bilan.w + ' px, coupées : ' + bilan.fautes.slice(0, 6).join(', ')));
+      }
+      await s.nav.close(); s = null;
     }
 
     /* ---- 11 undecies. Sur le schéma des évolutions successives, le mot s'écrit au clavier B ----

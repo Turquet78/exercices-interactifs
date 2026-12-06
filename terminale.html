@@ -1873,6 +1873,14 @@ math-field.dexp-mf.lim-mf[disabled]{opacity:.5;}
 .kbwin-bar:active{cursor:grabbing}
 .kbwin-close{border:none;background:transparent;cursor:pointer;color:var(--ink-soft);font-size:14px;padding:2px 6px}
 #kbwin .ML__keyboard{position:relative !important;transform:none !important;height:var(--_keyboard-height,auto);}
+/* LA COUCHE DES LETTRES DANS LA FENÊTRE FLOTTANTE (décembre 2026, 6.4.2 de la
+   Terminale : « le clavier C virtuel coupe certains caractères »). Sa rangée
+   de treize unités tenait dans 460 px avec des touches de 24 px : « ⇧ »,
+   « espace » et « clavier A » sortaient de leur touche, aux trois niveaux.
+   La fenêtre s'élargit tant que cette couche est montrée, et ses touches
+   perdent leur rembourrage horizontal. */
+#kbwin:has(.MLK__layer.is-visible[id$="-lettres"]){width:680px;max-width:calc(100vw - 16px);}
+#kbwin .MLK__layer[id$="-lettres"] .MLK__rows > .MLK__row > *{padding-left:2px;padding-right:2px;}
 #kbhelp{position:fixed;right:24px;top:24px;z-index:3200;width:360px;max-width:calc(100vw - 32px);display:none;background:#fff;
   max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);
   border:1px solid var(--grid);border-radius:12px;box-shadow:0 18px 50px -18px rgba(15,23,42,.45);overflow:hidden;}
@@ -5244,7 +5252,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=566;
+const APP_VERSION=567;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -52309,6 +52317,30 @@ function setupKeyboard(){
       });
       bar.addEventListener("pointerup", ()=>{ drag = null; });
       win.querySelector(".kbwin-close").addEventListener("click", toggleKB);
+      /* LA COUCHE DES LETTRES DANS LA FENÊTRE FLOTTANTE (décembre 2026) :
+         MathLive fixe la hauteur du clavier d'après la couche montrée à
+         l'ouverture — trois rangées en Seconde et en Première — et la couche
+         des lettres en a quatre : sa rangée des signes sortait par le bas.
+         La hauteur suit donc la couche visible. Et la fenêtre s'élargit sur
+         cette couche (CSS) : déplacée près du bord droit, on la ramène dans
+         l'écran. */
+      const kbwinAjuster = ()=>{ try {
+        const kb = win.querySelector(".ML__keyboard");
+        const rows = kb && kb.querySelector(".MLK__layer.is-visible .MLK__rows");
+        const plate = kb && kb.querySelector(".MLK__plate");
+        if(rows && plate){
+          const deborde = rows.getBoundingClientRect().bottom + 4 - plate.getBoundingClientRect().bottom;
+          if(deborde > 1) kb.style.setProperty("--_keyboard-height", Math.ceil(kb.getBoundingClientRect().height + deborde) + "px");
+        }
+        if(win.style.left && win.style.left !== "auto"){
+          const r = win.getBoundingClientRect();
+          if(r.right > window.innerWidth - 8) win.style.left = Math.max(0, window.innerWidth - 8 - r.width) + "px";
+        }
+      } catch(e) {} };
+      try {
+        new MutationObserver(()=>requestAnimationFrame(kbwinAjuster))
+          .observe(win, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      } catch(e) {}
       vk.addEventListener("virtual-keyboard-toggle", ()=>{ win.classList.toggle("open", vk.visible); });
     }
     /* fenetre independante : raccourcis clavier */
