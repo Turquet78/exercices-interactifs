@@ -1755,6 +1755,8 @@ body .sp-eqcol math-field.dexp-mf.sp-mfq{min-height:2.35em;}
 .lnph-q{margin:0 0 8px}
 .lnph-r:empty{display:none}
 .lnph-r{margin-top:10px}
+.lnph-img{display:block;max-width:150px;max-height:150px;margin-top:10px;border:1px solid #C9D3E8;border-radius:6px;background:#fff;cursor:zoom-in}
+.lnph-img.grand{max-width:100%;max-height:none;cursor:zoom-out}
 .lr-exemple{font-size:.88rem;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--grid);border-radius:0 8px 8px 0;padding:6px 10px;margin:0 0 8px;}
 .lr-exemple b{color:var(--ink);}
 .hint-souris{display:none;}
@@ -5244,7 +5246,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=566;
+const APP_VERSION=567;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -25182,11 +25184,28 @@ function lnPhotoHTML(){
     +'<p class="lnph-q">📷 Tu as rédigé sur ta feuille&nbsp;? Si tu le souhaites, dépose une <b>photo de ta rédaction</b>&nbsp;: l’IA te dira ce qui ne va pas ou ce qui manque. Tu as le droit de sauter des étapes.</p>'
     +'<button type="button" class="btn lnph-b" onclick="lnPhotoChoisir(this)">📷 Déposer une photo de ma rédaction</button>'
     +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de ma rédaction" onchange="lnPhotoEnvoyer(this)">'
+    +'<div class="lnph-v"></div>'
     +'<div class="lnph-r" aria-live="polite"></div></div>';
+}
+/* Sur tablette et téléphone (pointeur tactile), le clic ouvre directement
+   l'APPAREIL PHOTO arrière (capture="environment") — demande de Turquet,
+   décembre 2026 ; sur ordinateur, le choix d'un fichier, comme avant. */
+function lnPhotoTactile(){
+  try{ return !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches); }catch(e){ return false; }
 }
 function lnPhotoChoisir(b){
   const f=b&&b.parentNode?b.parentNode.querySelector('.lnph-f'):null;
-  if(f){ f.value=''; f.click(); }
+  if(!f) return;
+  if(lnPhotoTactile()) f.setAttribute('capture','environment'); else f.removeAttribute('capture');
+  f.value=''; f.click();
+}
+/* la photo envoyée, en vignette sous le bouton ; un toucher l'agrandit, un autre la rapetisse */
+function lnPhotoVignette(zone, data){
+  if(!zone) return;
+  zone.innerHTML='<img class="lnph-img" alt="ta photo envoyée (touche pour l’agrandir)" title="Touche pour agrandir ou rapetisser">';
+  const im=zone.firstChild;
+  im.src='data:image/jpeg;base64,'+data;
+  im.addEventListener('click', function(){ im.classList.toggle('grand'); });
 }
 /* réduite à LN_PHOTO_PX de côté, sur fond blanc, en JPEG : quelques centaines de Ko */
 function lnPhotoReduire(fichier){
@@ -25219,6 +25238,7 @@ async function lnPhotoEnvoyer(inp){
   try{
     let data='';
     try{ data=await lnPhotoReduire(fichier); }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
+    lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), data);
     const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref, image:data, media_type:'image/jpeg', balises:true } });
     if(r.error) throw r.error;
     const d=r.data;

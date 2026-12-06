@@ -1023,3 +1023,28 @@ modèle. Et la fonction DÉPLOYÉE : tant qu'elle n'est pas redéployée
 définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
+
+### Puis la photo en vignette, et l'appareil photo au doigt (v567)
+
+Demande de Turquet (6 décembre 2026) : « je souhaite voir la photo en petit à
+l'écran ; si on est sur tablette ou téléphone, l'appareil photo doit s'ouvrir
+quand on clique sur déposer photo ».
+
+**La vignette** (`lnPhotoVignette`) : la photo RÉDUITE, celle qui part à l'IA,
+s'affiche sous le bouton (150 px au plus de côté, `.lnph-img`) dès qu'elle est
+prête, avant la réponse ; un toucher l'agrandit à la largeur de l'encadré, un
+autre la rapetisse. Elle ne vit que dans l'écran : ni brouillon, ni base — un
+redessin de la question l'efface, comme la réponse.
+
+**L'appareil photo** : sur un pointeur tactile (`(pointer:coarse)`, la règle
+de la page pour la tablette), `lnPhotoChoisir` pose `capture="environment"`
+sur la case de fichier avant de l'ouvrir — le système ouvre directement
+l'appareil photo arrière, sans proposer la galerie ; sur ordinateur,
+l'attribut est retiré et le choix d'un fichier reste.
+
+**Essayé dans Chromium** : sur ordinateur, la case s'ouvre sans `capture` ;
+sur une tablette simulée (820 × 1180, toucher), `(pointer:coarse)` est vrai et
+la case s'ouvre avec `capture="environment"` ; la vignette fait 150 × 101 pour
+une photo 3000 × 2000, 744 px de large une fois agrandie. **Ce qu'aucun banc ne
+voit** : l'ouverture réelle de l'appareil photo d'une tablette — Chromium ne
+fait que recevoir l'attribut.
