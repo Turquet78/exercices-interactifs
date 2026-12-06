@@ -1023,3 +1023,111 @@ modèle. Et la fonction DÉPLOYÉE : tant qu'elle n'est pas redéployée
 définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
+
+### Puis « Aide synthèse », sous l'énoncé (Terminale v568)
+
+Demande de Turquet : « mettre le bouton synthèse sous l'énoncé, on
+l'appellera : aide synthèse ». Le bouton quitte l'en-tête de l'écran : il
+devient « 📘 Aide synthèse », dans un `.syn-sous` posé juste après l'élément
+`.enonce` de l'écran (`synLnPoser(sec)`, appelée par `show()`). L'énoncé d'un
+écran du thème 9 est un élément fixe dont seul le contenu change : le bouton,
+posé une fois, ne bouge plus d'une question à l'autre ; il est caché
+(`hidden`) si l'exercice ouvert n'est pas du thème 9 — deux exercices
+partagent parfois un écran (le 9.1.5 celui du 9.1.1, le 9.1.6 celui du
+9.1.4). Vu dans Chromium à 1280 et 390 px : sous l'énoncé dans les dix
+exercices, absent d'un exercice du thème 2. Le contrôle « 11 sexvicies »
+exige désormais le bouton visible, nommé « Aide synthèse », juste sous
+l'énoncé.
+
+### Puis la photo en vignette, et l'appareil photo au doigt (v569)
+
+Demande de Turquet (6 décembre 2026) : « je souhaite voir la photo en petit à
+l'écran ; si on est sur tablette ou téléphone, l'appareil photo doit s'ouvrir
+quand on clique sur déposer photo ».
+
+**La vignette** (`lnPhotoVignette`) : la photo RÉDUITE, celle qui part à l'IA,
+s'affiche sous le bouton (150 px au plus de côté, `.lnph-img`) dès qu'elle est
+prête, avant la réponse ; un toucher l'agrandit à la largeur de l'encadré, un
+autre la rapetisse. Elle ne vit que dans l'écran : ni brouillon, ni base — un
+redessin de la question l'efface, comme la réponse.
+
+**L'appareil photo** : sur un pointeur tactile (`(pointer:coarse)`, la règle
+de la page pour la tablette), `lnPhotoChoisir` pose `capture="environment"`
+sur la case de fichier avant de l'ouvrir — le système ouvre directement
+l'appareil photo arrière, sans proposer la galerie ; sur ordinateur,
+l'attribut est retiré et le choix d'un fichier reste.
+
+**Essayé dans Chromium** : sur ordinateur, la case s'ouvre sans `capture` ;
+sur une tablette simulée (820 × 1180, toucher), `(pointer:coarse)` est vrai et
+la case s'ouvre avec `capture="environment"` ; la vignette fait 150 × 101 pour
+une photo 3000 × 2000, 744 px de large une fois agrandie. **Ce qu'aucun banc ne
+voit** : l'ouverture réelle de l'appareil photo d'une tablette — Chromium ne
+fait que recevoir l'attribut.
+
+## Le bouton « 💡 Indice » aussi dans le mode « Avec les étapes » (9.2.1, 9.3.1, 9.3.2 — v570)
+
+Demande de Turquet (6 décembre 2026) : « dans les exercices 9.2.1, 9.3.1 et
+9.3.2, mettre un bouton indice aussi dans le mode avec étape, qui fonctionne
+comme le bouton indice du mode sans étape ».
+
+**Le même juge, pas un second.** `iseEtapesLignes` écrit chaque étape comme
+une ligne de feuille : son texte (le HTML de `A.lignes` mis en LaTeX par
+`iseHtmlTex` — `<sup>` en `^{…}`, × en `\times`), ses cases remplies de ce que
+l'élève y a écrit (`lndNombre` au 9.2.1, `lnrValeur` au 9.3.1 — la fraction
+n/d en `\frac`, l'exposant 1 vide lu e¹ = e —, au 9.3.2 les champs MathLive
+tels quels, une case de nombre réduite à son résultat), la case finale du
+9.2.1 en dernière ligne, les deux racines du 9.3.2 en deux lignes de la même
+étape. Puis `iseIndiceLND` / `iseIndiceEq` rendent l'indice, sur les étapes
+complètes jusqu'à la première qui ne l'est pas : la première étape fausse et
+pourquoi (écart « 2 ln 3 de trop », solution perdue ou en trop, faute
+reconnue), ou l'étape suivante et ce qu'elle donne. « La ligne 2 » s'y dit
+« l'étape 2 », et la ligne d'avant de l'étape 1 est l'énoncé.
+
+**Ce que le mode à cases sait de plus.** Les **cases** fausses de l'étape sont
+entourées d'orange, pas toute la rangée (`r.L.vise`) ; une étape qui reste
+vraie sans être celle qu'on attend (ln(10 × 1) pour ln(2 × 5)) est dite par le
+juge des étapes (`…VerdictsEtapes`) ; une case illisible ou un calcul faux
+dans une case (« 4 + 21 = 26 ») est nommé ; dans l'étape en cours, encore
+incomplète, une case déjà écrite et fausse s'entoure avant l'étape suivante.
+Le bouton est sous la dernière étape (`iseZone`), l'indice s'efface à la
+frappe (`iseBrancher` écoute le formulaire), disparaît à la vérification
+(`iseFermer`), et ne compte pas dans la note.
+
+**Un défaut du juge commun, trouvé en l'essayant** : après
+« e^(ln(4x − 7)) = e⁰ » (l'étape 1 du 9.3.1), l'étape suivante proposait de
+reprendre le ln des deux membres. `isePas` connaît désormais e^(ln X) = X
+(opération `eln`, e⁰ écrit 1) — la feuille « Sans étape » en profite.
+
+Essayé dans Chromium sur trois questions de chacun des trois exercices :
+étapes vides, début juste, tout juste, une case fausse, une case illisible,
+l'exposant 1 laissé vide, l'effacement à la frappe, la zone cachée après
+« Vérifier ».
+**Puis « S = {…} » a cessé d'être réclamé, et la photo s'est RECOPIÉE dans la
+feuille (v571, décembre 2026).** Deux demandes de Turquet sur le 9.3.1 :
+« il n'est pas obligatoire d'écrire S = {…} dans la résolution, surtout quand
+c'est une photo, car il dit que c'est obligatoire » ; puis « dans les exercices
+où il y a une photo, il faudrait compléter les champs de saisie avec ce que l'on
+voit sur la photo, en passant à la ligne si ce sont des calculs équivalents ».
+La feuille à l'écran n'exigeait déjà rien (`lnrJugerLigne` : « x = nombre »
+finit) ; c'était le modèle de la photo, à qui la consigne parlait de
+« conclusion manquante » et dont la référence finissait sur « S = {…} ». Deux
+remèdes, aux deux bouts : `PHOTO_SYS` (fonction Edge) dit la notation
+ensembliste FACULTATIVE — un contrôle de `tests/fonction-ia.js` le tient — et,
+parce que la fonction ne se met jamais à jour toute seule, la référence
+envoyée par la page le redit (`LN_PHOTO_SANS_S`, 9.3.1 et 9.3.2) et ne cite
+plus « S = {…} » : la règle vaut dès la publication.
+La transcription suit le même chemin : la consigne part avec la référence
+(`lnPhotoConsigneLignes`) — le modèle écrit, après ses remarques, la balise
+`@@LIGNES@@` puis les lignes de l'élève en LaTeX, une par étape, FIDÈLES,
+erreurs comprises ; `lnPhotoSeparer` les coupe du texte affiché (balises
+[OK]/[KO], `\( \)`, puces et ⟺ de tête retirés ; pour le 9.2.1, le « = » de
+tête), `lnPhotoPoser` les pose dans la feuille « Sans étape » de l'exercice
+ouvert (9.2.1, 9.3.1, 9.3.2, 9.3.3), une ligne de saisie chacune, et le
+brouillon de pause les garde (l'événement `input` de chaque ligne). Une
+feuille déjà écrite n'est jamais écrasée : un bouton « Les remplacer par ce
+qui est écrit sur la photo » le propose. Rien n'est jugé : « Vérifier » reste
+le geste de l'élève. Exécuté dans Chromium sur le 9.3.1 : quatre lignes
+recopiées, le brouillon les tient, le bouton remplace. **Ce qu'aucun banc ne
+voit** : la qualité réelle de la lecture d'une photo manuscrite par le modèle,
+et qu'il écrive bien la balise — sans elle, rien n'est recopié et la réponse
+reste celle d'avant.

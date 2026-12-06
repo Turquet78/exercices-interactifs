@@ -2469,6 +2469,8 @@
   .snh-partie{margin:6px 0 0;font-family:"Fredoka";font-weight:600;font-size:1.25rem;text-decoration:underline}
   .snh-p{margin:0;line-height:1.5}
   .snh-video{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,560px);aspect-ratio:16/9;margin:0 auto;border:3px dashed #8FA6E8;border-radius:14px;background:#EEF3FF;color:var(--blue-dark);font-family:"Fredoka";font-weight:600;font-size:1.15rem;text-align:center;padding:12px;cursor:pointer;user-select:none}
+  .snh-video-onglet{text-decoration:none}
+  .snh-video-onglet small{font-size:.8em;font-weight:500}
   .snh-video:hover,.snh-video:focus-visible{background:#E2EAFF;border-color:var(--blue);outline:none}
   .snh-video .snh-play{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;font-size:1.8rem;flex:0 0 auto}
   .snh-video.snh-joue{border-style:solid;padding:0;background:#000;cursor:default}
@@ -5871,6 +5873,71 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   .mast:has(> .hw-bascule) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
   @media (max-width:480px){ body.halloween .mast h1::after{content:none} }
   @media print{ body.halloween{background:#fff} body.halloween::before,.hw-ciel,.hw-bascule{display:none} }
+  /* ===== DÉCOR DE NOËL (demande de Turquet, décembre 2026) =====
+     Le jumeau du décor d'Halloween, sur le même modèle : allumé par le script
+     #decor-noel du 1er au 25 décembre inclus, sous body.noel ; l'élève
+     l'éteint ou le rallume par le bouton 🎄 de l'en-tête (choix retenu). Mêmes
+     limites, tenues EXPRÈS : aucune encre de verdict ne bouge (--blue, --red,
+     --green restent — les boutons d'action passent en vert sapin, jamais en
+     rouge, qui dirait « faux ») ; aucun positionnement ne bouge — la neige
+     tombe SOUS la page (z-index:-1), le reste est fond et couleur. Le décor est
+     CLAIR (un ciel d'hiver) : les cadres au marqueur restent tracés et ce qui
+     s'écrit hors des cadres garde son encre. */
+  body.noel{
+    --nl-sapin:#1E6B43; --nl-sapin-f:#124A2D; --nl-rouge:#C0392B; --nl-or:#D9A21B;
+    background-color:#EAF2FB;
+    background-image:
+      radial-gradient(ellipse 60% 22% at 15% 104%, #fff 0 98%, transparent 100%),
+      radial-gradient(ellipse 55% 18% at 80% 106%, #fff 0 98%, transparent 100%),
+      linear-gradient(rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(180deg,#D7E7F7 0%,#F3F8FD 70%,#FFFFFF 100%);
+    background-size:auto,auto,28px 28px,28px 28px,auto;
+    background-attachment:fixed;
+  }
+  body.noel::before{
+    content:"🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄";
+    display:block;text-align:center;white-space:nowrap;overflow:hidden;
+    font-size:22px;letter-spacing:6px;padding:6px 0 4px;
+    background:repeating-linear-gradient(135deg,rgba(214,64,52,.32) 0 10px,rgba(255,255,255,.85) 10px 20px);
+    border-bottom:2px solid rgba(192,57,43,.35);
+  }
+  .noel-neige{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .noel-neige span{position:absolute;top:-40px;color:#fff;text-shadow:0 0 2px #5F86BA,0 0 7px rgba(95,134,186,.7);
+    font-size:24px;animation:nl-chute 14s linear infinite}
+  .noel-neige span:nth-child(1){left:4%}
+  .noel-neige span:nth-child(2){left:13%;font-size:17px;animation-duration:18s;animation-delay:-6s}
+  .noel-neige span:nth-child(3){left:22%;font-size:30px;animation-duration:16s;animation-delay:-11s}
+  .noel-neige span:nth-child(4){left:31%;font-size:19px;animation-duration:20s;animation-delay:-3s}
+  .noel-neige span:nth-child(5){left:42%;animation-duration:17s;animation-delay:-9s}
+  .noel-neige span:nth-child(6){left:53%;font-size:16px;animation-duration:22s;animation-delay:-14s}
+  .noel-neige span:nth-child(7){left:62%;font-size:27px;animation-duration:15s;animation-delay:-5s}
+  .noel-neige span:nth-child(8){left:71%;font-size:19px;animation-duration:19s;animation-delay:-12s}
+  .noel-neige span:nth-child(9){left:80%;animation-duration:16s;animation-delay:-2s}
+  .noel-neige span:nth-child(10){left:88%;font-size:17px;animation-duration:21s;animation-delay:-8s}
+  .noel-neige span:nth-child(11){left:95%;font-size:26px;animation-duration:18s;animation-delay:-15s}
+  .noel-neige span:nth-child(12){left:47%;font-size:15px;animation-duration:24s;animation-delay:-18s}
+  @keyframes nl-chute{from{transform:translate(0,0) rotate(0)}25%{transform:translate(14px,27vh) rotate(90deg)}
+    50%{transform:translate(-10px,54vh) rotate(180deg)}75%{transform:translate(12px,81vh) rotate(270deg)}
+    to{transform:translate(0,calc(100vh + 60px)) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .noel-neige{display:none} }
+  body.noel .mast h1::after{content:" 🎄"}
+  body.noel .btn-primary{background:var(--nl-sapin);box-shadow:0 6px 0 var(--nl-sapin-f)}
+  body.noel .btn-primary:hover{background:#26834F}
+  body.noel .btn-primary:active{box-shadow:0 2px 0 var(--nl-sapin-f)}
+  body.noel .exo-title .exo-num{background:var(--nl-rouge)}
+  .noel-bascule{font-size:20px;line-height:1;background:none;border:1.5px solid rgba(30,107,67,.6);border-radius:999px;padding:4px 9px;cursor:pointer;flex:none}
+  body:not(.noel) .noel-bascule{filter:grayscale(1);opacity:.6}
+  /* l'en-tête qui porte le bouton passe à la ligne plutôt que de déborder
+     (la leçon du bouton 🎃 sur un téléphone de 320 px), et sous 480 px le
+     titre rend son sapin */
+  .mast:has(> .noel-bascule){flex-wrap:wrap}
+  .mast:has(> .noel-bascule) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
+  /* et la guirlande se réduit à son liseré rayé : elle poussait « Sortie »
+     à 150 px du haut de l'écran (banc de la sortie, 390 px) */
+  @media (max-width:480px){ body.noel .mast h1::after{content:none}
+    body.noel::before{content:"";height:6px;padding:0} }
+  @media print{ body.noel{background:#fff} body.noel::before,.noel-neige,.noel-bascule{display:none} }
   /* Les SERPENTS D'HALLOWEEN du sous-thème « Input » (6.3) : un <figure>
      posé à côté du dessin de la fiche, caché hors décor, montré sous
      body.halloween ; le cadre du dessin passe alors à la ligne quand les
@@ -10766,7 +10833,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=788;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=791;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -66476,6 +66543,9 @@ function dvlExposant(el){
 }
 function dvlJuste(c, el){
   if(!el) return false;
+  /* le facteur −1 caché par le signe − (7.15) : « − » seul, l'écriture même
+     du signe, est accepté comme −1 */
+  if(c.moins && /^\(?[\-−–]\)?$/.test(String(el.value==null?'':el.value).replace(/\s+/g,''))) return true;
   const lu=dvlLit(el.value);
   if(!lu || lu.c!==c.att.c || lu.d!==c.att.d) return false;
   return !c.signe || lu.signe;
@@ -67663,7 +67733,8 @@ function dvmP(){ return test.kind==='dvs' ? 'dvs' : 'dvm'; }
 function dvmCases(q){
   const L=dvmLignes(q), cs=[], P=dvmP();
   if(P==='dvm') L.prods.forEach(function(p){
-    cs.push({id:P+'-f-'+p.i+'-1', bon:p.bonK, att:p.k, p:p, role:'k'});
+    /* la bulle rouge du « − » caché : « − » seul y vaut −1 (Turquet, décembre 2026) */
+    cs.push({id:P+'-f-'+p.i+'-1', bon:p.bonK, att:p.k, p:p, role:'k', moins:!!p.cache});
     cs.push({id:P+'-f-'+p.i+'-2', bon:p.bonF, att:p.f, p:p, role:'f'});
   });
   /* 7.16 : sans accolade, rien ne lie un terme développé à sa place — ils se
@@ -97804,6 +97875,13 @@ function snhJuge(c){
   return {c:c, el:el, vide:false, ok:ok, part:ok?1:p/2};
 }
 function snhVideoHTML(id, titre, src, lien, qr){
+  /* src vide : la vidéo refuse d'être montrée dans un cadre ailleurs que chez elle
+     (Dailymotion répond « Forbidden ») — le cadre devient un lien vers sa page. */
+  if(!src) return '<div class="snh-vbloc"><a class="snh-video snh-video-onglet" id="'+id+'" href="'+esc(lien)+'" target="_blank" rel="noopener"'
+    +' aria-label="Regarder la vidéo « '+esc(titre)+' » dans un nouvel onglet">'
+    +'<span class="snh-play">▶</span><span>Cliquer ici pour regarder la vidéo<br>« '+esc(titre)+' »<br><small>elle s’ouvre dans un nouvel onglet ↗</small></span></a>'
+    +'<div class="snh-qr"><img src="'+qr+'" alt="'+esc('un QR code qui ouvre la vidéo « '+titre+' »')+'" width="130" height="130">'
+    +'<span>ou scanner ce code avec un téléphone</span></div></div>';
   return '<div class="snh-vbloc"><div class="snh-video" id="'+id+'" role="button" tabindex="0" data-src="'+esc(src)+'" aria-label="Regarder la vidéo « '+esc(titre)+' »"'
     +' onclick="snhVideo(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();snhVideo(this);}">'
     +'<span class="snh-play">▶</span><span>Cliquer ici pour regarder la vidéo<br>« '+esc(titre)+' »</span></div>'
@@ -97998,10 +98076,12 @@ function ctxSnh(){
      mise à jour annuelle (374 Ko sur la fiche, 426 Ko en décembre 2026) : le
      juge accepte une fourchette (SNF_TAILLE_MIN, SNF_TAILLE_MAX, en Ko). */
 const SNF_CORRECTION_SEUIL=0.9, SNF_TAILLE_MIN=330, SNF_TAILLE_MAX=540;
-const SNF_VIDEO='https://www.dailymotion.com/embed/video/x2u0rj1?autoplay=1';
-const SNF_VIDEO_LIEN='https://www.dailymotion.com/video/x2u0rj1';
+/* le lecteur de Dailymotion répond 403 « Forbidden » à tout site non autorisé :
+   la copie YouTube (chaîne Daligo), choisie par Turquet, décembre 2026 */
+const SNF_VIDEO='https://www.youtube-nocookie.com/embed/f7dxkQmp3ns?autoplay=1&rel=0';
+const SNF_VIDEO_LIEN='https://www.youtube.com/watch?v=f7dxkQmp3ns';
 const SNF_DATAGOUV='https://www.data.gouv.fr/datasets/frequentation-des-salles-de-cinema';
-function snfCherche(q){ return 'https://www.qwant.com/?l=fr&q='+encodeURIComponent(q); }
+function snfCherche(q){ return 'https://www.google.com/search?hl=fr&q='+encodeURIComponent(q); }
 const SNF_FORMATS=[
   {k:'mp3', cor:'audio (de la musique, du son)', idees:[['audio','son','sonore','musique','music','chanson','mp3 audio']]},
   {k:'odt', cor:'texte (créé sous Open Office)', idees:[['texte','text','traitement de texte','document','writer','open office','openoffice','libre office','libreoffice']]},
@@ -98113,9 +98193,9 @@ function snfHTML(){
     +'<div class="snf-ligne"><span class="snf-lab">Les descripteurs sont :</span>'+liste('snf-desc-',3,'un descripteur')+'</div>'
     +'<p class="snh-p snf-q"><b>2.</b> Quelles sont les différentes valeurs du descripteur : nom ? '+snfIndiceBtn('val')+'</p>'+snfIndiceBoite('val')
     +'<div class="snf-ligne"><span class="snf-lab">Les différentes valeurs sont :</span>'+liste('snf-val-',3,'une valeur du descripteur nom')+'</div>'
-    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON. '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
+    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON (voir l’exemple du tableau de la question 4). '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
     +'<div class="snf-tabhost">'+tab+'</div><div class="snf-erreurs" id="snf-err-table" hidden></div>'
-    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON.</p>'
+    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON, en vous aidant des exemples plus haut de fichiers CSV et JSON.</p>'
     +'<table class="snf-tab snf-alim"><tr><th>Aliment</th><th>Nutrinote</th><th>Calories pour 100g</th></tr>'
       +SNF_ALIMENTS.map(function(x){ return '<tr><td>'+esc(x.a)+'</td><td>'+x.n+'</td><td>'+x.c+'</td></tr>'; }).join('')+'</table>'
     +'<div class="snf-reps snf-ecrire"><div><p class="snf-rt">Répertoire au format CSV '+snfIndiceBtn('csv')+'</p>'+snfIndiceBoite('csv')
@@ -102166,6 +102246,30 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   b.onclick=function(){ var on=!document.body.classList.contains('halloween'); poser(on);
     try{ localStorage.setItem('decor-halloween',on?'1':'0'); }catch(e){} };
   var mast=document.querySelector('.mast'); if(mast) mast.appendChild(b);
+  poser(choix!=='0');
+})();
+</script>
+<script id="decor-noel">
+/* Le décor de Noël (demande de Turquet, décembre 2026), jumeau de
+   #decor-halloween : allumé du 1er au 25 décembre inclus, sans rien à retirer
+   ensuite ; hors de ces dates, ce script ne pose rien du tout. Le bouton 🎄
+   de l'en-tête l'éteint ou le rallume, et le choix est retenu (localStorage,
+   enveloppé : une navigation privée le refuse sans bruit). */
+(function(){
+  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
+  if(!(m===12&&j<=25)) return;
+  var choix=null; try{ choix=localStorage.getItem('decor-noel'); }catch(e){}
+  var neige=document.createElement('div'); neige.className='noel-neige'; neige.setAttribute('aria-hidden','true');
+  neige.innerHTML=new Array(13).join('<span>❄</span>');
+  document.body.prepend(neige);
+  function poser(on){ document.body.classList.toggle('noel',on); neige.hidden=!on; }
+  var b=document.createElement('button'); b.type='button'; b.className='noel-bascule';
+  b.title='Décor de Noël'; b.setAttribute('aria-label','Allumer ou éteindre le décor de Noël'); b.textContent='🎄';
+  b.onclick=function(){ var on=!document.body.classList.contains('noel'); poser(on);
+    try{ localStorage.setItem('decor-noel',on?'1':'0'); }catch(e){} };
+  /* avant « Sortie », qui reste au bord droit de l'en-tête */
+  var mast=document.querySelector('.mast'), sortie=document.getElementById('userPill');
+  if(mast){ if(sortie&&sortie.parentNode===mast) mast.insertBefore(b,sortie); else mast.appendChild(b); }
   poser(choix!=='0');
 })();
 </script>
