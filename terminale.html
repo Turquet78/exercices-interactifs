@@ -24951,6 +24951,7 @@ function lnxJugerLigne(A, lx){
   Q.forEach(function(M){
     if(M.length<2){ ok=false; return; }
     const T=M.map(m=>lndLire(m));
+    if(!T.some(lnxAvecX)){ ok=false; return; }   /* « 0 = 0 » n'est pas une équation en x */
     for(let k=0;k+1<T.length && ok;k++){
       const l=T[k], r=T[k+1];
       if(l && r && !lnxAvecX(l) && !lnxAvecX(r)){ const a=lndEval(l,{}), b=lndEval(r,{}); if(!(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-9*(1+Math.abs(a)))) ok=false; }
