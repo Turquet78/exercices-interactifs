@@ -1102,3 +1102,32 @@ Essayé dans Chromium sur trois questions de chacun des trois exercices :
 étapes vides, début juste, tout juste, une case fausse, une case illisible,
 l'exposant 1 laissé vide, l'effacement à la frappe, la zone cachée après
 « Vérifier ».
+**Puis « S = {…} » a cessé d'être réclamé, et la photo s'est RECOPIÉE dans la
+feuille (v571, décembre 2026).** Deux demandes de Turquet sur le 9.3.1 :
+« il n'est pas obligatoire d'écrire S = {…} dans la résolution, surtout quand
+c'est une photo, car il dit que c'est obligatoire » ; puis « dans les exercices
+où il y a une photo, il faudrait compléter les champs de saisie avec ce que l'on
+voit sur la photo, en passant à la ligne si ce sont des calculs équivalents ».
+La feuille à l'écran n'exigeait déjà rien (`lnrJugerLigne` : « x = nombre »
+finit) ; c'était le modèle de la photo, à qui la consigne parlait de
+« conclusion manquante » et dont la référence finissait sur « S = {…} ». Deux
+remèdes, aux deux bouts : `PHOTO_SYS` (fonction Edge) dit la notation
+ensembliste FACULTATIVE — un contrôle de `tests/fonction-ia.js` le tient — et,
+parce que la fonction ne se met jamais à jour toute seule, la référence
+envoyée par la page le redit (`LN_PHOTO_SANS_S`, 9.3.1 et 9.3.2) et ne cite
+plus « S = {…} » : la règle vaut dès la publication.
+La transcription suit le même chemin : la consigne part avec la référence
+(`lnPhotoConsigneLignes`) — le modèle écrit, après ses remarques, la balise
+`@@LIGNES@@` puis les lignes de l'élève en LaTeX, une par étape, FIDÈLES,
+erreurs comprises ; `lnPhotoSeparer` les coupe du texte affiché (balises
+[OK]/[KO], `\( \)`, puces et ⟺ de tête retirés ; pour le 9.2.1, le « = » de
+tête), `lnPhotoPoser` les pose dans la feuille « Sans étape » de l'exercice
+ouvert (9.2.1, 9.3.1, 9.3.2, 9.3.3), une ligne de saisie chacune, et le
+brouillon de pause les garde (l'événement `input` de chaque ligne). Une
+feuille déjà écrite n'est jamais écrasée : un bouton « Les remplacer par ce
+qui est écrit sur la photo » le propose. Rien n'est jugé : « Vérifier » reste
+le geste de l'élève. Exécuté dans Chromium sur le 9.3.1 : quatre lignes
+recopiées, le brouillon les tient, le bouton remplace. **Ce qu'aucun banc ne
+voit** : la qualité réelle de la lecture d'une photo manuscrite par le modèle,
+et qu'il écrive bien la balise — sans elle, rien n'est recopié et la réponse
+reste celle d'avant.
