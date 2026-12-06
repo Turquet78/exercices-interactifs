@@ -335,11 +335,13 @@ redirige vers `geo.dailymotion.com/player.html?video=x2u0rj1`, qui répond
 Dailymotion l'est aussi (le lecteur générique ne sert plus les sites non
 autorisés ; il faudrait un « Player ID » d'un compte Dailymotion). L'API dit
 pourtant `allow_embed: true` : c'est elle qui avait trompé la première mise en
-place. `SNF_VIDEO` est vide : `snhVideoHTML` fait alors du cadre un LIEN vers
-la page Dailymotion, dans un nouvel onglet (`.snh-video-onglet`), QR code
-gardé. Une copie YouTube existe (« Les métadonnées expliquées en patates »,
-chaîne Daligo, `f7dxkQmp3ns`), mais ce n'est pas la chaîne du Monde : non
-retenue sans l'accord de Turquet.
+place. Le cadre joue désormais la copie YouTube (« Les métadonnées expliquées
+en patates », chaîne Daligo, `f7dxkQmp3ns`, en youtube-nocookie) — ce n'est
+pas la chaîne du Monde, Turquet l'a choisie en connaissance de cause. Le QR
+code, regénéré, ouvre `youtu.be/f7dxkQmp3ns` (relu par le décodeur d’OpenCV). Si `SNF_VIDEO` redevient vide,
+`snhVideoHTML` fait du cadre un LIEN vers la page de la vidéo, dans un nouvel
+onglet (`.snh-video-onglet`) : la porte de secours d'une vidéo qui refuse les
+cadres.
 
 Même signalement : la recherche Qwant de l'indice demandait plusieurs essais
 avant de partir (sa page anti-robots). `snfCherche` ouvre Google

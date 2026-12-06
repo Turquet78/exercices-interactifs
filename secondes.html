@@ -97999,10 +97999,10 @@ function ctxSnh(){
      mise à jour annuelle (374 Ko sur la fiche, 426 Ko en décembre 2026) : le
      juge accepte une fourchette (SNF_TAILLE_MIN, SNF_TAILLE_MAX, en Ko). */
 const SNF_CORRECTION_SEUIL=0.9, SNF_TAILLE_MIN=330, SNF_TAILLE_MAX=540;
-/* vide : le lecteur de Dailymotion (geo.dailymotion.com/player.html) répond 403 « Forbidden »
-   à tout site qui n'est pas autorisé — la vidéo s'ouvre dans un nouvel onglet (décembre 2026) */
-const SNF_VIDEO='';
-const SNF_VIDEO_LIEN='https://www.dailymotion.com/video/x2u0rj1';
+/* le lecteur de Dailymotion répond 403 « Forbidden » à tout site non autorisé :
+   la copie YouTube (chaîne Daligo), choisie par Turquet, décembre 2026 */
+const SNF_VIDEO='https://www.youtube-nocookie.com/embed/f7dxkQmp3ns?autoplay=1&rel=0';
+const SNF_VIDEO_LIEN='https://www.youtube.com/watch?v=f7dxkQmp3ns';
 const SNF_DATAGOUV='https://www.data.gouv.fr/datasets/frequentation-des-salles-de-cinema';
 function snfCherche(q){ return 'https://www.google.com/search?hl=fr&q='+encodeURIComponent(q); }
 const SNF_FORMATS=[
