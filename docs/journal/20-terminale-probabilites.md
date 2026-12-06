@@ -1238,6 +1238,9 @@ verte écrite en dessous.
   `kbVarsFor('loi-binomiale-redaction')`).
 - `mlFeuille` accepte `focusInitial:false` : sans quoi les neuf feuilles se
   volaient le curseur et la page descendait à la dernière.
+  La retouche est portée telle quelle en Première (v516) et en Seconde (v786) :
+  le banc principal y compare `mlFeuille` à celle de la Terminale au caractère
+  près, et l'action l'a vue diverger à la première poussée.
 - Reprise : les lignes vivent dans `test.lbrLignes`, la méthode dans
   `test.lbrMeth` (le brouillon range tout `test`).
 
