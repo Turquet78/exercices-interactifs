@@ -991,10 +991,19 @@ et, sous 480 px, le titre rend son sapin — la leçon du bouton 🎃 à 320 px.
 du jour, décor allumé — c'est l'inverse d'Halloween, livré en saison mais
 mesuré hors saison. Le 26 décembre, le script ne pose plus rien.
 Puis, le jour même : « la décoration doit être sur tout le site, les pages des
-trois niveaux aussi » — la Première (v518) et la Terminale (v572) reçoivent le
+trois niveaux aussi » — la Première (v519) et la Terminale (v572) reçoivent le
 même bloc de styles et le même script `#decor-noel`, copiés tels quels (les
 deux pages ont le même en-tête, `.mast`, `#userPill`, `#sortieLien`), et le
 portail (dépôt `site-maths`) le sien.
+Puis une ÉTOILE FILANTE (« qui traverse l'écran horizontalement ») et des
+GUIRLANDES sur les côtés (« clignotantes, mais pas gênantes pour la
+concentration des élèves »), les trois niveaux (Seconde v791) et le portail.
+Toutes deux SOUS la page (`z-index:-1`) : la première version de l'étoile
+volait par-dessus, et l'aperçu l'a montrée glissant sur le bouton 🎄 et à
+côté du titre — sous la page, elle ne passe plus sur aucune écriture. Les
+guirlandes ne clignotent pas : chaque moitié des ampoules s'allume et
+s'adoucit en 4 s (55 % → 100 %), l'autre à contretemps ; sous 600 px, la
+marge est trop étroite et elles touchaient les cadres — elles s'effacent.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
