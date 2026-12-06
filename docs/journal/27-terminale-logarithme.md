@@ -877,3 +877,39 @@ la case contient une fraction. Éprouvé dans Chromium : 4 cases justes sur 4,
 « −\frac{15}{-3}=5 ».
 
 **Puis l'éditeur ligne par ligne est redevenu le même aux trois niveaux** (Seconde v762, Première v491). La ligne `opts.espace` de `mlFeuille` n'avait été écrite qu'en Terminale : le contrôle « l’éditeur ligne par ligne est identique à celui de la Terminale » rougissait sur `main` pour la Première et la Seconde. La même ligne, commentaire compris, est recopiée dans les deux pages. Aucun exercice de ces deux niveaux ne passe `espace`, donc rien n'y change à l'écran.
+
+## La synthèse du logarithme népérien, et son bouton dans chaque exercice du thème (Terminale v562, décembre 2026)
+
+**La demande** (Turquet, avec sa fiche « Synthèses sur le logarithme
+népérien » en PDF) : « faire une feuille de synthèse à l'aide du pdf, en
+couleur et présentée au mieux, pour que les élèves puissent synthétiser les
+résultats ; faire un bouton Synthèse qui affichera cette page dans tous les
+exercices de la partie logarithme népérien ».
+
+**Le bouton** « 📘 Synthèse » se pose dans l'en-tête de l'écran (`show()`, à
+côté du numéro et du nom) pour tout exercice dont l'identifiant est dans le
+thème 9 de `THEMES` (`synLnDispo`) : un exercice ajouté demain au thème l'a
+sans rien déclarer, et aucun autre thème ne l'a.
+
+**La feuille** (`ouvrirSynLn`, `#synLn`, une surimpression construite au
+premier clic ; Échap, ✕ ou un clic hors de la carte la ferment) suit la fiche
+en cinq blocs de couleur : 1. les propriétés algébriques (bleu), 2. ln et exp
+réciproques et les valeurs à connaître (violet), 3. les dérivées (vert),
+4. les deux courbes et les quatre tableaux — variation et signe de eˣ et de
+ln x (orange), 5. les limites (rouge), avec un « À retenir ». Tout est écrit
+à la main en HTML et en SVG (fractions empilées, parenthèses `.par-case`,
+x en italique arrondi), sans MathLive ni réseau. Ajouts à la fiche : la
+droite y = x et la symétrie des courbes, les conditions (a, b > 0 ; x > 0),
+un exemple de (ln u)′, la règle eᴬ = k ⟺ A = ln k. Dans le tableau de
+variation de ln, la flèche s'interrompt autour du « 0 » qu'elle traverse.
+
+**Une erreur de la fiche corrigée** : elle écrivait « ln(1) = ln(e⁰) = 1 » ;
+la feuille écrit 0 (et le contrôle l'exige).
+
+**Vu dans Chromium** à 1280 et 390 px : le bouton dans les dix exercices,
+absent d'un exercice du thème 2, la feuille sans débordement. Premier jet :
+les exposants des pastilles restaient sur la ligne — un `<sup>` dans un
+conteneur `inline-flex` est un élément flex, `vertical-align` ne s'y applique
+pas ; les pastilles sont passées en `inline-block`.
+
+**Contrôle** : « 11 sexvicies » du banc navigateur.

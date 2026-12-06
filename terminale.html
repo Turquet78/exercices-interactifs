@@ -3071,6 +3071,46 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
     border-radius:40% 55% 45% 60%/60% 45% 55% 40%}
   #loginPin{border-width:0 0 3px;border-radius:0;background:transparent}
   #loginPin:not(.pin-attente,.pin-valide,.pin-refus){border-color:rgba(43,80,200,.55)}   /* les couleurs du verdict du code restent */
+  /* ===== Synthèse du logarithme népérien (thème 9) : le bouton en tête d'exercice,
+     la feuille en surimpression (demande de Turquet, décembre 2026, d'après sa fiche PDF) ===== */
+  .exo-title .syn-btn{margin-left:auto;align-self:center;font-family:"Fredoka";font-weight:600;font-size:.95rem;color:#5B2BB5;background:#F3EEFF;border:1.5px solid #C9B6F2;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+  .exo-title .syn-btn:hover{background:#E8DEFF}
+  .syn-ov{position:fixed;inset:0;background:rgba(20,26,44,.5);z-index:1200;overflow-y:auto;padding:18px 12px;-webkit-overflow-scrolling:touch}
+  .syn-ov[hidden]{display:none}
+  .syn-page{max-width:900px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(20,26,44,.3);padding:20px 22px 26px;color:var(--ink);font-family:'Nunito',sans-serif;font-size:1.05rem}
+  .syn-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid #5B2BB5;padding-bottom:10px;margin-bottom:16px}
+  .syn-tete h2{margin:0;font-family:"Fredoka";font-weight:700;font-size:1.45rem;color:#3A1D7A;flex:1 1 auto}
+  .syn-tete h2 small{display:block;font-family:'Nunito';font-weight:600;font-size:.9rem;color:var(--ink-soft)}
+  .syn-fermer{font-family:"Fredoka";font-weight:600;font-size:1rem;background:#5B2BB5;color:#fff;border:none;border-radius:999px;padding:7px 16px;cursor:pointer}
+  .syn-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .syn-bloc{border-radius:14px;padding:12px 16px 14px;border:2px solid;background:#fff}
+  .syn-bloc h3{margin:0 0 10px;font-family:"Fredoka";font-weight:700;font-size:1.08rem;display:flex;align-items:center;gap:8px}
+  .syn-bloc h3 .syn-pastille{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:.9rem}
+  .syn-alg{border-color:#9DB4F0;background:#F4F7FF} .syn-alg h3{color:#1E3CA0} .syn-alg .syn-pastille{background:#2B50C8}
+  .syn-rec{border-color:#C9B6F2;background:#F8F4FF} .syn-rec h3{color:#4A2299} .syn-rec .syn-pastille{background:#6D3FD1}
+  .syn-der{border-color:#9AD9B5;background:#F1FBF5} .syn-der h3{color:#146C3A} .syn-der .syn-pastille{background:#1F8A4C}
+  .syn-cou{border-color:#F5C79C;background:#FFF8F1;grid-column:1/-1} .syn-cou h3{color:#A34A08} .syn-cou .syn-pastille{background:#E8590C}
+  .syn-lim{border-color:#F3A3A3;background:#FFF5F5;grid-column:1/-1} .syn-lim h3{color:#A12626} .syn-lim .syn-pastille{background:#D33A3A}
+  .syn-ligne{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:7px 0;line-height:1.5}
+  .syn-f{font-family:"Nunito";font-weight:800;font-size:1.12rem;background:#fff;border-radius:10px;padding:4px 12px;box-shadow:0 1px 0 rgba(30,42,74,.12);white-space:nowrap;display:inline-block;line-height:1.9}
+  .syn-note{font-size:.9rem;color:var(--ink-soft)}
+  .syn-page sup{vertical-align:super;font-size:.68em;line-height:0;position:static}
+  .syn-cle{color:#2B50C8} .syn-cle2{color:#E8590C}
+  .syn-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+  .syn-fr>span{padding:0 3px}
+  .syn-fr>span:first-child{border-bottom:2px solid currentColor}
+  .syn-par{font-size:1.55em;font-weight:400;line-height:1}
+  .syn-rac{display:inline-flex;align-items:flex-start}
+  .syn-rac>span{border-top:2px solid currentColor;padding:0 2px;margin-left:1px}
+  .syn-cou-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+  .syn-cou svg{display:block;width:100%;height:auto;background:#fff;border-radius:10px;border:1px solid #F0D9C3;user-select:none}
+  .syn-tabs{display:grid;gap:8px}
+  .syn-tabs h4{margin:2px 0 0;font-family:"Fredoka";font-weight:600;font-size:.98rem}
+  .syn-lims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .syn-lims .syn-f{justify-content:center}
+  .syn-retiens{margin-top:10px;font-size:.95rem;background:#fff;border-left:4px solid #D33A3A;border-radius:6px;padding:8px 12px}
+  @media(max-width:720px){ .syn-grille,.syn-cou-in{grid-template-columns:1fr} .syn-lims{grid-template-columns:1fr 1fr} .syn-page{padding:14px 12px 20px;font-size:1rem} .syn-f{font-size:1.02rem;white-space:normal} }
+  @media(max-width:420px){ .syn-lims{grid-template-columns:1fr} .exo-title .syn-btn{margin-left:0} }
 </style>
 </head>
 
@@ -5118,7 +5158,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=561;
+const APP_VERSION=562;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8382,7 +8422,8 @@ function show(name){
        qu'on ajoutera demain. Hors devoir, dmBonusCourant() rend faux et rien
        ne s'affiche. */
     t.innerHTML=(num?'<span class="exo-num">'+esc(num)+'</span>':'')+'<span class="exo-name">'+esc(testName(currentTestId))+'</span>'
-               +(dmBonusCourant()?dmBonusBadge():'');
+               +(dmBonusCourant()?dmBonusBadge():'')
+               +(synLnDispo(currentTestId)?synLnBoutonHTML():'');   /* 📘 Synthèse : tout exercice du thème 9 (logarithme népérien) */
     /* REGLE PEDAGOGIQUE (garde-fou developpeur) : chaque exercice DOIT avoir son rappel de cours.
        Invisible pour l'eleve ; impossible a oublier en silence pour nous. */
     if(typeof rappelDispo==='function' && !rappelDispo() && window.console && console.warn)
@@ -27446,6 +27487,183 @@ const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
 function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[test.kind])); }
+/* ====================== SYNTHÈSE : le logarithme népérien (thème 9) ======================
+   Demande de Turquet (décembre 2026) : « faire une feuille de synthèse à l'aide du
+   pdf, en couleur et présentée au mieux, pour que les élèves puissent synthétiser les
+   résultats ; faire un bouton Synthèse qui affichera cette page dans tous les
+   exercices de la partie logarithme népérien ».
+   Le bouton se pose dans l'en-tête de l'écran (show()), pour TOUT exercice du thème 9 :
+   la liste est lue dans THEMES, un exercice ajouté demain au thème l'aura sans rien
+   déclarer. La feuille est une surimpression (#synLn), construite au premier clic,
+   écrite à la main en HTML et en SVG : elle ne dépend ni de MathLive ni du réseau.
+   La fiche PDF écrivait « ln(1) = ln(e⁰) = 1 » : c'est 0, la feuille l'écrit juste. */
+const SYN_LN_THEME=9;
+function synLnDispo(id){
+  const t=THEMES.find(function(x){ return x.num===SYN_LN_THEME; });
+  return !!(t && id && t.ids.indexOf(id)>=0);
+}
+function synLnBoutonHTML(){
+  return '<button type="button" class="syn-btn" onclick="ouvrirSynLn()" title="La synthèse du cours sur le logarithme népérien">📘 Synthèse</button>';
+}
+/* --- l'écriture : une fraction empilée, un exposant, x en italique --- */
+function synFr(n,d){ return '<span class="syn-fr"><span>'+n+'</span><span>'+d+'</span></span>'; }
+function synPf(h){ return '<span class="par-case par-frac">(</span>'+h+'<span class="par-case par-frac">)</span>'; }
+const SYN_X='<i>x</i>', SYN_A='<i>a</i>', SYN_B='<i>b</i>', SYN_N='<i>n</i>', SYN_U='<i>u</i>';
+/* --- le graphique : les deux courbes, symétriques par rapport à y = x --- */
+function synLnGraphe(){
+  const X0=-4.5, X1=5.5, Y0=-3.6, Y1=5.2, U=44, G=40, T=20;
+  const px=function(x){ return +(G+(x-X0)*U).toFixed(1); }, py=function(y){ return +(T+(Y1-y)*U).toFixed(1); };
+  const W=px(X1)+20, H=py(Y0)+20;
+  const mx='<tspan font-family="KaTeX_Math, serif" font-style="italic">x</tspan>', my='<tspan font-family="KaTeX_Math, serif" font-style="italic">y</tspan>';
+  const exp=function(b,e,c){ return '<tspan>'+b+'</tspan><tspan dy="-8" font-size="12"'+(c?' fill="'+c+'"':'')+'>'+e+'</tspan><tspan dy="8"> </tspan>'; };
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Les courbes de la fonction exponentielle et de la fonction logarithme népérien, symétriques par rapport à la droite d’équation y = x">';
+  for(let k=Math.ceil(X0);k<=X1;k++) s+='<line x1="'+px(k)+'" y1="'+py(Y1)+'" x2="'+px(k)+'" y2="'+py(Y0)+'" stroke="#EEF2F8" stroke-width="1"/>';
+  for(let k=Math.ceil(Y0);k<=Y1;k++) s+='<line x1="'+px(X0)+'" y1="'+py(k)+'" x2="'+px(X1)+'" y2="'+py(k)+'" stroke="#EEF2F8" stroke-width="1"/>';
+  /* les axes, gradués */
+  s+='<line x1="'+px(X0)+'" y1="'+py(0)+'" x2="'+(px(X1)+8)+'" y2="'+py(0)+'" stroke="#1E2A4A" stroke-width="1.6"/>'
+    +'<path d="M'+(px(X1)+10)+' '+py(0)+' l-9 -4.5 v9 z" fill="#1E2A4A"/>'
+    +'<line x1="'+px(0)+'" y1="'+py(Y0)+'" x2="'+px(0)+'" y2="'+(py(Y1)-8)+'" stroke="#1E2A4A" stroke-width="1.6"/>'
+    +'<path d="M'+px(0)+' '+(py(Y1)-10)+' l-4.5 9 h9 z" fill="#1E2A4A"/>';
+  for(let k=Math.ceil(X0);k<=X1;k++) if(k) s+='<line x1="'+px(k)+'" y1="'+(py(0)-3)+'" x2="'+px(k)+'" y2="'+(py(0)+3)+'" stroke="#1E2A4A"/>';
+  for(let k=Math.ceil(Y0);k<=Y1;k++) if(k) s+='<line x1="'+(px(0)-3)+'" y1="'+py(k)+'" x2="'+(px(0)+3)+'" y2="'+py(k)+'" stroke="#1E2A4A"/>';
+  s+='<text x="'+(px(0)-7)+'" y="'+(py(0)+16)+'" text-anchor="end" font-size="14" font-weight="700" fill="#1E2A4A">0</text>'
+    +'<text x="'+(px(X1)+2)+'" y="'+(py(0)-8)+'" text-anchor="end" font-size="15" fill="#1E2A4A">'+mx+'</text>'
+    +'<text x="'+(px(0)+9)+'" y="'+(py(Y1)+4)+'" font-size="15" fill="#1E2A4A">'+my+'</text>';
+  /* y = x, en pointillés */
+  s+='<line x1="'+px(-3.6)+'" y1="'+py(-3.6)+'" x2="'+px(5.2)+'" y2="'+py(5.2)+'" stroke="#8A93AE" stroke-width="1.4" stroke-dasharray="5 5"/>'
+    +'<text x="'+(px(4.35)+6)+'" y="'+(py(4.35)+18)+'" font-size="13" fill="#6B7491">'+my+' = '+mx+'</text>';
+  /* les deux courbes */
+  const chemin=function(f,a,b){ let d='', n=160; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; d+=(i?' L':'M')+px(x)+' '+py(f(x)); } return d; };
+  s+='<path d="'+chemin(Math.exp,X0,Math.log(Y1))+'" fill="none" stroke="#E8590C" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="'+chemin(Math.log,Math.exp(Y0),X1)+'" fill="none" stroke="#2B50C8" stroke-width="3" stroke-linecap="round"/>';
+  /* les points remarquables */
+  s+='<circle cx="'+px(0)+'" cy="'+py(1)+'" r="4.5" fill="#E8590C"/><circle cx="'+px(1)+'" cy="'+py(0)+'" r="4.5" fill="#2B50C8"/>';
+  /* les étiquettes, en couleur de leur courbe */
+  const t=function(x,y,h,c,anc){ return '<text x="'+x+'" y="'+y+'" font-size="15" font-weight="700" fill="'+c+'"'+(anc?' text-anchor="'+anc+'"':'')+'>'+h+'</text>'; };
+  s+=t(px(0)-9, py(1)-8, exp('e','0')+'= 1', '#C24A06', 'end')
+    +t(px(1)+8, py(0)+20, 'ln(1) = 0', '#1E3CA0')
+    +t(px(X0)+4, py(0)-14, exp('e','−∞')+'= 0⁺', '#C24A06')
+    +t(px(Math.log(Y1))+10, py(Y1)+14, exp('e','+∞')+'= +∞', '#C24A06')
+    +t(px(X1)-2, py(Math.log(X1))-12, 'ln(+∞) = +∞', '#1E3CA0', 'end')
+    +t(px(0)+12, py(Y0)+4, 'ln(0⁺) = −∞', '#1E3CA0');
+  /* la légende */
+  s+='<rect x="'+(px(X0)+4)+'" y="'+(py(Y1)+4)+'" width="150" height="54" rx="8" fill="#fff" stroke="#E7E1D6"/>'
+    +'<line x1="'+(px(X0)+14)+'" y1="'+(py(Y1)+22)+'" x2="'+(px(X0)+40)+'" y2="'+(py(Y1)+22)+'" stroke="#E8590C" stroke-width="3"/>'
+    +'<text x="'+(px(X0)+48)+'" y="'+(py(Y1)+27)+'" font-size="15" fill="#1E2A4A">'+my+' = '+exp('e',mx,'#1E2A4A')+'</text>'
+    +'<line x1="'+(px(X0)+14)+'" y1="'+(py(Y1)+44)+'" x2="'+(px(X0)+40)+'" y2="'+(py(Y1)+44)+'" stroke="#2B50C8" stroke-width="3"/>'
+    +'<text x="'+(px(X0)+48)+'" y="'+(py(Y1)+49)+'" font-size="15" fill="#1E2A4A">'+my+' = ln '+mx+'</text>';
+  return s+'</svg>';
+}
+/* --- un tableau de variation ou de signes, dessiné comme sur la fiche ---
+   cols : abscisses écrites sur la ligne de x ({t, p} : texte, position de 0 à 1) ;
+   ligne : 'var' (flèche montante, avec un point intermédiaire éventuel) ou 'signe'. */
+function synLnTableau(nom, cols, ligne, opts){
+  opts=opts||{};
+  const W=390, L=106, h1=32, h2=ligne==='var'?66:38, H=h1+h2, c=opts.coul||'#1E2A4A';
+  const X=function(p){ return L+16+p*(W-L-32); };
+  const mx='<tspan font-family="KaTeX_Math, serif" font-style="italic">x</tspan>';
+  let s='<svg viewBox="0 0 '+W+' '+(H+2)+'" role="img" aria-label="'+esc(opts.aria||'')+'">'
+    +'<rect x="1" y="1" width="'+(W-2)+'" height="'+H+'" rx="6" fill="#fff" stroke="#9AA6C4" stroke-width="1.4"/>'
+    +'<line x1="1" y1="'+(h1+1)+'" x2="'+(W-1)+'" y2="'+(h1+1)+'" stroke="#9AA6C4" stroke-width="1.4"/>'
+    +'<line x1="'+L+'" y1="1" x2="'+L+'" y2="'+(H+1)+'" stroke="#9AA6C4" stroke-width="1.4"/>'
+    +'<text x="'+(L/2)+'" y="'+(h1/2+6)+'" text-anchor="middle" font-size="15" fill="#1E2A4A">'+mx+'</text>'
+    +'<text x="'+(L/2)+'" y="'+(h1+h2/2+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+c+'">'+nom+'</text>';
+  cols.forEach(function(k){ s+='<text x="'+X(k.p)+'" y="'+(h1/2+6)+'" text-anchor="middle" font-size="14" fill="#1E2A4A">'+k.t+'</text>'; });
+  if(opts.bord) s+='<line x1="'+(L+4)+'" y1="'+(h1+1)+'" x2="'+(L+4)+'" y2="'+(H+1)+'" stroke="#9AA6C4" stroke-width="1.4"/>';
+  const yb=h1+h2-12, yh=h1+16, fl=function(x1,y1,x2,y2,pointe){
+    let r='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="2"/>';
+    if(pointe){ const a=Math.atan2(y2-y1,x2-x1), l=9; r+='<path d="M'+x2+' '+y2+' L'+(x2-l*Math.cos(a-0.45))+' '+(y2-l*Math.sin(a-0.45))+' L'+(x2-l*Math.cos(a+0.45))+' '+(y2-l*Math.sin(a+0.45))+' Z" fill="'+c+'"/>'; }
+    return r; };
+  if(ligne==='var'){
+    const x1=X(0)+16, x2=X(1)-20;
+    s+='<text x="'+X(0)+'" y="'+(yb+5)+'" text-anchor="middle" font-size="14" fill="#1E2A4A">'+opts.bas+'</text>'
+      +'<text x="'+X(1)+'" y="'+(yh-2)+'" text-anchor="middle" font-size="14" fill="#1E2A4A">'+opts.haut+'</text>';
+    if(opts.milieu){
+      /* la flèche s'interrompt autour du « 0 » qu'elle traverse : elle ne passe jamais sur une écriture */
+      const xm=X(opts.milieu.p), A=[x1,yb-4], B=[x2,yh+2];
+      const P=function(t){ return [A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t]; };
+      const tm=(xm-A[0])/(B[0]-A[0]), d=14/(B[0]-A[0]), M=P(tm), p1=P(tm-d), p2=P(tm+d);
+      s+='<line x1="'+xm+'" y1="'+(h1+2)+'" x2="'+xm+'" y2="'+(H)+'" stroke="#8A93AE" stroke-width="1.3" stroke-dasharray="3 3"/>'
+        +fl(A[0], A[1], p1[0], p1[1], false)
+        +'<rect x="'+(xm-8)+'" y="'+(M[1]-11)+'" width="16" height="18" fill="#fff"/>'
+        +'<text x="'+xm+'" y="'+(M[1]+4)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2A4A">'+opts.milieu.t+'</text>'
+        +fl(p2[0], p2[1], B[0], B[1], true);
+    } else s+=fl(x1, yb-4, x2, yh+2, true);
+  } else {
+    (opts.zeros||[]).forEach(function(p){ s+='<line x1="'+X(p)+'" y1="'+(h1+2)+'" x2="'+X(p)+'" y2="'+(H)+'" stroke="#8A93AE" stroke-width="1.3" stroke-dasharray="3 3"/>'; });
+    (opts.signes||[]).forEach(function(g){ const y=h1+h2/2+6;
+      if(g.t==='0') s+='<rect x="'+(X(g.p)-8)+'" y="'+(y-15)+'" width="16" height="19" fill="#fff"/>';
+      s+='<text x="'+X(g.p)+'" y="'+y+'" text-anchor="middle" font-size="17" font-weight="700" fill="'+(g.t==='−'?'#D33A3A':(g.t==='+'?'#1F8A4C':'#1E2A4A'))+'">'+g.t+'</text>'; });
+  }
+  return s+'</svg>';
+}
+function synLnHTML(){
+  const ln='ln', e=function(h){ return 'e<sup>'+h+'</sup>'; }, f=function(h,cls){ return '<span class="syn-f'+(cls?' '+cls:'')+'">'+h+'</span>'; };
+  const ex='e<sup><i>x</i></sup>';
+  let h='<div class="syn-page" role="dialog" aria-modal="true" aria-labelledby="synLnTitre">'
+    +'<div class="syn-tete"><h2 id="synLnTitre">Synthèse — le logarithme népérien<small>Tout ce qu’il faut savoir pour les exercices du thème 9</small></h2>'
+    +'<button type="button" class="syn-fermer" onclick="fermerSynLn()">✕ Fermer</button></div>'
+    +'<div class="syn-grille">';
+  /* 1. les propriétés algébriques */
+  h+='<div class="syn-bloc syn-alg"><h3><span class="syn-pastille">1</span>Propriétés algébriques</h3>'
+    +'<p class="syn-note">Pour tous réels '+SYN_A+' &gt; 0 et '+SYN_B+' &gt; 0, et tout entier '+SYN_N+' :</p>'
+    +'<div class="syn-ligne">'+f(ln+'('+SYN_A+' × '+SYN_B+') = '+ln+' '+SYN_A+' + '+ln+' '+SYN_B)+'<span class="syn-note">le produit devient une somme</span></div>'
+    +'<div class="syn-ligne">'+f(ln+' '+synPf(synFr(SYN_B,SYN_A))+' = '+ln+' '+SYN_B+' − '+ln+' '+SYN_A)+'<span class="syn-note">le quotient devient une différence</span></div>'
+    +'<div class="syn-ligne">'+f(ln+' '+synPf(synFr('1',SYN_A))+' = '+ln+' 1 − '+ln+' '+SYN_A+' = −'+ln+' '+SYN_A)+'</div>'
+    +'<div class="syn-ligne">'+f(ln+'('+SYN_A+'<sup>'+SYN_N+'</sup>) = '+SYN_N+' '+ln+' '+SYN_A)+'<span class="syn-note">l’exposant descend devant</span></div>'
+    +'<div class="syn-ligne">'+f(ln+'(<span class="syn-rac">√<span>'+SYN_A+'</span></span>) = '+ln+'('+SYN_A+'<sup>0,5</sup>) = 0,5 '+ln+' '+SYN_A)+'</div>'
+    +'</div>';
+  /* 2. ln et exp, réciproques */
+  h+='<div class="syn-bloc syn-rec"><h3><span class="syn-pastille">2</span>ln et exp se défont l’une l’autre</h3>'
+    +'<div class="syn-ligne">'+f(ln+'('+ex+') = '+SYN_X)+'<span class="syn-note">pour tout réel '+SYN_X+'</span></div>'
+    +'<div class="syn-ligne">'+f('e<sup>'+ln+' <i>x</i></sup> = '+SYN_X)+'<span class="syn-note">pour tout '+SYN_X+' &gt; 0</span></div>'
+    +'<p class="syn-note" style="margin:10px 0 4px">Les valeurs à connaître par cœur :</p>'
+    +'<div class="syn-ligne">'+f(ln+'(1) = '+ln+'('+e('0')+') = <span class="syn-cle">0</span>')+f(ln+'(e) = '+ln+'('+e('1')+') = <span class="syn-cle">1</span>')+'</div>'
+    +'<div class="syn-ligne">'+f(ln+'('+e('2')+') = <span class="syn-cle">2</span>')+f(e('0')+' = <span class="syn-cle2">1</span>')+'</div>'
+    +'<p class="syn-note" style="margin:10px 0 0">Pour résoudre : '+e('<i>A</i>')+' = <i>k</i> (avec <i>k</i> &gt; 0) ⟺ <i>A</i> = ln <i>k</i> ; '
+    +'ln <i>A</i> = <i>k</i> ⟺ <i>A</i> = '+e('<i>k</i>')+'.</p>'
+    +'</div>';
+  /* 3. les dérivées */
+  h+='<div class="syn-bloc syn-der" style="grid-column:1/-1"><h3><span class="syn-pastille">3</span>Dérivées</h3>'
+    +'<div class="syn-ligne">'+f('(ln '+SYN_X+')′ = '+synFr('1',SYN_X))+'<span class="syn-note">sur ]0 ; +∞[</span>'
+    +f('(ln '+SYN_U+')′ = '+synFr(SYN_U+'′',SYN_U))+'<span class="syn-note">là où '+SYN_U+' &gt; 0 — par exemple (ln(3'+SYN_X+' + 1))′ = '+synFr('3','3'+SYN_X+' + 1')+'</span></div>'
+    +'</div>';
+  /* 4. les courbes et les tableaux */
+  h+='<div class="syn-bloc syn-cou"><h3><span class="syn-pastille">4</span>Les courbes, les variations et les signes</h3>'
+    +'<div class="syn-cou-in"><div>'+synLnGraphe()+'<p class="syn-note" style="margin:6px 2px 0">Les deux courbes sont symétriques par rapport à la droite d’équation <i>y</i> = '+SYN_X+'.</p></div>'
+    +'<div class="syn-tabs">'
+    +'<h4 style="color:#C24A06">La fonction exponentielle</h4>'
+    +synLnTableau('variation e<tspan dy="-7" font-size="11" font-family="KaTeX_Math, serif" font-style="italic">x</tspan><tspan dy="7"></tspan>', [{t:'−∞',p:0},{t:'+∞',p:1}], 'var', {coul:'#C24A06', bas:'0⁺', haut:'+∞', aria:'Tableau de variation de l’exponentielle : croissante de 0 à plus l’infini'})
+    +synLnTableau('signe e<tspan dy="-7" font-size="11" font-family="KaTeX_Math, serif" font-style="italic">x</tspan><tspan dy="7"></tspan>', [{t:'−∞',p:0},{t:'+∞',p:1}], 'signe', {coul:'#C24A06', signes:[{t:'+',p:.5}], aria:'Tableau de signes de l’exponentielle : toujours strictement positive'})
+    +'<h4 style="color:#1E3CA0">La fonction logarithme népérien</h4>'
+    +synLnTableau('variation ln', [{t:'0',p:0},{t:'1',p:.5},{t:'+∞',p:1}], 'var', {coul:'#1E3CA0', bord:true, bas:'−∞', haut:'+∞', milieu:{t:'0',p:.5}, aria:'Tableau de variation du logarithme : croissante de moins l’infini à plus l’infini, vaut 0 en 1'})
+    +synLnTableau('signe ln', [{t:'0',p:0},{t:'1',p:.5},{t:'+∞',p:1}], 'signe', {coul:'#1E3CA0', bord:true, signes:[{t:'−',p:.25},{t:'0',p:.5},{t:'+',p:.78}], zeros:[.5], aria:'Tableau de signes du logarithme : négatif entre 0 et 1, nul en 1, positif après'})
+    +'</div></div></div>';
+  /* 5. les limites */
+  const lim=function(sous, fx, val){ return f('<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin-right:4px"><span>lim</span><span style="font-size:.7em;font-weight:700">'+sous+'</span></span>'+fx+' = '+val); };
+  h+='<div class="syn-bloc syn-lim"><h3><span class="syn-pastille">5</span>Donc : les limites</h3>'
+    +'<div class="syn-lims">'
+    +lim('<i>x</i> → −∞', ex, '0⁺')+lim('<i>x</i> → +∞', ex, '+∞')+f(e('0')+' = 1')
+    +lim('<i>x</i> → 0⁺', 'ln '+SYN_X, '−∞')+lim('<i>x</i> → +∞', 'ln '+SYN_X, '+∞')+f('ln 1 = 0')
+    +'</div>'
+    +'<div class="syn-retiens"><b>À retenir :</b> ln '+SYN_X+' n’existe que pour '+SYN_X+' &gt; 0 ; ln '+SYN_X+' &lt; 0 sur ]0 ; 1[ et ln '+SYN_X+' &gt; 0 sur ]1 ; +∞[ ; '
+    +'une exponentielle est toujours strictement positive.</div>'
+    +'</div>';
+  return h+'</div></div>';
+}
+function ouvrirSynLn(){
+  let ov=document.getElementById('synLn');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='synLn'; ov.className='syn-ov'; ov.hidden=true;
+    ov.addEventListener('click', function(ev){ if(ev.target===ov) fermerSynLn(); });
+    ov.innerHTML=synLnHTML();
+    document.body.appendChild(ov);
+  }
+  ov.hidden=false; ov.scrollTop=0;
+  const b=ov.querySelector('.syn-fermer'); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
+}
+function fermerSynLn(){ const ov=document.getElementById('synLn'); if(ov) ov.hidden=true; }
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') fermerSynLn(); });
 /* Le rappel de cours n'a PAS de bouton « explique-moi plus simplement », et
    c'est un arbitrage assumé (décision de Turquet, août 2026) : il n'y a plus
    de bouton nulle part. Le conseil et la question à l'IA parlent simplement
