@@ -1203,3 +1203,76 @@ Trois demandes de Turquet, le lendemain de la mise en ligne :
   (`min-width` en `ch` posé au rendu depuis `c.txt`), et le plafond de 220 px de
   `.sa2-in` est levé dans les lignes du 6.4.1 : « X compte … » grandit avec toute
   la phrase écrite.
+
+## 6.4.2 — Loi binomiale, la fiche rédigée (`loi-binomiale-redaction`, kind `lbr`, v565, décembre 2026)
+
+Demande de Turquet : « le même exercice mais avec des champs où l'on doit
+rédiger ». Mêmes énoncés et mêmes valeurs que le 6.4.1 (`lbiTirer`, `lbiValeurs`
+étendu par `lbrValeurs`), mais chaque question est une **feuille** (`mlFeuille`,
+mode rédaction, Entrée ajoute une ligne) : une seule case comptée par question
+(`.dexp2-sheet.pts-case`, neuf par exercice), bleue, rouge, ou la correction
+verte écrite en dessous.
+
+- **Lecture** : `lbrPlain` traduit le LaTeX de MathLive lui-même (`\binom` et
+  `pmatrix` → C(n;k), `\frac`, `\le`, `\approx`, `\text`, virgule décimale) —
+  `toPlain` perdait le coefficient binomial, le ≈, et avalait un « ≥ » dans un
+  exposant. `lbrEval` calcule (ln, exp, C(;), multiplication implicite, n, x).
+- **Juges par idées**, jamais par recopie : a) répète + n, même, indépendant ou
+  avec remise, ce que X compte, binomiale, p ; b/c/d) l'événement équivalent
+  (P(X ≥ 5) = 1 − P(X ≤ 4) accepté), chaque étape à 2·10⁻³, la valeur finale au
+  millième (`lbiJugeArr`) ; **la formule P(X = k) = C·pᵏ·qⁿ⁻ᵏ n'est pas
+  exigée** ; e/f) une étape de calcul au moins, l'interprétation sur ses
+  précisions (`lbiJugeInterp`) ; B a/b) une expression en n vérifiée à n = 1, 2,
+  3, 7, 12 ; B c) **méthode au choix** (« À la calculatrice » / « En résolvant
+  une inéquation ») : chaque ligne est jugée par son ensemble de vérité sur
+  n = 1…400, comparé à celui de 1 − rⁿ ≥ s ; le sens retourné par ln(r) < 0 est
+  nommé ; la conclusion « au moins N » est exigée. **Sauter des étapes ne
+  pénalise pas** : seule la justesse des lignes écrites et la conclusion
+  comptent.
+- **Indices** : à la sortie d'une feuille (`focusout`, hors évaluation), la
+  remarque nomme le mot ou l'étape qui manque — les mêmes que le 6.4.1
+  (`lbiJuge…`). Le bouton 💡 **Indice** (méthode inéquation seulement) dit
+  l'étape suivante à écrire, ou « corrige d'abord la ligne en rouge ».
+- **Signes** : au-dessus de chaque feuille ≤, ≥, ≈ et (ⁿₖ) (`\binom{#0}{#?}`,
+  la combinaison en colonne) ; les mêmes au clavier virtuel (`KB_BINOM` et
+  `kbVarsFor('loi-binomiale-redaction')`).
+- `mlFeuille` accepte `focusInitial:false` : sans quoi les neuf feuilles se
+  volaient le curseur et la page descendait à la dernière.
+  La retouche est portée telle quelle en Première (v516) et en Seconde (v786) :
+  le banc principal y compare `mlFeuille` à celle de la Terminale au caractère
+  près, et l'action l'a vue diverger à la première poussée.
+- Reprise : les lignes vivent dans `test.lbrLignes`, la méthode dans
+  `test.lbrMeth` (le brouillon range tout `test`).
+
+Essayé dans Chromium : numéro 6.4.2, pas de saut au chargement, remarques à la
+sortie des feuilles, ≈ et (ⁿₖ) écrits par leurs boutons (`\binom{100}{12}` lu
+C(100;12)), indice de l'étape 1, vérification d'une copie partielle : 2 justes
+sur 9, corrections vertes sous chaque feuille. Juges éprouvés en Node sur copies
+complètes, partielles, à l'événement faux, au sens retourné, sans conclusion,
+à la conclusion fausse.
+
+### La synthèse de la loi binomiale — un bouton dans chaque exercice de la partie (décembre 2026)
+
+Demande de Turquet, avec sa « Fiche de synthèse sur la loi binomiale ou sur
+l'expérience de Bernoulli » : en faire une page en couleurs, ouverte par un
+bouton « Synthèse » dans tous les exercices de la partie « Loi binomiale ».
+
+- Bouton **« 📋 Synthèse »** dans l'en-tête du 6.4.1 et du 6.4.2 (`.lbs-btn`,
+  `lbsOuvrir()`). Il ouvre une **boîte de dialogue** (`<dialog id="lbsFiche">`,
+  `showModal`) créée au premier clic et rattachée au `body`, donc hors des
+  écrans d'exercice et des bancs qui les parcourent. Elle se ferme par ✕, Échap ou
+  un clic à côté ; le focus revient au bouton. Un exercice ajouté à la partie
+  reçoit le bouton en copiant la ligne de l'en-tête.
+- Cinq blocs de couleur, dans l'ordre de la fiche : 1 justifier (bleu, les mots
+  clés en couleur, un exemple fixe — le dé — pour ne pas souffler la question
+  a) ; 2 P(X = k) avec la combinaison en colonne et ce que dit chaque facteur,
+  binomFdp (violet) ; 3 exactement / au plus / au moins → l'événement et la
+  touche TI, l'avertissement « au moins k = 1 − P(X ≤ k − 1) » (vert) ;
+  4 E et V, l'interprétation (orange) ; 5 aucun et au moins un, la raison
+  grisée comme sur la fiche, puis la résolution de 1 − (1 − p)ⁿ ≥ 0,99 (rouge)
+  — ce dernier ajout sert la question B c).
+- Les parenthèses de la combinaison sont des `.par-case` (règle des parenthèses
+  autour d'un empilement) ; `.par-case.lbs-par` pour passer devant la taille de
+  `.par-case`, définie plus bas dans la feuille. Une première version posait
+  chaque formule en `flex` : les exposants (`<sup>`), devenus éléments flex,
+  descendaient sur la ligne.
