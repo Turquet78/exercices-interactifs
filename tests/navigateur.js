@@ -22664,6 +22664,12 @@ if(require.main === module) (async () => {
              une explication) ; le bout de la hauteur hors de la droite rougit ;
              aucun pointillé sous le dessin une fois la marche juste. */
           await ouvrirExo('expression-affine-marche');
+          /* le dessin amené à l'écran, comme l'élève le fait défiler : les
+             gestes visent des coordonnées d'écran, et un en-tête plus haut
+             (la guirlande de Noël, décembre 2026) poussait le bas du dessin
+             sous les 900 px de la fenêtre — le geste tombait hors de la page. */
+          await p.evaluate(() => document.querySelector('#eagDessin svg').scrollIntoView({ block: 'center' }));
+          await p.waitForTimeout(150);
           const q = await p.evaluate(() => test.questions[test.idx]);
           const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
           const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);

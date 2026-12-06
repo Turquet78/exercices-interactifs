@@ -1024,6 +1024,16 @@ gauche ou à droite du contenu (`.wrap`, `#app` au portail) ; sans telle marge
 (un téléphone, la Terminale sous 1400 px), il tombe sous la page : il ne passe
 jamais sur un exercice.
 
+Et le banc navigateur a rougi sur le 9.5 de la Première (« un départ hors de
+la droite se peint en rouge… », trois autres à la suite) : la bande d'emoji
+en tête de page (≈ 40 px, `body.noel::before`) poussait le bas du dessin sous
+les 900 px de la fenêtre, et le banc vise des coordonnées d'écran SANS faire
+défiler — le geste tombait hors de la page, rien ne se traçait. Rejoué sur la
+page de `main`, le même banc passait : c'était bien le décor. L'élève fait
+défiler, le banc aussi désormais (`scrollIntoView` du dessin avant les
+gestes). Un geste à la souris d'un banc se fait sur un élément À L'ÉCRAN :
+un en-tête plus haut d'un mois ne doit pas suffire à le faire rougir.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
