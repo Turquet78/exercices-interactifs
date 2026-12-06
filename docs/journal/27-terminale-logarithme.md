@@ -1024,7 +1024,7 @@ définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
 
-### Puis « Aide synthèse », sous l'énoncé (Terminale v567)
+### Puis « Aide synthèse », sous l'énoncé (Terminale v568)
 
 Demande de Turquet : « mettre le bouton synthèse sous l'énoncé, on
 l'appellera : aide synthèse ». Le bouton quitte l'en-tête de l'écran : il
