@@ -1612,6 +1612,10 @@ i.pb-P{margin-right:.14em}
   .faf-let{font-weight:800}
   .faf-titre{font-weight:700;margin:0 0 8px}
   .faf-tabw{position:relative;overflow-x:auto;padding:0 0 4px}
+  .faf-ind-zone{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin:0 0 10px}
+  .faf-ind-btn{background:#FEF3C7;border:1.6px solid #F59E0B;color:#78350F;font-weight:700;padding:5px 12px}
+  .faf-ind{flex:1 1 260px;background:#FFFBEB;border:1.6px solid #F59E0B;border-radius:10px;padding:6px 10px;color:#78350F;font-size:1rem;line-height:1.45}
+  #fafHost .faf-ind-cible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
   .faf-tab{border-collapse:collapse;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark);margin:0 auto}
   .faf-tab th,.faf-tab td{border:1.6px solid var(--ink);padding:6px 6px;text-align:center;white-space:nowrap}
   .faf-tab th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
@@ -4544,7 +4548,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=517;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=518;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39365,6 +39369,11 @@ function fafFlecheVar(x0,y0,x1,y1){
    « 4/2 = 2 ») — la règle des résolutions d'équation (faxNum) — et grandit
    avec ce qu'on y écrit. */
 const FAF_X=[-3,-2,-1,0,1,2,3];
+/* le tableau de valeurs à COMPLÉTER (question 2) : les abscisses positives seules —
+   demande de Turquet, décembre 2026 : « dans le tableau de la question 2 ne mettre que
+   les abscisses x positives et supprimer les autres colonnes ». Le tableau LU des
+   questions 3 et 4 (fafTableauLu) et les points à placer gardent les sept colonnes. */
+const FAF_XT=[0,1,2,3];
 const FAF_PARTIES=['def','tab','ant','gra','tsv','im0','an0'];
 const FAF_TITRES={def:'La définition', tab:'Le tableau de valeurs', ant:'Un antécédent, par le calcul', gra:'La représentation graphique',
   tsv:'Le tableau de variation et de signes', im0:'L’image de 0', an0:'L’antécédent de 0'};
@@ -39388,8 +39397,8 @@ function fafCases(q){
   const P=fafPart(q), r=[];
   if(P==='def') return [{id:'faf-nat', bon:'affine', t:'sel', role:'nat'}, {id:'faf-a', bon:q.a, t:'num', role:'a'}, {id:'faf-b', bon:q.b, t:'num', role:'b'}];
   if(P==='tab'){
-    FAF_X.forEach(function(x,i){ r.push({id:'faf-x'+i, bon:x, t:'num', role:'x'}, {id:'faf-y'+i, bon:fafF(q,x), t:'num', role:'y', x:x}); });
-    for(let i=0;i<6;i++) r.push({id:'faf-d'+i, bon:q.a, t:'num', role:'d'});
+    FAF_XT.forEach(function(x,i){ r.push({id:'faf-x'+i, bon:x, t:'num', role:'x', x:x}, {id:'faf-y'+i, bon:fafF(q,x), t:'num', role:'y', x:x}); });
+    for(let i=0;i<FAF_XT.length-1;i++) r.push({id:'faf-d'+i, bon:q.a, t:'num', role:'d', i:i});
     return r;
   }
   if(P==='ant') return [{id:'faf-al', bon:q.k, t:'num', role:'lu'}].concat(fafEqCases(q, fafF(q,q.k)));
@@ -39449,12 +39458,13 @@ function fafGrandir(el){
    décembre 2026). Une bulle recopiée porte data-faf-auto et suit sa source — même
    quand celle-ci est effacée ; celle que l'élève tape lui-même devient la sienne et
    n'est plus jamais touchée. Les copies restent des cases notées : écrire une fois
-   le bon écart les rend justes toutes les six, une fausse les rend fausses. */
+   le bon écart les rend justes toutes, une fausse les rend fausses. Depuis que le
+   tableau ne garde que x = 0, 1, 2, 3 (FAF_XT), il n'y a plus que trois bulles. */
 function fafEcartsRecopies(el){
   if(!el || !/^faf-d\d$/.test(el.id)) return;
   delete el.dataset.fafAuto;
   const v=String(el.value==null?'':el.value);
-  for(let j=0;j<6;j++){
+  for(let j=0;j<FAF_XT.length-1;j++){
     const c=$('faf-d'+j); if(!c || c===el || c.disabled) continue;
     if(!fafVide(c) && c.dataset.fafAuto!=='1') continue;
     c.value=v;
@@ -39585,6 +39595,7 @@ function fafPoser(x,y){
   const cur=fafCourant(q); if(cur>=FAF_X.length) return;
   if(!q.pl) q.pl=FAF_X.map(function(){ return null; });
   q.pl[cur]=[x,y];
+  fafIndiceEfface(null);
   fafGraphMaj();
   recoveryDirty=true;
   clearTimeout(test.fafSave); test.fafSave=setTimeout(function(){ if(typeof autoSave==='function') autoSave(); },1000);
@@ -39800,12 +39811,12 @@ function fafTracer(){
     const rw=w.getBoundingClientRect(); if(!rw.width) return;
     const X=function(x){ return x-rw.left+w.scrollLeft; }, Y=function(y){ return y-rw.top+w.scrollTop; };
     let s='';
-    for(let i=0;i<6;i++){
+    for(let i=0;i<FAF_XT.length-1;i++){
       const c1=$('fafTd'+i), c2=$('fafTd'+(i+1)), b=$('fafB'+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect();
       b.style.left=((X(r1.left+r1.width/2)+X(r2.left+r2.width/2))/2)+'px';
     }
-    for(let i=0;i<6;i++){
+    for(let i=0;i<FAF_XT.length-1;i++){
       const c1=$('fafTd'+i), c2=$('fafTd'+(i+1)), b=$('fafB'+i); if(!c1 || !c2 || !b) continue;
       const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect(), rb=b.getBoundingClientRect();
       const xa=X(r1.left+r1.width*0.62), ya=Y(r1.bottom)+2, xb=X(rb.left)-2, yb=Y(rb.top+rb.height/2);
@@ -39876,12 +39887,12 @@ function renderFafTest(){
       +'</div>';
   } else if(P==='tab'){
     h+='<p class="faf-titre">● Tableau de valeurs :</p><div class="faf-tabw" id="fafTabW"><table class="faf-tab"><tr><th><i>x</i></th>';
-    FAF_X.forEach(function(x){ h+='<td class="faf-tx">'+fafNb(x)+'</td>'; });
+    FAF_XT.forEach(function(x){ h+='<td class="faf-tx">'+fafNb(x)+'</td>'; });
     h+='</tr><tr><th>'+fafFxH(q)+'</th>';
-    FAF_X.forEach(function(x,i){ h+='<td id="fafTd'+i+'"><div class="faf-cel">'+fafProdH(q, fafIn('faf-x'+i,'la valeur de x à remplacer dans la colonne '+fafNb(x)))+'</div>'
+    FAF_XT.forEach(function(x,i){ h+='<td id="fafTd'+i+'"><div class="faf-cel">'+fafProdH(q, fafIn('faf-x'+i,'la valeur de x à remplacer dans la colonne '+fafNb(x)))+'</div>'
       +'<div class="faf-cel">= '+fafIn('faf-y'+i,'l’image de '+fafNb(x),'faf-eq')+'</div></td>'; });
     h+='</tr></table><div class="faf-bulles">';
-    for(let i=0;i<6;i++) h+='<span class="faf-bul" id="fafB'+i+'">+ '+fafIn('faf-d'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_X[i])+' et x = '+fafNb(FAF_X[i+1]),'faf-dd')+'</span>';
+    for(let i=0;i<FAF_XT.length-1;i++) h+='<span class="faf-bul" id="fafB'+i+'">+ '+fafIn('faf-d'+i,'de combien f(x) augmente entre x = '+fafNb(FAF_XT[i])+' et x = '+fafNb(FAF_XT[i+1]),'faf-dd')+'</span>';
     h+='</div></div>';
   } else if(P==='ant'){
     h+=fafTableauLu(q,-1)
@@ -39905,13 +39916,14 @@ function renderFafTest(){
       +fafPuce('Pour déterminer l’antécédent de 0, on résout '+fafExprH(q)+' = '+fafIn('faf-f0','le nombre auquel f(x) doit être égal'))
       +fafEqHTML(q,0);
   }
-  $('fafHost').innerHTML=h;
+  $('fafHost').innerHTML=fafIndiceZone()+h;
+  test.fafInd=null;
   if(P==='gra') fafGraphMaj();
   if(P==='tsv'){ const v=$('faf-v'); if(v) v.addEventListener('change', fafArrowChange); fafArrowChange(); }
   const cs=fafCases(q).filter(function(c){ return c.t!=='pt'; });
   cs.forEach(function(c, i){ const el=$(c.id); if(!el) return;
     const ev=el.tagName==='SELECT'?'change':'input';
-    el.addEventListener(ev, function(){ fafGrandir(el); fafEcartsRecopies(el); fafMiroirs(); fafTracer(); if(isSoutien()) checkFafAnswer(true);
+    el.addEventListener(ev, function(){ fafIndiceEfface(el); fafGrandir(el); fafEcartsRecopies(el); fafMiroirs(); fafTracer(); if(isSoutien()) checkFafAnswer(true);
       clearTimeout(test.fafSave); test.fafSave=setTimeout(autoSave,1000); });
     if(el.tagName==='INPUT') el.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return; e.preventDefault();
@@ -39925,6 +39937,119 @@ function renderFafTest(){
   /* restoreBoxes() pose « .value » sans lever d'événement, APRÈS le rendu : on relit */
   setTimeout(relire, 0); setTimeout(relire, 300);
   const tw=$('fafTabW'); if(tw) tw.addEventListener('scroll', fafTracer);
+}
+/* ---- L'INDICE (demande de Turquet, décembre 2026) : « pour chaque question ou
+   chaque tableau à compléter ou chaque point à placer, il faut un bouton indice qui
+   aide l'élève dans la résolution de la question par rapport à là où il en est ».
+   Un bouton « 💡 Indice » en tête de chaque question. Il cherche la PREMIÈRE case,
+   dans l'ordre de la question, qui est vide ou fausse (au repère : le point de la
+   colonne en cours, puis la liste « droite ») — l'entoure d'ambre et dit comment
+   la remplir. Un second clic sur la même case donne un indice plus précis ; il ne
+   donne jamais la réponse elle-même. L'indice ne compte rien et ne juge rien à
+   l'écran : aucune case ne change de couleur. ---- */
+function fafIndiceZone(){
+  return '<div class="faf-ind-zone" id="fafIndZone"><button type="button" class="btn faf-ind-btn" id="fafIndBtn" onclick="fafIndice()">💡 Indice</button>'
+    +'<div class="faf-ind" id="fafInd" aria-live="polite" hidden></div></div>';
+}
+function fafIndiceEfface(el){
+  document.querySelectorAll('#fafHost .faf-ind-cible').forEach(function(e){ if(!el || e===el || e.contains(el)) e.classList.remove('faf-ind-cible'); });
+}
+function fafIndiceFin(){
+  fafIndiceEfface(null);
+  const z=$('fafIndZone'); if(z) z.hidden=true;
+}
+/* la case à aider : la première vide ou fausse ; null si tout semble juste */
+function fafIndiceCible(q){
+  const cs=fafCases(q);
+  for(let i=0;i<cs.length;i++){
+    const c=cs[i];
+    if(c.t==='pt'){ if(!fafPtJuste(q,c.i)) return {c:c, vide:!(q.pl&&q.pl[c.i]), el:null}; continue; }
+    const el=$(c.id); if(!el || el.disabled) continue;
+    if(c.role==='d' && el.dataset.fafAuto==='1' && fafJuste(q,c,el)) continue;
+    if(fafVide(el)) return {c:c, vide:true, el:el};
+    if(!fafJuste(q,c,el)) return {c:c, vide:false, el:el};
+  }
+  return null;
+}
+function fafIndiceTexte(q, t, niv){
+  const c=t.c, P=fafPart(q), A=fafNb(q.a), B=fafNb(q.b), nb=Math.abs(q.b), op=q.b<0?'−':'+';
+  const k=P==='ant'?fafF(q,q.k):0, fx=fafFxH(q), xi='<i>x</i>';
+  const x=c.x, yx=x!=null?fafF(q,x):0;
+  switch(c.role){
+    case 'nat': return niv<2 ? 'Compare '+fx+' avec la forme de la définition, écrite juste au-dessus : <i>f</i>('+xi+') = <i>a</i>'+xi+' + <i>b</i>.'
+      : 'Ici, <i>a</i> = '+A+' et <i>b</i> = '+B+' : '+fx+' est bien de la forme <i>a</i>'+xi+' + <i>b</i>. Relis le nom que la définition donne à une telle fonction.';
+    case 'a': return niv<2 ? 'Suis la flèche qui part de <i>a</i> : le coefficient directeur est le nombre qui <b>multiplie</b> '+xi+'.'
+      : 'Dans '+fx+', regarde le nombre écrit juste devant '+xi+', <b>avec son signe</b>.';
+    case 'b': return niv<2 ? 'Suis la flèche qui part de <i>b</i> : l’ordonnée à l’origine est le nombre <b>ajouté</b>, celui qui n’est pas multiplié par '+xi+'.'
+      : 'Dans '+fx+', c’est le nombre écrit seul, à la fin, <b>avec son signe</b> : « − 3 » donne −3, « + 3 » donne 3.';
+    case 'x': return niv<2 ? 'Dans chaque colonne, on remplace '+xi+' par la valeur écrite <b>en haut de la colonne</b> : la case après « '+A+' × » reçoit cette valeur.'
+      : 'Colonne '+xi+' = '+fafNb(x)+' : on calcule <i>f</i>('+fafNb(x)+'), on remplace donc '+xi+' par le nombre en haut de cette colonne.';
+    case 'y': return niv<2 ? 'Calcule '+fafProdH(q, fafNb(x))+' : <b>la multiplication d’abord</b>, puis '+(q.b<0?'on retire '+nb:'on ajoute '+nb)+'.'
+      : A+' × '+fafNb(x)+' = '+fafNb(q.a*x)+'. Il reste à calculer '+fafNb(q.a*x)+' '+op+' '+nb+'.';
+    case 'd': { const x0=FAF_XT[c.i], x1=FAF_XT[c.i+1];
+      return niv<2 ? 'Regarde deux images voisines : de combien <i>f</i>('+xi+') change-t-il quand '+xi+' passe de '+fafNb(x0)+' à '+fafNb(x1)+' ? (S’il diminue, l’écart est négatif.)'
+        : 'On calcule <i>f</i>('+fafNb(x1)+') − <i>f</i>('+fafNb(x0)+') = '+fafNb(fafF(q,x1))+' − '+(fafF(q,x0)<0?'('+fafNb(fafF(q,x0))+')':fafNb(fafF(q,x0)))+'. Compare avec le coefficient directeur.'; }
+    case 'lu': return niv<2 ? 'Cherche '+fafNb(k)+' sur la ligne de <i>f</i>('+xi+') du tableau.'
+      : fafNb(k)+' est sur la ligne du bas : son antécédent est le nombre de la ligne du haut, <b>dans la même colonne</b>.';
+    case 'gr': return niv<2 ? 'L’antécédent de 0 se lit là où la droite <b>coupe l’axe des abscisses</b> (l’axe horizontal).'
+      : 'Lis l’abscisse du point où la droite traverse l’axe horizontal'+(Number.isInteger(fafRac(q))?'.':' : il tombe entre deux graduations, au milieu.');
+    case 'f0': return niv<2 ? 'Un antécédent de 0, c’est un nombre '+xi+' dont l’image est 0.'
+      : 'On cherche '+xi+' tel que <i>f</i>('+xi+') = 0 : quel nombre doit-on écrire après le « = » ?';
+    case 'e2': return niv<2 ? 'Le terme entouré, « '+op+' '+nb+' », passe de l’autre côté du « = » : il <b>change de signe</b>.'
+      : 'Une addition devient une soustraction, et inversement : écris le terme <b>avec son signe</b>, « + » ou « − », devant '+nb+'.';
+    case 'e3': return niv<2 ? 'Calcule le membre de droite : '+fafNb(k)+' '+fafSigne(-q.b)+'.'
+      : 'Pars de '+fafNb(k)+' et '+(q.b<0?'avance de '+nb:'recule de '+nb)+' : '+fafNb(k)+' '+fafSigne(-q.b)+' = ?';
+    case 'ed': return niv<2 ? fafAxH(q)+', c’est '+A+' × '+xi+' : pour trouver '+xi+', on <b>divise</b> par le nombre entouré.'
+      : 'La multiplication par '+A+' passe de l’autre côté et devient une division : '+A+' va au <b>dénominateur</b>, avec son signe.';
+    case 'ex': return niv<2 ? 'Calcule la fraction : le numérateur divisé par le dénominateur.'
+      : 'Calcule '+fafNb(k-q.b)+' ÷ '+A+'. Attention aux signes : deux nombres de même signe donnent un quotient positif, de signes contraires un quotient négatif.';
+    case 'droite': return niv<2 ? 'Regarde les sept points que tu as placés : comment sont-ils disposés ?'
+      : 'Les points sont tous sur une même ligne droite : c’est la représentation graphique de toute fonction affine.';
+    case 'rac': return niv<2 ? '<i>f</i>('+xi+') s’annule là où la droite <b>coupe l’axe des abscisses</b>. Lis l’abscisse de ce point.'
+      : 'On peut aussi le calculer : on cherche '+xi+' tel que '+fafExprH(q)+' = 0.';
+    case 'var': return niv<2 ? 'Suis la droite <b>de gauche à droite</b> : monte-t-elle ou descend-elle ?'
+      : 'Le signe du coefficient directeur le dit aussi : <i>a</i> = '+A+'. Si <i>a</i> > 0, <i>f</i> est croissante (↗) ; si <i>a</i> < 0, décroissante (↘).';
+    case 'sg': case 'sd': { const r=fafNb(fafRac(q)), cote=c.role==='sg'?'à gauche':'à droite';
+      return niv<2 ? cote.charAt(0).toUpperCase()+cote.slice(1)+' de '+xi+' = '+r+', la droite est-elle <b>au-dessus</b> ou <b>au-dessous</b> de l’axe des abscisses ?'
+        : 'Au-dessus de l’axe des abscisses, <i>f</i>('+xi+') est positif : « + » ; au-dessous, négatif : « − ».'; }
+    case 'g0': return niv<2 ? 'L’image de 0 se lit sur la droite au-dessus (ou au-dessous) de '+xi+' = 0, c’est-à-dire là où elle <b>coupe l’axe des ordonnées</b>.'
+      : 'Lis l’ordonnée du point où la droite traverse l’axe vertical : c’est aussi l’ordonnée à l’origine.';
+    case 'c0': return niv<2 ? 'Pour calculer <i>f</i>(0), on remplace '+xi+' par le nombre dont on cherche l’image.'
+      : 'On cherche l’image de 0 : la case reçoit le nombre 0.';
+    case 'c1': return niv<2 ? 'Calcule '+fafProdH(q,'0')+' : la multiplication d’abord.'
+      : A+' × 0 = 0 ; il reste 0 '+op+' '+nb+'.';
+  }
+  return '';
+}
+/* l'indice d'un point à placer : la colonne en cours, et ce qui cloche dans le point posé */
+function fafIndicePoint(q, i, niv){
+  const x=FAF_X[i], y=fafF(q,x), pl=q.pl&&q.pl[i], xs=fafNb(x), ys=fafNb(y);
+  if(pl){
+    if(pl[0]===y && pl[1]===x && x!==y) return 'Ton point est à l’envers : on va d’abord de l’<b>abscisse</b> (axe horizontal) puis de l’<b>ordonnée</b> (axe vertical).';
+    if(pl[0]!==x && pl[1]===y) return 'Ton point est à la bonne hauteur, mais pas dans la bonne colonne : son abscisse doit être '+xs+', lue en haut de la colonne du tableau.';
+    if(pl[0]===x && pl[1]===-y) return 'Ton point est dans la bonne colonne, mais du mauvais côté de l’axe des abscisses : son ordonnée est '+(y>0?'positive':'négative')+'.';
+    if(pl[0]===x) return 'Ton point est dans la bonne colonne (abscisse '+xs+'), mais pas à la bonne hauteur : son ordonnée est le nombre écrit sous '+xs+' dans le tableau.';
+  }
+  return niv<2 ? 'Le point de la colonne <i>x</i> = '+xs+' a pour abscisse '+xs+' et pour ordonnée le nombre écrit <b>juste en dessous</b> dans le tableau.'
+    : 'Pars de l’origine : va '+(x===0?'nulle part sur l’axe horizontal':(x>0?'à droite':'à gauche')+' de '+Math.abs(x)+' carreau'+(Math.abs(x)>1?'x':''))+', puis '
+      +(y===0?'reste sur l’axe des abscisses':(y>0?'monte':'descends')+' de '+Math.abs(y)+' carreau'+(Math.abs(y)>1?'x':''))+'. Le point est ('+xs+' ; '+ys+').';
+}
+function fafIndice(){
+  if(!test || test.kind!=='faf' || test.locked) return;
+  const q=test.questions[test.idx]; if(!q) return;
+  const box=$('fafInd'); if(!box) return;
+  fafIndiceEfface(null);
+  const t=fafIndiceCible(q);
+  if(!t){ box.hidden=false; box.innerHTML='Tout ce que tu as écrit semble juste : clique sur « Vérifier ».'; test.fafInd=null; return; }
+  const prev=test.fafInd, niv=prev && prev.id===t.c.id && prev.val===(t.el?String(t.el.value):JSON.stringify(q.pl&&q.pl[t.c.i])) ? 2 : 1;
+  test.fafInd={id:t.c.id, val:t.el?String(t.el.value):JSON.stringify(q.pl&&q.pl[t.c.i])};
+  let h;
+  if(t.c.t==='pt') h=fafIndicePoint(q, t.c.i, niv);
+  else h=(t.vide?'':'<b>Cette case est à revoir.</b> ')+fafIndiceTexte(q, t, niv);
+  box.hidden=false; box.innerHTML=(niv>1?'<b>Indice 2.</b> ':'')+h;
+  if(window.italiquerX) try{ italiquerX(box); }catch(e){}
+  if(t.c.t==='pt'){ const g=$('fafGraW'); if(g) g.classList.add('faf-ind-cible'); }
+  else if(t.el){ t.el.classList.add('faf-ind-cible'); try{ t.el.focus({preventScroll:false}); }catch(e){} }
 }
 /* Le pourquoi, dit sur la PREMIÈRE case fausse. */
 function fafPourquoi(q, subs){
@@ -39996,6 +40121,7 @@ function checkFafAnswer(live){
     fafTracer(); return;
   }
   test.locked=true;
+  fafIndiceFin();
   if(fafPart(q)==='gra'){ const w=$('fafGraW'); if(w) w.innerHTML=fafGraphSVG(q,'pose');
     document.querySelectorAll('#fafHost .faf-lu td.faf-cur').forEach(function(td){ td.classList.remove('faf-cur'); });
     const c=$('fafConsigne'); if(c) c.innerHTML=allOk?'Les sept points sont alignés sur la droite.':'Les points en <b>vert</b> sont ceux du tableau : ils sont alignés sur une droite.'; }
@@ -40042,7 +40168,7 @@ function ctxFaf(q){
   const tab=FAF_X.map(function(x){ return 'f('+x+') = '+fafF(q,x); }).join(', ');
   let c='L’élève étudie la fonction affine f(x) = '+fafExprT(q)+' en suivant l’exemple d’une fiche de cours, une partie par question. Partie en cours : '+FAF_TITRES[P]+'. ';
   if(P==='def') c+='Il choisit le mot « affine » et écrit le coefficient directeur a et l’ordonnée à l’origine b (des flèches partent de a et de b dans l’expression). ';
-  else if(P==='tab') c+='Il complète le tableau de valeurs de x = −3 à 3, chaque case sous la forme « a × … + b = … », puis, sous le tableau, des bulles « + … » : f(x) augmente toujours du même nombre d’une colonne à la suivante. ';
+  else if(P==='tab') c+='Il complète le tableau de valeurs de x = 0 à 3 (les abscisses positives seules), chaque case sous la forme « a × … + b = … », puis, sous le tableau, des bulles « + … » : f(x) augmente toujours du même nombre d’une colonne à la suivante. ';
   else if(P==='ant') c+='Il lit l’antécédent de '+k+' dans le tableau, puis résout '+fafExprT(q)+' = '+k+' comme sur la fiche : le terme b entouré passe de l’autre côté du « = » en changeant de signe, on calcule, puis a va au dénominateur. ';
   else if(P==='gra') c+='Il place les sept points du tableau de valeurs, colonne par colonne, sur un repère ; un point faux est rouge et il doit le reprendre. Puis il dit que la représentation graphique est une droite. ';
   else if(P==='tsv') c+='Il complète, à l’aide de la droite, le tableau de variation (une flèche) et de signes (la valeur où f(x) s’annule, les signes de part et d’autre). ';
