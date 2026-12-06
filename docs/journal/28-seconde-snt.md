@@ -280,3 +280,47 @@ le lien vers Dailymotion. Les deux dessins du a) sont découpés de la page 2
 (élève, traits vides) à 300 dpi : `snt-meta-courriel.webp`,
 `snt-meta-photo.webp`, les cases posées de part et d'autre comme au bout des
 traits (une grille ; sur téléphone, sous le dessin).
+
+### Puis l'indice des répertoires a LU le répertoire (v785, décembre 2026)
+
+Demande de Turquet : « pour les répertoires, je veux que le bouton indice
+donne des explications sur l'étape à faire, ou sur ce qu'il manque dans le
+répertoire, ou ce qui est mal présenté dans le répertoire ». L'indice du CSV
+et celui du JSON ne sont plus un texte fixe : à chaque clic, `snfGuideCsv` /
+`snfGuideJson` relisent la case et rendent trois parties —
+**❌ ce qui ne va pas** (trois points au plus), **➡️ l'étape suivante** (UNE
+seule : la prochaine chose à écrire, là où l'élève s'est arrêté) et
+**✏️ la présentation** (ce qui ne coûte rien à la note mais se lit mal). Le
+texte fixe d'avant reste, replié, sous « Rappel : comment s'écrit un
+répertoire … ». Le bouton ne replie plus la boîte : recliqué, il la met à
+jour (« Fermer l'indice » la replie).
+
+- **CSV** : la ligne des descripteurs (absente, sans « ; », pas dans l'ordre,
+  un titre faux), puis aliment par aliment (pas un aliment, deux fois le
+  même, une ligne sans « ; », trop ou trop peu de valeurs, les bonnes valeurs
+  dans le mauvais ordre, une valeur fausse), un « ; » en fin de ligne, une
+  apostrophe non refermée ; l'étape suivante nomme l'aliment à écrire.
+  Présentation : les deux séparateurs mêlés, les apostrophes absentes, les
+  aliments hors de l'ordre du tableau.
+- **JSON** : l'analyseur ACCEPTE un objet inachevé — c'est là que l'élève en
+  est. Il suit la profondeur des accolades : rien d'écrit → « ouvre le
+  répertoire par { » ; le répertoire ouvert → « ouvre l'objet de la Gaufre » ;
+  un objet ouvert → le couple qui manque (`'Nutrinote' : '…'`), la virgule
+  avant lui, le deux-points ou la valeur attendus, puis « ferme-le par } » ;
+  un objet fermé → la virgule et l'objet de l'aliment suivant ; les quatre
+  écrits → « ferme le répertoire ». Les fautes : l'enveloppe absente, une }
+  de trop, une { dans un objet, du texte hors des accolades, la virgule
+  oubliée entre deux objets, une apostrophe absente ou non refermée
+  (`snfJetons` marque désormais `ouvert`), un descripteur inconnu, une
+  valeur fausse, un couple manquant dans un objet fermé, un objet en double,
+  le répertoire fermé avant le dernier aliment. Présentation : deux couples
+  sur une ligne, les couples hors de l'ordre des colonnes, une virgule après
+  le dernier objet.
+
+L'indice ne donne aucune valeur qui ne soit déjà dans l'énoncé : il nomme
+l'aliment, le descripteur, et renvoie au tableau pour la valeur. Éprouvé dans
+Chromium sur dix-huit états (du vide au complet, en passant par chaque faute) ;
+l'essai y a trouvé que la première ligne d'aliment était SAUTÉE (une
+condition `k===0` héritée d'un `slice` qui l'avait déjà retirée) — l'indice
+redemandait la Gaufre déjà écrite, et le juge ne signalait pas un premier
+aliment inconnu. Les deux sont corrigés.

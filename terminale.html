@@ -2774,6 +2774,14 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnr .lnr-mf{min-width:2.6em;vertical-align:middle}
 #scr-lnx .lnd-instr{margin:8px 0 4px}
 #scr-lnx .lnd-l{white-space:nowrap}
+/* le bouton « Indice » des feuilles « Sans étape » (9.2.1, 9.3.1, 9.3.2, 9.3.3) */
+.ise-zone{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:6px 0 4px}
+.ise-zone[hidden],.ise-txt[hidden]{display:none}
+.ise-btn{background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:800;padding:7px 14px}
+.ise-btn:hover{background:#fde68a}
+.ise-txt{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:.95rem;line-height:1.55;color:#451a03;max-width:760px}
+.ise-txt .lnf-frac{vertical-align:middle}
+.dexp2-sheet .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
 #scr-lnx .mf-cor{margin-left:4px}
 #scr-lnx .lnd-cor{display:inline-block;margin:2px 0 6px}
 #scr-lnx .tg-in.sol,#scr-lnx .tg-in.sol:disabled{border-color:var(--green);background:var(--green-soft);color:var(--green);opacity:1}
@@ -23251,7 +23259,7 @@ function lndFormHTML(q){
     h+='<p class="dexp-hint">Une case de nombre peut porter une fraction : écris 1/2 ou 0,5.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une égalité par ligne, jusqu’à la forme de l’énoncé. Tu peux sauter des étapes : chaque égalité juste est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lndSheet"></div>'
+      +'<div class="dexp2-sheet pts-case" id="lndSheet"></div>'+iseZone('lnd')
       +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
   }
   return h;
@@ -23288,6 +23296,7 @@ function renderLND(){
     const sh=$('lndSheet');
     if(sh){
       const noter=function(){ try{ test.lndLignes=lndFeuille.lignes.map(L=>L.mf.getValue()); }catch(e){} };
+      iseBrancher('lnd');   /* l'indice s'efface à la frappe suivante */
       sh.addEventListener('input', noter); sh.addEventListener('focusout', noter);
       /* la feuille se juge à la SORTIE, jamais à la frappe : « ln 2 + » n'est pas faux, il n'est pas fini */
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLND(true); },0); });
@@ -23331,6 +23340,7 @@ function checkLND(live){
         sh.insertAdjacentHTML('afterend','<span class="mf-cor lnd-cor">= '+A.cible.html+'</span>');
     }
     if(lndFeuille) lndFeuille.verrouiller();
+    iseFermer('lnd');
     test.answers.push({...(ptsExo()||{}), q:'Démontrer que '+A.depPlain+' = '+A.cible.plain+' (sans étape)', answer:A.cible.plain, given:v.ok?'✓':'incomplet', correct:v.ok, type:'tvi'});
     suite(); return;
   }
@@ -23631,7 +23641,7 @@ function lnrFormHTML(q){
     h+='<p class="dexp-hint">Dans une case, tu peux écrire un calcul suivi de son résultat : 1 + 8 = 9, ou une fraction (touche <b>/</b>) puis = et sa valeur. L’ensemble des solutions est ensuite {<i>x</i>}, la valeur trouvée — elle est bien dans l’ensemble de définition.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’à « <i>x</i> = … ». Tu peux sauter des étapes : chaque équation équivalente à celle de l’énoncé est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'
+      +'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'+iseZone('lnr')
       +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour une puissance de e ; <b>/</b> fraction.</p>';
   }
   return h;
@@ -23668,6 +23678,7 @@ function renderLNR(){
     const sh=$('lnrSheet');
     if(sh){
       const noter=function(){ try{ test.lnrLignes=lnrFeuille.lignes.map(L=>L.mf.getValue()); }catch(e){} };
+      iseBrancher('lnr');   /* l'indice s'efface à la frappe suivante */
       sh.addEventListener('input', noter); sh.addEventListener('focusout', noter);
       /* la feuille se juge à la SORTIE, jamais à la frappe */
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNR(true); },0); });
@@ -23722,6 +23733,7 @@ function checkLNR(live){
         sh.insertAdjacentHTML('afterend','<span class="mf-cor lnd-cor">⟺ <i>x</i> = '+A.solH+'</span>');
     }
     if(lnrFeuille) lnrFeuille.verrouiller();
+    iseFermer('lnr');
     test.answers.push({...(ptsExo()||{}), q:'Résoudre '+A.eqPlain+' (sans étape)', answer:'x = '+A.solPlain, given:v.ok?'✓':'incomplet', correct:v.ok, type:'tvi'});
     suite(); return;
   }
@@ -24554,7 +24566,7 @@ function lneFormHTML(q){
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’aux solutions (<i>x</i> = … ou <i>S</i> = {…}). Tu peux sauter des étapes : chaque équation équivalente sur <i>I</i> = '+A.Ihtml+' est acceptée.</p>'
       +'<div class="lne-outils"><button type="button" class="btn lne-ou" onmousedown="event.preventDefault()" onclick="lneInsererOu()" aria-label="écrire « ou » dans la ligne">« ou »</button></div>'
-      +'<div class="dexp2-sheet pts-case" id="lneSheet"></div>'
+      +'<div class="dexp2-sheet pts-case" id="lneSheet"></div>'+iseZone('lne')
       +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>';
   }
   return h;
@@ -24604,6 +24616,7 @@ function renderLNE(){
     const sh=$('lneSheet');
     if(sh){
       const noter=function(){ try{ test.lneLignes=lneFeuille.lignes.map(L=>L.mf.getValue()); }catch(e){} };
+      iseBrancher('lne');   /* l'indice s'efface à la frappe suivante */
       sh.addEventListener('input', noter); sh.addEventListener('focusout', noter);
       /* la feuille se juge à la SORTIE, jamais à la frappe */
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNE(true); },0); });
@@ -24683,6 +24696,7 @@ function checkLNE(live){
         sh.insertAdjacentHTML('afterend','<span class="mf-cor lne-cor"><i>S</i> = { '+A.Splain+' } : '+A.conclusion.replace(/x/g,'<i>x</i>')+'</span>');
     }
     if(lneFeuille) lneFeuille.verrouiller();
+    iseFermer('lne');
     test.answers.push({...(ptsExo()||{}), q:'Résoudre '+A.eqPlain+' sur I = '+A.Ihtml+' (sans étape)', answer:'S = {'+A.Splain+'}', given:v.ok?'✓':'incomplet', correct:v.ok, type:'tvi'});
     suite(); return;
   }
@@ -24930,7 +24944,7 @@ function lnxFormHTML(q){
     h+='<p class="dexp-hint">Donne la valeur <b>exacte</b> de <i>x</i>, avec ln (pas de valeur approchée). Au clavier : <b>ln</b> s’écrit l, n ; <b>/</b> fraction.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, chacune équivalente à la précédente, jusqu’à <i>x</i> = … (valeur exacte). Tu peux sauter des étapes : chaque équation équivalente est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lnxSheet"></div>'
+      +'<div class="dexp2-sheet pts-case" id="lnxSheet"></div>'+iseZone('lnx')
       +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour l’exposant ; <b>/</b> fraction.</p>';
   }
   return h;
@@ -24967,6 +24981,7 @@ function renderLNX(){
     const sh=$('lnxSheet');
     if(sh){
       const noter=function(){ try{ test.lnxLignes=lnxFeuille.lignes.map(L=>L.mf.getValue()); }catch(e){} };
+      iseBrancher('lnx');   /* l'indice s'efface à la frappe suivante */
       sh.addEventListener('input', noter); sh.addEventListener('focusout', noter);
       /* la feuille se juge à la SORTIE, jamais à la frappe */
       if(isSoutien()) sh.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNX(true); },0); });
@@ -25007,6 +25022,7 @@ function checkLNX(live){
         sh.insertAdjacentHTML('afterend','<span class="mf-cor lnd-cor">⟺ '+cibleH+'</span>');
     }
     if(lnxFeuille) lnxFeuille.verrouiller();
+    iseFermer('lnx');
     test.answers.push({...(ptsExo()||{}), q:'Résoudre '+A.depPlain+' (sans étape)', answer:'x = '+A.cible.plain, given:v.ok?'✓':'incomplet', correct:v.ok, type:'tvi'});
     suite(); return;
   }
@@ -25057,6 +25073,448 @@ function lnxConseilCtx(){
      :'L’élève suit les étapes à trous de la fiche : e^(…) = …, ln(e^(…)) = ln(…), (…) = ln(…), puis x = … . ')
    +saisie
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE étape fausse ou vide.';
+}
+
+/* ====================== L'INDICE DES FEUILLES « SANS ÉTAPE » (9.2.1, 9.3.1, 9.3.2, 9.3.3) ======================
+   Demande de Turquet (décembre 2026) : « quand c'est sans étape, mettre un
+   bouton indice qui explique ce qui ne va pas dans ce qui est tapé, ou qui
+   explique l'étape suivante ; l'élève peut sauter des étapes ».
+   Un juge LOCAL, sans IA, sur les arbres que lit lndLire :
+   · la PREMIÈRE ligne fausse est entourée d'orange et l'indice dit ce qui ne
+     va pas — ligne illisible, « = » manquant, solution perdue (avec l'erreur
+     reconnue quand elle l'est : signe d'un terme qui change de membre,
+     multiplier au lieu de diviser, ln A = B lu A = e × B…), solution en trop ;
+     pour une égalité (9.2.1), l'écart à la ligne d'avant (« 2 ln 2 de trop »)
+     et la propriété en jeu ;
+   · sinon, l'étape suivante, à partir de la DERNIÈRE ligne juste (ou de
+     l'énoncé) : l'opération à défaire en premier, et ce qu'elle donne. Les
+     étapes sautées ne gênent rien : l'indice part de là où l'élève est.
+   L'indice s'efface à la frappe suivante ; il ne compte pas dans la note. */
+function iseH(n, p){
+  p=p||0; if(!n) return '';
+  const w=(s,b)=>b?'('+s+')':s;
+  switch(n.t){
+    case 'n': return numFmt(n.v);
+    case 'v': return n.n==='e'?'<span class="tx-e">e</span>':'<i>'+n.n+'</i>';
+    case '+': return w(iseH(n.a,1)+' + '+iseH(n.b,1.1), p>1.05);
+    case '-': return w(iseH(n.a,1)+' − '+iseH(n.b,1.1), p>1.05);
+    case '*': { const a=(n.a.t==='neg'&&n.a.a.t==='n')?'−'+numFmt(n.a.a.v):iseH(n.a,2), b=iseH(n.b,2.1);
+      const colle=(n.a.t==='n'||(n.a.t==='neg'&&n.a.a.t==='n')) && n.b.t!=='n' && !(n.b.t==='neg');
+      return w(colle?a+(n.b.t==='ln'?' ':'')+b:a+' × '+b, p>2.05); }
+    case '/': return lnfFracH(iseH(n.a,0), iseH(n.b,0));
+    case 'neg': return w('−'+iseH(n.a,2.5), p>1.05);
+    case '^': return iseH(n.a,3.5)+'<sup>'+iseH(n.b,0)+'</sup>';
+    case 'ln': { const a=n.a, at=(a.t==='n'||a.t==='v'); return w('ln'+(at?' '+iseH(a,4):'('+iseH(a,0)+')'), p>3); }
+    case 'rac': return '√'+((n.a.t==='n'||n.a.t==='v')?iseH(n.a,4):'('+iseH(n.a,0)+')');
+  }
+  return '';
+}
+const iseN=v=>({t:'n',v:v}), iseE={t:'v',n:'e'};
+/* R ± k pour l'affichage : deux nombres se calculent (0 + 2 s'écrit 2) */
+function iseOp(op, R, k){
+  const pur=n=>!lnxA(n,y=>y.t==='ln'||y.t==='v'||y.t==='rac'||y.t==='^'), r=iseConst(R), c=iseConst(k);
+  if(op==='/'){ if(pur(R)&&pur(k)&&isFinite(r)&&isFinite(c)&&c!==0&&Math.abs(r/c-Math.round(r/c))<1e-9) return iseN(Math.round(r/c)); return {t:'/',a:R,b:k}; }
+  if(pur(R)&&pur(k)&&isFinite(r)&&isFinite(c)){ const v=op==='+'?r+c:r-c; if(Math.abs(v-Math.round(v))<1e-9) return iseN(Math.round(v)); }
+  if(r===0) return op==='+'?k:{t:'neg',a:k};
+  return {t:op,a:R,b:k};
+}
+/* l'équation qu'une étape juste donne, pour rejouer la chaîne quand l'élève saute des étapes */
+function iseApres(op){
+  const R=op.R;
+  switch(op.t){
+    case 'move': return {L:op.u, R:iseOp(op.s>0?'-':'+', R, op.k)};
+    case 'div': return {L:op.u, R:iseOp('/', R, op.c)};
+    case 'mul': return {L:op.u, R:{t:'*',a:op.c,b:R}};
+    case 'neg': return {L:op.u, R:{t:'neg',a:R}};
+    case 'ln': return {L:op.u, R:iseConst(R)===0?iseN(1):{t:'^',a:iseE,b:R}};
+    case 'exp': return {L:op.u, R:{t:'ln',a:R}};
+  }
+  return null;
+}
+const iseAX=n=>lnxA(n, y=>y.t==='v'&&y.n==='x');
+const iseEstE=n=>n&&n.t==='^'&&n.a.t==='v'&&n.a.n==='e';
+function iseConst(n){ if(!n||iseAX(n)) return NaN; const v=lndEval(n,{x:NaN}); return (typeof v==='number'&&isFinite(v))?v:NaN; }
+function iseZone(kind){
+  return '<div class="ise-zone"><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="iseIndice(\''+kind+'\')">💡 Indice</button>'
+    +'<div class="ise-txt" id="'+kind+'IseTxt" aria-live="polite" hidden></div></div>';
+}
+function iseEffacer(kind){
+  const el=$(kind+'IseTxt'); if(el){ el.innerHTML=''; el.hidden=true; }
+  const sh=$(kind+'Sheet'); if(sh) sh.querySelectorAll('.ise-vise').forEach(x=>x.classList.remove('ise-vise'));
+}
+function iseFermer(kind){ iseEffacer(kind); const el=$(kind+'IseTxt'); const z=el&&el.parentNode; if(z) z.hidden=true; }
+function iseBrancher(kind){ const sh=$(kind+'Sheet'); if(sh) sh.addEventListener('input', function(){ iseEffacer(kind); }); }
+function iseIndice(kind){
+  if(test.locked || test.kind!==kind) return;
+  const q=test.questions[test.idx]; if(!q) return;
+  iseEffacer(kind);
+  let r;
+  try{ r=(kind==='lnd')?iseIndiceLND(q):iseIndiceEq(iseCtx(kind,q)); }
+  catch(e){ r={t:'Relis chaque ligne : une seule transformation à la fois, et la même opération des deux côtés du signe « = ».'}; }
+  const el=$(kind+'IseTxt'); if(el){ el.innerHTML='💡 '+r.t; el.hidden=false; }
+  if(r.L && r.L.line) r.L.line.classList.add('ise-vise');
+}
+
+/* ---------- les équations : 9.3.1 (lnr), 9.3.2 (lne), 9.3.3 (lnx) ---------- */
+function iseCtx(kind, q){
+  if(kind==='lnr'){ const A=lnrAns(q); return {kind:kind, A:A, lire:m=>lndLire(m), lignes:lnrLignesFeuille(), juge:lx=>lnrJugerLigne(A,lx),
+    lo:A.lo, hi:A.hi, sols:[A.x0], dep:A.eqTex, entier:!!A.entier}; }
+  if(kind==='lnx'){ const A=lnxAns(q); return {kind:kind, A:A, lire:m=>lndLire(m), lignes:lnxLignesFeuille(), juge:lx=>lnxJugerLigne(A,lx),
+    lo:-Infinity, hi:Infinity, sols:[A.x0], dep:A.depTex}; }
+  const A=lneAns(q); return {kind:kind, A:A, lire:lneLireX, lignes:lneLignesFeuille(), juge:lx=>lneJugerLigne(A,lx),
+    lo:A.I.lo, hi:A.I.hi, sols:A.S, dep:A.eqTex};
+}
+function iseParties(C, lx){
+  let s=saClean(C.kind==='lne'?lnePrep(lx):String(lx==null?'':lx));
+  s=s.replace(/\\(?:Longleftrightarrow|Leftrightarrow|leftrightarrow|iff)|⟺|⇔/g,'⟺');
+  return s.split('⟺').map(t=>t.trim()).filter(Boolean);
+}
+/* ce qu'écrit un morceau de ligne : une équation (la dernière paire de membres qui porte x), Δ, une racine, S, des « ou » */
+function iseEtat(C, part){
+  if(C.kind==='lne' && /(^|\s)ou(\s|$)/.test(part)) return {type:'ou'};
+  const M=part.split('=').map(t=>t.trim());
+  if(M.length<2 || M.some(t=>t==='')) return {type:'pas-eq'};
+  if(/^\\Delta$/.test(M[0])) return {type:'delta', v:lneNumMembre(M[M.length-1])};
+  if(/^x_\{?[0-9]\}?$/.test(M[0])) return {type:'racine'};
+  if(/^(S|\\mathcal\{S\}|\\mathscr\{S\})$/.test(M[0])) return {type:'S'};
+  const T=M.map(C.lire); if(T.some(n=>!n)) return {type:'illisible'};
+  for(let i=T.length-2;i>=0;i--) if(iseAX(T[i])||iseAX(T[i+1])) return {type:'eq', L:T[i], R:T[i+1]};
+  return {type:'sansx'};
+}
+function iseGrille(C){
+  const P=[], lo=C.lo, hi=C.hi;
+  if(isFinite(lo)&&isFinite(hi)){ for(let j=0;j<1500;j++) P.push(lo+(hi-lo)*(j+0.5)/1500); }
+  else if(isFinite(lo)||isFinite(hi)){ const b=isFinite(lo)?lo:hi, s=isFinite(lo)?1:-1; for(let j=0;j<1400;j++) P.push(b+s*Math.pow(10,-4+j*(6.5/1399))); P.sort((a,c)=>a-c); }
+  else if(C.grille){ for(let j=0;j<=6000;j++) P.push(-60+j*0.0200011); }
+  else { for(let j=0;j<=1500;j++) P.push(-15+j*0.020011); }
+  return P;
+}
+/* les solutions d'une équation L = R sur l'ensemble de résolution ; 'tout' si elle est vraie partout */
+function iseRacines(C, L, R, large){
+  if(large) C=Object.assign({}, C, {lo:-Infinity, hi:Infinity, grille:true});
+  const v=x=>{ const a=lndEval(L,{x:x}), b=lndEval(R,{x:x}); return (typeof a==='number'&&typeof b==='number'&&isFinite(a)&&isFinite(b))?{g:a-b,s:1+Math.abs(a)+Math.abs(b)}:null; };
+  const P=iseGrille(C), out=[]; let nuls=0, vus=0, prec=null;
+  const ajoute=r=>{ if(!out.some(y=>Math.abs(y-r)<=1e-5*(1+Math.abs(r)))) out.push(r); };
+  for(const x of P){
+    const e=v(x); if(!e){ prec=null; continue; } vus++;
+    if(Math.abs(e.g)<=1e-10*e.s){ nuls++; ajoute(x); prec=null; continue; }
+    if(prec && (prec.g<0)!==(e.g<0)){
+      let a=prec.x, b=x, ga=prec.g;
+      for(let j=0;j<70;j++){ const m=(a+b)/2, em=v(m); if(!em) break; if((em.g<0)===(ga<0)){ a=m; ga=em.g; } else b=m; }
+      const m=(a+b)/2, em=v(m); if(em && Math.abs(em.g)<=1e-6*em.s) ajoute(m);
+    }
+    prec={x:x, g:e.g};
+  }
+  if(vus>0 && nuls>0.9*vus) return 'tout';
+  /* les solutions attendues, exactement, même entre deux points de la grille */
+  C.sols.forEach(function(s){ const e=v(s); if(e && Math.abs(e.g)<=1e-8*e.s) ajoute(s); });
+  return out.filter(r=>r>C.lo && r<C.hi);
+}
+const iseMemes=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every(x=>b.some(y=>Math.abs(x-y)<=1e-5*(1+Math.abs(y))));
+/* le trinôme réduit d'un membre : {a, b, c} si c'est une somme de monômes de degré ≤ 2, un par degré */
+function iseTrinome(n){
+  const M=lneMonomes(n); if(!M) return null;
+  const k={0:0,1:0,2:0}, d=M.map(m=>m.d); if(d.some(x=>x>2)) return null;
+  M.forEach(m=>{ k[m.d]+=m.c; });
+  return {a:k[2], b:k[1], c:k[0], reduit:d.length===new Set(d).size};
+}
+/* L'ÉTAPE SUIVANTE d'une équation L = R : la dernière opération faite sur x, défaite.
+   Rend {t: le texte, op: ce que l'élève doit faire, pour reconnaître son erreur}. */
+function isePas(C, L, R){
+  const t=iseH, I=x=>'<i>'+x+'</i>';
+  if(!iseAX(L) && iseAX(R)){ const z=L; L=R; R=z; }
+  const nLn=n=>{ let c=0; (function m(y){ if(!y) return; if(y.t==='ln') c++; m(y.a); m(y.b); m(y.k); })(n); return c; };
+  if(C.kind==='lne'){
+    const sommeLn=n=>n.t==='+' && nLn(n.a)>0 && nLn(n.b)>0;
+    if(sommeLn(L)) return {t:'Regroupe les deux logarithmes du membre de gauche : ln '+I('a')+' + ln '+I('b')+' = ln('+I('a')+' × '+I('b')+'). Tu obtiens ln[('+t(L.a.a||L.a)+') × ('+t(L.b.a||L.b)+')] = '+t(R)+'.', op:{t:'lnprod'}};
+    if(sommeLn(R)) return {t:'Regroupe aussi le membre de droite : ln '+I('a')+' + ln '+I('b')+' = ln('+I('a')+' × '+I('b')+').', op:{t:'lnprod'}};
+    if(L.t==='ln' && R.t==='ln') return {t:'ln '+I('A')+' = ln '+I('B')+' ⟺ '+I('A')+' = '+I('B')+' (pour '+I('A')+' et '+I('B')+' &gt; 0) : écris '+t(L.a)+' = '+t(R.a)+'.', op:{t:'lneq'}};
+    if(L.t==='ln' && iseConst(R)===0) return {t:'ln '+I('A')+' = 0 ⟺ '+I('A')+' = 1 (car e<sup>0</sup> = 1) : écris '+t(L.a)+' = 1.', op:{t:'ln', u:L.a, R:R}};
+    if(!nLn(L) && !nLn(R)){
+      const TL=iseTrinome(L), TR=iseTrinome(R);
+      if(!TL || !TR){
+        if(L.t==='*' && iseAX(L.a) && iseAX(L.b) && iseConst(R)===0)
+          return {t:'Un produit est nul quand l’un de ses facteurs est nul : '+t(L.a)+' = 0 ou '+t(L.b)+' = 0. Ou bien développe le produit.', op:{t:'dev'}};
+        return {t:'<b>Développe</b> le produit : (<i>a</i> + <i>b</i>)(<i>c</i> + <i>d</i>) = <i>ac</i> + <i>ad</i> + <i>bc</i> + <i>bd</i> — attention aux signes.', op:{t:'dev'}};
+      }
+      if(TR.a!==0||TR.b!==0||TR.c!==0) return {t:'Passe tout dans le membre de gauche pour avoir « … = 0 » : retranche '+t(R,1.1)+' aux deux membres, puis réduis.', op:{t:'zero', L:L, R:R}};
+      if(!TL.reduit) return {t:'<b>Réduis</b> le membre de gauche : un seul terme en <i>x</i>², un seul en <i>x</i>, une seule constante.', op:{t:'red'}};
+      if(TL.a!==0) return {t:'C’est un trinôme <i>ax</i>² + <i>bx</i> + <i>c</i> = 0 avec <i>a</i> = '+numFmt(TL.a)+', <i>b</i> = '+numFmt(TL.b)+', <i>c</i> = '+numFmt(TL.c)+' : calcule le discriminant — écris « Δ = <i>b</i>² − 4<i>ac</i> = … » (Δ s’écrit Delta).', op:{t:'delta', T:TL}};
+    }
+  }
+  if(iseAX(L) && iseAX(R)) return {t:'Les deux membres contiennent <i>x</i> : rassemble les termes en <i>x</i> dans le membre de gauche (un terme qui change de membre change de signe).', op:{t:'rassemble'}};
+  if(L.t==='v' && L.n==='x'){
+    if(C.kind==='lnx' && (iseEstE(R)||lnxA(R,y=>y.t==='v'&&y.n==='e'))) return {t:'Simplifie le membre de droite : ln(e<sup><i>a</i></sup>) = <i>a</i> et e<sup>ln <i>a</i></sup> = <i>a</i>. La solution s’écrit en valeur exacte, avec ln.', op:{t:'fin'}};
+    if(C.entier) return {t:'Calcule le membre de droite : <i>x</i> doit être égal à un nombre entier, écrit simplement.', op:{t:'fin'}};
+    return {t:'Simplifie le membre de droite pour écrire <i>x</i> = (une valeur exacte).', op:{t:'fin'}};
+  }
+  const k=(n)=>!iseAX(n);
+  if(L.t==='+' && (k(L.b)||k(L.a))){ const u=k(L.b)?L.a:L.b, c=k(L.b)?L.b:L.a;
+    return {t:'Le terme '+t(c)+' ne contient pas <i>x</i> : fais-le passer dans l’autre membre — il change de signe. Tu obtiens '+t(u)+' = '+t(iseOp('-',R,c))+'.', op:{t:'move', u:u, R:R, k:c, s:1}}; }
+  if(L.t==='-' && k(L.b)) return {t:'Le terme '+t(L.b)+' ne contient pas <i>x</i> : fais-le passer dans l’autre membre — « − '+t(L.b,1.1)+' » devient « + '+t(L.b,1.1)+' ». Tu obtiens '+t(L.a)+' = '+t(iseOp('+',R,L.b))+'.', op:{t:'move', u:L.a, R:R, k:L.b, s:-1}};
+  if(L.t==='-' && k(L.a)) return {t:'Le terme '+t(L.a)+' ne contient pas <i>x</i> : fais-le passer dans l’autre membre — il change de signe. Tu obtiens −'+t(L.b,2.5)+' = '+t(iseOp('-',R,L.a))+'.', op:{t:'move', u:{t:'neg',a:L.b}, R:R, k:L.a, s:1}};
+  if(L.t==='neg') return {t:'Multiplie les deux membres par −1 : −<i>A</i> = <i>B</i> ⟺ <i>A</i> = −<i>B</i>. Tu obtiens '+t(L.a)+' = '+t({t:'neg',a:R})+'.', op:{t:'neg', u:L.a, R:R}};
+  if(L.t==='*' && (k(L.a)||k(L.b))){ const c=k(L.a)?L.a:L.b, u=k(L.a)?L.b:L.a;
+    return {t:t(c)+' multiplie '+t(u,2)+' : <b>divise</b> les deux membres par '+t(c,2)+'. Tu obtiens '+t(u)+' = '+t(iseOp('/',R,c))+'.', op:{t:'div', u:u, R:R, c:c}}; }
+  if(L.t==='/' && k(L.b)) return {t:'<b>Multiplie</b> les deux membres par '+t(L.b,2)+'. Tu obtiens '+t(L.a)+' = '+t({t:'*',a:L.b,b:R})+'.', op:{t:'mul', u:L.a, R:R, c:L.b}};
+  if(L.t==='ln'){
+    const z=iseConst(R)===0;
+    return {t:'Pour enlever ln, passe à l’exponentielle : ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup>'+(z?' — ici e<sup>0</sup> = 1':'')+'. Tu obtiens '+t(L.a)+' = '+(z?'1':'<span class="tx-e">e</span><sup>'+t(R)+'</sup>')+'.', op:{t:'ln', u:L.a, R:R}};
+  }
+  if(iseEstE(L)) return {t:'Pour enlever l’exponentielle, prends le ln des deux membres : e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i> (pour <i>B</i> &gt; 0). Tu obtiens '+t(L.b)+' = ln'+(R.t==='n'?' '+t(R):'('+t(R)+')')+'.', op:{t:'exp', u:L.b, R:R}};
+  if(L.t==='^' && iseConst(L.b)===2) return {t:'Les deux membres sont positifs : prends la racine carrée de chacun (√(<i>A</i>²) = <i>A</i> quand <i>A</i> &gt; 0).', op:{t:'?'}};
+  return {t:'Isole <i>x</i> pas à pas : défais d’abord la dernière opération faite sur <i>x</i>, la même des deux côtés du « = ».', op:{t:'?'}};
+}
+/* les erreurs qu'on sait reconnaître pour une opération : l'équation fautive, et ce qu'elle dit */
+function iseFautes(op){
+  const F=[], d=(a,b)=>({t:'/',a:a,b:b}), m=(a,b)=>({t:'*',a:a,b:b});
+  if(op.t==='move'){ const faux=op.s>0?{t:'+',a:op.R,b:op.k}:{t:'-',a:op.R,b:op.k};
+    F.push({L:op.u, R:faux, t:'<b>Erreur de signe</b> : un terme qui passe dans l’autre membre change de signe (« + 6 » devient « − 6 », « − 6 » devient « + 6 »).'}); }
+  if(op.t==='div'){
+    F.push({L:op.u, R:m(op.R,op.c), t:'Pour enlever un facteur, on <b>divise</b> les deux membres par ce nombre — on ne multiplie pas.'});
+    F.push({L:op.u, R:{t:'-',a:op.R,b:op.c}, t:'Ce nombre <b>multiplie</b> : on divise par lui, on ne le soustrait pas.'});
+    F.push({L:op.u, R:{t:'neg',a:d(op.R,op.c)}, t:'<b>Erreur de signe</b> dans la division : le quotient de deux nombres de même signe est positif, de signes contraires négatif.'});
+  }
+  if(op.t==='mul') F.push({L:op.u, R:d(op.R,op.c), t:'Pour enlever un dénominateur, on <b>multiplie</b> les deux membres par lui.'});
+  if(op.t==='neg') F.push({L:op.u, R:op.R, t:'−<i>A</i> = <i>B</i> ⟺ <i>A</i> = −<i>B</i> : n’oublie pas de changer aussi le signe du membre de droite.'});
+  if(op.t==='ln'){
+    const z=iseConst(op.R)===0;
+    F.push({L:op.u, R:op.R, t:z?'ln <i>A</i> = 0 ⟺ <i>A</i> = 1, car e<sup>0</sup> = 1 — et non <i>A</i> = 0.':'Pour enlever ln, on passe à l’exponentielle : ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup>.'});
+    F.push({L:op.u, R:m(iseE,op.R), t:'ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup> : <i>B</i> passe en <b>exposant</b>, ce n’est pas e × <i>B</i>.'});
+  }
+  if(op.t==='exp'){
+    F.push({L:op.u, R:op.R, t:'Pour enlever l’exponentielle, on prend le ln : e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i>.'});
+    F.push({L:op.u, R:d(op.R,iseE), t:'e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i> : on prend le ln, on ne divise pas par e.'});
+  }
+  return F;
+}
+function iseRegle(op){
+  switch(op.t){
+    case 'move': return 'Un terme qui passe dans l’autre membre change de signe.';
+    case 'div': return 'Un facteur s’enlève en divisant <b>les deux membres</b> par lui — tout le membre de droite.';
+    case 'mul': return 'Un dénominateur s’enlève en multipliant les deux membres par lui.';
+    case 'neg': return '−<i>A</i> = <i>B</i> ⟺ <i>A</i> = −<i>B</i>.';
+    case 'ln': return 'ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup>.';
+    case 'exp': return 'e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i>.';
+    case 'lnprod': return 'ln <i>a</i> + ln <i>b</i> = ln(<i>a</i> × <i>b</i>) — un produit, pas une somme.';
+    case 'lneq': return 'ln <i>A</i> = ln <i>B</i> ⟺ <i>A</i> = <i>B</i>.';
+    case 'dev': return 'Vérifie ton développement : (<i>a</i> + <i>b</i>)(<i>c</i> + <i>d</i>) = <i>ac</i> + <i>ad</i> + <i>bc</i> + <i>bd</i>, et les signes de chaque produit.';
+    case 'zero': case 'red': return 'En passant un terme dans le membre de gauche, il change de signe ; puis on additionne les termes de même degré.';
+  }
+  return 'Fais la même opération sur les deux membres, et une seule transformation à la fois.';
+}
+function iseIndiceEq(C){
+  const lg=C.lignes, t=iseH, nom=i=>'La ligne '+(i+1);
+  lg.forEach(x=>{ const j=C.juge(x.lx); x.ok=j.ok; x.fini=j.fini; });
+  const iF=lg.findIndex(x=>!x.ok);
+  /* l'état de départ : la dernière ligne juste avant iF (ou la dernière tout court), sinon l'énoncé */
+  const fin=iF>=0?iF:lg.length;
+  let et=null, base=-1;
+  for(let i=fin-1;i>=0 && !et;i--){ const P=iseParties(C, lg[i].lx); const e=iseEtat(C, P[P.length-1]||''); if(e.type==='eq'){ et=e; base=i; } }
+  if(!et){ const M=C.dep.split('=').map(C.lire); et={type:'eq', L:M[0], R:M[1]}; }
+  const Is=C.kind==='lne'?' sur <i>I</i> = '+C.A.Ihtml:(C.kind==='lnr'?' sur '+C.A.domH:'');
+  if(iF<0){
+    if(!lg.length){ const p=isePas(C, et.L, et.R); return {t:'Pour commencer : '+p.t}; }
+    const der=lg[lg.length-1];
+    if(der.fini) return {t:'Toutes tes lignes sont justes et tu es arrivé aux solutions : clique sur « Vérifier ».'};
+    if(C.kind==='lne') return {t:iseSuiteLNE(C, lg), L:null};
+    const P=iseParties(C, der.lx), e=iseEtat(C, P[P.length-1]||'');
+    const p=isePas(C, e.type==='eq'?e.L:et.L, e.type==='eq'?e.R:et.R);
+    return {t:'Tes lignes sont justes. Étape suivante : '+p.t};
+  }
+  /* la première ligne fausse */
+  const x=lg[iF], P=iseParties(C, x.lx);
+  let e=null;
+  for(const part of P){ const s=iseEtat(C, part);
+    if(s.type==='pas-eq') return {L:x.L, t:nom(iF)+' n’est pas une équation : il lui manque le signe « = » (ou un membre est vide).'};
+    if(s.type==='illisible') return {L:x.L, t:'Je n’arrive pas à lire '+nom(iF).toLowerCase()+' : vérifie les parenthèses, qu’un ln a bien son argument, et qu’aucune case grise □ n’est restée vide.'};
+    if(s.type==='delta') return {L:x.L, t:nom(iF)+' : Δ = <i>b</i>² − 4<i>ac</i>, avec <i>a</i>, <i>b</i>, <i>c</i> les coefficients du trinôme réduit « … = 0 ». Attention : <i>b</i>² est toujours positif, et le signe de −4<i>ac</i>.'};
+    if(s.type==='racine') return {L:x.L, t:nom(iF)+' : les racines sont (−<i>b</i> − √Δ)/(2<i>a</i>) et (−<i>b</i> + √Δ)/(2<i>a</i>). Vérifie en remplaçant <i>x</i> dans le trinôme : il doit valoir 0.'};
+    if(s.type==='S') return {L:x.L, t:nom(iF)+' : <i>S</i> contient les racines du trinôme qui sont dans <i>I</i> = '+C.A.Ihtml+', et elles seules (sépare-les par « ; »).'};
+    if(s.type==='ou') return {L:x.L, t:nom(iF)+' : chaque valeur écrite qui est dans <i>I</i> = '+C.A.Ihtml+' doit être une solution. Remplace <i>x</i> par chacune dans l’équation de départ pour le vérifier.'};
+    if(s.type==='sansx') return {L:x.L, t:nom(iF)+' ne contient plus <i>x</i> : chaque ligne doit être une équation en <i>x</i>.'};
+    if(s.type==='eq' && !C.juge(part).ok){ e=s; break; }
+  }
+  if(!e){ const s=iseEtat(C, P[P.length-1]); if(s.type==='eq') e=s; }
+  if(!e) return {L:x.L, t:nom(iF)+' n’est pas équivalente à la précédente. '+iseRegle({t:'?'})};
+  const rs=iseRacines(C, e.L, e.R);
+  const d=isePas(C, et.L, et.R);
+  const avant=base>=0?'de la ligne '+(base+1)+' à la ligne '+(iF+1):'de l’énoncé à la ligne '+(iF+1);
+  if(rs==='tout') return {L:x.L, t:nom(iF)+' est vraie pour tout <i>x</i>'+Is+' : ce n’est plus une équation qui donne <i>x</i>. '+iseRegle(d.op)};
+  const perdues=C.sols.filter(s=>!rs.some(r=>Math.abs(r-s)<=1e-5*(1+Math.abs(s))));
+  if(perdues.length || !C.sols.length){
+    /* l'erreur reconnue : à chaque étape de la chaîne juste qui part de la ligne d'avant (l'élève a pu en sauter) */
+    /* les solutions comparées sur toute la droite : une erreur peut les jeter hors de l'ensemble de définition */
+    const rl=iseRacines(C, e.L, e.R, true);
+    const forme=(L,R)=>[lnxA(L,y=>y.t==='ln')||lnxA(R,y=>y.t==='ln'), lnxA(L,iseEstE)||lnxA(R,iseEstE)].join();
+    const fs=forme(e.L,e.R), cands=[];
+    let st={L:et.L, R:et.R};
+    for(let pas=0; pas<7 && st; pas++){ const p=isePas(C, st.L, st.R); iseFautes(p.op).forEach(f=>cands.push(f)); st=iseApres(p.op); }
+    if(rl!=='tout' && rl.length) for(const passe of [1,2]) for(const f of cands){
+      if(passe===1 && forme(f.L,f.R)!==fs) continue;   /* d'abord les fautes qui ont la forme de la ligne de l'élève */
+      const rf=iseRacines(C, f.L, f.R, true); if(rf!=='tout' && iseMemes(rf, rl)) return {L:x.L, t:nom(iF)+' n’a plus la même solution que la ligne d’avant. '+f.t};
+    }
+    const estX=n=>n&&n.t==='v'&&n.n==='x';
+    if((estX(e.L)&&!iseAX(e.R))||(estX(e.R)&&!iseAX(e.L))){ const v=estX(e.L)?e.R:e.L;
+      return {L:x.L, t:'<i>x</i> = '+iseH(v)+' n’est pas solution : remplace <i>x</i> par cette valeur dans l’équation de départ, l’égalité n’est pas vraie. L’erreur est dans le passage '+avant+' — '+iseRegle(d.op).replace(/^./,c=>c.toLowerCase())}; }
+    if(C.kind==='lne' && !lnxA(e.L,y=>y.t==='ln') && !lnxA(e.R,y=>y.t==='ln')){
+      const P=C.A.P, K=C.A.K, Te=iseTrinome(e.L), Z=iseTrinome(e.R);
+      const prop=(T,a,b,c)=>{ const l=a!==0?T.a/a:null; return l!==null && l!==0 && Math.abs(T.b-l*b)<1e-9 && Math.abs(T.c-l*c)<1e-9; };
+      if(Te && Z && Z.a===0 && Z.b===0 && Z.c===0 && prop(Te,P.A,P.B,P.C+K)) return {L:x.L, t:nom(iF)+' n’a plus la même solution que la ligne d’avant. <b>Erreur de signe</b> : le second membre qui passe dans le membre de gauche change de signe.'};
+      return {L:x.L, t:nom(iF)+' n’a plus la même solution que la ligne d’avant : l’erreur est dans le passage '+avant+'. Vérifie ln <i>a</i> + ln <i>b</i> = ln(<i>a</i> × <i>b</i>), le développement (attention aux signes de chaque produit), et le signe d’un terme qui change de membre.'};
+    }
+    return {L:x.L, t:nom(iF)+' n’a plus la même solution que la ligne d’avant : l’erreur est dans le passage '+avant+'. '+iseRegle(d.op)+(d.op.t!=='?'?' Fais une seule transformation par ligne pour la retrouver.':'')};
+  }
+  const trop=rs.filter(r=>!C.sols.some(s=>Math.abs(r-s)<=1e-5*(1+Math.abs(s))));
+  const v=trop.length?trop[0]:null, vH=v===null?'':(Math.abs(v-Math.round(v))<1e-6?numFmt(Math.round(v)):'environ '+numFmt(Math.round(v*100)/100));
+  return {L:x.L, t:nom(iF)+' a une solution <b>de trop</b>'+(v!==null?' (<i>x</i> = '+vH+Is+', qui n’est pas solution de l’équation de départ)':'')+' : le passage '+avant+' n’est pas une équivalence. '+iseRegle(d.op)};
+}
+/* 9.3.2 : où en est l'élève quand tout est juste — le logarithme, le trinôme, Δ, les racines, I */
+function iseSuiteLNE(C, lg){
+  let delta=null, tri=null, racines=false, dernier=null;
+  lg.forEach(function(x){ iseParties(C, x.lx).forEach(function(part){
+    const e=iseEtat(C, part); dernier=e;
+    if(e.type==='delta') delta=e.v;
+    if(e.type==='racine'||e.type==='ou') racines=true;
+    if(e.type==='eq'){ const T=iseTrinome(e.L), Z=iseTrinome(e.R); if(T && T.reduit && T.a!==0 && Z && Z.a===0 && Z.b===0 && Z.c===0) tri=T; }
+  }); });
+  const Ih=C.A.Ihtml;
+  if(racines) return 'Tes lignes sont justes. Garde seulement les racines qui sont dans <i>I</i> = '+Ih+', puis écris la conclusion : « <i>x</i> = … » (ou « <i>x</i> = … ou <i>x</i> = … »), ou bien <i>S</i> = {…}.';
+  if(delta!==null && isFinite(delta)){
+    const ab=tri?' avec <i>a</i> = '+numFmt(tri.a)+' et <i>b</i> = '+numFmt(tri.b):'';
+    if(delta>0) return 'Tes lignes sont justes. Δ &gt; 0 : le trinôme a deux racines, <i>x</i><sub>1</sub> = (−<i>b</i> − √Δ)/(2<i>a</i>) et <i>x</i><sub>2</sub> = (−<i>b</i> + √Δ)/(2<i>a</i>)'+ab+'. Écris « <i>x</i> = … ou <i>x</i> = … » (bouton « ou »), ou x_1 = … et x_2 = ….';
+    if(delta===0) return 'Tes lignes sont justes. Δ = 0 : le trinôme a une racine double, <i>x</i><sub>0</sub> = −<i>b</i>/(2<i>a</i>)'+ab+'. Écris « <i>x</i> = … ».';
+    return 'Δ &lt; 0 : le trinôme n’a aucune racine. Relis le calcul de Δ et le trinôme.';
+  }
+  if(dernier && dernier.type==='eq') return 'Tes lignes sont justes. Étape suivante : '+isePas(C, dernier.L, dernier.R).t;
+  const M=C.dep.split('=').map(C.lire);
+  return 'Tes lignes sont justes. Étape suivante : '+isePas(C, M[0], M[1]).t;
+}
+
+/* ---------- les égalités : 9.2.1 (lnd) ---------- */
+function isePremier(n){ if(n<2||!Number.isInteger(n)) return false; for(let d=2;d*d<=n;d++) if(n%d===0) return false; return true; }
+function iseFacteurs(n){ const F=[]; let m=n; for(let d=2;d*d<=m;d++){ let e=0; while(m%d===0){ m/=d; e++; } if(e) F.push([d,e]); } if(m>1) F.push([m,1]); return F; }
+const isePuiH=(p,e)=>e===1?String(p):p+'<sup>'+e+'</sup>';
+/* le premier ln à transformer, et comment */
+function iseLnSuivant(n, A){
+  let r=null; const t=iseH;
+  (function m(y){
+    if(r||!y) return;
+    if(y.t==='ln'){
+      const a=y.a;
+      if(a.t==='n'){
+        if(a.v===1){ r='ln 1 = 0 : remplace ln 1 par 0.'; return; }
+        if(A.cible.atomes && A.cible.atomes.indexOf(String(a.v))>=0) return;
+        if(Number.isInteger(a.v) && a.v>1 && !isePremier(a.v)){
+          const F=iseFacteurs(a.v), ec=F.map(f=>isePuiH(f[0],f[1])).join(' × ');
+          r=F.length===1
+            ? 'Écris '+a.v+' comme une puissance : '+a.v+' = '+ec+', puis ln(<i>a</i><sup><i>n</i></sup>) = <i>n</i> ln <i>a</i> : ln '+a.v+' = '+F[0][1]+' ln '+F[0][0]+'.'
+            : 'Décompose '+a.v+' en produit : '+a.v+' = '+ec+', puis ln(<i>a</i> × <i>b</i>) = ln <i>a</i> + ln <i>b</i>.';
+          return;
+        }
+        return;
+      }
+      if(a.t==='v'){ if(a.n==='e') r='ln e = 1 : remplace ln e par 1.'; return; }
+      if(a.t==='/'){ r=(a.a.t==='n'&&a.a.v===1)
+          ? 'ln(1/<i>b</i>) = −ln <i>b</i> : ln('+t(a)+') = −ln'+(a.b.t==='n'||a.b.t==='v'?' '+t(a.b):'('+t(a.b)+')')+'.'
+          : 'ln(<i>a</i>/<i>b</i>) = ln <i>a</i> − ln <i>b</i> : ln('+t(a)+') = ln'+(a.a.t==='n'||a.a.t==='v'?' '+t(a.a):'('+t(a.a)+')')+' − ln'+(a.b.t==='n'||a.b.t==='v'?' '+t(a.b):'('+t(a.b)+')')+' — pense aux parenthèses si un « − » est devant.'; return; }
+      if(a.t==='*'){ r='ln(<i>a</i> × <i>b</i>) = ln <i>a</i> + ln <i>b</i> : ln('+t(a)+') = ln'+(a.a.t==='n'||a.a.t==='v'?' '+t(a.a):'('+t(a.a)+')')+' + ln'+(a.b.t==='n'||a.b.t==='v'?' '+t(a.b):'('+t(a.b)+')')+'.'; return; }
+      if(a.t==='^'){ r=iseEstE(a)
+          ? 'ln(e<sup><i>n</i></sup>) = <i>n</i> : ln('+t(a)+') = '+t(a.b)+'.'
+          : 'ln(<i>a</i><sup><i>n</i></sup>) = <i>n</i> ln <i>a</i> : ln('+t(a)+') = '+t(a.b,2)+' ln '+t(a.a,4)+'.'; return; }
+      if(a.t==='rac'){ r='√<i>a</i> = <i>a</i><sup>½</sup>, donc ln √<i>a</i> = ½ ln <i>a</i> (et ln √e = ½).'; return; }
+      r='Transforme ln('+t(a)+') avec une propriété : produit, quotient ou puissance.'; return;
+    }
+    m(y.a); m(y.b);
+  })(n);
+  return r;
+}
+/* l'écart entre deux valeurs, écrit avec les ln de la question : « 2 ln 2 », « −ln a + 3 ln b », « 1/2 » */
+function iseEcart(A, d){
+  const q=A.q, ok=(x,y)=>Math.abs(x-y)<=1e-8*(1+Math.abs(y));
+  const terme=(c,at)=>(at==null?(Number.isInteger(c)?numFmt(Math.abs(c)):lnfFracH(String(Math.abs(2*c)),'2')):((Math.abs(c)===1?'':(Number.isInteger(c)?Math.abs(c)+' ':lnfFracH(String(Math.abs(2*c)),'2')+' '))+'ln '+at));
+  const ecrire=T=>{ T=T.filter(x=>x[0]!==0); if(!T.length) return null; return T.map((x,i)=>(x[0]<0?(i?' − ':'−'):(i?' + ':''))+terme(x[0],x[1])).join(''); };
+  if(q.t==='let'){
+    const E=LND_ENV; const la=E.map(e=>Math.log(e.a)), lb=E.map(e=>Math.log(e.b));
+    const det=la[0]*lb[1]-la[1]*lb[0]; if(Math.abs(det)<1e-12) return null;
+    const dd=d.map(x=>x);
+    let al=(dd[0]*lb[1]-dd[1]*lb[0])/det, be=(la[0]*dd[1]-la[1]*dd[0])/det;
+    al=Math.round(al*2)/2; be=Math.round(be*2)/2;
+    if(!ok(al*la[2]+be*lb[2], dd[2])) return null;
+    return {h:ecrire([[be,'<i>b</i>'],[al,'<i>a</i>']]), un:(al===0)!==(be===0), s:(al||be)};
+  }
+  const v=d[0];
+  if(q.t==='exp'||q.t==='rac'){ const c=Math.round(v*2)/2; if(!ok(c,v)) return null; return {h:ecrire([[c,null]]), un:true, s:c}; }
+  const B=q.t==='mod'?[2,5]:[q.c];
+  for(let i=-30;i<=30;i++){ const a=i/2;
+    if(B.length===1){ if(ok(a*Math.log(B[0]),v)) return {h:ecrire([[a,String(B[0])]]), un:true, s:a}; continue; }
+    for(let j=-30;j<=30;j++){ const b=j/2; if(ok(a*Math.log(2)+b*Math.log(5),v)) return {h:ecrire([[a,'2'],[b,'5']]), un:(a===0)!==(b===0), s:a||b}; }
+  }
+  return null;
+}
+/* ce qui, dans les ln, a changé entre deux lignes : la propriété que l'élève appliquait */
+function iseTraits(n, A){
+  const c={frac1:0,frac:0,prod:0,powE:0,pow:0,rac:0,ln1:0,lne:0,comp:0,neg:0};
+  (function m(y, sousLn){
+    if(!y) return;
+    if(y.t==='ln'){ const a=y.a;
+      if(a.t==='/'){ if(a.a.t==='n'&&a.a.v===1) c.frac1++; else c.frac++; }
+      if(a.t==='*') c.prod++;
+      if(a.t==='^'){ if(iseEstE(a)) c.powE++; else c.pow++; }
+      if(lnxA(a,z=>z.t==='rac')) c.rac++;
+      if(a.t==='n'&&a.v===1) c.ln1++;
+      if(a.t==='v'&&a.n==='e') c.lne++;
+      if(a.t==='n'&&Number.isInteger(a.v)&&a.v>1&&!isePremier(a.v)) c.comp++;
+      return; }
+    if((y.t==='neg'&&(y.a.t==='+'||y.a.t==='-')&&lnxA(y.a,z=>z.t==='ln'))||(y.t==='-'&&(y.b.t==='+'||y.b.t==='-')&&lnxA(y.b,z=>z.t==='ln'))) c.neg++;
+    m(y.a); m(y.b);
+  })(n);
+  return c;
+}
+const ISE_REGLES={
+  frac1:'ln(1/<i>b</i>) = −ln <i>b</i>',
+  frac:'ln(<i>a</i>/<i>b</i>) = ln <i>a</i> − ln <i>b</i> (une soustraction, pas une division)',
+  prod:'ln(<i>a</i> × <i>b</i>) = ln <i>a</i> + ln <i>b</i> (une addition, pas un produit)',
+  powE:'ln(e<sup><i>n</i></sup>) = <i>n</i>',
+  pow:'ln(<i>a</i><sup><i>n</i></sup>) = <i>n</i> ln <i>a</i> (l’exposant passe devant)',
+  rac:'√<i>a</i> = <i>a</i><sup>½</sup>, donc ln √<i>a</i> = ½ ln <i>a</i>',
+  ln1:'ln 1 = 0', lne:'ln e = 1',
+  comp:'la décomposition du nombre : 8 = 2³, 10 = 2 × 5, 40 = 2³ × 5',
+  neg:'un « − » devant une parenthèse change le signe de chaque terme : −(ln <i>a</i> − ln <i>b</i>) = −ln <i>a</i> + ln <i>b</i>'
+};
+function iseIndiceLND(q){
+  const A=lndAns(q), lg=lndLignesFeuille(), nom=i=>'La ligne '+(i+1);
+  lg.forEach(x=>{ const j=lndJugerFinal(A, x.lx); x.ok=j.ok; x.fini=j.fini; });
+  const dep=lndLire(A.depTex);
+  const iF=lg.findIndex(x=>!x.ok);
+  const dernierArbre=function(upto){ for(let i=upto-1;i>=0;i--){ const M=lndMembres(lg[i].lx); const n=lndLire(M[M.length-1]); if(n) return n; } return dep; };
+  if(iF<0){
+    if(lg.length && lg[lg.length-1].fini) return {t:'Toutes tes égalités sont justes et tu es arrivé à la forme de l’énoncé : clique sur « Vérifier ».'};
+    const n=dernierArbre(lg.length), s=iseLnSuivant(n, A);
+    const deb=lg.length?'Tes égalités sont justes. Étape suivante : ':'Pour commencer : ';
+    if(s) return {t:deb+s};
+    if(A.cible.nb) return {t:deb+'il ne reste que des nombres : calcule, et écris le résultat (un nombre, ou une fraction).'};
+    const T=iseTraits(n, A);
+    if(T.neg) return {t:deb+ISE_REGLES.neg+'.'};
+    return {t:deb+'<b>regroupe</b> les termes en ln de même nombre : <i>p</i> ln '+(A.cible.atomes[0].length===1&&/[ab]/.test(A.cible.atomes[0])?'<i>'+A.cible.atomes[0]+'</i>':A.cible.atomes[0])+' + <i>q</i> ln … = (<i>p</i> + <i>q</i>) ln …, pour arriver à la forme '+A.cible.html+'.'};
+  }
+  const x=lg[iF], M=lndMembres(x.lx), T=M.map(m=>lndLire(m));
+  if(T.some(n=>!n)) return {L:x.L, t:'Je n’arrive pas à lire '+nom(iF).toLowerCase()+' : vérifie les parenthèses, qu’un ln a bien son argument, et qu’aucune case grise □ n’est restée vide.'};
+  const k=T.findIndex(n=>!lndVaut(n, A.ref)), n=T[k];
+  const d=LND_ENV.map(env=>lndEval(n,env)-A.ref(env));
+  const prec=k>0?T[k-1]:dernierArbre(iF);
+  const ou=(M.length>1?(k===0?'Le premier membre de ':'Le membre n° '+(k+1)+' de ')+nom(iF).toLowerCase():nom(iF));
+  let msg;
+  if(d.some(v=>!isFinite(v))) msg=ou+' n’a pas de valeur : un ln y porte un nombre négatif ou nul.';
+  else { const E=iseEcart(A, d);
+    msg=E&&E.h ? (E.un ? ou+(E.s>0?' a <b>'+E.h.replace(/^−/,'')+' de trop</b>':' : il lui <b>manque '+E.h.replace(/^−/,'')+'</b>')+' par rapport à la ligne d’avant.'
+                       : ou+' ne vaut pas la ligne d’avant : l’écart est '+E.h+'.')
+               : ou+' ne vaut pas la ligne d’avant.'; }
+  const a=iseTraits(prec, A), b=iseTraits(n, A);
+  let cles=Object.keys(a).filter(c=>b[c]<a[c]);
+  if(!cles.length) cles=Object.keys(a).filter(c=>a[c]>0).slice(0,2);
+  const regles=cles.slice(0,3).map(c=>ISE_REGLES[c]);
+  return {L:x.L, t:msg+(regles.length?' Relis la propriété utilisée : '+regles.join(' ; ')+'.':' Relis les propriétés : '+lndAstuce(q))};
 }
 
 /* ====================== TEST : Étude de fonction et convexité (kind 'ecv') ====================== */
