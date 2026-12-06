@@ -1014,6 +1014,15 @@ de périodes 180, 120 et 72 px (elle se raccorde d'un motif au suivant), dix
 ampoules espacées et penchées irrégulièrement, de six couleurs ; la guirlande
 de droite est celle de gauche retournée et décalée de 150 px. Le « elle » a été
 compris comme la guirlande — la dernière nommée.
+Puis « un letchi bien rouge à l'écran qui tombe » : un dessin SVG (écorce
+bosselée, queue, feuille) qui tombe en se balançant et en tournant, une fois
+toutes les 15 s, d'un endroit tiré à chaque chute (`animationiteration`).
+Posé d'abord SOUS la page comme la neige, il paraissait ROSE PÂLE derrière les
+cadres translucides au marqueur — l'aperçu l'a montré. Il tombe donc DEVANT la
+page (`.devant`, sans prise), mais seulement dans une marge d'au moins 150 px à
+gauche ou à droite du contenu (`.wrap`, `#app` au portail) ; sans telle marge
+(un téléphone, la Terminale sous 1400 px), il tombe sous la page : il ne passe
+jamais sur un exercice.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
