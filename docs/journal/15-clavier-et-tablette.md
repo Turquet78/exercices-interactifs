@@ -2020,3 +2020,29 @@ après, `none`, et le clavier MathLive s'ouvre toujours au toucher (simple,
 double, après un toucher ailleurs à 100, 250 et 350 ms, après rotation). Ce
 qu'aucun banc ne voit : le clavier du système lui-même — un Chromium de banc
 n'en a pas. La course ne se juge que sur la tablette.
+
+**Un second curseur, petit et « en exposant », clignotait dans chaque case
+MathLive — le curseur NATIF du sink (décembre 2026).** Signalé par Turquet sur
+sa tablette, au 9.3.1 de la Terminale, mode « Avec les étapes », dès la
+deuxième ligne d'équivalence (la première ligne n'a qu'une case en texte) :
+« un petit curseur qui clignote en exposant, puis le curseur normal juste
+après ; quand je tape un caractère le petit curseur disparaît » — et
+« visiblement c'est le même problème sur tous les champs du même type ».
+La cause : le `.ML__keyboard-sink` de MathLive 0.110, la zone cachée qui
+reçoit la frappe, est un `contenteditable` masqué par un découpage SEUL
+(`position:fixed; clip:rect(0,0,0,0); clip-path:inset(50%)`), d'opacité 1,
+de `line-height:0.5` — et son `caret-color` hérité de la page était l'encre
+du texte (`rgb(30, 42, 74)`, relevé dans un Chromium tactile). Le navigateur
+de la tablette dessine le curseur natif malgré le découpage : un trait de
+7,5 px, posé au haut de la case, d'où l'« exposant ». Le curseur de MathLive,
+lui, est un trait CSS (`.ML__caret::after`), sans rapport avec `caret-color`.
+Remède, aux trois niveaux, dans `FIELD_FIX_CSS` (posé dans le shadow DOM de
+chaque champ par `configureField`) : `.ML__keyboard-sink{caret-color:
+transparent; color:transparent}`.
+Ce qu'un banc voit : la section 9 du banc navigateur relit le `caret-color`
+calculé du sink de CHAQUE case MathLive visible, chaque exercice, les deux
+modes (« aucune case MathLive ne montre un second curseur, natif »), sous le
+garde existant « le contrôle a des cases à mesurer ». Avant : `rgb(30, 42,
+74)` ; après : `rgba(0, 0, 0, 0)`. Ce qu'aucun banc ne voit : le dessin
+lui-même — le Chromium de banc respecte le découpage et ne montrait rien ;
+seule la tablette tranche.

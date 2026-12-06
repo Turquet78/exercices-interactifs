@@ -17163,7 +17163,7 @@ if(require.main === module) (async () => {
       const exemptes = (P.aideIA && P.aideIA.sans) || [];
       const inconnus = exemptes.filter(id => tous.indexOf(id) < 0);
       const ids = tous.filter(id => exemptes.indexOf(id) < 0);
-      const sans = [], sansMode = [], accolades = [], gabarits = [], xDroits = [], petites = [], dechires = [], tetes = [], sansClavier = [], mfNatifs = [], videsRouges = [], sansPlus = [], confirmVidesManque = [], coeffsDecales = [], etroits = [], surCourbe = [];
+      const sans = [], sansMode = [], accolades = [], gabarits = [], xDroits = [], petites = [], dechires = [], tetes = [], sansClavier = [], mfNatifs = [], mfCurseurs = [], videsRouges = [], sansPlus = [], confirmVidesManque = [], coeffsDecales = [], etroits = [], surCourbe = [];
       let nConfirmVides = 0;
       const passerSoutienManque = [], passerArretes = []; let nPasserSoutien = 0, nPasserCorrige = 0;
       const indicesPlats = []; let nIndicesFlex = 0;
@@ -17569,7 +17569,16 @@ if(require.main === module) (async () => {
             const mfVus = [...on.querySelectorAll('math-field')].filter(visible);
             const mfNatifs = mfVus.filter(m => m.getAttribute('inputmode') !== 'none')
               .map(m => (m.id || m.className || 'math-field') + ' (inputmode=' + m.getAttribute('inputmode') + ')');
-            return {ia: textes.some(t => /question .* l.IA/i.test(t)), ecran: on.id,
+            /* ET LE SINK NE MONTRE AUCUN CURSEUR NATIF (décembre 2026, 9.3.1 de
+               la Terminale, tablette) : MathLive le masque par un découpage
+               seul, et sa ligne de 0,5 em dessinait un petit second curseur
+               « en exposant » à côté du sien. Son caret-color est transparent. */
+            const sinkVisible = c => { const m = /rgba?\(([^)]*)\)/.exec(c || ''); if(!m) return c !== 'transparent';
+              const p = m[1].split(',').map(x => parseFloat(x)); return p.length < 4 || p[3] > 0; };
+            const mfCurseurs = mfVus.filter(m => { const k = m.shadowRoot && m.shadowRoot.querySelector('.ML__keyboard-sink');
+                return k && sinkVisible(getComputedStyle(k).caretColor); })
+              .map(m => (m.id || m.className || 'math-field') + ' (caret-color=' + getComputedStyle(m.shadowRoot.querySelector('.ML__keyboard-sink')).caretColor + ')');
+            return {mfCurseurs, ia: textes.some(t => /question .* l.IA/i.test(t)), ecran: on.id,
                     nMf: mfVus.length, mfNatifs,
                     clavier: !champsMaths || boutonClavier,
                     /* LE BOUTON DES TABLES N'EST PROPOSÉ QUE LÀ OÙ IL SERT.
@@ -17967,6 +17976,8 @@ if(require.main === module) (async () => {
           if(mode === 'train' && vu.debuts && vu.debuts.length)
             tetes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + vu.debuts[0]);
           nMfVus += (vu.nMf || 0);
+          if(vu.mfCurseurs && vu.mfCurseurs.length)
+            mfCurseurs.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.mfCurseurs.slice(0, 2).join(', '));
           if(vu.mfNatifs && vu.mfNatifs.length)
             mfNatifs.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.mfNatifs.slice(0, 2).join(', '));
           if(mode === 'train' && vu.clavier === false)
@@ -18672,6 +18683,8 @@ if(require.main === module) (async () => {
       if(nMfVus === 0) verifier('les cases MathLive refusent le clavier du système : le contrôle a des cases à mesurer', false, 'aucune case MathLive visible sur toute la visite');
       else verifier('aucune case MathLive n\'ouvre le clavier du système (inputmode="none" sur l\'hôte <math-field>)',
         mfNatifs.length === 0, mfNatifs.length + ' écran(s) — ' + mfNatifs.slice(0, 3).join(' | '));
+      if(nMfVus > 0) verifier('aucune case MathLive ne montre un second curseur, natif (caret-color transparent sur le sink)',
+        mfCurseurs.length === 0, mfCurseurs.length + ' écran(s) — ' + mfCurseurs.slice(0, 3).join(' | '));
       verifier('le clavier mathématique est atteignable sur tout écran à champ mathématique',
         sansClavier.length === 0, sansClavier.join(', ') + ' — aucun bouton « Clavier mathématique »');
       /* ET UN ÉCRAN QUI POSE UNE LIMITE OFFRE LE CLAVIER DU 3.5 : ∞ et ⟶ sur
