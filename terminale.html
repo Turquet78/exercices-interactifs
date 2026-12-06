@@ -891,6 +891,7 @@
   .lbi-q{margin:14px 0 8px}
   .lbi-qt{margin:0 0 6px;line-height:1.6}
   .lbi-btn{font:inherit;font-size:.85rem;margin-left:6px;padding:2px 10px;border:1.5px solid var(--blue,#2563eb);border-radius:999px;background:#fff;color:var(--blue-dark,#1e3a8a);cursor:pointer;vertical-align:middle;white-space:nowrap}
+  .lbi-btn.lbi-btn-syn{border-color:#7c3aed;color:#5b21b6;background:#f5f3ff}
   .lbi-btn[aria-expanded="true"]{background:#eaf1ff}
   .lbi-aide{margin:4px 0 10px;padding:8px 14px;border:1.5px solid #1e293b;border-radius:4px;background:#fff;max-width:640px;font-size:1.05rem;line-height:1.7}
   .lbi-aide-rap{border-color:var(--blue,#2563eb);background:#f5f8ff}
@@ -935,9 +936,11 @@
   #scr-lbr .lbr-ind-btn{border-color:#d97706;color:#92400e}
   .lbs-btn{font:inherit;font-weight:700;font-size:.9rem;padding:4px 12px;border-radius:999px;border:2px solid #7c3aed;background:#f5f3ff;color:#5b21b6;cursor:pointer}
   .lbs-btn:hover,.lbs-btn:focus-visible{background:#ede9fe}
-  .lbs-fiche{width:min(860px,94vw);max-height:90vh;overflow:auto;border:none;border-radius:18px;padding:22px 26px 26px;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:#fff;font-size:1rem;line-height:1.5}
-  .lbs-fiche::backdrop{background:rgba(15,23,42,.45)}
-  .lbs-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .lbs-fiche{position:fixed;inset:auto;margin:0;z-index:100000;width:min(860px,94vw);max-height:90vh;overflow:auto;border:2px solid #c4b5fd;border-radius:18px;padding:0 26px 26px;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:#fff;font-size:1rem;line-height:1.5}
+  .lbs-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2;background:#fff;margin:0 -26px;padding:14px 26px 10px;border-bottom:1px solid #ede9fe;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+  .lbs-tete h2::before{content:"⠿";color:#a78bfa;margin-right:8px;font-size:.9em}
+  .lbs-fiche.lbs-tire{opacity:.96;box-shadow:0 26px 70px rgba(15,23,42,.45)}
+  .lbs-fiche.lbs-tire .lbs-tete{cursor:grabbing}
   .lbs-tete h2{margin:0;font-size:1.35rem;color:#1e3a8a}
   .lbs-fermer{font:inherit;font-size:1.2rem;width:38px;height:38px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;cursor:pointer;flex:none}
   .lbs-fermer:hover,.lbs-fermer:focus-visible{border-color:#1e3a8a;background:#eff6ff}
@@ -5244,7 +5247,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=567;
+const APP_VERSION=568;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -37741,7 +37744,8 @@ function vaeConseilCtx(){
      Partie B  a) P(X = 0) et b) P(X ≥ 1) en fonction de n ;
                c) le nombre de personnes pour être sûr à s % d'en avoir au
                   moins une : à la calculatrice, puis par l'inéquation et ln.
-   LES AIDES DE LA FICHE, À CÔTÉ DE CHAQUE ÉNONCÉ : « 📘 Rappel » là où la
+   LES AIDES DE LA FICHE, À CÔTÉ DE CHAQUE ÉNONCÉ : « 📋 Aide synthèse » (toute la
+   fiche de synthèse, lbsOuvrir — il a remplacé le « 📘 Rappel » en décembre 2026) là où la
    fiche écrit une ligne « Rappel » (b, e, f, B a, B b) ; « 🧮 Aide TI » aux
    b, c, d — l'une des trois fenêtres de la fin de la fiche (binomFdp,
    binomFRép, 1 − binomFRép(n, p, k − 1)). Chacune s'ouvre et se referme
@@ -38098,9 +38102,11 @@ const LBI_RAP={
 function lbiQ(cle, lettre, texte, aides){
   aides=aides||[];
   return '<div class="lbi-qt"><b>'+lettre+')</b> '+texte
-    +aides.map(function(a){ return ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="lbi-aide-'+cle+'-'+a[0]+'" onclick="lbiBascule(this)">'+(a[0]==='rap'?'📘 Rappel':'🧮 Aide TI')+'</button>'; }).join('')
+    +aides.map(function(a){ return a[0]==='rap'   /* « Aide synthèse » à la place du rappel : toute la fiche de synthèse (lbsOuvrir), demande de Turquet, décembre 2026 */
+      ? ' <button type="button" class="lbi-btn lbi-btn-syn" aria-haspopup="dialog" onclick="lbsOuvrir()">📋 Aide synthèse</button>'
+      : ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="lbi-aide-'+cle+'-'+a[0]+'" onclick="lbiBascule(this)">🧮 Aide TI</button>'; }).join('')
     +'</div>'
-    +aides.map(function(a){ return '<div class="lbi-aide lbi-aide-'+a[0]+'" id="lbi-aide-'+cle+'-'+a[0]+'" hidden>'+a[1]+'</div>'; }).join('');
+    +aides.filter(function(a){ return a[0]!=='rap'; }).map(function(a){ return '<div class="lbi-aide lbi-aide-'+a[0]+'" id="lbi-aide-'+cle+'-'+a[0]+'" hidden>'+a[1]+'</div>'; }).join('');
 }
 function lbiBascule(b){
   const box=$(b.getAttribute('aria-controls')); if(!box) return;
@@ -38198,7 +38204,7 @@ function renderLBI(){
   $('lbiFeedback').textContent=''; $('lbiFeedback').className='mp-feedback';
   $('lbiActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLBI()">Vérifier</button>';
   $('lbiPrompt').innerHTML=C.intro(q)
-    +'<span class="lbi-mode">Les nombres s’écrivent en décimal ou en fraction ; une case accepte un calcul suivi de son résultat (« 1 − 0,99 = 0,01 »). Les boutons 📘 et 🧮 à côté d’une question ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
+    +'<span class="lbi-mode">Les nombres s’écrivent en décimal ou en fraction ; une case accepte un calcul suivi de son résultat (« 1 − 0,99 = 0,01 »). Le bouton 📋 Aide synthèse à côté d’une question ouvre toute la fiche de synthèse, 🧮 l’aide de la calculatrice.</span>';
   $('lbiPartA').innerHTML=lbiPartieAHTML(q);
   $('lbiPartB').innerHTML=lbiPartieBHTML(q);
   if(window.mlDexp) ['lbiPartA','lbiPartB'].forEach(function(b){ window.mlDexp.upgrade($(b)); });
@@ -38822,7 +38828,7 @@ function renderLBR(){
   $('lbrPrompt').innerHTML=C.intro(q)
     +'<span class="lbi-mode">Rédige chaque réponse dans sa feuille : <b>Entrée</b> ajoute une ligne, la barre d’espace écrit une espace. Les boutons ≤, ≥, ≈ et '
     +'<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span> écrivent dans la ligne où tu es (ils sont aussi sur le clavier à l’écran). '
-    +'Les boutons 📘 et 🧮 ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
+    +'Le bouton 📋 Aide synthèse ouvre toute la fiche de synthèse, 🧮 l’aide de la calculatrice.</span>';
   $('lbrPartA').innerHTML=lbrPartieAHTML(q);
   $('lbrPartB').innerHTML=lbrPartieBHTML(q);
   lbrCreerFeuilles();
@@ -38922,7 +38928,7 @@ function lbsHTML(){
   const q='(1 − '+p+')';
   return '<div class="lbs-tete"><h2 id="lbsTitre">📋 Synthèse — la loi binomiale</h2>'
     +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></div>'
-    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire.</p>'
+    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
     // 1. justifier
     +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> Justifier que '+X+' suit une loi binomiale</h3>'
     +'<ol class="lbs-etapes">'
@@ -38957,19 +38963,57 @@ function lbsHTML(){
     +'On conclut par le <b>premier entier</b> qui convient. 🧮 Ou à la calculatrice : on cherche dans la table de 1 − '+q+'<sup>'+n+'</sup> la première valeur qui dépasse 0,99.</div></section>';
 }
 let lbsRetour=null;
+/* La fenêtre de synthèse se DÉPLACE (demande de Turquet, décembre 2026) : elle
+   s'ouvre sans voile (show(), non modale) pour que l'élève la pose à côté de
+   l'exercice et continue d'écrire ; on la saisit par sa barre de titre (souris,
+   doigt ou stylet : pointer events), elle reste où on l'a posée jusqu'à la
+   fermeture, et sa barre ne sort jamais de l'écran. Échap la ferme encore. */
+function lbsBorner(d){
+  const r=d.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight;
+  let x=parseFloat(d.style.left)||0, y=parseFloat(d.style.top)||0;
+  x=Math.min(Math.max(x, 60-r.width), W-60); y=Math.min(Math.max(y, 0), H-48);
+  d.style.left=x+'px'; d.style.top=y+'px';
+}
+function lbsPlacer(d){
+  const r=d.getBoundingClientRect();
+  d.style.left=Math.max(8,(window.innerWidth-r.width)/2)+'px';
+  d.style.top=Math.max(8,window.innerHeight*0.05)+'px';
+}
+function lbsSaisir(d){
+  const barre=d.querySelector('.lbs-tete'); if(!barre) return;
+  let dep=null;
+  barre.addEventListener('pointerdown',function(e){
+    if(e.button>0 || e.target.closest('button')) return;
+    const r=d.getBoundingClientRect();
+    dep={id:e.pointerId, dx:e.clientX-r.left, dy:e.clientY-r.top};
+    try{ barre.setPointerCapture(e.pointerId); }catch(_){}
+    d.classList.add('lbs-tire'); e.preventDefault();
+  });
+  barre.addEventListener('pointermove',function(e){
+    if(!dep || e.pointerId!==dep.id) return;
+    d.style.left=(e.clientX-dep.dx)+'px'; d.style.top=(e.clientY-dep.dy)+'px'; lbsBorner(d);
+  });
+  const fin=function(e){ if(!dep || e.pointerId!==dep.id) return; dep=null; d.classList.remove('lbs-tire'); };
+  barre.addEventListener('pointerup',fin); barre.addEventListener('pointercancel',fin);
+}
 function lbsOuvrir(){
   let d=$('lbsFiche');
   if(!d){
     d=document.createElement('dialog'); d.id='lbsFiche'; d.className='lbs-fiche';
     d.setAttribute('aria-labelledby','lbsTitre'); d.innerHTML=lbsHTML();
-    d.addEventListener('click',function(e){ if(e.target===d) lbsFermer(); });
-    d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
+    d.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); lbsFermer(); } });
+    d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus&&document.contains(lbsRetour)) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
     document.body.appendChild(d);
+    lbsSaisir(d);
+    window.addEventListener('resize',function(){ if(d.open) lbsBorner(d); });
   }
   lbsRetour=document.activeElement;
-  if(!d.open){ if(typeof d.showModal==='function') d.showModal(); else d.setAttribute('open',''); }
-  d.scrollTop=0;
-  const f=d.querySelector('.lbs-fermer'); if(f) f.focus();
+  if(!d.open){
+    if(typeof d.show==='function') d.show(); else d.setAttribute('open','');
+    d.scrollTop=0;
+    if(!d.dataset.place){ lbsPlacer(d); d.dataset.place='1'; } else lbsBorner(d);
+  }
+  const f=d.querySelector('.lbs-fermer'); if(f) f.focus({preventScroll:true});
 }
 function lbsFermer(){
   const d=$('lbsFiche'); if(!d) return;
