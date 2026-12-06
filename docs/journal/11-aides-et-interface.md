@@ -991,7 +991,7 @@ et, sous 480 px, le titre rend son sapin — la leçon du bouton 🎃 à 320 px.
 du jour, décor allumé — c'est l'inverse d'Halloween, livré en saison mais
 mesuré hors saison. Le 26 décembre, le script ne pose plus rien.
 Puis, le jour même : « la décoration doit être sur tout le site, les pages des
-trois niveaux aussi » — la Première (v519) et la Terminale (v572) reçoivent le
+trois niveaux aussi » — la Première (v520) et la Terminale (v573) reçoivent le
 même bloc de styles et le même script `#decor-noel`, copiés tels quels (les
 deux pages ont le même en-tête, `.mast`, `#userPill`, `#sortieLien`), et le
 portail (dépôt `site-maths`) le sien.
