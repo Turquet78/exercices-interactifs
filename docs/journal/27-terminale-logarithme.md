@@ -1024,7 +1024,47 @@ définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
 
-## Le bouton « 💡 Indice » aussi dans le mode « Avec les étapes » (9.2.1, 9.3.1, 9.3.2 — v569)
+### Puis « Aide synthèse », sous l'énoncé (Terminale v568)
+
+Demande de Turquet : « mettre le bouton synthèse sous l'énoncé, on
+l'appellera : aide synthèse ». Le bouton quitte l'en-tête de l'écran : il
+devient « 📘 Aide synthèse », dans un `.syn-sous` posé juste après l'élément
+`.enonce` de l'écran (`synLnPoser(sec)`, appelée par `show()`). L'énoncé d'un
+écran du thème 9 est un élément fixe dont seul le contenu change : le bouton,
+posé une fois, ne bouge plus d'une question à l'autre ; il est caché
+(`hidden`) si l'exercice ouvert n'est pas du thème 9 — deux exercices
+partagent parfois un écran (le 9.1.5 celui du 9.1.1, le 9.1.6 celui du
+9.1.4). Vu dans Chromium à 1280 et 390 px : sous l'énoncé dans les dix
+exercices, absent d'un exercice du thème 2. Le contrôle « 11 sexvicies »
+exige désormais le bouton visible, nommé « Aide synthèse », juste sous
+l'énoncé.
+
+### Puis la photo en vignette, et l'appareil photo au doigt (v569)
+
+Demande de Turquet (6 décembre 2026) : « je souhaite voir la photo en petit à
+l'écran ; si on est sur tablette ou téléphone, l'appareil photo doit s'ouvrir
+quand on clique sur déposer photo ».
+
+**La vignette** (`lnPhotoVignette`) : la photo RÉDUITE, celle qui part à l'IA,
+s'affiche sous le bouton (150 px au plus de côté, `.lnph-img`) dès qu'elle est
+prête, avant la réponse ; un toucher l'agrandit à la largeur de l'encadré, un
+autre la rapetisse. Elle ne vit que dans l'écran : ni brouillon, ni base — un
+redessin de la question l'efface, comme la réponse.
+
+**L'appareil photo** : sur un pointeur tactile (`(pointer:coarse)`, la règle
+de la page pour la tablette), `lnPhotoChoisir` pose `capture="environment"`
+sur la case de fichier avant de l'ouvrir — le système ouvre directement
+l'appareil photo arrière, sans proposer la galerie ; sur ordinateur,
+l'attribut est retiré et le choix d'un fichier reste.
+
+**Essayé dans Chromium** : sur ordinateur, la case s'ouvre sans `capture` ;
+sur une tablette simulée (820 × 1180, toucher), `(pointer:coarse)` est vrai et
+la case s'ouvre avec `capture="environment"` ; la vignette fait 150 × 101 pour
+une photo 3000 × 2000, 744 px de large une fois agrandie. **Ce qu'aucun banc ne
+voit** : l'ouverture réelle de l'appareil photo d'une tablette — Chromium ne
+fait que recevoir l'attribut.
+
+## Le bouton « 💡 Indice » aussi dans le mode « Avec les étapes » (9.2.1, 9.3.1, 9.3.2 — v570)
 
 Demande de Turquet (6 décembre 2026) : « dans les exercices 9.2.1, 9.3.1 et
 9.3.2, mettre un bouton indice aussi dans le mode avec étape, qui fonctionne
