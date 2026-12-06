@@ -2469,6 +2469,8 @@
   .snh-partie{margin:6px 0 0;font-family:"Fredoka";font-weight:600;font-size:1.25rem;text-decoration:underline}
   .snh-p{margin:0;line-height:1.5}
   .snh-video{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,560px);aspect-ratio:16/9;margin:0 auto;border:3px dashed #8FA6E8;border-radius:14px;background:#EEF3FF;color:var(--blue-dark);font-family:"Fredoka";font-weight:600;font-size:1.15rem;text-align:center;padding:12px;cursor:pointer;user-select:none}
+  .snh-video-onglet{text-decoration:none}
+  .snh-video-onglet small{font-size:.8em;font-weight:500}
   .snh-video:hover,.snh-video:focus-visible{background:#E2EAFF;border-color:var(--blue);outline:none}
   .snh-video .snh-play{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;font-size:1.8rem;flex:0 0 auto}
   .snh-video.snh-joue{border-style:solid;padding:0;background:#000;cursor:default}
@@ -97861,6 +97863,13 @@ function snhJuge(c){
   return {c:c, el:el, vide:false, ok:ok, part:ok?1:p/2};
 }
 function snhVideoHTML(id, titre, src, lien, qr){
+  /* src vide : la vidéo refuse d'être montrée dans un cadre ailleurs que chez elle
+     (Dailymotion répond « Forbidden ») — le cadre devient un lien vers sa page. */
+  if(!src) return '<div class="snh-vbloc"><a class="snh-video snh-video-onglet" id="'+id+'" href="'+esc(lien)+'" target="_blank" rel="noopener"'
+    +' aria-label="Regarder la vidéo « '+esc(titre)+' » dans un nouvel onglet">'
+    +'<span class="snh-play">▶</span><span>Cliquer ici pour regarder la vidéo<br>« '+esc(titre)+' »<br><small>elle s’ouvre dans un nouvel onglet ↗</small></span></a>'
+    +'<div class="snh-qr"><img src="'+qr+'" alt="'+esc('un QR code qui ouvre la vidéo « '+titre+' »')+'" width="130" height="130">'
+    +'<span>ou scanner ce code avec un téléphone</span></div></div>';
   return '<div class="snh-vbloc"><div class="snh-video" id="'+id+'" role="button" tabindex="0" data-src="'+esc(src)+'" aria-label="Regarder la vidéo « '+esc(titre)+' »"'
     +' onclick="snhVideo(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();snhVideo(this);}">'
     +'<span class="snh-play">▶</span><span>Cliquer ici pour regarder la vidéo<br>« '+esc(titre)+' »</span></div>'
@@ -98055,10 +98064,12 @@ function ctxSnh(){
      mise à jour annuelle (374 Ko sur la fiche, 426 Ko en décembre 2026) : le
      juge accepte une fourchette (SNF_TAILLE_MIN, SNF_TAILLE_MAX, en Ko). */
 const SNF_CORRECTION_SEUIL=0.9, SNF_TAILLE_MIN=330, SNF_TAILLE_MAX=540;
-const SNF_VIDEO='https://www.dailymotion.com/embed/video/x2u0rj1?autoplay=1';
-const SNF_VIDEO_LIEN='https://www.dailymotion.com/video/x2u0rj1';
+/* le lecteur de Dailymotion répond 403 « Forbidden » à tout site non autorisé :
+   la copie YouTube (chaîne Daligo), choisie par Turquet, décembre 2026 */
+const SNF_VIDEO='https://www.youtube-nocookie.com/embed/f7dxkQmp3ns?autoplay=1&rel=0';
+const SNF_VIDEO_LIEN='https://www.youtube.com/watch?v=f7dxkQmp3ns';
 const SNF_DATAGOUV='https://www.data.gouv.fr/datasets/frequentation-des-salles-de-cinema';
-function snfCherche(q){ return 'https://www.qwant.com/?l=fr&q='+encodeURIComponent(q); }
+function snfCherche(q){ return 'https://www.google.com/search?hl=fr&q='+encodeURIComponent(q); }
 const SNF_FORMATS=[
   {k:'mp3', cor:'audio (de la musique, du son)', idees:[['audio','son','sonore','musique','music','chanson','mp3 audio']]},
   {k:'odt', cor:'texte (créé sous Open Office)', idees:[['texte','text','traitement de texte','document','writer','open office','openoffice','libre office','libreoffice']]},
@@ -98170,9 +98181,9 @@ function snfHTML(){
     +'<div class="snf-ligne"><span class="snf-lab">Les descripteurs sont :</span>'+liste('snf-desc-',3,'un descripteur')+'</div>'
     +'<p class="snh-p snf-q"><b>2.</b> Quelles sont les différentes valeurs du descripteur : nom ? '+snfIndiceBtn('val')+'</p>'+snfIndiceBoite('val')
     +'<div class="snf-ligne"><span class="snf-lab">Les différentes valeurs sont :</span>'+liste('snf-val-',3,'une valeur du descripteur nom')+'</div>'
-    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON. '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
+    +'<p class="snh-p snf-q"><b>3.</b> Dresser la table de valeurs associée aux deux fichiers CSV et JSON (voir l’exemple du tableau de la question 4). '+snfIndiceBtn('table')+'</p>'+snfIndiceBoite('table')
     +'<div class="snf-tabhost">'+tab+'</div><div class="snf-erreurs" id="snf-err-table" hidden></div>'
-    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON.</p>'
+    +'<p class="snh-p snf-q"><b>4.</b> On donne la table de données ci-dessous. Construire les répertoires aux formats CSV et JSON, en vous aidant des exemples plus haut de fichiers CSV et JSON.</p>'
     +'<table class="snf-tab snf-alim"><tr><th>Aliment</th><th>Nutrinote</th><th>Calories pour 100g</th></tr>'
       +SNF_ALIMENTS.map(function(x){ return '<tr><td>'+esc(x.a)+'</td><td>'+x.n+'</td><td>'+x.c+'</td></tr>'; }).join('')+'</table>'
     +'<div class="snf-reps snf-ecrire"><div><p class="snf-rt">Répertoire au format CSV '+snfIndiceBtn('csv')+'</p>'+snfIndiceBoite('csv')
