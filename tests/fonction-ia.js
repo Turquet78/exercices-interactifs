@@ -466,6 +466,11 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
       !!img && img.type === 'image' && img.source && img.source.type === 'base64' && img.source.media_type === 'image/png'
         && img.source.data === PIXEL && !!txt && txt.type === 'text' && /e\^\(x\) − 4 = 0/.test(txt.text) && /x = ln 4/.test(txt.text),
       JSON.stringify(c).slice(0, 300));
+    /* « S = {…} » n'est jamais exigé (9.3.1, décembre 2026 : le modèle le
+       réclamait sur une photo juste) — la consigne le dit au modèle */
+    const sysPhoto = q && q.corps ? JSON.stringify(q.corps.system || '') : '';
+    verifier('photo : la consigne dit que « S = {…} » est facultatif, la conclusion « x = … » suffit',
+      /S = \{…\}/.test(sysPhoto) && /FACULTATIVE/.test(sysPhoto) && /Ne la réclame jamais/.test(sysPhoto), sysPhoto.slice(0, 200));
     verifier('photo : l\'élève reçoit les remarques du modèle, intactes',
       j.feedback === TEXTES.photo && !('correct' in j), JSON.stringify(j));
     const l = lignes[lignes.length - 1];
