@@ -3102,6 +3102,122 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
 })();
 </script>
 <style id="cadres-marqueur-css">
+  /* ===== DÉCOR DE NOËL (demande de Turquet, décembre 2026) =====
+     Le même que celui de la Seconde, jumeau de son décor d'Halloween : allumé par le script
+     #decor-noel du 1er au 25 décembre inclus, sous body.noel ; l'élève
+     l'éteint ou le rallume par le bouton 🎄 de l'en-tête (choix retenu). Mêmes
+     limites, tenues EXPRÈS : aucune encre de verdict ne bouge (--blue, --red,
+     --green restent — les boutons d'action passent en vert sapin, jamais en
+     rouge, qui dirait « faux ») ; aucun positionnement ne bouge — la neige
+     tombe SOUS la page (z-index:-1), le reste est fond et couleur. Le décor est
+     CLAIR (un ciel d'hiver) : les cadres au marqueur restent tracés et ce qui
+     s'écrit hors des cadres garde son encre. */
+  body.noel{
+    --nl-sapin:#1E6B43; --nl-sapin-f:#124A2D; --nl-rouge:#C0392B; --nl-or:#D9A21B;
+    background-color:#EAF2FB;
+    background-image:
+      radial-gradient(ellipse 60% 22% at 15% 104%, #fff 0 98%, transparent 100%),
+      radial-gradient(ellipse 55% 18% at 80% 106%, #fff 0 98%, transparent 100%),
+      linear-gradient(rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(180deg,#D7E7F7 0%,#F3F8FD 70%,#FFFFFF 100%);
+    background-size:auto,auto,28px 28px,28px 28px,auto;
+    background-attachment:fixed;
+  }
+  body.noel::before{
+    content:"🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄";
+    display:block;text-align:center;white-space:nowrap;overflow:hidden;
+    font-size:22px;letter-spacing:6px;padding:6px 0 4px;
+    background:repeating-linear-gradient(135deg,rgba(214,64,52,.32) 0 10px,rgba(255,255,255,.85) 10px 20px);
+    border-bottom:2px solid rgba(192,57,43,.35);
+  }
+  .noel-neige{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .noel-neige span{position:absolute;top:-40px;color:#fff;text-shadow:0 0 2px #5F86BA,0 0 7px rgba(95,134,186,.7);
+    font-size:24px;animation:nl-chute 14s linear infinite}
+  .noel-neige span:nth-child(1){left:4%}
+  .noel-neige span:nth-child(2){left:13%;font-size:17px;animation-duration:18s;animation-delay:-6s}
+  .noel-neige span:nth-child(3){left:22%;font-size:30px;animation-duration:16s;animation-delay:-11s}
+  .noel-neige span:nth-child(4){left:31%;font-size:19px;animation-duration:20s;animation-delay:-3s}
+  .noel-neige span:nth-child(5){left:42%;animation-duration:17s;animation-delay:-9s}
+  .noel-neige span:nth-child(6){left:53%;font-size:16px;animation-duration:22s;animation-delay:-14s}
+  .noel-neige span:nth-child(7){left:62%;font-size:27px;animation-duration:15s;animation-delay:-5s}
+  .noel-neige span:nth-child(8){left:71%;font-size:19px;animation-duration:19s;animation-delay:-12s}
+  .noel-neige span:nth-child(9){left:80%;animation-duration:16s;animation-delay:-2s}
+  .noel-neige span:nth-child(10){left:88%;font-size:17px;animation-duration:21s;animation-delay:-8s}
+  .noel-neige span:nth-child(11){left:95%;font-size:26px;animation-duration:18s;animation-delay:-15s}
+  .noel-neige span:nth-child(12){left:47%;font-size:15px;animation-duration:24s;animation-delay:-18s}
+  @keyframes nl-chute{from{transform:translate(0,0) rotate(0)}25%{transform:translate(14px,27vh) rotate(90deg)}
+    50%{transform:translate(-10px,54vh) rotate(180deg)}75%{transform:translate(12px,81vh) rotate(270deg)}
+    to{transform:translate(0,calc(100vh + 60px)) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .noel-neige{display:none} }
+  /* L'ÉTOILE FILANTE (demande de Turquet, décembre 2026) : elle traverse le
+     haut de l'écran de gauche à droite, une fois toutes les 18 s (6 s de vol,
+     grosse : « plus grosse et plus lente », même jour). Posée SOUS la page (z-index:-1), comme la neige : elle ne passe
+     jamais sur une écriture ; fixe, elle ne change la place de rien et
+     n'élargit pas la page. */
+  .noel-filante{position:fixed;top:13vh;left:0;width:300px;height:5px;pointer-events:none;z-index:-1;
+    border-radius:3px;background:linear-gradient(90deg,rgba(255,200,60,0),rgba(255,200,60,.95));
+    opacity:0;transform:translateX(-360px);animation:nl-filante 18s linear 1.5s infinite}
+  .noel-filante::after{content:"★";position:absolute;right:-24px;top:50%;transform:translateY(-50%);
+    font-size:40px;line-height:1;color:#FFC83C;text-shadow:0 0 8px #FFE38A,0 0 20px #FFB300}
+  @keyframes nl-filante{0%{transform:translateX(-360px);opacity:0}1%{opacity:1}
+    33%{transform:translateX(calc(100vw + 60px));opacity:1}34%,100%{transform:translateX(calc(100vw + 60px));opacity:0}}
+  body:not(.noel) .noel-filante{display:none}
+  @media (prefers-reduced-motion:reduce){ .noel-filante{display:none} }
+  @media print{ .noel-filante{display:none} }
+  /* LE LETCHI (« un letchi bien rouge à l'écran qui tombe », même jour) : un
+     dessin SVG — l'écorce bosselée, la queue, une feuille — qui tombe en se
+     balançant et en tournant, une fois toutes les 15 s, d'un endroit tiré à
+     chaque chute (#decor-noel). DEVANT la page dans une marge libre — sous
+     la page, derrière un cadre translucide, il paraissait rose pâle — ;
+     SOUS la page quand il n'y a pas de marge (un téléphone). */
+  .noel-letchi{position:fixed;top:-80px;left:30%;width:52px;height:60px;pointer-events:none;z-index:-1;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='60' viewBox='0 0 52 60'%3E%3Cdefs%3E%3CradialGradient id='r' cx='.38' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23FF4B55'/%3E%3Cstop offset='.55' stop-color='%23D8172C'/%3E%3Cstop offset='1' stop-color='%238E0B1C'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M26 17 C26 11 27 7 30 3' stroke='%236B4A2B' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M29 7 C35 1 44 2 47 6 C42 10 34 11 29 7Z' fill='%233E9B4F'/%3E%3Cpath d='M30 7 C36 5 41 5 46 6' stroke='%232C7539' stroke-width='.8' fill='none'/%3E%3Cellipse cx='26' cy='36' rx='20' ry='19' fill='url(%23r)'/%3E%3Ccircle cx='22.7' cy='42.3' r='1.8' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='22.2' cy='41.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='38.5' cy='41.8' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='38.0' cy='41.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='38.6' cy='40.6' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='38.1' cy='40.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='21.4' cy='37.9' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='20.9' cy='37.3' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='10.6' cy='43.5' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='10.1' cy='42.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='28.5' cy='50.1' r='2.1' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='28.0' cy='49.5' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='15.4' cy='30.7' r='2.1' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='14.9' cy='30.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='42.9' cy='40.8' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='42.4' cy='40.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='30.0' cy='40.9' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.5' cy='40.3' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='29.3' cy='29.0' r='1.8' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='28.8' cy='28.4' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='18.5' cy='27.6' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='18.0' cy='27.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='30.3' cy='37.7' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.8' cy='37.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='20.7' cy='25.3' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='20.2' cy='24.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='15.0' cy='29.8' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='14.5' cy='29.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='30.4' cy='21.5' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.9' cy='20.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='13.7' cy='30.1' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='13.2' cy='29.5' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='24.7' cy='26.4' r='2.1' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='24.2' cy='25.8' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='35.1' cy='43.9' r='1.9' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='34.6' cy='43.3' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='33.7' cy='46.3' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='33.2' cy='45.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='17.8' cy='22.3' r='1.8' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='17.3' cy='21.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='33.5' cy='28.9' r='1.9' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='33.0' cy='28.3' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='14.0' cy='28.3' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='13.5' cy='27.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='35.9' cy='21.2' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='35.4' cy='20.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='23.6' cy='32.2' r='1.9' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='23.1' cy='31.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='30.4' cy='27.3' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.9' cy='26.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='24.6' cy='33.6' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='24.1' cy='33.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='29.2' cy='41.4' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='28.7' cy='40.8' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='26.8' cy='29.6' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='26.3' cy='29.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='12.3' cy='46.7' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='11.8' cy='46.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='12.6' cy='40.2' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='12.1' cy='39.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='33.4' cy='20.8' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='32.9' cy='20.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='16.2' cy='41.5' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='15.7' cy='40.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='33.1' cy='34.2' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='32.6' cy='33.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='27.0' cy='44.7' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='26.5' cy='44.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='17.7' cy='31.1' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='17.2' cy='30.5' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='15.9' cy='41.3' r='1.8' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='15.4' cy='40.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='41.1' cy='31.6' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='40.6' cy='31.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='14.5' cy='26.0' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='14.0' cy='25.4' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='39.5' cy='26.6' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='39.0' cy='26.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='29.5' cy='25.2' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.0' cy='24.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='38.0' cy='44.7' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='37.5' cy='44.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='33.9' cy='39.4' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='33.4' cy='38.8' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='23.7' cy='39.5' r='1.3' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='23.2' cy='38.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='29.5' cy='40.7' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='29.0' cy='40.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='43.5' cy='38.7' r='1.8' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='43.0' cy='38.1' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='31.7' cy='43.3' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='31.2' cy='42.7' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='21.6' cy='40.8' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='21.1' cy='40.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='39.0' cy='35.5' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='38.5' cy='34.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='31.2' cy='39.0' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='30.7' cy='38.4' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='24.4' cy='52.4' r='1.4' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='23.9' cy='51.8' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='18.8' cy='34.8' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='18.3' cy='34.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='39.6' cy='38.2' r='2.1' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='39.1' cy='37.6' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='36.4' cy='24.6' r='1.5' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='35.9' cy='24.0' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='20.8' cy='41.5' r='1.9' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='20.3' cy='40.9' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='9.6' cy='32.8' r='1.6' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='9.1' cy='32.2' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='28.9' cy='52.0' r='2.1' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='28.4' cy='51.4' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='36.3' cy='23.0' r='2.0' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='35.8' cy='22.4' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Ccircle cx='25.4' cy='27.4' r='1.7' fill='%237E0A18' fill-opacity='.45'/%3E%3Ccircle cx='24.9' cy='26.8' r='.8' fill='%23FF8A8A' fill-opacity='.55'/%3E%3Cellipse cx='19' cy='28' rx='5' ry='3.5' fill='%23fff' fill-opacity='.35' transform='rotate(-30 19 28)'/%3E%3Cellipse cx='26' cy='17.5' rx='3' ry='1.6' fill='%236B4A2B'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 3px 3px rgba(80,10,20,.3));
+    animation:nl-letchi 15s linear infinite}
+  @keyframes nl-letchi{0%{transform:translate(0,0) rotate(-12deg)}15%{transform:translate(22px,24vh) rotate(28deg)}
+    30%{transform:translate(-14px,48vh) rotate(-18deg)}45%{transform:translate(18px,74vh) rotate(24deg)}
+    60%,100%{transform:translate(0,calc(100vh + 100px)) rotate(-6deg)}}
+  .noel-letchi.devant{z-index:5}
+  body:not(.noel) .noel-letchi{display:none}
+  @media (prefers-reduced-motion:reduce){ .noel-letchi{display:none} }
+  @media print{ .noel-letchi{display:none} }
+  /* LES GUIRLANDES DES CÔTÉS (même demande, puis « la guirlande doit
+     clignoter ») : une de chaque côté de l'écran, SOUS la page (z-index:-1 :
+     elles ne passent jamais sur un exercice). Elles CLIGNOTENT : une ampoule
+     sur deux s'allume pendant que l'autre s'éteint, toutes les 0,8 s ; et le
+     fil est SINUEUX, les ampoules espacées et penchées irrégulièrement
+     (« plus sinueuse et irrégulière ») — un dessin SVG de 360 px qui se répète.
+     Immobiles (allumées) sous prefers-reduced-motion. */
+  .noel-guirlande{position:fixed;top:0;bottom:0;width:44px;pointer-events:none;z-index:-1;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='360'%3E%3Cpolyline points='26.3,0 27.1,4 27.7,8 28.0,12 28.1,16 28.2,20 28.2,24 28.1,28 28.1,32 28.0,36 28.0,40 27.9,44 27.7,48 27.4,52 27.0,56 26.5,60 25.7,64 24.9,68 23.9,72 22.8,76 21.7,80 20.7,84 19.7,88 19.0,92 18.5,96 18.2,100 18.1,104 18.3,108 18.6,112 19.0,116 19.4,120 19.7,124 20.0,128 20.0,132 19.9,136 19.5,140 19.0,144 18.4,148 17.7,152 17.0,156 16.5,160 16.1,164 16.0,168 16.3,172 16.8,176 17.7,180 18.8,184 20.2,188 21.7,192 23.3,196 24.8,200 26.2,204 27.5,208 28.5,212 29.3,216 29.8,220 30.1,224 30.2,228 30.2,232 30.0,236 29.7,240 29.3,244 28.9,248 28.4,252 27.8,256 27.1,260 26.3,264 25.2,268 24.0,272 22.6,276 21.0,280 19.3,284 17.5,288 15.7,292 14.0,296 12.5,300 11.3,304 10.5,308 10.1,312 10.1,316 10.7,320 11.7,324 13.0,328 14.7,332 16.6,336 18.5,340 20.5,344 22.3,348 23.9,352 25.2,356 26.3,360' fill='none' stroke='%232E5E3A' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-y 0 0/44px 360px}
+  .noel-guirlande.g{left:0} .noel-guirlande.d{right:0;transform:scaleX(-1);background-position-y:-150px}
+  .noel-guirlande::before,.noel-guirlande::after{content:"";position:absolute;inset:0;background-repeat:repeat-y;
+    background-size:44px 360px;background-position:inherit;animation:nl-clignote 1.6s steps(1,end) infinite}
+  .noel-guirlande::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='360'%3E%3Cg transform='translate(28.0 12) rotate(-17)'%3E%3Ccircle cy='9' r='9' fill='%23E53935' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23E53935'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(24.1 71) rotate(-10)'%3E%3Ccircle cy='9' r='9' fill='%232EAD5B' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%232EAD5B'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(19.4 141) rotate(-12)'%3E%3Ccircle cy='9' r='9' fill='%23E53935' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23E53935'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(27.2 207) rotate(-31)'%3E%3Ccircle cy='9' r='9' fill='%23FFC83C' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23FFC83C'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(20.6 281) rotate(-1)'%3E%3Ccircle cy='9' r='9' fill='%233D8BFD' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%233D8BFD'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3C/svg%3E")}
+  .noel-guirlande::after{animation-delay:-.8s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='360'%3E%3Cg transform='translate(27.6 49) rotate(22)'%3E%3Ccircle cy='9' r='9' fill='%23FFC83C' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23FFC83C'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(19.2 118) rotate(8)'%3E%3Ccircle cy='9' r='9' fill='%233D8BFD' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%233D8BFD'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(18.5 183) rotate(7)'%3E%3Ccircle cy='9' r='9' fill='%23EC5FA8' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23EC5FA8'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(28.4 252) rotate(27)'%3E%3Ccircle cy='9' r='9' fill='%232EAD5B' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%232EAD5B'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(13.4 329) rotate(-8)'%3E%3Ccircle cy='9' r='9' fill='%23FF8A1F' fill-opacity='.28'/%3E%3Crect x='-2.5' y='0' width='5' height='3.5' rx='1' fill='%235B6B5E'/%3E%3Cellipse cy='9' rx='4.6' ry='6.2' fill='%23FF8A1F'/%3E%3Cellipse cx='-1.5' cy='7' rx='1.3' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/g%3E%3C/svg%3E")}
+  @keyframes nl-clignote{0%{opacity:1}50%{opacity:.18}}
+  @media (prefers-reduced-motion:reduce){ .noel-guirlande::before,.noel-guirlande::after{animation:none} }
+  body:not(.noel) .noel-guirlande{display:none}
+  @media print{ .noel-guirlande{display:none} }
+  /* sur un téléphone, la marge est trop étroite : la guirlande toucherait les cadres */
+  @media (max-width:600px){ .noel-guirlande{display:none} }
+  body.noel .mast h1::after{content:" 🎄"}
+  body.noel .btn-primary{background:var(--nl-sapin);box-shadow:0 6px 0 var(--nl-sapin-f)}
+  body.noel .btn-primary:hover{background:#26834F}
+  body.noel .btn-primary:active{box-shadow:0 2px 0 var(--nl-sapin-f)}
+  body.noel .exo-title .exo-num{background:var(--nl-rouge)}
+  .noel-bascule{font-size:20px;line-height:1;background:none;border:1.5px solid rgba(30,107,67,.6);border-radius:999px;padding:4px 9px;cursor:pointer;flex:none}
+  body:not(.noel) .noel-bascule{filter:grayscale(1);opacity:.6}
+  /* l'en-tête qui porte le bouton passe à la ligne plutôt que de déborder
+     (la leçon du bouton 🎃 sur un téléphone de 320 px), et sous 480 px le
+     titre rend son sapin */
+  .mast:has(> .noel-bascule){flex-wrap:wrap}
+  .mast:has(> .noel-bascule) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
+  /* et la guirlande se réduit à son liseré rayé : elle poussait « Sortie »
+     à 150 px du haut de l'écran (banc de la sortie, 390 px) */
+  @media (max-width:480px){ body.noel .mast h1::after{content:none}
+    body.noel::before{content:"";height:6px;padding:0} }
+  @media print{ body.noel{background:#fff} body.noel::before,.noel-neige,.noel-bascule{display:none} }
   /* ===== LES CADRES AU MARQUEUR, COMME SUR LE PORTAIL =====
      Décision de Turquet (octobre 2026, proposition « B », en bleu sur les
      trois niveaux) : les pages des exercices prennent le style de l'accueil
@@ -5250,7 +5366,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=573;
+const APP_VERSION=575;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -54100,5 +54216,50 @@ function choisirReprise(mode){
 #choixReprise .cr-texte{margin:0}
 #choixReprise .cr-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
 </style>
+<script id="decor-noel">
+/* Le décor de Noël (demande de Turquet, décembre 2026), le même qu'en
+   Seconde : allumé du 1er au 25 décembre inclus, sans rien à retirer
+   ensuite ; hors de ces dates, ce script ne pose rien du tout. Le bouton 🎄
+   de l'en-tête l'éteint ou le rallume, et le choix est retenu (localStorage,
+   enveloppé : une navigation privée le refuse sans bruit). */
+(function(){
+  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
+  if(!(m===12&&j<=25)) return;
+  /* les bancs le coupent (window.decorSaisonnier=false) : ce qu'ils mesurent
+     ne doit pas dépendre du mois où ils tournent */
+  if(window.decorSaisonnier===false) return;
+  var choix=null; try{ choix=localStorage.getItem('decor-noel'); }catch(e){}
+  var neige=document.createElement('div'); neige.className='noel-neige'; neige.setAttribute('aria-hidden','true');
+  neige.innerHTML=new Array(13).join('<span>❄</span>');
+  document.body.prepend(neige);
+  var letchi=document.createElement('div'); letchi.className='noel-letchi'; letchi.setAttribute('aria-hidden','true');
+  /* il tombe DEVANT la page, bien rouge, dans une marge assez large pour lui
+     (gauche ou droite du contenu, tirée à chaque chute) ; sans marge (un
+     téléphone), il tombe SOUS la page et ne passe sur aucun exercice */
+  function placerLetchi(){
+    var zone=document.querySelector('.wrap')||document.getElementById('app');
+    var W=window.innerWidth, r=zone?zone.getBoundingClientRect():null, g=r?r.left:0, d=r?W-r.right:0, cotes=[];
+    if(g>=150) cotes.push([50,g-80]); if(d>=150) cotes.push([W-d+30,W-d+30+(d-150)]);
+    if(cotes.length){ var c=cotes[Math.floor(Math.random()*cotes.length)];
+      letchi.style.left=Math.round(c[0]+Math.random()*(c[1]-c[0]))+'px'; letchi.classList.add('devant'); }
+    else { letchi.style.left=(5+Math.random()*85).toFixed(1)+'%'; letchi.classList.remove('devant'); }
+  }
+  placerLetchi(); letchi.addEventListener('animationiteration',placerLetchi);
+  document.body.prepend(letchi);
+  ['g','d'].forEach(function(c){ var g=document.createElement('div'); g.className='noel-guirlande '+c;
+    g.setAttribute('aria-hidden','true'); document.body.prepend(g); });
+  var filante=document.createElement('div'); filante.className='noel-filante'; filante.setAttribute('aria-hidden','true');
+  document.body.appendChild(filante);
+  function poser(on){ document.body.classList.toggle('noel',on); neige.hidden=!on; }
+  var b=document.createElement('button'); b.type='button'; b.className='noel-bascule';
+  b.title='Décor de Noël'; b.setAttribute('aria-label','Allumer ou éteindre le décor de Noël'); b.textContent='🎄';
+  b.onclick=function(){ var on=!document.body.classList.contains('noel'); poser(on);
+    try{ localStorage.setItem('decor-noel',on?'1':'0'); }catch(e){} };
+  /* avant « Sortie », qui reste au bord droit de l'en-tête */
+  var mast=document.querySelector('.mast'), sortie=document.getElementById('userPill');
+  if(mast){ if(sortie&&sortie.parentNode===mast) mast.insertBefore(b,sortie); else mast.appendChild(b); }
+  poser(choix!=='0');
+})();
+</script>
 </body>
 </html>
