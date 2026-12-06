@@ -241,7 +241,10 @@ async function appel(h, etat, corps, opts){
   return { statut: r.status, json, texte, entetes: r.headers };
 }
 
-/* Les quatre actions, chacune avec un élève d'un niveau différent. */
+/* Les cinq actions, chacune avec un élève d'un niveau différent. « photo » :
+   la photo d'une rédaction sur papier (Terminale, thème 9) — une image de
+   1 × 1 pixel suffit au banc, qui ne juge que ce qui part et ce qui revient. */
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 const DEMANDES = {
   conseil:    { eleve_id: 'e2', action: 'conseil', contexte: 'Calcule 3/4 + 1/6 et donne le résultat sous forme irréductible.' },
   verif:      { eleve_id: '17', action: 'verif', question: 'Résoudre 2x = 6.',
@@ -251,12 +254,16 @@ const DEMANDES = {
                 reponse: 'f est continue et strictement croissante sur [0;2], elle varie de -1 à 5, donc f(x) = 2 admet une unique solution.' },
   definition: { eleve_id: 'e2', action: 'definition', ensemble: 'N',
                 texte: 'Ce sont les nombres entiers positifs 0, 1, 2, 3 et ainsi de suite.' },
+  photo:      { eleve_id: 't1', action: 'photo', balises: true, media_type: 'image/png', image: PIXEL,
+                question: 'Résoudre sur ℝ l’équation e^(x) − 4 = 0.',
+                attendu: 'e^(x) − 4 = 0\n⟺ e^(x) = 4\n⟺ ln(e^(x)) = ln(4)\n⟺ x = ln 4' },
 };
 const TEXTES = {
   conseil:    'Commence par chercher un dénominateur commun à 4 et à 6.',
   verif:      '{"correct": true, "feedback": "Bravo, x = 3 est juste."}',
   redaction:  '{"criteres":{"variation":true,"continuite":true,"monotonie":true,"unicite":true},"correct":true,"feedback":"Tout y est."}',
   definition: '{"correct": true, "feedback": "Ta définition est juste."}',
+  photo:      'Il y a quelque chose à revoir. [KO]Ta ligne 2 oublie le ln.[/KO]',
 };
 
 /* Et dès le départ, avant le moindre chargement : le fetch natif n'est
@@ -318,8 +325,8 @@ titre('1. CE QUI PART AU MODÈLE');
   /* Le second bord : un contrôle qui n'a rien à mesurer ne mesure rien, et
      doit le dire — sans quoi une fonction qui n'appelle plus le modèle
      passerait tous les contrôles ci-dessous sans en avoir subi un seul. */
-  verifier('les quatre actions (conseil, verif, redaction, definition) ont bien interrogé le modèle',
-    vues.length === 4, 'requêtes notées pour : ' + (vues.join(', ') || 'aucune — rien mesuré'));
+  verifier('les cinq actions (conseil, verif, redaction, definition, photo) ont bien interrogé le modèle',
+    vues.length === Object.keys(DEMANDES).length, 'requêtes notées pour : ' + (vues.join(', ') || 'aucune — rien mesuré'));
 
   function surChaque(intitule, defaut){
     if(!vues.length){ verifier(intitule, false, 'rien mesuré : aucune requête notée par le faux modèle'); return; }
@@ -345,7 +352,7 @@ titre('1. CE QUI PART AU MODÈLE');
     if(t === undefined) return null;
     return (t && t.type === 'adaptive' && !('budget_tokens' in t)) ? null : 'thinking = ' + JSON.stringify(t);
   });
-  surChaque('l\'effort vaut « low » pour l\'indice du bouton Conseil, « medium » pour verif, redaction et definition', (q, a) => {
+  surChaque('l\'effort vaut « low » pour l\'indice du bouton Conseil, « medium » pour verif, redaction, definition et photo', (q, a) => {
     const voulu = a === 'conseil' ? 'low' : 'medium';
     const vu = q.corps.output_config && q.corps.output_config.effort;
     return vu === voulu ? null : 'output_config.effort = ' + JSON.stringify(vu) + ', attendu « ' + voulu + ' »';
@@ -444,6 +451,49 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
   j = await jouer('definition', TEXTES.definition);
   verifier('definition : correct et feedback sont rendus',
     j.correct === true && j.feedback === 'Ta définition est juste.', JSON.stringify(j));
+
+  /* LA PHOTO D'UNE RÉDACTION : l'image part au modèle en bloc « image »
+     base64, AVANT le texte qui porte l'énoncé et la chaîne d'étapes
+     corrigée ; l'élève reçoit le texte tel quel (balises comprises, que la
+     Terminale rend) ; le journal ne garde JAMAIS l'image. */
+  {
+    const avant = e.requetes.length;
+    j = await jouer('photo', TEXTES.photo);
+    const q = e.requetes.length > avant ? e.requetes[e.requetes.length - 1] : null;
+    const c = q && q.corps.messages && q.corps.messages[0] && q.corps.messages[0].content;
+    const img = Array.isArray(c) ? c[0] : null, txt = Array.isArray(c) ? c[1] : null;
+    verifier('photo : l\'image part en bloc « image » base64, avant le texte (énoncé et étapes corrigées)',
+      !!img && img.type === 'image' && img.source && img.source.type === 'base64' && img.source.media_type === 'image/png'
+        && img.source.data === PIXEL && !!txt && txt.type === 'text' && /e\^\(x\) − 4 = 0/.test(txt.text) && /x = ln 4/.test(txt.text),
+      JSON.stringify(c).slice(0, 300));
+    verifier('photo : l\'élève reçoit les remarques du modèle, intactes',
+      j.feedback === TEXTES.photo && !('correct' in j), JSON.stringify(j));
+    const l = lignes[lignes.length - 1];
+    const ligne = l && l.nouvelles[0] ? JSON.stringify(l.nouvelles[0].ligne) : '';
+    verifier('photo : le journal note la relecture (ensemble « photo »), jamais l\'image',
+      /"ensemble":"photo"/.test(ligne) && !ligne.includes(PIXEL), ligne.slice(0, 300));
+  }
+  /* Ce qui n'est pas une photo ne part PAS au modèle : un type refusé, une
+     chaîne qui n'est pas du base64, une image trop lourde, aucune image. */
+  {
+    const fautes = [];
+    const mauvais = [
+      ['un PDF', { media_type: 'application/pdf' }],
+      ['du texte au lieu de base64', { image: 'ceci <n’est> pas du base64 !' }],
+      ['une image trop lourde', { image: 'A'.repeat(4000004) }],
+      ['aucune image', { image: '' }],
+    ];
+    for(const [nom, change] of mauvais){
+      e.scenario = () => ({ reponse: reponseModele(TEXTES.photo) });
+      const q = e.requetes.length, n = e.journal.length;
+      const r = await appel(h, e, Object.assign({}, DEMANDES.photo, change));
+      const k = r.json || {};
+      if(e.requetes.length !== q || e.journal.length !== n || typeof k.error !== 'string' || k.feedback)
+        fautes.push(nom + ' → ' + (r.texte || '').slice(0, 120) + (e.requetes.length !== q ? ' (le modèle a été appelé)' : ''));
+    }
+    verifier('photo : un fichier qui n\'est pas une photo lisible rend une erreur, sans appeler le modèle ni écrire au journal',
+      fautes.length === 0, fautes.join(' | '));
+  }
 
   /* Une ligne par appel, au nom de l'élève : c'est elle que comptent les
      quotas, et elle que lit le professeur. */

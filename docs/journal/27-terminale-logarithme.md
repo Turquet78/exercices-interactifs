@@ -958,3 +958,68 @@ Essayé dans Chromium sur une soixantaine de feuilles (justes, fausses, étapes
 sautées) des quatre exercices. Un défaut trouvé ainsi : `iseOp('/', 2, 2)`
 rendait 0 (la soustraction était calculée avant la division) — l'indice
 annonçait « ln(x + 3) = 0 » au lieu de 1.
+
+## La photo d'une rédaction, dans les quatre feuilles « Sans étape » (v564, décembre 2026)
+
+Demande de Turquet (6 décembre 2026) : « dans les exercices de la partie
+logarithme népérien, quand un élève décide de rédiger sa réponse, est-il
+possible de lui demander de déposer une photo s'il le souhaite et de lui mettre
+en remarque ce qui ne va pas ou ce qu'il manque ; il a toujours le droit de
+sauter quelques étapes », puis : « on s'aidera de la partie avec étapes pour
+répondre à l'élève ».
+
+**Où.** Sous la feuille « Sans étape » des quatre exercices qui en ont une —
+le 9.2.1 {ln-demontrer-egalite}, le 9.3.1 {ln-resoudre-equation}, le 9.3.2
+{ln-equation-produit}, le 9.3.3 {ln-resoudre-exp} : un encadré pointillé
+« 📷 Tu as rédigé sur ta feuille ? … » et le bouton « 📷 Déposer une photo de
+ma rédaction » (`lnPhotoHTML`, un `<input type="file" accept="image/*">`
+caché derrière). Sur tablette et téléphone, le système propose l'appareil
+photo ou la galerie. Le mode « Avec les étapes » n'en a pas : rien n'y est
+rédigé.
+
+**Facultatif, et jamais noté.** La feuille à l'écran reste la réponse jugée ;
+la photo ne donne que des remarques, dans l'encadré, rendues par
+`conseilHTML` (LaTeX et balises [OK]/[KO] colorées comme partout en
+Terminale). L'encadré porte `.dexp-hint` : la photo du circuit papier le
+retire avec les autres indications.
+
+**La référence est la chaîne « Avec les étapes »** (`lnPhotoRef`) : l'énoncé,
+les propriétés de la question (`lndAstuce`, `lnrAstuce`, `lneAstuce`,
+`lnxAstuce`, aplaties en texte), puis chaque ligne de `A.lignes` avec chaque
+case remplie de sa bonne valeur (`lnPhotoChaine` — exposants en ^(…),
+fractions empilées en (n)/(d)), jusqu'à la conclusion. Le 9.3.2 n'a pas de
+`A.lignes` : sa chaîne est écrite depuis `lneAns` — ln(uv) = …, uv = K, le
+développé, le trinôme réduit, Δ, les racines, les solutions dans I. Le
+modèle juge la photo contre cette chaîne mais accepte un autre chemin juste,
+et ne reproche JAMAIS une étape sautée quand la ligne suivante est juste
+(consigne `PHOTO_SYS` de la fonction).
+
+**La photo** est réduite dans la page (`lnPhotoReduire` : 1600 px de côté,
+fond blanc, JPEG 0,85 — quelques centaines de Ko) puis envoyée à
+`corriger-definition`, **action `photo`** (`image` en base64, `media_type`,
+`question` = l'énoncé, `attendu` = la chaîne). La fonction refuse avant le
+modèle un type qui n'est pas une image, une chaîne qui n'est pas du base64,
+plus de `PHOTO_MAX` caractères ; elle envoie un bloc `image` puis le texte,
+à l'effort « medium », et ne range JAMAIS l'image : la ligne de
+`corrections_ia` dit `ensemble = photo`, « [photo] » et l'énoncé. Rien n'en
+va dans le brouillon de pause.
+
+**Essayé dans Chromium** (banc navigateur ouvert à la main, `ouvrir`/
+`connecter`) : sur chacun des quatre exercices en « Sans étape », l'encadré se
+montre, une image de 3000 × 2000 déposée part réduite (action `photo`,
+`image/jpeg`), la chaîne envoyée est juste (par exemple ln(2x + 7) = 0 ⟺
+e^(ln(2x + 7)) = e^(0) ⟺ 2x + 7 = 1 ⟺ 2x = −6 ⟺ x = −3), et la réponse
+du faux modèle s'affiche, LaTeX rendu, [KO] en rouge. **Le banc de la
+fonction** (`tests/fonction-ia.js`) joue l'action : l'image part en bloc
+« image » avant le texte, les remarques reviennent intactes, le journal ne
+porte jamais l'image, et un PDF, du texte, une image trop lourde ou absente
+n'atteignent pas le modèle — éprouvé par sabotage (la garde du type retirée,
+l'image écrite au journal : deux contrôles rouges).
+
+**Ce qu'aucun banc ne voit.** La qualité réelle des remarques de Haiku 5.5 sur
+une vraie photo d'écriture manuscrite : aucune n'a été relue par le vrai
+modèle. Et la fonction DÉPLOYÉE : tant qu'elle n'est pas redéployée
+(`supabase/LISEZMOI.md`, 5 bis), le bouton répond « Écris d'abord ta
+définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
+Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
+les trois niveaux et passe seule dans la file.

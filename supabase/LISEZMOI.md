@@ -1113,6 +1113,26 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > une clé refusée ou sans crédit : réglez-la sur console.anthropic.com, sans
 > toucher au fichier.
 
+> ### ⚠️ Décembre 2026 : la photo d'une rédaction — redéployez
+>
+> Dans les exercices du **logarithme** (Terminale, 9.2.1, 9.3.1, 9.3.2,
+> 9.3.3), sous la feuille « Sans étape », l'élève peut déposer **une photo de
+> sa rédaction sur papier** ; l'IA lui répond par des remarques (ce qui ne va
+> pas, ce qui manque — il a le droit de sauter des étapes). La page envoie la
+> photo réduite, l'énoncé et la chaîne « Avec les étapes » corrigée ; la
+> fonction gagne l'action **`photo`**. La photo n'est rangée nulle part : la
+> table `corrections_ia` garde une ligne `ensemble = photo` dont le texte est
+> « [photo] » suivi de l'énoncé — elle compte dans les quotas.
+>
+> **Le geste : redéployez la fonction.** Tant que ce n'est pas fait, le bouton
+> « 📷 Déposer une photo de ma rédaction » répond par une erreur (l'ancienne
+> fonction prend l'appel pour une définition à corriger et dit « Écris d'abord
+> ta définition. ») : rien d'autre n'est touché.
+>
+> **Vérifier que c'est fait.** Edge Functions → `corriger-definition` → Code :
+> le fichier déployé porte `const PHOTO_SYS`. Puis une photo déposée depuis le
+> 9.3.3 en « Sans étape » laisse une ligne `photo` dans `corrections_ia`.
+
 ---
 
 ## 6. Redonner un code à chaque élève
