@@ -1277,7 +1277,7 @@ bouton « Synthèse » dans tous les exercices de la partie « Loi binomiale ».
   chaque formule en `flex` : les exposants (`<sup>`), devenus éléments flex,
   descendaient sur la ligne.
 
-### « Aide synthèse » à la place de « Rappel » (v567, décembre 2026)
+### « Aide synthèse » à la place de « Rappel » (v568, décembre 2026)
 
 Demande de Turquet : « à la place de rappel mettre aide synthèse comme bouton qui
 affiche toute la synthèse ». Dans le 6.4.1 et le 6.4.2, le bouton « 📘 Rappel »
@@ -1288,7 +1288,7 @@ textes `LBI_RAP` restent dans le fichier (le rappel de la fenêtre Soutien vient
 de `RAP_LBI`, qui ne change pas). « 🧮 Aide TI » ne bouge pas. Les phrases de
 l'énoncé qui nommaient le bouton 📘 nomment le nouveau.
 
-### La fenêtre de synthèse se déplace (v567, décembre 2026)
+### La fenêtre de synthèse se déplace (v568, décembre 2026)
 
 Demande de Turquet, le même jour : « il faut pouvoir déplacer la fenêtre
 synthèse ». La boîte s'ouvre désormais **sans voile** (`show()`, plus
