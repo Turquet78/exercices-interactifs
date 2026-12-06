@@ -2792,6 +2792,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 .ise-txt{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 12px;font-size:.95rem;line-height:1.55;color:#451a03;max-width:760px}
 .ise-txt .lnf-frac{vertical-align:middle}
 .dexp2-sheet .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.tg-line.ise-vise,.tg-line .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
 #scr-lnx .mf-cor{margin-left:4px}
 #scr-lnx .lnd-cor{display:inline-block;margin:2px 0 6px}
 #scr-lnx .tg-in.sol,#scr-lnx .tg-in.sol:disabled{border-color:var(--green);background:var(--green-soft);color:var(--green);opacity:1}
@@ -23314,6 +23315,7 @@ function lndFormHTML(q){
       }).join('')+'</div>';
     });
     h+='<div class="tg-line lnd-l lnd-fin"><span class="tg-eq">=</span> <math-field class="dexp-mf dexp-mf-wide" id="lnd-fin" aria-label="la forme finale, celle de l’énoncé"></math-field></div>';
+    h+=iseZone('lnd');
     h+='<p class="dexp-hint">Une case de nombre peut porter une fraction : écris 1/2 ou 0,5.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une égalité par ligne, jusqu’à la forme de l’énoncé. Tu peux sauter des étapes : chaque égalité juste est acceptée.</p>'
@@ -23361,6 +23363,7 @@ function renderLND(){
     }
   } else {
     if(window.mlDexp) window.mlDexp.upgrade($('lndForm'));
+    iseBrancher('lnd');   /* l'indice des étapes s'efface à la frappe suivante */
     $('lndForm').addEventListener('input', function(){ if(!test.locked) lndMiroirs(); });
     if(isSoutien()) $('lndForm').querySelectorAll('input:not(.dq-mirror)').forEach(el=>el.addEventListener('input',()=>{ checkLND(true); lndMiroirs(); }));
     /* la reprise d'une pause remet les saisies APRÈS le rendu (restoreBoxes) */
@@ -23424,7 +23427,7 @@ function checkLND(live){
     if(elF) elF.readOnly=finOk;
     reverifier(); return;
   }
-  test.locked=true;
+  test.locked=true; iseFermer('lnd');
   if(allOk){
     test.score++; $('lndLiveScore').textContent=test.score;
     fb.textContent=pick(['Parfait !','Très bien, c’est démontré !','Excellent !','Bravo !']); fb.className='mp-feedback good';
@@ -23709,6 +23712,7 @@ function lnrFormHTML(q){
       }
       h+='<div class="tg-line lnd-l lnr-l"><span class="lnr-eqv">⟺</span> '+s+'</div>';
     });
+    h+=iseZone('lnr');
     h+='<p class="dexp-hint">Dans une case, tu peux écrire un calcul suivi de son résultat : 1 + 8 = 9, ou une fraction (touche <b>/</b>) puis = et sa valeur. L’ensemble des solutions est ensuite {<i>x</i>}, la valeur trouvée — elle est bien dans l’ensemble de définition.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’à « <i>x</i> = … ». Tu peux sauter des étapes : chaque équation équivalente à celle de l’énoncé est acceptée.</p>'
@@ -23756,6 +23760,7 @@ function renderLNR(){
     }
   } else {
     if(window.mlDexp) window.mlDexp.upgrade($('lnrForm'));
+    iseBrancher('lnr');   /* l'indice des étapes s'efface à la frappe suivante */
     /* « = » sort de la fraction : « 15/−3 = −5 » se tape d'un trait — sans
        quoi MathLive range le « = » dans le dénominateur (\frac{15}{-3=-5}) */
     $('lnrForm').querySelectorAll('math-field.lnr-mf').forEach(function(mf){
@@ -23824,7 +23829,7 @@ function checkLNR(live){
     A.cases.forEach(x=>{ const el=$(x.id); if(!el) return; if(el.tagName==='MATH-FIELD') el.readOnly=!!E.V[x.id]; else el.disabled=!!E.V[x.id]; });
     reverifier(); return;
   }
-  test.locked=true;
+  test.locked=true; iseFermer('lnr');
   if(allOk){
     test.score++; $('lnrLiveScore').textContent=test.score;
     fb.textContent=pick(['Parfait !','Très bien, l’équation est résolue !','Excellent !','Bravo !']); fb.className='mp-feedback good';
@@ -24633,6 +24638,7 @@ function lneFormHTML(q){
     if(A.double) h+='<div class="tg-line lne-l">Racine double : <span class="lne-ind"><i>x</i><sub>0</sub></span> = '+box('lne-x0')+cap('<span class="lne-ind"><i>x</i><sub>0</sub></span> = −<i>b</i>/(2<i>a</i>)')+'</div>';
     else h+='<div class="tg-line lne-l">Racines : <span class="lne-ind"><i>x</i><sub>1</sub></span> = '+box('lne-x1')+' et <span class="lne-ind"><i>x</i><sub>2</sub></span> = '+box('lne-x2')+cap('(−<i>b</i> ± √Δ)/(2<i>a</i>)')+'</div>';
     h+='<div class="tg-line lne-l">Sur <i>I</i> = '+A.Ihtml+' : <i>S</i> = { '+box('lne-S')+' }'+cap('ne garde que les racines qui sont dans <i>I</i>')+'</div>';
+    h+=iseZone('lne');
     h+='<p class="dexp-hint">Une case de nombre accepte un calcul suivi de son résultat : 4 + 21 = 25. Deux solutions s’écrivent séparées par un point-virgule : 1 ; 4.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’aux solutions (<i>x</i> = … ou <i>S</i> = {…}). Tu peux sauter des étapes : chaque équation équivalente sur <i>I</i> = '+A.Ihtml+' est acceptée.</p>'
@@ -24694,6 +24700,7 @@ function renderLNE(){
     }
   } else {
     if(window.mlDexp) window.mlDexp.upgrade($('lneForm'));
+    iseBrancher('lne');   /* l'indice des étapes s'efface à la frappe suivante */
     if(isSoutien()) $('lneForm').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>checkLNE(true)));
     /* les cases MathLive se colorent à leur SORTIE : dexpLiveCheck route vers checkLNE(true) */
   }
@@ -24792,7 +24799,7 @@ function checkLNE(live){
     E.C.forEach(c=>{ const el=$(c.id); if(!el) return; if(c.mf) el.readOnly=!!E.V[c.id]; else el.disabled=!!E.V[c.id]; });
     reverifier(); return;
   }
-  test.locked=true;
+  test.locked=true; iseFermer('lne');
   if(allOk){
     test.score++; $('lneLiveScore').textContent=test.score;
     fb.textContent=pick(['Parfait !','Très bien, c’est résolu !','Excellent !','Bravo !']); fb.className='mp-feedback good';
@@ -25334,6 +25341,7 @@ function iseApres(op){
     case 'neg': return {L:op.u, R:{t:'neg',a:R}};
     case 'ln': return {L:op.u, R:iseConst(R)===0?iseN(1):{t:'^',a:iseE,b:R}};
     case 'exp': return {L:op.u, R:{t:'ln',a:R}};
+    case 'eln': return {L:op.u, R:R};
   }
   return null;
 }
@@ -25346,19 +25354,19 @@ function iseZone(kind){
 }
 function iseEffacer(kind){
   const el=$(kind+'IseTxt'); if(el){ el.innerHTML=''; el.hidden=true; }
-  const sh=$(kind+'Sheet'); if(sh) sh.querySelectorAll('.ise-vise').forEach(x=>x.classList.remove('ise-vise'));
+  const sh=$(kind+'Form')||$(kind+'Sheet'); if(sh) sh.querySelectorAll('.ise-vise').forEach(x=>x.classList.remove('ise-vise'));
 }
 function iseFermer(kind){ iseEffacer(kind); const el=$(kind+'IseTxt'); const z=el&&el.parentNode; if(z) z.hidden=true; }
-function iseBrancher(kind){ const sh=$(kind+'Sheet'); if(sh) sh.addEventListener('input', function(){ iseEffacer(kind); }); }
+function iseBrancher(kind){ const sh=$(kind+'Sheet')||$(kind+'Form'); if(sh) sh.addEventListener('input', function(){ iseEffacer(kind); }); }
 function iseIndice(kind){
   if(test.locked || test.kind!==kind) return;
   const q=test.questions[test.idx]; if(!q) return;
   iseEffacer(kind);
   let r;
-  try{ r=(kind==='lnd')?iseIndiceLND(q):iseIndiceEq(iseCtx(kind,q)); }
+  try{ r=$(kind+'Sheet')?((kind==='lnd')?iseIndiceLND(q):iseIndiceEq(iseCtx(kind,q))):iseIndiceEtapes(kind,q); }
   catch(e){ r={t:'Relis chaque ligne : une seule transformation à la fois, et la même opération des deux côtés du signe « = ».'}; }
   const el=$(kind+'IseTxt'); if(el){ el.innerHTML='💡 '+r.t; el.hidden=false; }
-  if(r.L && r.L.line) r.L.line.classList.add('ise-vise');
+  if(r.L && r.L.line) (r.L.vise&&r.L.vise.length?r.L.vise:[r.L.line]).forEach(x=>x.classList.add('ise-vise'));
 }
 
 /* ---------- les équations : 9.3.1 (lnr), 9.3.2 (lne), 9.3.3 (lnx) ---------- */
@@ -25467,6 +25475,8 @@ function isePas(C, L, R){
     const z=iseConst(R)===0;
     return {t:'Pour enlever ln, passe à l’exponentielle : ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup>'+(z?' — ici e<sup>0</sup> = 1':'')+'. Tu obtiens '+t(L.a)+' = '+(z?'1':'<span class="tx-e">e</span><sup>'+t(R)+'</sup>')+'.', op:{t:'ln', u:L.a, R:R}};
   }
+  if(iseEstE(L) && L.b.t==='ln'){ const R1=(iseEstE(R)&&iseConst(R.b)===0)?iseN(1):R;
+    return {t:'e<sup>ln <i>X</i></sup> = <i>X</i> pour <i>X</i> &gt; 0 : simplifie le membre de gauche'+(R1!==R?' (et e<sup>0</sup> = 1)':'')+'. Tu obtiens '+t(L.b.a)+' = '+t(R1)+'.', op:{t:'eln', u:L.b.a, R:R1}}; }
   if(iseEstE(L)) return {t:'Pour enlever l’exponentielle, prends le ln des deux membres : e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i> (pour <i>B</i> &gt; 0). Tu obtiens '+t(L.b)+' = ln'+(R.t==='n'?' '+t(R):'('+t(R)+')')+'.', op:{t:'exp', u:L.b, R:R}};
   if(L.t==='^' && iseConst(L.b)===2) return {t:'Les deux membres sont positifs : prends la racine carrée de chacun (√(<i>A</i>²) = <i>A</i> quand <i>A</i> &gt; 0).', op:{t:'?'}};
   return {t:'Isole <i>x</i> pas à pas : défais d’abord la dernière opération faite sur <i>x</i>, la même des deux côtés du « = ».', op:{t:'?'}};
@@ -25502,6 +25512,7 @@ function iseRegle(op){
     case 'neg': return '−<i>A</i> = <i>B</i> ⟺ <i>A</i> = −<i>B</i>.';
     case 'ln': return 'ln <i>A</i> = <i>B</i> ⟺ <i>A</i> = e<sup><i>B</i></sup>.';
     case 'exp': return 'e<sup><i>A</i></sup> = <i>B</i> ⟺ <i>A</i> = ln <i>B</i>.';
+    case 'eln': return 'e<sup>ln <i>X</i></sup> = <i>X</i> pour <i>X</i> &gt; 0.';
     case 'lnprod': return 'ln <i>a</i> + ln <i>b</i> = ln(<i>a</i> × <i>b</i>) — un produit, pas une somme.';
     case 'lneq': return 'ln <i>A</i> = ln <i>B</i> ⟺ <i>A</i> = <i>B</i>.';
     case 'dev': return 'Vérifie ton développement : (<i>a</i> + <i>b</i>)(<i>c</i> + <i>d</i>) = <i>ac</i> + <i>ad</i> + <i>bc</i> + <i>bd</i>, et les signes de chaque produit.';
@@ -25688,8 +25699,8 @@ const ISE_REGLES={
   comp:'la décomposition du nombre : 8 = 2³, 10 = 2 × 5, 40 = 2³ × 5',
   neg:'un « − » devant une parenthèse change le signe de chaque terme : −(ln <i>a</i> − ln <i>b</i>) = −ln <i>a</i> + ln <i>b</i>'
 };
-function iseIndiceLND(q){
-  const A=lndAns(q), lg=lndLignesFeuille(), nom=i=>'La ligne '+(i+1);
+function iseIndiceLND(q, lignes){
+  const A=lndAns(q), lg=lignes||lndLignesFeuille(), nom=i=>'La ligne '+(i+1);
   lg.forEach(x=>{ const j=lndJugerFinal(A, x.lx); x.ok=j.ok; x.fini=j.fini; });
   const dep=lndLire(A.depTex);
   const iF=lg.findIndex(x=>!x.ok);
@@ -25721,6 +25732,115 @@ function iseIndiceLND(q){
   if(!cles.length) cles=Object.keys(a).filter(c=>a[c]>0).slice(0,2);
   const regles=cles.slice(0,3).map(c=>ISE_REGLES[c]);
   return {L:x.L, t:msg+(regles.length?' Relis la propriété utilisée : '+regles.join(' ; ')+'.':' Relis les propriétés : '+lndAstuce(q))};
+}
+
+/* ---------- le même indice dans le mode « Avec les étapes » (9.2.1, 9.3.1, 9.3.2) ----------
+   Demande de Turquet (décembre 2026) : « mettre un bouton indice aussi dans le
+   mode avec étape, qui fonctionne comme le bouton indice du mode sans étape ».
+   Chaque étape devient une ligne de feuille : son texte, ses cases remplies de
+   ce que l'élève y a écrit (iseEtapesLignes) ; puis le MÊME juge — iseIndiceLND,
+   iseIndiceEq — rend l'indice, jusqu'à la première étape incomplète : la
+   première étape fausse (ses cases fausses entourées d'orange) et pourquoi, ou
+   l'étape suivante et ce qu'elle donne. « La ligne 2 » s'y dit « l'étape 2 ». */
+function iseHtmlTex(h){
+  const d=document.createElement('div'); d.innerHTML=String(h);
+  const w=n=>{ if(n.nodeType===3) return n.nodeValue; if(n.nodeType!==1) return '';
+    const t=[].map.call(n.childNodes,w).join('');
+    if(n.tagName==='SUP') return '^{'+t+'}'; if(n.tagName==='SUB') return '_{'+t+'}'; return t; };
+  return [].map.call(d.childNodes,w).join('').replace(/×/g,'\\times ').replace(/−/g,'-').replace(/[  ]/g,' ');
+}
+/* les étapes en lignes : {lg (jusqu'à la première étape incomplète), err (une case illisible), rangs} */
+function iseEtapesLignes(kind, q){
+  const lg=[], illisible=(row,el,t)=>({err:{L:{line:row, vise:[el]}, t:t||'Je n’arrive pas à lire la case entourée : écris un nombre (une fraction s’écrit 1/2).'}});
+  const nb=v=>'('+(v<0?'-'+String(-v):String(v))+')';
+  const ajoute=(row,lx,ids,label)=>lg.push({L:{line:row}, lx:lx, ids:ids, label:label});
+  if(kind==='lnd' || kind==='lnr'){
+    const A=kind==='lnd'?lndAns(q):lnrAns(q), rows=$(kind+'Form').querySelectorAll(kind==='lnd'?'.lnd-l:not(.lnd-fin)':'.lnr-l');
+    for(let i=0;i<A.lignes.length;i++){
+      const L=A.lignes[i], row=rows[i]; let lx='', inc=false; const ids=[];
+      for(let j=0;j<L.length;j++){
+        const x=L[j];
+        if(typeof x==='string'){ lx+=iseHtmlTex(x); continue; }
+        const el=$(x.id); if(!x.src) ids.push(x.id);
+        const raw=kind==='lnd'?String(el&&el.value!=null?el.value:'').trim():lnrLu(x.id);
+        if(kind==='lnr' && x.fr==='n' && L[j+1] && L[j+1].fr==='d'){
+          const rd=lnrLu(L[j+1].id); ids.push(L[j+1].id);
+          if(raw===''||rd===''){ inc=true; j++; continue; }
+          const vn=lnrValeur(raw), vd=lnrValeur(rd);
+          if(vn===null) return illisible(row,el); if(vd===null) return illisible(row,$(L[j+1].id));
+          lx+='\\frac{'+nb(vn)+'}{'+nb(vd)+'}'; j++; continue;
+        }
+        if(raw===''){ if(kind==='lnr' && x.sup && x.v===1) continue;   /* e¹ = e : l'exposant 1 peut rester vide */
+          inc=true; continue; }
+        const v=kind==='lnd'?lndNombre(raw):lnrValeur(raw);
+        if(v===null) return illisible(row,el,kind==='lnr'?'Je n’arrive pas à lire la case entourée — ou son calcul n’est pas juste : écris un nombre, ou un calcul suivi de son résultat (1 + 8 = 9).':null);
+        lx+=x.sup?'^{'+nb(v)+'}':nb(v);
+      }
+      if(inc){ L.slice(0).forEach(x=>{ if(typeof x==='object' && !x.src && ids.indexOf(x.id)<0) ids.push(x.id); });
+        return {lg:lg, inc:{row:row, ids:ids, label:String(i+1)}}; }
+      ajoute(row, lx, ids, String(i+1));
+    }
+    if(kind==='lnd'){ const f=$('lnd-fin'); let v=''; try{ v=String(f.getValue()||'').trim(); }catch(e){}
+      if(v!=='') ajoute(f.closest('.tg-line'), v, ['lnd-fin'], String(A.lignes.length+1)); }
+    return {lg:lg};
+  }
+  /* 9.3.2 : les cases sont des champs MathLive, en LaTeX */
+  const A=lneAns(q), rows=$('lneForm').querySelectorAll('.lne-l'), P=x=>'\\left('+x+'\\right)';
+  const lire={};
+  const expr=id=>{ const r=lneVal(id); if(r==='') return null; if(!lneLireX(r)) throw illisible(null,$(id),'Je n’arrive pas à lire la case entourée : vérifie les parenthèses et qu’elle ne porte pas de « = ».'); return r; };
+  const nombre=id=>{ const r=lneVal(id); if(r==='') return null; const v=lneMembresNombre(r);
+    if(!v) throw illisible(null,$(id));
+    if(v.some(y=>Math.abs(y-v[v.length-1])>1e-9*(1+Math.abs(y)))) throw illisible(null,$(id),'Dans la case entourée, le calcul et le résultat ne sont pas égaux : refais le calcul.');
+    return nb(v[v.length-1]); };
+  const etapes=[
+    {ids:['lne-f1a','lne-f1b'].concat(q.rhs==='zero'?[]:['lne-k1']), lx:g=>'\\ln\\left('+P(g('lne-f1a'))+'\\times '+P(g('lne-f1b'))+'\\right)='+(q.rhs==='zero'?'0':'\\ln'+P(g('lne-k1')))},
+    {ids:['lne-f2a','lne-f2b','lne-k2'], lx:g=>P(g('lne-f2a'))+'\\times '+P(g('lne-f2b'))+'='+g('lne-k2')},
+    {ids:['lne-dev','lne-k3'], lx:g=>g('lne-dev')+'='+g('lne-k3')},
+    {ids:['lne-red'], lx:g=>g('lne-red')+'=0'},
+    {ids:['lne-delta'], lx:g=>'\\Delta='+g('lne-delta')}
+  ].concat(A.double?[{ids:['lne-x0'], lx:g=>'x_{0}='+g('lne-x0')}]
+    :[{ids:['lne-x1'], lx:g=>'x_{1}='+g('lne-x1'), rang:5},{ids:['lne-x2'], lx:g=>'x_{2}='+g('lne-x2'), rang:5}])
+    .concat([{ids:['lne-S'], lx:g=>'S=\\{'+g('lne-S').replace(/\\\{|\\\}/g,'')+'\\}', rang:6}]);
+  const num={'lne-k1':1,'lne-k2':1,'lne-k3':1,'lne-delta':1,'lne-x0':1,'lne-x1':1,'lne-x2':1};
+  for(let i=0;i<etapes.length;i++){
+    const et=etapes[i], k=et.rang!=null?et.rang:i, row=rows[k];
+    try{
+      const v={}; let inc=false;
+      et.ids.forEach(id=>{ const r=id==='lne-S'?(lneVal(id)||null):(num[id]?nombre(id):expr(id)); if(r===null) inc=true; v[id]=r; });
+      if(inc) return {lg:lg, inc:{row:row, ids:et.ids, label:String(k+1)}};
+      ajoute(row, et.lx(id=>v[id]), et.ids, String(k+1));
+    }catch(e){ if(e && e.err){ e.err.L.line=row; return e; } throw e; }
+  }
+  return {lg:lg};
+}
+function iseIndiceEtapes(kind, q){
+  const R=iseEtapesLignes(kind, q);
+  if(R.err) return R.err;
+  const lg=R.lg;
+  let r;
+  if(kind==='lnd') r=iseIndiceLND(q, lg);
+  else { const C=iseCtx(kind, q); C.lignes=lg; r=iseIndiceEq(C); }
+  /* les cases fausses, d'après le juge des étapes : une étape peut rester vraie sans être celle qu'on attend (ln(10 × 1) pour ln(2 × 5)) */
+  const V=kind==='lnd'?lndVerdictsEtapes(lndAns(q)).V:(kind==='lnr'?lnrVerdictsEtapes(lnrAns(q), false).V:lneVerdictsEtapes(lneAns(q)).V);
+  const fausses=x=>x.ids.filter(id=>id==='lnd-fin'?false:V[id]===false).map(id=>$(id)).filter(Boolean);
+  const iR=r.L?lg.findIndex(x=>x.L===r.L):lg.length;
+  const iB=lg.findIndex(x=>fausses(x).length>0);
+  if(iB>=0 && iB<iR){
+    const ast=kind==='lnd'?lndAstuce(q):(kind==='lnr'?lnrAstuce(q):lneAstuce(q));
+    r={L:lg[iB].L, t:'La ligne '+(iB+1)+' reste vraie, mais la case entourée n’est pas ce que demande cette étape. Relis ce que l’on utilise : '+ast};
+  }
+  if(r.L){ const i=lg.findIndex(x=>x.L===r.L); if(i>=0) r.L.vise=fausses(lg[i]); }
+  /* l'étape en cours, encore incomplète : une case déjà écrite et fausse s'entoure, puis vient l'étape suivante */
+  else if(R.inc){ const f=R.inc.ids.filter(id=>V[id]===false && (kind==='lnr'?lnrLu(id):(kind==='lne'?lneVal(id):String(($(id)||{}).value||'').trim()))!=='').map(id=>$(id)).filter(Boolean);
+    if(f.length) r={L:{line:R.inc.row, vise:f}, t:'À l’étape '+R.inc.label+', '+(f.length>1?'les cases entourées ne sont pas justes':'la case entourée n’est pas juste')+'. '+r.t.replace(/^Pour commencer : (.)/,(m,c)=>'Pour commencer, '+c.toLowerCase())}; }
+  /* « la ligne n » de la feuille se dit « l'étape n » */
+  const lab=n=>{ const x=lg[n-1]; return x?x.label:String(n); };
+  r.t=String(r.t)
+    .replace(/(L|l)a ligne (\d+)/g,(m,c,n)=>(c==='L'?'L':'l')+'’étape '+lab(+n))
+    .replace(/(L|l)a ligne d’avant/g,(m,c)=>r.L&&r.L===lg[0].L?(c==='L'?'L':'l')+(kind==='lnd'?'’expression de départ':'’équation de départ'):(c==='L'?'L':'l')+'’étape d’avant')
+    .replace(/(T|t)es lignes/g,'$1es étapes')
+    .replace(/chaque ligne/g,'chaque étape').replace(/, et qu’aucune case grise □ n’est restée vide/g,'');
+  return r;
 }
 
 /* ====================== TEST : Étude de fonction et convexité (kind 'ecv') ====================== */
