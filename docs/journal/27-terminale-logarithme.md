@@ -1024,7 +1024,7 @@ définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
 
-### Puis la photo en vignette, et l'appareil photo au doigt (v568)
+### Puis la photo en vignette, et l'appareil photo au doigt (v569)
 
 Demande de Turquet (6 décembre 2026) : « je souhaite voir la photo en petit à
 l'écran ; si on est sur tablette ou téléphone, l'appareil photo doit s'ouvrir
