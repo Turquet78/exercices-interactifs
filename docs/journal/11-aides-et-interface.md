@@ -1004,6 +1004,16 @@ côté du titre — sous la page, elle ne passe plus sur aucune écriture. Les
 guirlandes ne clignotent pas : chaque moitié des ampoules s'allume et
 s'adoucit en 4 s (55 % → 100 %), l'autre à contretemps ; sous 600 px, la
 marge est trop étroite et elles touchaient les cadres — elles s'effacent.
+Puis, le même soir : « l'étoile filante doit être plus grosse et plus lente.
+La guirlande doit clignoter », et « elle doit être plus sinueuse et
+irrégulière ». L'étoile prend une tête de 40 px et une traînée de 300 px, et
+traverse en 6 s (une fois toutes les 18 s). La guirlande CLIGNOTE pour de bon
+(`steps`, une ampoule sur deux à contretemps, toutes les 0,8 s) et son fil est
+un dessin SVG de 360 px qui se répète : une courbe faite de trois sinusoïdes
+de périodes 180, 120 et 72 px (elle se raccorde d'un motif au suivant), dix
+ampoules espacées et penchées irrégulièrement, de six couleurs ; la guirlande
+de droite est celle de gauche retournée et décalée de 150 px. Le « elle » a été
+compris comme la guirlande — la dernière nommée.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
