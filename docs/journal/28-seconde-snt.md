@@ -246,7 +246,7 @@ accepte « ; » ou « , », guillemets ou non, « Calories pour 100g ».
 
 **Le bouton « 💡 Indice »** est à côté de chaque question (un par extension,
 un par question, un par répertoire, un par métadonnée du b)) : un texte en
-mots simples, et un lien « 🔎 Chercher sur Internet » vers Qwant, la requête
+mots simples, et un lien « 🔎 Chercher sur Internet » vers Qwant (Google depuis la v786), la requête
 écrite. Celui des descripteurs donne la définition et un exemple pris HORS de
 la fiche (un tableau de notes : prénom, matière, note). Ceux de l'auteur et de
 la date ouvrent, au besoin, la fenêtre « Propriétés » de la fiche
@@ -324,3 +324,23 @@ l'essai y a trouvé que la première ligne d'aliment était SAUTÉE (une
 condition `k===0` héritée d'un `slice` qui l'avait déjà retirée) — l'indice
 redemandait la Gaufre déjà écrite, et le juge ne signalait pas un premier
 aliment inconnu. Les deux sont corrigés.
+
+### Puis la vidéo du 10.2.2 a quitté son cadre, et l'indice est passé à Google (v786, décembre 2026)
+
+Signalement de Turquet (Firefox) : le cadre de la vidéo affichait « Forbidden »
+sur fond noir. L'ancienne adresse `dailymotion.com/embed/video/x2u0rj1`
+redirige vers `geo.dailymotion.com/player.html?video=x2u0rj1`, qui répond
+**403** sauf si le référent est `lemonde.fr` ou `dailymotion.com` — mesuré au
+`curl -e` : `turquet78.github.io` est refusé, et une autre vidéo de
+Dailymotion l'est aussi (le lecteur générique ne sert plus les sites non
+autorisés ; il faudrait un « Player ID » d'un compte Dailymotion). L'API dit
+pourtant `allow_embed: true` : c'est elle qui avait trompé la première mise en
+place. `SNF_VIDEO` est vide : `snhVideoHTML` fait alors du cadre un LIEN vers
+la page Dailymotion, dans un nouvel onglet (`.snh-video-onglet`), QR code
+gardé. Une copie YouTube existe (« Les métadonnées expliquées en patates »,
+chaîne Daligo, `f7dxkQmp3ns`), mais ce n'est pas la chaîne du Monde : non
+retenue sans l'accord de Turquet.
+
+Même signalement : la recherche Qwant de l'indice demandait plusieurs essais
+avant de partir (sa page anti-robots). `snfCherche` ouvre Google
+(`google.com/search?hl=fr&q=…`), comme Turquet l'a proposé.
