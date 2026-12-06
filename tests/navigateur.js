@@ -22830,7 +22830,7 @@ if(require.main === module) (async () => {
        feuille sur ordinateur et sur téléphone : ses cinq blocs, le graphique
        et les quatre tableaux, rien qui déborde, « ln(1) = … = 0 » (la fiche
        écrivait 1), et Échap qui la referme. */
-    titre('11 sexvicies. LA SYNTHÈSE DU LOGARITHME NÉPÉRIEN : LE BOUTON DANS CHAQUE EXERCICE DU THÈME 9');
+    titre('11 sexvicies. LA SYNTHÈSE DU LOGARITHME NÉPÉRIEN : « AIDE SYNTHÈSE » SOUS L\'ÉNONCÉ DE CHAQUE EXERCICE DU THÈME 9');
     for(const largeur of [1280, 390]){
       s = await ouvrir(chromium, ml, { viewport: { width: largeur, height: 900 } });
       const present = await s.page.evaluate(() => typeof synLnDispo === 'function');
@@ -22844,17 +22844,21 @@ if(require.main === module) (async () => {
         await p.evaluate(i => openTest(i), id); await p.waitForTimeout(300);
         await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
         await p.waitForTimeout(700);
-        return p.evaluate(() => { const e = [...document.querySelectorAll('section.screen')].find(x => x.classList.contains('on')); return !!(e && e.querySelector('.exo-title .syn-btn')); });
+        /* le bouton « Aide synthèse », visible, juste SOUS L'ÉNONCÉ (demande de Turquet, décembre 2026) */
+        return p.evaluate(() => { const e = [...document.querySelectorAll('section.screen')].find(x => x.classList.contains('on'));
+          const b = e && e.querySelector('.syn-sous .syn-btn'), z = b && b.parentNode, en = z && z.previousElementSibling;
+          return !!(b && !z.hidden && b.offsetParent && /Aide synthèse/.test(b.textContent) && en && en.classList.contains('enonce')
+            && b.getBoundingClientRect().top >= en.getBoundingClientRect().bottom - 1); });
       };
       const ids = await p.evaluate(() => THEMES.find(t => t.num === 9).ids);
       const autre = await p.evaluate(() => THEMES.find(t => t.num === 2).ids[0]);
       const sans = [];
       if(largeur === 1280) for(const id of ids) if(!await ouvrirExo(id)) sans.push(id);
-      verifier('(' + largeur + ' px) chaque exercice du thème 9 a son bouton « Synthèse » en tête d\'écran',
+      verifier('(' + largeur + ' px) chaque exercice du thème 9 a son bouton « Aide synthèse » sous l\'énoncé',
         largeur !== 1280 || (ids.length >= 9 && sans.length === 0), ids.length + ' exercices, sans bouton : ' + sans.join(', '));
-      verifier('(' + largeur + ' px) un exercice d\'un autre thème n\'a pas le bouton « Synthèse »', !await ouvrirExo(autre), autre);
+      verifier('(' + largeur + ' px) un exercice d\'un autre thème n\'a pas le bouton « Aide synthèse »', !await ouvrirExo(autre), autre);
       await ouvrirExo(ids[0]);
-      await p.click('.exo-title .syn-btn'); await p.waitForTimeout(400);
+      await p.click('section.screen.on .syn-sous .syn-btn'); await p.waitForTimeout(400);
       const F = await p.evaluate(() => {
         const o = document.getElementById('synLn'), pg = o && o.querySelector('.syn-page');
         return { ouvert: !!o && !o.hidden, blocs: o ? o.querySelectorAll('.syn-bloc').length : 0, svgs: o ? o.querySelectorAll('svg').length : 0,
@@ -22863,7 +22867,7 @@ if(require.main === module) (async () => {
       });
       await p.keyboard.press('Escape'); await p.waitForTimeout(150);
       F.ferme = await p.evaluate(() => document.getElementById('synLn').hidden);
-      verifier('(' + largeur + ' px) « Synthèse » ouvre la feuille : cinq blocs, le graphique et quatre tableaux, rien ne déborde, ln(1) = 0 ; Échap la referme',
+      verifier('(' + largeur + ' px) « Aide synthèse » ouvre la feuille : cinq blocs, le graphique et quatre tableaux, rien ne déborde, ln(1) = 0 ; Échap la referme',
         F.ouvert && F.blocs === 5 && F.svgs === 5 && F.courbes >= 2 && F.deborde <= 0 && F.ln1 && F.ferme, JSON.stringify(F));
       verifier('(' + largeur + ' px) la synthèse ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
