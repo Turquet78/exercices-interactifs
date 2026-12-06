@@ -5166,7 +5166,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=563;
+const APP_VERSION=564;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -22888,6 +22888,11 @@ function lndLire(lx, lettres){   /* lettres : les variables lues (« abex » par
   s=s.replace(/\\left|\\right/g,'')
      .replace(/\\mathrm\{e\}|\\exponentialE|\\operatorname\{e\}/g,'e')
      .replace(/\\operatorname\{ln\}|\\mathrm\{ln\}/g,'\\ln ')
+     /* « ln » tapé l, n DANS UN EXPOSANT : MathLive n'y fait pas de \ln, il
+        écrit deux lettres (en italique) — e^{ln(x−5)} se lit e^{\ln(x−5)}
+        (9.3.1, décembre 2026 : la ligne juste comptée fausse, « Je n'arrive
+        pas à lire la ligne ») */
+     .replace(/(^|[^\\a-zA-Z])ln(?![a-zA-Z])/g,'$1\\ln ')
      .replace(/\{,\}/g,'.').replace(/,/g,'.')
      .replace(/\\[dt]frac/g,'\\frac').replace(/\\times|\\cdot/g,'*').replace(/\\div/g,'/')
      .replace(/\\[,;:! ]|~/g,' ').replace(/−/g,'-').replace(/½/g,'{(1/2)}')
