@@ -945,7 +945,7 @@ son signe, 10x pour 7x − 3x, « 9-5 » non réduit, deux cases vides (la
 correction +5 et −1, jamais rouge), le barème de 48 ; enfin le 7.9 relancé
 garde ses bulles chiffrées.
 
-**Puis « − » seul dans la bulle rouge vaut −1 (v789).** Turquet, décembre
+**Puis « − » seul dans la bulle rouge vaut −1 (v790).** Turquet, décembre
 2026, capture du 7.15 : « accepter qu'il y ait − au lieu de −1 dans les
 cases ». L'élève qui recopie le signe dans la bulle rouge a écrit le facteur
 caché tel qu'il se lit : la case de facteur d'un « − » caché porte `moins`
