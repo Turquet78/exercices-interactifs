@@ -1691,6 +1691,11 @@ body .sp-eqcol math-field.dexp-mf.sp-mfq{min-height:2.35em;}
 .dexp-pwrap.show-paren .par{display:inline-block;}
 .dexp-fac sup,.tvi-prompt sup{font-size:.7em;}
 .dexp-hint{font-size:.86rem;color:var(--ink-soft);margin:8px 0 0;}
+/* la photo d’une rédaction, sous la feuille « Sans étape » du thème 9 (lnPhotoHTML) */
+.dexp-hint.lnph{margin-top:14px;padding:10px 12px;border:1.5px dashed #9FB3D9;border-radius:10px;background:#F7F9FF;font-weight:400;font-size:.92rem;color:var(--ink)}
+.lnph-q{margin:0 0 8px}
+.lnph-r:empty{display:none}
+.lnph-r{margin-top:10px}
 .lr-exemple{font-size:.88rem;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--grid);border-radius:0 8px 8px 0;padding:6px 10px;margin:0 0 8px;}
 .lr-exemple b{color:var(--ink);}
 .hint-souris{display:none;}
@@ -5118,7 +5123,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=561;
+const APP_VERSION=562;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23177,7 +23182,7 @@ function lndFormHTML(q){
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une égalité par ligne, jusqu’à la forme de l’énoncé. Tu peux sauter des étapes : chaque égalité juste est acceptée.</p>'
       +'<div class="dexp2-sheet pts-case" id="lndSheet"></div>'
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>'+lnPhotoHTML();
   }
   return h;
 }
@@ -23557,7 +23562,7 @@ function lnrFormHTML(q){
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’à « <i>x</i> = … ». Tu peux sauter des étapes : chaque équation équivalente à celle de l’énoncé est acceptée.</p>'
       +'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour une puissance de e ; <b>/</b> fraction.</p>';
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour une puissance de e ; <b>/</b> fraction.</p>'+lnPhotoHTML();
   }
   return h;
 }
@@ -24480,7 +24485,7 @@ function lneFormHTML(q){
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’aux solutions (<i>x</i> = … ou <i>S</i> = {…}). Tu peux sauter des étapes : chaque équation équivalente sur <i>I</i> = '+A.Ihtml+' est acceptée.</p>'
       +'<div class="lne-outils"><button type="button" class="btn lne-ou" onmousedown="event.preventDefault()" onclick="lneInsererOu()" aria-label="écrire « ou » dans la ligne">« ou »</button></div>'
       +'<div class="dexp2-sheet pts-case" id="lneSheet"></div>'
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>';
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>'+lnPhotoHTML();
   }
   return h;
 }
@@ -24856,7 +24861,7 @@ function lnxFormHTML(q){
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, chacune équivalente à la précédente, jusqu’à <i>x</i> = … (valeur exacte). Tu peux sauter des étapes : chaque équation équivalente est acceptée.</p>'
       +'<div class="dexp2-sheet pts-case" id="lnxSheet"></div>'
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour l’exposant ; <b>/</b> fraction.</p>';
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour l’exposant ; <b>/</b> fraction.</p>'+lnPhotoHTML();
   }
   return h;
 }
@@ -24982,6 +24987,113 @@ function lnxConseilCtx(){
      :'L’élève suit les étapes à trous de la fiche : e^(…) = …, ln(e^(…)) = ln(…), (…) = ln(…), puis x = … . ')
    +saisie
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE étape fausse ou vide.';
+}
+
+/* ====================== La photo d'une rédaction — thème 9, mode « Sans étape » ======================
+   Demande de Turquet (décembre 2026) : dans les exercices du logarithme, l'élève
+   qui rédige sa réponse peut, s'il le souhaite, déposer une PHOTO de sa feuille ;
+   l'IA lui dit en remarque ce qui ne va pas ou ce qui manque — il a toujours le
+   droit de sauter des étapes. « On s'aidera de la partie avec étapes pour
+   répondre à l'élève » : la référence envoyée au modèle est la chaîne « Avec les
+   étapes » de la question, chaque case remplie de sa bonne valeur (lnPhotoRef).
+   Rien n'est noté : la feuille à l'écran reste la réponse jugée. La photo est
+   réduite ici (LN_PHOTO_PX, JPEG) et n'est rangée nulle part — ni brouillon, ni
+   base : la fonction Edge (action « photo ») ne journalise que l'énoncé. */
+const LN_PHOTO_PX=1600;
+function lnPhotoTexte(h){
+  const d=document.createElement('div');
+  d.innerHTML=String(h==null?'':h).replace(/<sup>([\s\S]*?)<\/sup>/g,'^($1)');
+  /* une fraction empilée (numérateur et dénominateur en deux éléments) s'écrit (n)/(d) */
+  d.querySelectorAll('.ec-frac,.dexp-frac,.frac').forEach(function(f){
+    const n=f.querySelector('.ec-num,.num'), m=f.querySelector('.ec-den,.den');
+    if(n&&m) f.textContent='('+n.textContent.trim()+')/('+m.textContent.trim()+')';
+  });
+  return d.textContent.replace(/\s+/g,' ').replace(/\s+\^/g,'^').trim();
+}
+/* une chaîne d'étapes (A.lignes : texte HTML et cases {v, s, sup}) en clair, cases remplies */
+function lnPhotoChaine(lignes, tete){
+  return (lignes||[]).map(function(L){
+    return (tete||'')+L.map(function(x){
+      if(typeof x==='string') return ' '+lnPhotoTexte(x)+' ';
+      const v=String(x.s!=null?x.s:numFmt(x.v));
+      return x.sup?'^('+v+')':v;
+    }).join('').replace(/\s+/g,' ').replace(/\s+\^/g,'^').trim();
+  }).join('\n');
+}
+function lnPhotoRef(){
+  const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
+  const ast=f=>{ try{ return typeof f==='function'?'Propriétés utilisées : '+lnPhotoTexte(f(q))+'\n':''; }catch(e){ return ''; } };
+  if(test.kind==='lnd'){ const A=lndAns(q);
+    return {enonce:'Démontrer l’égalité '+A.depPlain+' = '+A.cible.plain+' avec les propriétés algébriques de ln (la dernière ligne s’écrit sous la forme de l’énoncé).',
+            ref:ast(lndAstuce)+A.depPlain+'\n'+lnPhotoChaine(A.lignes,'= ')+'\n= '+A.cible.plain}; }
+  if(test.kind==='lnr'){ const A=lnrAns(q);
+    return {enonce:'Résoudre l’équation '+A.eqPlain+' sur son ensemble de définition '+lnPhotoTexte(A.domH)+'.',
+            ref:ast(lnrAstuce)+'Ensemble de résolution : '+lnPhotoTexte(A.domH)+'\n'+A.eqPlain+'\n'+lnPhotoChaine(A.lignes,'⟺ ')+'\nSolution : x = '+A.solPlain+', S = {'+A.solPlain+'}'}; }
+  if(test.kind==='lne'){ const A=lneAns(q), I=lnPhotoTexte(A.Ihtml);
+    return {enonce:'Résoudre l’équation '+A.eqPlain+' sur I = '+I+'.',
+            ref:ast(lneAstuce)+'Ensemble de résolution : I = '+I+'\n'+A.eqPlain
+              +'\n⟺ ln(('+A.uPlain+')('+A.vPlain+')) = '+(q.rhs==='zero'?'0':'ln '+numFmt(A.K))
+              +'\n⟺ ('+A.uPlain+')('+A.vPlain+') = '+numFmt(A.K)
+              +'\n⟺ '+lnePolyPlain(A.P.A,A.P.B,A.P.C)+' = '+numFmt(A.K)
+              +'\n⟺ '+lnePolyPlain(A.P.A,A.P.B,A.P.C-A.K)+' = 0'
+              +'\nΔ = '+numFmt(A.delta)
+              +'\n'+(A.double?'une racine double : x = '+numFmt(A.racines[0]):'deux racines : x = '+numFmt(A.racines[0])+' ou x = '+numFmt(A.racines[1]))
+              +'\nSolutions dans I : '+(A.S.length?A.conclusion+' (S = {'+A.Splain+'})':'aucune (S = ∅)')}; }
+  if(test.kind==='lnx'){ const A=lnxAns(q);
+    return {enonce:'Résoudre sur ℝ l’équation '+A.depPlain+' (solution en valeur exacte, avec ln).',
+            ref:ast(lnxAstuce)+A.depPlain+'\n'+lnPhotoChaine(A.lignes,'⟺ ')+'\n⟺ x = '+A.cible.plain}; }
+  return null;
+}
+/* le bloc, sous la feuille « Sans étape » ; .dexp-hint : la photo du circuit papier le retire */
+function lnPhotoHTML(){
+  return '<div class="dexp-hint lnph">'
+    +'<p class="lnph-q">📷 Tu as rédigé sur ta feuille&nbsp;? Si tu le souhaites, dépose une <b>photo de ta rédaction</b>&nbsp;: l’IA te dira ce qui ne va pas ou ce qui manque. Tu as le droit de sauter des étapes.</p>'
+    +'<button type="button" class="btn lnph-b" onclick="lnPhotoChoisir(this)">📷 Déposer une photo de ma rédaction</button>'
+    +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de ma rédaction" onchange="lnPhotoEnvoyer(this)">'
+    +'<div class="lnph-r" aria-live="polite"></div></div>';
+}
+function lnPhotoChoisir(b){
+  const f=b&&b.parentNode?b.parentNode.querySelector('.lnph-f'):null;
+  if(f){ f.value=''; f.click(); }
+}
+/* réduite à LN_PHOTO_PX de côté, sur fond blanc, en JPEG : quelques centaines de Ko */
+function lnPhotoReduire(fichier){
+  return new Promise(function(ok, ko){
+    const url=URL.createObjectURL(fichier), img=new Image();
+    img.onload=function(){
+      try{
+        const w=img.naturalWidth, h=img.naturalHeight, r=Math.min(1, LN_PHOTO_PX/Math.max(w,h,1));
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(w*r)); c.height=Math.max(1,Math.round(h*r));
+        const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg',0.85).split(',')[1]||'');
+      }catch(e){ URL.revokeObjectURL(url); ko(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); ko(new Error('image illisible')); };
+    img.src=url;
+  });
+}
+let lnPhotoBusy=false;
+async function lnPhotoEnvoyer(inp){
+  const fichier=inp&&inp.files?inp.files[0]:null;
+  const box=inp&&inp.parentNode?inp.parentNode.querySelector('.lnph-r'):null;
+  if(!fichier||!box||lnPhotoBusy) return;
+  const dire=function(t,c){ box.textContent=t; box.className='lnph-r mp-feedback '+c; };
+  if(fichier.type && !/^image\//.test(fichier.type)){ dire('Ce fichier n’est pas une photo. Choisis une image (JPEG ou PNG).','bad'); return; }
+  const ref=lnPhotoRef(); if(!ref) return;
+  if(!currentEleve){ dire('Connecte-toi pour faire relire ta photo.','bad'); return; }
+  lnPhotoBusy=true; dire('Je relis ta photo…','muted');
+  try{
+    let data='';
+    try{ data=await lnPhotoReduire(fichier); }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref, image:data, media_type:'image/jpeg', balises:true } });
+    if(r.error) throw r.error;
+    const d=r.data;
+    if(d && d.feedback){ box.innerHTML='📷 '+conseilHTML(d.feedback); box.className='lnph-r mp-feedback conseil'; }
+    else dire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad');
+  }catch(e){ dire('La relecture de ta photo est indisponible pour le moment. Réessaie.','bad'); }
+  finally{ lnPhotoBusy=false; try{ inp.value=''; }catch(e){} }
 }
 
 /* ====================== TEST : Étude de fonction et convexité (kind 'ecv') ====================== */
