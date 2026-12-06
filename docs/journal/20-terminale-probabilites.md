@@ -1301,3 +1301,53 @@ sa barre ne sort jamais de l'écran (`lbsBorner`, aussi au redimensionnement).
 à écrire dans l'exercice). Essayé dans Chromium : glissée de 300 px, tirée hors
 de l'écran puis bornée, déplacée au doigt, écrite dans la feuille a) pendant
 qu'elle est ouverte, refermée par Échap, rouverte à sa place.
+
+### 6.4.2 : plus d'« Aide TI », un bouton « 💡 Indice » et une photo à chaque question (v572, décembre 2026)
+
+Demande de Turquet : « dans l'exercice de terminale 6.4.2, supprimer le bouton
+aide TI, et placer un bouton indice sur le modèle des exercices sur le
+logarithme népérien. Ajouter aussi pour chaque question la possibilité de
+déposer une photo sur le même mode qu'actuellement avec les logarithmes
+népériens. »
+
+- **Plus d'« 🧮 Aide TI »** au 6.4.2 (b, c, d) : `lbrTextes(q)` porte les neuf
+  questions (lettre, texte, aides) sans elle ; le 6.4.1 garde les siennes
+  (`lbiQ` et `LBI_TI` inchangés). La touche de la calculatrice passe dans
+  l'indice, au moment où il faut calculer.
+- **Un « 💡 Indice » sous chaque feuille** (`lbrIndZone`, la zone `.ise-zone`
+  du thème 9 ; `lbrIndiceQ`). Feuille vide : la première étape (« exactement
+  k » s'écrit P(X = k), E = n × p…). Feuille écrite : la PREMIÈRE remarque du
+  juge local de la question (`lbrPoints`, `lbrPremierPoint` — l'événement,
+  l'étape fausse, l'arrondi, le mot qui manque), et le nombre de points qui
+  restent ; « donne la valeur » devient l'étape suivante avec la touche TI
+  (binomFdp, binomFRép, 1 − binomFRép, `2nde var`) ou la formule ; une valeur
+  fausse sans remarque du juge le dit et redonne la méthode. Tout juste : « Ta
+  réponse est complète ». Au c) de la partie B : la méthode d'abord ; par
+  l'inéquation, la ligne fausse est entourée d'orange (`.ise-vise`) et
+  nommée, sinon l'étape suivante de `lbrIndiceTexte` (l'ancien bouton de la
+  barre des symboles et `#lbrIndice` disparaissent) ; à la calculatrice,
+  l'inéquation puis la table. L'indice s'efface à la frappe
+  (`lbrIseEffacer`), se cache à la vérification (`lbrIseFermer`), n'existe
+  pas en évaluation et ne compte pas dans la note.
+- **Une photo par question** : le bloc du thème 9 (`lnPhotoHTML(cle)`, un
+  `data-cle`) sous chaque feuille. `lnPhotoRef(cle)` envoie l'énoncé de
+  l'exercice et de la question, et pour référence la correction de la
+  question (`lbrCorrection`, la combinaison écrite C(n ; k) par
+  `lnPhotoTexte`) suivie des règles du juge (`LBR_PHOTO_REGLES` : formule non
+  exigée, millième, une étape, méthode au choix, étapes sautées permises, ne
+  juger que cette question). La transcription (`lnPhotoConsigneLignes('lbr')`
+  : une ligne par ligne écrite, mots en `\text{…}`, `\binom`, `\approx`) se
+  pose dans la feuille de CETTE question (`lnPhotoFeuille(cle)`), jamais sur
+  une feuille déjà écrite sans un clic. La fonction Edge n'est pas touchée :
+  `PHOTO_SYS` est générique.
+
+Exécuté dans Chromium (1 280 et 390 px) : aucun « Aide TI », neuf indices et
+neuf photos ; les indices de chaque question vide, de b) à l'événement seul,
+à une valeur fausse, juste, de e) sans phrase, du c) sans méthode, par
+l'inéquation à la ligne 2 de mauvais sens (entourée), puis l'étape 2 ;
+l'effacement à la frappe, les zones cachées après « Vérifier ». Photo (modèle
+simulé) : action `photo`, `image/jpeg`, la question b) seule dans l'énoncé,
+C(120 ; 5) dans la référence, vignette, deux lignes recopiées dans la feuille
+b et dans le brouillon. La photo du 9.3.1 rend toujours sa chaîne. **Ce
+qu'aucun banc ne voit** : la lecture réelle d'une photo de loi binomiale par
+le modèle.
