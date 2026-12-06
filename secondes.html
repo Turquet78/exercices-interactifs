@@ -10825,7 +10825,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=789;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=790;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -66535,6 +66535,9 @@ function dvlExposant(el){
 }
 function dvlJuste(c, el){
   if(!el) return false;
+  /* le facteur −1 caché par le signe − (7.15) : « − » seul, l'écriture même
+     du signe, est accepté comme −1 */
+  if(c.moins && /^\(?[\-−–]\)?$/.test(String(el.value==null?'':el.value).replace(/\s+/g,''))) return true;
   const lu=dvlLit(el.value);
   if(!lu || lu.c!==c.att.c || lu.d!==c.att.d) return false;
   return !c.signe || lu.signe;
@@ -67722,7 +67725,8 @@ function dvmP(){ return test.kind==='dvs' ? 'dvs' : 'dvm'; }
 function dvmCases(q){
   const L=dvmLignes(q), cs=[], P=dvmP();
   if(P==='dvm') L.prods.forEach(function(p){
-    cs.push({id:P+'-f-'+p.i+'-1', bon:p.bonK, att:p.k, p:p, role:'k'});
+    /* la bulle rouge du « − » caché : « − » seul y vaut −1 (Turquet, décembre 2026) */
+    cs.push({id:P+'-f-'+p.i+'-1', bon:p.bonK, att:p.k, p:p, role:'k', moins:!!p.cache});
     cs.push({id:P+'-f-'+p.i+'-2', bon:p.bonF, att:p.f, p:p, role:'f'});
   });
   /* 7.16 : sans accolade, rien ne lie un terme développé à sa place — ils se
