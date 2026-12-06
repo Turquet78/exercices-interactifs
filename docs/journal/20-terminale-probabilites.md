@@ -1203,3 +1203,47 @@ Trois demandes de Turquet, le lendemain de la mise en ligne :
   (`min-width` en `ch` posé au rendu depuis `c.txt`), et le plafond de 220 px de
   `.sa2-in` est levé dans les lignes du 6.4.1 : « X compte … » grandit avec toute
   la phrase écrite.
+
+## 6.4.2 — Loi binomiale, la fiche rédigée (`loi-binomiale-redaction`, kind `lbr`, v562, décembre 2026)
+
+Demande de Turquet : « le même exercice mais avec des champs où l'on doit
+rédiger ». Mêmes énoncés et mêmes valeurs que le 6.4.1 (`lbiTirer`, `lbiValeurs`
+étendu par `lbrValeurs`), mais chaque question est une **feuille** (`mlFeuille`,
+mode rédaction, Entrée ajoute une ligne) : une seule case comptée par question
+(`.dexp2-sheet.pts-case`, neuf par exercice), bleue, rouge, ou la correction
+verte écrite en dessous.
+
+- **Lecture** : `lbrPlain` traduit le LaTeX de MathLive lui-même (`\binom` et
+  `pmatrix` → C(n;k), `\frac`, `\le`, `\approx`, `\text`, virgule décimale) —
+  `toPlain` perdait le coefficient binomial, le ≈, et avalait un « ≥ » dans un
+  exposant. `lbrEval` calcule (ln, exp, C(;), multiplication implicite, n, x).
+- **Juges par idées**, jamais par recopie : a) répète + n, même, indépendant ou
+  avec remise, ce que X compte, binomiale, p ; b/c/d) l'événement équivalent
+  (P(X ≥ 5) = 1 − P(X ≤ 4) accepté), chaque étape à 2·10⁻³, la valeur finale au
+  millième (`lbiJugeArr`) ; **la formule P(X = k) = C·pᵏ·qⁿ⁻ᵏ n'est pas
+  exigée** ; e/f) une étape de calcul au moins, l'interprétation sur ses
+  précisions (`lbiJugeInterp`) ; B a/b) une expression en n vérifiée à n = 1, 2,
+  3, 7, 12 ; B c) **méthode au choix** (« À la calculatrice » / « En résolvant
+  une inéquation ») : chaque ligne est jugée par son ensemble de vérité sur
+  n = 1…400, comparé à celui de 1 − rⁿ ≥ s ; le sens retourné par ln(r) < 0 est
+  nommé ; la conclusion « au moins N » est exigée. **Sauter des étapes ne
+  pénalise pas** : seule la justesse des lignes écrites et la conclusion
+  comptent.
+- **Indices** : à la sortie d'une feuille (`focusout`, hors évaluation), la
+  remarque nomme le mot ou l'étape qui manque — les mêmes que le 6.4.1
+  (`lbiJuge…`). Le bouton 💡 **Indice** (méthode inéquation seulement) dit
+  l'étape suivante à écrire, ou « corrige d'abord la ligne en rouge ».
+- **Signes** : au-dessus de chaque feuille ≤, ≥, ≈ et (ⁿₖ) (`\binom{#0}{#?}`,
+  la combinaison en colonne) ; les mêmes au clavier virtuel (`KB_BINOM` et
+  `kbVarsFor('loi-binomiale-redaction')`).
+- `mlFeuille` accepte `focusInitial:false` : sans quoi les neuf feuilles se
+  volaient le curseur et la page descendait à la dernière.
+- Reprise : les lignes vivent dans `test.lbrLignes`, la méthode dans
+  `test.lbrMeth` (le brouillon range tout `test`).
+
+Essayé dans Chromium : numéro 6.4.2, pas de saut au chargement, remarques à la
+sortie des feuilles, ≈ et (ⁿₖ) écrits par leurs boutons (`\binom{100}{12}` lu
+C(100;12)), indice de l'étape 1, vérification d'une copie partielle : 2 justes
+sur 9, corrections vertes sous chaque feuille. Juges éprouvés en Node sur copies
+complètes, partielles, à l'événement faux, au sens retourné, sans conclusion,
+à la conclusion fausse.
