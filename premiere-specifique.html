@@ -822,7 +822,7 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
      #testCtrls : sans cette réserve, elles recouvrent le bas de la carte et
      l'élève ne peut plus atteindre sa dernière case. La liste doit donc suivre
      testScreens EXACTEMENT — deux écrans y manquaient. Un contrôle les compare. */
-  #scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-afd,#scr-faf,#scr-fta{padding-bottom:84px}
+  #scr-bhr,#scr-bhd,#scr-bhs,#scr-bhg,#scr-rel,#scr-rgp,#scr-mrl,#scr-cit,#scr-srl,#scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-afd,#scr-faf,#scr-fta{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   /* Demande de Turquet, septembre 2026 : plus d'espace entre les étapes du 2.2.1
      ({augmenter-pourcentage}) — scopé à #aHost, .pt-step est partagée par toute
@@ -1477,6 +1477,153 @@ i.pb-P{margin-right:.14em}
 .plc-sel.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
 .rel-regle .plc-sel{width:auto;min-width:300px;padding:0 14px}
 @media(max-width:520px){ .rel-regle .plc-sel{min-width:0;width:100%} }
+  /* ===== THÈME 1.2 — NOMBRES RELATIFS : portés de la Seconde (1.9 à 1.12, 7.1 à 7.4, 7.7) =====
+     Les feuilles de styles de la Seconde, copiées telles quelles ; les classes
+     .rel-regle, .rel-lignes, .rel-bloc, .rel-l, .rel-expr, .rel-in et .plc-sel
+     sont déjà ici (venues avec le calcul littéral). Les deux largeurs de liste
+     que la Seconde pose sur .rel-l sont limitées aux écrans de ce thème, pour ne
+     pas retoucher celles du 5.1. Les corrections .mf-cor passent par le
+     facteur de tablette (var(--tab-nb)), comme toutes celles de la Première. */
+  #scr-rel .rel-l .plc-sel,#scr-mrl .rel-l .plc-sel{width:110px;font-size:1.3rem}
+  #scr-rel .rel-l .plc-sel.rel-calc{width:130px}
+  @media(max-width:520px){ #scr-rel .rel-bloc,#scr-mrl .rel-bloc,#scr-srl .rel-bloc{padding:10px} }
+  /* {nombres-relatifs} : la fiche « relatifs_1 ». Chaque situation tient en
+     DEUX rangées — la phrase, puis l'écriture mathématique — qui ne se
+     replient pas : « +3 − 2 = » et sa réponse se lisent d'un trait. Les
+     listes et les cases écrivent à la taille de la phrase qu'elles
+     complètent. */
+  .rgp-liste{display:flex;flex-direction:column;gap:18px;text-align:left}
+  .rgp-bloc{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+  .rgp-phrase,.rgp-ecr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:1.15rem;line-height:1.5;color:var(--ink)}
+  .rgp-ecr{padding-left:24px}
+  /* le calcul, son signe et son nombre forment UN bloc qui ne se coupe pas :
+     sur un téléphone, la case du nombre tombait seule à la ligne suivante,
+     loin du « = » qui l'annonce */
+  .rgp-grp{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}
+  @media(max-width:520px){ .rgp-ecr{padding-left:0} .rgp-bloc{padding:10px} }
+  .rgp-puce{color:var(--blue);font-size:.8em}
+  .rgp-lbl{font-weight:600;color:var(--ink-soft)}
+  .rgp-calc{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rgp-sel{flex:0 0 auto;width:auto;font-family:inherit;font-size:1.1rem;font-weight:700;height:42px;min-width:84px;padding:0 8px;text-align:center;text-align-last:center;color:var(--ink);background:var(--surface);border:2px solid #BBD0F7;border-radius:10px;outline:none;cursor:pointer}
+  .rgp-sel.rgp-sg{min-width:58px}
+  .rgp-in{flex:0 0 auto;width:2.6em;height:42px;box-sizing:border-box;text-align:center;font-family:inherit;font-size:1.15rem;font-weight:700;color:var(--ink);background:var(--surface);border:2px solid #BBD0F7;border-radius:10px;outline:none}
+  .rgp-sel:focus,.rgp-in:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,80,200,.16)}
+  .rgp-sel.ok,.rgp-in.ok{color:var(--blue);background:#EAF0FF;border-color:#b7c4ee}
+  .rgp-sel.bad,.rgp-in.bad{color:var(--red);background:var(--red-soft);border-color:#f0b3bb}
+  .rgp-sel.sol,.rgp-in.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
+  .rgp-sel:disabled,.rgp-in:disabled{opacity:1;cursor:default}
+  #rgpHost .mf-cor{font-size:calc(1.05rem * var(--tab-nb,1))}
+  /* {bonhomme-relatifs} : le bonhomme qui avance ou recule sur l'axe gradué
+     (1.9, Calcul mental). Avancer et reculer ont leurs propres encres —
+     sarcelle et orange — pour ne jamais se confondre avec le bleu du juste,
+     le rouge du faux ou le vert de la correction. */
+  #scr-bhr{--bhr-av:#0F766E; --bhr-rc:#C2410C}
+  .bhr-axe{width:100%;overflow-x:auto;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+  .bhr-axe svg{display:block;width:100%;min-width:560px;height:auto}
+  .bhr-etapes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;min-height:1.6em;font-weight:700;color:var(--ink)}
+  .bhr-etapes span{display:inline-flex;align-items:center;gap:6px}
+  .bhr-pt{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .bhr-cmd{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .bhr-ligne{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;font-size:1.6rem;font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .bhr-calc{font-size:1em}
+  .bhr-in{flex:0 0 auto;width:3.2em;height:1.7em;box-sizing:border-box;text-align:center;font-family:inherit;font-size:1em;font-weight:800;color:var(--ink);background:var(--surface);border:2px solid #BBD0F7;border-radius:10px;outline:none}
+  .bhr-in:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,80,200,.16)}
+  .bhr-in.ok{color:var(--blue);background:#EAF0FF;border-color:#b7c4ee}
+  .bhr-in.bad{color:var(--red);background:var(--red-soft);border-color:#f0b3bb}
+  .bhr-in.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
+  .bhr-in:disabled{opacity:1;cursor:default}
+  #bhrHost .mf-cor{font-size:calc(.8em * var(--tab-nb,1))}
+  /* {bonhomme-deplacer} : l'élève déplace lui-même le bonhomme (1.10) */
+  #scr-bhd{--bhr-av:#0F766E; --bhr-rc:#C2410C}
+  #scr-bhd .bhr-axe svg{touch-action:none;cursor:pointer}
+  #bhdCmd[hidden]{display:none}
+  #scr-bhd .bhd-prise{cursor:grab;outline:none}
+  #scr-bhd .bhd-prise:focus-visible circle{stroke:var(--blue)}
+  /* la consigne de l'étape, en bandeau : le numéro dans sa pastille, la
+     consigne en grand (demande de Turquet : « écrire en plus gros et rendre
+     plus voyant 1. 2. et 3. ») */
+  .bhd-consigne{display:flex;align-items:center;justify-content:center;gap:16px;margin:0;padding:12px 20px;border-radius:16px;background:#FFF6E5;border:2.5px solid #E8A33D;color:var(--ink);text-align:left}
+  .bhd-consigne.bhd-fin{background:#EAF0FF;border-color:var(--blue)}
+  .bhd-num{flex:0 0 auto;width:2em;height:2em;border-radius:50%;background:#E8A33D;color:#fff;font-weight:900;font-size:1.7rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .bhd-fin .bhd-num{background:var(--blue)}
+  .bhd-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .bhd-grand{font-size:1.55rem;font-weight:800;line-height:1.25}
+  .bhd-terme{font-size:1.15em;font-weight:900;color:#B45309;white-space:nowrap}
+  .bhd-sous{font-size:1rem;font-weight:600;color:var(--ink-soft)}
+  @media(max-width:520px){ .bhd-consigne{gap:10px;padding:10px 12px} .bhd-num{font-size:1.3rem} .bhd-grand{font-size:1.2rem} .bhd-sous{font-size:.9rem} }
+  .bhd-t{padding:0 .12em;border-radius:6px}
+  .bhd-cur{background:#FFF1D6;box-shadow:inset 0 -3px 0 #E8A33D}
+  .bhd-attente{display:inline-flex;align-items:center;justify-content:center;width:3.2em;height:1.7em;box-sizing:border-box;border:2px dashed var(--line);border-radius:10px;color:var(--ink-soft)}
+  #bhdHost .mf-cor{font-size:calc(.8em * var(--tab-nb,1))}
+  /* la méthode 2 du 1.10 : la règle, puis les étapes de la fiche (v746) */
+  .bhd-meth{margin:0;font-size:1.15rem;font-weight:900;color:var(--blue)}
+  .bhd-m2[hidden]{display:none}
+  .bhd-m2{display:flex;flex-direction:column;gap:12px;margin-top:10px;padding-top:16px;border-top:2px dashed var(--line)}
+  .bhd-regle{margin:0;padding:10px 14px;border-radius:12px;background:#EAF0FF;border-left:5px solid var(--blue);font-size:1.05rem;line-height:1.45}
+  .bhd-l{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.25rem;font-weight:700;color:var(--ink)}
+  .bhd-l .bhr-in{font-size:1em}
+  .bhd-l select{font:inherit;font-size:.9em;font-weight:700;padding:3px 6px;border:2px solid #BBD0F7;border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+  .bhd-l select.ok{color:var(--blue);background:#EAF0FF;border-color:#b7c4ee}
+  .bhd-l select.bad{color:var(--red);background:var(--red-soft);border-color:#f0b3bb}
+  .bhd-l select.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
+  .bhd-l select:disabled{opacity:1}
+  #bhdHost .bhd-l select,#bhgHost .bhd-l select{width:auto;flex:0 1 auto;min-width:0}
+  #bhgHost .mf-cor{font-size:calc(.8em * var(--tab-nb,1))}
+  /* {relatifs-regle-cent} (1.12) : la méthode 2 du 1.10 seule ; −107 tient dans sa case */
+  #bhgHost .bhr-in{width:3.6em}
+  .bhd-ou{font-weight:600;color:var(--ink-soft)}
+  .bhd-m2fb{margin:0;min-height:1.4em;font-size:1.05rem;font-weight:700}
+  .bhd-op{display:inline-flex;align-items:center;font:inherit;font-weight:800;padding:2px 12px;border-radius:10px;border:2px solid #BBD0F7;background:var(--surface);color:var(--ink);white-space:nowrap}
+  .bhd-eg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  button.bhd-op{cursor:pointer}
+  button.bhd-op:hover{border-color:var(--blue)}
+  .bhd-op.bhd-op-bad{color:var(--red);background:var(--red-soft);border-color:#f0b3bb}
+  .bhd-op.bhd-op-ok{color:var(--blue);background:#EAF0FF;border-color:#b7c4ee}
+  .bhd-op.bhd-op-sol{color:var(--green);background:var(--green-soft);border:2px dashed var(--green)}
+  .bhd-op.bhd-op-off{color:var(--ink-soft);opacity:.45;border-style:dashed;text-decoration:line-through}
+  .bhd-m2fb.bad{color:var(--red)}
+  @media(max-width:520px){ .bhd-l{font-size:1.05rem} .bhd-regle{font-size:.95rem} }
+  /* {bonhomme-schema} : le bon schéma parmi quatre, puis le résultat (1.11) */
+  #scr-bhs{--bhr-av:#0F766E; --bhr-rc:#C2410C}
+  .bhs-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px}
+  .bhs-carte{position:relative;display:block;width:100%;margin:0;padding:8px 8px 2px;box-sizing:border-box;border:2.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .bhs-carte:hover{border-color:#BBD0F7}
+  .bhs-carte:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .bhs-carte.bhs-sel{border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,80,200,.18)}
+  .bhs-carte.bhs-juste{border-color:var(--blue);background:#EAF0FF;cursor:default}
+  .bhs-carte.bhs-faux{border-color:#f0b3bb;background:var(--red-soft);opacity:.8;cursor:default}
+  .bhs-carte.bhs-eteint{opacity:.4;cursor:default}
+  .bhs-carte svg{display:block;width:100%;height:auto}
+  .bhs-lettre{position:absolute;top:6px;left:12px;font-weight:800;font-size:1.25rem;color:var(--ink)}
+  .bhs-note{position:absolute;top:8px;right:12px;font-weight:800;font-size:1rem;color:var(--red)}
+  .bhs-note.bhs-note-ok{color:var(--blue)}
+  #bhsHost .mf-cor{font-size:calc(.8em * var(--tab-nb,1))}
+  @media(max-width:520px){ .bhr-ligne{font-size:1.35rem} }
+  /* ---- Soustraire un relatif : additionner son opposé (thème Calcul littéral) ----
+     La chaîne « +3 − (−2) = +3 + ( ? 2 ) = ? » est une égalité poursuivie : ses
+     trois morceaux sont des groupes insécables, et un « = » part toujours avec
+     la case qu'il annonce. La liste du signe ne porte qu'un caractère (+ ou −) :
+     elle reste la plus petite possible (demande de Turquet, septembre 2026),
+     quand celle du résultat garde la taille des nombres de sa ligne. */
+  .srl-chaine{display:flex;align-items:center;column-gap:10px;row-gap:8px;flex-wrap:wrap}
+  .srl-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .srl-chaine .plc-sel{width:36px;height:36px;font-size:1.15rem;padding:0}
+  /* ---- Somme et produit de deux relatifs (7.4, thème Calcul littéral) ----
+     Une paire de relatifs par bloc, et deux lignes : leur SOMME, puis leur
+     PRODUIT. Les deux calculs sont indépendants — on alterne les règles, pas
+     les résultats. La case a la taille des nombres qui l'entourent. */
+  .cit-lignes{display:flex;flex-direction:column;gap:14px;width:100%;max-width:560px;margin:0 auto}
+  .cit-bloc{border:1.5px solid #D6E2F8;border-radius:14px;padding:10px 16px;background:#FBFCFF;display:flex;flex-direction:column;gap:8px}
+  .cit-l{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+  .cit-lib{font-weight:600;color:var(--ink-soft);min-width:5.2em;flex-shrink:0}
+  .cit-expr{font-family:"Fredoka";font-weight:600;font-size:1.45rem;color:var(--blue-dark);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cit-in{width:96px;height:48px;text-align:center;font-family:"Fredoka";font-weight:600;font-size:1.45rem;color:var(--blue-dark);background:#F3F7FF;border:2px solid #BBD0F7;border-radius:12px;outline:none}
+  .cit-in:focus{border-color:var(--blue);background:#EAF2FF;box-shadow:0 0 0 4px rgba(43,80,200,.16)}
+  .cit-in.ok{border-color:var(--blue);background:#EAF0FF;color:var(--blue)}
+  .cit-in.bad{border-color:var(--red);background:#FDECEC;color:var(--red)}
+  .cit-in.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
+  /* sur téléphone, l'étiquette se tait : le signe + ou × dit déjà l'opération, et la ligne tient */
+  @media(max-width:520px){ .cit-bloc{padding:8px 10px} .cit-l{gap:8px} .cit-lib{display:none} .cit-in{width:84px} }
 /* ===== THÈME 5 — CALCUL LITTÉRAL (5.1 à 5.3) : recopié de la Seconde (7.8 à 7.10) =====
   /* LE x TAPÉ DANS UNE CASE, ET CELUI DES EXPRESSIONS DU CALCUL LITTÉRAL, EN
      ITALIQUE ARRONDI (demande de Turquet, octobre 2026 : « que les inconnues x
@@ -4187,6 +4334,142 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
     </div>
   </section>
 
+  <!-- 1.2 NOMBRES RELATIFS — portés de la Seconde (1.9 à 1.12, 7.1 à 7.4, 7.7) : la note est à la question -->
+  <section class="screen" id="scr-bhr">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagBhr"></span><span class="q-idx" id="bhrIdx">Question 1 / 10</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="bhrLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce">Calcule la somme. Le bonhomme part de <b>0</b> : il <b>avance</b> pour un nombre positif et <b>recule en marche arrière</b> pour un nombre négatif. Clique sur <b>Simulation</b> pour voir où il arrive, si tu en as besoin, puis écris le résultat.</p>
+      <div class="mp-stage"><div style="width:100%;display:flex;flex-direction:column;gap:14px" id="bhrHost"></div></div>
+      <div class="mp-feedback" id="bhrFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="bhrActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkBhrAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-bhd">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagBhd"></span><span class="q-idx" id="bhdIdx">Question 1 / 10</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="bhdLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce">Calcule la somme par deux méthodes. <b>Méthode 1</b> : déplace toi-même le bonhomme. Il part de <b>0</b> : il <b>avance</b> pour un nombre positif et <b>recule</b> pour un nombre négatif. Glisse-le, touche une graduation ou utilise les boutons ◀ ▶, puis valide chaque déplacement. Quand il est arrivé, écris le résultat. <b>Méthode 2</b> : sous le bonhomme, refais le même calcul avec la règle des signes.</p>
+      <div class="mp-stage"><div style="width:100%;display:flex;flex-direction:column;gap:14px" id="bhdHost"></div></div>
+      <div class="mp-feedback" id="bhdFb" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="bhdActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="bhdValider()">Valider le d&eacute;placement</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-bhs">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagBhs"></span><span class="q-idx" id="bhsIdx">Question 1 / 10</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="bhsLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce">Le bonhomme part de <b>0</b> : il <b>avance</b> pour un nombre positif et <b>recule</b> pour un nombre négatif. Parmi les quatre schémas, trouve celui qui montre ses deux déplacements pour la somme : regarde le <b>sens</b> et la <b>longueur</b> de chaque flèche. Puis écris le résultat.</p>
+      <div class="mp-stage"><div style="width:100%;display:flex;flex-direction:column;gap:14px" id="bhsHost"></div></div>
+      <div class="mp-feedback" id="bhsFb" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="bhsActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="bhsValider()">Valider le sch&eacute;ma</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-bhg">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagBhg"></span><span class="q-idx" id="bhgIdx">Question 1 / 10</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="bhgLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce">Calcule la somme avec la <b>règle</b> : choisis si les deux nombres ont le même signe, s'il faut additionner ou soustraire, clique sur le bon calcul et fais-le, puis mets au résultat le <b>signe du plus fort</b>. Chaque case est corrigée dès que tu la remplis.</p>
+      <div class="mp-stage"><div style="width:100%;display:flex;flex-direction:column;gap:14px" id="bhgHost"></div></div>
+      <div class="mp-feedback" id="bhgFb" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="bhgActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkBhgAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-rel">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagRel"></span><span class="q-idx" id="relIdx">Question 1 / 3</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="relLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="mp-instr">Pour chaque somme, trouve d&rsquo;abord le <b>signe</b> du r&eacute;sultat, puis le calcul &agrave; faire sans les signes, et enfin le r&eacute;sultat.</p>
+      <div class="mp-stage"><div style="width:100%" id="relHost"></div></div>
+      <div class="mp-feedback" id="relFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="relActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkRelAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-rgp">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagRgp"></span><span class="q-idx" id="rgpIdx">Question 1 / 3</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="rgpLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="enonce">Complète chaque phrase avec <b>gagne</b> ou <b>perd</b> et un nombre, puis l&rsquo;écriture mathématique avec le signe <b>+</b> ou <b>&minus;</b> et un nombre.</p>
+      <div class="mp-stage"><div style="width:100%" id="rgpHost"></div></div>
+      <div class="mp-feedback" id="rgpFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="rgpActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkRgpAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-mrl">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagMrl"></span><span class="q-idx" id="mrlIdx">Question 1 / 3</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="mrlLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="mp-instr">Choisis la r&egrave;gle, compl&egrave;te la <b>r&egrave;gle des signes</b>, puis, pour chaque produit, trouve d&rsquo;abord le <b>signe</b> du r&eacute;sultat, et enfin le r&eacute;sultat.</p>
+      <div class="mp-stage"><div style="width:100%" id="mrlHost"></div></div>
+      <div class="mp-feedback" id="mrlFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="mrlActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkMrlAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-cit">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagCit"></span><span class="q-idx" id="citIdx">Question 1 / 3</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="citLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="mp-instr">Pour chaque paire de nombres relatifs, calcule leur <b>somme</b>, puis leur <b>produit</b>. Attention, la r&egrave;gle du signe n&rsquo;est pas la m&ecirc;me : pour la somme, c&rsquo;est le signe du <b>plus fort</b> ; pour le produit, c&rsquo;est la <b>r&egrave;gle des signes</b>.</p>
+      <div class="mp-stage"><div style="width:100%" id="citHost"></div></div>
+      <div class="mp-feedback" id="citFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="citActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkCitAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-srl">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagSrl"></span><span class="q-idx" id="srlIdx">Question 1 / 3</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="srlLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <p class="mp-instr">Compl&egrave;te la r&egrave;gle, puis transforme chaque soustraction en addition&nbsp;: choisis le <b>signe</b> du nombre qu&rsquo;on additionne, et calcule le r&eacute;sultat.</p>
+      <div class="mp-stage"><div style="width:100%" id="srlHost"></div></div>
+      <div class="mp-feedback" id="srlFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="srlActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkSrlAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
   <!-- 9.3 UNE FONCTION AFFINE, COMME SUR LA FICHE — porté du 11.1 de la Seconde (kind 'faf') -->
   <section class="screen" id="scr-faf">
     <div class="test-top">
@@ -4581,7 +4864,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=519;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=520;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5248,6 +5531,15 @@ const TESTS={
   'image-antecedents-libre': { name:'Image et ant\u00e9c\u00e9dents, sans rep\u00e8re', icon:'\ud83c\udfaf', desc:'Six fois la derni\u00e8re question du pr\u00e9c\u00e9dent\u00a0: lis l\u2019image d\u2019un nombre et le ou les ant\u00e9c\u00e9dents d\u2019un autre sur le m\u00eame graphique \u2014 sans point rouge sur les axes, sans chemin trac\u00e9, rien ne te guide. Le chemin se d\u00e9voile \u00e0 la v\u00e9rification.', start:()=>startImaLibre() },
   /* 6.3 : le sujet papier « Exercice 3 » — les images, les deux points (rouges tant qu'ils sont mal placés), la règle, la droite tracée d'un clic sur chaque point, l'antécédent lu par le chemin animé du 6.2 puis calculé, le tableau de signes (demande de Turquet, novembre 2026) */
   'expression-affine-graphique': { name:'Lire l\u2019expression d\u2019une fonction affine sur sa droite', icon:'\ud83d\udcd0', desc:'Sur le dessin, depuis le point o\u00f9 la droite coupe l\u2019axe des ordonn\u00e9es (en rouge)\u00a0: lis la largeur l et la hauteur h des deux fl\u00e8ches, reporte-les dans f(x) en suivant les fl\u00e8ches en pointill\u00e9s, puis \u00e9cris le coefficient directeur et l\u2019ordonn\u00e9e \u00e0 l\u2019origine.', start:()=>startEag('expression-affine-graphique') },
+  'bonhomme-relatifs': { name:'Le bonhomme sur l\u2019axe : somme de deux relatifs', icon:'\u{1F6B6}', desc:'Une somme de deux entiers relatifs de \u22125 \u00e0 5. Un bonhomme part de 0 sur un axe gradu\u00e9\u00a0: il avance pour un nombre positif, recule en marche arri\u00e8re pour un n\u00e9gatif. Lance la simulation si tu veux, puis \u00e9cris le r\u00e9sultat.', start:()=>startBhr() },
+  'bonhomme-deplacer': { name:'Le bonhomme \u00e0 d\u00e9placer : somme de deux relatifs', icon:'\u{1F3C3}', desc:'Une somme de deux entiers relatifs de \u22125 \u00e0 5. C\u2019est toi qui d\u00e9places le bonhomme sur l\u2019axe gradu\u00e9\u00a0: du premier nombre, puis du second. Tant que le d\u00e9placement est faux, il revient. Puis tu \u00e9cris le r\u00e9sultat.', start:()=>startBhd() },
+  'bonhomme-schema': { name:'Le bon sch\u00e9ma du bonhomme : somme de deux relatifs', icon:'\u{1F9ED}', desc:'Une somme de deux entiers relatifs de \u22125 \u00e0 5 et quatre sch\u00e9mas du bonhomme sur l\u2019axe, chacun avec deux fl\u00e8ches. Trouve celui qui montre la somme \u2014 le sens et la longueur des fl\u00e8ches \u2014, puis \u00e9cris le r\u00e9sultat.', start:()=>startBhs() },
+  'relatifs-regle-cent': { name:'La r\u00e8gle : somme d\u2019un relatif et de \u00b1100', icon:'\u{1F4AF}', desc:'Une somme de deux entiers relatifs\u00a0: l\u2019un de 1 \u00e0 10 sans son signe, l\u2019autre +100 ou \u2212100. Calcule-la avec la r\u00e8gle, sans le bonhomme\u00a0: m\u00eame signe ou non, additionner ou soustraire, le bon calcul, puis le signe du plus fort.', start:()=>startBhg() },
+  'additionner-relatifs': { name:'Additionner deux relatifs : le signe d\u2019abord', icon:'\u2795', desc:'Deux nombres relatifs \u00e0 additionner. D\u2019abord le SIGNE du r\u00e9sultat \u2014 celui du plus fort \u2014, puis le calcul \u00e0 faire sans les signes (une somme ou une diff\u00e9rence), et enfin le r\u00e9sultat.', start:()=>startRel() },
+  'nombres-relatifs': { name:'Gagner et perdre : les nombres relatifs', icon:'\u00b1', desc:'On gagne ou on perd de l\u2019argent, deux fois de suite\u00a0: dis en mots ce qui reste au final, puis \u00e9cris-le avec les nombres relatifs \u2014 +3 \u2212 2 = +1.', start:()=>startRgp() },
+  'multiplier-relatifs': { name:'Multiplier deux relatifs : la r\u00e8gle des signes', icon:'\u2716\ufe0f', desc:'Deux nombres relatifs \u00e0 multiplier. D\u2019abord la r\u00e8gle \u2014 pour multiplier, c\u2019est la r\u00e8gle des signes \u2014, que tu compl\u00e8tes, puis pour chaque produit le SIGNE du r\u00e9sultat, et enfin le r\u00e9sultat. Le bouton des tables est l\u00e0 si tu en as besoin.', start:()=>startMrl() },
+  'calcul-itere': { name:'Somme et produit de deux relatifs', icon:'\u{1F501}', desc:'Pour une m\u00eame paire de relatifs, la somme puis le produit, en alternance\u00a0: le signe du plus fort pour additionner, la r\u00e8gle des signes pour multiplier.', start:()=>startCit() },
+  'soustraire-relatifs': { name:'Soustraire un relatif\u00a0: additionner son oppos\u00e9', icon:'\u2796', desc:'Soustraire un nombre relatif, c\u2019est additionner son oppos\u00e9. Transforme chaque soustraction en addition \u2014 +3 \u2212 (\u22122) = +3 + (+2) \u2014, puis calcule le r\u00e9sultat.', start:()=>startSrl() },
   'fonction-affine-exemple': { name:'Une fonction affine, comme sur la fiche', icon:'📈', desc:'L’exemple de la fiche, question par question, sur la même fonction f(x) = ax + b : affine, coefficient directeur et ordonnée à l’origine, le tableau de valeurs et ses écarts, un antécédent par le calcul, les points placés colonne par colonne, la droite, le tableau de variation et de signes, l’image et l’antécédent de 0.', start:()=>startFaf() },
   'expression-affine-fleches': { name:'Tracer la largeur et la hauteur, puis lire l\u2019expression', icon:'\u2197\ufe0f', desc:'Deux points sur la droite\u00a0: trace toi-m\u00eame la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019au second point (une fl\u00e8che fausse rougit, un indice t\u2019aide), puis lis L et h et compl\u00e8te f(x) comme \u00e0 l\u2019exercice {expression-affine-graphique}.', start:()=>startEagFl() },
   'expression-affine-marche': { name:'Tracer une marche sur la droite, puis lire l\u2019expression', icon:'\ud83e\ude9c', desc:'Aucun point n\u2019est marqu\u00e9\u00a0: choisis toi-m\u00eame un point de la droite, trace la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019\u00e0 la droite (un point mal choisi rougit, une explication t\u2019aide), puis lis l et h et compl\u00e8te f(x).', start:()=>startEag('expression-affine-marche') },
@@ -5302,10 +5594,21 @@ const THEMES=[
      pas un titre. Les références écrites ailleurs suivent d'elles-mêmes :
      elles s'écrivent {identifiant} et sont résolues à l'affichage par
      numeros(). */
-  { num:1, nom:'Calcul mental', ids:['addition-soustraction','tables-multiplication','tables-multiplication-2','calcul-mental','multiplication-posee','fractions-decimales','mult-decimaux','mult-dec-un','somme-fractions','ecriture-decimale-somme','ecriture-decimale-fractions','valeur-approchee','vocabulaire-calcul','vocabulaire-calcul-2',
+  { num:1, nom:'Calcul mental', sous:[
+    { num:1, nom:'Calculs et d\u00e9cimaux', ids:['addition-soustraction','tables-multiplication','tables-multiplication-2','calcul-mental','multiplication-posee','fractions-decimales','mult-decimaux','mult-dec-un','somme-fractions','ecriture-decimale-somme','ecriture-decimale-fractions','valeur-approchee','vocabulaire-calcul','vocabulaire-calcul-2',
     /* Puis (novembre 2026) la fiche « Ranger dans l'ordre croissant » (1.15),
        ajoutée EN DERNIER : elle ne renumérote rien. */
     'ranger-croissant'] },
+    /* Demande de Turquet, décembre 2026 : « mettre les exercices de seconde
+       1.9 ; 1.10 ; 1.11 ; 1.12 en première dans le nouveau sous-thème nombres
+       relatifs du thème calcul mental. Y mettre aussi les exercices de seconde
+       7.1 ; 7.2 ; 7.3 ; 7.4 ; 7.7 ». Le thème se découpe donc en deux : les
+       quinze exercices d'avant deviennent 1.1.1 à 1.1.15 (les notes portent
+       l'IDENTIFIANT, et les renvois {identifiant} suivent d'eux-mêmes), les neuf
+       portés 1.2.1 à 1.2.9, dans l'ordre de la demande. Les identifiants sont
+       ceux de la Seconde : les tables de notes des deux niveaux sont séparées. */
+    { num:2, nom:'Nombres relatifs', ids:['bonhomme-relatifs','bonhomme-deplacer','bonhomme-schema','relatifs-regle-cent','additionner-relatifs','nombres-relatifs','multiplier-relatifs','calcul-itere','soustraire-relatifs'] }
+  ] },
   /* Un thème peut être découpé en sous-thèmes. Ses exercices sont alors numérotés
      sur trois niveaux — 2.2.1 = thème 2, sous-thème 2, premier exercice. Un thème
      sans sous-thème garde la numérotation à deux niveaux (1.4). */
@@ -5582,7 +5885,7 @@ function modeOf(r){ const d=r&&r.details; if(d&&!Array.isArray(d)&&d.mode) retur
 function isPaused(r){ const d=r&&r.details; return !!(d&&!Array.isArray(d)&&d.state==='paused'); }
 function modeName(m){ return m==='train'?'Entraînement':(m==='soutien'?'Soutien':'Évaluation'); }
 function testName(id){ return (TESTS[id]&&TESTS[id].name) || (FRAC_INFO[id]?('Fractions — '+FRAC_INFO[id].name):'Test'); }
-function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='afd') startAfd(test.qId); else if(test.kind==='faf') startFaf(); else if(test.kind==='fta') startFta(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
+function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='afd') startAfd(test.qId); else if(test.kind==='faf') startFaf(); else if(test.kind==='fta') startFta(); else if(test.kind==='bhr') startBhr(); else if(test.kind==='bhd') startBhd(); else if(test.kind==='bhs') startBhs(); else if(test.kind==='bhg') startBhg(); else if(test.kind==='rel') startRel(); else if(test.kind==='rgp') startRgp(); else if(test.kind==='mrl') startMrl(); else if(test.kind==='cit') startCit(); else if(test.kind==='srl') startSrl(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
 function isSoutien(){ return currentMode==='soutien'; }
 function soutienAgain(fbId, actionsId, fn, host){
   /* le message dit la vérité : une case laissée vide ne rougit plus, et
@@ -5872,6 +6175,15 @@ function liveCheckCurrent(){
   else if(k==='afd') afdLive();
   else if(k==='faf') checkFafAnswer(true);
   else if(k==='fta') checkFtaAnswer(true);
+  else if(k==='bhr') checkBhrAnswer(true);
+  else if(k==='bhd') checkBhdAnswer(true);
+  else if(k==='bhs') checkBhsAnswer(true);
+  else if(k==='bhg') checkBhgAnswer(true);
+  else if(k==='rel') checkRelAnswer(true);
+  else if(k==='rgp') checkRgpAnswer(true);
+  else if(k==='mrl') checkMrlAnswer(true);
+  else if(k==='cit') checkCitAnswer(true);
+  else if(k==='srl') checkSrlAnswer(true);
   else if(k==='dvl') checkDvlAnswer(true);
   else if(k==='dvd') checkDvdAnswer(true);
   else if(k==='tsc') checkTscAnswer(true);
@@ -6719,7 +7031,7 @@ function afficherEcranDe(k){
     aug:['atest',renderATest], augq:['vtest',renderVTest], dim:['dtest',renderDTest],
     fp:['fptest',renderFPTest], pcol:['pcol',renderPctCol], ag2:['ag2test',renderAG2Test], ag2q:['a2qtest',renderWTest],
     syn:['syntest',renderSynTest], bs:['bstest',renderBSTest], lc:['lctest',renderLCTest], ck:['cktest',renderCKTest], ac:['actest',renderACTest], hs:['hstest',renderHSTest], hsc:['hsctest',renderHSCTest], evs:['evs',renderEvsTest], bsd:['bsd',renderBsdTest], ess:['esstest',renderEssTest], esl:['esl',renderEsl], sgl:[sglEcran(),renderSgl], dbp:[dbpEcran(),renderDbp], bba:[bbaEcran(),renderBba],
-    sf:['sf',renderSFTest], pb:['pbtest',renderPBTest], rvf:['rvf',renderRvfTest], mlt:['mlt',renderMltTest], spf:['spf',renderSpfTest], pqd:['pqd',renderPqdTest], tsf:['tsf',renderTsfTest], rpd:['rpd',renderRpdTest], isd:['isd',renderIsdTest], isdl:['isdl',renderIsdl], dvl:['dvl',renderDvlTest], dvd:['dvd',renderDvdTest], trd:['trd',renderTrd], eag:['eag',renderEag], faf:['faf',renderFafTest], fta:['fta',renderFtaTest], tsc:['tsc',renderTscTest], sui:['sui',renderSuiTest], suil:[suilEcran(),renderSuil], ima:['ima',renderIma], sdec:['sdtest',renderSdTest], rgc:['rgctest',renderRgc], vap:['vaptest',renderVap], voc:['voctest',renderVoc], rlf:['rlftest',renderRlf]
+    sf:['sf',renderSFTest], pb:['pbtest',renderPBTest], rvf:['rvf',renderRvfTest], mlt:['mlt',renderMltTest], spf:['spf',renderSpfTest], pqd:['pqd',renderPqdTest], tsf:['tsf',renderTsfTest], rpd:['rpd',renderRpdTest], isd:['isd',renderIsdTest], isdl:['isdl',renderIsdl], dvl:['dvl',renderDvlTest], dvd:['dvd',renderDvdTest], trd:['trd',renderTrd], eag:['eag',renderEag], bhr:['bhr',renderBhrTest], bhd:['bhd',renderBhdTest], bhs:['bhs',renderBhsTest], bhg:['bhg',renderBhgTest], rel:['rel',renderRelTest], rgp:['rgp',renderRgpTest], mrl:['mrl',renderMrlTest], cit:['cit',renderCitTest], srl:['srl',renderSrlTest], faf:['faf',renderFafTest], fta:['fta',renderFtaTest], tsc:['tsc',renderTscTest], sui:['sui',renderSuiTest], suil:[suilEcran(),renderSuil], ima:['ima',renderIma], sdec:['sdtest',renderSdTest], rgc:['rgctest',renderRgc], vap:['vaptest',renderVap], voc:['voctest',renderVoc], rlf:['rlftest',renderRlf]
   };
   const e=table[k];
   if(!e) return false;
@@ -7137,7 +7449,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','afd','faf','fta','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
+  const testScreens=['bhr','bhd','bhs','bhg','rel','rgp','mrl','cit','srl','test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','afd','faf','fta','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
   document.body.classList.toggle('plein-ecran', testScreens.indexOf(name)>=0);
   /* L'ÉVALUATION À L'AVEUGLE : sur l'écran d'un exercice lancé depuis une
      évaluation, et sur son écran de fin, ni verdict ni correction — voir
@@ -9121,7 +9433,9 @@ function snapshotTest(){
 function captureBoxes(){
   const scr=document.querySelector('.screen.on'); if(!scr) return {};
   const m={};
-  scr.querySelectorAll('input[id], math-field[id]').forEach(el=>{ if(el.classList.contains('sol')) return; const v=el.value; if(v!==''&&v!==undefined&&v!==null) m[el.id]=String(v); });   /* une correction écrite par la page n'est pas une saisie */
+  /* les listes (select) aussi, comme en Seconde : les nombres relatifs (1.2) en
+     sont pleins, et une pause perdait chaque choix déjà fait */
+  scr.querySelectorAll('input[id], select[id], math-field[id]').forEach(el=>{ if(el.classList.contains('sol')) return; const v=el.value; if(v!==''&&v!==undefined&&v!==null) m[el.id]=String(v); });   /* une correction écrite par la page n'est pas une saisie */
   /* cases sans id (poses en colonnes, retenues) : clé = position dans l'écran,
      le rendu d'une question étant déterministe */
   [...scr.querySelectorAll('input:not([id])')].forEach((el,i)=>{ if(el.classList.contains('sol')) return; const v=el.value; if(v!=='') m['#'+i]=v; });
@@ -9134,7 +9448,7 @@ function restoreBoxes(boxes){
   const sansId=scr?[...scr.querySelectorAll('input:not([id])')]:[];
   Object.keys(boxes).forEach(id=>{
     if(id.charAt(0)==='#'){ const el=sansId[parseInt(id.slice(1),10)]; if(el) el.value=boxes[id]; return; }
-    const el=$(id); if(el && (el.tagName==='INPUT'||el.tagName==='MATH-FIELD')){ el.value=boxes[id]; }
+    const el=$(id); if(el && (el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='MATH-FIELD')){ el.value=boxes[id]; }
   });
   /* {revision-fractions} : les nombres divisés recopient des cases qu'on vient de remplir */
   if(test.kind==='rvf') rvfMiroirs();
@@ -41000,7 +41314,1872 @@ const RAP_BBA=`<b>Bac blanc : les automatismes</b> — douze questions, chacune 
 <b>Écritures</b> : 7 + 0,04 + \\(\\frac{3}{10}\\) = 7,34 = \\(\\frac{734}{100}\\) ; 10² + 10⁻¹ = 100 + 0,1 = 100,1 ; 99 × 1001 ≈ 100 × 1000 = 100 000.<br>
 <b>Ranger</b> : chaque fraction en nombre décimal, puis du plus petit au plus grand avec « < ».<br>
 Bloqué ? Le bouton <b>Coup de pouce</b> montre la question en étapes ; un autre bouton te ramène à la version rédigée.`;
-const RAPPELS_ID={ 'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'fonction-affine-exemple':RAP_FAF, 'fonction-affine-taux':RAP_FTA, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'tracer-fonction-affine':RAP_EAGT, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
+/* =====================================================================
+   THÈME 1.2 — NOMBRES RELATIFS : les moteurs de la Seconde, recopiés
+   (décembre 2026). 1.9 {bonhomme-relatifs}, 1.10 {bonhomme-deplacer},
+   1.11 {bonhomme-schema}, 1.12 {relatifs-regle-cent}, 7.1
+   {additionner-relatifs}, 7.2 {nombres-relatifs}, 7.3 {multiplier-relatifs},
+   7.4 {calcul-itere} et 7.7 {soustraire-relatifs} de la Seconde deviennent
+   1.2.1 à 1.2.9 ici. Les commentaires ci-dessous gardent les numéros de la
+   Seconde, où leur chronique vit (docs/journal/16 et 03).
+   Ce qui change, et seulement cela :
+   - une question vaut UN point, comme partout en Première : finishTest()
+     compte la note sur le nombre de questions (« Exercices parfaits »),
+     maxScore vaut ce nombre ; les cases justes vont au crédit partiel ;
+   - pas de bouton des tables (conseilInlineBtn) : les boutons d'aide IA
+     sont posés par l'enveloppe des rendus.
+   ===================================================================== */
+/* ===== EXERCICE : ADDITIONNER DEUX RELATIFS, LE SIGNE D'ABORD ===============
+   (identifiant « additionner-relatifs », kind « rel », thème Calcul littéral)
+   Demandé par Turquet en septembre 2026, d'après une fiche papier : pour une
+   même paire de chiffres, les QUATRE sommes +a + b, +a − b, −a + b, −a − b.
+   Pour chacune, trois cases : le signe du résultat, le calcul à faire sans
+   les signes (a + b ou « grand − petit »), puis le résultat. En tête de page,
+   la règle elle-même : « le signe du plus fort », jamais la règle des signes
+   — c'est l'erreur que la fiche veut déloger.
+
+   LES NOMBRES ONT UN SEUL CHIFFRE, JAMAIS ZÉRO (consigne de Turquet), et les
+   deux chiffres d'une page sont DIFFÉRENTS : avec 3 et 3, −3 + 3 vaut 0, qui
+   n'a pas de signe — la première case n'aurait pas de réponse.
+   La première page suit la fiche (le premier nombre est le plus fort) ; les
+   suivantes tirent l'ordre au hasard, pour que « le plus fort » se cherche au
+   lieu de se lire toujours en tête.
+
+   ON RANGE LES DEUX CHIFFRES, JAMAIS LES RÉPONSES : les quatre sommes, leurs
+   signes et leurs résultats se recalculent dans la fonction même qui corrige
+   (relLignes) — une réponse rangée à côté de la question finirait par la
+   contredire. */
+const REL_NB=3;
+const REL_SIGNES=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function relMoins(n){ return n<0 ? '−'+(-n) : String(n); }
+function relGen(pris, premiere){
+  for(let essai=0; essai<200; essai++){
+    let a=1+Math.floor(Math.random()*9), b=1+Math.floor(Math.random()*9);
+    if(a===b) continue;
+    if(premiere && a<b){ const t=a; a=b; b=t; }
+    const cle=Math.min(a,b)+'-'+Math.max(a,b);
+    if(pris.indexOf(cle)>=0) continue;
+    pris.push(cle);
+    return {a:a, b:b};
+  }
+  return premiere ? {a:3, b:2} : {a:4, b:7};
+}
+function relBuildQuestions(){ const qs=[], pris=[]; for(let i=0;i<REL_NB;i++) qs.push(relGen(pris, i===0)); return qs; }
+/* Les quatre sommes d'une page, et ce que chaque case attend. */
+function relLignes(q){
+  const M=Math.max(q.a,q.b), m=Math.min(q.a,q.b);
+  return REL_SIGNES.map(function(sg,i){
+    const r=sg[0]*q.a+sg[1]*q.b;
+    return { i:i, sa:sg[0], sb:sg[1], r:r,
+      expr:(sg[0]>0?'+':'−')+q.a+' '+(sg[1]>0?'+':'−')+' '+q.b,
+      signe:r>0?'+':'-', calc:sg[0]===sg[1]?'add':'sub',
+      calcTxt:sg[0]===sg[1] ? (q.a+' + '+q.b) : (M+' − '+m),
+      fort:(Math.abs(q.a)>Math.abs(q.b)) ? ((sg[0]>0?'+':'−')+q.a) : ((sg[1]>0?'+':'−')+q.b) };
+  });
+}
+function relCases(q){
+  const cs=[{id:'rel-regle', bon:'fort', kind:'sel'}];
+  relLignes(q).forEach(function(l){
+    cs.push({id:'rel-sg-'+l.i, bon:l.signe, kind:'sel', l:l});
+    cs.push({id:'rel-ca-'+l.i, bon:l.calc, kind:'sel', l:l});
+    cs.push({id:'rel-r-'+l.i, bon:relMoins(l.r), kind:'nb', l:l});
+  });
+  return cs;
+}
+/* « 5 », « +5 », « -1 », « −1 » : le signe + est facultatif devant un positif. */
+function relLit(v){
+  const t=String(v==null?'':v).replace(/\s+/g,'').replace(/[−–—]/g,'-');
+  if(!/^[+-]?\d+$/.test(t)) return null;
+  return parseInt(t,10);
+}
+function relJuste(c, el){
+  if(!el) return false;
+  if(c.kind==='nb'){ const n=relLit(el.value); return n!==null && n===c.l.r; }
+  return el.value===c.bon;
+}
+function renderRelTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('relIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagRel').innerHTML=modeTagHTML();
+  $('relLiveScore').textContent=test.score;
+  $('relFeedback').textContent=''; $('relFeedback').className='mp-feedback';
+  $('relActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkRelAnswer()">Vérifier</button>';
+  const M=Math.max(q.a,q.b), m=Math.min(q.a,q.b);
+  const vide='<option value="" selected disabled>?</option>';
+  let h='<div class="rel-regle"><span>Quand on additionne des relatifs, pour trouver le signe du résultat :</span>'
+    +'<select class="plc-sel" id="rel-regle" aria-label="la règle du signe">'+vide
+    +'<option value="fort">on utilise le signe du plus fort</option>'
+    +'<option value="signes">on utilise la règle des signes</option></select></div>'
+    +'<div class="rel-lignes">';
+  relLignes(q).forEach(function(l){
+    h+='<div class="rel-bloc">'
+      +'<div class="rel-l"><span class="rel-lib">Le signe du résultat de</span><span class="rel-expr">'+esc(l.expr)+'</span><span class="rel-lib">:</span>'
+        +'<select class="plc-sel" id="rel-sg-'+l.i+'" aria-label="le signe du résultat">'+vide
+        +'<option value="+">+</option><option value="-">−</option></select></div>'
+      +'<div class="rel-l"><span class="rel-lib">On doit calculer ensuite</span>'
+        +'<select class="plc-sel rel-calc" id="rel-ca-'+l.i+'" aria-label="le calcul à faire">'+vide
+        +'<option value="add">'+q.a+' + '+q.b+'</option><option value="sub">'+M+' − '+m+'</option></select></div>'
+      +'<div class="rel-l"><span class="rel-lib">Le résultat final est :</span><span class="rel-expr">'+esc(l.expr)+' =</span>'
+        +'<input class="rel-in" id="rel-r-'+l.i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="le résultat"></div>'
+      +'</div>';
+  });
+  h+='</div>';
+  $('relHost').innerHTML=h;
+  relCases(q).forEach(function(c){ const el=$(c.id); if(!el) return;
+    el.addEventListener(c.kind==='nb'?'input':'change', function(){ if(isSoutien()) checkRelAnswer(true);
+      clearTimeout(test.relSave); test.relSave=setTimeout(autoSave,1000); });
+    if(c.kind==='nb') el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); checkRelAnswer(); } });
+  });
+}
+/* Le pourquoi, dit sur la PREMIÈRE ligne où l'élève s'est trompé : la méthode
+   appliquée à cette somme-là, plutôt que la règle récitée. */
+function relPourquoi(q, subs){
+  const regle=subs.find(function(s){ return s.c.id==='rel-regle' && !s.ok && !s.vide; });
+  if(regle) return 'Pour ADDITIONNER des relatifs, le signe est celui du plus fort — la règle des signes sert à multiplier et à diviser.';
+  const f=subs.find(function(s){ return s.c.l && !s.ok && !s.vide; });
+  if(!f) return '';
+  const l=f.c.l;
+  return 'Dans '+l.expr+', le plus fort est '+l.fort+' : le résultat est '+(l.r>0?'positif':'négatif')+'. '
+    +(l.calc==='add' ? 'Les deux nombres ont le même signe : on additionne, ' : 'Les signes sont contraires : on soustrait, ')
+    +l.calcTxt+' = '+Math.abs(l.r)+'. Donc '+l.expr+' = '+relMoins(l.r)+'.';
+}
+function checkRelAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx];
+  const cases=relCases(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      if(String(el.value).trim()==='') return;
+      el.classList.add(relJuste(c,el)?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id);
+    return {c:c, el:el, ok:relJuste(c,el), vide:!el || String(el.value).trim()===''}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  /* chaque case a son verdict : une case juste ne rougit pas pour sa voisine,
+     et une case vide reçoit la correction en vert (corrChoix) */
+  subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('relFeedback','relActions','checkRelAnswer','relHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('relLiveScore').textContent=test.score;
+  if(allOk){ $('relFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('relFeedback').className='mp-feedback good'; }
+  else { $('relFeedback').textContent=msgAvecVides(subs, relPourquoi(q, subs)); $('relFeedback').className='mp-feedback bad'; }
+  const lignes=relLignes(q);
+  test.answers.push({...(ptsExo()||{}),correct:allOk,
+    q:lignes.map(function(l){ return l.expr; }).join(' ; '),
+    answer:lignes.map(function(l){ return l.expr+' = '+relMoins(l.r); }).join(' ; '),
+    given:lignes.map(function(l){ const el=$('rel-r-'+l.i), v=el?String(el.value).trim():'';
+      return l.expr+' = '+(v||'?'); }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  $('relActions').innerHTML='<button class="btn btn-primary" id="relNext" onclick="nextRelQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('relNext'); if(nb) nb.focus();
+}
+function nextRelQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderRelTest(); autoSave(); } else finishTest(); }
+function startRel(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=relBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'rel', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='additionner-relatifs';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('rel'); renderRelTest();
+}
+function ctxRel(q){
+  const lignes=relLignes(q);
+  const faux=relCases(q).filter(function(c){ const el=$(c.id); return el && String(el.value).trim()!=='' && !relJuste(c,el); }).length;
+  let c='L’élève additionne deux nombres relatifs à un chiffre, '+q.a+' et '+q.b+', avec les quatre combinaisons de signes : '
+   +lignes.map(function(l){ return l.expr; }).join(' ; ')+'. '
+   +'En tête de page, il choisit la règle qui donne le signe du résultat (« le signe du plus fort » ou « la règle des signes »). '
+   +'Puis, pour chaque somme, trois cases : le signe du résultat, le calcul à faire sans les signes (« '+q.a+' + '+q.b+' » ou « '
+   +Math.max(q.a,q.b)+' − '+Math.min(q.a,q.b)+' »), et le résultat. '
+   +'Réponses attendues, STRICTEMENT SECRÈTES : la règle est celle du signe du plus fort ; '
+   +lignes.map(function(l){ return l.expr+' = '+relMoins(l.r)+' (signe '+(l.r>0?'+':'−')+', calcul '+l.calcTxt+')'; }).join(' ; ')+'. '
+   +'Méthode enseignée : le signe du résultat est celui du nombre le plus éloigné de zéro (le « plus fort ») ; '
+   +'même signe → on additionne les deux nombres sans leur signe ; signes contraires → on soustrait le plus petit du plus grand. '
+   +'L’erreur classique est d’appliquer la règle des signes de la multiplication (« moins par moins donne plus ») à une addition : −3 − 2 n’est pas positif.';
+  if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : SOUSTRAIRE UN RELATIF, C'EST ADDITIONNER SON OPPOSÉ =======
+   (identifiant « soustraire-relatifs », kind « srl », thème Calcul littéral)
+   Demandé par Turquet en septembre 2026, d'après une fiche papier : pour une
+   même paire de chiffres, les QUATRE soustractions +a − (+b), +a − (−b),
+   −a − (+b), −a − (−b), chacune réécrite en addition :
+       +3 − (−2) = +3 + ( ? 2 ) = ?
+   Pour chacune, deux cases : le signe de l'opposé (une liste), puis le
+   résultat. En tête de page, la règle elle-même : « additionner son OPPOSÉ »
+   — jamais son inverse, la confusion de vocabulaire que la fiche vise.
+
+   LES NOMBRES ONT UN SEUL CHIFFRE, JAMAIS ZÉRO (consigne de Turquet), et les
+   deux chiffres d'une page sont DIFFÉRENTS, comme au {additionner-relatifs} :
+   avec 3 et 3, deux des quatre lignes vaudraient 0, et la page se réduirait.
+   La première page suit la fiche (le premier nombre est le plus fort) ; les
+   suivantes tirent l'ordre, pour que le résultat ne soit pas toujours du
+   signe du premier nombre.
+
+   ON RANGE LES DEUX CHIFFRES, JAMAIS LES RÉPONSES : srlLignes() recalcule
+   tout dans la fonction même qui corrige. Les trois pages sont tirées par
+   distinctes() : deux pages ne portent jamais la même paire, dans un ordre
+   ou dans l'autre. */
+const SRL_NB=3;
+const SRL_SIGNES=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const SRL_REGLE=[['oppose','opposé'],['inverse','inverse'],['double','double']];
+function srlGen(premiere){
+  let a, b;
+  do { a=1+Math.floor(Math.random()*9); b=1+Math.floor(Math.random()*9); } while(a===b);
+  if(premiere && a<b){ const t=a; a=b; b=t; }
+  return {a:a, b:b};
+}
+/* la paire, sans son ordre : 3 et 2 puis 2 et 3 poseraient les mêmes calculs */
+function srlCle(q){ return Math.min(q.a,q.b)+'-'+Math.max(q.a,q.b); }
+function srlBuildQuestions(){
+  const qs=[];
+  for(let i=0;i<SRL_NB;i++){
+    let q=srlGen(i===0);
+    for(let essai=0; essai<200 && qs.some(function(p){ return srlCle(p)===srlCle(q); }); essai++) q=srlGen(i===0);
+    qs.push(q);
+  }
+  return qs;
+}
+function srlSg(n){ return n>0?'+':'−'; }
+/* Les quatre soustractions d'une page, et ce que chaque case attend. */
+function srlLignes(q){
+  return SRL_SIGNES.map(function(sg,i){
+    const r=sg[0]*q.a-sg[1]*q.b;
+    return { i:i, sa:sg[0], sb:sg[1], r:r,
+      gauche:srlSg(sg[0])+q.a+' − ('+srlSg(sg[1])+q.b+')',
+      tete:srlSg(sg[0])+q.a+' +',
+      oppose:sg[1]>0?'-':'+',
+      addTxt:srlSg(sg[0])+q.a+' + ('+srlSg(-sg[1])+q.b+')' };
+  });
+}
+function srlCases(q){
+  const cs=[{id:'srl-regle', bon:'oppose', kind:'sel'}];
+  srlLignes(q).forEach(function(l){
+    cs.push({id:'srl-op-'+l.i, bon:l.oppose, kind:'sel', l:l});
+    cs.push({id:'srl-r-'+l.i, bon:relMoins(l.r), kind:'nb', l:l});
+  });
+  return cs;
+}
+function srlJuste(c, el){
+  if(!el) return false;
+  if(c.kind==='nb'){ const n=relLit(el.value); return n!==null && n===c.l.r; }
+  return el.value===c.bon;
+}
+function renderSrlTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('srlIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagSrl').innerHTML=modeTagHTML();
+  $('srlLiveScore').textContent=test.score;
+  $('srlFeedback').textContent=''; $('srlFeedback').className='mp-feedback';
+  $('srlActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkSrlAnswer()">Vérifier</button>';
+  const vide='<option value="" selected disabled>?</option>';
+  let h='<div class="rel-regle"><span>Quand on doit soustraire un nombre relatif, il suffit d’additionner son</span>'
+    +'<select class="plc-sel" id="srl-regle" aria-label="ce qu’on additionne">'+vide
+    +SRL_REGLE.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('')+'</select></div>'
+    +'<div class="rel-lignes">';
+  srlLignes(q).forEach(function(l){
+    h+='<div class="rel-bloc"><div class="srl-chaine">'
+      +'<span class="srl-grp"><span class="rel-expr">'+esc(l.gauche)+'</span></span>'
+      +'<span class="srl-grp"><span class="rel-expr">= '+esc(l.tete)+' (</span>'
+        +'<select class="plc-sel" id="srl-op-'+l.i+'" aria-label="le signe de l’opposé">'+vide
+        +'<option value="+">+</option><option value="-">−</option></select>'
+        +'<span class="rel-expr">'+q.b+' )</span></span>'
+      +'<span class="srl-grp"><span class="rel-expr">=</span>'
+        +'<input class="rel-in" id="srl-r-'+l.i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="le résultat"></span>'
+      +'</div></div>';
+  });
+  h+='</div>';
+  $('srlHost').innerHTML=h;
+  srlCases(q).forEach(function(c){ const el=$(c.id); if(!el) return;
+    el.addEventListener(c.kind==='nb'?'input':'change', function(){ if(isSoutien()) checkSrlAnswer(true);
+      clearTimeout(test.srlSave); test.srlSave=setTimeout(autoSave,1000); });
+    if(c.kind==='nb') el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); checkSrlAnswer(); } });
+  });
+}
+/* Le pourquoi, dit sur la PREMIÈRE ligne où l'élève s'est trompé : la
+   méthode appliquée à cette soustraction-là. */
+function srlPourquoi(q, subs){
+  const regle=subs.find(function(s){ return s.c.id==='srl-regle' && !s.ok && !s.vide; });
+  if(regle) return 'Soustraire un nombre, c’est additionner son OPPOSÉ : l’opposé de −'+q.b+' est +'+q.b+'. L’inverse de '+q.b+' serait 1/'+q.b+', ce n’est pas la même chose.';
+  const f=subs.find(function(s){ return s.c.l && !s.ok && !s.vide; });
+  if(!f) return '';
+  const l=f.c.l;
+  return 'Dans '+l.gauche+', on additionne l’opposé de '+srlSg(l.sb)+q.b+', c’est-à-dire '+srlSg(-l.sb)+q.b
+    +' : '+l.gauche+' = '+l.addTxt+' = '+relMoins(l.r)+'.';
+}
+function checkSrlAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx];
+  const cases=srlCases(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      if(String(el.value).trim()==='') return;
+      el.classList.add(srlJuste(c,el)?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id);
+    return {c:c, el:el, ok:srlJuste(c,el), vide:!el || String(el.value).trim()===''}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('srlFeedback','srlActions','checkSrlAnswer','srlHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('srlLiveScore').textContent=test.score;
+  if(allOk){ $('srlFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('srlFeedback').className='mp-feedback good'; }
+  else { $('srlFeedback').textContent=msgAvecVides(subs, srlPourquoi(q, subs)); $('srlFeedback').className='mp-feedback bad'; }
+  const lignes=srlLignes(q);
+  test.answers.push({...(ptsExo()||{}),correct:allOk,
+    q:lignes.map(function(l){ return l.gauche; }).join(' ; '),
+    answer:lignes.map(function(l){ return l.gauche+' = '+l.addTxt+' = '+relMoins(l.r); }).join(' ; '),
+    given:lignes.map(function(l){ const el=$('srl-r-'+l.i), v=el?String(el.value).trim():'';
+      return l.gauche+' = '+(v||'?'); }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  $('srlActions').innerHTML='<button class="btn btn-primary" id="srlNext" onclick="nextSrlQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('srlNext'); if(nb) nb.focus();
+}
+function nextSrlQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderSrlTest(); autoSave(); } else finishTest(); }
+function startSrl(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=srlBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'srl', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='soustraire-relatifs';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('srl'); renderSrlTest();
+}
+function ctxSrl(q){
+  const lignes=srlLignes(q);
+  const faux=srlCases(q).filter(function(c){ const el=$(c.id); return el && String(el.value).trim()!=='' && !srlJuste(c,el); }).length;
+  let c='L’élève soustrait des nombres relatifs à un chiffre, '+q.a+' et '+q.b+', avec les quatre combinaisons de signes : '
+   +lignes.map(function(l){ return l.gauche; }).join(' ; ')+'. '
+   +'En tête de page, il complète la règle « quand on doit soustraire un nombre relatif, il suffit d’additionner son … » (opposé, inverse ou double). '
+   +'Puis, pour chaque soustraction, il la réécrit en addition « '+lignes[0].tete+' ( ? '+q.b+' ) » en choisissant le signe, et donne le résultat. '
+   +'Réponses attendues, STRICTEMENT SECRÈTES : la règle est « son opposé » ; '
+   +lignes.map(function(l){ return l.gauche+' = '+l.addTxt+' = '+relMoins(l.r); }).join(' ; ')+'. '
+   +'Méthode enseignée : soustraire un nombre, c’est additionner son opposé (même distance à zéro, signe contraire) ; '
+   +'on calcule ensuite l’addition avec la règle du signe du plus fort. '
+   +'Les erreurs classiques : garder le signe du nombre soustrait (+3 − (−2) = +3 + (−2)), ou confondre l’opposé avec l’inverse.';
+  if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : GAGNER ET PERDRE — LES NOMBRES RELATIFS ==================
+   (identifiant « nombres-relatifs », kind « rgp », thème 7.2 — Calcul littéral)
+   Demandé par Turquet en septembre 2026, sur la fiche « relatifs_1 » (la même que
+   {additionner-relatifs}, le 7.1, qui en fait le calcul ; celui-ci en fait la LECTURE) : quatre
+   situations d'argent — on gagne puis on gagne, on gagne puis on perd, on
+   perd puis on gagne, on perd puis on perd —, chacune dite en MOTS (« au
+   final on … … € ») puis en ÉCRITURE MATHÉMATIQUE (« +3 − 2 = … … »). La
+   fiche fait compléter avec « gagne ; perd ; nombres ; + ; − » : chaque
+   ligne porte donc deux LISTES (gagne/perd, puis le signe) et deux CASES
+   (le nombre, écrit deux fois). Le sujet est là : le mot et le signe disent
+   la même chose, et l'élève les écrit l'un sous l'autre.
+
+   LES NOMBRES N'ONT QU'UN CHIFFRE, ET AUCUN N'EST NUL (demande de Turquet) :
+   a et b de 1 à 9, et le tirage l'exige AUSSI du résultat — a + b ≤ 9, sans
+   quoi « on perd 8 € et on perd 7 € » ferait écrire 15 —, et a ≠ b, sans
+   quoi « on gagne 4 € et on perd 4 € » donnerait 0, que ni « gagne » ni
+   « perd » ne sait dire.
+
+   LA QUESTION NE RANGE QUE a ET b : les quatre lignes, et leurs réponses,
+   s'en déduisent (rgpLignes) dans la fonction même qui corrige. La première
+   question a le gain plus grand que la perte (3 et 2, comme la fiche), la
+   deuxième le contraire — c'est là que « +2 − 3 » fait écrire une perte —,
+   la troisième est tirée librement. */
+const RGP_NB=3;
+const RGP_SIGNES=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function rgpMot(s){ return s>0?'gagne':'perd'; }
+function rgpSigne(s){ return s>0?'+':'−'; }
+function rgpLignes(q){
+  return RGP_SIGNES.map(function(sg){
+    const r=sg[0]*q.a+sg[1]*q.b;
+    return {s1:sg[0], s2:sg[1], r:r, mot:rgpMot(r), n:String(Math.abs(r)), sg:r>0?'+':'-'};
+  });
+}
+function rgpEcrit(l,q){ return rgpSigne(l.s1)+q.a+' '+rgpSigne(l.s2)+' '+q.b; }
+function rgpResultat(l){ return rgpSigne(l.r)+Math.abs(l.r); }
+function rgpPaire(cond, vus){
+  for(let essai=0; essai<400; essai++){
+    const a=rand(1,8), b=rand(1,9-a);
+    if(a===b || !cond(a,b)) continue;
+    if(vus.some(function(v){ return v.a===a && v.b===b; })) continue;
+    return {a:a, b:b};
+  }
+  return {a:4, b:1};
+}
+function rgpBuildQuestions(){
+  const vus=[];
+  const conds=[function(a,b){ return a>b; }, function(a,b){ return a<b; }, function(){ return true; }];
+  for(let i=0;i<RGP_NB;i++) vus.push(rgpPaire(conds[i%conds.length], vus));
+  return vus;
+}
+/* les quatre cases d'une ligne : le mot, le nombre, le signe, le nombre */
+function rgpCases(q){
+  const c=[];
+  rgpLignes(q).forEach(function(l,i){
+    c.push({id:'rgp-m-'+i, bon:l.mot, ligne:i});
+    c.push({id:'rgp-n-'+i, bon:l.n,   ligne:i});
+    c.push({id:'rgp-s-'+i, bon:l.sg,  ligne:i});
+    c.push({id:'rgp-v-'+i, bon:l.n,   ligne:i});
+  });
+  return c;
+}
+/* Ce que l'élève a écrit, lu comme la correction le lit : un « + » tapé
+   devant le nombre ne compte pas contre lui — le signe a sa propre liste. */
+function rgpLu(el){
+  if(!el) return '';
+  const v=String(el.value==null?'':el.value).replace(/\s+/g,'');
+  return el.tagName==='SELECT' ? v : v.replace(/^\+/,'');
+}
+function rgpPhrase(l,q){
+  return 'On '+rgpMot(l.s1)+' '+q.a+' € et on '+rgpMot(l.s2)+' '+q.b+' €';
+}
+function renderRgpTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('rgpIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagRgp').innerHTML=modeTagHTML();
+  $('rgpLiveScore').textContent=test.score;
+  $('rgpFeedback').textContent=''; $('rgpFeedback').className='mp-feedback';
+  $('rgpActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkRgpAnswer()">Vérifier</button>';
+  const mots='<option value="" selected disabled>?</option><option value="gagne">gagne</option><option value="perd">perd</option>';
+  const signes='<option value="" selected disabled>?</option><option value="+">+</option><option value="-">−</option>';
+  const cse=function(id,lib){ return '<input class="rgp-in" id="'+id+'" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="'+lib+'">'; };
+  $('rgpHost').innerHTML='<div class="rgp-liste">'+rgpLignes(q).map(function(l,i){
+    return '<div class="rgp-bloc">'
+      +'<div class="rgp-phrase"><span><span class="rgp-puce">●</span> '+rgpPhrase(l,q)+', au final on</span>'
+        +'<span class="rgp-grp"><select class="rgp-sel" id="rgp-m-'+i+'" aria-label="gagne ou perd">'+mots+'</select>'
+        +cse('rgp-n-'+i,'combien d’euros')+'<span>€</span></span></div>'
+      +'<div class="rgp-ecr"><span class="rgp-lbl">Écriture mathématique :</span>'
+        +'<span class="rgp-grp"><span class="rgp-calc">'+rgpEcrit(l,q)+' =</span>'
+        +'<select class="rgp-sel rgp-sg" id="rgp-s-'+i+'" aria-label="signe du résultat">'+signes+'</select>'
+        +cse('rgp-v-'+i,'nombre du résultat')+'</span></div>'
+      +'</div>';
+  }).join('')+'</div>';
+  rgpCases(q).forEach(function(c){ const el=$(c.id); if(!el) return;
+    const ev=el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(ev,function(){ if(isSoutien()) checkRgpAnswer(true); autoSave(); });
+    if(el.tagName==='INPUT') el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); checkRgpAnswer(); } });
+  });
+}
+/* Le pourquoi d'une ligne, dit avec les mots de la fiche puis avec les
+   signes : c'est le passage de l'un à l'autre que l'exercice enseigne. */
+function rgpPourquoiLigne(l,q){
+  let t;
+  if(l.s1===l.s2) t=rgpPhrase(l,q)+' : on '+rgpMot(l.s1)+' en tout '+q.a+' + '+q.b+' = '+Math.abs(l.r)+' €.';
+  else {
+    const g=l.s1>0?q.a:q.b, p=l.s1>0?q.b:q.a;
+    t=rgpPhrase(l,q)+' : '+(g>p?'le gain est plus grand que la perte, il reste un gain':'la perte est plus grande que le gain, il reste une perte')
+      +' de '+Math.max(g,p)+' − '+Math.min(g,p)+' = '+Math.abs(l.r)+' €.';
+  }
+  return t+' Donc '+rgpEcrit(l,q)+' = '+rgpResultat(l)+'.';
+}
+function checkRgpAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx], cases=rgpCases(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      const v=rgpLu(el); if(v==='') return;
+      el.classList.add(v===c.bon?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id), v=rgpLu(el);
+    return {c:c, el:el, vide:v==='', ok:v===c.bon}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  const lignes=rgpLignes(q);
+  const fausses=lignes.filter(function(l,i){ return subs.some(function(s){ return s.c.ligne===i && !s.ok && !s.vide; }); });
+  /* chaque case a son verdict : une case juste ne rougit pas pour sa voisine,
+     une case vide reçoit la correction en vert (corrChoix) */
+  subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('rgpFeedback','rgpActions','checkRgpAnswer','rgpHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('rgpLiveScore').textContent=test.score;
+  if(allOk){ $('rgpFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('rgpFeedback').className='mp-feedback good'; }
+  else {
+    $('rgpFeedback').textContent=msgAvecVides(subs, fausses.map(function(l){ return rgpPourquoiLigne(l,q); }).join(' '));
+    $('rgpFeedback').className='mp-feedback bad';
+  }
+  const donne=function(i){ const g=function(p){ const e=$(p+i); return (e && rgpLu(e)!=='')?rgpLu(e).replace('-','−'):'?'; };
+    return g('rgp-m-')+' '+g('rgp-n-')+' ; '+g('rgp-s-')+g('rgp-v-'); };
+  test.answers.push({...(ptsExo()||{}), correct:allOk,
+    q:lignes.map(function(l){ return rgpEcrit(l,q); }).join(' | '),
+    answer:lignes.map(function(l){ return l.mot+' '+l.n+' ; '+rgpEcrit(l,q)+' = '+rgpResultat(l); }).join(' | '),
+    given:lignes.map(function(l,i){ return donne(i); }).join(' | ')});
+  const last=test.idx===test.questions.length-1;
+  $('rgpActions').innerHTML='<button class="btn btn-primary" id="rgpNext" onclick="nextRgpQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('rgpNext'); if(nb) nb.focus();
+}
+function nextRgpQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderRgpTest(); autoSave(); } else finishTest(); }
+async function startRgp(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=rgpBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'rgp', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='nombres-relatifs';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('rgp'); renderRgpTest();
+}
+function ctxRgp(q){
+  const lignes=rgpLignes(q);
+  const faux=rgpCases(q).filter(function(c){ const v=rgpLu($(c.id)); return v!=='' && v!==c.bon; }).length;
+  let c='L’élève complète quatre situations d’argent avec a = '+q.a+' € et b = '+q.b+' € : on gagne puis on gagne, on gagne puis on perd, on perd puis on gagne, on perd puis on perd. '
+    +'Pour chacune, il écrit en mots « au final on gagne/perd … € », puis l’écriture mathématique avec les nombres relatifs : '
+    +lignes.map(function(l){ return rgpEcrit(l,q)+' = ?'; }).join(' ; ')+'. '
+    +'Il choisit « gagne » ou « perd » et le signe + ou − dans des listes, et écrit le nombre dans des cases. '
+    +'Réponses attendues, STRICTEMENT SECRÈTES : '+lignes.map(function(l){ return rgpEcrit(l,q)+' = '+rgpResultat(l)+' (on '+l.mot+' '+l.n+' €)'; }).join(' ; ')+'. '
+    +'Méthode enseignée : un gain s’écrit avec +, une perte avec − ; deux gains ou deux pertes s’ajoutent ; un gain et une perte se compensent — on garde la DIFFÉRENCE, et le signe de celui qui est le plus grand.';
+  if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : LE BONHOMME SUR L'AXE — SOMME DE DEUX RELATIFS ===========
+   (identifiant « bonhomme-relatifs », kind « bhr », thème 1 — Calcul mental)
+   Demandé par Turquet en novembre 2026 : une somme de deux entiers relatifs
+   non nuls, de −5 à 5 (d'abord −9 à 9, ramené à −5 à 5 le jour même). Un
+   bonhomme part de 0 sur un axe gradué : il AVANCE pour un nombre positif,
+   il RECULE EN MARCHE ARRIÈRE pour un nombre négatif — il regarde toujours
+   vers les positifs, sa casquette le dit. « ▶ Simulation » le fait marcher,
+   le premier nombre puis le second ; l'élève écrit le résultat dans la case,
+   avec ou sans simulation.
+
+   UNE CASE PAR QUESTION, et le tirage par distinctes() : jamais deux fois la
+   même paire dans une séance. La question ne range que a et b. Le résultat
+   va de −10 à 10 : l'axe aussi.
+
+   LA SIMULATION EST UNE AIDE, PAS UNE RÉPONSE : le bonhomme s'arrête sur la
+   graduation, mais la page n'écrit pas le nombre. Après une correction
+   fausse en entraînement ou en évaluation, elle se lance seule pour montrer
+   le chemin. Un jeton (test.bhrJeton, un nombre) arrête une marche en cours
+   quand l'écran se redessine. */
+const BHR_NB=10, BHR_MIN=-10, BHR_MAX=10, BHR_Y=132;
+function bhrX(n){ return 60+(n-BHR_MIN)*880/(BHR_MAX-BHR_MIN); }
+function bhrFmt(n){ return n<0?'−'+(-n):String(n); }
+function bhrEcrit(q){ return bhrFmt(q.a)+' + '+(q.b<0?'('+bhrFmt(q.b)+')':String(q.b)); }
+function bhrNz(){ let v=0; while(v===0) v=rand(-5,5); return v; }
+function bhrBuildQuestions(){
+  return distinctes(dmNbQuestions(BHR_NB), function(){ return {a:bhrNz(), b:bhrNz()}; });
+}
+function bhrCases(q){ return [{id:'bhr-r', bon:String(q.a+q.b)}]; }
+/* « +3 », « 3 », « −3 », « -3 », « (−3) » : la lecture que la correction fait */
+function bhrLu(el){
+  if(!el) return '';
+  let v=String(el.value==null?'':el.value).replace(/\s+/g,'').replace(/[−–—]/g,'-');
+  const m=/^\((.*)\)$/.exec(v); if(m) v=m[1];
+  if(/^[+-]?\d+$/.test(v)) return String(parseInt(v,10));
+  return v;
+}
+function bhrPas(n){ return n>0?'il avance de '+n:'il recule de '+(-n); }
+function bhrSVG(){
+  const t=[];
+  t.push('<line x1="30" y1="'+BHR_Y+'" x2="972" y2="'+BHR_Y+'" stroke="var(--ink)" stroke-width="2.5"/>');
+  t.push('<path d="M972 '+(BHR_Y-7)+' L984 '+BHR_Y+' L972 '+(BHR_Y+7)+' Z" fill="var(--ink)"/>');
+  for(let n=BHR_MIN;n<=BHR_MAX;n++){
+    const x=bhrX(n), h=n%5===0?9:6;
+    t.push('<line x1="'+x+'" y1="'+(BHR_Y-h)+'" x2="'+x+'" y2="'+(BHR_Y+h)+'" stroke="var(--ink)" stroke-width="'+(n===0?3:1.6)+'"/>');
+    t.push('<text x="'+x+'" y="'+(BHR_Y+30)+'" text-anchor="middle" font-size="'+(n===0?19:16)+'" font-weight="'+(n===0?800:600)+'" fill="'+(n===0?'var(--ink)':'var(--ink-soft)')+'">'+bhrFmt(n)+'</text>');
+  }
+  t.push('<text x="'+bhrX(0)+'" y="'+(BHR_Y+52)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--blue)">DÉPART</text>');
+  t.push('<g id="bhrArcs"></g>');
+  /* le bonhomme : la visière de la casquette et l'œil regardent vers les positifs */
+  t.push('<g id="bhrMan" transform="translate('+bhrX(0)+' '+(BHR_Y-2)+')">'
+    +'<text id="bhrBip" x="0" y="-92" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bhr-rc)" opacity="0">bip bip · marche arrière</text>'
+    +'<path d="M-11 -70 Q0 -84 11 -70 Z" fill="var(--blue)"/>'
+    +'<rect x="4" y="-72" width="13" height="4" rx="2" fill="var(--blue)"/>'
+    +'<circle cx="0" cy="-62" r="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>'
+    +'<circle cx="4" cy="-63" r="1.8" fill="var(--ink)"/>'
+    +'<line x1="0" y1="-52" x2="0" y2="-24" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'<line id="bhrBrasA" x1="0" y1="-46" x2="0" y2="-30" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
+    +'<line id="bhrBrasB" x1="0" y1="-46" x2="0" y2="-30" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
+    +'<line id="bhrJambeA" x1="0" y1="-24" x2="0" y2="-2" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'<line id="bhrJambeB" x1="0" y1="-24" x2="0" y2="-2" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'</g>');
+  return '<svg viewBox="0 0 1000 262" role="img" aria-label="Axe gradué de −10 à 10, le bonhomme part de 0" font-family="Nunito, system-ui, sans-serif">'+t.join('')+'</svg>';
+}
+/* au repos (ph absent), jambes et bras écartés : collés au corps, le
+   bonhomme ne serait qu'un bâton */
+function bhrPose(ph){
+  const s=ph==null?0:Math.sin(ph), j=ph==null?0.3:s*0.5, b=ph==null?0.45:s*0.6;
+  const set=function(id,y0,len,ang){ const e=$(id); if(!e) return; e.setAttribute('x2',(Math.sin(ang)*len).toFixed(2)); e.setAttribute('y2',(y0+Math.cos(ang)*len).toFixed(2)); };
+  set('bhrJambeA',-24,23,j); set('bhrJambeB',-24,23,-j);
+  set('bhrBrasA',-46,17,-b); set('bhrBrasB',-46,17,b);
+}
+function bhrPlacer(n){ const m=$('bhrMan'); if(m) m.setAttribute('transform','translate('+bhrX(n).toFixed(2)+' '+(BHR_Y-2)+')'); }
+function bhrReplacer(){
+  test.bhrJeton=(test.bhrJeton||0)+1;
+  const a=$('bhrArcs'); if(a) a.innerHTML='';
+  const e=$('bhrEtapes'); if(e) e.innerHTML='';
+  const b=$('bhrBip'); if(b) b.setAttribute('opacity','0');
+  bhrPlacer(0); bhrPose();
+  const s=$('bhrSimBtn'); if(s) s.disabled=false;
+}
+function bhrEtape(couleur, texte){
+  const e=$('bhrEtapes'); if(!e) return;
+  const s=document.createElement('span');
+  s.innerHTML='<i class="bhr-pt" style="background:'+couleur+'"></i>';
+  s.appendChild(document.createTextNode(texte));
+  e.appendChild(s);
+}
+function bhrMarche(de, a, couleur, prof, jeton){
+  return new Promise(function(fin){
+    const arcs=$('bhrArcs'); if(!arcs){ fin(false); return; }
+    const d=a-de, y=BHR_Y+62, x1=bhrX(de), x2=bhrX(a);
+    const NS='http://www.w3.org/2000/svg';
+    const chemin=document.createElementNS(NS,'path');
+    chemin.setAttribute('d','M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y+prof)+' '+x2+' '+y);
+    chemin.setAttribute('fill','none'); chemin.setAttribute('stroke',couleur); chemin.setAttribute('stroke-width','3.5'); chemin.setAttribute('stroke-linecap','round');
+    arcs.appendChild(chemin);
+    let lg=0; try{ lg=chemin.getTotalLength(); }catch(e){}
+    if(!(lg>0)) lg=Math.abs(x2-x1)+prof;
+    chemin.style.strokeDasharray=lg; chemin.style.strokeDashoffset=lg;
+    const bip=$('bhrBip'); if(bip) bip.setAttribute('opacity', d<0?'1':'0');
+    const lent=!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const duree=lent?Math.abs(d)*260:1, t0=performance.now();
+    function image(t){
+      if(test.bhrJeton!==jeton){ fin(false); return; }
+      const k=Math.min(1,(t-t0)/duree), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      bhrPlacer(de+d*e); bhrPose(lent?(t-t0)/75:null);
+      chemin.style.strokeDashoffset=lg*(1-e);
+      if(k<1){ requestAnimationFrame(image); return; }
+      bhrPlacer(a); bhrPose(); if(bip) bip.setAttribute('opacity','0');
+      const sg=Math.sign(d), pointe=document.createElementNS(NS,'path');
+      pointe.setAttribute('d','M'+x2+' '+(y-1)+' L'+(x2-sg*12)+' '+(y+3)+' L'+(x2-sg*4)+' '+(y+12)+' Z');
+      pointe.setAttribute('fill',couleur); arcs.appendChild(pointe);
+      const lab=document.createElementNS(NS,'text');
+      lab.setAttribute('x',(x1+x2)/2); lab.setAttribute('y',y+prof/2+19); lab.setAttribute('text-anchor','middle');
+      lab.setAttribute('font-size','17'); lab.setAttribute('font-weight','800'); lab.setAttribute('fill',couleur);
+      lab.textContent=d>0?'+'+d:bhrFmt(d); arcs.appendChild(lab);
+      fin(true);
+    }
+    requestAnimationFrame(image);
+  });
+}
+async function bhrSimuler(){
+  const q=test.questions&&test.questions[test.idx]; if(!q) return;
+  bhrReplacer();
+  const jeton=test.bhrJeton, btn=$('bhrSimBtn'); if(btn) btn.disabled=true;
+  test.bhrSim=true;
+  const cA=q.a>0?'var(--bhr-av)':'var(--bhr-rc)', cB=q.b>0?'var(--bhr-av)':'var(--bhr-rc)';
+  bhrEtape(cA, bhrFmt(q.a)+' : '+bhrPas(q.a));
+  if(!await bhrMarche(0, q.a, cA, 34, jeton)) return;
+  await new Promise(function(r){ setTimeout(r, 450); });
+  if(test.bhrJeton!==jeton) return;
+  bhrEtape(cB, bhrFmt(q.b)+' : '+bhrPas(q.b));
+  if(!await bhrMarche(q.a, q.a+q.b, cB, 84, jeton)) return;
+  const e=$('bhrEtapes'); if(e){ const s=document.createElement('span'); s.textContent='Où est-il arrivé ?'; e.appendChild(s); }
+  if(btn) btn.disabled=false;
+  const c=$('bhr-r'); if(c && !c.disabled && !test.locked){ try{ c.focus(); }catch(err){} }
+}
+function renderBhrTest(){
+  const q=test.questions[test.idx]; test.locked=false; test.bhrSim=false;
+  $('bhrIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagBhr').innerHTML=modeTagHTML();
+  $('bhrLiveScore').textContent=test.score;
+  $('bhrFeedback').textContent=''; $('bhrFeedback').className='mp-feedback';
+  $('bhrActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkBhrAnswer()">Vérifier</button>';
+  const autreHote=$('bhdHost'); if(autreHote) autreHote.innerHTML='';
+  $('bhrHost').innerHTML='<div class="bhr-axe">'+bhrSVG()+'</div>'
+    +'<div class="bhr-etapes" id="bhrEtapes" aria-live="polite"></div>'
+    +'<div class="bhr-cmd"><button class="btn" type="button" id="bhrSimBtn" onclick="bhrSimuler()">▶ Simulation</button>'
+    +'<button class="btn" type="button" onclick="bhrReplacer()">Replacer au départ</button></div>'
+    +'<div class="bhr-ligne"><span class="bhr-calc">'+bhrEcrit(q)+' =</span>'
+    +'<input class="bhr-in" id="bhr-r" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-pave-plus="+" aria-label="résultat de la somme, avec son signe"></div>';
+  test.bhrJeton=(test.bhrJeton||0)+1; bhrPose();
+  const axe=$('bhrHost').querySelector('.bhr-axe');
+  if(axe && axe.scrollWidth>axe.clientWidth) axe.scrollLeft=(axe.scrollWidth-axe.clientWidth)/2;
+  const el=$('bhr-r');
+  el.addEventListener('input',function(){ if(isSoutien()) checkBhrAnswer(true); autoSave(); });
+  el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); checkBhrAnswer(); } });
+}
+function bhrPourquoi(q){
+  const r=q.a+q.b;
+  return 'Le bonhomme part de 0 : '+bhrPas(q.a)+' et arrive en '+bhrFmt(q.a)+', puis '+bhrPas(q.b)+' et arrive en '+bhrFmt(r)+'. Donc '+bhrEcrit(q)+' = '+bhrFmt(r)+'.';
+}
+function checkBhrAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx], cases=bhrCases(q);
+  if(live){
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      const v=bhrLu(el); if(v==='') return;
+      el.classList.add(v===c.bon?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id), v=bhrLu(el);
+    return {c:c, el:el, vide:v==='', ok:v===c.bon}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  const donne=subs[0].vide?'?':bhrFmt(parseInt(bhrLu(subs[0].el),10)||0);
+  subs.forEach(function(s){ corrChoix(s.el, bhrFmt(parseInt(s.c.bon,10)), s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('bhrFeedback','bhrActions','checkBhrAnswer','bhrHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('bhrLiveScore').textContent=test.score;
+  if(allOk){
+    $('bhrFeedback').textContent=pick(['Bravo !','Parfait !','Excellent !','Très bien !'])+(test.bhrSim?'':' Trouvé sans la simulation.');
+    $('bhrFeedback').className='mp-feedback good';
+  } else {
+    $('bhrFeedback').textContent=msgAvecVides(subs, bhrPourquoi(q));
+    $('bhrFeedback').className='mp-feedback bad';
+    if(!subs[0].vide) bhrSimuler();
+  }
+  test.answers.push({...(ptsExo()||{}), correct:allOk, q:bhrEcrit(q), answer:bhrFmt(q.a+q.b), given:donne+(test.bhrSim?' (avec simulation)':' (sans simulation)')});
+  const last=test.idx===test.questions.length-1;
+  $('bhrActions').innerHTML='<button class="btn btn-primary" id="bhrNext" onclick="nextBhrQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('bhrNext'); if(nb) nb.focus();
+}
+function nextBhrQuestion(){ test.bhrJeton=(test.bhrJeton||0)+1; if(test.idx<test.questions.length-1){ test.idx++; renderBhrTest(); autoSave(); } else finishTest(); }
+async function startBhr(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=bhrBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'bhr', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false, bhrJeton:0, bhrSim:false});
+  test.qId='bonhomme-relatifs';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('bhr'); renderBhrTest();
+}
+function ctxBhr(q){
+  const el=$('bhr-r'), v=bhrLu(el), r=q.a+q.b;
+  let c='L’élève calcule de tête la somme de deux entiers relatifs non nuls compris entre −5 et 5 : '+bhrEcrit(q)+' = ?. '
+    +'Un axe gradué de −10 à 10 l’aide : un bonhomme part de 0, AVANCE (vers la droite) pour un nombre positif et RECULE EN MARCHE ARRIÈRE (vers la gauche, toujours tourné vers les positifs) pour un nombre négatif ; le bouton « Simulation » le fait marcher, d’abord le premier nombre, puis le second. '
+    +'Réponse attendue, STRICTEMENT SECRÈTE : '+bhrFmt(r)+'. '
+    +'Méthode enseignée : on part de 0, on se déplace du premier nombre, puis du second à partir de là ; le point d’arrivée est le résultat. Deux nombres de même signe : on va deux fois dans le même sens. De signes contraires : on revient en arrière, et le résultat a le signe du nombre le plus éloigné de zéro.';
+  if(v!=='' && v!==String(r)) c+=' Il a écrit '+v+', ce qui est faux.';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : LE BONHOMME À DÉPLACER — SOMME DE DEUX RELATIFS ===========
+   (identifiant « bonhomme-deplacer », kind « bhd », thème 1 — Calcul mental)
+   Demandé par Turquet en novembre 2026, le lendemain de {bonhomme-relatifs}
+   (1.9), dont il reprend l'axe, le bonhomme et le tirage. Ici, c'est l'ÉLÈVE
+   qui déplace le bonhomme : en le glissant, en touchant une graduation, ou
+   pas à pas (boutons ◀ ▶, flèches du clavier).
+     1. il le déplace du PREMIER terme, à partir de 0, et valide ; faux, la
+        page le dit et le remet au départ, tant que ce n'est pas le bon ;
+     2. puis du SECOND terme, à partir de là ; faux, il revient au bout du
+        premier déplacement ;
+     3. le bonhomme posé sur la somme, la case du résultat s'ouvre.
+   Un déplacement juste laisse son arc sur l'axe (vert s'il avance, orange
+   s'il recule), comme la simulation du 1.9.
+   La note ne compte que la case du résultat — une par question ; les
+   déplacements faux sont relevés dans la copie (given), pas retranchés.
+   L'état de la question vit sur test (bhdEt : 0, 1 ou 2 ; bhdPos ; bhdFautes) :
+   la pause le range, la reprise redessine le bonhomme et ses arcs.
+   Les deux exercices partagent les identifiants de l'axe (bhrMan, bhrArcs…) :
+   chacun vide l'hôte de l'autre en se dessinant. */
+const BHD_AV='var(--bhr-av)', BHD_RC='var(--bhr-rc)';
+function bhdQ(){ return test.questions&&test.questions[test.idx]; }
+function bhdDepart(q,et){ return et===0?0:q.a; }
+function bhdCible(q,et){ return et===0?q.a:q.a+q.b; }
+function bhdTerme(q,et){ return et===0?q.a:q.b; }
+function bhdArc(de,a,prof,lab){
+  const arcs=$('bhrArcs'); if(!arcs || a===de) return;
+  const NS='http://www.w3.org/2000/svg', d=a-de, y=BHR_Y+62, x1=bhrX(de), x2=bhrX(a), sg=Math.sign(d), c=d>0?BHD_AV:BHD_RC;
+  const p=document.createElementNS(NS,'path');
+  p.setAttribute('d','M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y+prof)+' '+x2+' '+y);
+  p.setAttribute('fill','none'); p.setAttribute('stroke',c); p.setAttribute('stroke-width','3.5'); p.setAttribute('stroke-linecap','round');
+  arcs.appendChild(p);
+  const pt=document.createElementNS(NS,'path');
+  pt.setAttribute('d','M'+x2+' '+(y-1)+' L'+(x2-sg*12)+' '+(y+3)+' L'+(x2-sg*4)+' '+(y+12)+' Z');
+  pt.setAttribute('fill',c); arcs.appendChild(pt);
+  const t=document.createElementNS(NS,'text');
+  t.setAttribute('x',lab?lab.x:(x1+x2)/2); t.setAttribute('y',lab?lab.y:y+prof/2+19); t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','17'); t.setAttribute('font-weight','800'); t.setAttribute('fill',c);
+  t.textContent=d>0?'+'+d:bhrFmt(d); arcs.appendChild(t);
+}
+function bhdArcs(q){
+  const a=$('bhrArcs'); if(a) a.innerHTML='';
+  /* quand le second déplacement REVIENT en arrière, son arc passe sous le
+     premier : l'étiquette du premier se pose alors au bout de sa flèche, du
+     côté que le second arc ne parcourt pas */
+  const P1=34, P2=84, sg=Math.sign(q.a);
+  const lab=(test.bhdEt>=2 && Math.sign(q.b)!==sg)?{x:bhrX(q.a)+sg*26, y:BHR_Y+62+20}:null;
+  if(test.bhdEt>=1) bhdArc(0,q.a,P1,lab);
+  if(test.bhdEt>=2) bhdArc(q.a,q.a+q.b,P2);
+}
+/* pose le bonhomme sur une graduation (bornée à l'axe) */
+function bhdPoser(n){
+  if(test.bhdEt>=2 || test.locked) return;
+  n=Math.max(BHR_MIN,Math.min(BHR_MAX,Math.round(n)));
+  test.bhdPos=n; bhrPlacer(n);
+  const m=$('bhrMan'); if(m) m.setAttribute('aria-valuenow',String(n));
+  const f=$('bhdFb'); if(f && f.classList.contains('bad')){ f.textContent=''; f.className='mp-feedback'; }
+}
+/* sur un écran étroit, l'axe défile : il suit le bonhomme (pas pendant un
+   glisser, où le défilement emporterait la graduation sous le doigt) */
+function bhdSuivre(){
+  const axe=$('bhdHost')&&$('bhdHost').querySelector('.bhr-axe'), svg=axe&&axe.querySelector('svg');
+  if(!svg || axe.scrollWidth<=axe.clientWidth) return;
+  const x=bhrX(test.bhdPos||0)/1000*svg.clientWidth;
+  if(x<axe.scrollLeft+50) axe.scrollLeft=Math.max(0,x-90);
+  else if(x>axe.scrollLeft+axe.clientWidth-50) axe.scrollLeft=x-axe.clientWidth+90;
+}
+function bhdPas(s){ bhdPoser((test.bhdPos||0)+s); bhrPose(); bhdSuivre(); }
+/* le bonhomme glisse jusqu'à sa graduation de départ, sans laisser d'arc */
+function bhdRamener(de,a){
+  const jeton=test.bhrJeton=(test.bhrJeton||0)+1;
+  const lent=!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const duree=lent?Math.min(900,180+Math.abs(a-de)*90):1, t0=performance.now();
+  function image(t){
+    if(test.bhrJeton!==jeton) return;
+    const k=Math.min(1,(t-t0)/duree), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    bhrPlacer(de+(a-de)*e); bhrPose(lent&&k<1?(t-t0)/75:null);
+    if(k<1) requestAnimationFrame(image);
+  }
+  requestAnimationFrame(image);
+}
+function bhdConsigne(q){
+  const et=test.bhdEt, c=$('bhdConsigne'); if(!c) return;
+  const bandeau=function(n,grand,sous){
+    return '<span class="bhd-num" aria-label="étape '+n+'">'+n+'</span>'
+      +'<span class="bhd-txt"><span class="bhd-grand">'+grand+'</span><span class="bhd-sous">'+sous+'</span></span>'; };
+  c.classList.toggle('bhd-fin', et>=2);
+  if(et===0) c.innerHTML=bandeau(1,'Déplace le bonhomme de <span class="bhd-terme">'+bhrFmt(q.a)+'</span>','à partir du départ, puis clique sur « Valider le déplacement ».');
+  else if(et===1) c.innerHTML=bandeau(2,'Déplace le bonhomme de <span class="bhd-terme">'+bhrFmt(q.b)+'</span>','à partir de là où il est, puis clique sur « Valider le déplacement ».');
+  else c.innerHTML=bandeau(3,'Écris le résultat de la somme','Le bonhomme est arrivé.');
+}
+function bhdCalcHTML(q){
+  const et=test.bhdEt;
+  const tA='<span class="bhd-t'+(et===0?' bhd-cur':'')+'">'+bhrFmt(q.a)+'</span>';
+  const tB='<span class="bhd-t'+(et===1?' bhd-cur':'')+'">'+(q.b<0?'('+bhrFmt(q.b)+')':String(q.b))+'</span>';
+  return '<span class="bhr-calc">'+tA+' + '+tB+' =</span>'
+    +(et>=2?'<input class="bhr-in" id="bhd-r" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-pave-plus="+" aria-label="résultat de la somme, avec son signe">'
+           :'<span class="bhd-attente" aria-hidden="true">?</span>');
+}
+function bhdBoutons(){
+  const act=$('bhdActions'); if(!act) return;
+  if(test.bhdEt>=2) act.innerHTML='<button class="btn btn-primary" type="button" onclick="checkBhdAnswer()">Vérifier</button>';
+  else act.innerHTML='<button class="btn btn-primary" type="button" id="bhdValBtn" onclick="bhdValider()">Valider le déplacement</button>';
+}
+function bhdBrancherCase(){ BHD_CASES.forEach(bhdBrancherUne); }
+function bhdBrancherUne(id){
+    const el=$(id); if(!el || el.dataset.bhdBranche) return; el.dataset.bhdBranche='1';
+    const m2=id!=='bhd-r';
+    if(m2) el.addEventListener('change',function(){ bhdJugerM2(id); autoSave(); });
+    if(!m2 || el.tagName!=='SELECT') el.addEventListener('input',function(){
+      if(m2 && !test.locked && el.classList.contains('bad')){ el.classList.remove('bad'); const f=$('bhdM2Fb'); if(f){ f.textContent=''; f.className='bhd-m2fb'; } }
+      if(!m2 && isSoutien()) checkBhdAnswer(true); autoSave(); });
+    if(el.tagName!=='SELECT') el.addEventListener('keydown',function(e){
+      if(e.key!=='Enter') return; e.preventDefault();
+      if(m2 && bhdJugerM2(id)==='bad') return;
+      if(id==='bhd-m2r'){ if(test.kind==='bhg') checkBhgAnswer(); else checkBhdAnswer(); }
+      else { const i=BHD_CASES.indexOf(id), n=$(BHD_CASES[i+1]); if(n){ try{ n.focus(); }catch(er){} } }
+    });
+}
+/* LA MÉTHODE 2 (v746, demande de Turquet sur sa fiche « Règle relatif ») :
+   sous le bonhomme, le MÊME calcul refait par la règle, rappelée d'abord,
+   puis les lignes de la fiche — « les nombres −6 et +2 ont : … », « donc il
+   faut : … », « donc on doit calculer : 6 + 2 = … ou 6 − 2 = … », « on met le
+   signe du plus fort… », « donc le résultat est … ». Elle s'ouvre avec la
+   case du résultat du bonhomme (étape 3), et le même « Vérifier » juge tout.
+   Des deux calculs « 6 + 2 » et « 6 − 2 », un seul est à faire : l'autre
+   porte .hors-note (pas de confirmation s'il reste vide) ; rempli, il est
+   faux — c'est le mauvais calcul. */
+const BHD_CASES=['bhd-r','bhd-m2s','bhd-m2o','bhd-m2c','bhd-m2g','bhd-m2r'];
+/* LA MÉTHODE 2 SE CORRIGE TOUT DE SUITE (v747, demande de Turquet) : dans
+   TOUS les modes, une case de la méthode 2 est jugée dès qu'elle est remplie
+   — une liste au choix, une case quittée ou validée par Entrée (jamais à la
+   frappe : « 1 » avant « 12 » n'est pas une faute). Juste : bleue (ok).
+   Fausse : rouge (bad), et la page demande de la corriger, avec un indice
+   qui renvoie à la règle sans donner la réponse ; Entrée ne passe pas à la
+   suivante. Les fautes sont RELEVÉES dans la copie (test.bhdM2Fautes), pas
+   retranchées : la case corrigée finit bleue, comme un déplacement du
+   bonhomme repris. « Vérifier » rejuge le tout comme avant. */
+function bhdM2Attendu(q,id){
+  const d=bhdM2Data(q), r=q.a+q.b;
+  return {'bhd-m2s':{bon:d.meme?'meme':'diff'}, 'bhd-m2o':{bon:d.meme?'add':'sub'},
+    'bhd-m2c':{bon:String(d.meme?d.gd+d.pt:d.gd-d.pt)},
+    'bhd-m2g':{bon:r<0?'-':'+'}, 'bhd-m2r':{bon:String(r)}}[id];
+}
+function bhdM2Indice(q,id,fac){
+  const d=bhdM2Data(q);
+  if(fac) return 'Ce n’est pas ce calcul qu’il faut faire : relis la ligne « donc il faut » et vide cette case.';
+  return {'bhd-m2s':'Regarde le signe de '+bhdSg(q.a)+' et celui de '+bhdSg(q.b)+'.',
+    'bhd-m2o':'Relis la règle : de même signe, on additionne ; de signes différents, on soustrait.',
+    'bhd-m2c':'Refais le calcul '+d.gd+(d.meme?' + ':' − ')+d.pt+'.',
+    'bhd-m2g':'Le plus fort est celui qui a le plus grand nombre sans son signe : '+bhdSg(q.a)+' ou '+bhdSg(q.b)+' ?',
+    'bhd-m2r':'Le résultat, c’est le nombre que tu as calculé, avec le signe du plus fort devant.'}[id];
+}
+function bhdJugerM2(id){
+  const q=bhdQ(), el=$(id), fb=$('bhdM2Fb'); if(!q || !el || test.locked) return '';
+  const att=bhdM2Attendu(q,id); if(!att) return '';
+  const v=el.tagName==='SELECT'?el.value:bhrLu(el);
+  el.classList.remove('ok','bad','sol');
+  const dire=function(t,c){ if(fb){ fb.textContent=t; fb.className='bhd-m2fb'+(c?' '+c:''); } };
+  if(v===''){ dire('',''); return ''; }
+  if(!att.fac && v===att.bon){ el.classList.add('ok'); dire('',''); return 'ok'; }
+  el.classList.add('bad');
+  test.bhdM2Fautes=(test.bhdM2Fautes||0)+1;
+  dire('Cette case est fausse : corrige-la. '+bhdM2Indice(q,id,att.fac),'bad');
+  return 'bad';
+}
+function bhdSg(n){ return n<0?'−'+(-n):'+'+n; }
+function bhdM2Data(q){
+  const A=Math.abs(q.a), B=Math.abs(q.b), gd=Math.max(A,B), pt=Math.min(A,B), meme=(q.a>0)===(q.b>0);
+  return {gd:gd, pt:pt, meme:meme, r:q.a+q.b};
+}
+/* LE CALCUL À FAIRE SE CHOISIT D'UN CLIC (v748, demande de Turquet) : « 6 + 2 »
+   et « 6 − 2 » sont deux boutons. Le mauvais rougit (faute relevée, message) ;
+   le bon devient bleu et SEUL il ouvre sa case « = ▢ » — l'autre égalité est
+   grisée, sans case : l'élève ne peut pas la compléter. Le choix vit sur
+   test.bhdM2Op (la pause le range). À « Vérifier » sans choix, la page écrit
+   le bon calcul (vert, bhdM2OpSol) et la case vide reçoit sa correction. */
+function bhdM2CalcHTML(q){
+  const d=bhdM2Data(q), bon=d.meme?'add':'sub', ch=test.bhdM2Op;
+  const ex={add:d.gd+' + '+d.pt, sub:d.gd+' − '+d.pt};
+  const bouton=function(op){
+    if(!ch) return '<button type="button" class="bhd-op" id="bhd-op-'+op+'" onclick="bhdChoisirOp(\''+op+'\')" aria-label="choisir le calcul '+ex[op]+'">'+ex[op]+'</button>';
+    if(op===ch) return '<span class="bhd-eg"><span class="bhd-op '+(test.bhdM2OpSol?'bhd-op-sol':'bhd-op-ok')+'" id="bhd-op-'+op+'">'+ex[op]+'</span><span>=</span>'
+      +'<input class="bhr-in" id="bhd-m2c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="résultat de '+ex[op]+'"></span>';
+    return '<span class="bhd-op bhd-op-off" id="bhd-op-'+op+'" aria-disabled="true">'+ex[op]+'</span>';
+  };
+  return 'donc on doit calculer : '+bouton('add')+'<span class="bhd-ou">ou</span>'+bouton('sub')
+    +(ch?'':'<span class="bhd-ou">(clique sur le bon calcul)</span>');
+}
+function bhdChoisirOp(op){
+  const q=bhdQ(); if(!q || test.locked || test.bhdM2Op) return;
+  const d=bhdM2Data(q), bon=d.meme?'add':'sub', fb=$('bhdM2Fb');
+  if(op!==bon){
+    const b=$('bhd-op-'+op); if(b) b.classList.add('bhd-op-bad');
+    test.bhdM2Fautes=(test.bhdM2Fautes||0)+1;
+    if(fb){ fb.textContent='Ce n’est pas ce calcul qu’il faut faire : relis la ligne « donc il faut » et clique sur l’autre.'; fb.className='bhd-m2fb bad'; }
+    autoSave(); return;
+  }
+  test.bhdM2Op=op;
+  const l=$('bhdM2Calc'); if(l) l.innerHTML=bhdM2CalcHTML(q);
+  if(fb){ fb.textContent=''; fb.className='bhd-m2fb'; }
+  bhdBrancherUne('bhd-m2c');
+  const c=$('bhd-m2c'); if(c){ try{ c.focus(); }catch(e){} }
+  autoSave();
+}
+function bhdM2HTML(q,sansTitre){
+  const d=bhdM2Data(q), na=bhdSg(q.a), nb=bhdSg(q.b);
+  const sel=function(id,aria,opts){ return '<select id="'+id+'" aria-label="'+aria+'"><option value="">…</option>'
+    +opts.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('')+'</select>'; };
+  const inp=function(id,aria,cls,plus){ return '<input class="bhr-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="numeric" maxlength="4" autocomplete="off"'+(plus?' data-pave-plus="+"':'')+' aria-label="'+aria+'">'; };
+  const sous=d.gd===d.pt?'soustraire '+d.gd+' et '+d.pt:'soustraire le plus grand, '+d.gd+', et le plus petit, '+d.pt;
+  return (sansTitre?'':'<p class="bhd-meth">Méthode 2 : avec la règle</p>')
+    +'<p class="bhd-regle"><b>Règle :</b> quand les deux nombres sont de <b>même signe</b>, on les <b>additionne</b> (sans leur signe) ; sinon, on <b>soustrait</b> le plus grand et le plus petit (sans leur signe). Ensuite, on met au résultat le <b>signe du plus fort</b>.</p>'
+    +'<p class="bhd-l">Calculer '+bhrEcrit(q)+'</p>'
+    +'<p class="bhd-l">Les nombres '+na+' et '+nb+' ont : '+sel('bhd-m2s','les deux nombres ont le même signe, ou des signes différents',[['meme','le même signe'],['diff','des signes différents']])+'</p>'
+    +'<p class="bhd-l">donc il faut : '+sel('bhd-m2o','additionner ou soustraire',[['add','additionner '+d.gd+' et '+d.pt],['sub',sous]])+'</p>'
+    +'<p class="bhd-l" id="bhdM2Calc">'+bhdM2CalcHTML(q)+'</p>'
+    +'<p class="bhd-l">on met le signe du plus fort entre '+na+' et '+nb+', qui est '+sel('bhd-m2g','le signe du plus fort',[['+','+'],['-','−']])+', au résultat</p>'
+    +'<p class="bhd-l">donc le résultat est : '+inp('bhd-m2r','résultat de la somme par la règle, avec son signe','',true)+'</p>'
+    +'<p class="bhd-m2fb" id="bhdM2Fb" aria-live="polite"></p>';
+}
+function bhdValider(){
+  const q=bhdQ(); if(!q || test.locked || test.bhdEt>=2) return;
+  const et=test.bhdEt, de=bhdDepart(q,et), bon=bhdCible(q,et), t=bhdTerme(q,et), pos=test.bhdPos;
+  const fb=$('bhdFb');
+  if(pos===bon){
+    test.bhdEt=et+1; test.bhdFautes[et]=test.bhdFautes[et]||0;
+    bhdArcs(q); bhdConsigne(q);
+    $('bhdLigne').innerHTML=bhdCalcHTML(q);
+    fb.textContent='Oui ! '+bhrFmt(t)+' : '+bhrPas(t)+'.'; fb.className='mp-feedback good';
+    if(test.bhdEt>=2){
+      const cmd=$('bhdCmd'); if(cmd) cmd.hidden=true;
+      const m=$('bhrMan'); if(m){ m.removeAttribute('tabindex'); m.classList.remove('bhd-prise'); }
+      const m2=$('bhdM2'); if(m2){ m2.innerHTML=bhdM2HTML(q); m2.hidden=false; }
+      bhdBrancherCase();
+      const c=$('bhd-r'); if(c){ try{ c.focus(); }catch(e){} }
+    }
+    bhdBoutons(); autoSave(); return;
+  }
+  let m;
+  if(pos===de) m='Le bonhomme n’a pas bougé : déplace-le de '+bhrFmt(t)+'.';   /* pas un déplacement faux : rien n'est compté */
+  else {
+    test.bhdFautes[et]=(test.bhdFautes[et]||0)+1;
+    m='Ce n’est pas le bon déplacement. Un nombre positif fait avancer, un nombre négatif fait reculer.';
+    if(test.bhdFautes[et]>=2) m+=' Ici, '+bhrFmt(t)+' : '+bhrPas(t)+'.';
+    m+=et===0?' Le bonhomme est remis au départ.':' Le bonhomme est remis à la fin du premier déplacement.';
+    bhdRamener(pos,de);
+  }
+  test.bhdPos=de; setTimeout(bhdSuivre, 950);
+  const man=$('bhrMan'); if(man) man.setAttribute('aria-valuenow',String(de));
+  fb.textContent=m; fb.className='mp-feedback bad';
+  autoSave();
+}
+/* le glisser : un appui sur l'axe pose le bonhomme sur la graduation la plus
+   proche, et il suit le doigt ou la souris tant qu'on ne relâche pas */
+function bhdBrancherAxe(){
+  const svg=$('bhdHost').querySelector('.bhr-axe svg'); if(!svg) return;
+  let prise=false, dernier=null;
+  const lire=function(ev){
+    const ctm=svg.getScreenCTM(); if(!ctm) return null;
+    const p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY;
+    const x=p.matrixTransform(ctm.inverse()).x;
+    return BHR_MIN+(x-60)*(BHR_MAX-BHR_MIN)/880;
+  };
+  svg.addEventListener('pointerdown',function(ev){
+    if(test.bhdEt>=2 || test.locked) return;
+    const n=lire(ev); if(n==null) return;
+    prise=true; dernier=Math.round(n);
+    try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
+    test.bhrJeton=(test.bhrJeton||0)+1;
+    bhdPoser(n); bhrPose(0.6); ev.preventDefault();
+  });
+  svg.addEventListener('pointermove',function(ev){
+    if(!prise) return; const n=lire(ev); if(n==null) return;
+    const r=Math.round(Math.max(BHR_MIN,Math.min(BHR_MAX,n)));
+    if(r!==dernier){ dernier=r; bhdPoser(r); bhrPose(r*0.9); }
+  });
+  const lacher=function(){ if(!prise) return; prise=false; bhrPose(); bhdSuivre(); autoSave(); };
+  svg.addEventListener('pointerup',lacher); svg.addEventListener('pointercancel',lacher);
+  const man=$('bhrMan');
+  if(man && test.bhdEt<2){
+    man.setAttribute('tabindex','0'); man.setAttribute('role','slider'); man.classList.add('bhd-prise');
+    man.setAttribute('aria-label','le bonhomme, à déplacer avec les flèches gauche et droite');
+    man.setAttribute('aria-valuemin',String(BHR_MIN)); man.setAttribute('aria-valuemax',String(BHR_MAX));
+    man.setAttribute('aria-valuenow',String(test.bhdPos));
+    man.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowUp'){ e.preventDefault(); bhdPas(1); }
+      else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){ e.preventDefault(); bhdPas(-1); }
+      else if(e.key==='Enter'){ e.preventDefault(); bhdValider(); }
+    });
+  }
+}
+function renderBhdTest(){
+  const q=bhdQ(); test.locked=false;
+  if(test.bhdEt==null){ test.bhdEt=0; test.bhdPos=0; test.bhdFautes=[0,0]; }
+  if(!Array.isArray(test.bhdFautes)) test.bhdFautes=[0,0];
+  const autre=$('bhrHost'); if(autre) autre.innerHTML='';
+  const autre2=$('bhgHost'); if(autre2) autre2.innerHTML='';
+  $('bhdIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagBhd').innerHTML=modeTagHTML();
+  $('bhdLiveScore').textContent=test.score;
+  $('bhdFb').textContent=''; $('bhdFb').className='mp-feedback';
+  $('bhdHost').innerHTML='<p class="bhd-meth">Méthode 1 : avec le bonhomme</p><p class="bhd-consigne" id="bhdConsigne" aria-live="polite"></p>'
+    +'<div class="bhr-axe">'+bhrSVG()+'</div>'
+    +'<div class="bhr-cmd" id="bhdCmd"'+(test.bhdEt>=2?' hidden':'')+'>'
+    +'<button class="btn" type="button" onclick="bhdPas(-1)" aria-label="un pas vers la gauche">◀ un pas</button>'
+    +'<button class="btn" type="button" onclick="bhdPas(1)" aria-label="un pas vers la droite">un pas ▶</button></div>'
+    +'<div class="bhr-ligne" id="bhdLigne">'+bhdCalcHTML(q)+'</div>'
+    +'<div class="bhd-m2" id="bhdM2"'+(test.bhdEt>=2?'':' hidden')+'>'+(test.bhdEt>=2?bhdM2HTML(q):'')+'</div>';
+  test.bhrJeton=(test.bhrJeton||0)+1;
+  bhdArcs(q); bhrPlacer(test.bhdEt>=2?q.a+q.b:test.bhdPos); bhrPose();
+  bhdConsigne(q); bhdBoutons(); bhdBrancherAxe(); bhdBrancherCase();
+  const axe=$('bhdHost').querySelector('.bhr-axe');
+  if(axe && axe.scrollWidth>axe.clientWidth) axe.scrollLeft=(axe.scrollWidth-axe.clientWidth)/2;
+}
+function checkBhdAnswer(live){
+  if(test.locked || test.bhdEt<2) return;
+  const q=bhdQ(), d=bhdM2Data(q), r=q.a+q.b;
+  /* fac : le calcul qui n'est pas à faire — jugé seulement s'il est rempli (faux) */
+  const cases=[{id:'bhd-r', bon:String(r), lib:bhrFmt(r)},
+    {id:'bhd-m2s', bon:d.meme?'meme':'diff'},
+    {id:'bhd-m2o', bon:d.meme?'add':'sub'},
+    {id:'bhd-m2c', bon:String(d.meme?d.gd+d.pt:d.gd-d.pt), lib:String(d.meme?d.gd+d.pt:d.gd-d.pt)},
+    {id:'bhd-m2g', bon:r<0?'-':'+'},
+    {id:'bhd-m2r', bon:String(r), lib:bhrFmt(r)}];
+  const lu=function(el){ return !el?'':(el.tagName==='SELECT'?el.value:bhrLu(el)); };
+  if(live){
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled || c.id!=='bhd-r') return;
+      el.classList.remove('ok','bad');
+      const v=lu(el); if(v==='') return;
+      el.classList.add(v===c.bon?'ok':'bad');
+    });
+    return;
+  }
+  if(!test.bhdM2Op){
+    /* aucun calcul choisi : la page écrit le bon, en vert, et sa case vide recevra la correction */
+    test.bhdM2Op=d.meme?'add':'sub'; test.bhdM2OpSol=true;
+    const l=$('bhdM2Calc'); if(l) l.innerHTML=bhdM2CalcHTML(q);
+  }
+  const subs=[];
+  cases.forEach(function(c){ const el=$(c.id); if(!el) return; const v=lu(el);
+    if(c.fac){ el.classList.remove('ok','bad','sol'); if(v!==''){ el.classList.add('bad'); el.disabled=!isSoutien(); subs.push({c:c, el:el, vide:false, ok:false}); } return; }
+    subs.push({c:c, el:el, vide:v==='', ok:v===c.bon}); });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  const donne=subs[0].vide?'?':bhrFmt(parseInt(bhrLu(subs[0].el),10)||0);
+  subs.forEach(function(s){ if(s.c.fac) return; corrChoix(s.el, s.c.lib!=null?s.c.lib:s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('bhdFb','bhdActions','checkBhdAnswer','bhdHost'); return; }
+  test.locked=true;
+  const m2fb=$('bhdM2Fb'); if(m2fb){ m2fb.textContent=''; m2fb.className='bhd-m2fb'; }
+  if(allOk) test.score++; $('bhdLiveScore').textContent=test.score;
+  if(allOk){
+    $('bhdFb').textContent=pick(['Bravo !','Parfait !','Excellent !','Très bien !'])+' Le bonhomme est bien arrivé en '+bhrFmt(r)+', et la règle donne le même résultat.';
+    $('bhdFb').className='mp-feedback good';
+  } else {
+    const pq=d.meme?'Les deux nombres sont de même signe : on additionne '+d.gd+' + '+d.pt+' = '+(d.gd+d.pt)
+      :'Les deux nombres sont de signes différents : on soustrait '+d.gd+' − '+d.pt+' = '+(d.gd-d.pt);
+    $('bhdFb').textContent=msgAvecVides(subs, 'Le bonhomme est arrivé sur la graduation '+bhrFmt(r)+' : '+bhrEcrit(q)+' = '+bhrFmt(r)+'. '
+      +pq+', et on met le signe du plus fort, '+(r<0?'−':'+')+'.');
+    $('bhdFb').className='mp-feedback bad';
+  }
+  const f=test.bhdFautes||[0,0], nf=(f[0]||0)+(f[1]||0);
+  const r2=$('bhd-m2r'), d2=(r2&&!r2.classList.contains('sol')&&bhrLu(r2)!=='')?bhrFmt(parseInt(bhrLu(r2),10)||0):'?';
+  test.answers.push({...(ptsExo()||{}), correct:allOk, q:bhrEcrit(q), answer:bhrFmt(r),
+    given:donne+(nf?' ('+nf+' déplacement'+(nf>1?'s':'')+' faux avant le bon)':' (déplacements justes du premier coup)')+' ; par la règle : '+d2+(test.bhdM2Fautes?' ('+test.bhdM2Fautes+' case'+(test.bhdM2Fautes>1?'s':'')+' corrigée'+(test.bhdM2Fautes>1?'s':'')+' en cours de route)':'')});
+  const last=test.idx===test.questions.length-1;
+  $('bhdActions').innerHTML='<button class="btn btn-primary" id="bhdNext" onclick="nextBhdQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('bhdNext'); if(nb) nb.focus();
+}
+function nextBhdQuestion(){
+  test.bhrJeton=(test.bhrJeton||0)+1;
+  if(test.idx<test.questions.length-1){ test.idx++; test.bhdEt=0; test.bhdPos=0; test.bhdFautes=[0,0]; test.bhdM2Fautes=0; test.bhdM2Op=null; test.bhdM2OpSol=false; renderBhdTest(); autoSave(); }
+  else finishTest();
+}
+/* LES QUATRE SITUATIONS, À TOUR DE RÔLE (v750, demande de Turquet) : la
+   question i est de la situation i % 4 — ① + et + ; ② − et − ; ③ + et −, le
+   positif le plus fort ; ④ − et +, le négatif le plus fort. Les nombres
+   restent de −5 à 5, non nuls ; en ③ et ④ les deux valeurs sans signe
+   diffèrent, donc jamais de somme nulle. */
+function bhdTirer(_, i){
+  const n=function(){ return rand(1,5); }, k=(i||0)%4;
+  if(k===0) return {a:n(), b:n()};
+  if(k===1) return {a:-n(), b:-n()};
+  let g=rand(2,5), p=rand(1,g-1);
+  return k===2 ? {a:g, b:-p} : {a:-g, b:p};
+}
+async function startBhd(){
+  if(!currentEleve){ accueil(); return; }
+  /* la méthode 2 met « le signe du plus fort » : une somme nulle (3 + (−3))
+     n'en a pas — elle n'est pas tirée ici */
+  const qs=distinctes(dmNbQuestions(BHR_NB), bhdTirer);
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'bhd', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false, bhrJeton:0, bhdEt:0, bhdPos:0, bhdFautes:[0,0], bhdM2Fautes:0, bhdM2Op:null, bhdM2OpSol:false});
+  test.qId='bonhomme-deplacer';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('bhd'); renderBhdTest();
+}
+function ctxBhd(q){
+  const el=$('bhd-r'), v=bhrLu(el), r=q.a+q.b, et=test.bhdEt||0;
+  let c='L’élève calcule la somme de deux entiers relatifs non nuls compris entre −5 et 5 : '+bhrEcrit(q)+' = ?, en DÉPLAÇANT LUI-MÊME un bonhomme sur un axe gradué de −10 à 10. '
+    +'Le bonhomme part de 0 ; l’élève le déplace du premier nombre et valide (s’il se trompe, le bonhomme revient au départ), puis du second nombre à partir de là (s’il se trompe, le bonhomme revient au bout du premier déplacement), puis il écrit le résultat. Un nombre positif fait AVANCER (vers la droite), un nombre négatif fait RECULER (vers la gauche). '
+    +'Étape en cours : '+(et===0?'le déplacement du premier nombre, '+bhrFmt(q.a)+', à partir de 0':et===1?'le déplacement du second nombre, '+bhrFmt(q.b)+', à partir de '+bhrFmt(q.a):'l’écriture du résultat')+'. '
+    +'Réponses attendues, STRICTEMENT SECRÈTES : le bonhomme arrive en '+bhrFmt(q.a)+' puis en '+bhrFmt(r)+' ; le résultat est '+bhrFmt(r)+'. '
+    +'Puis (méthode 2, à l’étape du résultat) il refait le même calcul par la RÈGLE : même signe → on additionne les nombres sans leur signe, signes différents → on soustrait le plus grand et le plus petit ; on met au résultat le signe du plus fort. Il choisit « même signe / signes différents », « additionner / soustraire », écrit le bon des deux calculs, choisit le signe et écrit le résultat. '
+    +'Ne donne ni la graduation d’arrivée ni le résultat : rappelle le sens du déplacement, le nombre de pas, ou la règle.';
+  if(et>=2 && v!=='' && v!==String(r)) c+=' Il a écrit '+v+', ce qui est faux.';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : LA RÈGLE — SOMME D'UN RELATIF ET DE ±100 ==================
+   (identifiant « relatifs-regle-cent », kind « bhg », thème 1 — Calcul mental)
+   Demandé par Turquet en novembre 2026 : « un exercice comme le 1.10
+   uniquement avec la 2ème méthode, en prenant un nombre entre 1 et 10 en
+   valeur absolue et un nombre égal à 100 en valeur absolue ». Pas de
+   bonhomme : un axe de −10 à 10 ne porte pas 100. Les lignes, les cases et
+   leurs juges sont CEUX de la méthode 2 du 1.10 (bhdM2HTML, bhdJugerM2,
+   bhdChoisirOp — mêmes identifiants bhd-m2…), dessinés dans #bhgHost : les
+   deux écrans vident l'hôte de l'autre. Chaque case est corrigée dès
+   qu'elle est remplie ; « Vérifier » juge le tout. La question ne vaut son
+   point que si tout est juste ; les cases corrigées en route sont relevées
+   (test.bhdM2Fautes), pas retranchées. ±100 tombe en premier ou en second
+   terme, au hasard ; la somme n'est jamais nulle.
+   Les QUATRE CAS DE SIGNES s'ALTERNENT (Turquet, novembre 2026 : « il faut
+   alterner les 4 cas + + ; + fort − ; − fort + ; − − ») : 100 et un positif,
+   100 et un négatif, −100 et un positif, −100 et un négatif. L'ordre des
+   quatre cas est battu une fois par séance (BHG_CAS, posé par startBhg),
+   puis repris en boucle : la question i prend le cas BHG_CAS[i % 4] — deux
+   questions voisines n'ont jamais les mêmes signes, et chaque bloc de quatre
+   les contient tous. distincte() rappelle la fabrique avec le même i : un
+   nouveau tirage garde son cas. */
+let BHG_CAS=[0,1,2,3];
+function bhgCas(x){ const c=Math.abs(x.a)===100?x.a:x.b, p=c===x.a?x.b:x.a; return (c<0?2:0)+(p<0?1:0); }
+function bhgGen(_, i){
+  const cas=(typeof i==='number')?BHG_CAS[i%4]:rand(0,3);
+  const c=cas<2?100:-100, p=rand(1,10)*(cas%2?-1:1);
+  return Math.random()<.5?{a:c,b:p}:{a:p,b:c};
+}
+function renderBhgTest(){
+  const q=bhdQ(); test.locked=false;
+  const autre=$('bhdHost'); if(autre) autre.innerHTML='';
+  $('bhgIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagBhg').innerHTML=modeTagHTML();
+  $('bhgLiveScore').textContent=test.score;
+  $('bhgFb').textContent=''; $('bhgFb').className='mp-feedback';
+  $('bhgHost').innerHTML='<div class="bhd-m2" id="bhdM2" style="margin-top:0;padding-top:0;border-top:0">'+bhdM2HTML(q,true)+'</div>';
+  $('bhgActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkBhgAnswer()">Vérifier</button>';
+  bhdBrancherCase();
+}
+function checkBhgAnswer(live){
+  if(test.locked) return;
+  if(live) return;   /* chaque case a son juge immédiat (bhdJugerM2), dans tous les modes */
+  const q=bhdQ(), d=bhdM2Data(q), r=q.a+q.b, cal=d.meme?d.gd+d.pt:d.gd-d.pt;
+  const cases=[{id:'bhd-m2s', bon:d.meme?'meme':'diff'},
+    {id:'bhd-m2o', bon:d.meme?'add':'sub'},
+    {id:'bhd-m2c', bon:String(cal), lib:String(cal)},
+    {id:'bhd-m2g', bon:r<0?'-':'+'},
+    {id:'bhd-m2r', bon:String(r), lib:bhrFmt(r)}];
+  if(!test.bhdM2Op){
+    /* aucun calcul choisi : la page écrit le bon, en vert, et sa case vide recevra la correction */
+    test.bhdM2Op=d.meme?'add':'sub'; test.bhdM2OpSol=true;
+    const l=$('bhdM2Calc'); if(l) l.innerHTML=bhdM2CalcHTML(q);
+  }
+  const lu=function(el){ return !el?'':(el.tagName==='SELECT'?el.value:bhrLu(el)); };
+  const subs=[];
+  cases.forEach(function(c){ const el=$(c.id); if(!el) return; const v=lu(el); subs.push({c:c, el:el, vide:v==='', ok:v===c.bon}); });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  subs.forEach(function(s){ corrChoix(s.el, s.c.lib!=null?s.c.lib:s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('bhgFb','bhgActions','checkBhgAnswer','bhgHost'); return; }
+  test.locked=true;
+  const m2fb=$('bhdM2Fb'); if(m2fb){ m2fb.textContent=''; m2fb.className='bhd-m2fb'; }
+  if(allOk) test.score++; $('bhgLiveScore').textContent=test.score;
+  if(allOk){
+    $('bhgFb').textContent=pick(['Bravo !','Parfait !','Excellent !','Très bien !'])+' '+bhrEcrit(q)+' = '+bhrFmt(r)+'.';
+    $('bhgFb').className='mp-feedback good';
+  } else {
+    const pq=d.meme?'Les deux nombres sont de même signe : on additionne '+d.gd+' + '+d.pt+' = '+cal
+      :'Les deux nombres sont de signes différents : on soustrait '+d.gd+' − '+d.pt+' = '+cal;
+    $('bhgFb').textContent=msgAvecVides(subs, pq+', et on met le signe du plus fort, '+(r<0?'−':'+')+' : '+bhrEcrit(q)+' = '+bhrFmt(r)+'.');
+    $('bhgFb').className='mp-feedback bad';
+  }
+  const r2=$('bhd-m2r'), d2=(r2&&!r2.classList.contains('sol')&&bhrLu(r2)!=='')?bhrFmt(parseInt(bhrLu(r2),10)||0):'?';
+  test.answers.push({...(ptsExo()||{}), correct:allOk, q:bhrEcrit(q), answer:bhrFmt(r),
+    given:d2+(test.bhdM2Fautes?' ('+test.bhdM2Fautes+' case'+(test.bhdM2Fautes>1?'s':'')+' corrigée'+(test.bhdM2Fautes>1?'s':'')+' en cours de route)':'')});
+  const last=test.idx===test.questions.length-1;
+  $('bhgActions').innerHTML='<button class="btn btn-primary" id="bhgNext" onclick="nextBhgQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('bhgNext'); if(nb) nb.focus();
+}
+function nextBhgQuestion(){
+  if(test.idx<test.questions.length-1){ test.idx++; test.bhdM2Fautes=0; test.bhdM2Op=null; test.bhdM2OpSol=false; renderBhgTest(); autoSave(); }
+  else finishTest();
+}
+async function startBhg(){
+  if(!currentEleve){ accueil(); return; }
+  BHG_CAS=[0,1,2,3]; for(let k=3;k>0;k--){ const j=rand(0,k), t=BHG_CAS[k]; BHG_CAS[k]=BHG_CAS[j]; BHG_CAS[j]=t; }
+  const qs=distinctes(dmNbQuestions(BHR_NB), bhgGen);
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'bhg', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false, bhdM2Fautes:0, bhdM2Op:null, bhdM2OpSol:false});
+  test.qId='relatifs-regle-cent';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('bhg'); renderBhgTest();
+}
+function ctxBhg(q){
+  const el=$('bhd-m2r'), v=bhrLu(el), r=q.a+q.b;
+  let c='L’élève calcule la somme de deux entiers relatifs, l’un de 1 à 10 sans son signe, l’autre égal à +100 ou −100 : '+bhrEcrit(q)+' = ?, par la RÈGLE (sans axe gradué) : '
+    +'même signe → on additionne les nombres sans leur signe, signes différents → on soustrait le plus grand et le plus petit ; on met au résultat le signe du plus fort (celui qui a le plus grand nombre sans son signe, ici toujours 100). '
+    +'Il choisit « même signe / signes différents », « additionner / soustraire », clique sur le bon des deux calculs et l’écrit, choisit le signe et écrit le résultat. Chaque case est corrigée dès qu’elle est remplie. '
+    +'Réponse attendue, STRICTEMENT SECRÈTE : '+bhrEcrit(q)+' = '+bhrFmt(r)+'. '
+    +'Ne donne ni le résultat ni le calcul : rappelle la règle, demande de comparer les signes ou de chercher le plus fort.';
+  if(v!=='' && v!==String(r)) c+=' Il a écrit '+v+' au résultat, ce qui est faux.';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : LE BON SCHÉMA DU BONHOMME — SOMME DE DEUX RELATIFS ========
+   (identifiant « bonhomme-schema », kind « bhs », thème 1 — Calcul mental)
+   Demandé par Turquet en novembre 2026, à la suite du 1.10 : « plusieurs
+   schémas montrant des déplacements du bonhomme avec les deux flèches ;
+   l'élève doit trouver le bon schéma, et ensuite donner le résultat ».
+     1. QUATRE schémas (A, B, C, D) : chacun un axe de −10 à 10, deux flèches
+        (vert sarcelle si elle avance, orange si elle recule) et le bonhomme
+        à l'arrivée. Les flèches ne portent PAS leur nombre : l'élève lit le
+        sens et la longueur. Il clique un schéma, puis « Valider le schéma » ;
+        faux, le schéma se barre en rouge et montre ce qu'il représente, et
+        l'élève choisit de nouveau (à la seconde erreur, la page dit les deux
+        déplacements attendus) ;
+     2. le bon schéma trouvé, ses flèches portent leurs nombres et la case du
+        résultat s'ouvre.
+   LES PIÈGES : un signe inversé (a + (−b) ou −a + b) TOUJOURS, une flèche
+   d'un pas trop longue ou trop courte TOUJOURS — la couleur dit le sens, il
+   faut compter pour la longueur —, et un troisième tiré parmi les restes
+   (−a + (−b) compris). Jamais b + a : il arrive au même point, et le
+   distinguer de a + b n'est pas l'objet de l'exercice. Les quatre schémas
+   et la place du bon sont tirés avec la question (q.opts, q.bon — hors de
+   la clé de distinctes() : deux fois la même somme reste un doublon).
+   La note ne compte que la case du résultat, comme au 1.10 ; les schémas
+   faux sont relevés dans la copie (given). L'état de la question vit sur
+   test (bhsEt : 0 ou 1 ; bhsChoix ; bhsFautes, les schémas déjà refusés) :
+   la pause le range, la reprise le redessine. */
+const BHS_LETTRES=['A','B','C','D'];
+function bhsQ(){ return test.questions&&test.questions[test.idx]; }
+function bhsCle(p){ return p[0]+','+p[1]; }
+function bhsGen(){
+  const a=bhrNz(), b=bhrNz();
+  const bonne=function(p){ return p[0]!==0 && p[1]!==0 && Math.abs(p[0])<=5 && Math.abs(p[1])<=5; };
+  const signes=[[a,-b],[-a,b]];
+  const longueurs=[[a,b+1],[a,b-1],[a+1,b],[a-1,b]].filter(bonne);
+  const pris=[bhsCle([a,b]), bhsCle([b,a])], pieges=[];   /* jamais b + a : quand b = −a, −a + (−b) l'est */
+  const prendre=function(liste){
+    const l=liste.filter(function(p){ return pris.indexOf(bhsCle(p))<0; });
+    if(!l.length) return;
+    const p=l[Math.floor(Math.random()*l.length)]; pris.push(bhsCle(p)); pieges.push(p);
+  };
+  prendre(signes); prendre(longueurs);
+  prendre(signes.concat(longueurs,[[-a,-b]]));
+  const opts=[[a,b]].concat(pieges);
+  for(let i=opts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=opts[i]; opts[i]=opts[j]; opts[j]=t; }
+  let bon=0; opts.forEach(function(p,i){ if(p[0]===a && p[1]===b) bon=i; });
+  return {a:a, b:b, opts:opts, bon:bon};
+}
+function bhsBuildQuestions(){ return distinctes(dmNbQuestions(BHR_NB), function(){ return bhsGen(); }); }
+function bhsEcrit(p){ return bhrEcrit({a:p[0], b:p[1]}); }
+/* un schéma : l'axe, les deux flèches sous l'axe, le bonhomme à l'arrivée.
+   montrer : les flèches portent leur nombre */
+function bhsSVG(p, montrer){
+  const Y=96, y=140, P1=34, P2=74, a=p[0], s=p[0]+p[1], t=[];
+  const X=bhrX;
+  t.push('<line x1="30" y1="'+Y+'" x2="972" y2="'+Y+'" stroke="var(--ink)" stroke-width="2.5"/>');
+  t.push('<path d="M972 '+(Y-7)+' L984 '+Y+' L972 '+(Y+7)+' Z" fill="var(--ink)"/>');
+  for(let n=BHR_MIN;n<=BHR_MAX;n++){
+    const x=X(n), h=n%5===0?10:7;
+    t.push('<line x1="'+x+'" y1="'+(Y-h)+'" x2="'+x+'" y2="'+(Y+h)+'" stroke="var(--ink)" stroke-width="'+(n===0?3:1.8)+'"/>');
+    t.push('<text x="'+x+'" y="'+(Y+30)+'" text-anchor="middle" font-size="'+(n===0?27:24)+'" font-weight="'+(n===0?800:700)+'" fill="'+(n===0?'var(--ink)':'var(--ink-soft)')+'">'+bhrFmt(n)+'</text>');
+  }
+  const fleche=function(de,ar,prof,lab){
+    const d=ar-de, x1=X(de), x2=X(ar), sg=Math.sign(d), c=d>0?'var(--bhr-av)':'var(--bhr-rc)';
+    t.push('<path d="M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y+prof)+' '+x2+' '+y+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>');
+    t.push('<path d="M'+x2+' '+(y-1)+' L'+(x2-sg*13)+' '+(y+3)+' L'+(x2-sg*4)+' '+(y+13)+' Z" fill="'+c+'"/>');
+    if(montrer) t.push('<text x="'+(lab?lab.x:(x1+x2)/2)+'" y="'+(lab?lab.y:y+prof/2+24)+'" text-anchor="middle" font-size="24" font-weight="800" fill="'+c+'">'+(d>0?'+'+d:bhrFmt(d))+'</text>');
+  };
+  const sg=Math.sign(a), retour=Math.sign(p[1])!==sg;
+  fleche(0,a,P1,retour?{x:X(a)+sg*30, y:y+24}:null);
+  fleche(a,s,P2,null);
+  t.push('<g transform="translate('+X(s).toFixed(2)+' '+(Y-2)+') scale(.85)">'
+    +'<path d="M-11 -70 Q0 -84 11 -70 Z" fill="var(--blue)"/>'
+    +'<rect x="4" y="-72" width="13" height="4" rx="2" fill="var(--blue)"/>'
+    +'<circle cx="0" cy="-62" r="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>'
+    +'<circle cx="4" cy="-63" r="1.8" fill="var(--ink)"/>'
+    +'<line x1="0" y1="-52" x2="0" y2="-24" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'<line x1="0" y1="-46" x2="-7.7" y2="-31.8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
+    +'<line x1="0" y1="-46" x2="7.7" y2="-31.8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
+    +'<line x1="0" y1="-24" x2="6.8" y2="-2" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'<line x1="0" y1="-24" x2="-6.8" y2="-2" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'
+    +'</g>');
+  return '<svg viewBox="0 0 1000 222" aria-hidden="true" font-family="Nunito, system-ui, sans-serif">'+t.join('')+'</svg>';
+}
+function bhsCartes(){
+  const q=bhsQ(), g=$('bhsGrille'); if(!q || !g) return;
+  const fini=test.bhsEt>=1, fautes=test.bhsFautes||[];
+  g.innerHTML=q.opts.map(function(p,i){
+    const faux=fautes.indexOf(i)>=0, juste=fini && i===q.bon, sel=!fini && test.bhsChoix===i;
+    const cl='bhs-carte'+(sel?' bhs-sel':'')+(juste?' bhs-juste':'')+(faux?' bhs-faux':'')+(fini && !juste && !faux?' bhs-eteint':'');
+    const note=faux?'<span class="bhs-note">'+bhsEcrit(p)+'</span>':(juste?'<span class="bhs-note bhs-note-ok">✓ '+bhsEcrit(p)+'</span>':'');
+    return '<button type="button" class="'+cl+'" id="bhs-c'+i+'" onclick="bhsChoisir('+i+')" aria-pressed="'+(sel||juste?'true':'false')+'"'
+      +((fini || faux)?' aria-disabled="true"':'')+' aria-label="schéma '+BHS_LETTRES[i]+(faux?', refusé : il montre '+bhsEcrit(p):'')+'">'
+      +'<span class="bhs-lettre">'+BHS_LETTRES[i]+'</span>'+note+bhsSVG(p, faux||juste)+'</button>';
+  }).join('');
+}
+function bhsChoisir(i){
+  if(test.locked || test.bhsEt>=1 || (test.bhsFautes||[]).indexOf(i)>=0) return;
+  test.bhsChoix=i; bhsCartes();
+  const f=$('bhsFb'); if(f && f.classList.contains('bad')){ f.textContent=''; f.className='mp-feedback'; }
+  const c=$('bhs-c'+i); if(c){ try{ c.focus(); }catch(e){} }
+  autoSave();
+}
+function bhsConsigne(){
+  const c=$('bhsConsigne'), q=bhsQ(); if(!c || !q) return;
+  c.innerHTML=test.bhsEt>=1
+    ? '<b>2.</b> Le bon schéma est trouvé. Écris le résultat de la somme.'
+    : '<b>1.</b> Quel schéma montre les déplacements du bonhomme pour <b>'+bhrEcrit(q)+'</b> ? Clique dessus, puis sur « Valider le schéma ».';
+}
+function bhsLigneHTML(q){
+  return '<span class="bhr-calc">'+bhrEcrit(q)+' =</span>'
+    +(test.bhsEt>=1?'<input class="bhr-in" id="bhs-r" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-pave-plus="+" aria-label="résultat de la somme, avec son signe">'
+                   :'<span class="bhd-attente" aria-hidden="true">?</span>');
+}
+function bhsBoutons(){
+  const act=$('bhsActions'); if(!act) return;
+  act.innerHTML=(test.bhsEt>=1
+    ? '<button class="btn btn-primary" type="button" onclick="checkBhsAnswer()">Vérifier</button>'
+    : '<button class="btn btn-primary" type="button" id="bhsValBtn" onclick="bhsValider()">Valider le schéma</button>');
+}
+function bhsBrancherCase(){
+  const el=$('bhs-r'); if(!el) return;
+  el.addEventListener('input',function(){ if(isSoutien()) checkBhsAnswer(true); autoSave(); });
+  el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); checkBhsAnswer(); } });
+}
+function bhsValider(){
+  const q=bhsQ(); if(!q || test.locked || test.bhsEt>=1) return;
+  const fb=$('bhsFb'), i=test.bhsChoix;
+  if(i==null || i<0){ fb.textContent='Clique d’abord sur le schéma que tu choisis.'; fb.className='mp-feedback bad'; return; }
+  const L=BHS_LETTRES[i];
+  if(i===q.bon){
+    test.bhsEt=1; bhsCartes(); bhsConsigne(); bhsBoutons();
+    $('bhsLigne').innerHTML=bhsLigneHTML(q); bhsBrancherCase();
+    fb.textContent='Oui ! Le schéma '+L+' montre '+bhrEcrit(q)+' : '+bhrPas(q.a)+', puis '+bhrPas(q.b)+'.'; fb.className='mp-feedback good';
+    const c=$('bhs-r'); if(c){ try{ c.focus(); }catch(e){} }
+    autoSave(); return;
+  }
+  test.bhsFautes=(test.bhsFautes||[]).concat([i]); test.bhsChoix=null;
+  const p=q.opts[i];
+  let m='Non : le schéma '+L+' montre '+bhsEcrit(p)+', pas '+bhrEcrit(q)+'. Regarde le sens et la longueur de chaque flèche.';
+  if(test.bhsFautes.length>=2) m+=' Pour '+bhrEcrit(q)+', la première flèche part de 0 : '+bhrPas(q.a)+' ; puis la seconde : '+bhrPas(q.b)+'.';
+  bhsCartes();
+  fb.textContent=m; fb.className='mp-feedback bad';
+  autoSave();
+}
+function renderBhsTest(){
+  const q=bhsQ(); test.locked=false;
+  if(test.bhsEt==null){ test.bhsEt=0; test.bhsChoix=null; test.bhsFautes=[]; }
+  if(!Array.isArray(test.bhsFautes)) test.bhsFautes=[];
+  $('bhsIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagBhs').innerHTML=modeTagHTML();
+  $('bhsLiveScore').textContent=test.score;
+  $('bhsFb').textContent=''; $('bhsFb').className='mp-feedback';
+  $('bhsHost').innerHTML='<p class="bhd-consigne" id="bhsConsigne"></p>'
+    +'<div class="bhs-grille" id="bhsGrille"></div>'
+    +'<div class="bhr-ligne" id="bhsLigne">'+bhsLigneHTML(q)+'</div>';
+  bhsCartes(); bhsConsigne(); bhsBoutons(); bhsBrancherCase();
+}
+function checkBhsAnswer(live){
+  if(test.locked || test.bhsEt<1) return;
+  const q=bhsQ(), cases=[{id:'bhs-r', bon:String(q.a+q.b)}];
+  if(live){
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      const v=bhrLu(el); if(v==='') return;
+      el.classList.add(v===c.bon?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id), v=bhrLu(el);
+    return {c:c, el:el, vide:v==='', ok:v===c.bon}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  const donne=subs[0].vide?'?':bhrFmt(parseInt(bhrLu(subs[0].el),10)||0);
+  subs.forEach(function(s){ corrChoix(s.el, bhrFmt(parseInt(s.c.bon,10)), s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('bhsFb','bhsActions','checkBhsAnswer','bhsHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('bhsLiveScore').textContent=test.score;
+  const r=q.a+q.b;
+  if(allOk){
+    $('bhsFb').textContent=pick(['Bravo !','Parfait !','Excellent !','Très bien !'])+' Le bonhomme arrive en '+bhrFmt(r)+'.';
+    $('bhsFb').className='mp-feedback good';
+  } else {
+    $('bhsFb').textContent=msgAvecVides(subs, 'Sur le bon schéma, la seconde flèche arrive sur la graduation '+bhrFmt(r)+' : '+bhrEcrit(q)+' = '+bhrFmt(r)+'.');
+    $('bhsFb').className='mp-feedback bad';
+  }
+  const nf=(test.bhsFautes||[]).length;
+  test.answers.push({...(ptsExo()||{}), correct:allOk, q:bhrEcrit(q), answer:bhrFmt(r),
+    given:donne+(nf?' ('+nf+' schéma'+(nf>1?'s':'')+' faux avant le bon)':' (bon schéma du premier coup)')});
+  const last=test.idx===test.questions.length-1;
+  $('bhsActions').innerHTML='<button class="btn btn-primary" id="bhsNext" onclick="nextBhsQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('bhsNext'); if(nb) nb.focus();
+}
+function nextBhsQuestion(){
+  if(test.idx<test.questions.length-1){ test.idx++; test.bhsEt=0; test.bhsChoix=null; test.bhsFautes=[]; renderBhsTest(); autoSave(); }
+  else finishTest();
+}
+async function startBhs(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=bhsBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'bhs', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false, bhsEt:0, bhsChoix:null, bhsFautes:[]});
+  test.qId='bonhomme-schema';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('bhs'); renderBhsTest();
+}
+function ctxBhs(q){
+  const el=$('bhs-r'), v=bhrLu(el), r=q.a+q.b, et=test.bhsEt||0;
+  let c='L’élève calcule la somme de deux entiers relatifs non nuls compris entre −5 et 5 : '+bhrEcrit(q)+' = ?. '
+    +'Quatre schémas A, B, C, D lui sont montrés : chacun est un axe gradué de −10 à 10 avec deux flèches sans nombre (verte si le bonhomme avance, orange s’il recule) partant de 0, et le bonhomme à l’arrivée. Un seul montre '+bhrEcrit(q)+' ; les autres ont un signe inversé ou une flèche d’une mauvaise longueur. '
+    +'Il doit d’abord choisir le bon schéma, puis écrire le résultat. '
+    +'Étape en cours : '+(et===0?'le choix du schéma':'l’écriture du résultat')+'. '
+    +'Réponses attendues, STRICTEMENT SECRÈTES : le bon schéma est le '+BHS_LETTRES[q.bon]+' ; le résultat est '+bhrFmt(r)+'. '
+    +'Ne donne ni la lettre du bon schéma ni le résultat : rappelle que la première flèche part de 0 et a la longueur du premier nombre, que la seconde part du bout de la première, et que le sens dépend du signe.';
+  if(et>=1 && v!=='' && v!==String(r)) c+=' Il a écrit '+v+', ce qui est faux.';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : MULTIPLIER DEUX RELATIFS, LA RÈGLE DES SIGNES ==============
+   (identifiant « multiplier-relatifs », kind « mrl », thème 7 — Calcul littéral)
+   Demandé par Turquet en septembre 2026, d'après une fiche papier — la sœur de
+   {additionner-relatifs} (7.1). En tête, la règle : pour MULTIPLIER,
+   c'est la règle des signes, jamais « le signe du plus fort » (l'erreur
+   inverse de celle du 7.1). Puis la règle des signes à compléter, les quatre
+   cas (+)×(+), (+)×(−), (−)×(+), (−)×(−). Puis, pour une même paire de
+   chiffres, les QUATRE produits (+a)×(+b), (+a)×(−b), (−a)×(+b), (−a)×(−b) :
+   le signe du résultat, puis le résultat final.
+
+   LES NOMBRES ONT UN SEUL CHIFFRE, JAMAIS ZÉRO (consigne de Turquet). Deux
+   chiffres égaux sont permis, à la différence du 7.1 : un produit n'est
+   jamais nul, (−3)×(+3) = −9 a bien un signe. Les paires sont distinctes d'une
+   page à l'autre. Le bouton des tables de multiplication est proposé : le
+   résultat final EST un produit de table (demande de Turquet).
+
+   ON RANGE LES DEUX CHIFFRES, JAMAIS LES RÉPONSES : mrlLignes recalcule
+   produits, signes et résultats dans la fonction même qui corrige. */
+const MRL_NB=3;
+const MRL_SIGNES=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function mrlS(s){ return s>0?'+':'−'; }
+function mrlGen(pris){
+  for(let essai=0; essai<200; essai++){
+    const a=1+Math.floor(Math.random()*9), b=1+Math.floor(Math.random()*9);
+    /* (3, 7) et (7, 3) posent les quatre mêmes produits : la clé est la
+       paire NON ORDONNÉE */
+    const cle=Math.min(a,b)+'-'+Math.max(a,b);
+    if(pris.indexOf(cle)>=0) continue;
+    pris.push(cle);
+    return {a:a, b:b};
+  }
+  return {a:3, b:2};
+}
+function mrlBuildQuestions(){ const qs=[], pris=[]; for(let i=0;i<MRL_NB;i++) qs.push(mrlGen(pris)); return qs; }
+/* Les quatre produits d'une page, et ce que chaque case attend. */
+function mrlLignes(q){
+  return MRL_SIGNES.map(function(sg,i){
+    const r=(sg[0]*q.a)*(sg[1]*q.b);
+    return { i:i, sa:sg[0], sb:sg[1], r:r,
+      expr:'('+mrlS(sg[0])+q.a+') × ('+mrlS(sg[1])+q.b+')',
+      signe:r>0?'+':'-', abs:q.a*q.b };
+  });
+}
+function mrlCases(q){
+  const cs=[{id:'mrl-regle', bon:'signes', kind:'sel'}];
+  MRL_SIGNES.forEach(function(sg,i){ cs.push({id:'mrl-rs-'+i, bon:sg[0]===sg[1]?'+':'-', kind:'sel', rs:sg}); });
+  mrlLignes(q).forEach(function(l){
+    cs.push({id:'mrl-sg-'+l.i, bon:l.signe, kind:'sel', l:l});
+    cs.push({id:'mrl-r-'+l.i, bon:relMoins(l.r), kind:'nb', l:l});
+  });
+  return cs;
+}
+/* « 6 », « +6 », « (+6) », « -6 », « −6 », « (−6) » : le + est facultatif,
+   les parenthèses aussi — c'est ainsi qu'est écrit le produit lui-même. */
+function mrlLit(v){
+  let t=String(v==null?'':v).replace(/\s+/g,'').replace(/[−–—]/g,'-');
+  const m=/^\((.*)\)$/.exec(t); if(m) t=m[1];
+  if(!/^[+-]?\d+$/.test(t)) return null;
+  return parseInt(t,10);
+}
+function mrlJuste(c, el){
+  if(!el) return false;
+  if(c.kind==='nb'){ const n=mrlLit(el.value); return n!==null && n===c.l.r; }
+  return el.value===c.bon;
+}
+function renderMrlTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('mrlIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagMrl').innerHTML=modeTagHTML();
+  $('mrlLiveScore').textContent=test.score;
+  $('mrlFeedback').textContent=''; $('mrlFeedback').className='mp-feedback';
+  $('mrlActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkMrlAnswer()">Vérifier</button>';
+  const vide='<option value="" selected disabled>?</option>';
+  const signes='<option value="+">+</option><option value="-">−</option>';
+  let h='<div class="rel-regle"><span>Quand on multiplie des relatifs, pour trouver le signe du résultat :</span>'
+    +'<select class="plc-sel" id="mrl-regle" aria-label="la règle du signe">'+vide
+    +'<option value="fort">on utilise le signe du plus fort</option>'
+    +'<option value="signes">on utilise la règle des signes</option></select></div>'
+    +'<div class="rel-lignes">'
+    +'<div class="rel-bloc"><div class="rel-l"><span class="rel-lib">Complète la règle des signes :</span></div>';
+  MRL_SIGNES.forEach(function(sg,i){
+    h+='<div class="rel-l"><span class="rel-expr">('+mrlS(sg[0])+') × ('+mrlS(sg[1])+') =</span>'
+      +'<select class="plc-sel" id="mrl-rs-'+i+'" aria-label="le signe du produit">'+vide+signes+'</select></div>';
+  });
+  h+='</div>';
+  mrlLignes(q).forEach(function(l){
+    h+='<div class="rel-bloc">'
+      +'<div class="rel-l"><span class="rel-lib">Le signe du résultat de</span><span class="rel-expr">'+esc(l.expr)+'</span><span class="rel-lib">:</span>'
+        +'<select class="plc-sel" id="mrl-sg-'+l.i+'" aria-label="le signe du résultat">'+vide+signes+'</select></div>'
+      +'<div class="rel-l"><span class="rel-lib">Le résultat final est :</span><span class="rel-expr">'+esc(l.expr)+' =</span>'
+        +'<input class="rel-in" id="mrl-r-'+l.i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="le résultat"></div>'
+      +'</div>';
+  });
+  h+='</div>';
+  $('mrlHost').innerHTML=h;
+  mrlCases(q).forEach(function(c){ const el=$(c.id); if(!el) return;
+    el.addEventListener(c.kind==='nb'?'input':'change', function(){ if(isSoutien()) checkMrlAnswer(true);
+      clearTimeout(test.mrlSave); test.mrlSave=setTimeout(autoSave,1000); });
+    if(c.kind==='nb') el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); checkMrlAnswer(); } });
+  });
+}
+/* Le pourquoi, dit sur la PREMIÈRE case fausse : la règle appliquée à ce
+   produit-là, plutôt que la règle récitée. */
+function mrlPourquoi(q, subs){
+  const regle=subs.find(function(s){ return s.c.id==='mrl-regle' && !s.ok && !s.vide; });
+  if(regle) return 'Pour MULTIPLIER des relatifs, on utilise la règle des signes — le signe du plus fort sert à additionner.';
+  const rs=subs.find(function(s){ return s.c.rs && !s.ok && !s.vide; });
+  if(rs) return 'La règle des signes : deux signes PAREILS donnent +, deux signes CONTRAIRES donnent −. Donc ('+mrlS(rs.c.rs[0])+') × ('+mrlS(rs.c.rs[1])+') = ('+(rs.c.bon==='+'?'+':'−')+').';
+  const f=subs.find(function(s){ return s.c.l && !s.ok && !s.vide; });
+  if(!f) return '';
+  const l=f.c.l;
+  return 'Dans '+l.expr+', les signes sont '+(l.sa===l.sb?'pareils : le résultat est positif. ':'contraires : le résultat est négatif. ')
+    +'Puis on multiplie sans les signes : '+q.a+' × '+q.b+' = '+l.abs+'. Donc '+l.expr+' = '+relMoins(l.r)+'.';
+}
+function checkMrlAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx];
+  const cases=mrlCases(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      if(String(el.value).trim()==='') return;
+      el.classList.add(mrlJuste(c,el)?'ok':'bad');
+    });
+    return;
+  }
+  const subs=cases.map(function(c){ const el=$(c.id);
+    return {c:c, el:el, ok:mrlJuste(c,el), vide:!el || String(el.value).trim()===''}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  /* chaque case a son verdict : une case juste ne rougit pas pour sa voisine,
+     et une case vide reçoit la correction en vert (corrChoix) */
+  subs.forEach(function(s){ corrChoix(s.el, s.c.bon, s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('mrlFeedback','mrlActions','checkMrlAnswer','mrlHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('mrlLiveScore').textContent=test.score;
+  if(allOk){ $('mrlFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('mrlFeedback').className='mp-feedback good'; }
+  else { $('mrlFeedback').textContent=msgAvecVides(subs, mrlPourquoi(q, subs)); $('mrlFeedback').className='mp-feedback bad'; }
+  const lignes=mrlLignes(q);
+  test.answers.push({...(ptsExo()||{}),correct:allOk,
+    q:lignes.map(function(l){ return l.expr; }).join(' ; '),
+    answer:lignes.map(function(l){ return l.expr+' = '+relMoins(l.r); }).join(' ; '),
+    given:lignes.map(function(l){ const el=$('mrl-r-'+l.i), v=el?String(el.value).trim():'';
+      return l.expr+' = '+(v||'?'); }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  $('mrlActions').innerHTML='<button class="btn btn-primary" id="mrlNext" onclick="nextMrlQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('mrlNext'); if(nb) nb.focus();
+}
+function nextMrlQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderMrlTest(); autoSave(); } else finishTest(); }
+function startMrl(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=mrlBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'mrl', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='multiplier-relatifs';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('mrl'); renderMrlTest();
+}
+function ctxMrl(q){
+  const lignes=mrlLignes(q);
+  const faux=mrlCases(q).filter(function(c){ const el=$(c.id); return el && String(el.value).trim()!=='' && !mrlJuste(c,el); }).length;
+  let c='L’élève multiplie deux nombres relatifs à un chiffre, '+q.a+' et '+q.b+', avec les quatre combinaisons de signes : '
+   +lignes.map(function(l){ return l.expr; }).join(' ; ')+'. '
+   +'En tête de page, il choisit la règle qui donne le signe du résultat (« le signe du plus fort » ou « la règle des signes »), '
+   +'puis il complète la règle des signes : (+) × (+), (+) × (−), (−) × (+), (−) × (−). '
+   +'Puis, pour chaque produit, deux cases : le signe du résultat, et le résultat final. '
+   +'Réponses attendues, STRICTEMENT SECRÈTES : la règle est la règle des signes ; '
+   +lignes.map(function(l){ return l.expr+' = '+relMoins(l.r); }).join(' ; ')+'. '
+   +'Méthode enseignée : deux signes pareils donnent un produit positif, deux signes contraires un produit négatif ; '
+   +'puis on multiplie les deux nombres sans leur signe (une table de multiplication). '
+   +'L’erreur classique est d’appliquer « le signe du plus fort » de l’addition à une multiplication : (−3) × (−2) n’est pas négatif.';
+  if(faux) c+=' Il s’est trompé sur '+faux+' case(s).';
+  return {nombre:'', contexte:c};
+}
+
+/* ===== EXERCICE : SOMME ET PRODUIT DE DEUX RELATIFS =========================
+   (identifiant « calcul-itere », kind « cit », 7.4, thème Calcul littéral)
+   Demandé par Turquet en septembre 2026 : des nombres à UN chiffre, jamais
+   zéro, et l'on ALTERNE somme et produit. Le premier jet enchaînait les
+   calculs (chaque résultat devenait le départ du suivant) : « quand je disais
+   alterné, c'était en ayant des calculs disjoints ». Les calculs sont donc
+   INDÉPENDANTS, et ce sont des RELATIFS (réponse de Turquet) : pour une même
+   paire, la somme puis le produit, côte à côte — l'élève change de règle à
+   chaque ligne, le signe du plus fort puis la règle des signes. L'identifiant
+   reste « calcul-itere » : un identifiant ne se renomme jamais.
+
+   Quatre paires par page, une pour chaque combinaison de signes (+,+), (+,−),
+   (−,+), (−,−), dans un ordre tiré. Les deux chiffres d'une paire sont
+   DIFFÉRENTS : avec −3 et +3, la somme vaut 0, et « le plus fort » n'existe
+   pas. Trois pages, huit cases chacune, barème 24.
+
+   ON RANGE LES PAIRES, JAMAIS LES RÉPONSES : citLignes recalcule sommes et
+   produits dans la fonction même qui corrige. Les réponses se lisent comme au
+   7.1 (relLit) : « 2 », « +2 », « -2 », « −2 ». */
+const CIT_NB=3, CIT_PAIRES=4;
+const CIT_SIGNES=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function citGen(){
+  const ordre=CIT_SIGNES.slice().sort(function(){ return Math.random()-0.5; });
+  const pris=[], p=[];
+  for(let k=0;k<CIT_PAIRES;k++){
+    let x, y, essai=0;
+    do{ x=rand(1,9); y=rand(1,9); essai++; }
+    while((x===y || pris.indexOf(Math.min(x,y)+'-'+Math.max(x,y))>=0) && essai<200);
+    pris.push(Math.min(x,y)+'-'+Math.max(x,y));
+    p.push([ordre[k][0]*x, ordre[k][1]*y]);
+  }
+  return {p:p};
+}
+function citBuildQuestions(){ return distinctes(CIT_NB, function(){ return citGen(); }); }
+function citNb(n){ return '('+(n>0?'+':'−')+Math.abs(n)+')'; }
+/* Les deux calculs de chaque paire, et ce que chaque case attend. */
+function citLignes(q){
+  const L=[];
+  q.p.forEach(function(ab,k){
+    const a=ab[0], b=ab[1];
+    L.push({id:'cit-s-'+k, k:k, op:'+', a:a, b:b, r:a+b, expr:citNb(a)+' + '+citNb(b)});
+    L.push({id:'cit-p-'+k, k:k, op:'×', a:a, b:b, r:a*b, expr:citNb(a)+' × '+citNb(b)});
+  });
+  return L;
+}
+function renderCitTest(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('citIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagCit').innerHTML=modeTagHTML();
+  $('citLiveScore').textContent=test.score;
+  $('citFeedback').textContent=''; $('citFeedback').className='mp-feedback';
+  $('citActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkCitAnswer()">Vérifier</button>';
+  const L=citLignes(q);
+  let h='<div class="cit-lignes">';
+  for(let k=0;k<q.p.length;k++){
+    h+='<div class="cit-bloc">';
+    L.filter(function(l){ return l.k===k; }).forEach(function(l){
+      h+='<div class="cit-l"><span class="cit-lib">'+(l.op==='+'?'Somme':'Produit')+'</span>'
+        +'<span class="cit-expr">'+esc(l.expr)+' =</span>'
+        +'<input class="cit-in" id="'+l.id+'" type="text" inputmode="numeric" autocomplete="off" aria-label="'+(l.op==='+'?'la somme':'le produit')+'"></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  $('citHost').innerHTML=h;
+  L.forEach(function(l,ix){
+    const el=$(l.id); if(!el) return;
+    el.addEventListener('input', function(){ if(isSoutien()) checkCitAnswer(true);
+      clearTimeout(test.citSave); test.citSave=setTimeout(autoSave,1000); });
+    el.addEventListener('keydown', function(e){ if(e.key!=='Enter') return; e.preventDefault();
+      const n=L[ix+1] && $(L[ix+1].id); if(n && !n.disabled) n.focus(); else checkCitAnswer(); });
+  });
+}
+function citJuste(l, el){ const n=el?relLit(el.value):null; return n!==null && n===l.r; }
+/* Le pourquoi, dit sur la PREMIÈRE case fausse — et le piège qu'on attend :
+   la règle de l'AUTRE opération appliquée à celle-ci. */
+function citPourquoi(subs){
+  const f=subs.find(function(s){ return !s.ok && !s.vide; });
+  if(!f) return '';
+  const l=f.l, n=relLit(f.el.value), a=l.a, b=l.b;
+  const A=Math.abs(a), B=Math.abs(b), fort=A>B?a:b;
+  if(l.op==='+'){
+    let m='Dans '+l.expr+', on ADDITIONNE : le signe est celui du plus fort, '+citNb(fort)+'. ';
+    m+=(a>0)===(b>0) ? 'Même signe : on additionne, '+A+' + '+B+' = '+(A+B)+'. '
+                     : 'Signes contraires : on soustrait, '+Math.max(A,B)+' − '+Math.min(A,B)+' = '+Math.abs(A-B)+'. ';
+    m+='Donc '+l.expr+' = '+relMoins(l.r)+'.';
+    if(n!==null && Math.abs(n)===Math.abs(l.r) && n!==l.r && ((a>0)===(b>0)) === (n>0))
+      m+=' La règle des signes, c’est pour MULTIPLIER.';
+    return m;
+  }
+  return 'Dans '+l.expr+', on MULTIPLIE : c’est la règle des signes — '
+    +((a>0)===(b>0)?'deux signes identiques donnent +':'deux signes contraires donnent −')
+    +', et '+A+' × '+B+' = '+(A*B)+'. Donc '+l.expr+' = '+relMoins(l.r)+'.'
+    +(n!==null && Math.abs(n)===A*B && n!==l.r ? ' Le signe du plus fort, c’est pour ADDITIONNER.' : '');
+}
+function checkCitAnswer(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx];
+  const L=citLignes(q);
+  if(live){   /* soutien : on ne juge que les cases déjà remplies */
+    if(!isSoutien()) return;
+    L.forEach(function(l){ const el=$(l.id); if(!el || el.disabled) return;
+      el.classList.remove('ok','bad');
+      if(String(el.value).trim()==='') return;
+      el.classList.add(citJuste(l,el)?'ok':'bad');
+    });
+    return;
+  }
+  const subs=L.map(function(l){ const el=$(l.id);
+    return {l:l, el:el, ok:citJuste(l,el), vide:!el || String(el.value).trim()===''}; });
+  const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
+  /* chaque case a son verdict : juste en bleu, fausse en rouge avec la bonne
+     valeur à côté, vide remplie par la correction en vert */
+  subs.forEach(function(s){ corrChoix(s.el, relMoins(s.l.r), s.ok); });
+  if(!allOk && isSoutien()){ soutienAgain('citFeedback','citActions','checkCitAnswer','citHost'); return; }
+  test.locked=true;
+  if(allOk) test.score++; $('citLiveScore').textContent=test.score;
+  if(allOk){ $('citFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('citFeedback').className='mp-feedback good'; }
+  else { $('citFeedback').textContent=msgAvecVides(subs, citPourquoi(subs)); $('citFeedback').className='mp-feedback bad'; }
+  test.answers.push({...(ptsExo()||{}),correct:allOk,
+    q:L.map(function(l){ return l.expr; }).join(' ; '),
+    answer:L.map(function(l){ return l.expr+' = '+relMoins(l.r); }).join(' ; '),
+    given:subs.map(function(s){ const v=s.el?String(s.el.value).trim():''; return s.l.expr+' = '+(v||'?'); }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  $('citActions').innerHTML='<button class="btn btn-primary" id="citNext" onclick="nextCitQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('citNext'); if(nb) nb.focus();
+}
+function nextCitQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderCitTest(); autoSave(); } else finishTest(); }
+function startCit(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=citBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'cit', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false});
+  test.qId='calcul-itere';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('cit'); renderCitTest();
+}
+function ctxCit(q){
+  const L=citLignes(q);
+  const faux=L.filter(function(l){ const el=$(l.id); return el && String(el.value).trim()!=='' && !citJuste(l,el); })
+    .map(function(l){ return l.expr; });
+  let c='L’élève calcule, pour quatre paires de nombres relatifs à un chiffre, leur SOMME puis leur PRODUIT, en alternance : '
+   +L.map(function(l){ return l.expr; }).join(' ; ')+'. Les calculs sont indépendants les uns des autres. '
+   +'Résultats attendus, STRICTEMENT SECRETS : '+L.map(function(l){ return l.expr+' = '+relMoins(l.r); }).join(' ; ')+'. '
+   +'Méthode enseignée : pour ADDITIONNER, le signe du résultat est celui du plus fort (le plus loin de zéro) ; même signe on additionne les distances, signes contraires on les soustrait. '
+   +'Pour MULTIPLIER, c’est la règle des signes : deux signes identiques donnent +, deux signes contraires donnent −. '
+   +'L’erreur attendue est de mélanger les deux règles : dire que (−3) + (−5) est positif parce que « moins par moins donne plus », ou donner au produit le signe du plus fort.';
+  if(faux.length) c+=' Il s’est trompé sur : '+faux.join(', ')+'.';
+  return {nombre:'', contexte:c};
+}
+
+/* Les rappels des nombres relatifs (1.2), ceux de la Seconde. */
+const RAP_BHR=`<b>Additionner deux relatifs sur un axe gradué</b><br>
+On part de <b>0</b>. Un nombre <b>positif</b> fait <b>avancer</b> (vers la droite) ; un nombre <b>négatif</b> fait <b>reculer</b> (vers la gauche). On fait le premier déplacement, puis le second <b>à partir de là</b> : le point d'arrivée est le résultat.<br>
+<b>Exemple :</b> −3 + 5 : on recule de 3 jusqu'à −3, puis on avance de 5 : on arrive en 2. Donc −3 + 5 = 2.<br>
+<b>Exemple :</b> 2 + (−4) : on avance de 2, puis on recule de 4 : on arrive en −2. Donc 2 + (−4) = −2.<br>
+<b>À retenir :</b> deux nombres de même signe, on va deux fois dans le même sens ; de signes contraires, on revient en arrière, et le résultat a le signe du nombre le plus loin de zéro.`;
+const RAP_BHD=`<b>Additionner deux relatifs en déplaçant le bonhomme</b><br>
+Le bonhomme part de <b>0</b>. Un nombre <b>positif</b> le fait <b>avancer</b> (vers la droite) d'autant de graduations ; un nombre <b>négatif</b> le fait <b>reculer</b> (vers la gauche).<br>
+<b>①</b> On le déplace du <b>premier</b> nombre, à partir de 0. <b>②</b> On le déplace du <b>second</b> nombre, <b>à partir de là où il est arrivé</b>. <b>③</b> La graduation où il s'arrête est le <b>résultat</b>.<br>
+<b>Exemple :</b> −3 + 5 : il recule de 3 jusqu'à −3, puis il avance de 5 : il arrive en 2. Donc −3 + 5 = 2.<br>
+<b>Méthode 2, la règle :</b> quand les deux nombres sont de <b>même signe</b>, on les <b>additionne</b> (sans leur signe) ; sinon, on <b>soustrait</b> le plus grand et le plus petit. Ensuite, on met au résultat le <b>signe du plus fort</b>.<br>
+<b>Exemple :</b> −6 + 2 : signes différents, donc 6 − 2 = 4 ; le plus fort est −6, donc le résultat est −4.`;
+const RAP_BHS=`<b>Lire les déplacements du bonhomme sur un schéma</b><br>
+Sur chaque schéma, le bonhomme part de <b>0</b>. La <b>première flèche</b> part de 0 : elle a la longueur du <b>premier nombre</b>, vers la droite s'il est positif, vers la gauche s'il est négatif. La <b>seconde flèche</b> part du <b>bout de la première</b> : elle a la longueur du second nombre, dans son sens.<br>
+On compte les graduations parcourues par chaque flèche. Le bout de la seconde flèche, là où le bonhomme s'arrête, est le <b>résultat</b>.<br>
+<b>Exemple :</b> pour 2 + (−5), la première flèche avance de 2 jusqu'à 2, la seconde recule de 5 jusqu'à −3. Donc 2 + (−5) = −3.`;
+const RAP_BHG=`<b>Additionner deux relatifs avec la règle</b><br>
+Quand les deux nombres sont de <b>même signe</b>, on les <b>additionne</b> (sans leur signe) ; sinon, on <b>soustrait</b> le plus grand et le plus petit (sans leur signe). Ensuite, on met au résultat le <b>signe du plus fort</b> — celui qui a le plus grand nombre sans son signe.<br>
+<b>Exemple :</b> −100 + 7 : signes différents, donc 100 − 7 = 93 ; le plus fort est −100, donc le résultat est −93.<br>
+<b>Exemple :</b> 6 + 100 : même signe, donc 6 + 100 = 106 ; le plus fort est +100, donc le résultat est 106.<br>
+<b>Exemple :</b> −4 + (−100) : même signe, donc 4 + 100 = 104 ; le plus fort est −100, donc le résultat est −104.`;
+const RAP_REL=`<b>Additionner deux nombres relatifs</b><br>
+<b>① Le signe d'abord : c'est celui du plus fort.</b> Le « plus fort » est le nombre le plus loin de zéro, sans regarder son signe. Dans −3 + 2, le plus fort est −3 : le résultat est <b>négatif</b>. Ce n'est PAS la règle des signes — elle sert pour multiplier et diviser, pas pour additionner.<br>
+<b>② Puis le calcul, sans les signes.</b> Si les deux nombres ont le <b>même signe</b>, on <b>additionne</b> : −3 − 2 → 3 + 2 = 5. S'ils ont des <b>signes contraires</b>, on <b>soustrait</b> le plus petit du plus grand : −3 + 2 → 3 − 2 = 1.<br>
+<b>③ On assemble.</b> +3 + 2 = 5 ; +3 − 2 = 1 ; −3 + 2 = −1 ; −3 − 2 = −5.<br>
+Image utile : un gain et une perte. Gagner 3 € puis perdre 2 €, c'est gagner 1 € ; perdre 3 € puis perdre encore 2 €, c'est perdre 5 €.`;
+const RAP_RGP=`<b>Gagner, perdre : les nombres relatifs</b><br>
+Un <b>gain</b> s’écrit avec le signe <b>+</b>, une <b>perte</b> avec le signe <b>−</b> : gagner 3 € s’écrit <b>+3</b>, perdre 2 € s’écrit <b>−2</b>.<br>
+<b>① Deux gains</b> s’ajoutent : on gagne 3 € et on gagne 2 €, au final on gagne 5 € — <b>+3 + 2 = +5</b>.<br>
+<b>② Deux pertes</b> s’ajoutent aussi : on perd 3 € et on perd 2 €, au final on perd 5 € — <b>−3 − 2 = −5</b>.<br>
+<b>③ Un gain et une perte</b> se compensent : on garde la <b>différence</b>, avec le signe du plus grand. On gagne 3 € et on perd 2 € : on gagne 1 € — <b>+3 − 2 = +1</b>. On perd 3 € et on gagne 2 € : on perd 1 € — <b>−3 + 2 = −1</b>.`;
+const RAP_MRL=`<b>Multiplier deux nombres relatifs</b><br>
+<b>① Le signe d'abord : c'est la règle des signes.</b> Deux signes <b>pareils</b> donnent <b>+</b> ; deux signes <b>contraires</b> donnent <b>−</b>.<br>
+(+) × (+) = (+) &nbsp;;&nbsp; (+) × (−) = (−) &nbsp;;&nbsp; (−) × (+) = (−) &nbsp;;&nbsp; (−) × (−) = (+).<br>
+Ce n'est PAS « le signe du plus fort » — celui-là sert pour additionner, pas pour multiplier.<br>
+<b>② Puis on multiplie sans les signes</b> : c'est une table de multiplication. (−3) × (−2) → 3 × 2 = 6.<br>
+<b>③ On assemble.</b> (+3) × (+2) = 6 ; (+3) × (−2) = −6 ; (−3) × (+2) = −6 ; (−3) × (−2) = 6.`;
+const RAP_CIT=`<b>Somme ou produit : deux règles différentes pour le signe</b><br>
+<b>① Pour ADDITIONNER, le signe est celui du plus fort</b> (le plus loin de zéro). Même signe : on additionne les distances, (−3) + (−5) = −8. Signes contraires : on soustrait, (−3) + (+5) = +2.<br>
+<b>② Pour MULTIPLIER, c'est la règle des signes.</b> Deux signes identiques donnent +, deux signes contraires donnent − : (−3) × (−5) = +15, (−3) × (+5) = −15.<br>
+<b>③ Avant chaque calcul, regarde l'opération.</b> (−3) + (−5) est négatif, mais (−3) × (−5) est positif : « moins par moins donne plus » ne vaut QUE pour le produit.`;
+const RAP_SRL=`<b>Soustraire un nombre relatif</b><br>
+<b>Soustraire un nombre, c'est additionner son opposé.</b> L'opposé d'un nombre a la même distance à zéro et le signe contraire : l'opposé de +2 est −2, l'opposé de −2 est +2. (Ce n'est PAS l'inverse : l'inverse de 2 est ½.)<br>
+<b>① On transforme la soustraction en addition</b> : le « − » devient « + », et le nombre entre parenthèses change de signe.<br>
++3 − (+2) = +3 + (−2) ; +3 − (−2) = +3 + (+2) ; −3 − (+2) = −3 + (−2) ; −3 − (−2) = −3 + (+2).<br>
+<b>② On calcule l'addition</b>, avec la règle du signe du plus fort : +3 + (−2) = 1 ; +3 + (+2) = 5 ; −3 + (−2) = −5 ; −3 + (+2) = −1.`;
+const RAPPELS_ID={ 'bonhomme-relatifs':RAP_BHR, 'bonhomme-deplacer':RAP_BHD, 'bonhomme-schema':RAP_BHS, 'relatifs-regle-cent':RAP_BHG, 'additionner-relatifs':RAP_REL, 'nombres-relatifs':RAP_RGP, 'multiplier-relatifs':RAP_MRL, 'calcul-itere':RAP_CIT, 'soustraire-relatifs':RAP_SRL, 'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'fonction-affine-exemple':RAP_FAF, 'fonction-affine-taux':RAP_FTA, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'tracer-fonction-affine':RAP_EAGT, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
 function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[test.kind])); }
 /* Le rappel de cours n'a PAS de bouton « explique-moi plus simplement », et
    c'est un arbitrage assumé (décision de Turquet, août 2026) : il n'y a plus
@@ -41124,6 +43303,15 @@ const QIA_SUGG={
   'tracer-fonction-affine':["Comment \u00e9crire un nombre entier comme une fraction ?","O\u00f9 se place l\u2019ordonn\u00e9e \u00e0 l\u2019origine ?","De combien de carreaux va la fl\u00e8che de la hauteur ?","Par quels points passe la droite ?"],
   eag:["Comment lire l\u2019ordonn\u00e9e \u00e0 l\u2019origine sur le dessin ?","Comment trouver le coefficient directeur avec l et h ?","Pourquoi h est-il n\u00e9gatif quand la droite descend ?","Que se passe-t-il si l vaut 2 ou 3 ?"],
   fta:["Comment lire f(x) sur le graphique ?","Pourquoi f(x) augmente-t-il toujours du même nombre ?","Comment soustraire un nombre négatif ?","Pourquoi tous les quotients sont-ils égaux ?","Que représente ce quotient sur la droite ?"],
+  bhr:["Pourquoi le bonhomme recule-t-il pour un nombre n\u00e9gatif\u00a0?","Comment savoir si le r\u00e9sultat est positif ou n\u00e9gatif\u00a0?","Comment calculer \u22123 + 5 sans l\u2019axe\u00a0?","Pourquoi 2 + (\u22124) donne-t-il \u22122\u00a0?"],
+  bhd:["Quand faut-il additionner, et quand faut-il soustraire\u00a0?","De combien de pas dois-je d\u00e9placer le bonhomme\u00a0?","Dans quel sens va-t-il pour un nombre n\u00e9gatif\u00a0?","Pourquoi le second d\u00e9placement part-il de l\u00e0 o\u00f9 il est\u00a0?","Comment lire le r\u00e9sultat sur l\u2019axe\u00a0?"],
+  bhs:["Comment savoir dans quel sens va une fl\u00e8che\u00a0?","Comment lire la longueur d\u2019une fl\u00e8che sur l\u2019axe\u00a0?","Pourquoi la seconde fl\u00e8che part-elle du bout de la premi\u00e8re\u00a0?","Comment lire le r\u00e9sultat sur le sch\u00e9ma\u00a0?"],
+  bhg:["Quand faut-il additionner, et quand faut-il soustraire\u00a0?","Comment savoir quel nombre est le plus fort\u00a0?","Pourquoi \u2212100 + 7 est-il n\u00e9gatif\u00a0?","Quel signe mettre au r\u00e9sultat\u00a0?"],
+  rel:["Comment trouver le signe du r\u00e9sultat\u00a0?","Qu\u2019est-ce que \u00ab\u00a0le plus fort\u00a0\u00bb\u00a0?","Quand faut-il additionner, et quand soustraire\u00a0?","Pourquoi \u22123 + 2 ne fait-il pas 5\u00a0?"],
+  rgp:["Pourquoi +3 \u2212 2 fait-il +1 ?","Comment savoir si le r\u00e9sultat est positif ou n\u00e9gatif ?","Pourquoi \u22123 \u2212 2 fait-il \u22125 et pas \u22121 ?","Que veut dire le signe devant un nombre ?"],
+  mrl:["Comment trouver le signe d\u2019un produit\u00a0?","Pourquoi moins par moins donne-t-il plus\u00a0?","Quelle est la diff\u00e9rence avec l\u2019addition des relatifs\u00a0?","Comment retrouver le r\u00e9sultat de 7 \u00d7 8\u00a0?"],
+  cit:["Pourquoi (\u22123) + (\u22125) est-il n\u00e9gatif alors que (\u22123) \u00d7 (\u22125) est positif\u00a0?","Quand utilise-t-on le signe du plus fort\u00a0?","Quand utilise-t-on la r\u00e8gle des signes\u00a0?","Comment ne pas m\u00e9langer les deux r\u00e8gles\u00a0?"],
+  srl:["Qu\u2019est-ce que l\u2019oppos\u00e9 d\u2019un nombre\u00a0?","Pourquoi \u2212 (\u22122) devient-il + (+2)\u00a0?","Quelle diff\u00e9rence entre l\u2019oppos\u00e9 et l\u2019inverse\u00a0?","Comment calculer ensuite l\u2019addition\u00a0?"],
   faf:["Pourquoi dit-on que la fonction est affine ?","Comment calculer l’image d’un nombre négatif ?","Pourquoi f(x) augmente-t-il toujours du même nombre ?","Comment lire un antécédent sur le graphique ?","Comment savoir si f est croissante ou décroissante ?"],
   trd:["Pourquoi la repr\u00e9sentation d\u2019une fonction affine est-elle une droite ?","Comment placer un point sur un rep\u00e8re ?","Comment calculer la somme de deux nombres relatifs ?","Que veut dire transposer un terme ?","Comment lire un ant\u00e9c\u00e9dent sur le graphique ?","Comment trouver le signe de f(x) sur le dessin ?"],
   ima:["Comment lire l\u2019image d\u2019un nombre sur une courbe ?","Comment trouver les ant\u00e9c\u00e9dents d\u2019un nombre sur une courbe ?","Pourquoi un nombre peut-il avoir plusieurs ant\u00e9c\u00e9dents ?","Quelle est la diff\u00e9rence entre image et ant\u00e9c\u00e9dent ?","Que veut dire f(2) = 3 ?"],
@@ -41580,6 +43768,15 @@ function conseilCtxCourant(){
   if(k==='afd' && q) att=ctxAfd(q);
   if(k==='faf' && q) att=ctxFaf(q).contexte;
   if(k==='fta' && q) att=ctxFta(q).contexte;
+  if(k==='bhr' && q) att=ctxBhr(q).contexte;
+  if(k==='bhd' && q) att=ctxBhd(q).contexte;
+  if(k==='bhs' && q) att=ctxBhs(q).contexte;
+  if(k==='bhg' && q) att=ctxBhg(q).contexte;
+  if(k==='rel' && q) att=ctxRel(q).contexte;
+  if(k==='rgp' && q) att=ctxRgp(q).contexte;
+  if(k==='mrl' && q) att=ctxMrl(q).contexte;
+  if(k==='cit' && q) att=ctxCit(q).contexte;
+  if(k==='srl' && q) att=ctxSrl(q).contexte;
   if(k==='trd' && q) att=(trdLibre()?ctxTrdLibre(q):ctxTrd(q)).contexte;
   if(k==='sui' && q) att=ctxSui(q).contexte;
   if(k==='suil' && q) att=ctxSuil(q).contexte;
@@ -41899,7 +44096,7 @@ function pmJetons(scr){
   if(cible) cible.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 (function(){
-  const noms=['renderTrd','renderEag','renderAfd','renderFafTest','renderFtaTest','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
+  const noms=['renderBhrTest','renderBhdTest','renderBhsTest','renderBhgTest','renderRelTest','renderRgpTest','renderMrlTest','renderCitTest','renderSrlTest','renderTrd','renderEag','renderAfd','renderFafTest','renderFtaTest','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
               'renderDTest','renderVTest','renderMDTest','renderUTest','renderFPTest','renderPctCol','renderAG2Test','renderWTest','renderSynTest','renderBSTest','renderLCTest','renderSdTest','renderRgc','renderVap','renderAfv','renderVoc','renderRlf','renderHSTest','renderHSCTest','renderEssTest','renderSFTest','renderRvfTest','renderMltTest','renderSpfTest','renderPqdTest','renderTsfTest','renderRpdTest','renderIsdTest','renderIsdl','renderDvlTest','renderDvdTest','renderTscTest','renderSuiTest','renderSuil','renderIma','renderPsl','renderSal','renderEsl','renderDbp','renderDbpRed','renderBbaRed','renderBbaProp','renderCKTest','renderACTest','renderEvsTest','renderBsdTest','renderPBTest'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
