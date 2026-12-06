@@ -969,6 +969,28 @@ pour tout décor SAISONNIER : la CI le joue hors saison, donc décor ABSENT — 
 banc à la date du jour ne le voit jamais ; c'est la copie à saison forcée qui
 le mesure.
 
+**Puis le décor de NOËL, en Seconde, sur le même modèle (demande de Turquet,
+décembre 2026, v788).** « Il fonctionnera de la même façon que pour Halloween,
+avec un bouton pour l'enlever ou le remettre ». Script `#decor-noel`, juste
+après `#decor-halloween` : allumé du 1er au 25 décembre INCLUS, rien à retirer
+ensuite ; le bouton 🎄 de l'en-tête l'éteint ou le rallume, le choix est retenu
+(`localStorage`, clé `decor-noel`, enveloppé). Ciel d'hiver clair, collines de
+neige, flocons qui tombent sous la page (`.noel-neige`, `z-index:-1`, coupés
+sous `prefers-reduced-motion`), guirlande 🎄 ⭐ 🎁 ❄️ 🔔 sur une bande rayée
+rouge et blanc, un sapin après le titre. Les trois limites du décor d'Halloween
+sont tenues, et deux choix en découlent :
+* **les boutons d'action passent en VERT SAPIN, jamais en rouge** : le rouge
+  est l'encre du faux, un bouton rouge aurait parlé de verdict ;
+* **le décor est CLAIR, si bien que les cadres au marqueur RESTENT tracés** —
+  `decor()` de `#cadres-marqueur` ne regarde que `body.halloween`, exprès —, et
+  ce qui s'écrit hors des cadres (titre de l'exercice, « Question n / N », la
+  version) garde son encre sombre : rien à réécrire en clair.
+L'en-tête qui porte le bouton passe à la ligne (`.mast:has(> .noel-bascule)`)
+et, sous 480 px, le titre rend son sapin — la leçon du bouton 🎃 à 320 px.
+**Et ce décor-ci, la CI le VOIT** : en décembre, les bancs tournent à la date
+du jour, décor allumé — c'est l'inverse d'Halloween, livré en saison mais
+mesuré hors saison. Le 26 décembre, le script ne pose plus rien.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
