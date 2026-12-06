@@ -12031,7 +12031,8 @@ async function startAfd(id){
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
   const qs=distinctes(dmNbQuestions(AFD_NB),function(_,i){ return genAfd(i); });
-  Object.assign(test,{kind:'afd', qId:id||AFD_DESSIN_ID, questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false, afdSel:null});
+  Object.assign(test,{kind:'afd', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false, afdSel:null});
+  test.qId=id||AFD_DESSIN_ID;
   show('afd'); renderAfd();
 }
 /* ---- L'écriture de f(x) ---- */
@@ -12159,7 +12160,7 @@ async function finishAfd(){
   const total=test.questions.length,score=test.score,{note,pct}=noteFin(score,total);
   const durationSec=Math.round((Date.now()-test.startTime)/1000);
   const misses=test.answers.filter(a=>!a.correct).map(a=>({q:a.q,donne:a.given,bon:a.answer}));
-  try{ if(await enregistrerResultat({eleve_id:currentEleve.id,score,total,percent:pct,duration_sec:durationSec,details:{test:test.qId,note,mode:currentMode,misses,...(currentDM?{dm:currentDM}:{})}})) await clearRecovery(); }
+  try{ if(await enregistrerResultat({eleve_id:currentEleve.id,score,total,percent:pct,duration_sec:durationSec,details:{test:(test.qId||'droite-choisir-dessin'),note,mode:currentMode,misses,...(currentDM?{dm:currentDM}:{})}})) await clearRecovery(); }
   catch(e){ toast('Résultat non enregistré (connexion)','err'); }
   showResults({score,note,total,percent:pct,durationSec});
 }
@@ -40902,6 +40903,7 @@ function rappelHTML(){ return rapMaths(numeros(RAPPELS_ID[currentTestId] || (tes
 
 /* ---------- Questions proposées d'un clic ---------- */
 const QIA_SUGG={
+  afd:["Comment lire l\u2019ordonn\u00e9e \u00e0 l\u2019origine sur une droite ?","Comment savoir si a est positif ou n\u00e9gatif ?","Quelle diff\u00e9rence entre 2x et 1/2 x sur le dessin ?","Comment \u00e9liminer les mauvaises propositions ?"],
   'droite-choisir-dessin':["Comment savoir où la droite coupe l\u2019axe des ordonn\u00e9es ?","Comment savoir si la droite monte ou descend ?","Quelle diff\u00e9rence entre 2x et 1/2 x sur le dessin ?","Comment \u00e9liminer les mauvais dessins ?"],
   'expression-choisir-dessin':["Comment lire b sur le dessin ?","Comment savoir si a est positif ou n\u00e9gatif ?","Comment reconna\u00eetre une pente de 1/3 ?","Comment \u00e9liminer les mauvaises expressions ?"],
   afv:["Comment savoir si une fonction affine est croissante ?","Qu’est-ce que le coefficient directeur ?","Dans 5 − 2x, quel est le coefficient directeur ?","Pourquoi a < 0 donne une fonction décroissante ?"],
