@@ -959,7 +959,7 @@ sautées) des quatre exercices. Un défaut trouvé ainsi : `iseOp('/', 2, 2)`
 rendait 0 (la soustraction était calculée avant la division) — l'indice
 annonçait « ln(x + 3) = 0 » au lieu de 1.
 
-## La photo d'une rédaction, dans les quatre feuilles « Sans étape » (v563, décembre 2026)
+## La photo d'une rédaction, dans les quatre feuilles « Sans étape » (v564, décembre 2026)
 
 Demande de Turquet (6 décembre 2026) : « dans les exercices de la partie
 logarithme népérien, quand un élève décide de rédiger sa réponse, est-il
