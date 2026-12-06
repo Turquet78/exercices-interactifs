@@ -1204,7 +1204,7 @@ Trois demandes de Turquet, le lendemain de la mise en ligne :
   `.sa2-in` est levé dans les lignes du 6.4.1 : « X compte … » grandit avec toute
   la phrase écrite.
 
-## 6.4.2 — Loi binomiale, la fiche rédigée (`loi-binomiale-redaction`, kind `lbr`, v563, décembre 2026)
+## 6.4.2 — Loi binomiale, la fiche rédigée (`loi-binomiale-redaction`, kind `lbr`, v565, décembre 2026)
 
 Demande de Turquet : « le même exercice mais avec des champs où l'on doit
 rédiger ». Mêmes énoncés et mêmes valeurs que le 6.4.1 (`lbiTirer`, `lbiValeurs`
