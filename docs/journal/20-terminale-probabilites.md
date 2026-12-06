@@ -1287,3 +1287,17 @@ violet comme le bouton de l'en-tête) : il ouvre la fiche de synthèse entière
 textes `LBI_RAP` restent dans le fichier (le rappel de la fenêtre Soutien vient
 de `RAP_LBI`, qui ne change pas). « 🧮 Aide TI » ne bouge pas. Les phrases de
 l'énoncé qui nommaient le bouton 📘 nomment le nouveau.
+
+### La fenêtre de synthèse se déplace (v567, décembre 2026)
+
+Demande de Turquet, le même jour : « il faut pouvoir déplacer la fenêtre
+synthèse ». La boîte s'ouvre désormais **sans voile** (`show()`, plus
+`showModal()`) : l'élève la pose à côté de l'exercice et continue d'écrire dans
+ses feuilles. Elle se **saisit par sa barre de titre** (⠿, collée en haut quand
+la fiche défile), à la souris, au doigt ou au stylet (événements `pointer`,
+`touch-action:none` sur la barre), garde sa place d'une ouverture à l'autre, et
+sa barre ne sort jamais de l'écran (`lbsBorner`, aussi au redimensionnement).
+Échap la ferme quand elle a le focus ; le clic à côté ne la ferme plus (il sert
+à écrire dans l'exercice). Essayé dans Chromium : glissée de 300 px, tirée hors
+de l'écran puis bornée, déplacée au doigt, écrite dans la feuille a) pendant
+qu'elle est ouverte, refermée par Échap, rouverte à sa place.

@@ -936,9 +936,11 @@
   #scr-lbr .lbr-ind-btn{border-color:#d97706;color:#92400e}
   .lbs-btn{font:inherit;font-weight:700;font-size:.9rem;padding:4px 12px;border-radius:999px;border:2px solid #7c3aed;background:#f5f3ff;color:#5b21b6;cursor:pointer}
   .lbs-btn:hover,.lbs-btn:focus-visible{background:#ede9fe}
-  .lbs-fiche{width:min(860px,94vw);max-height:90vh;overflow:auto;border:none;border-radius:18px;padding:22px 26px 26px;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:#fff;font-size:1rem;line-height:1.5}
-  .lbs-fiche::backdrop{background:rgba(15,23,42,.45)}
-  .lbs-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .lbs-fiche{position:fixed;inset:auto;margin:0;z-index:100000;width:min(860px,94vw);max-height:90vh;overflow:auto;border:2px solid #c4b5fd;border-radius:18px;padding:0 26px 26px;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:#fff;font-size:1rem;line-height:1.5}
+  .lbs-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2;background:#fff;margin:0 -26px;padding:14px 26px 10px;border-bottom:1px solid #ede9fe;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+  .lbs-tete h2::before{content:"⠿";color:#a78bfa;margin-right:8px;font-size:.9em}
+  .lbs-fiche.lbs-tire{opacity:.96;box-shadow:0 26px 70px rgba(15,23,42,.45)}
+  .lbs-fiche.lbs-tire .lbs-tete{cursor:grabbing}
   .lbs-tete h2{margin:0;font-size:1.35rem;color:#1e3a8a}
   .lbs-fermer{font:inherit;font-size:1.2rem;width:38px;height:38px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;cursor:pointer;flex:none}
   .lbs-fermer:hover,.lbs-fermer:focus-visible{border-color:#1e3a8a;background:#eff6ff}
@@ -38921,7 +38923,7 @@ function lbsHTML(){
   const q='(1 − '+p+')';
   return '<div class="lbs-tete"><h2 id="lbsTitre">📋 Synthèse — la loi binomiale</h2>'
     +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></div>'
-    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire.</p>'
+    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
     // 1. justifier
     +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> Justifier que '+X+' suit une loi binomiale</h3>'
     +'<ol class="lbs-etapes">'
@@ -38956,19 +38958,57 @@ function lbsHTML(){
     +'On conclut par le <b>premier entier</b> qui convient. 🧮 Ou à la calculatrice : on cherche dans la table de 1 − '+q+'<sup>'+n+'</sup> la première valeur qui dépasse 0,99.</div></section>';
 }
 let lbsRetour=null;
+/* La fenêtre de synthèse se DÉPLACE (demande de Turquet, décembre 2026) : elle
+   s'ouvre sans voile (show(), non modale) pour que l'élève la pose à côté de
+   l'exercice et continue d'écrire ; on la saisit par sa barre de titre (souris,
+   doigt ou stylet : pointer events), elle reste où on l'a posée jusqu'à la
+   fermeture, et sa barre ne sort jamais de l'écran. Échap la ferme encore. */
+function lbsBorner(d){
+  const r=d.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight;
+  let x=parseFloat(d.style.left)||0, y=parseFloat(d.style.top)||0;
+  x=Math.min(Math.max(x, 60-r.width), W-60); y=Math.min(Math.max(y, 0), H-48);
+  d.style.left=x+'px'; d.style.top=y+'px';
+}
+function lbsPlacer(d){
+  const r=d.getBoundingClientRect();
+  d.style.left=Math.max(8,(window.innerWidth-r.width)/2)+'px';
+  d.style.top=Math.max(8,window.innerHeight*0.05)+'px';
+}
+function lbsSaisir(d){
+  const barre=d.querySelector('.lbs-tete'); if(!barre) return;
+  let dep=null;
+  barre.addEventListener('pointerdown',function(e){
+    if(e.button>0 || e.target.closest('button')) return;
+    const r=d.getBoundingClientRect();
+    dep={id:e.pointerId, dx:e.clientX-r.left, dy:e.clientY-r.top};
+    try{ barre.setPointerCapture(e.pointerId); }catch(_){}
+    d.classList.add('lbs-tire'); e.preventDefault();
+  });
+  barre.addEventListener('pointermove',function(e){
+    if(!dep || e.pointerId!==dep.id) return;
+    d.style.left=(e.clientX-dep.dx)+'px'; d.style.top=(e.clientY-dep.dy)+'px'; lbsBorner(d);
+  });
+  const fin=function(e){ if(!dep || e.pointerId!==dep.id) return; dep=null; d.classList.remove('lbs-tire'); };
+  barre.addEventListener('pointerup',fin); barre.addEventListener('pointercancel',fin);
+}
 function lbsOuvrir(){
   let d=$('lbsFiche');
   if(!d){
     d=document.createElement('dialog'); d.id='lbsFiche'; d.className='lbs-fiche';
     d.setAttribute('aria-labelledby','lbsTitre'); d.innerHTML=lbsHTML();
-    d.addEventListener('click',function(e){ if(e.target===d) lbsFermer(); });
-    d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
+    d.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); lbsFermer(); } });
+    d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus&&document.contains(lbsRetour)) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
     document.body.appendChild(d);
+    lbsSaisir(d);
+    window.addEventListener('resize',function(){ if(d.open) lbsBorner(d); });
   }
   lbsRetour=document.activeElement;
-  if(!d.open){ if(typeof d.showModal==='function') d.showModal(); else d.setAttribute('open',''); }
-  d.scrollTop=0;
-  const f=d.querySelector('.lbs-fermer'); if(f) f.focus();
+  if(!d.open){
+    if(typeof d.show==='function') d.show(); else d.setAttribute('open','');
+    d.scrollTop=0;
+    if(!d.dataset.place){ lbsPlacer(d); d.dataset.place='1'; } else lbsBorner(d);
+  }
+  const f=d.querySelector('.lbs-fermer'); if(f) f.focus({preventScroll:true});
 }
 function lbsFermer(){
   const d=$('lbsFiche'); if(!d) return;
