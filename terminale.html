@@ -52722,6 +52722,12 @@ function setupKeyboard(){
         if(rows && plate){
           const deborde = rows.getBoundingClientRect().bottom + 4 - plate.getBoundingClientRect().bottom;
           if(deborde > 1) kb.style.setProperty("--_keyboard-height", Math.ceil(kb.getBoundingClientRect().height + deborde) + "px");
+          /* la plaque peut descendre de quelques pixels sous le clavier lui-même (la
+             quatrième rangée de la Seconde et de la Première) : la fenêtre s'allonge
+             d'autant, par une marge sous le clavier, sans rien déplacer */
+          const marge = parseFloat(kb.style.marginBottom) || 0;
+          const sous = rows.getBoundingClientRect().bottom + 4 - (kb.getBoundingClientRect().bottom + marge);
+          if(Math.abs(sous) > 1) kb.style.marginBottom = Math.max(0, Math.ceil(marge + sous)) + "px";
         }
         if(win.style.left && win.style.left !== "auto"){
           const r = win.getBoundingClientRect();
@@ -52729,7 +52735,7 @@ function setupKeyboard(){
         }
       } catch(e) {} };
       try {
-        new MutationObserver(()=>requestAnimationFrame(kbwinAjuster))
+        new MutationObserver(()=>{ requestAnimationFrame(kbwinAjuster); setTimeout(kbwinAjuster, 250); })
           .observe(win, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
       } catch(e) {}
       vk.addEventListener("virtual-keyboard-toggle", ()=>{ win.classList.toggle("open", vk.visible); });

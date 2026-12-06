@@ -20811,28 +20811,46 @@ if(require.main === module) (async () => {
           if(b) b.click();
         });
         await s.page.waitForTimeout(900);
-        const bilan = await s.page.evaluate(async KL => {
+        /* MathLive écoute le pointeur, pas click() : la touche se presse à la souris */
+        const MESURE = `(() => { const win = document.getElementById('kbwin');
+          const caps = [...(win ? win.querySelectorAll('.MLK__layer.is-visible .MLK__rows > .MLK__row > *') : [])]
+            .filter(el => { const q = el.getBoundingClientRect(); return q.width > 2 && q.height > 2; });
+          const nom = el => [...el.childNodes].filter(n => !(n.classList && n.classList.contains('MLK__shift'))).map(n => n.textContent).join('').trim();
+          return { win, caps, nom }; })()`;
+        const avant = await s.page.evaluate(async ([KL, M]) => {
           const pause = ms => new Promise(r => setTimeout(r, ms));
           const mf = document.querySelector('.screen.on math-field'); if(!mf) return { raison: 'aucun champ mathématique sur l\'écran' };
           mf.focus(); await pause(500);
           const vk = window.mathVirtualKeyboard; if(!vk) return { raison: 'pas de clavier MathLive' };
-          if(!vk.visible) toggleKB();
-          const win = document.getElementById('kbwin');
-          const caps = () => [...(win ? win.querySelectorAll('.MLK__layer.is-visible .MLK__rows > .MLK__row > *') : [])]
-            .filter(el => { const q = el.getBoundingClientRect(); return q.width > 2 && q.height > 2; });
-          const nom = el => [...el.childNodes].filter(n => !(n.classList && n.classList.contains('MLK__shift'))).map(n => n.textContent).join('').trim();
+          /* toggleKB vit dans un script de module en Terminale : pas de nom global */
+          if(!vk.visible){ if(typeof window.toggleKB === 'function') window.toggleKB(); else vk.show(); }
           let versC = null; const t0 = Date.now();
-          while(!versC && Date.now() - t0 < 4000){ versC = caps().find(el => nom(el) === KL.versC); if(!versC) await pause(150); }
+          while(!versC && Date.now() - t0 < 4000){ const m = eval(M); versC = m.caps.find(el => m.nom(el) === KL.versC); if(!versC) await pause(150); }
+          const win = document.getElementById('kbwin');
           if(!win || !win.classList.contains('open')) return { raison: 'le clavier ne s\'ouvre pas en fenêtre flottante' };
           if(!versC) return { raison: 'aucune touche « ' + KL.versC + ' » dans la fenêtre' };
-          versC.click(); await pause(600);
-          const lettres = caps(); if(!lettres.some(el => nom(el) === 'a')) return { raison: 'la touche « ' + KL.versC + ' » ne mène pas aux lettres' };
-          const w = win.getBoundingClientRect();
-          const fautes = lettres.filter(el => { const q = el.getBoundingClientRect();
-            return q.left < w.left - 1 || q.right > w.right + 1 || q.bottom > w.bottom + 1 || el.scrollWidth > el.clientWidth + 1; })
-            .map(el => (nom(el) || el.className.replace(/\s+/g, '.')) + ' (' + Math.round(el.getBoundingClientRect().width) + ' px)');
-          return { n: lettres.length, fautes, w: Math.round(w.width) };
-        }, KL);
+          const q = versC.getBoundingClientRect();
+          return { x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) };
+        }, [KL, MESURE]);
+        let bilan = avant;
+        if(!avant.raison){
+          /* l'ouverture du clavier fait défiler la page : on reprend la position de
+             la touche une fois l'écran posé, juste avant de cliquer */
+          await s.page.waitForTimeout(800);
+          const ici = await s.page.evaluate(([KL, M]) => { const m = eval(M);
+            const c = m.caps.find(el => m.nom(el) === KL.versC); if(!c) return null;
+            const q = c.getBoundingClientRect(); return { x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) }; }, [KL, MESURE]);
+          if(ici) await s.page.mouse.click(ici.x, ici.y); await s.page.waitForTimeout(600);
+          bilan = await s.page.evaluate(([KL, M]) => {
+            const m = eval(M), lettres = m.caps;
+            if(!lettres.some(el => m.nom(el) === 'a')) return { raison: 'la touche « ' + KL.versC + ' » ne mène pas aux lettres' };
+            const w = m.win.getBoundingClientRect();
+            const fautes = lettres.filter(el => { const q = el.getBoundingClientRect();
+              return q.left < w.left - 1 || q.right > w.right + 1 || q.bottom > w.bottom + 1 || el.scrollWidth > el.clientWidth + 1; })
+              .map(el => (m.nom(el) || el.className.replace(/\s+/g, '.')) + ' (' + Math.round(el.getBoundingClientRect().width) + ' px)');
+            return { n: lettres.length, fautes, w: Math.round(w.width) };
+          }, [KL, MESURE]);
+        }
         verifier('dans la fenêtre flottante de l\'ordinateur, chaque touche de la couche des lettres tient entière',
           !bilan.raison && bilan.n >= 40 && bilan.fautes.length === 0,
           bilan.raison || (bilan.n < 40 ? bilan.n + ' touches seulement' : 'fenêtre de ' + bilan.w + ' px, coupées : ' + bilan.fautes.slice(0, 6).join(', ')));

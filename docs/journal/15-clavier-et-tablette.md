@@ -2070,3 +2070,16 @@ témoin sur un ordinateur, le clavier en fenêtre, passe aux lettres, et exige
 que chaque touche tienne dans la fenêtre avec son libellé entier (« dans la
 fenêtre flottante de l'ordinateur, chaque touche de la couche des lettres
 tient entière »). Avant : cinq touches coupées par niveau ; après : aucune.
+Le banc de l'action a ensuite appris deux choses que la reproduction à la
+main ne voyait pas, parce qu'elle changeait de couche par `currentLayer` au
+lieu de presser la touche. D'abord, `toggleKB` vit dans un script de module en
+Terminale : pas de nom global, le contrôle ouvre le clavier par `vk.show()`
+quand il n'en trouve pas. Ensuite, la touche se presse à la souris
+(`page.mouse.click`, MathLive écoute le pointeur, pas `click()`), à la
+position relue APRÈS l'ouverture, qui fait défiler la page. Pressée ainsi, la
+quatrième rangée de la Seconde et de la Première sortait encore de 2 à 5 px
+par le bas : la plaque descend sous le clavier lui-même, et relever la
+hauteur la fait descendre d'autant. Le remède est une marge sous le clavier,
+recalculée à chaque changement (`kbwinAjuster`, rejoué 250 ms après la
+mutation, quand MathLive a reposé sa hauteur) : la fenêtre s'allonge sans
+rien déplacer, et la marge retombe à zéro sur les autres couches.
