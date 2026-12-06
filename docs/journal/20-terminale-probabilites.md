@@ -1276,3 +1276,14 @@ bouton « Synthèse » dans tous les exercices de la partie « Loi binomiale ».
   `.par-case`, définie plus bas dans la feuille. Une première version posait
   chaque formule en `flex` : les exposants (`<sup>`), devenus éléments flex,
   descendaient sur la ligne.
+
+### « Aide synthèse » à la place de « Rappel » (v567, décembre 2026)
+
+Demande de Turquet : « à la place de rappel mettre aide synthèse comme bouton qui
+affiche toute la synthèse ». Dans le 6.4.1 et le 6.4.2, le bouton « 📘 Rappel »
+des questions b, e, f, B a et B b devient « 📋 Aide synthèse » (`.lbi-btn-syn`,
+violet comme le bouton de l'en-tête) : il ouvre la fiche de synthèse entière
+(`lbsOuvrir()`), en haut. `lbiQ` ne pose plus la boîte repliée du rappel ; les
+textes `LBI_RAP` restent dans le fichier (le rappel de la fenêtre Soutien vient
+de `RAP_LBI`, qui ne change pas). « 🧮 Aide TI » ne bouge pas. Les phrases de
+l'énoncé qui nommaient le bouton 📘 nomment le nouveau.

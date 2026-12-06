@@ -891,6 +891,7 @@
   .lbi-q{margin:14px 0 8px}
   .lbi-qt{margin:0 0 6px;line-height:1.6}
   .lbi-btn{font:inherit;font-size:.85rem;margin-left:6px;padding:2px 10px;border:1.5px solid var(--blue,#2563eb);border-radius:999px;background:#fff;color:var(--blue-dark,#1e3a8a);cursor:pointer;vertical-align:middle;white-space:nowrap}
+  .lbi-btn.lbi-btn-syn{border-color:#7c3aed;color:#5b21b6;background:#f5f3ff}
   .lbi-btn[aria-expanded="true"]{background:#eaf1ff}
   .lbi-aide{margin:4px 0 10px;padding:8px 14px;border:1.5px solid #1e293b;border-radius:4px;background:#fff;max-width:640px;font-size:1.05rem;line-height:1.7}
   .lbi-aide-rap{border-color:var(--blue,#2563eb);background:#f5f8ff}
@@ -5244,7 +5245,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=566;
+const APP_VERSION=567;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -37736,7 +37737,8 @@ function vaeConseilCtx(){
      Partie B  a) P(X = 0) et b) P(X ≥ 1) en fonction de n ;
                c) le nombre de personnes pour être sûr à s % d'en avoir au
                   moins une : à la calculatrice, puis par l'inéquation et ln.
-   LES AIDES DE LA FICHE, À CÔTÉ DE CHAQUE ÉNONCÉ : « 📘 Rappel » là où la
+   LES AIDES DE LA FICHE, À CÔTÉ DE CHAQUE ÉNONCÉ : « 📋 Aide synthèse » (toute la
+   fiche de synthèse, lbsOuvrir — il a remplacé le « 📘 Rappel » en décembre 2026) là où la
    fiche écrit une ligne « Rappel » (b, e, f, B a, B b) ; « 🧮 Aide TI » aux
    b, c, d — l'une des trois fenêtres de la fin de la fiche (binomFdp,
    binomFRép, 1 − binomFRép(n, p, k − 1)). Chacune s'ouvre et se referme
@@ -38093,9 +38095,11 @@ const LBI_RAP={
 function lbiQ(cle, lettre, texte, aides){
   aides=aides||[];
   return '<div class="lbi-qt"><b>'+lettre+')</b> '+texte
-    +aides.map(function(a){ return ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="lbi-aide-'+cle+'-'+a[0]+'" onclick="lbiBascule(this)">'+(a[0]==='rap'?'📘 Rappel':'🧮 Aide TI')+'</button>'; }).join('')
+    +aides.map(function(a){ return a[0]==='rap'   /* « Aide synthèse » à la place du rappel : toute la fiche de synthèse (lbsOuvrir), demande de Turquet, décembre 2026 */
+      ? ' <button type="button" class="lbi-btn lbi-btn-syn" aria-haspopup="dialog" onclick="lbsOuvrir()">📋 Aide synthèse</button>'
+      : ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="lbi-aide-'+cle+'-'+a[0]+'" onclick="lbiBascule(this)">🧮 Aide TI</button>'; }).join('')
     +'</div>'
-    +aides.map(function(a){ return '<div class="lbi-aide lbi-aide-'+a[0]+'" id="lbi-aide-'+cle+'-'+a[0]+'" hidden>'+a[1]+'</div>'; }).join('');
+    +aides.filter(function(a){ return a[0]!=='rap'; }).map(function(a){ return '<div class="lbi-aide lbi-aide-'+a[0]+'" id="lbi-aide-'+cle+'-'+a[0]+'" hidden>'+a[1]+'</div>'; }).join('');
 }
 function lbiBascule(b){
   const box=$(b.getAttribute('aria-controls')); if(!box) return;
@@ -38193,7 +38197,7 @@ function renderLBI(){
   $('lbiFeedback').textContent=''; $('lbiFeedback').className='mp-feedback';
   $('lbiActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLBI()">Vérifier</button>';
   $('lbiPrompt').innerHTML=C.intro(q)
-    +'<span class="lbi-mode">Les nombres s’écrivent en décimal ou en fraction ; une case accepte un calcul suivi de son résultat (« 1 − 0,99 = 0,01 »). Les boutons 📘 et 🧮 à côté d’une question ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
+    +'<span class="lbi-mode">Les nombres s’écrivent en décimal ou en fraction ; une case accepte un calcul suivi de son résultat (« 1 − 0,99 = 0,01 »). Le bouton 📋 Aide synthèse à côté d’une question ouvre toute la fiche de synthèse, 🧮 l’aide de la calculatrice.</span>';
   $('lbiPartA').innerHTML=lbiPartieAHTML(q);
   $('lbiPartB').innerHTML=lbiPartieBHTML(q);
   if(window.mlDexp) ['lbiPartA','lbiPartB'].forEach(function(b){ window.mlDexp.upgrade($(b)); });
@@ -38817,7 +38821,7 @@ function renderLBR(){
   $('lbrPrompt').innerHTML=C.intro(q)
     +'<span class="lbi-mode">Rédige chaque réponse dans sa feuille : <b>Entrée</b> ajoute une ligne, la barre d’espace écrit une espace. Les boutons ≤, ≥, ≈ et '
     +'<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span> écrivent dans la ligne où tu es (ils sont aussi sur le clavier à l’écran). '
-    +'Les boutons 📘 et 🧮 ouvrent le rappel de la fiche et l’aide de la calculatrice.</span>';
+    +'Le bouton 📋 Aide synthèse ouvre toute la fiche de synthèse, 🧮 l’aide de la calculatrice.</span>';
   $('lbrPartA').innerHTML=lbrPartieAHTML(q);
   $('lbrPartB').innerHTML=lbrPartieBHTML(q);
   lbrCreerFeuilles();
