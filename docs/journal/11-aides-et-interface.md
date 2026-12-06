@@ -1034,6 +1034,20 @@ défiler, le banc aussi désormais (`scrollIntoView` du dessin avant les
 gestes). Un geste à la souris d'un banc se fait sur un élément À L'ÉCRAN :
 un en-tête plus haut d'un mois ne doit pas suffire à le faire rougir.
 
+Puis le même banc a rougi DEUX fois de suite sur des contrôles qui TAPENT au
+clavier (le 4.6 de la Première, puis aussi le devoir blanc), sur la tête qui
+ajoutait le letchi — alors que ce travail était vert sur toutes les autres PR
+du jour. En local, sous un processeur ralenti ×6, le 4.6 rougit parfois avec
+comme sans décor : le décor n'en est pas la cause, il ajoute de la charge
+(des couches animées à recomposer à chaque image, sans carte graphique) à une
+machine déjà au bord. Surtout, un banc dont le verdict change avec le MOIS où
+il tourne ne mesure plus les exercices. Le décor se coupe donc comme la boîte
+des cases vides : `window.decorSaisonnier=false` (posé par `ouvrir()` du banc
+navigateur, que les bancs des notes, de la pause, de la sortie et du signe
+partagent) fait sortir le script `#decor-noel` avant qu'il pose quoi que ce
+soit — ni classe, ni bouton, ni flocon. Prix nommé : aucun banc ne voit plus le
+décor ; il se juge à l'aperçu, en l'ouvrant.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,

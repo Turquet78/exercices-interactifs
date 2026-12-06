@@ -150,7 +150,11 @@ async function ouvrir(chromium, ml, options){
   /* la boîte « Il reste des cases vides » (#confirmer-vides) est coupée par
      défaut : bien des contrôles vérifient exprès une copie incomplète. La
      visite de tous les exercices (section 9) la rallume et l'éprouve. */
-  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; });
+  /* le décor saisonnier (Noël, du 1er au 25 décembre) est coupé : ses
+     animations chargeaient la machine de l'action, et les contrôles qui
+     TAPENT au clavier rougissaient en décembre seulement — un banc ne doit
+     pas changer de verdict avec le mois (décembre 2026) */
+  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.decorSaisonnier = false; });
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message)));
   /* Les avertissements que la page ÉCRIT EN CONSOLE sont une promesse faite à

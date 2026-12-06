@@ -4697,7 +4697,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=520;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=521;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -44279,6 +44279,9 @@ function choisirReprise(mode){
 (function(){
   var d=new Date(), m=d.getMonth()+1, j=d.getDate();
   if(!(m===12&&j<=25)) return;
+  /* les bancs le coupent (window.decorSaisonnier=false) : ce qu'ils mesurent
+     ne doit pas dépendre du mois où ils tournent */
+  if(window.decorSaisonnier===false) return;
   var choix=null; try{ choix=localStorage.getItem('decor-noel'); }catch(e){}
   var neige=document.createElement('div'); neige.className='noel-neige'; neige.setAttribute('aria-hidden','true');
   neige.innerHTML=new Array(13).join('<span>❄</span>');
