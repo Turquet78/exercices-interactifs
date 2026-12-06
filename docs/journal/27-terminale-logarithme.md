@@ -1024,6 +1024,21 @@ définition. » — l'ancienne fonction ne connaît pas l'action `photo`.
 Une PR qui touche la fonction Edge touche un fichier partagé : elle contrôle
 les trois niveaux et passe seule dans la file.
 
+### Puis « Aide synthèse », sous l'énoncé (Terminale v568)
+
+Demande de Turquet : « mettre le bouton synthèse sous l'énoncé, on
+l'appellera : aide synthèse ». Le bouton quitte l'en-tête de l'écran : il
+devient « 📘 Aide synthèse », dans un `.syn-sous` posé juste après l'élément
+`.enonce` de l'écran (`synLnPoser(sec)`, appelée par `show()`). L'énoncé d'un
+écran du thème 9 est un élément fixe dont seul le contenu change : le bouton,
+posé une fois, ne bouge plus d'une question à l'autre ; il est caché
+(`hidden`) si l'exercice ouvert n'est pas du thème 9 — deux exercices
+partagent parfois un écran (le 9.1.5 celui du 9.1.1, le 9.1.6 celui du
+9.1.4). Vu dans Chromium à 1280 et 390 px : sous l'énoncé dans les dix
+exercices, absent d'un exercice du thème 2. Le contrôle « 11 sexvicies »
+exige désormais le bouton visible, nommé « Aide synthèse », juste sous
+l'énoncé.
+
 ### Puis la photo en vignette, et l'appareil photo au doigt (v569)
 
 Demande de Turquet (6 décembre 2026) : « je souhaite voir la photo en petit à
