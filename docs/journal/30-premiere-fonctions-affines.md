@@ -606,7 +606,43 @@ d'un « = » — même span, donc le « = » ne se sépare pas de la fraction.
 Contrôle : « 11 quatervicies » du banc navigateur, « au 9.8, l'expression de
 l'énoncé s'écrit devant celle à compléter ».
 
-## {droite-choisir-dessin} et {expression-choisir-dessin} — l'expression et quatre dessins, le dessin et quatre expressions (9.9 et 9.10, Première v518, décembre 2026)
+## Le 9.3 : le tableau de la question 2 sur x = 0 à 3, et un bouton « Indice » à chaque question (Première v518, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « en première dans l'exercice 9.3,
+dans le tableau de la question 2 ne mettre que les abscisses x positives et
+supprimer les autres colonnes. Pour chaque question ou chaque tableau à
+compléter ou chaque point à placer il faut un bouton indice qui aide l'élève
+dans la résolution de la question par rapport à là où il en est. »
+
+**Le tableau** : `FAF_XT` = [0, 1, 2, 3] (0 compris : « positif » au sens
+large). Quatre colonnes, trois bulles « + … » (la recopie des écarts boucle
+sur `FAF_XT.length − 1`). Le barème de la question passe de 20 cases à 11.
+Le tableau LU des questions 3 et 4 (`fafTableauLu`) et les sept points à
+placer gardent `FAF_X` (−3 à 3) : la demande ne portait que sur la question 2,
+et la droite se lit mieux sur sept points. Le 11.1 de la Seconde n'est pas
+touché.
+
+**L'indice** (`fafIndice`, zone `#fafIndZone` en tête de `#fafHost`) : un
+bouton « 💡 Indice » à chaque question. Il prend la PREMIÈRE case, dans
+l'ordre de `fafCases`, qui est vide ou fausse — au repère, le point de la
+colonne en cours —, l'entoure d'ambre (`.faf-ind-cible`, levé à la frappe ou
+à la pose d'un point) et dit comment la remplir (`fafIndiceTexte`, un texte
+par rôle de case). Un second clic sans rien changer donne « Indice 2 », plus
+précis (le calcul commencé, le chemin sur le repère) ; il ne donne pas la
+valeur d'une case, sauf au repère où les coordonnées sont celles du tableau
+affiché. Un point posé faux est diagnostiqué (`fafIndicePoint`) : coordonnées
+inversées, bonne hauteur mais mauvaise colonne, mauvais côté de l'axe, bonne
+colonne mais mauvaise hauteur. Une bulle recopiée juste est sautée. Tout
+semble juste : « clique sur « Vérifier » ». L'indice ne juge rien à l'écran
+(aucune couleur) et ne change pas la note ; la zone se cache au verrou.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : quatre colonnes et trois bulles ;
+les indices de la question 2 suivent la case (x vide, image vide, image
+fausse, indice 2) ; une copie juste vaut 1 / 1, « 11 cases justes sur 11 »,
+la zone cachée ; au repère, un point à la mauvaise hauteur est nommé, puis la
+colonne suivante ; les questions 1, 3, 5, 6 et 7 désignent leur première case.
+
+## {droite-choisir-dessin} et {expression-choisir-dessin} — l'expression et quatre dessins, le dessin et quatre expressions (9.9 et 9.10, Première v519, décembre 2026)
 
 Demande de Turquet : « faire deux exercices dans fonctions affines en
 première, où on donne une expression affine simple de la forme f(x) = ax + b
