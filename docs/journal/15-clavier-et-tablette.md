@@ -2059,7 +2059,7 @@ Seconde et en Première), « ⌫ », « ⏎ » débordaient de leur touche
 s'y ajoutait : MathLive fixe `--_keyboard-height` d'après la couche montrée à
 l'ouverture — le clavier A à TROIS rangées —, et la quatrième rangée des
 lettres (les signes `< > ≤ ≥ …`) sortait par le bas de la fenêtre. Remède, à
-l'identique dans les trois pages : la fenêtre s'élargit à 680 px tant que la
+l'identique dans les trois pages : la fenêtre s'élargit à 760 px tant que la
 couche des lettres est montrée (`#kbwin:has(.MLK__layer.is-visible[id$="-lettres"])`,
 borné à la largeur de l'écran), ses touches perdent leur rembourrage
 horizontal (2 px) ; un `MutationObserver` sur la fenêtre relève la hauteur du
@@ -2083,3 +2083,7 @@ hauteur la fait descendre d'autant. Le remède est une marge sous le clavier,
 recalculée à chaque changement (`kbwinAjuster`, rejoué 250 ms après la
 mutation, quand MathLive a reposé sa hauteur) : la fenêtre s'allonge sans
 rien déplacer, et la marge retombe à zéro sur les autres couches.
+Et la largeur est montée de 680 à 760 px : sur la machine de l'action, dont
+les polices de repli sont plus larges que celles du conteneur, « espace »
+débordait encore de sa touche de 86 px en Première. Une marge mesurée sur une
+seule machine n'est pas une marge.
