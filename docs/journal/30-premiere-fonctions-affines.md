@@ -605,3 +605,54 @@ reprend `eagtF(q)` (l'écriture de l'énoncé) en tête de `#eagtExpr`, suivie
 d'un « = » — même span, donc le « = » ne se sépare pas de la fraction.
 Contrôle : « 11 quatervicies » du banc navigateur, « au 9.8, l'expression de
 l'énoncé s'écrit devant celle à compléter ».
+
+## {droite-choisir-dessin} et {expression-choisir-dessin} — l'expression et quatre dessins, le dessin et quatre expressions (9.9 et 9.10, Première v518, décembre 2026)
+
+Demande de Turquet : « faire deux exercices dans fonctions affines en
+première, où on donne une expression affine simple de la forme f(x) = ax + b
+ou f(x) = 1/c x + b ou f(x) = −1/c x + b, avec b un nombre relatif compris
+entre −4 et 4 ; a un nombre relatif compris entre −4 et 4 et différent de
+zéro, et c un entier entre 1 et 4. On proposera 4 dessins de droite et on
+demandera de trouver le bon dessin. Le deuxième exercice sera avec 1 dessin et
+4 expressions littérales de fonctions affines qu'il faudra retrouver. »
+
+**Un moteur, deux identités** (kind `afd`, `test.qId`) : le 9.9 écrit
+f(x) = … au-dessus de quatre cartes-dessins A, B, C, D (quatre de front sur
+un grand écran, deux par deux sinon) ; le 9.10 montre un seul dessin, plus
+grand, et quatre cartes-expressions. L'élève clique une carte (elle se
+cerne), puis « Vérifier ». Six questions, `distinctes()`.
+
+**Le tirage.** Le coefficient est rangé en fraction `n/d` : `d = 1` et `n`
+entier de −4 à 4 non nul, ou `n = ±1` et `d = c`. **c va de 2 à 4** dans les
+formes en fraction : avec c = 1, ±1/1 x n'est que ±x, déjà tiré sous la
+forme ax + b — et « 1/1 x » ne s'écrit pas. Les formes tournent : ax + b,
+1/c x + b, ax + b, −1/c x + b (moitié des questions en ax + b). b de −4 à 4,
+zéro compris (f(x) = 2x passe par l'origine).
+
+**Les trois leurres** sont les erreurs attendues, dans cet ordre de
+priorité : la **pente opposée** (toujours) ; puis, mélangés, la **pente
+inverse** (2 pour 1/2, 1/3 pour 3), **a et b échangés** (b x + a), **b de
+signe contraire**, les deux signes changés, **b décalé d'une unité** ; un
+tirage au hasard ne sert que si ceux-là ne suffisent pas. Quatre couples
+(a ; b) distincts, donc quatre droites distinctes ; chacun tenu dans les
+bornes de l'énoncé (`afdValide`). Éprouvé hors page sur 20 000 tirages :
+toujours quatre propositions distinctes et valides, une seule juste, la pente
+opposée toujours présente.
+
+**Le dessin** : un repère de −5 à 5 quadrillé à l'unité, graduations de −4 à
+4 cerclées de blanc (la droite les croise), la droite coupée au cadre. Aucun
+nom d'axe : un « x » dans un SVG voudrait sa fonte mathématique, et rien ne
+le demande ici.
+
+**Le verdict** : les cartes sont des `.pt-choix-btn` (celles du 1.13), qui
+ont déjà leurs encres — choisie juste en bleu (`ok`), choisie fausse en rouge
+(`bad`), la bonne montrée en vert (`sol`, en entraînement seulement). Le
+groupe porte `data-pts-choix` : il compte pour UNE case dans `ptsEcran()`.
+Faux, le message explique sur la bonne fonction : où la droite coupe l'axe
+des ordonnées, puis « quand on avance de c carreaux vers la droite, la droite
+monte (descend) de … ». En soutien, la carte choisie se juge au clic
+(`afdLive`), une fausse rougit et l'élève en choisit une autre ; « Passer à
+la suite » vaut comme ailleurs. Le choix est rangé par son indice
+(`test.afdSel`) : la reprise après pause le remet. Aucune case à remplir :
+la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
+une réponse fausse, corrigée.
