@@ -3148,8 +3148,10 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   #loginPin:not(.pin-attente,.pin-valide,.pin-refus){border-color:rgba(43,80,200,.55)}   /* les couleurs du verdict du code restent */
   /* ===== Synthèse du logarithme népérien (thème 9) : le bouton en tête d'exercice,
      la feuille en surimpression (demande de Turquet, décembre 2026, d'après sa fiche PDF) ===== */
-  .exo-title .syn-btn{margin-left:auto;align-self:center;font-family:"Fredoka";font-weight:600;font-size:.95rem;color:#5B2BB5;background:#F3EEFF;border:1.5px solid #C9B6F2;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
-  .exo-title .syn-btn:hover{background:#E8DEFF}
+  .syn-sous{margin:6px 0 14px}
+  .syn-sous[hidden]{display:none}
+  .syn-btn{font-family:"Fredoka";font-weight:600;font-size:.95rem;color:#5B2BB5;background:#F3EEFF;border:1.5px solid #C9B6F2;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+  .syn-btn:hover{background:#E8DEFF}
   .syn-ov{position:fixed;inset:0;background:rgba(20,26,44,.5);z-index:1200;overflow-y:auto;padding:18px 12px;-webkit-overflow-scrolling:touch}
   .syn-ov[hidden]{display:none}
   .syn-page{max-width:900px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(20,26,44,.3);padding:20px 22px 26px;color:var(--ink);font-family:'Nunito',sans-serif;font-size:1.05rem}
@@ -3185,7 +3187,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   .syn-lims .syn-f{justify-content:center}
   .syn-retiens{margin-top:10px;font-size:.95rem;background:#fff;border-left:4px solid #D33A3A;border-radius:6px;padding:8px 12px}
   @media(max-width:720px){ .syn-grille,.syn-cou-in{grid-template-columns:1fr} .syn-lims{grid-template-columns:1fr 1fr} .syn-page{padding:14px 12px 20px;font-size:1rem} .syn-f{font-size:1.02rem;white-space:normal} }
-  @media(max-width:420px){ .syn-lims{grid-template-columns:1fr} .exo-title .syn-btn{margin-left:0} }
+  @media(max-width:420px){ .syn-lims{grid-template-columns:1fr} }
 </style>
 </head>
 
@@ -8513,8 +8515,8 @@ function show(name){
        qu'on ajoutera demain. Hors devoir, dmBonusCourant() rend faux et rien
        ne s'affiche. */
     t.innerHTML=(num?'<span class="exo-num">'+esc(num)+'</span>':'')+'<span class="exo-name">'+esc(testName(currentTestId))+'</span>'
-               +(dmBonusCourant()?dmBonusBadge():'')
-               +(synLnDispo(currentTestId)?synLnBoutonHTML():'');   /* 📘 Synthèse : tout exercice du thème 9 (logarithme népérien) */
+               +(dmBonusCourant()?dmBonusBadge():'');
+    synLnPoser(sec);   /* « Aide synthèse » sous l'énoncé : tout exercice du thème 9 (logarithme népérien) */
     /* REGLE PEDAGOGIQUE (garde-fou developpeur) : chaque exercice DOIT avoir son rappel de cours.
        Invisible pour l'eleve ; impossible a oublier en silence pour nous. */
     if(typeof rappelDispo==='function' && !rappelDispo() && window.console && console.warn)
@@ -28145,7 +28147,7 @@ function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[
    pdf, en couleur et présentée au mieux, pour que les élèves puissent synthétiser les
    résultats ; faire un bouton Synthèse qui affichera cette page dans tous les
    exercices de la partie logarithme népérien ».
-   Le bouton se pose dans l'en-tête de l'écran (show()), pour TOUT exercice du thème 9 :
+   Le bouton « Aide synthèse » se pose sous l'énoncé (show(), synLnPoser), pour TOUT exercice du thème 9 :
    la liste est lue dans THEMES, un exercice ajouté demain au thème l'aura sans rien
    déclarer. La feuille est une surimpression (#synLn), construite au premier clic,
    écrite à la main en HTML et en SVG : elle ne dépend ni de MathLive ni du réseau.
@@ -28156,7 +28158,25 @@ function synLnDispo(id){
   return !!(t && id && t.ids.indexOf(id)>=0);
 }
 function synLnBoutonHTML(){
-  return '<button type="button" class="syn-btn" onclick="ouvrirSynLn()" title="La synthèse du cours sur le logarithme népérien">📘 Synthèse</button>';
+  return '<button type="button" class="syn-btn" onclick="ouvrirSynLn()" title="La synthèse du cours sur le logarithme népérien">📘 Aide synthèse</button>';
+}
+/* Le bouton se pose SOUS L'ÉNONCÉ (demande de Turquet, décembre 2026 : « mettre le
+   bouton synthèse sous l'énoncé, on l'appellera : aide synthèse »). L'énoncé d'un
+   écran du thème 9 est un élément fixe (.enonce, dont seul le contenu change à
+   chaque question) : le bouton est son frère suivant, posé une fois par écran et
+   montré ou caché à chaque show() selon l'exercice ouvert — deux exercices
+   partagent parfois un écran. */
+function synLnPoser(sec){
+  if(!sec) return;
+  let z=sec.querySelector(':scope .syn-sous');
+  const ok=synLnDispo(currentTestId);
+  if(!z){
+    if(!ok) return;
+    const en=sec.querySelector('.enonce'); if(!en || !en.parentNode) return;
+    z=document.createElement('div'); z.className='syn-sous'; z.innerHTML=synLnBoutonHTML();
+    en.parentNode.insertBefore(z, en.nextSibling);
+  }
+  z.hidden=!ok;
 }
 /* --- l'écriture : une fraction empilée, un exposant, x en italique --- */
 function synFr(n,d){ return '<span class="syn-fr"><span>'+n+'</span><span>'+d+'</span></span>'; }
