@@ -1247,3 +1247,29 @@ C(100;12)), indice de l'étape 1, vérification d'une copie partielle : 2 justes
 sur 9, corrections vertes sous chaque feuille. Juges éprouvés en Node sur copies
 complètes, partielles, à l'événement faux, au sens retourné, sans conclusion,
 à la conclusion fausse.
+
+### La synthèse de la loi binomiale — un bouton dans chaque exercice de la partie (décembre 2026)
+
+Demande de Turquet, avec sa « Fiche de synthèse sur la loi binomiale ou sur
+l'expérience de Bernoulli » : en faire une page en couleurs, ouverte par un
+bouton « Synthèse » dans tous les exercices de la partie « Loi binomiale ».
+
+- Bouton **« 📋 Synthèse »** dans l'en-tête du 6.4.1 et du 6.4.2 (`.lbs-btn`,
+  `lbsOuvrir()`). Il ouvre une **boîte de dialogue** (`<dialog id="lbsFiche">`,
+  `showModal`) créée au premier clic et rattachée au `body`, donc hors des
+  écrans d'exercice et des bancs qui les parcourent. Elle se ferme par ✕, Échap ou
+  un clic à côté ; le focus revient au bouton. Un exercice ajouté à la partie
+  reçoit le bouton en copiant la ligne de l'en-tête.
+- Cinq blocs de couleur, dans l'ordre de la fiche : 1 justifier (bleu, les mots
+  clés en couleur, un exemple fixe — le dé — pour ne pas souffler la question
+  a) ; 2 P(X = k) avec la combinaison en colonne et ce que dit chaque facteur,
+  binomFdp (violet) ; 3 exactement / au plus / au moins → l'événement et la
+  touche TI, l'avertissement « au moins k = 1 − P(X ≤ k − 1) » (vert) ;
+  4 E et V, l'interprétation (orange) ; 5 aucun et au moins un, la raison
+  grisée comme sur la fiche, puis la résolution de 1 − (1 − p)ⁿ ≥ 0,99 (rouge)
+  — ce dernier ajout sert la question B c).
+- Les parenthèses de la combinaison sont des `.par-case` (règle des parenthèses
+  autour d'un empilement) ; `.par-case.lbs-par` pour passer devant la taille de
+  `.par-case`, définie plus bas dans la feuille. Une première version posait
+  chaque formule en `flex` : les exposants (`<sup>`), devenus éléments flex,
+  descendaient sur la ligne.

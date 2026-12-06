@@ -933,6 +933,45 @@
   #scr-lbr .lbr-sym{font:inherit;font-size:1.05rem;min-width:2.4em;padding:2px 10px;border:2px solid var(--blue,#2563eb);border-radius:999px;background:var(--surface,#fff);color:var(--blue-dark,#1e3a8a);font-weight:700;cursor:pointer;line-height:1.3}
   #scr-lbr .lbr-sym:hover{background:#eaf1ff}
   #scr-lbr .lbr-ind-btn{border-color:#d97706;color:#92400e}
+  .lbs-btn{font:inherit;font-weight:700;font-size:.9rem;padding:4px 12px;border-radius:999px;border:2px solid #7c3aed;background:#f5f3ff;color:#5b21b6;cursor:pointer}
+  .lbs-btn:hover,.lbs-btn:focus-visible{background:#ede9fe}
+  .lbs-fiche{width:min(860px,94vw);max-height:90vh;overflow:auto;border:none;border-radius:18px;padding:22px 26px 26px;box-shadow:0 20px 60px rgba(15,23,42,.35);color:var(--ink);background:#fff;font-size:1rem;line-height:1.5}
+  .lbs-fiche::backdrop{background:rgba(15,23,42,.45)}
+  .lbs-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .lbs-tete h2{margin:0;font-size:1.35rem;color:#1e3a8a}
+  .lbs-fermer{font:inherit;font-size:1.2rem;width:38px;height:38px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;cursor:pointer;flex:none}
+  .lbs-fermer:hover,.lbs-fermer:focus-visible{border-color:#1e3a8a;background:#eff6ff}
+  .lbs-sous{margin:2px 0 14px;color:#475569}
+  .lbs-bloc{border-radius:14px;padding:12px 16px;margin:12px 0;border-left:6px solid var(--lbs-c);background:var(--lbs-f)}
+  .lbs-bloc h3{margin:0 0 8px;font-size:1.08rem;color:var(--lbs-c);display:flex;align-items:center;gap:8px}
+  .lbs-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lbs-c);color:#fff;font-size:.9rem;flex:none}
+  .lbs-bleu{--lbs-c:#1d4ed8;--lbs-f:#eff6ff}
+  .lbs-violet{--lbs-c:#7c3aed;--lbs-f:#f5f3ff}
+  .lbs-vert{--lbs-c:#047857;--lbs-f:#ecfdf5}
+  .lbs-orange{--lbs-c:#c2410c;--lbs-f:#fff7ed}
+  .lbs-rouge{--lbs-c:#be123c;--lbs-f:#fff1f2}
+  .lbs-cle{color:var(--lbs-c)}
+  .lbs-note{color:#64748b;font-size:.9em}
+  .lbs-etapes{margin:0;padding-left:22px}
+  .lbs-etapes li{margin:3px 0}
+  .lbs-ex{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed var(--lbs-c)}
+  .lbs-formule{display:block;font-size:1.15rem;font-weight:700;padding:6px 12px;margin:6px 0;background:#fff;border-radius:10px;border:2px solid var(--lbs-c);width:max-content;max-width:100%}
+  .lbs-grand{font-size:1.25rem}
+  .lbs-deux{display:flex;flex-wrap:wrap;gap:12px}
+  .lbs-binom{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.9em;margin:0 1px}
+  .par-case.lbs-par{font-size:1.45em;margin:0;top:0;color:inherit}
+  .lbs-gris,.par-case.lbs-gris,.lbs-car{color:#94a3b8;font-weight:400}
+  .lbs-car{font-size:.85em;margin-left:14px}
+  .lbs-legende{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem;color:#4c1d95}
+  .lbs-legende>span{display:inline-block}
+  .lbs-ti{margin:8px 0 0}
+  .lbs-fiche code{font-family:inherit;font-weight:700;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .lbs-table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+  .lbs-table th{background:var(--lbs-c);color:#fff;text-align:left;padding:6px 10px;font-size:.92rem}
+  .lbs-table td{padding:6px 10px;border-top:1px solid #d1fae5}
+  .lbs-sig{color:var(--lbs-c);font-size:1.15em}
+  .lbs-attention{margin:8px 0 0;font-size:.95rem}
+  .lbs-chaine{margin:6px 0;padding-left:10px;font-weight:600;line-height:1.8}
   .lbr-binom-b{display:inline-flex;align-items:center;gap:1px;line-height:1}
   .lbr-binom-b>span:not(.par-case){display:inline-flex;flex-direction:column;font-size:.72em;line-height:1.05;padding:0 1px}
   .lbr-binom-b>.par-case.lbr-par-b{font-size:1.5em;margin:0;top:0;color:inherit}
@@ -4504,7 +4543,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <!-- 6.4.1 LOI BINOMIALE — LA FICHE : JUSTIFIER, CALCULER, ESPÉRANCE, VARIANCE, SEUIL -->
   <section class="screen" id="scr-lbi">
     <div class="test-top">
-      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lbiModeTag"></span><span class="q-idx" id="lbiQIdx">Exercice 1 / 2</span></span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lbiModeTag"></span><span class="q-idx" id="lbiQIdx">Exercice 1 / 2</span><button type="button" class="lbs-btn" onclick="lbsOuvrir()" aria-haspopup="dialog">📋 Synthèse</button></span>
       <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="lbiLiveScore">0</b></span>
     </div>
     <div class="card tvi-card s1-card">
@@ -4518,7 +4557,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <!-- 6.4.2 LOI BINOMIALE — LA FICHE RÉDIGÉE -->
   <section class="screen" id="scr-lbr">
     <div class="test-top">
-      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lbrModeTag"></span><span class="q-idx" id="lbrQIdx">Exercice 1 / 2</span></span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lbrModeTag"></span><span class="q-idx" id="lbrQIdx">Exercice 1 / 2</span><button type="button" class="lbs-btn" onclick="lbsOuvrir()" aria-haspopup="dialog">📋 Synthèse</button></span>
       <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="lbrLiveScore">0</b></span>
     </div>
     <div class="card tvi-card s1-card">
@@ -38073,6 +38112,75 @@ function lbrConseilCtx(){
     +', P(X ≥ '+q.k3+') ≈ '+lbiNb(Math.round(V.Pd*1000)/1000)+', E = '+lbiNb(V.E)+', V = '+lbiNb(V.V)+', n ≥ '+V.N+'. '
     +'CONTRAINTE ANTI-RECOPIE : ne donne AUCUNE de ces valeurs. Sur une TI : binomFdp(n, p, k), binomFRép(n, p, k), 1 − binomFRép(n, p, k − 1) (menu 2nde var, distrib). '
     +'Aide-le sur la PREMIÈRE réponse incomplète, en disant ce qui manque (un mot, une étape), sans donner la réponse.';
+}
+/* ================= SYNTHÈSE DE LA LOI BINOMIALE (6.4.1, 6.4.2) =================
+   La fiche de synthèse de Turquet (« Fiche de synthèse sur la loi binomiale ou
+   sur l'expérience de Bernoulli », décembre 2026), mise en couleurs : un bouton
+   « 📋 Synthèse » dans l'en-tête de chaque exercice de la partie « Loi
+   binomiale » ouvre une boîte de dialogue posée HORS des écrans d'exercice
+   (créée au premier clic, rattachée au corps de la page). Rien n'y dépend de la
+   question en cours : l'exemple est fixe (le dé), pour ne pas souffler la
+   réponse de la question a). Fermeture : ✕, Échap, ou un clic hors de la fiche. */
+function lbsBinom(h,b,gris){
+  return '<span class="par-case par-frac lbs-par'+(gris?' lbs-gris':'')+'" aria-hidden="true">(</span><span class="lbs-binom'+(gris?' lbs-gris':'')+'"><span>'+h+'</span><span>'+b+'</span></span><span class="par-case par-frac lbs-par'+(gris?' lbs-gris':'')+'" aria-hidden="true">)</span>';
+}
+function lbsHTML(){
+  const n='<i>n</i>', p='<i>p</i>', k='<i>k</i>', X='<i>X</i>', P='<i>P</i>';
+  const q='(1 − '+p+')';
+  return '<div class="lbs-tete"><h2 id="lbsTitre">📋 Synthèse — la loi binomiale</h2>'
+    +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></div>'
+    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire.</p>'
+    // 1. justifier
+    +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> Justifier que '+X+' suit une loi binomiale</h3>'
+    +'<ol class="lbs-etapes">'
+    +'<li>On répète <b>'+n+' fois</b> la <b class="lbs-cle">même expérience</b> de façon <b class="lbs-cle">indépendante</b> <span class="lbs-note">(ou : tirages <b>avec remise</b>)</span>.</li>'
+    +'<li>'+X+' compte <b class="lbs-cle">le nombre de</b> … qui sont … <span class="lbs-note">(le succès)</span>, donc '+p+' = … <span class="lbs-note">(probabilité du succès)</span>.</li>'
+    +'<li>Donc '+X+' suit une <b class="lbs-cle">loi binomiale</b> de paramètres '+n+' = … et '+p+' = … .</li></ol>'
+    +'<div class="lbs-ex"><b>Exemple.</b> On lance 10 fois un dé équilibré. On répète 10 fois la même expérience de façon indépendante ; '+X+' compte le nombre de 6 obtenus, donc '+p+' = 1/6. Donc '+X+' suit la loi binomiale de paramètres '+n+' = 10 et '+p+' = 1/6.</div></section>'
+    // 2. formule
+    +'<section class="lbs-bloc lbs-violet"><h3><span class="lbs-num">2</span> Probabilité d’avoir <u>exactement</u> '+k+' succès</h3>'
+    +'<div class="lbs-formule">'+P+'('+X+' = '+k+') = '+lbsBinom(n,k)+' '+p+'<sup>'+k+'</sup> × '+q+'<sup>'+n+' − '+k+'</sup></div>'
+    +'<div class="lbs-legende"><span><b>'+lbsBinom(n,k)+'</b> nombre de chemins à '+k+' succès</span><span><b>'+p+'<sup>'+k+'</sup></b> les '+k+' succès</span><span><b>'+q+'<sup>'+n+' − '+k+'</sup></b> les '+n+' − '+k+' échecs</span></div>'
+    +'<p class="lbs-ti">🧮 TI : <code>binomFdp('+n+', '+p+', '+k+')</code></p></section>'
+    // 3. au plus / au moins
+    +'<section class="lbs-bloc lbs-vert"><h3><span class="lbs-num">3</span> Traduire la question en événement</h3>'
+    +'<table class="lbs-table"><thead><tr><th>On lit…</th><th>On écrit…</th><th>À la calculatrice (TI)</th></tr></thead><tbody>'
+    +'<tr><td><b>exactement</b> '+k+'</td><td>'+P+'('+X+' <b class="lbs-sig">=</b> '+k+')</td><td><code>binomFdp('+n+', '+p+', '+k+')</code></td></tr>'
+    +'<tr><td><b>au plus</b> '+k+' <span class="lbs-note">(au maximum '+k+')</span></td><td>'+P+'('+X+' <b class="lbs-sig">≤</b> '+k+')</td><td><code>binomFRép('+n+', '+p+', '+k+')</code></td></tr>'
+    +'<tr><td><b>au moins</b> '+k+' <span class="lbs-note">(au minimum '+k+')</span></td><td>'+P+'('+X+' <b class="lbs-sig">≥</b> '+k+') = 1 − '+P+'('+X+' ≤ '+k+' − 1)</td><td><code>1 − binomFRép('+n+', '+p+', '+k+' − 1)</code></td></tr>'
+    +'</tbody></table>'
+    +'<p class="lbs-attention">⚠️ « au moins '+k+' » : on enlève à 1 la probabilité d’en avoir <b>au plus '+k+' − 1</b>, pas au plus '+k+'.</p></section>'
+    // 4. E et V
+    +'<section class="lbs-bloc lbs-orange"><h3><span class="lbs-num">4</span> Espérance et variance</h3>'
+    +'<div class="lbs-deux"><div class="lbs-formule">'+'<i>E</i> = '+n+' × '+p+'</div><div class="lbs-formule"><i>V</i> = '+n+' × '+p+' × '+q+'</div></div>'
+    +'<p><b>Interpréter '+'<i>E</i></b> : « <b>en moyenne</b>, sur '+n+' … , on peut espérer <i>E</i> … » <span class="lbs-note">(sur un grand nombre de répétitions de l’expérience)</span>. Toujours une étape : <i>E</i> = 120 × 0,06 = 7,2.</p></section>'
+    // 5. aucun / au moins un
+    +'<section class="lbs-bloc lbs-rouge"><h3><span class="lbs-num">5</span> « Aucun » et « au moins un »</h3>'
+    +'<div class="lbs-formule">'+P+'('+X+' = 0) = '+q+'<sup>'+n+'</sup> <span class="lbs-car">car '+P+'('+X+' = 0) = '+lbsBinom(n,'0',true)+' '+p+'<sup>0</sup> '+q+'<sup>'+n+' − 0</sup></span></div>'
+    +'<p>« Au moins un » est le <b class="lbs-cle">contraire</b> de « aucun » :</p>'
+    +'<div class="lbs-formule lbs-grand">'+P+'('+X+' ≥ 1) = 1 − '+P+'('+X+' = 0) = 1 − '+q+'<sup>'+n+'</sup></div>'
+    +'<div class="lbs-ex"><b>Combien de répétitions pour être sûr à 99 % d’avoir au moins un succès ?</b>'
+    +'<div class="lbs-chaine">1 − '+q+'<sup>'+n+'</sup> ≥ 0,99<br>⟺ '+q+'<sup>'+n+'</sup> ≤ 0,01<br>⟺ '+n+' ln'+q+' ≤ ln(0,01)<br>⟺ '+n+' ≥ ln(0,01) / ln'+q+' <span class="lbs-note">le sens change : ln'+q+' &lt; 0</span></div>'
+    +'On conclut par le <b>premier entier</b> qui convient. 🧮 Ou à la calculatrice : on cherche dans la table de 1 − '+q+'<sup>'+n+'</sup> la première valeur qui dépasse 0,99.</div></section>';
+}
+let lbsRetour=null;
+function lbsOuvrir(){
+  let d=$('lbsFiche');
+  if(!d){
+    d=document.createElement('dialog'); d.id='lbsFiche'; d.className='lbs-fiche';
+    d.setAttribute('aria-labelledby','lbsTitre'); d.innerHTML=lbsHTML();
+    d.addEventListener('click',function(e){ if(e.target===d) lbsFermer(); });
+    d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
+    document.body.appendChild(d);
+  }
+  lbsRetour=document.activeElement;
+  if(!d.open){ if(typeof d.showModal==='function') d.showModal(); else d.setAttribute('open',''); }
+  d.scrollTop=0;
+  const f=d.querySelector('.lbs-fermer'); if(f) f.focus();
+}
+function lbsFermer(){
+  const d=$('lbsFiche'); if(!d) return;
+  if(typeof d.close==='function'&&d.open) d.close(); else d.removeAttribute('open');
 }
 /* ================= 6.1.4 PROBABILITÉS — COMPRENDRE UNE QUESTION (kind 'cqp') =================
    La fiche 4 « Comprendre une question en probabilité » (demande de Turquet,
