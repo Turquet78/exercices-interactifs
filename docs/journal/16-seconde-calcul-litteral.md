@@ -1399,3 +1399,42 @@ entre deux chiffres, reste refusé. Exécuté dans la vraie page : la copie
 « 2x² + .10x + .8 » tapée au clavier est comptée juste. Contrôle : banc
 principal, « calcul littéral rédigé… » (quatre copies à point égaré, le
 décimal préservé, `checkSFR` qui appelle `m.nettoyer`).
+
+## Les nombres relatifs en Première : le sous-thème 1.2 (Première v518, décembre 2026)
+
+Demande de Turquet : « mettre les exercices de secondes 1.9 ; 1.10 ; 1.11 ;
+1.12 en première dans le nouveau sous theme nombre relatifs du theme calcul
+mental. y mettre aussi les exercice de seconde 7.1 ; 7.2 ; 7.3 ; 7.4 ; 7.7 ».
+
+Le thème 1 de la Première a pris deux sous-thèmes : « Calculs et décimaux »
+(ses quinze exercices, renumérotés 1.1.1 à 1.1.15) et « Nombres relatifs »,
+neuf exercices portés de la Seconde dans l'ordre demandé : les quatre du
+bonhomme (`bonhomme-relatifs`, `bonhomme-deplacer`, `bonhomme-schema`,
+`relatifs-regle-cent` — 1.2.1 à 1.2.4, voir `03-calcul-pose.md`), puis
+`additionner-relatifs`, `nombres-relatifs`, `multiplier-relatifs`,
+`calcul-itere`, `soustraire-relatifs` (1.2.5 à 1.2.9). Les identifiants sont
+ceux de la Seconde : aucun ne heurtait un identifiant, une fonction ou un
+`kind` de la Première.
+
+Le moteur est copié tel quel, à trois écarts près, tous dus aux conventions de
+la Première :
+
+* **la note compte les questions parfaites**, pas les cases justes
+  (`if(allOk) test.score++`, `maxScore:qs.length`, l'en-tête « Exercices
+  parfaits ») — les cases justes comptent par le crédit partiel ;
+* **pas de bouton des tables** (`conseilInlineBtn()` retiré) : la Première
+  n'en a pas, les boutons d'aide IA viennent de l'enveloppe `iaBoutons` ;
+* **le facteur tablette** sur les corrections `.mf-cor` des hôtes copiés
+  (`calc(… * var(--tab-nb,1))`) — le contrôle « sur tablette, les cases à
+  nombres… réduisent du même facteur » l'a exigé à la première exécution.
+
+Et un écart qui touche toute la Première : la pause (`captureBoxes`,
+`restoreBoxes`) range désormais aussi les `<select>` — ceux du 1.2.6 et du
+1.2.7 (« + » / « − » choisis) se perdaient à la reprise. La Seconde les
+rangeait déjà.
+
+Les contrôles propres de ces neuf exercices, dans `tests/verifier.js`, vérifient
+en Seconde leur place (numéro, thème, tables) ; en Première, le profil porte
+`relatifsPortes.numeros` et ces fonctions vérifient le numéro 1.2.x à la
+place. `pauseReprise.horsAtteinte` nomme `bonhomme-deplacer` et
+`bonhomme-schema`, pour les mêmes raisons qu'en Seconde.

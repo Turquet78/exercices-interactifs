@@ -25872,13 +25872,18 @@ function nombresRelatifs(w, P){
     return;
   }
   verifierEval(w, 'gagner et perdre : des nombres à un chiffre, jamais nuls, et chaque case jugée seule', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='nombres-relatifs';
 
     /* ---- 0. la place : 7.2, juste après {additionner-relatifs} ---- */
-    if(TEST_NUM['nombres-relatifs']!=='7.2') vus.push('numéro '+TEST_NUM['nombres-relatifs']+' au lieu de 7.2');
-    if(TABLES_SANS.indexOf('nombres-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      if(TEST_NUM['nombres-relatifs']!=='7.2') vus.push('numéro '+TEST_NUM['nombres-relatifs']+' au lieu de 7.2');
+      if(TABLES_SANS.indexOf('nombres-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['nombres-relatifs']!==REL.numeros['nombres-relatifs']) vus.push('numéro '+TEST_NUM['nombres-relatifs']+' au lieu de '+REL.numeros['nombres-relatifs']);
     /* ---- 1. le tirage (400 séances) ---- */
     const calcule=function(t){ return Function('return ('+t.replace(/\\u2212/g,'-')+');')(); };
     for(let s=0;s<400 && !vus.length;s++){
@@ -25964,11 +25969,16 @@ function bonhommeRelatifs(w, P){
     return;
   }
   verifierEval(w, 'le bonhomme sur l\'axe : relatifs de −5 à 5 non nuls, la case lue avec son signe, la correction', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='bonhomme-relatifs';
-    if(TEST_NUM['bonhomme-relatifs']!=='1.9') vus.push('numéro '+TEST_NUM['bonhomme-relatifs']+' au lieu de 1.9');
-    if(TABLES_SANS.indexOf('bonhomme-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      if(TEST_NUM['bonhomme-relatifs']!=='1.9') vus.push('numéro '+TEST_NUM['bonhomme-relatifs']+' au lieu de 1.9');
+      if(TABLES_SANS.indexOf('bonhomme-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['bonhomme-relatifs']!==REL.numeros['bonhomme-relatifs']) vus.push('numéro '+TEST_NUM['bonhomme-relatifs']+' au lieu de '+REL.numeros['bonhomme-relatifs']);
     for(let s=0;s<300 && !vus.length;s++){
       const qs=bhrBuildQuestions();
       if(qs.length!==10){ vus.push(qs.length+' questions au lieu de 10'); break; }
@@ -26013,11 +26023,16 @@ function bonhommeDeplacer(w, P){
     return;
   }
   verifierEval(w, 'le bonhomme à déplacer : faux, il revient au départ ou au bout du premier déplacement ; juste, la case du résultat s\'ouvre', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='bonhomme-deplacer';
-    if(TEST_NUM['bonhomme-deplacer']!=='1.10') vus.push('numéro '+TEST_NUM['bonhomme-deplacer']+' au lieu de 1.10');
-    if(TABLES_SANS.indexOf('bonhomme-deplacer')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      if(TEST_NUM['bonhomme-deplacer']!=='1.10') vus.push('numéro '+TEST_NUM['bonhomme-deplacer']+' au lieu de 1.10');
+      if(TABLES_SANS.indexOf('bonhomme-deplacer')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['bonhomme-deplacer']!==REL.numeros['bonhomme-deplacer']) vus.push('numéro '+TEST_NUM['bonhomme-deplacer']+' au lieu de '+REL.numeros['bonhomme-deplacer']);
     startBhd();
     if(test.kind!=='bhd' || test.qId!=='bonhomme-deplacer') vus.push('identité : '+test.kind+' / '+test.qId);
     if(test.questions.length!==10 || test.maxScore!==10) vus.push(test.questions.length+' questions, barème '+test.maxScore);
@@ -26124,11 +26139,16 @@ function relatifsRegleCent(w, P){
     return;
   }
   verifierEval(w, 'la règle, somme d\'un relatif et de ±100 : le tirage, les cases jugées tout de suite, juste, faux, vide', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='relatifs-regle-cent';
-    if(TEST_NUM['relatifs-regle-cent']!=='1.12') vus.push('numéro '+TEST_NUM['relatifs-regle-cent']+' au lieu de 1.12');
-    if(TABLES_SANS.indexOf('relatifs-regle-cent')<0) vus.push('le bouton des tables est proposé');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      if(TEST_NUM['relatifs-regle-cent']!=='1.12') vus.push('numéro '+TEST_NUM['relatifs-regle-cent']+' au lieu de 1.12');
+      if(TABLES_SANS.indexOf('relatifs-regle-cent')<0) vus.push('le bouton des tables est proposé');
+    } else if(TEST_NUM['relatifs-regle-cent']!==REL.numeros['relatifs-regle-cent']) vus.push('numéro '+TEST_NUM['relatifs-regle-cent']+' au lieu de '+REL.numeros['relatifs-regle-cent']);
     for(let k=0;k<40;k++){ startBhg();
       test.questions.forEach(function(x){ const A=Math.abs(x.a), B=Math.abs(x.b), cent=A===100?B:(B===100?A:-1);
         if(cent<1 || cent>10 || (A===100)===(B===100)) vus.push('tirage hors règle : '+x.a+' + '+x.b); });
@@ -26189,11 +26209,16 @@ function bonhommeSchema(w, P){
     return;
   }
   verifierEval(w, 'le bon schéma du bonhomme : quatre schémas distincts, un seul juste, les pièges de signe et de longueur ; faux, il se barre ; juste, la case s\'ouvre', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='bonhomme-schema';
-    if(TEST_NUM['bonhomme-schema']!=='1.11') vus.push('numéro '+TEST_NUM['bonhomme-schema']+' au lieu de 1.11');
-    if(TABLES_SANS.indexOf('bonhomme-schema')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      if(TEST_NUM['bonhomme-schema']!=='1.11') vus.push('numéro '+TEST_NUM['bonhomme-schema']+' au lieu de 1.11');
+      if(TABLES_SANS.indexOf('bonhomme-schema')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['bonhomme-schema']!==REL.numeros['bonhomme-schema']) vus.push('numéro '+TEST_NUM['bonhomme-schema']+' au lieu de '+REL.numeros['bonhomme-schema']);
     /* le tirage : 400 questions */
     for(let k=0;k<400 && vus.length<3;k++){
       const q=bhsGen(), cles=q.opts.map(function(p){ return p[0]+','+p[1]; });
@@ -26629,17 +26654,22 @@ function additionnerRelatifs(w, P){
     return;
   }
   verifierEval(w, 'additionner deux relatifs : le tirage, la correction et la place dans le thème Calcul littéral', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='additionner-relatifs';
 
     /* ---- 0. la place : thème 7 « Calcul littéral » (d'abord nommé « Rappels », renommé à la demande de Turquet), et les six autres ne bougent pas */
-    const th=THEMES.find(function(t){ return t.num===7; });
-    if(!th || !/Calcul littéral/i.test(th.nom) || th.ids.indexOf('additionner-relatifs')<0)
-      vus.push('l\\'exercice n\\'est pas dans un thème 7 « Calcul littéral »');
-    if(TEST_NUM['additionner-relatifs']!=='7.1') vus.push('numéro '+TEST_NUM['additionner-relatifs']+' au lieu de 7.1');
-    if(THEMES.map(function(t){ return t.num; }).slice(0,7).join(',')!=='1,2,3,4,5,6,7') vus.push('les thèmes ont changé de numéros');   /* un thème ajouté EN DERNIER (le 8, Vecteurs) ne fait pas bouger les sept premiers */
-    if(TABLES_SANS.indexOf('additionner-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      const th=THEMES.find(function(t){ return t.num===7; });
+      if(!th || !/Calcul littéral/i.test(th.nom) || th.ids.indexOf('additionner-relatifs')<0)
+        vus.push('l\\'exercice n\\'est pas dans un thème 7 « Calcul littéral »');
+      if(TEST_NUM['additionner-relatifs']!=='7.1') vus.push('numéro '+TEST_NUM['additionner-relatifs']+' au lieu de 7.1');
+      if(THEMES.map(function(t){ return t.num; }).slice(0,7).join(',')!=='1,2,3,4,5,6,7') vus.push('les thèmes ont changé de numéros');   /* un thème ajouté EN DERNIER (le 8, Vecteurs) ne fait pas bouger les sept premiers */
+      if(TABLES_SANS.indexOf('additionner-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['additionner-relatifs']!==REL.numeros['additionner-relatifs']) vus.push('numéro '+TEST_NUM['additionner-relatifs']+' au lieu de '+REL.numeros['additionner-relatifs']);
 
     /* ---- 1. le tirage ---------------------------------------------------- */
     const ordres={};
@@ -26707,7 +26737,8 @@ function additionnerRelatifs(w, P){
     checkRelAnswer();
     if(peint('rel-r-0')!=='rouge') vus.push('« 5, » est peint en '+peint('rel-r-0'));
     /* le barème : 3 pages de 13 cases */
-    if(test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de 39');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:39));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -26724,17 +26755,22 @@ function multiplierRelatifs(w, P){
     return;
   }
   verifierEval(w, 'multiplier deux relatifs : le tirage, la correction et la place dans le thème Calcul littéral', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='multiplier-relatifs';
 
     /* ---- 0. la place : 7.3, après le 7.1 et le 7.2 ; le bouton des tables est LÀ */
-    const th=THEMES.find(function(t){ return t.num===7; });
-    if(!th || !/Calcul litt/i.test(th.nom) || th.ids.indexOf('multiplier-relatifs')<0)
-      vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
-    if(TEST_NUM['multiplier-relatifs']!=='7.3') vus.push('numéro '+TEST_NUM['multiplier-relatifs']+' au lieu de 7.3');
-    if(TEST_NUM['additionner-relatifs']!=='7.1' || TEST_NUM['nombres-relatifs']!=='7.2') vus.push('le 7.1 ou le 7.2 a bougé');
-    if(TABLES_SANS.indexOf('multiplier-relatifs')>=0) vus.push('le bouton des tables est retiré : le résultat est un produit de table');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      const th=THEMES.find(function(t){ return t.num===7; });
+      if(!th || !/Calcul litt/i.test(th.nom) || th.ids.indexOf('multiplier-relatifs')<0)
+        vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
+      if(TEST_NUM['multiplier-relatifs']!=='7.3') vus.push('numéro '+TEST_NUM['multiplier-relatifs']+' au lieu de 7.3');
+      if(TEST_NUM['additionner-relatifs']!=='7.1' || TEST_NUM['nombres-relatifs']!=='7.2') vus.push('le 7.1 ou le 7.2 a bougé');
+      if(TABLES_SANS.indexOf('multiplier-relatifs')>=0) vus.push('le bouton des tables est retiré : le résultat est un produit de table');
+    } else if(TEST_NUM['multiplier-relatifs']!==REL.numeros['multiplier-relatifs']) vus.push('numéro '+TEST_NUM['multiplier-relatifs']+' au lieu de '+REL.numeros['multiplier-relatifs']);
 
     /* ---- 1. le tirage ---------------------------------------------------- */
     const vusA={}, vusB={};
@@ -26808,7 +26844,8 @@ function multiplierRelatifs(w, P){
     if(peint('mrl-r-0')!=='rouge') vus.push('« 6, » est peint en '+peint('mrl-r-0'));
     if(peint('mrl-r-1')!=='rouge') vus.push('« 6 » pour (+3) × (−2) est peint en '+peint('mrl-r-1'));
     /* le barème : 3 pages de 13 cases */
-    if(test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de 39');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:39));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -26826,15 +26863,20 @@ function calculItere(w, P){
     return;
   }
   verifierEval(w, 'somme et produit de deux relatifs : le tirage, la correction et la place en 7.4', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='calcul-itere';
 
     /* ---- 0. la place : 7.4, après les trois exercices des relatifs ----- */
-    const th=THEMES.find(function(t){ return t.num===7; });
-    if(!th || !/litt[ée]ral/i.test(th.nom) || th.ids.indexOf('calcul-itere')<0) vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
-    if(TEST_NUM['calcul-itere']!=='7.4') vus.push('numéro '+TEST_NUM['calcul-itere']+' au lieu de 7.4');
-    if(TABLES_SANS.indexOf('calcul-itere')>=0) vus.push('le bouton des tables est retiré : on y multiplie');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      const th=THEMES.find(function(t){ return t.num===7; });
+      if(!th || !/litt[ée]ral/i.test(th.nom) || th.ids.indexOf('calcul-itere')<0) vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
+      if(TEST_NUM['calcul-itere']!=='7.4') vus.push('numéro '+TEST_NUM['calcul-itere']+' au lieu de 7.4');
+      if(TABLES_SANS.indexOf('calcul-itere')>=0) vus.push('le bouton des tables est retiré : on y multiplie');
+    } else if(TEST_NUM['calcul-itere']!==REL.numeros['calcul-itere']) vus.push('numéro '+TEST_NUM['calcul-itere']+' au lieu de '+REL.numeros['calcul-itere']);
 
     /* ---- 1. le tirage ---------------------------------------------------- */
     for(let i=0;i<500 && !vus.length;i++){
@@ -26897,7 +26939,8 @@ function calculItere(w, P){
     /* une réponse illisible est fausse, pas vide */
     poser(Object.assign({},JUSTE,{'cit-s-3':'8,'})); checkCitAnswer();
     if(peint('cit-s-3')!=='faux') vus.push('« 8, » est peint en '+peint('cit-s-3'));
-    if(test.maxScore!==24) vus.push('barème de '+test.maxScore+' au lieu de 24');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==24) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:24));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -27060,18 +27103,23 @@ function soustraireRelatifs(w, P){
     return;
   }
   verifierEval(w, 'soustraire un relatif : le tirage, la correction et la place dans le thème Calcul littéral', `(function(){
+    const REL=${JSON.stringify(P.relatifsPortes||null)};
     const vus=[];
     currentEleve={id:'e-controle',prenom:'Contrôle'}; currentMode='train'; currentDM=null;
     currentTestId='soustraire-relatifs';
 
     /* ---- 0. la place : 7.7, après les six premiers exercices du thème */
-    const th=THEMES.find(function(t){ return t.num===7; });
-    if(!th || !/Calcul litt/i.test(th.nom) || th.ids.indexOf('soustraire-relatifs')<0)
-      vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
-    if(TEST_NUM['soustraire-relatifs']!=='7.7') vus.push('numéro '+TEST_NUM['soustraire-relatifs']+' au lieu de 7.7');
-    if(THEMES.map(function(t){ return t.num; }).slice(0,7).join(',')!=='1,2,3,4,5,6,7') vus.push('les thèmes ont changé de numéros');   /* un thème ajouté EN DERNIER (le 8, Vecteurs) ne fait pas bouger les sept premiers */
-    if(TEST_NUM['additionner-relatifs']!=='7.1' || TEST_NUM['nombres-relatifs']!=='7.2' || TEST_NUM['multiplier-relatifs']!=='7.3' || TEST_NUM['calcul-itere']!=='7.4' || TEST_NUM['reduire-somme']!=='7.5' || TEST_NUM['associer-expressions']!=='7.6') vus.push('un exercice de 7.1 à 7.6 a bougé');
-    if(TABLES_SANS.indexOf('soustraire-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    /* la place dans la Seconde ; en Première, le sous-thème 1.2 « Nombres relatifs »
+       (profil : relatifsPortes), sans bouton des tables — la Première n'en a pas */
+    if(!REL){
+      const th=THEMES.find(function(t){ return t.num===7; });
+      if(!th || !/Calcul litt/i.test(th.nom) || th.ids.indexOf('soustraire-relatifs')<0)
+        vus.push('l\\'exercice n\\'est pas dans le thème 7 « Calcul littéral »');
+      if(TEST_NUM['soustraire-relatifs']!=='7.7') vus.push('numéro '+TEST_NUM['soustraire-relatifs']+' au lieu de 7.7');
+      if(THEMES.map(function(t){ return t.num; }).slice(0,7).join(',')!=='1,2,3,4,5,6,7') vus.push('les thèmes ont changé de numéros');   /* un thème ajouté EN DERNIER (le 8, Vecteurs) ne fait pas bouger les sept premiers */
+      if(TEST_NUM['additionner-relatifs']!=='7.1' || TEST_NUM['nombres-relatifs']!=='7.2' || TEST_NUM['multiplier-relatifs']!=='7.3' || TEST_NUM['calcul-itere']!=='7.4' || TEST_NUM['reduire-somme']!=='7.5' || TEST_NUM['associer-expressions']!=='7.6') vus.push('un exercice de 7.1 à 7.6 a bougé');
+      if(TABLES_SANS.indexOf('soustraire-relatifs')<0) vus.push('le bouton des tables est proposé : on n\\'y multiplie rien');
+    } else if(TEST_NUM['soustraire-relatifs']!==REL.numeros['soustraire-relatifs']) vus.push('numéro '+TEST_NUM['soustraire-relatifs']+' au lieu de '+REL.numeros['soustraire-relatifs']);
 
     /* ---- 1. le tirage ---------------------------------------------------- */
     const ordres={};
@@ -27148,7 +27196,8 @@ function soustraireRelatifs(w, P){
     poser(Object.assign({},JUSTE,{'srl-r-0':'1,'})); checkSrlAnswer();
     if(peint('srl-r-0')!=='rouge') vus.push('« 1, » est peint en '+peint('srl-r-0'));
     /* le barème : 3 pages de 9 cases */
-    if(test.maxScore!==27) vus.push('barème de '+test.maxScore+' au lieu de 27');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==27) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:27));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
