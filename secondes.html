@@ -2424,6 +2424,13 @@
   .snf-indice .snf-ex{display:block;margin:6px 0;padding:6px 10px;background:#fff;border-left:4px solid #E8B93A;border-radius:6px}
   .snf-indice code,.snf-erreurs code{font-family:ui-monospace,Consolas,monospace;background:#fff;padding:0 3px;border-radius:3px}
   .snf-web{font-weight:700}
+  .snf-guide ul{margin:2px 0 8px;padding-left:1.3em}
+  .snf-guide li{margin:2px 0}
+  .snf-g-t{margin:6px 0 2px}
+  .snf-g-ok{margin:0 0 6px;font-weight:700;color:var(--blue-dark)}
+  .snf-g-note{margin:6px 0;font-size:.9rem;color:#64748B}
+  .snf-rappel summary{cursor:pointer;font-size:.95rem}
+  .snf-ind-fermer{padding:3px 10px;font-size:.9rem;margin-top:6px}
   .snf-img img{display:block;max-width:100%;height:auto;margin-top:6px;border:1px solid #CBD5E1;border-radius:6px}
   .snf-img summary{cursor:pointer;font-size:.95rem}
   .snf-ouverts{display:flex;gap:14px;flex-wrap:wrap}
@@ -10751,7 +10758,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=784;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=785;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -98042,13 +98049,19 @@ const SNF_INDICES={
 function snfIndiceBtn(k){
   return '<button type="button" class="btn btn-ghost snf-ind-btn" aria-expanded="false" aria-controls="snf-ind-'+k+'" onclick="snfIndice(\''+k+'\',this)">💡 Indice</button>';
 }
+function snfFermerIndice(k){ const d=$('snf-ind-'+k); if(d) d.hidden=true; const b=document.querySelector('[aria-controls="snf-ind-'+k+'"]'); if(b) b.setAttribute('aria-expanded','false'); }
 function snfIndiceBoite(k){ return '<div class="snf-indice" id="snf-ind-'+k+'" hidden></div>'; }
 function snfIndice(k, btn){
   const d=$('snf-ind-'+k), x=SNF_INDICES[k]; if(!d || !x) return;
-  if(!d.hidden){ d.hidden=true; if(btn) btn.setAttribute('aria-expanded','false'); return; }
-  d.innerHTML='<p>'+x.t+'</p>'
+  const vivant=k==='csv'||k==='json';   /* l'indice d'un répertoire relit la case à chaque clic : il ne se replie pas, il se met à jour */
+  if(!d.hidden && !vivant){ d.hidden=true; if(btn) btn.setAttribute('aria-expanded','false'); return; }
+  d.innerHTML=(vivant?'<div class="snf-guide" aria-live="polite">'+snfGuideHTML(k)+'</div>'
+      +'<details class="snf-rappel"><summary>Rappel : comment s’écrit un répertoire '+k.toUpperCase()+'</summary><p>'+x.t+'</p></details>'
+      +'<p class="snf-g-note">Tu peux recliquer sur « 💡 Indice » après avoir avancé : l’indice relit ton répertoire.</p>'
+      :'<p>'+x.t+'</p>')
     +(x.img?'<details class="snf-img"><summary>Je ne peux pas ouvrir les propriétés du fichier (tablette, téléphone)</summary><img src="dessins/secondes/snt-meta-proprietes.webp" alt="la fenêtre Propriétés de Windows, onglet Détails, du fichier de la fréquentation des salles de cinéma" loading="lazy"></details>':'')
     +'<a class="snf-web" href="'+esc(snfCherche(x.q))+'" target="_blank" rel="noopener">🔎 Chercher sur Internet : « '+esc(x.q)+' » ↗</a>';
+  if(vivant) d.innerHTML+='<button type="button" class="btn btn-ghost snf-ind-fermer" onclick="snfFermerIndice(\''+k+'\')">Fermer l’indice</button>';
   d.hidden=false; if(btn) btn.setAttribute('aria-expanded','true');
   test.snfIndices=(test.snfIndices||0)+1;
 }
@@ -98241,7 +98254,7 @@ function snfJugeCsv(){
     } else if(texte) erreurs.push('Je ne trouve pas la ligne de l’aliment <b>'+esc(x.a)+'</b> : chaque ligne commence par le nom de l’aliment, écrit comme dans le tableau.');
     items.push(snfItem('snf-csv','le répertoire CSV : la ligne '+x.a,1,ok,!texte,part,null));
   });
-  lignes.slice(deb).forEach(function(l,k){ const ch=champs(l); if(snfAliment(ch[0])<0 && snfDebutAliment(ch)<0 && !(k===0 && deb===1)) erreurs.push('Ligne '+(k+deb+1)+' : « '+esc(ch[0]||l)+' » n’est pas un aliment du tableau.'); });
+  lignes.slice(deb).forEach(function(l,k){ const ch=champs(l); if(snfAliment(ch[0])<0 && snfDebutAliment(ch)<0) erreurs.push('Ligne '+(k+deb+1)+' : « '+esc(ch[0]||l)+' » n’est pas un aliment du tableau.'); });
   return {items:items, erreurs:erreurs};
 }
 /* le JSON : un analyseur tolérant, qui nomme la première faute de chaque objet */
@@ -98253,7 +98266,7 @@ function snfJetons(s){
     if(/\s/.test(ch)){ i++; continue; }
     if('{}[]:,'.indexOf(ch)>=0){ t.push({k:ch}); i++; continue; }
     if(ouv[ch]){ const fin=ouv[ch]; let j=i+1; while(j<s.length && s[j]!==fin && s[j]!=="'" && s[j]!=='"' && s[j]!=='\n') j++;
-      t.push({k:'s', v:s.slice(i+1,j).trim(), q:true}); i=j<s.length && s[j]!=='\n'?j+1:j; continue; }
+      const ferme=j<s.length && s[j]!=='\n'; t.push({k:'s', v:s.slice(i+1,j).trim(), q:true, ouvert:!ferme}); i=ferme?j+1:j; continue; }
     let j=i; while(j<s.length && '{}[]:,\n'.indexOf(s[j])<0 && !ouv[s[j]]) j++;
     t.push({k:'s', v:s.slice(i,j).trim(), q:false}); i=j;
   }
@@ -98325,6 +98338,199 @@ function snfJugeJson(){
     items.push(snfItem('snf-json','le répertoire JSON : l’objet '+x.a,1,ok,false,part,null));
   });
   return {items:items, erreurs:erreurs};
+}
+/* ---- l'indice des RÉPERTOIRES lit ce que l'élève a déjà écrit (décembre 2026) ----
+   Demande de Turquet : « pour les répertoires, je veux que le bouton indice
+   donne des explications sur l'étape à faire, ou sur ce qu'il manque dans le
+   répertoire, ou ce qui est mal présenté ». À chaque clic, snfGuideCsv /
+   snfGuideJson relisent la case et rendent trois listes : ce qui est FAUX
+   (pb), l'ÉTAPE suivante (une seule, la prochaine à écrire), et ce qui est
+   MAL PRÉSENTÉ (pres : ce qui ne coûte rien à la note mais se lit mal —
+   apostrophes absentes, deux couples sur une ligne, ordre du tableau). Jamais
+   une valeur qui n'est pas déjà dans l'énoncé : les descripteurs et les
+   valeurs se lisent dans le tableau des aliments, l'indice dit OÙ les lire. */
+const SNF_GUILL=/^["'‘’“”«»`]/, SNF_GUILL_FIN=/["'‘’“”«»`]$/;
+function snfNomAliment(i){ return SNF_ALIMENTS[i]?'« '+esc(SNF_ALIMENTS[i].a)+' »':'cet aliment'; }
+function snfGuideCsv(texte){
+  const pb=[], pres=[]; let etape='';
+  const lignes=String(texte||'').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l; });
+  if(!lignes.length) return {pb:pb, pres:pres, etape:'<b>Étape 1 : la ligne des descripteurs.</b> Sur la première ligne, écris les <b>titres des colonnes</b> du tableau des aliments, dans l’ordre, séparés par des points-virgules <b>;</b> — chacun entre guillemets, comme <code>"nom" ; "numero" ; "adresse"</code> dans le répertoire téléphonique. Puis passe à la ligne (touche Entrée).'};
+  const sepDe=function(l){ return l.indexOf(';')>=0?';':(l.indexOf(',')>=0?',':null); };
+  const seps=lignes.map(sepDe).filter(function(s){ return s; });
+  if(seps.indexOf(';')>=0 && seps.indexOf(',')>=0) pres.push('Tu sépares certaines lignes par des <b>;</b> et d’autres par des <b>,</b> : utilise le <b>même séparateur</b> sur toutes les lignes (le point-virgule, comme dans le répertoire téléphonique).');
+  const brut=function(l){ const s=sepDe(l); return s?l.split(s).map(function(v){ return v.trim(); }):[l]; };
+  let sansGuill=false, ouvert=null, finSep=false;
+  lignes.forEach(function(l,k){ const ch=brut(l);
+    if(/[;,]\s*$/.test(l)) finSep=true;
+    ch.forEach(function(v){ if(!v) return;
+      const a=SNF_GUILL.test(v), b=SNF_GUILL_FIN.test(v);
+      if(a!==b && !ouvert) ouvert={v:v, n:k+1};
+      if(!a && !b) sansGuill=true; }); });
+  if(ouvert) pb.push('Ligne '+ouvert.n+' : dans <code>'+esc(ouvert.v)+'</code>, une apostrophe (ou un guillemet) est ouverte mais pas refermée — ou refermée sans être ouverte. Chaque valeur s’écrit <code>\'valeur\'</code>, entre deux apostrophes.');
+  if(finSep) pb.push('Une ligne se termine par un séparateur : le <b>;</b> se met <b>entre</b> deux valeurs, pas après la dernière.');
+  /* la ligne des descripteurs */
+  const l0=brut(lignes[0]).map(snfSansGuillemets);
+  const tete=l0.length===3 && SNF_CLES.every(function(k,i){ return k.ok(l0[i]); });
+  const deb=snfAliment(l0[0])>=0 || snfDebutAliment(l0)>=0 ? 0 : 1;
+  if(!tete){
+    if(deb===0) pb.push('Il manque la <b>ligne des descripteurs</b>, tout en haut, avant les aliments : un fichier CSV commence toujours par les titres des colonnes.');
+    else if(!sepDe(lignes[0]) && l0[0].split(/\s+/).length>1) pb.push('Ligne 1 : sépare les descripteurs par des points-virgules <b>;</b> — un espace ne suffit pas à un programme pour savoir où finit une valeur.');
+    else if(l0.length!==3) pb.push('Ligne 1 : il faut <b>3 descripteurs</b>, un par colonne du tableau des aliments — tu en as écrit '+l0.length+'.');
+    else if(SNF_CLES.every(function(k){ return l0.some(function(v){ return k.ok(v); }); })) pb.push('Ligne 1 : tes descripteurs sont les bons, mais pas <b>dans l’ordre</b> des colonnes du tableau.');
+    else pb.push('Ligne 1 : les descripteurs sont les <b>titres des colonnes</b> du tableau des aliments (la ligne violette) : '+SNF_CLES.filter(function(k){ return !l0.some(function(v){ return k.ok(v); }); }).length+' ne correspond'+(SNF_CLES.filter(function(k){ return !l0.some(function(v){ return k.ok(v); }); }).length>1?'ent':'')+' pas.');
+  }
+  /* les lignes des aliments */
+  const vus=[], ordre=[];
+  lignes.slice(deb).forEach(function(l,k){
+    const n=k+deb+1, ch=brut(l).map(snfSansGuillemets);
+    let i=snfAliment(ch[0]); if(i<0) i=snfDebutAliment(ch);
+    if(i<0){
+      const ailleurs=ch.map(snfAliment).filter(function(x){ return x>=0; })[0];
+      if(ailleurs!=null) pb.push('Ligne '+n+' : la ligne de '+snfNomAliment(ailleurs)+' doit <b>commencer par le nom de l’aliment</b> : les valeurs sont dans l’ordre des descripteurs, Aliment d’abord.');
+      else pb.push('Ligne '+n+' : « '+esc(ch[0])+' » n’est pas un aliment du tableau. Chaque ligne commence par le nom d’un aliment, écrit comme dans le tableau.');
+      return;
+    }
+    if(vus.indexOf(i)>=0){ pb.push('Ligne '+n+' : '+snfNomAliment(i)+' est déjà écrit plus haut : <b>une seule ligne</b> par aliment.'); return; }
+    vus.push(i); ordre.push(i);
+    const x=SNF_ALIMENTS[i];
+    if(ch.length===1) pb.push('Ligne '+n+' ('+esc(x.a)+') : sépare les valeurs par des points-virgules <b>;</b>.');
+    else if(ch.length>3) pb.push('Ligne '+n+' ('+esc(x.a)+') : '+ch.length+' valeurs sur une ligne, il en faut <b>3</b>. Si tu as écrit deux aliments sur la même ligne, passe à la ligne (Entrée) avant le second.');
+    else if(ch.length<3) pb.push('Ligne '+n+' ('+esc(x.a)+') : il manque '+(3-ch.length===1?'une valeur':'deux valeurs')+' — il en faut une par descripteur : '+SNF_CLES.map(function(k){ return k.lab; }).join(', ')+'.');
+    else {
+      const faux=SNF_CLES.filter(function(k,j){ return !snfValeurOk(k.k, ch[j], x); });
+      if(faux.length){
+        const toutes=SNF_CLES.every(function(k){ return ch.some(function(v){ return snfValeurOk(k.k, v, x); }); });
+        pb.push('Ligne '+n+' ('+esc(x.a)+') : '+(toutes?'les bonnes valeurs, mais <b>pas dans l’ordre</b> des descripteurs (Aliment, puis Nutrinote, puis Calories).'
+          :(faux.length>1?'les valeurs de '+faux.map(function(k){ return k.lab; }).join(' et de '):'la valeur de '+faux[0].lab)+' ne correspond'+(faux.length>1?'ent':'')+' pas au tableau : relis la ligne '+esc(x.a)+' du tableau.'));
+      }
+    }
+  });
+  if(ordre.some(function(v,k){ return k && v<ordre[k-1]; })) pres.push('Tes aliments ne sont pas dans l’ordre du tableau (Gaufre, Yaourt, Muesli, Pain de mie) : ce n’est pas faux, mais le répertoire se relit mieux dans le même ordre.');
+  if(sansGuill) pres.push('Comme dans le répertoire téléphonique, entoure chaque valeur d’<b>apostrophes</b> <code>\'Gaufre\'</code>, et chaque descripteur de guillemets <code>"Aliment"</code> : on voit tout de suite où une valeur commence et finit.');
+  /* l'étape suivante */
+  const manque=SNF_ALIMENTS.map(function(x,i){ return i; }).filter(function(i){ return vus.indexOf(i)<0; });
+  if(tete || deb===1){
+    if(manque.length) etape=(pb.length?'Une fois corrigé, ':'')+'<b>'+(vus.length?'Étape suivante':'Étape 2')+' : la ligne de '+snfNomAliment(manque[0])+'.</b> Sur une nouvelle ligne, écris ses <b>3 valeurs</b> (lis-les dans le tableau), dans l’ordre des descripteurs, séparées par des <b>;</b>.'
+      +(manque.length>1?' Il restera ensuite '+(manque.length-1)+' aliment'+(manque.length>2?'s':'')+'.':' C’est le dernier aliment.');
+  }
+  return {pb:pb, pres:pres, etape:etape, fini:!pb.length && !manque.length && tete};
+}
+function snfCouplesGuide(o){
+  /* comme snfJugeJson, mais un objet INACHEVÉ n'est pas une faute : il dit où l'élève en est */
+  const couples=[], fautes=[]; let i=0, attente=null;
+  while(i<o.length){
+    const a=o[i];
+    if(a.k===','){ i++; continue; }
+    if(a.k!=='s'){ fautes.push('un signe <b>'+esc(a.k)+'</b> de trop'); i++; continue; }
+    const b=o[i+1], c=o[i+2];
+    if(!b){ attente={cle:a, quoi:'deux-points'}; break; }
+    if(b.k!==':'){
+      fautes.push('entre <code>'+esc(a.v)+'</code> et sa valeur, il faut <b>deux-points :</b>');
+      if(b.k==='s'){ couples.push({cle:a, val:b}); i+=2; } else i++;
+      if(o[i] && o[i].k==='s') fautes.push('sépare deux couples par une <b>virgule</b>');
+      continue;
+    }
+    if(!c){ attente={cle:a, quoi:'valeur'}; break; }
+    if(c.k!=='s'){ fautes.push('il manque la valeur après <code>'+esc(a.v)+' :</code>'); i+=2; continue; }
+    couples.push({cle:a, val:c}); i+=3;
+    if(o[i] && o[i].k==='s') fautes.push('après la valeur <code>'+esc(c.v)+'</code>, mets une <b>virgule</b> avant le couple suivant');
+  }
+  couples.forEach(function(p){
+    if(!p.cle.q) fautes.push('écris le descripteur <code>'+esc(p.cle.v)+'</code> entre apostrophes : <code>\''+esc(p.cle.v)+'\'</code>');
+    if(!p.val.q && !/^\d+$/.test(p.val.v)) fautes.push('écris la valeur <code>'+esc(p.val.v)+'</code> entre apostrophes : <code>\''+esc(p.val.v)+'\'</code>');
+    if(p.cle.ouvert || p.val.ouvert) fautes.push('une apostrophe ouverte n’est pas refermée : <code>\''+esc((p.val.ouvert?p.val:p.cle).v)+'\'</code>');
+  });
+  const der=o[o.length-1];
+  return {couples:couples, fautes:fautes.filter(function(e,k,a){ return a.indexOf(e)===k; }), attente:attente, virguleFin:!!(der && der.k===',')};
+}
+function snfGuideJson(texte){
+  const pb=[], pres=[]; let etape='';
+  if(!String(texte||'').trim()) return {pb:pb, pres:pres, etape:'<b>Étape 1 : ouvre le répertoire.</b> Écris une accolade <b>{</b> sur la première ligne : elle ouvre tout le répertoire (une <b>}</b> le fermera à la toute fin). Puis passe à la ligne.'};
+  const j=snfJetons(texte);
+  let prof=0, maxi=0; j.forEach(function(x){ if(x.k==='{'||x.k==='['){ prof++; maxi=Math.max(maxi,prof); } else if(x.k==='}'||x.k===']') prof--; });
+  const enveloppe=j[0] && (j[0].k==='{'||j[0].k==='[');
+  const aCouples=j.some(function(x){ return x.k===':'; });
+  const niveau=(maxi>=2 || (enveloppe && !aCouples))?2:1;
+  if(!enveloppe) pb.push('Le répertoire commence par une accolade <b>{</b>, tout en haut, avant le premier aliment : elle ouvre le répertoire entier.');
+  else if(niveau===1) pb.push('Il manque une paire d’accolades : <b>une { au début et une } à la fin entourent tout le répertoire</b>, et <b>chaque aliment</b> a en plus ses propres accolades { } à l’intérieur. Regarde le répertoire téléphonique : il y a une { tout en haut, puis une { avant chaque personne.');
+  /* les objets, les signes entre eux, la fermeture du répertoire */
+  const objs=[], entre=[]; let cur=null, seg=null, ferme=false, dehors=false, trop=false, imbr=false; prof=0;
+  j.forEach(function(x){
+    if(x.k==='{'||x.k==='['){ prof++;
+      if(prof===niveau){ cur={t:[], ferme:false}; objs.push(cur); if(seg) entre.push(seg); seg=null; }
+      else if(prof>niveau) imbr=true;
+      return; }
+    if(x.k==='}'||x.k===']'){
+      if(prof===niveau && cur){ cur.ferme=true; cur=null; seg=[]; }
+      else if(prof===1 && niveau===2) ferme=true;
+      prof--; if(prof<0){ trop=true; prof=0; } return; }
+    if(cur) cur.t.push(x);
+    else if(seg){ seg.push(x); if(ferme && x.k!==',') dehors=true; }
+    else if(niveau===2 && prof===1 && x.k!==',') dehors=true;
+  });
+  if(trop) pb.push('Il y a une accolade <b>}</b> de trop : chaque } ferme une { ouverte plus haut.');
+  if(imbr) pb.push('Une accolade <b>{</b> est ouverte à l’intérieur d’un objet : ferme d’abord l’objet en cours par <b>}</b> avant d’ouvrir le suivant.');
+  if(dehors) pb.push('Du texte est écrit <b>hors des accolades d’un objet</b> : chaque couple <code>\'descripteur\' : \'valeur\'</code> se met à l’intérieur des { } de son aliment.');
+  entre.forEach(function(s,k){ if(!s.some(function(x){ return x.k===','; }))
+    pb.push('Entre l’objet n° '+(k+1)+' et l’objet n° '+(k+2)+', il manque une <b>virgule</b> : écris <code>},</code> puis ouvre l’objet suivant par <code>{</code>.'); });
+  if(ferme && seg && seg.some(function(x){ return x.k===','; })) pres.push('Pas de virgule après le <b>dernier</b> objet : la virgule sépare deux objets.');
+  /* chaque objet */
+  const vus=[]; let ouvertEnCours=null;
+  objs.forEach(function(o,n){
+    const g=snfCouplesGuide(o.t);
+    let i=-1; g.couples.forEach(function(p){ if(i<0 && SNF_CLES[0].ok(p.cle.v)) i=snfAliment(p.val.v); });
+    const qui='Objet n° '+(n+1)+(i>=0?' ('+esc(SNF_ALIMENTS[i].a)+')':'');
+    if(i>=0 && vus.indexOf(i)>=0) pb.push(qui+' : cet aliment a déjà son objet plus haut — <b>un seul objet</b> par aliment.');
+    if(i>=0) vus.push(i);
+    g.fautes.forEach(function(f){ pb.push(qui+' : '+f+'.'); });
+    const x=i>=0?SNF_ALIMENTS[i]:null;
+    const cles=SNF_CLES.map(function(k){ return g.couples.filter(function(p){ return k.ok(p.cle.v); })[0]; });
+    g.couples.forEach(function(p){ if(!SNF_CLES.some(function(k){ return k.ok(p.cle.v); }))
+      pb.push(qui+' : <code>'+esc(p.cle.v)+'</code> n’est pas un descripteur du tableau. Les descripteurs sont les titres des colonnes.'); });
+    if(x) SNF_CLES.forEach(function(k,m){ if(cles[m] && !snfValeurOk(k.k, cles[m].val.v, x)) pb.push(qui+' : la valeur de '+k.lab+' ne correspond pas au tableau.'); });
+    if(g.couples.length>1){ const pos=SNF_CLES.map(function(k){ return g.couples.findIndex(function(p){ return k.ok(p.cle.v); }); }).filter(function(v){ return v>=0; });
+      if(pos.some(function(v,k){ return k && v<pos[k-1]; })) pres.push(qui+' : écris les couples dans l’ordre des colonnes — Aliment, puis Nutrinote, puis Calories.'); }
+    if(o.ferme){
+      if(i<0 && !cles[0]) pb.push(qui+' : il manque le couple <code>\'Aliment\' : …</code> qui dit de quel aliment il s’agit.');
+      const manquent=SNF_CLES.filter(function(k,m){ return !cles[m] && m>0; }).map(function(k){ return '<code>\''+k.lab+'\' : …</code>'; });
+      if(manquent.length) pb.push(qui+' : il manque '+(manquent.length>1?'les couples ':'le couple ')+manquent.join(' et ')+' avant l’accolade }.');
+    } else ouvertEnCours={o:o, g:g, cles:cles, x:x, n:n};
+  });
+  const deuxParLigne=String(texte).split(/\r?\n/).some(function(l){ return (l.match(/:/g)||[]).length>1; });
+  if(deuxParLigne) pres.push('Pour qu’il se lise bien, écris <b>un couple par ligne</b>, décalé vers la droite, comme dans le répertoire téléphonique.');
+  /* l'étape suivante : là où l'élève s'est arrêté */
+  const manque=SNF_ALIMENTS.map(function(x,i){ return i; }).filter(function(i){ return vus.indexOf(i)<0; });
+  const avant=pb.length?'Une fois corrigé, ':'';
+  if(ouvertEnCours){
+    const c=ouvertEnCours, nom=c.x?snfNomAliment(SNF_ALIMENTS.indexOf(c.x)):snfNomAliment(manque[0]);
+    const suite=SNF_CLES.filter(function(k,m){ return !c.cles[m]; })[0];
+    if(c.g.attente) etape=c.g.attente.quoi==='deux-points'?'<b>Étape suivante :</b> après <code>'+esc(c.g.attente.cle.v)+'</code>, écris deux-points <b>:</b> puis sa valeur entre apostrophes.'
+      :'<b>Étape suivante :</b> écris la valeur de <code>'+esc(c.g.attente.cle.v)+'</code> entre apostrophes (lis-la dans le tableau, ligne '+nom+').';
+    else if(suite) etape=avant+'<b>Étape suivante, dans l’objet de '+nom+' :</b> '+(c.g.couples.length && !c.g.virguleFin?'mets une <b>virgule</b> après la dernière valeur, passe à la ligne, puis ':'')
+      +'écris le couple <code>\''+suite.lab+'\' : \'…\'</code> — la valeur se lit dans le tableau.';
+    else etape='<b>Étape suivante :</b> l’objet de '+nom+' a ses 3 couples : <b>ferme-le</b> par une accolade <b>}</b> sur une nouvelle ligne.';
+  } else if(!manque.length || (objs.length>=4 && !manque.length)){
+    if(niveau===2 && !ferme) etape='<b>Dernière étape :</b> les 4 aliments sont écrits — <b>ferme le répertoire</b> par une accolade <b>}</b> sur la dernière ligne.';
+  } else if(ferme){
+    pb.push('Ton répertoire est déjà fermé par sa dernière <b>}</b>, mais il manque '+manque.map(snfNomAliment).join(', ')+' : ajoute '+(manque.length>1?'leurs objets':'son objet')+' <b>avant</b> cette dernière accolade.');
+  } else if(niveau===2 || !objs.length){
+    const derSeg=seg||[];
+    etape=avant+'<b>Étape suivante : l’objet de '+snfNomAliment(manque[0])+'.</b> '
+      +(objs.length && !derSeg.some(function(x){ return x.k===','; })?'Mets une <b>virgule</b> après la <b>}</b> de l’objet précédent, puis ouvre':'Ouvre')
+      +' un objet par une accolade <b>{</b>, et écris dedans ses 3 couples <code>\'descripteur\' : \'valeur\'</code>, séparés par des virgules, en commençant par <code>\'Aliment\' : \''+esc(SNF_ALIMENTS[manque[0]].a)+'\'</code>.';
+  }
+  return {pb:pb.filter(function(e,k,a){ return a.indexOf(e)===k; }), pres:pres.filter(function(e,k,a){ return a.indexOf(e)===k; }), etape:etape,
+    fini:!pb.length && !manque.length && !ouvertEnCours && (niveau===2?ferme:false)};
+}
+function snfGuideHTML(k){
+  const el=$('snf-'+k), g=(k==='csv'?snfGuideCsv:snfGuideJson)(el?el.value:'');
+  let h='';
+  if(g.fini && !g.pres.length) h+='<p class="snf-g-ok">✅ Ton répertoire '+k.toUpperCase()+' est complet et bien présenté.</p>';
+  else if(g.fini) h+='<p class="snf-g-ok">✅ Ton répertoire '+k.toUpperCase()+' est complet.</p>';
+  if(g.pb.length) h+='<p class="snf-g-t">❌ <b>Ce qui ne va pas'+(g.pb.length>3?' (les 3 premiers points)':'')+' :</b></p><ul>'+g.pb.slice(0,3).map(function(e){ return '<li>'+e+'</li>'; }).join('')+'</ul>';
+  if(g.etape) h+='<p class="snf-g-t">➡️ '+g.etape+'</p>';
+  if(g.pres.length) h+='<p class="snf-g-t">✏️ <b>Présentation :</b></p><ul>'+g.pres.slice(0,2).map(function(e){ return '<li>'+e+'</li>'; }).join('')+'</ul>';
+  return h;
 }
 function snfTaille(v){
   const t=String(v).toLowerCase().replace(/\s+/g,' ').replace(',', '.');

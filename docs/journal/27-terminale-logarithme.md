@@ -878,7 +878,52 @@ la case contient une fraction. Éprouvé dans Chromium : 4 cases justes sur 4,
 
 **Puis l'éditeur ligne par ligne est redevenu le même aux trois niveaux** (Seconde v762, Première v491). La ligne `opts.espace` de `mlFeuille` n'avait été écrite qu'en Terminale : le contrôle « l’éditeur ligne par ligne est identique à celui de la Terminale » rougissait sur `main` pour la Première et la Seconde. La même ligne, commentaire compris, est recopiée dans les deux pages. Aucun exercice de ces deux niveaux ne passe `espace`, donc rien n'y change à l'écran.
 
-## La photo d'une rédaction, dans les quatre feuilles « Sans étape » (v562, décembre 2026)
+## Le bouton « 💡 Indice » des feuilles « Sans étape » (9.2.1, 9.3.1, 9.3.2, 9.3.3 — v562)
+
+Demande de Turquet (décembre 2026) : « en terminale, quand c'est sans étape,
+mettre un bouton indice qui explique ce qui ne va pas dans ce qui est tapé, ou
+qui explique l'étape suivante ; l'élève peut sauter des étapes » — « c'était
+pour le 9.2.1, et faire la même chose pour les 9.3.1, 9.3.2 et 9.3.3 ».
+
+**Un juge local, sans IA** (bloc `L'INDICE DES FEUILLES « SANS ÉTAPE »`,
+après `lnxConseilCtx`), sur les arbres que lit `lndLire` ; le bouton
+(`iseZone(kind)`) est sous la feuille, son texte dans `#<kind>IseTxt`. Il
+s'efface à la frappe suivante (`iseBrancher`), disparaît à la vérification
+(`iseFermer`), et ne compte pas dans la note.
+
+* **La première ligne fausse** est entourée d'orange (`.ise-vise`), et
+  l'indice dit pourquoi : ligne illisible, « = » manquant, solution perdue,
+  solution en trop (« x = 6 … n'est pas solution de l'équation de départ »),
+  vraie pour tout x. L'erreur est **reconnue** quand elle l'est : la chaîne
+  des étapes justes est rejouée depuis la ligne d'avant (`isePas`, `iseApres`)
+  — l'élève a pu en sauter — et chaque faute typique de chaque étape
+  (`iseFautes` : signe d'un terme qui change de membre, multiplier au lieu de
+  diviser, soustraire le facteur, ln A = 0 lu A = 0, ln A = B lu A = e × B ou
+  A = B, e^A = B lu A = B ou A = B/e) est comparée à la ligne de l'élève par
+  ses solutions, calculées sur toute la droite (`iseRacines(…, true)` : une
+  faute peut sortir de l'ensemble de définition). Les fautes qui ont la forme
+  de la ligne (avec ou sans ln, avec ou sans e^) passent en premier. Au 9.3.2,
+  le trinôme écrit avec + K au lieu de − K est une erreur de signe ; Δ, une
+  racine, S et une ligne à « ou » fausses ont leur rappel.
+* **Au 9.2.1**, une égalité fausse donne son **écart** à la ligne d'avant,
+  écrit avec les ln de la question (`iseEcart` : « 6 ln 2 de trop », « il lui
+  manque 2 », « 8 ln a de trop »), et la propriété que l'élève appliquait —
+  celle dont la trace a disparu entre les deux lignes (`iseTraits`).
+* **Sinon, l'étape suivante**, depuis la dernière ligne juste (ou l'énoncé) :
+  le terme sans x à passer de l'autre côté, le facteur à diviser, ln à
+  enlever par l'exponentielle, l'exponentielle par ln, et ce que cela donne
+  (« Tu obtiens 2 ln(x + 3) = 2 » — `iseOp` calcule 0 + 2 et 2/2) ; au 9.3.2,
+  regrouper les ln, ln A = ln B ⟺ A = B, développer, tout passer à gauche,
+  réduire, Δ avec les a, b, c du trinôme de l'élève, les racines, garder celles
+  de I ; au 9.2.1, le premier ln à transformer (« 40 = 2³ × 5 », ln(1/b) =
+  −ln b, ln(e^n) = n, √a = a^½), puis regrouper.
+
+Essayé dans Chromium sur une soixantaine de feuilles (justes, fausses, étapes
+sautées) des quatre exercices. Un défaut trouvé ainsi : `iseOp('/', 2, 2)`
+rendait 0 (la soustraction était calculée avant la division) — l'indice
+annonçait « ln(x + 3) = 0 » au lieu de 1.
+
+## La photo d'une rédaction, dans les quatre feuilles « Sans étape » (v563, décembre 2026)
 
 Demande de Turquet (6 décembre 2026) : « dans les exercices de la partie
 logarithme népérien, quand un élève décide de rédiger sa réponse, est-il
