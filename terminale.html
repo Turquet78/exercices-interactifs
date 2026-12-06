@@ -25192,6 +25192,10 @@ function lnPhotoChaine(lignes, tete){
     }).join('').replace(/\s+/g,' ').replace(/\s+\^/g,'^').trim();
   }).join('\n');
 }
+/* « S = {…} » n'est jamais exigé (décision de Turquet, décembre 2026) : une
+   conclusion « x = … » suffit. Écrit dans la référence, cette règle vaut dès la
+   publication de la page, sans attendre le redéploiement de la fonction Edge. */
+const LN_PHOTO_SANS_S='\nCONCLUSION : une phrase ou une ligne « x = … » (ou « x = … ou x = … », « pas de solution ») SUFFIT. L’écriture de l’ensemble des solutions « S = {…} » est FACULTATIVE : ne la réclame JAMAIS, ne la signale pas comme manquante.';
 function lnPhotoRef(){
   const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
   const ast=f=>{ try{ return typeof f==='function'?'Propriétés utilisées : '+lnPhotoTexte(f(q))+'\n':''; }catch(e){ return ''; } };
@@ -25200,7 +25204,7 @@ function lnPhotoRef(){
             ref:ast(lndAstuce)+A.depPlain+'\n'+lnPhotoChaine(A.lignes,'= ')+'\n= '+A.cible.plain}; }
   if(test.kind==='lnr'){ const A=lnrAns(q);
     return {enonce:'Résoudre l’équation '+A.eqPlain+' sur son ensemble de définition '+lnPhotoTexte(A.domH)+'.',
-            ref:ast(lnrAstuce)+'Ensemble de résolution : '+lnPhotoTexte(A.domH)+'\n'+A.eqPlain+'\n'+lnPhotoChaine(A.lignes,'⟺ ')+'\nSolution : x = '+A.solPlain+', S = {'+A.solPlain+'}'}; }
+            ref:ast(lnrAstuce)+'Ensemble de résolution : '+lnPhotoTexte(A.domH)+'\n'+A.eqPlain+'\n'+lnPhotoChaine(A.lignes,'⟺ ')+'\nSolution : x = '+A.solPlain+LN_PHOTO_SANS_S}; }
   if(test.kind==='lne'){ const A=lneAns(q), I=lnPhotoTexte(A.Ihtml);
     return {enonce:'Résoudre l’équation '+A.eqPlain+' sur I = '+I+'.',
             ref:ast(lneAstuce)+'Ensemble de résolution : I = '+I+'\n'+A.eqPlain
@@ -25210,11 +25214,73 @@ function lnPhotoRef(){
               +'\n⟺ '+lnePolyPlain(A.P.A,A.P.B,A.P.C-A.K)+' = 0'
               +'\nΔ = '+numFmt(A.delta)
               +'\n'+(A.double?'une racine double : x = '+numFmt(A.racines[0]):'deux racines : x = '+numFmt(A.racines[0])+' ou x = '+numFmt(A.racines[1]))
-              +'\nSolutions dans I : '+(A.S.length?A.conclusion+' (S = {'+A.Splain+'})':'aucune (S = ∅)')}; }
+              +'\nSolutions dans I : '+(A.S.length?A.conclusion:'aucune')+LN_PHOTO_SANS_S}; }
   if(test.kind==='lnx'){ const A=lnxAns(q);
     return {enonce:'Résoudre sur ℝ l’équation '+A.depPlain+' (solution en valeur exacte, avec ln).',
             ref:ast(lnxAstuce)+A.depPlain+'\n'+lnPhotoChaine(A.lignes,'⟺ ')+'\n⟺ x = '+A.cible.plain}; }
   return null;
+}
+/* LA PHOTO RECOPIÉE DANS LA FEUILLE (demande de Turquet, décembre 2026) : « compléter
+   les champs de saisie avec ce que l'on voit sur la photo, en passant à la ligne si
+   ce sont des calculs équivalents ». Le modèle ajoute, après ses remarques, la balise
+   @@LIGNES@@ puis les lignes de l'élève en LaTeX, une par étape, FIDÈLES (erreurs
+   comprises) ; la page les pose dans la feuille « Sans étape », une ligne de saisie
+   chacune. La consigne part avec la référence (attendu) : elle vaut dès la
+   publication, sans redéploiement de la fonction Edge. Une feuille déjà écrite
+   n'est jamais écrasée sans un clic. Rien n'est jugé : « Vérifier » reste à l'élève. */
+const LN_PHOTO_BALISE='@@LIGNES@@';
+function lnPhotoConsigneLignes(kind){
+  const lnd=(kind==='lnd');
+  return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
+    +' puis recopie FIDÈLEMENT les lignes de calcul de l’élève lues sur la photo, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
+    +'UNE LIGNE PAR ÉTAPE : chaque '+(lnd?'nouvelle égalité « = … »':'nouvelle équation équivalente (après ⟺, ⇔, ou un simple retour à la ligne)')+' va sur sa propre ligne. '
+    +'Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO], '+(lnd?'sans le « = » du début de ligne (seulement l’expression qui suit), sans l’expression de départ de l’énoncé':'sans le ⟺ ou ⇔ du début de ligne, sans la ligne qui recopie l’équation de l’énoncé, sans l’ensemble de définition')
+    +', sans phrase ; deux solutions : x = 1 \\text{ ou } x = 4 ; Δ s’écrit \\Delta. Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
+}
+function lnPhotoSeparer(t){
+  t=String(t==null?'':t); const i=t.indexOf(LN_PHOTO_BALISE);
+  if(i<0) return {texte:t, lignes:[]};
+  const lignes=t.slice(i+LN_PHOTO_BALISE.length).split(/\n+/).map(function(l){
+    return l.replace(/\[\/?(?:OK|KO)\]/g,'').replace(/^\s*(?:[-•*]\s+|\d+[.)]\s+)/,'').trim()
+      .replace(/^\\\(|\\\)$/g,'').replace(/^\\\[|\\\]$/g,'').replace(/^\$+|\$+$/g,'').trim()
+      .replace(/^(?:⟺|⇔|\\(?:Longleftrightarrow|Leftrightarrow|iff))\s*/,'').trim();
+  }).filter(function(l){ return l!==''; }).slice(0,30);
+  return {texte:t.slice(0,i).trim(), lignes:lignes};
+}
+function lnPhotoFeuille(){
+  return {lnd:lndFeuille, lnr:lnrFeuille, lne:lneFeuille, lnx:lnxFeuille}[test.kind]||null;
+}
+function lnPhotoPoser(lignes){
+  const F=lnPhotoFeuille(); if(!F || !F.lignes.length || test.locked) return false;
+  const lnd=(test.kind==='lnd');
+  F.lignes.slice(1).forEach(function(L){ F.retirerLigne(L); });
+  F._sansFocus=true;
+  try{
+    lignes.forEach(function(tex, k){
+      if(lnd) tex=tex.replace(/^=\s*/,'');
+      const L=(k===0)?F.lignes[0]:F.ajouterLigne(F.lignes.length-1);
+      try{ L.mf.setValue(tex); }catch(e){}
+      try{ L.mf.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
+    });
+  } finally { F._sansFocus=false; }
+  try{ autoSave(); }catch(e){}
+  return true;
+}
+function lnPhotoRecopier(box, lignes){
+  if(!box || !lignes || !lignes.length) return;
+  const F=lnPhotoFeuille(); if(!F || test.locked) return;
+  const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
+  const note=document.createElement('p'); note.className='lnph-n';
+  if(!ecrit){
+    if(lnPhotoPoser(lignes)) note.textContent='✍️ Ta rédaction a été recopiée dans les lignes de saisie, une ligne par étape. Relis-la (la photo peut être mal lue), puis clique sur « Vérifier ».';
+  } else {
+    note.textContent='Tes lignes de saisie sont déjà remplies. ';
+    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+    b.textContent='✍️ Les remplacer par ce qui est écrit sur la photo';
+    b.onclick=function(){ if(lnPhotoPoser(lignes)){ note.textContent='✍️ Ta rédaction a été recopiée dans les lignes de saisie, une ligne par étape. Relis-la, puis clique sur « Vérifier ».'; } };
+    note.appendChild(b);
+  }
+  box.appendChild(note);
 }
 /* le bloc, sous la feuille « Sans étape » ; .dexp-hint : la photo du circuit papier le retire */
 function lnPhotoHTML(){
@@ -25279,10 +25345,12 @@ async function lnPhotoEnvoyer(inp){
     let data='', red=null;
     try{ red=await lnPhotoReduire(fichier); data=red.data; }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
     lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), red.url);
-    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref, image:data, media_type:'image/jpeg', balises:true } });
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref+lnPhotoConsigneLignes(test.kind), image:data, media_type:'image/jpeg', balises:true } });
     if(r.error) throw r.error;
     const d=r.data;
-    if(d && d.feedback){ box.innerHTML='📷 '+conseilHTML(d.feedback); box.className='lnph-r mp-feedback conseil'; }
+    if(d && d.feedback){ const T=lnPhotoSeparer(d.feedback);
+      box.innerHTML='📷 '+conseilHTML(T.texte); box.className='lnph-r mp-feedback conseil';
+      lnPhotoRecopier(box, T.lignes); }
     else dire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad');
   }catch(e){ dire('La relecture de ta photo est indisponible pour le moment. Réessaie.','bad'); }
   finally{ lnPhotoBusy=false; try{ inp.value=''; }catch(e){} }
