@@ -5166,7 +5166,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=563;
+const APP_VERSION=564;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -51065,6 +51065,13 @@ function applyKbLayout(){
 const FIELD_FIX_CSS =
   ".ML__sqrt-line.ML__sqrt-line::before{margin-left:-0.08em;min-height:max(1.5px,0.05em);}" +
   ".ML__virtual-keyboard-toggle,.ML__menu-toggle{display:none !important;}" +
+  /* Le « sink » (la zone cachée qui reçoit la frappe) n'est masqué que par un
+     découpage (clip) : sur tablette, le curseur NATIF de ce contenteditable se
+     dessinait quand même, petit (line-height 0.5) et en haut de la case, comme
+     un second curseur « en exposant » à côté de celui de MathLive (9.3.1 de la
+     Terminale, décembre 2026). Le curseur de MathLive est un trait CSS, pas
+     caret-color : le rendre transparent ne cache que le curseur natif. */
+  ".ML__keyboard-sink{caret-color:transparent !important;color:transparent !important;}" +
   ".ML__contains-highlight{background:transparent !important;}" +
   ".ML__cmr{font-family:'Nunito',ui-rounded,system-ui,sans-serif !important;font-weight:700;}" +
   "textarea{font-size:16px !important;}";
