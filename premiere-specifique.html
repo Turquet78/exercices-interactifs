@@ -4544,7 +4544,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=515;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=517;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -4847,7 +4847,7 @@ function mlFeuille(opts){
         requestAnimationFrame(place); setTimeout(place,60); setTimeout(place,180); }
     });
     majPrefixes();
-    setTimeout(()=>{ L.mf.focus(); },0);
+    if(!F._sansFocus) setTimeout(()=>{ L.mf.focus(); },0);   /* opts.focusInitial === false : la feuille se pose sans prendre le curseur (plusieurs feuilles sur un écran, le 6.4.2) */
     return L;
   };
   F.retirerLigne=function(L){
@@ -4864,7 +4864,7 @@ function mlFeuille(opts){
     return parts.join('\n');
   };
   F.verrouiller=function(){ F.lignes.forEach(function(L){ try{ L.mf.readOnly=true; }catch(e){} }); };
-  F.ajouterLigne();
+  F._sansFocus=opts.focusInitial===false; F.ajouterLigne(); F._sansFocus=false;
   return F;
 }
 function pmJetonsHTML(){
@@ -41780,6 +41780,13 @@ const FIELD_FIX_CSS =
   ".ML__latex::before{content:'\\200B';}" +
   ".ML__sqrt-line.ML__sqrt-line::before{margin-left:-0.08em;min-height:max(1.5px,0.05em);}" +
   ".ML__virtual-keyboard-toggle,.ML__menu-toggle{display:none !important;}" +
+  /* Le « sink » (la zone cachée qui reçoit la frappe) n'est masqué que par un
+     découpage (clip) : sur tablette, le curseur NATIF de ce contenteditable se
+     dessinait quand même, petit (line-height 0.5) et en haut de la case, comme
+     un second curseur « en exposant » à côté de celui de MathLive (9.3.1 de la
+     Terminale, décembre 2026). Le curseur de MathLive est un trait CSS, pas
+     caret-color : le rendre transparent ne cache que le curseur natif. */
+  ".ML__keyboard-sink{caret-color:transparent !important;color:transparent !important;}" +
   ".ML__contains-highlight{background:transparent !important;}" +
   /* La police des chiffres se lit dans une variable, que les propriétés
      personnalisées traversent la frontière du shadow DOM : le thème Fractions
