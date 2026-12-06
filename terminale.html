@@ -25200,11 +25200,11 @@ function lnPhotoChoisir(b){
   f.value=''; f.click();
 }
 /* la photo envoyée, en vignette sous le bouton ; un toucher l'agrandit, un autre la rapetisse */
-function lnPhotoVignette(zone, data){
+function lnPhotoVignette(zone, url){
   if(!zone) return;
   zone.innerHTML='<img class="lnph-img" alt="ta photo envoyée (touche pour l’agrandir)" title="Touche pour agrandir ou rapetisser">';
   const im=zone.firstChild;
-  im.src='data:image/jpeg;base64,'+data;
+  im.src=url;
   im.addEventListener('click', function(){ im.classList.toggle('grand'); });
 }
 /* réduite à LN_PHOTO_PX de côté, sur fond blanc, en JPEG : quelques centaines de Ko */
@@ -25218,7 +25218,9 @@ function lnPhotoReduire(fichier){
         c.width=Math.max(1,Math.round(w*r)); c.height=Math.max(1,Math.round(h*r));
         const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
         URL.revokeObjectURL(url);
-        ok(c.toDataURL('image/jpeg',0.85).split(',')[1]||'');
+        /* l'adresse entière sert à la vignette, la partie base64 à l'envoi */
+        const url64=c.toDataURL('image/jpeg',0.85);
+        ok({url:url64, data:url64.split(',')[1]||''});
       }catch(e){ URL.revokeObjectURL(url); ko(e); }
     };
     img.onerror=function(){ URL.revokeObjectURL(url); ko(new Error('image illisible')); };
@@ -25236,9 +25238,9 @@ async function lnPhotoEnvoyer(inp){
   if(!currentEleve){ dire('Connecte-toi pour faire relire ta photo.','bad'); return; }
   lnPhotoBusy=true; dire('Je relis ta photo…','muted');
   try{
-    let data='';
-    try{ data=await lnPhotoReduire(fichier); }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
-    lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), data);
+    let data='', red=null;
+    try{ red=await lnPhotoReduire(fichier); data=red.data; }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
+    lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), red.url);
     const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref, image:data, media_type:'image/jpeg', balises:true } });
     if(r.error) throw r.error;
     const d=r.data;
