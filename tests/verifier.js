@@ -26737,7 +26737,8 @@ function additionnerRelatifs(w, P){
     checkRelAnswer();
     if(peint('rel-r-0')!=='rouge') vus.push('« 5, » est peint en '+peint('rel-r-0'));
     /* le barème : 3 pages de 13 cases */
-    if(test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de 39');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:39));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -26843,7 +26844,8 @@ function multiplierRelatifs(w, P){
     if(peint('mrl-r-0')!=='rouge') vus.push('« 6, » est peint en '+peint('mrl-r-0'));
     if(peint('mrl-r-1')!=='rouge') vus.push('« 6 » pour (+3) × (−2) est peint en '+peint('mrl-r-1'));
     /* le barème : 3 pages de 13 cases */
-    if(test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de 39');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==39) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:39));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -26937,7 +26939,8 @@ function calculItere(w, P){
     /* une réponse illisible est fausse, pas vide */
     poser(Object.assign({},JUSTE,{'cit-s-3':'8,'})); checkCitAnswer();
     if(peint('cit-s-3')!=='faux') vus.push('« 8, » est peint en '+peint('cit-s-3'));
-    if(test.maxScore!==24) vus.push('barème de '+test.maxScore+' au lieu de 24');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==24) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:24));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
@@ -27193,7 +27196,8 @@ function soustraireRelatifs(w, P){
     poser(Object.assign({},JUSTE,{'srl-r-0':'1,'})); checkSrlAnswer();
     if(peint('srl-r-0')!=='rouge') vus.push('« 1, » est peint en '+peint('srl-r-0'));
     /* le barème : 3 pages de 9 cases */
-    if(test.maxScore!==27) vus.push('barème de '+test.maxScore+' au lieu de 27');
+    /* en Première (REL), la note compte les questions parfaites : le barème est le nombre de questions */
+    if(REL ? test.maxScore!==test.questions.length : test.maxScore!==27) vus.push('barème de '+test.maxScore+' au lieu de '+(REL?test.questions.length:27));
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
