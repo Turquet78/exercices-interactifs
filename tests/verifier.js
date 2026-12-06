@@ -28682,10 +28682,17 @@ function developperSigneMoins(w, P){
     if(document.querySelector('#dvmHost .dvl-ex')) vus.push('l\\'exemple se répète sur la deuxième page');
 
     /* ---- 3. les pièges ---------------------------------------------------- */
-    /* « − » seul dans la bulle rouge : c'est −1 qu'on attend */
-    test.idx=0; poser(Object.assign(ids(0), {'dvm-f-0-1':'-'})); checkDvmAnswer();
-    if(peint('dvm-f-0-1')!=='rouge') vus.push('« − » seul dans la bulle rouge est peint en '+peint('dvm-f-0-1'));
-    if(peint('dvm-f-1-1')!=='vert' || peint('dvm-t-0')!=='vert') vus.push('une case juste rougit à côté du « − » seul');
+    /* « − » seul dans la bulle rouge vaut −1 (Turquet, décembre 2026) */
+    test.idx=0; poser(Object.assign(ids(0), {'dvm-f-0-1':'-', 'dvm-f-1-1':'−'})); checkDvmAnswer();
+    if(peint('dvm-f-0-1')!=='vert' || peint('dvm-f-1-1')!=='vert') vus.push('« − » seul dans la bulle rouge est peint en '+peint('dvm-f-0-1')+' / '+peint('dvm-f-1-1'));
+    if(!(test.answers[test.answers.length-1]||{}).correct) vus.push('la copie aux « − » seuls dans les bulles rouges est comptée fausse');
+    /* mais pas pour le facteur écrit 3 de la page F */
+    test.idx=5; poser(Object.assign(ids(5), {'dvm-f-0-1':'-'})); checkDvmAnswer();
+    if(peint('dvm-f-0-1')!=='rouge') vus.push('« − » seul pour le facteur 3 est peint en '+peint('dvm-f-0-1'));
+    /* « + » seul dans la bulle rouge : c'est −1 qu'on attend */
+    test.idx=0; poser(Object.assign(ids(0), {'dvm-f-0-1':'+'})); checkDvmAnswer();
+    if(peint('dvm-f-0-1')!=='rouge') vus.push('« + » seul dans la bulle rouge est peint en '+peint('dvm-f-0-1'));
+    if(peint('dvm-f-1-1')!=='vert' || peint('dvm-t-0')!=='vert') vus.push('une case juste rougit à côté du « + » seul');
     if(!/on écrit −1/.test($('dvmFeedback').textContent)) vus.push('le message ne nomme pas le −1 : '+$('dvmFeedback').textContent);
     /* le second terme qui ne change pas de signe : −(2x − 5) = −2x − 5 */
     test.idx=1; poser(Object.assign(ids(1), {'dvm-t-1':'-5'})); checkDvmAnswer();
