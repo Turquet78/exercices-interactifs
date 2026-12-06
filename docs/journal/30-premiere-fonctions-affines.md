@@ -640,7 +640,7 @@ toujours quatre propositions distinctes et valides, une seule juste, la pente
 opposée toujours présente.
 
 **Le dessin** : un repère de −5 à 5 quadrillé à l'unité, graduations de −4 à
-4 cerclées de blanc (la droite les croise), la droite coupée au cadre. Aucun
+4 à 12 px — la taille minimale de tout texte de graphique — cerclées de blanc (la droite les croise), la droite coupée au cadre. Aucun
 nom d'axe : un « x » dans un SVG voudrait sa fonte mathématique, et rien ne
 le demande ici.
 

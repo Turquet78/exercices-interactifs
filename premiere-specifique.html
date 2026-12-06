@@ -2333,7 +2333,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
 #afdHost .afd-seul{max-width:340px;margin:4px auto 18px}
 #afdHost .afd-seul .afd-svg{max-width:340px}
 .afd-droite{stroke:var(--blue-dark);stroke-width:2.6;stroke-linecap:round}
-.afd-ax{font-family:'Nunito',sans-serif;font-size:9px;fill:var(--ink-soft);paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
+.afd-ax{font-family:'Nunito',sans-serif;font-size:12px;fill:var(--ink-soft);paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 /* {valeur-approchee} : les mêmes tailles que l'écran du 1.11 — la case s'écrit
    à la taille des nombres de la ligne. */
 #vapHost math-field.pm-mf{font-size:calc(1.7rem * var(--tab-nb,1));line-height:1.15;max-width:320px;}
@@ -12065,10 +12065,10 @@ function afdSVG(o, aria){
     +'<line x1="'+x0+'" y1="'+hi+'" x2="'+x0+'" y2="'+(lo-6)+'" class="lv-axis"/>'
     +'<polygon points="'+x0+','+(lo-9)+' '+(x0-3.5)+','+(lo-1)+' '+(x0+3.5)+','+(lo-1)+'" class="lv-axfill"/>';
   for(let k=-4;k<=4;k++){ if(k===0) continue;
-    s+='<text x="'+afdSx(k)+'" y="'+(y0+12)+'" class="afd-ax" text-anchor="middle">'+numFmt(k)+'</text>'
-      +'<text x="'+(x0-4)+'" y="'+(afdSy(k)+3.5)+'" class="afd-ax" text-anchor="end">'+numFmt(k)+'</text>';
+    s+='<text x="'+afdSx(k)+'" y="'+(y0+14)+'" class="afd-ax" text-anchor="middle">'+numFmt(k)+'</text>'
+      +'<text x="'+(x0-4)+'" y="'+(afdSy(k)+4.5)+'" class="afd-ax" text-anchor="end">'+numFmt(k)+'</text>';
   }
-  s+='<text x="'+(x0-4)+'" y="'+(y0+12)+'" class="afd-ax" text-anchor="end">0</text>';
+  /* pas de « 0 » : collé au « −1 » de l'axe horizontal, il se lisait « −10 » */
   const a=afdA(o), xa=(-G.M-o.b)/a, xb=(G.M-o.b)/a;
   const u=Math.max(-G.M, Math.min(xa,xb)), v=Math.min(G.M, Math.max(xa,xb));
   s+='<line class="afd-droite" x1="'+afdSx(u).toFixed(1)+'" y1="'+afdSy(o.b+a*u).toFixed(1)+'" x2="'+afdSx(v).toFixed(1)+'" y2="'+afdSy(o.b+a*v).toFixed(1)+'"/>';
