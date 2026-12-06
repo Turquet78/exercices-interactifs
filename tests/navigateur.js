@@ -22675,6 +22675,37 @@ if(require.main === module) (async () => {
           });
           verifier('au 9.7, un coefficient entier écrit sans dénominateur est juste : la case vide ne s\'écrit pas en vert, rien ne rougit',
             U.L === 1 && Number.isInteger(U.h) && U.faux === false && U.point === 1 && U.juste === true && !U.rouge && U.dVide && !U.dSol && U.fac, JSON.stringify(U));
+          /* le tableau de valeurs du 9.3 (question 2) ne prend que les
+             abscisses positives ou nulles (Turquet, décembre 2026) : 0, 1, 2,
+             3, trois bulles « + … » ; une bulle écrite se recopie dans les
+             deux autres, et la copie juste est parfaite. Et chaque question a
+             son bouton « Indice », qui désigne la première case vide ou
+             fausse, puis précise au second clic. */
+          await ouvrirExo('fonction-affine-exemple');
+          const T = await p.evaluate(() => {
+            test.idx = 1; renderFafTest(); fafTracer();
+            const q = test.questions[1], ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+            const cible = () => [...document.querySelectorAll('#fafHost .faf-ind-cible')].map(e => e.id).join(',');
+            const r = { part: fafPart(q), xs: [...document.querySelectorAll('#fafHost .faf-tx')].map(e => e.textContent),
+              bulles: document.querySelectorAll('#fafHost .faf-bul').length, fleches: document.querySelectorAll('#fafTabW svg.eqf-dessin path').length };
+            fafIndice(); r.ind1 = cible(); r.txt1 = document.getElementById('fafInd').textContent;
+            ecr('faf-x0', '0'); ecr('faf-y0', '99'); fafIndice(); r.ind2 = cible(); r.txt2 = document.getElementById('fafInd').textContent;
+            fafIndice(); r.txt3 = document.getElementById('fafInd').textContent;
+            r.peint = !!document.querySelector('#fafHost .bad, #fafHost .ok');
+            [0, 1, 2, 3].forEach((x, i) => { ecr('faf-x' + i, String(x)); ecr('faf-y' + i, String(fafF(q, x))); });
+            const d = document.getElementById('faf-d1'); d.value = String(q.a); fafEcartsRecopies(d);
+            r.copies = [0, 1, 2].map(i => document.getElementById('faf-d' + i).value);
+            fafIndice(); r.txt4 = document.getElementById('fafInd').textContent;
+            const avant = test.score; checkFafAnswer();
+            r.point = test.score - avant; r.rouge = !!document.querySelector('#fafHost .bad'); r.a = q.a;
+            r.cache = document.getElementById('fafIndZone').hidden;
+            r.boutons = [0, 2, 3, 4, 5, 6].map(i => { test.idx = i; renderFafTest(); fafIndice(); return !!document.getElementById('fafIndBtn') && !!cible(); });
+            return r;
+          });
+          verifier('au 9.3, le tableau de valeurs de la question 2 ne prend que x = 0, 1, 2, 3, ses trois bulles se recopient, la copie juste est parfaite',
+            T.part === 'tab' && T.xs.join(',') === '0,1,2,3' && T.bulles === 3 && T.fleches >= 6 && T.copies.every(v => v === String(T.a)) && T.point === 1 && !T.rouge, JSON.stringify(T));
+          verifier('au 9.3, chaque question a son bouton « Indice » : il désigne la première case vide puis la case fausse, précise au second clic, ne peint rien, se cache à la correction',
+            T.ind1 === 'faf-x0' && T.ind2 === 'faf-y0' && /revoir/.test(T.txt2) && /^Indice 2/.test(T.txt3) && !T.peint && /Vérifier/.test(T.txt4) && T.cache && T.boutons.every(Boolean), JSON.stringify(T));
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
