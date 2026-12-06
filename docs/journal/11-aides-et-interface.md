@@ -990,6 +990,11 @@ et, sous 480 px, le titre rend son sapin — la leçon du bouton 🎃 à 320 px.
 **Et ce décor-ci, la CI le VOIT** : en décembre, les bancs tournent à la date
 du jour, décor allumé — c'est l'inverse d'Halloween, livré en saison mais
 mesuré hors saison. Le 26 décembre, le script ne pose plus rien.
+Puis, le jour même : « la décoration doit être sur tout le site, les pages des
+trois niveaux aussi » — la Première (v518) et la Terminale (v572) reçoivent le
+même bloc de styles et le même script `#decor-noel`, copiés tels quels (les
+deux pages ont le même en-tête, `.mast`, `#userPill`, `#sortieLien`), et le
+portail (dépôt `site-maths`) le sien.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris

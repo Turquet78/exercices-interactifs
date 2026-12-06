@@ -3104,6 +3104,71 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
 })();
 </script>
 <style id="cadres-marqueur-css">
+  /* ===== DÉCOR DE NOËL (demande de Turquet, décembre 2026) =====
+     Le même que celui de la Seconde, jumeau de son décor d'Halloween : allumé par le script
+     #decor-noel du 1er au 25 décembre inclus, sous body.noel ; l'élève
+     l'éteint ou le rallume par le bouton 🎄 de l'en-tête (choix retenu). Mêmes
+     limites, tenues EXPRÈS : aucune encre de verdict ne bouge (--blue, --red,
+     --green restent — les boutons d'action passent en vert sapin, jamais en
+     rouge, qui dirait « faux ») ; aucun positionnement ne bouge — la neige
+     tombe SOUS la page (z-index:-1), le reste est fond et couleur. Le décor est
+     CLAIR (un ciel d'hiver) : les cadres au marqueur restent tracés et ce qui
+     s'écrit hors des cadres garde son encre. */
+  body.noel{
+    --nl-sapin:#1E6B43; --nl-sapin-f:#124A2D; --nl-rouge:#C0392B; --nl-or:#D9A21B;
+    background-color:#EAF2FB;
+    background-image:
+      radial-gradient(ellipse 60% 22% at 15% 104%, #fff 0 98%, transparent 100%),
+      radial-gradient(ellipse 55% 18% at 80% 106%, #fff 0 98%, transparent 100%),
+      linear-gradient(rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(43,80,200,.07) 1px,transparent 1px),
+      linear-gradient(180deg,#D7E7F7 0%,#F3F8FD 70%,#FFFFFF 100%);
+    background-size:auto,auto,28px 28px,28px 28px,auto;
+    background-attachment:fixed;
+  }
+  body.noel::before{
+    content:"🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄 ⭐ 🎁 ❄️ 🔔 🎄";
+    display:block;text-align:center;white-space:nowrap;overflow:hidden;
+    font-size:22px;letter-spacing:6px;padding:6px 0 4px;
+    background:repeating-linear-gradient(135deg,rgba(214,64,52,.32) 0 10px,rgba(255,255,255,.85) 10px 20px);
+    border-bottom:2px solid rgba(192,57,43,.35);
+  }
+  .noel-neige{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .noel-neige span{position:absolute;top:-40px;color:#fff;text-shadow:0 0 2px #5F86BA,0 0 7px rgba(95,134,186,.7);
+    font-size:24px;animation:nl-chute 14s linear infinite}
+  .noel-neige span:nth-child(1){left:4%}
+  .noel-neige span:nth-child(2){left:13%;font-size:17px;animation-duration:18s;animation-delay:-6s}
+  .noel-neige span:nth-child(3){left:22%;font-size:30px;animation-duration:16s;animation-delay:-11s}
+  .noel-neige span:nth-child(4){left:31%;font-size:19px;animation-duration:20s;animation-delay:-3s}
+  .noel-neige span:nth-child(5){left:42%;animation-duration:17s;animation-delay:-9s}
+  .noel-neige span:nth-child(6){left:53%;font-size:16px;animation-duration:22s;animation-delay:-14s}
+  .noel-neige span:nth-child(7){left:62%;font-size:27px;animation-duration:15s;animation-delay:-5s}
+  .noel-neige span:nth-child(8){left:71%;font-size:19px;animation-duration:19s;animation-delay:-12s}
+  .noel-neige span:nth-child(9){left:80%;animation-duration:16s;animation-delay:-2s}
+  .noel-neige span:nth-child(10){left:88%;font-size:17px;animation-duration:21s;animation-delay:-8s}
+  .noel-neige span:nth-child(11){left:95%;font-size:26px;animation-duration:18s;animation-delay:-15s}
+  .noel-neige span:nth-child(12){left:47%;font-size:15px;animation-duration:24s;animation-delay:-18s}
+  @keyframes nl-chute{from{transform:translate(0,0) rotate(0)}25%{transform:translate(14px,27vh) rotate(90deg)}
+    50%{transform:translate(-10px,54vh) rotate(180deg)}75%{transform:translate(12px,81vh) rotate(270deg)}
+    to{transform:translate(0,calc(100vh + 60px)) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .noel-neige{display:none} }
+  body.noel .mast h1::after{content:" 🎄"}
+  body.noel .btn-primary{background:var(--nl-sapin);box-shadow:0 6px 0 var(--nl-sapin-f)}
+  body.noel .btn-primary:hover{background:#26834F}
+  body.noel .btn-primary:active{box-shadow:0 2px 0 var(--nl-sapin-f)}
+  body.noel .exo-title .exo-num{background:var(--nl-rouge)}
+  .noel-bascule{font-size:20px;line-height:1;background:none;border:1.5px solid rgba(30,107,67,.6);border-radius:999px;padding:4px 9px;cursor:pointer;flex:none}
+  body:not(.noel) .noel-bascule{filter:grayscale(1);opacity:.6}
+  /* l'en-tête qui porte le bouton passe à la ligne plutôt que de déborder
+     (la leçon du bouton 🎃 sur un téléphone de 320 px), et sous 480 px le
+     titre rend son sapin */
+  .mast:has(> .noel-bascule){flex-wrap:wrap}
+  .mast:has(> .noel-bascule) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
+  /* et la guirlande se réduit à son liseré rayé : elle poussait « Sortie »
+     à 150 px du haut de l'écran (banc de la sortie, 390 px) */
+  @media (max-width:480px){ body.noel .mast h1::after{content:none}
+    body.noel::before{content:"";height:6px;padding:0} }
+  @media print{ body.noel{background:#fff} body.noel::before,.noel-neige,.noel-bascule{display:none} }
   /* ===== LES CADRES AU MARQUEUR, COMME SUR LE PORTAIL =====
      Décision de Turquet (octobre 2026, proposition « B », en bleu sur les
      trois niveaux) : les pages des exercices prennent le style de l'accueil
@@ -5252,7 +5317,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=571;
+const APP_VERSION=572;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -53967,5 +54032,29 @@ function choisirReprise(mode){
 #choixReprise .cr-texte{margin:0}
 #choixReprise .cr-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
 </style>
+<script id="decor-noel">
+/* Le décor de Noël (demande de Turquet, décembre 2026), le même qu'en
+   Seconde : allumé du 1er au 25 décembre inclus, sans rien à retirer
+   ensuite ; hors de ces dates, ce script ne pose rien du tout. Le bouton 🎄
+   de l'en-tête l'éteint ou le rallume, et le choix est retenu (localStorage,
+   enveloppé : une navigation privée le refuse sans bruit). */
+(function(){
+  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
+  if(!(m===12&&j<=25)) return;
+  var choix=null; try{ choix=localStorage.getItem('decor-noel'); }catch(e){}
+  var neige=document.createElement('div'); neige.className='noel-neige'; neige.setAttribute('aria-hidden','true');
+  neige.innerHTML=new Array(13).join('<span>❄</span>');
+  document.body.prepend(neige);
+  function poser(on){ document.body.classList.toggle('noel',on); neige.hidden=!on; }
+  var b=document.createElement('button'); b.type='button'; b.className='noel-bascule';
+  b.title='Décor de Noël'; b.setAttribute('aria-label','Allumer ou éteindre le décor de Noël'); b.textContent='🎄';
+  b.onclick=function(){ var on=!document.body.classList.contains('noel'); poser(on);
+    try{ localStorage.setItem('decor-noel',on?'1':'0'); }catch(e){} };
+  /* avant « Sortie », qui reste au bord droit de l'en-tête */
+  var mast=document.querySelector('.mast'), sortie=document.getElementById('userPill');
+  if(mast){ if(sortie&&sortie.parentNode===mast) mast.insertBefore(b,sortie); else mast.appendChild(b); }
+  poser(choix!=='0');
+})();
+</script>
 </body>
 </html>
