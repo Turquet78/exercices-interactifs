@@ -132,6 +132,14 @@ module.exports = {
        demain est mesuré sans rien déclarer, et un exercice d'ici corrigé fait
        rougir sa déclaration, pour qu'on l'en retire (banc navigateur, section 9). */
     parenthesesCases: { anterieurs: ['evolutions-successives','lire-image-animation','tracer-droite'] },
+    /* Le sous-thème 1.2 « Nombres relatifs » (décembre 2026) : les 1.9 à 1.12
+       et 7.1 à 7.4, 7.7 de la Seconde, portés avec leurs contrôles jsdom
+       (tests/verifier.js). Ces contrôles vérifiaient la place en Seconde et le
+       bouton des tables, que la Première n'a pas : ici, ils vérifient le
+       numéro que donne cette table. */
+    relatifsPortes: { numeros: { 'bonhomme-relatifs': '1.2.1', 'bonhomme-deplacer': '1.2.2', 'bonhomme-schema': '1.2.3',
+      'relatifs-regle-cent': '1.2.4', 'additionner-relatifs': '1.2.5', 'nombres-relatifs': '1.2.6',
+      'multiplier-relatifs': '1.2.7', 'calcul-itere': '1.2.8', 'soustraire-relatifs': '1.2.9' } },
     /* Le thème 5, Calcul littéral (novembre 2026) : les 7.8 à 7.10 de la
        Seconde, portés avec leurs cases de TEXTE (litPave : x, x², +, ( )) —
        les mêmes déclarations que la Seconde, pour les mêmes contrôles. */
@@ -703,7 +711,10 @@ module.exports = {
       'expression-affine-fleches': 'les cases et « Vérifier » ne s\'ouvrent qu\'une fois les deux flèches tracées justes sur le dessin : le banc ne sait pas les tracer — le moteur et sa reprise sont ceux du 9.2, mené par ce banc ; le tracé a son contrôle au banc navigateur (« 11 tervicies »)',
       'expression-affine-marche': 'les cases et « Vérifier » ne s\'ouvrent qu\'une fois la marche tracée juste sur le dessin (départ choisi sur la droite, largeur, hauteur) : le banc ne sait pas la tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 tervicies »)',
       'expression-affine-lecture': 'l\'expression et « Vérifier » ne s\'ouvrent qu\'une fois les coordonnées de A et B justes (« Étape suivante » bloque) : une copie remplie de zéros n\'y passe pas — le moteur et sa reprise sont ceux du 9.2, mené par ce banc ; l\'étape a son contrôle au banc navigateur (« 11 quinvicies »)',
-      'tracer-fonction-affine': 'chaque étape (le dénominateur, le point, les deux flèches, la droite) bloque jusqu\'à la bonne réponse, et quatre sur cinq se tracent sur le dessin : le banc ne sait pas les tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 quatervicies »)'
+      'tracer-fonction-affine': 'chaque étape (le dénominateur, le point, les deux flèches, la droite) bloque jusqu\'à la bonne réponse, et quatre sur cinq se tracent sur le dessin : le banc ne sait pas les tracer — le moteur et sa reprise sont ceux du 9.2 ; le tracé a son contrôle au banc navigateur (« 11 quatervicies »)',
+      /* les deux du sous-thème 1.2 portés de la Seconde, déclarés là-bas pour la même raison */
+      'bonhomme-deplacer': 'le bonhomme se déplace sur l\'axe (glisser, graduation touchée, boutons ◀ ▶) et chaque déplacement se valide avant que la case du résultat s\'ouvre : le banc ne sait pas le déplacer — la reprise a son contrôle jsdom dédié (porté de la Seconde)',
+      'bonhomme-schema': 'la case du résultat ne s\'ouvre qu\'une fois le bon schéma cliqué et validé parmi quatre : le banc ne sait pas le choisir — la reprise a son contrôle jsdom dédié (porté de la Seconde)'
     } },
     /* tests/notes.js — la note enregistrée est celle qui s'affiche. Quand
        une copie vide n'atteint pas la fin (une colonne à colorier, une table
