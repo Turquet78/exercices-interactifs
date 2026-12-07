@@ -1064,6 +1064,25 @@ tombe TROIS — `.l2` et `.l3`, un peu plus petits, à 17 s et 19 s au lieu de
 replacé à chaque chute par le même `placerLetchi(letchi)`, dans une marge assez
 large ou sous la page. Seconde v795, Première v524, Terminale v578.
 
+Puis, sur une PHOTO de letchis (7 décembre 2026 : « utilise la photo pour faire
+une image plus réaliste du letchi, on ne prendra pas le letchi qui a une partie
+sans peau ») : le dessin est refait d'après le fruit entier de la photo — un
+corps presque rond, rose-rouge, couvert d'environ 250 petits tubercules (un
+cercle ombré chacun, un point de lumière en haut à gauche), une ombre en bas à
+droite, la queue jaune-vert et deux feuilles tournées vers la droite. Le dessin
+est produit par un script (grille hexagonale décalée au hasard, graine fixe) et
+reste une donnée `data:` dans la feuille de styles, comme avant. « Les letchis
+seront plus gros » : 80 × 92 px (70 et 75 pour `.l2`, `.l3`) au lieu de 52 ;
+`top:-110px` pour qu'il parte hors de l'écran. Et « un bonhomme de neige sur la
+neige en bas » : `.noel-bonhomme`, un SVG de 124 × 168 px (trois boules ombrées,
+chapeau, écharpe rouge, nez carotte, bras en branches) posé sur la congère de
+gauche, `left:max(8px,calc(10% - 62px))`, SOUS la page (`z-index:-1`) comme la
+neige : il ne passe sur aucun exercice. Un piège au passage : l'encodage du SVG
+avait laissé les « # » des couleurs en clair — dans une URL `data:`, « # »
+ouvre un fragment et coupe l'image, qui ne s'affichait plus du tout ; ils
+s'écrivent `%23`. Mêmes changements sur le portail (`site-maths`). Seconde
+v797, Première v526, Terminale v582.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
