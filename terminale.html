@@ -977,6 +977,9 @@
   .lbr-binom-b{display:inline-flex;align-items:center;gap:1px;line-height:1}
   .lbr-binom-b>span:not(.par-case){display:inline-flex;flex-direction:column;font-size:.72em;line-height:1.05;padding:0 1px}
   .lbr-binom-b>.par-case.lbr-par-b{font-size:1.5em;margin:0;top:0;color:inherit}
+  /* le bouton de la combinaison : ses parenthèses (1,5 em, étirées de 32 %) dépassaient
+     de la pilule — elles touchaient le cadre en haut et en bas (6.4.2, décembre 2026) */
+  #scr-lbr .lbr-sym .lbr-binom-b{padding:5px 0}
   #scr-lbr .dexp2-sheet.lbr-sheet{margin:4px 0 6px;min-height:2.6em}
   #scr-lbr .lbr-sheet.ok{border-color:var(--blue)}
   #scr-lbr .lbr-sheet.bad{border-color:var(--red)}
@@ -5376,7 +5379,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=578;
+const APP_VERSION=579;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
