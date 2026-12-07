@@ -965,3 +965,46 @@ marge (`.isd-eg`) : dans la cellule flex l'espace qui le séparait tombait, et
 f(x) décalé le touchait. Mesuré dans Chromium sur les sept questions, à 1500 et
 à 390 px : centre du x et centre de la case au pixel près. Le coup de pouce
 des 6.8 et 6.9 dessine par le même `isdSchema`.
+
+## Le thème copié en Seconde — thème 12 « Étude de fonction » (décembre 2026, Seconde v796)
+
+**La demande** (Turquet, décembre 2026) : « copier le thème étude de fonction
+de première en seconde ». Les neuf exercices passent en Seconde dans le même
+ordre, 12.1 à 12.9 — un thème neuf, ajouté EN DERNIER : rien ne se renumérote.
+Mêmes identifiants, mêmes kinds (`tsc`, `ima`, `trd`, `isd`, `isdl`) : aucun
+ne servait en Seconde, et les tables des deux niveaux sont séparées.
+
+**Le code est recopié tel quel, par blocs**, et non réécrit : le bloc du 6.1,
+du 6.6 et du 6.7, celui du 6.2 au 6.8, `nextTrdQuestion`/`ctxTrd`, les quatre
+rappels, la feuille de styles, les cinq écrans, les neuf entrées de `TESTS`.
+Trois choses seulement changent, et c'est le relevé qui les a dictées, pas la
+relecture :
+
+- **Les 18 déclarations que la Seconde avait déjà ne sont pas recopiées** —
+  la famille `lv` du 3.3.4 (`lvGenPts`, `lvGraphSVG`, `etqLibre`, les `ETQ_*`…),
+  `itvSelHTML`, `itvNum`, `numFmt`, `lvReadInt`. Le 6.1 les avait portées de
+  la Seconde ; comparées corps à corps (acorn), elles ne diffèrent que par des
+  commentaires et un `−` écrit `−`. Recopiées, elles auraient été
+  déclarées DEUX fois au niveau global — la seconde écrase la première en
+  silence (`docs/journal/17-verification-et-bancs.md`). De même, 43 règles CSS
+  identiques ne sont pas recopiées, et la règle `@media` des familles `.itq`/
+  `.itv` reste celle de la Seconde.
+- **Les accroches du bac blanc de la Première** (`bbaEcran`, `dbpSuite`,
+  `dbpRetourRetirer`, dans le 6.2) sont retirées : le 8.1 n'existe pas ici.
+- **La retenue des coups de pouce** (`pouceDeQuestion`, la fiche 13 de la
+  Première) n'est pas portée : la Seconde n'a pas cette fiche.
+
+Les fonctions communes que le code appelle et dont le corps diffère d'un
+niveau à l'autre (`distinctes`, `soutienAgain`, `finishTest`, `modeTagHTML`,
+`sfBoutonsAide`) ont été relues : les différences sont compatibles (une clé
+facultative, la rangée d'aide de la Seconde, `test.maxScore || length`).
+
+**Les branchements** : `THEMES`, `testScreens`, la réserve du bas,
+`liveCheckCurrent`, `afficherEcranDe`, la liste des rendus enveloppés,
+`RAPPELS`, `QIA_SUGG`, `conseilCtxCourant`, `kbVarsFor` (la touche x du 12.5
+et du 12.8) et les miroirs du 12.6/12.7 dans `restoreBoxes` (la reprise d'une
+pause). `restartCurrentTest` de la Seconde passe par `TESTS[…].start` : rien à
+y ajouter.
+
+Les commentaires du code recopié parlent des numéros de la Première : le 6.n
+de là-bas est le 12.n d'ici.
