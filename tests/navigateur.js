@@ -22850,6 +22850,13 @@ if(require.main === module) (async () => {
              son bouton « Indice », qui désigne la première case vide ou
              fausse, puis précise au second clic. */
           await ouvrirExo('fonction-affine-exemple');
+          /* le 11.1 de la Seconde (copie du 9.3) n'a ni ce tableau réduit ni
+             le bouton « Indice » : depuis que les 9.2 à 9.10 sont portés en
+             Seconde (11.3 à 11.10, décembre 2026), cette section y tourne, et
+             ce morceau-là se déclare non applicable. */
+          if(!(await p.evaluate(() => typeof fafIndice === 'function'))){
+            ignorer('au 9.3, le tableau de valeurs de la question 2 et le bouton « Indice »', 'le 11.1 de ce niveau n\'a pas le bouton « Indice » (fafIndice) du 9.3 de la Première');
+          } else {
           const T = await p.evaluate(() => {
             test.idx = 1; renderFafTest(); fafTracer();
             const q = test.questions[1], ecr = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
@@ -22874,6 +22881,7 @@ if(require.main === module) (async () => {
             T.part === 'tab' && T.xs.join(',') === '0,1,2,3' && T.bulles === 3 && T.fleches >= 6 && T.copies.every(v => v === String(T.a)) && T.point === 1 && !T.rouge, JSON.stringify(T));
           verifier('au 9.3, chaque question a son bouton « Indice » : il désigne la première case vide puis la case fausse, précise au second clic, ne peint rien, se cache à la correction',
             T.ind1 === 'faf-x0' && T.ind2 === 'faf-y0' && /revoir/.test(T.txt2) && /^Indice 2/.test(T.txt3) && !T.peint && /Vérifier/.test(T.txt4) && T.cache && T.boutons.every(Boolean), JSON.stringify(T));
+          }
         }
         if(largeur === 1280){
           /* le 9.5 : aucun point marqué ; le départ touché se peint en noir
