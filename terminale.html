@@ -915,6 +915,7 @@
   math-field.dexp-mf.lbi-mf[disabled]::part(content){opacity:1}
   .lbi-exp{align-self:center;margin-left:-4px;transform:translateY(-.75em)}
   .lbi-supn{align-self:center;margin-left:-5px;font-size:.8em;transform:translateY(-.85em)}
+  .lbi-ligne .lbi-sel{font-size:1em;align-self:center}
   .lbi-binom{display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
   .lbi-binom-t{gap:0;line-height:1.15}
   .par-case.lbi-par-binom{font-size:3.6em}
@@ -38405,6 +38406,7 @@ function lbiSpecs(q){
   nb('lbi-n3', V.s, 'méthode 2, ligne 1 : le seuil passé à gauche'); nb('lbi-n4', V.r, 'méthode 2, ligne 1 : 1 − p passé à droite');
   nb('lbi-n5', V.r, 'méthode 2, ligne 2 : 1 − p'); nb('lbi-n6', V.rs, 'méthode 2, ligne 2 : 1 − seuil');
   nb('lbi-n7', V.r, 'méthode 2, ligne 3 : 1 − p'); nb('lbi-n8', V.rs, 'méthode 2, ligne 3 : 1 − seuil');
+  L.push({id:'lbi-n16', t:'choix', v:'strictement croissante', txt:'strictement croissante', lab:'méthode 2, ligne 3 : car ln x est … sur ]0 ; +∞['});
   nb('lbi-n9', V.r, 'méthode 2, ligne 4 : 1 − p'); nb('lbi-n10', V.rs, 'méthode 2, ligne 4 : 1 − seuil');
   nb('lbi-n11', V.rs, 'méthode 2, ligne 5 : numérateur'); nb('lbi-n12', V.r, 'méthode 2, ligne 5 : dénominateur'); nb('lbi-n13', V.r, 'méthode 2, ligne 5 : car ln(…) < 0');
   arr('lbi-n14', V.X, 2, 'méthode 2 : n ≥ … au centième'); nb('lbi-n15', V.N, 'méthode 2 : l’entier');
@@ -38424,6 +38426,7 @@ function lbiJuger(q){
     else if(c.t==='compte') r=lbiJugeCompte(raw, C);
     else if(c.t==='interp') r=lbiJugeInterp(raw, q);
     else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
+    else if(c.t==='choix'){ r=raw ? {ok:raw===c.v} : {vide:true}; }
     else if(c.t==='rel'){ const s=lbiNorm(raw); r=s ? {ok:lbiRel(raw)===c.v} : {vide:true}; }
     else r={vide:true};
     J[c.id]={rempli:!r.vide, ok:!!r.ok, rem:r.rem||''};
@@ -38437,6 +38440,9 @@ function lbiJuger(q){
 /* ---- l'écran ---- */
 function lbiM(id, lab, cls){ return '<math-field class="dexp-mf lbi-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+lab+'"></math-field>'; }
 function lbiW(id, lab){ return '<input class="sa2-in sa2-mot lbi-mot" id="'+id+'" type="text" autocomplete="off" aria-label="'+lab+'" oninput="sa2Ajuster(this)">'; }
+/* « car ln x est … sur ]0 ; +∞[ » : la composition par ln garde l'ordre (demande de Turquet, décembre 2026) */
+const LBI_SENS_LN=['strictement croissante','strictement décroissante','positive','négative'];
+function lbiSel(id, lab, opts){ return '<select class="tvi-sel lbi-sel" id="'+id+'" aria-label="'+lab+'"><option value="">…</option>'+opts.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join('')+'</select>'; }
 function lbiP(c){ return '<span class="par-case" aria-hidden="true">'+c+'</span>'; }
 function lbiT(h){ return '<span class="sa2-t">'+h+'</span>'; }
 function lbiLigne(h){ return '<div class="lbi-defile"><div class="sa2-row lbi-ligne">'+h+'</div></div>'; }
@@ -38565,7 +38571,8 @@ function lbiPartieBHTML(q){
       +'<div class="lbi-chaine">'
       +lbiLigne(lbiT('1 −')+M('lbi-n1','ligne 1 : 1 − p')+lbiSupN('n')+lbiT('≥')+M('lbi-n2','ligne 1 : le seuil')+eqv+lbiT('1 −')+M('lbi-n3','ligne 1 : le seuil, à gauche')+lbiT('≥')+M('lbi-n4','ligne 1 : 1 − p, à droite')+lbiSupN('n'))
       +lbiLigne(eqv+M('lbi-n5','ligne 2 : 1 − p')+lbiSupN('n')+lbiT('≤')+M('lbi-n6','ligne 2 : 1 − seuil'))
-      +lbiLigne(eqv+lbiT('ln')+lbiP('(')+M('lbi-n7','ligne 3 : 1 − p')+lbiSupN('n')+lbiP(')')+lbiT('≤')+lnB('lbi-n8','ligne 3 : 1 − seuil'))
+      +lbiLigne(eqv+lbiT('ln')+lbiP('(')+M('lbi-n7','ligne 3 : 1 − p')+lbiSupN('n')+lbiP(')')+lbiT('≤')+lnB('lbi-n8','ligne 3 : 1 − seuil')
+        +lbiT('car ln <i>x</i> est')+lbiSel('lbi-n16','ligne 3 : ln x est … sur ]0 ; +∞[', LBI_SENS_LN)+lbiT('sur ]0 ; +∞['))
       +lbiLigne(eqv+lbiT('<i>n</i> ln')+lbiP('(')+M('lbi-n9','ligne 4 : 1 − p')+lbiP(')')+lbiT('≤')+lnB('lbi-n10','ligne 4 : 1 − seuil'))
       +lbiLigne(eqv+lbiT('<i>n</i> ≥')+sa2Frac(lnB('lbi-n11','ligne 5 : numérateur'), lnB('lbi-n12','ligne 5 : dénominateur'))
         +lbiT('car ln')+lbiP('(')+M('lbi-n13','ligne 5 : car ln(…) < 0')+lbiP(')')+lbiT('&lt; 0'))
