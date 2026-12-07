@@ -1132,7 +1132,7 @@ voit** : la qualité réelle de la lecture d'une photo manuscrite par le modèle
 et qu'il écrive bien la balise — sans elle, rien n'est recopié et la réponse
 reste celle d'avant.
 
-## {ln-etude-fonction-carre-redigee} (9.1.7, v583) : l'étude de ln(ax + b) + cx², rédigée
+## {ln-etude-fonction-carre-redigee} (9.1.7, v584) : l'étude de ln(ax + b) + cx², rédigée
 
 Demande de Turquet (décembre 2026) : « créer un exercice comme le 9.1.5 mais en
 mode rédigé, avec des cases de champs de saisie qui acceptent la rédaction
