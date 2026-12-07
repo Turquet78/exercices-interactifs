@@ -140,7 +140,7 @@ ordre ; ses trois autres ([0, 1], [1, −1], [−3, −1]) sont nommés en
 commentaire. Le barème suit (`ftaCases` lit la liste : 21 cases au lieu de
 42 par question « taux »), et le contexte envoyé au modèle dit « trois ».
 
-## Les exercices du thème 9 de la Première portés en 11.3 à 11.10 (Seconde v797, décembre 2026)
+## Les exercices du thème 9 de la Première portés en 11.3 à 11.10 (Seconde v799, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « placer les exercices de première
 sur les fonctions affines en seconde dans le thème fonction affine ». Le
