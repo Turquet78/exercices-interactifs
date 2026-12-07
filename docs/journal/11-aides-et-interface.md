@@ -1089,6 +1089,16 @@ l'étoile passe de 40 à 52 px, sa traînée de 300 × 5 à 340 × 7 px, et elle
 la même descente de 18vh. Les trois pages et le portail. Seconde v799,
 Première v527, Terminale v583.
 
+Puis « la guirlande, quand on commence un exercice, avec un énoncé qui
+s'affiche, ne doit plus clignoter » (même jour) : une règle CSS,
+`body:has(.screen.on .enonce) .noel-guirlande::before/::after{animation:none}`.
+Les deux couches d'ampoules restent alors allumées. Elle ne demande rien à
+`show()` ni aux exercices : dès que l'écran ouvert contient un énoncé, la
+guirlande s'arrête, et sur un menu ou un écran sans énoncé elle reprend.
+Éprouvé dans Chromium sur les trois pages : `nl-clignote` au menu, `none` sur un
+exercice, `nl-clignote` de nouveau sur un écran sans énoncé. Le portail n'a pas
+d'exercice : il n'est pas touché. Mêmes numéros (une seule PR avec l'étoile).
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
