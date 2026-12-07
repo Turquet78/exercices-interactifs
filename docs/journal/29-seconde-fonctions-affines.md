@@ -182,10 +182,16 @@ lui. La note reste à la question (« Exercices parfaits »), comme en Première
 
 **Ce que les bancs déclarent.** Les quatre tracés (11.5 à 11.8) ne se mènent
 pas jusqu'à une question corrigée par le banc de la pause : déclarés dans
-`pauseReprise.horsAtteinte`, pour la raison écrite en Première. Leurs gestes
-ont leurs contrôles au banc navigateur de la PREMIÈRE seulement (« 11
-tervicies », « 11 quatervicies », « 11 quinvicies ») : le moteur est le même,
-mais rien ne les rejoue sur la page de la Seconde — c'est un trou nommé.
+`pauseReprise.horsAtteinte`, pour la raison écrite en Première. Leurs gestes,
+eux, sont rejoués sur la Seconde sans rien déclarer : les sections « 11
+tervicies », « 11 quatervicies » et « 11 quinvicies » du banc navigateur
+s'ouvrent dès que la page a ces exercices dans `TESTS`. Le premier passage de
+l'action l'a montré à sa façon : la fin de « 11 tervicies » éprouve le bouton
+« Indice » du 9.3 (`fafIndice`), que le 11.1 de la Seconde n'a pas — la
+section a levé « fafIndice is not defined », et l'exception a coupé le banc
+avant les deux sections suivantes. Ce morceau se déclare désormais non
+applicable là où `fafIndice` manque ; la fin du banc rejouée seule sur la
+Seconde : 69 contrôles verts, les tracés des 9.5, 9.7 et 9.8 compris.
 
 **Exécuté.** Le banc des notes et celui de la pause, restreints aux huit
 (`NOTES_EXERCICES`), verts ; les huit écrans ouverts dans Chromium, numérotés
