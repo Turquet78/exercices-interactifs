@@ -1057,6 +1057,13 @@ hexagonales jitterées, chacune avec sa pointe claire, découpées par le contou
 (`clipPath`), plus la ligne de suture et un reflet. Le dessin est généré une
 fois et collé en image de fond, le même aux trois niveaux et au portail.
 
+Puis « avec deux autres letchis, et la pointe un peu plus arrondie » : la
+pointe du bas s'émousse (le bas du contour moins effilé, moins haut), et il en
+tombe TROIS — `.l2` et `.l3`, un peu plus petits, à 17 s et 19 s au lieu de
+15 s, décalés de −6 s et −12 s pour ne jamais tomber ensemble ; chacun est
+replacé à chaque chute par le même `placerLetchi(letchi)`, dans une marge assez
+large ou sous la page. Seconde v795, Première v524, Terminale v578.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
