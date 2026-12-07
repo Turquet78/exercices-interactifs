@@ -1351,3 +1351,14 @@ C(120 ; 5) dans la référence, vignette, deux lignes recopiées dans la feuille
 b et dans le brouillon. La photo du 9.3.1 rend toujours sa chaîne. **Ce
 qu'aucun banc ne voit** : la lecture réelle d'une photo de loi binomiale par
 le modèle.
+
+**Le 6.4.1 justifie la composition par ln (décembre 2026).** Demande de
+Turquet : dans la 2ᵉ méthode de la dernière question, la ligne où l'on compose
+par ln dit pourquoi l'ordre est gardé — « ⟺ ln(□ⁿ) ≤ ln(□) car ln *x* est […]
+sur ]0 ; +∞[ ». La case est une liste (`lbi-n16`, `lbiSel`, `LBI_SENS_LN`) :
+strictement croissante (la seule juste), strictement décroissante, positive,
+négative. Son juge est le type `choix` de `lbiSpecs`/`lbiJuger` ; vide, elle ne
+se colore pas ; fausse, elle rougit et la correction verte s'écrit à côté
+(`lbiCorr`, comme une case) ; la pause la range avec les autres (`captureBoxes`
+lit les `select[id]`). Vu dans Chromium avant et après vérification. Le 6.4.2
+(rédigé) n'est pas touché.
