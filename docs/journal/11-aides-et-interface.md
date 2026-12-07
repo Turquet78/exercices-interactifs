@@ -1081,7 +1081,7 @@ neige : il ne passe sur aucun exercice. Un piège au passage : l'encodage du SVG
 avait laissé les « # » des couleurs en clair — dans une URL `data:`, « # »
 ouvre un fragment et coupe l'image, qui ne s'affichait plus du tout ; ils
 s'écrivent `%23`. Mêmes changements sur le portail (`site-maths`). Seconde
-v797, Première v526, Terminale v582.
+v798, Première v526, Terminale v582.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
