@@ -2046,3 +2046,44 @@ garde existant « le contrôle a des cases à mesurer ». Avant : `rgb(30, 42,
 74)` ; après : `rgba(0, 0, 0, 0)`. Ce qu'aucun banc ne voit : le dessin
 lui-même — le Chromium de banc respecte le découpage et ne montrait rien ;
 seule la tablette tranche.
+
+**Dans la fenêtre flottante de l'ordinateur, la couche des lettres coupait ses
+touches — aux trois niveaux (décembre 2026).** Signalé par Turquet sur le 6.4.2
+de la Terminale, capture à l'appui : « le clavier C virtuel coupe certains
+caractères ou symboles ». Mesuré dans un Chromium à 1280 × 900 : la fenêtre
+`#kbwin` fait 460 px, et la rangée la plus large de la couche des lettres
+(« ⇧ w x c v b n ' : espace clavier A ») compte treize unités — les touches
+tombaient à 24 px, et « ⇧ », « espace », « clavier A » (« clavier B » en
+Seconde et en Première), « ⌫ », « ⏎ » débordaient de leur touche
+(`scrollWidth` > `clientWidth`). En Seconde et en Première, un second défaut
+s'y ajoutait : MathLive fixe `--_keyboard-height` d'après la couche montrée à
+l'ouverture — le clavier A à TROIS rangées —, et la quatrième rangée des
+lettres (les signes `< > ≤ ≥ …`) sortait par le bas de la fenêtre. Remède, à
+l'identique dans les trois pages : la fenêtre s'élargit à 760 px tant que la
+couche des lettres est montrée (`#kbwin:has(.MLK__layer.is-visible[id$="-lettres"])`,
+borné à la largeur de l'écran), ses touches perdent leur rembourrage
+horizontal (2 px) ; un `MutationObserver` sur la fenêtre relève la hauteur du
+clavier quand la couche visible déborde de la plaque, et ramène dans l'écran
+une fenêtre déplacée près du bord droit que l'élargissement ferait sortir.
+Ce qu'un banc voit : la section 11 decies du banc navigateur ouvre l'exercice
+témoin sur un ordinateur, le clavier en fenêtre, passe aux lettres, et exige
+que chaque touche tienne dans la fenêtre avec son libellé entier (« dans la
+fenêtre flottante de l'ordinateur, chaque touche de la couche des lettres
+tient entière »). Avant : cinq touches coupées par niveau ; après : aucune.
+Le banc de l'action a ensuite appris deux choses que la reproduction à la
+main ne voyait pas, parce qu'elle changeait de couche par `currentLayer` au
+lieu de presser la touche. D'abord, `toggleKB` vit dans un script de module en
+Terminale : pas de nom global, le contrôle ouvre le clavier par `vk.show()`
+quand il n'en trouve pas. Ensuite, la touche se presse à la souris
+(`page.mouse.click`, MathLive écoute le pointeur, pas `click()`), à la
+position relue APRÈS l'ouverture, qui fait défiler la page. Pressée ainsi, la
+quatrième rangée de la Seconde et de la Première sortait encore de 2 à 5 px
+par le bas : la plaque descend sous le clavier lui-même, et relever la
+hauteur la fait descendre d'autant. Le remède est une marge sous le clavier,
+recalculée à chaque changement (`kbwinAjuster`, rejoué 250 ms après la
+mutation, quand MathLive a reposé sa hauteur) : la fenêtre s'allonge sans
+rien déplacer, et la marge retombe à zéro sur les autres couches.
+Et la largeur est montée de 680 à 760 px : sur la machine de l'action, dont
+les polices de repli sont plus larges que celles du conteneur, « espace »
+débordait encore de sa touche de 86 px en Première. Une marge mesurée sur une
+seule machine n'est pas une marge.
