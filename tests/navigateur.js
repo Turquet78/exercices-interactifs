@@ -228,6 +228,12 @@ async function ouvrir(chromium, ml, options){
       r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: ml }));
   }
 
+  /* le QR code (« 📱 Prendre la photo avec mon téléphone ») : la bibliothèque
+     du CDN servie depuis node_modules, à la MÊME version exacte */
+  await page.route('**/qrcode-generator@1.4.4/**', r => r.fulfill({
+    contentType: 'text/javascript; charset=utf-8',
+    body: fs.readFileSync(path.join(RACINE, 'node_modules/qrcode-generator/qrcode.js'), 'utf8') }));
+
   /* REMPART DUR. Le double ci-dessus suffit tant que l'interception fonctionne ;
      ce rempart-ci rend l'accident impossible plutôt qu'improbable. Si le motif
      d'URL cessait un jour de correspondre — changement de CDN, auto-hébergement,
@@ -6500,6 +6506,146 @@ if(require.main === module) (async () => {
       verifier('signaler n\'enregistre aucune note', aucuneNote === 0, aucuneNote + ' note(s) écrite(s)');
 
       verifier('signaler n\'a levé aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0,2).join(' | '));
+      await s.nav.close(); s = null;
+    }
+
+    /* ===== 7 bis. la photo prise au téléphone arrive sur l'ordinateur =====
+       Demande de Turquet, décembre 2026, les trois niveaux (script
+       #photo-telephone, page photo.html, migration 012). Le banc joue les
+       DEUX appareils : l'ordinateur connecté affiche le QR code ; un second
+       contexte, SANS compte, ouvre photo.html avec le fragment que porte le
+       QR code, prend la photo, et la dépose par l'adresse signée — la requête
+       qu'il envoie est capturée, et c'est SON corps qui est remis au double
+       de Supabase. L'ordinateur doit la voir arriver seul, la poser dans la
+       case de la copie d'écran, puis l'effacer du stockage. */
+    titre('7 bis. LA PHOTO PRISE AU TÉLÉPHONE ARRIVE SUR L\'ORDINATEUR');
+    if(!P.signalement){
+      ignorer('la photo prise au téléphone arrive sur l\'ordinateur',
+        'ce niveau n\'a pas déclaré sa table de signalements');
+    } else {
+      s = await ouvrir(chromium, ml);
+      await connecter(s.page);
+      await s.page.evaluate(id => openTest(id), P.signalement.exercice);
+      await s.page.waitForTimeout(400);
+      await prendreMode(s.page, 'train');
+      await s.page.waitForTimeout(500);
+      await s.page.click('#signalBtn');
+      await s.page.waitForTimeout(250);
+
+      /* universel : CHAQUE case de dépôt d'image de la page a son bouton */
+      const cases = await s.page.evaluate(() => {
+        const l = [...document.querySelectorAll('input[type="file"][accept*="image"]')];
+        return { n: l.length, sans: l.filter(i => !(i.nextElementSibling && i.nextElementSibling.classList.contains('tel-photo-b'))).map(i => i.id || i.className) };
+      });
+      verifier('chaque case de dépôt d\'image a son bouton « 📱 Prendre la photo avec mon téléphone »',
+        cases.n > 0 && cases.sans.length === 0, cases.n + ' case(s), sans bouton : ' + cases.sans.join(', '));
+
+      await s.page.click('#sigModal .tel-photo-b');
+      let qr = null;
+      try {
+        await s.page.waitForFunction(() => { const m = document.getElementById('telPhotoModal');
+          return m && !m.hidden && m.querySelector('.tel-qr svg') && /attente/.test(m.querySelector('.tel-etat').textContent); }, null, { timeout: 8000 });
+      } catch(e){}
+      qr = await s.page.evaluate(() => {
+        const m = document.getElementById('telPhotoModal');
+        const ops = window.__faux.operations('signedUploadUrl', 'photos_telephone');
+        return { ouvert: !!m && !m.hidden, svg: !!(m && m.querySelector('.tel-qr svg path, .tel-qr svg rect')),
+                 etat: m ? m.querySelector('.tel-etat').textContent : '', lien: m ? m.getAttribute('data-lien') || '' : '',
+                 chemin: ops.length ? ops[ops.length-1].chemin : '',
+                 uid: window.__faux.session && window.__faux.session.user ? window.__faux.session.user.id : '' };
+      });
+      verifier('le clic affiche un QR code, qui mène à photo.html avec l\'adresse de dépôt',
+        qr.ouvert && qr.svg && /\/photo\.html#u=https?%3A/.test(qr.lien) && /&k=/.test(qr.lien),
+        'ouvert:' + qr.ouvert + ' svg:' + qr.svg + ' état « ' + qr.etat + ' » lien « ' + qr.lien.slice(0, 90) + ' »');
+      verifier('l\'adresse signée vise un fichier du dossier du compte connecté, et de lui seul',
+        !!qr.uid && qr.chemin.indexOf(qr.uid + '/') === 0 && qr.chemin.slice(qr.uid.length + 1).indexOf('/') < 0,
+        'chemin « ' + qr.chemin + ' », compte « ' + qr.uid + ' »');
+
+      /* ----- le TÉLÉPHONE : un autre contexte, aucun compte ----- */
+      const fragment = qr.lien.slice(qr.lien.indexOf('#'));
+      const tel = await s.page.context().browser().newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+      const errTel = [];
+      const pc = await tel.newPage();
+      pc.on('pageerror', e => errTel.push(String(e.message)));
+      const requetes = [];
+      await tel.route('https://exemple.invalid/**', async r => {
+        const q = r.request();
+        if(q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'PUT', 'access-control-allow-headers': '*' } });
+        requetes.push({ methode: q.method(), url: q.url(), entetes: q.headers(), corps: q.postDataBuffer() });
+        return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+                           body: JSON.stringify({ Key: 'photos_telephone/x' }) });
+      });
+      /* un lien abîmé (QR mal lu) : la page le dit, et ne propose rien */
+      await pc.goto('file://' + path.join(RACINE, 'photo.html'), { waitUntil: 'load' });
+      const casse = await pc.evaluate(() => ({ etat: document.getElementById('etat').textContent,
+                                               bloque: document.getElementById('prendre').disabled }));
+      verifier('photo.html ouverte sans adresse valable le dit, et ne propose rien',
+        casse.bloque && /ne fonctionne pas/.test(casse.etat), JSON.stringify(casse));
+
+      /* une page NEUVE : ne changer que le fragment de la précédente ne la
+         recharge pas, et son script ne relirait jamais l'adresse */
+      await pc.close();
+      const pt = await tel.newPage();
+      pt.on('pageerror', e => errTel.push(String(e.message)));
+      await pt.goto('file://' + path.join(RACINE, 'photo.html') + fragment, { waitUntil: 'load' });
+      const png = Buffer.from(await pt.evaluate(() => {
+        const c = document.createElement('canvas'); c.width = 3000; c.height = 2000;
+        const x = c.getContext('2d'); x.fillStyle = '#e8eef9'; x.fillRect(0, 0, 3000, 2000);
+        x.fillStyle = '#123'; x.font = '160px sans-serif'; x.fillText('u(n+1) = 2 u(n)', 200, 1000);
+        return c.toDataURL('image/png').split(',')[1];
+      }), 'base64');
+      await pt.setInputFiles('#camera', { name: 'photo.png', mimeType: 'image/png', buffer: png });
+      try { await pt.waitForFunction(() => /envoyée/.test(document.getElementById('etat').textContent), null, { timeout: 8000 }); } catch(e){}
+      const telFin = await pt.evaluate(() => document.getElementById('etat').textContent);
+      const rq = requetes[0] || null;
+      verifier('le téléphone, sans compte, dépose la photo par l\'adresse signée (PUT, JPEG, clé publique)',
+        !!rq && rq.methode === 'PUT' && rq.url === decodeURIComponent(fragment.match(/u=([^&]+)/)[1])
+          && /image\/jpeg/.test(rq.entetes['content-type'] || '') && !!rq.entetes.apikey && /envoyée/.test(telFin),
+        rq ? rq.methode + ' ' + rq.url.slice(0, 80) + ' type « ' + rq.entetes['content-type'] + ' » état « ' + telFin + ' »'
+           : 'aucune requête — état « ' + telFin + ' »');
+
+      /* le corps envoyé par le téléphone, remis tel quel au double */
+      const recu = rq && rq.corps ? await s.page.evaluate(async a => {
+        const o = atob(a.b64), t = new Uint8Array(o.length); for(let i = 0; i < o.length; i++) t[i] = o.charCodeAt(i);
+        const blob = new Blob([t], { type: 'image/jpeg' });
+        let large = 0; try{ large = (await createImageBitmap(blob)).width; }catch(e){}
+        const d = window.__faux.deposerSigne(a.url, blob);
+        return { depot: d, large: large };
+      }, { b64: rq.corps.toString('base64'), url: rq.url }) : { depot: { ok: false }, large: 0 };
+      verifier('la photo est réduite sur le téléphone avant l\'envoi (1600 px au plus)',
+        recu.large > 0 && recu.large <= 1600, '3000 px à l\'origine, ' + recu.large + ' px envoyés');
+
+      let arrivee = null;
+      try {
+        await s.page.waitForFunction(() => { const v = document.getElementById('sigApercu');
+          return v && !v.hidden && v.querySelector('img'); }, null, { timeout: 9000 });
+      } catch(e){}
+      arrivee = await s.page.evaluate(() => {
+        const v = document.getElementById('sigApercu'), m = document.getElementById('telPhotoModal');
+        const cap = (typeof sigCapture !== 'undefined' && sigCapture) ? sigCapture : null;
+        return { apercu: !!(v && !v.hidden && v.querySelector('img')), ferme: !m || m.hidden,
+                 capture: !!(cap && cap.blob && cap.blob.size),
+                 reste: Object.keys((window.__faux.fichiers || {}).photos_telephone || {}).length };
+      });
+      verifier('la photo arrive dans la case de l\'ordinateur sans aucun geste, et la fenêtre du QR code se ferme',
+        recu.depot.ok && arrivee.apercu && arrivee.capture && arrivee.ferme, JSON.stringify(recu.depot) + ' ' + JSON.stringify(arrivee));
+      verifier('elle est effacée du stockage dès qu\'elle est reçue', arrivee.apercu && arrivee.reste === 0, arrivee.reste + ' fichier(s) resté(s)');
+
+      /* Annuler retire l'adresse demandée, et ne laisse rien guetter */
+      await s.page.evaluate(() => { if(window.photoTelephoneFermer) photoTelephoneFermer(); });
+      await s.page.click('#sigModal .tel-photo-b');
+      try { await s.page.waitForFunction(() => /attente/.test((document.querySelector('#telPhotoModal .tel-etat') || {}).textContent || ''), null, { timeout: 8000 }); } catch(e){}
+      const avant = await s.page.evaluate(() => window.__faux.operations('remove', 'photos_telephone').length);
+      await s.page.click('#telPhotoModal .tel-annuler');
+      await s.page.waitForTimeout(300);
+      const annule = await s.page.evaluate(n => ({ ferme: document.getElementById('telPhotoModal').hidden,
+        retire: window.__faux.operations('remove', 'photos_telephone').length > n }), avant);
+      verifier('« Annuler » ferme la fenêtre et retire l\'adresse demandée', annule.ferme && annule.retire, JSON.stringify(annule));
+
+      verifier('la photo par le téléphone n\'a levé aucune erreur JavaScript, ni d\'un côté ni de l\'autre',
+        s.erreurs.length === 0 && errTel.length === 0, s.erreurs.concat(errTel).slice(0, 2).join(' | '));
+      await tel.close();
       await s.nav.close(); s = null;
     }
 

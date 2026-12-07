@@ -110,6 +110,18 @@ window.__faux = {
      gardé — les contrôles ne lisent jamais le contenu d'un PDF, seulement
      ce que la page a déposé, retiré et demandé. */
   fichiers: {},
+  depotsSignes: {},
+  /* le TÉLÉPHONE, sans compte : il dépose par l'adresse signée, une fois */
+  deposerSigne(adresse, blob){
+    const jeton = (String(adresse).match(/[?&]token=([^&]+)/) || [])[1];
+    const d = jeton && this.depotsSignes[jeton];
+    if(!d) return { ok:false, erreur:'adresse inconnue' };
+    const B = this.fichiers[d.bucket] || (this.fichiers[d.bucket] = {});
+    if(B[d.chemin]) return { ok:false, erreur:'Duplicate' };
+    B[d.chemin] = { taille: blob.size, type: blob.type, blob: blob };
+    this.journal.push({ op:'depotSigne', table:d.bucket, chemin:d.chemin });
+    return { ok:true, chemin:d.chemin };
+  },
   /* LE PLAFOND DE POSTGREST : jamais plus de `maxLignes` lignes par select,
      et SANS le dire — ni erreur, ni avertissement. Le double le reproduit
      (1000, le réglage de Supabase), sans quoi une page qui lit toute une
@@ -425,9 +437,36 @@ window.supabase = {
               return Promise.resolve({ data:{ signedUrl:'https://exemple.invalid/' + bucket + '/' + chemin +
                                                         '?jeton=faux&duree=' + (secondes || 0) }, error:null });
             },
-            list(prefixe){
-              const noms = Object.keys(B()).filter(c => !prefixe || c.indexOf(prefixe) === 0);
+            /* list(dossier, { search }) comme le vrai : les noms RELATIFS au
+               dossier, ceux de ses sous-dossiers exclus, filtrés par search. */
+            list(dossier, opts){
+              F.journal.push({ op:'list', table:bucket, chemin:dossier || '' });
+              if(F.panne) return Promise.resolve({ data:null, error:{ message:'panne simulée' } });
+              const pre = dossier ? String(dossier).replace(/\/$/, '') + '/' : '';
+              const cherche = (opts && opts.search) || '';
+              const noms = Object.keys(B())
+                .filter(c => c.indexOf(pre) === 0 && c.slice(pre.length).indexOf('/') < 0)
+                .map(c => c.slice(pre.length))
+                .filter(n => !cherche || n.indexOf(cherche) >= 0);
               return Promise.resolve({ data: noms.map(n => ({ name:n })), error:null });
+            },
+            /* l'adresse de dépôt signée (photo prise au téléphone) : le banc
+               joue ensuite le téléphone par __faux.deposerSigne(adresse, blob) */
+            createSignedUploadUrl(chemin){
+              F.journal.push({ op:'signedUploadUrl', table:bucket, chemin:chemin });
+              if(F.panne) return Promise.resolve({ data:null, error:{ message:'panne simulée' } });
+              if(F.refusMuet) return Promise.resolve({ data:null, error:{ message:'new row violates row-level security policy' } });
+              const jeton = 'jeton-' + Math.random().toString(36).slice(2);
+              F.depotsSignes[jeton] = { bucket:bucket, chemin:chemin };
+              return Promise.resolve({ data:{ signedUrl:'https://exemple.invalid/storage/v1/object/upload/sign/' + bucket + '/' + chemin
+                                                       + '?token=' + jeton, path:chemin, token:jeton }, error:null });
+            },
+            download(chemin){
+              F.journal.push({ op:'download', table:bucket, chemin:chemin });
+              if(F.panne) return Promise.resolve({ data:null, error:{ message:'panne simulée' } });
+              const o = B()[chemin];
+              if(!o) return Promise.resolve({ data:null, error:{ message:'Object not found' } });
+              return Promise.resolve({ data: o.blob || new Blob([], { type:o.type || '' }), error:null });
             },
           };
         },

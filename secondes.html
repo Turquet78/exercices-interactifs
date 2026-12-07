@@ -10884,7 +10884,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=794;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=795;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -104369,6 +104369,206 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
   document.addEventListener('cut',refuser,true);
   document.addEventListener('dragstart',function(e){ if(correction(e.target)||touche()) e.preventDefault(); },true);
   window.correctionCopiable=function(){ return !touche(); };
+})();
+</script>
+<script id="photo-telephone">
+/* ============================================================================
+   LA PHOTO PRISE AVEC LE TÉLÉPHONE ARRIVE SUR L'ORDINATEUR (décembre 2026,
+   demande de Turquet, les trois niveaux) — rien à déclarer.
+
+   À côté de CHAQUE case de dépôt d'image de la page (<input type="file"
+   accept="image/…"> : la copie d'écran d'un signalement, la photo de
+   rédaction de la Terminale, et toute case ajoutée demain), un bouton
+   « 📱 Prendre la photo avec mon téléphone » — sur ordinateur seulement : sur
+   tablette et téléphone, l'appareil photo est déjà là.
+
+   Le clic affiche un QR CODE. Le téléphone le scanne et ouvre photo.html,
+   SANS se connecter : le QR code porte une adresse de dépôt SIGNÉE, à usage
+   unique, que l'ordinateur (lui, connecté) a demandée à Supabase pour UN
+   fichier de SON dossier du bucket « photos_telephone » (migration 012).
+   L'ordinateur guette ce fichier ; dès qu'il arrive, il est posé dans la case
+   comme si l'élève l'avait choisi sur l'ordinateur (DataTransfer + « change »)
+   — chaque exercice le reçoit donc par son chemin habituel, sans le savoir —
+   puis il est EFFACÉ du stockage. Le dossier est vidé à chaque ouverture :
+   une photo arrivée après la fermeture ne traîne pas.
+
+   L'adresse vit dans le FRAGMENT (#…) : GitHub Pages ne le reçoit jamais.
+   Elle permet de déposer une image, une seule, à un seul endroit — rien lire.
+   ========================================================================== */
+(function(){
+  'use strict';
+  var BUCKET='photos_telephone';
+  var QR_SRC='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  var ATTENTE_MS=2500, DUREE_MS=15*60*1000;
+  var SEL='input[type="file"][accept*="image"]';
+
+  var st=document.createElement('style');
+  st.textContent=
+    '.tel-photo-b{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:7px 12px;border:1.5px solid var(--line,#ccd);'
+   +'border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:.92rem;cursor:pointer}'
+   +'.tel-photo-b:hover{background:#f3f6ff}'
+   +'@media (pointer:coarse){.tel-photo-b{display:none!important}}'
+   +'#telPhotoModal{position:fixed;inset:0;background:rgba(20,26,44,.5);display:flex;align-items:center;justify-content:center;z-index:100000;padding:14px}'
+   +'#telPhotoModal[hidden]{display:none!important}'
+   +'#telPhotoModal .tel-carte{background:#fff;border-radius:16px;padding:18px 20px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}'
+   +'#telPhotoModal h3{margin:0 0 6px;font-size:1.15rem}'
+   +'#telPhotoModal .tel-qr{margin:12px auto;width:300px;height:300px;max-width:100%;display:flex;align-items:center;justify-content:center}'
+   +'#telPhotoModal .tel-qr svg{width:300px;height:300px;max-width:100%;display:block}'
+   +'#telPhotoModal .tel-etat{min-height:1.4em;margin:6px 0 12px;font-weight:600}'
+   +'#telPhotoModal .tel-etat.bad{color:#c0392b}'
+   +'#telPhotoModal .tel-etat.good{color:#1a7f37}';
+  document.head.appendChild(st);
+
+  /* ---------- le bouton, à côté de chaque case de dépôt d'image ---------- */
+  function brancher(inp){
+    if(!inp || inp.getAttribute('data-tel')) return;
+    inp.setAttribute('data-tel','1');
+    var b=document.createElement('button');
+    b.type='button'; b.className='tel-photo-b';
+    b.innerHTML='📱 Prendre la photo avec mon téléphone';
+    b.title='Affiche un QR code à scanner avec ton téléphone : la photo arrive ici, sans te connecter sur le téléphone.';
+    b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); ouvrir(inp); });
+    inp.insertAdjacentElement('afterend',b);
+  }
+  function parcourir(racine){
+    if(!racine || !racine.querySelectorAll) return;
+    if(racine.matches && racine.matches(SEL)) brancher(racine);
+    var l=racine.querySelectorAll(SEL); for(var i=0;i<l.length;i++) brancher(l[i]);
+  }
+  parcourir(document.body);
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){ for(var i=0;i<m.addedNodes.length;i++){ var n=m.addedNodes[i]; if(n.nodeType===1) parcourir(n); } });
+  }).observe(document.body,{childList:true,subtree:true});
+
+  /* ---------- la bibliothèque du QR code, chargée au premier clic ---------- */
+  var qrPromesse=null;
+  function chargerQR(){
+    if(window.qrcode) return Promise.resolve(window.qrcode);
+    if(qrPromesse) return qrPromesse;
+    qrPromesse=new Promise(function(ok,ko){
+      var s=document.createElement('script'); s.src=QR_SRC; s.async=true;
+      s.onload=function(){ window.qrcode?ok(window.qrcode):ko(new Error('qrcode absent')); };
+      s.onerror=function(){ qrPromesse=null; ko(new Error('QR code non chargé')); };
+      document.head.appendChild(s);
+    });
+    return qrPromesse;
+  }
+
+  /* ---------- la fenêtre ---------- */
+  var modal=null, encours=null;
+  function fenetre(){
+    if(modal) return modal;
+    modal=document.createElement('div'); modal.id='telPhotoModal'; modal.hidden=true;
+    modal.setAttribute('role','dialog'); modal.setAttribute('aria-modal','true'); modal.setAttribute('aria-label','Photo avec mon téléphone');
+    modal.innerHTML='<div class="tel-carte">'
+      +'<h3>📱 Photo avec ton téléphone</h3>'
+      +'<p style="margin:0">Ouvre l’<b>appareil photo</b> de ton téléphone et vise ce QR code, puis touche le lien qui apparaît. '
+      +'<b>Pas besoin de te connecter</b> sur le téléphone.</p>'
+      +'<div class="tel-qr"></div>'
+      +'<p class="tel-etat" aria-live="polite"></p>'
+      +'<button type="button" class="btn btn-ghost tel-annuler">Annuler</button></div>';
+    modal.addEventListener('click',function(e){ if(e.target===modal) fermer(); });
+    modal.querySelector('.tel-annuler').addEventListener('click',fermer);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && modal && !modal.hidden){ e.stopPropagation(); fermer(); } },true);
+    document.body.appendChild(modal);
+    return modal;
+  }
+  function dire(t,c){ var p=fenetre().querySelector('.tel-etat'); p.textContent=t; p.className='tel-etat '+(c||''); }
+
+  function client(){ try{ return (typeof sb!=='undefined' && sb) ? sb : null; }catch(e){ return null; } }
+  function cle(){ try{ return (typeof SUPABASE_ANON_KEY!=='undefined') ? SUPABASE_ANON_KEY : ''; }catch(e){ return ''; } }
+
+  /* vide le dossier de l'élève : une photo arrivée après une fenêtre fermée */
+  async function menage(S, dossier){
+    try{
+      var r=await S.storage.from(BUCKET).list(dossier,{limit:100});
+      var noms=((r&&r.data)||[]).map(function(o){ return dossier+'/'+o.name; });
+      if(noms.length) await S.storage.from(BUCKET).remove(noms);
+    }catch(e){}
+  }
+
+  async function ouvrir(inp){
+    fermer();
+    var m=fenetre(); m.hidden=false;
+    m.querySelector('.tel-qr').innerHTML='';
+    dire('Préparation du QR code…','');
+    var jeton={ inp:inp, fini:false, minuterie:null, chemin:null, dossier:null };
+    encours=jeton;
+    var S=client();
+    if(!S){ dire('La connexion au serveur n’est pas disponible. Réessaie dans un instant.','bad'); return; }
+    var uid=null;
+    try{ var g=await S.auth.getSession(); uid=g&&g.data&&g.data.session&&g.data.session.user&&g.data.session.user.id; }catch(e){}
+    if(jeton.fini) return;
+    if(!uid){ dire('Connecte-toi d’abord sur cet ordinateur, puis recommence.','bad'); return; }
+    jeton.dossier=String(uid);
+    await menage(S, jeton.dossier);
+    if(jeton.fini) return;
+    jeton.chemin=jeton.dossier+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.jpg';
+    var signe=null;
+    try{
+      var r=await S.storage.from(BUCKET).createSignedUploadUrl(jeton.chemin);
+      if(r && !r.error && r.data && r.data.signedUrl) signe=r.data.signedUrl;
+      else console.warn('photo-telephone : adresse non signée', r && r.error);
+    }catch(e){ console.warn('photo-telephone :', e); }
+    if(jeton.fini) return;
+    if(!signe){ dire('Le serveur n’a pas préparé l’envoi. Réessaie dans un instant.','bad'); return; }
+    var lien;
+    try{ lien=new URL('photo.html', location.href).href.split('#')[0]; }catch(e){ lien='photo.html'; }
+    lien+='#u='+encodeURIComponent(signe)+'&k='+encodeURIComponent(cle());
+    m.setAttribute('data-lien',lien);
+    try{
+      var qrcode=await chargerQR();
+      if(jeton.fini) return;
+      var q=qrcode(0,'L'); q.addData(lien,'Byte'); q.make();
+      m.querySelector('.tel-qr').innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true});
+    }catch(e){
+      if(jeton.fini) return;
+      dire('Le QR code ne s’affiche pas (connexion ?). Réessaie dans un instant.','bad'); return;
+    }
+    dire('⏳ En attente de la photo…','');
+    var debut=Date.now();
+    var guetter=async function(){
+      if(jeton.fini) return;
+      if(Date.now()-debut>DUREE_MS){ dire('Le QR code a expiré. Ferme cette fenêtre et recommence.','bad'); return; }
+      var nom=jeton.chemin.slice(jeton.dossier.length+1), la=false;
+      try{
+        var l=await S.storage.from(BUCKET).list(jeton.dossier,{search:nom,limit:5});
+        la=!!(l && l.data && l.data.some(function(o){ return o.name===nom; }));
+      }catch(e){}
+      if(jeton.fini) return;
+      if(la){ await recevoir(S, jeton); return; }
+      jeton.minuterie=setTimeout(guetter, ATTENTE_MS);
+    };
+    jeton.minuterie=setTimeout(guetter, ATTENTE_MS);
+  }
+
+  async function recevoir(S, jeton){
+    dire('📥 Photo reçue, je la récupère…','');
+    var blob=null;
+    try{ var d=await S.storage.from(BUCKET).download(jeton.chemin); if(d && !d.error) blob=d.data; }catch(e){}
+    if(jeton.fini) return;
+    if(!blob){ dire('La photo n’a pas pu être récupérée. Ferme cette fenêtre et recommence.','bad'); return; }
+    try{ await S.storage.from(BUCKET).remove([jeton.chemin]); }catch(e){}
+    var f=new File([blob],'photo-telephone.jpg',{type:blob.type||'image/jpeg'});
+    var inp=jeton.inp;
+    jeton.fini=true; encours=null;
+    if(modal) modal.hidden=true;
+    if(!inp || !inp.isConnected) return;
+    try{
+      var dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files;
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }catch(e){ console.warn('photo-telephone : la photo n’a pas pu être posée', e); }
+  }
+
+  function fermer(){
+    var j=encours; encours=null;
+    if(modal) modal.hidden=true;
+    if(!j) return;
+    j.fini=true; if(j.minuterie) clearTimeout(j.minuterie);
+    var S=client();
+    if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
+  }
+  window.photoTelephoneFermer=fermer;
 })();
 </script>
 </body>

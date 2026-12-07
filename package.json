@@ -30,6 +30,7 @@
     "jsdom": "^24.0.0",
     "jspdf": "2.5.1",
     "playwright": "^1.62.1",
+    "qrcode-generator": "1.4.4",
     "terser": "^5.51.2"
   }
 }

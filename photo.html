@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Envoyer une photo à mon ordinateur</title>
+<!--
+  La page que le TÉLÉPHONE ouvre en scannant le QR code de l'ordinateur
+  (« 📱 Prendre la photo avec mon téléphone », script #photo-telephone des
+  trois pages ; décembre 2026). Elle ne connaît AUCUN compte et ne lit rien :
+  le fragment de l'adresse (#u=…&k=…) porte une adresse de dépôt signée par
+  Supabase, valable pour UN fichier du dossier de l'élève, et la clé publique
+  du projet. Elle prend la photo, la réduit (1600 px, JPEG), la dépose, et
+  c'est tout : l'ordinateur la guette, la récupère et l'efface.
+  Le fragment n'est jamais envoyé au serveur qui sert cette page.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6fb;color:#1d2433;
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .carte{background:#fff;border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.12);padding:22px 20px;max-width:440px;width:100%;text-align:center}
+  h1{font-size:1.3rem;margin:0 0 8px}
+  p{margin:8px 0;line-height:1.45}
+  .gros{display:block;width:100%;margin:16px 0 6px;padding:18px 14px;font-size:1.15rem;font-weight:700;border:0;border-radius:14px;
+        background:#2b59c3;color:#fff;cursor:pointer}
+  .gros[disabled]{opacity:.55}
+  .second{background:#fff;color:#2b59c3;border:2px solid #2b59c3;font-size:1rem;padding:12px}
+  #apercu{max-width:100%;max-height:45vh;border-radius:10px;margin-top:10px;display:none}
+  #etat{font-weight:600;min-height:1.5em}
+  #etat.bad{color:#c0392b}
+  #etat.good{color:#1a7f37}
+</style>
+</head>
+<body>
+<div class="carte">
+  <h1>📷 Photo pour mon ordinateur</h1>
+  <p id="consigne">Prends la photo : elle s’affichera toute seule sur l’écran de ton ordinateur.</p>
+  <button type="button" class="gros" id="prendre">📷 Prendre la photo</button>
+  <button type="button" class="gros second" id="choisir">🖼️ Choisir une photo déjà prise</button>
+  <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <input type="file" id="galerie" accept="image/*" hidden>
+  <p id="etat" aria-live="polite"></p>
+  <img id="apercu" alt="la photo envoyée">
+</div>
+<script>
+(function(){
+  'use strict';
+  var PX=1600;
+  var etat=document.getElementById('etat');
+  var bP=document.getElementById('prendre'), bC=document.getElementById('choisir');
+  var cam=document.getElementById('camera'), gal=document.getElementById('galerie');
+  function dire(t,c){ etat.textContent=t; etat.className=c||''; }
+
+  /* le fragment : u = adresse de dépôt signée, k = clé publique du projet */
+  var prm={};
+  String(location.hash||'').replace(/^#/,'').split('&').forEach(function(p){
+    var i=p.indexOf('='); if(i>0){ try{ prm[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); }catch(e){} }
+  });
+  var adresse=null;
+  try{
+    var u=new URL(prm.u||'');
+    if(u.protocol==='https:' && /\/storage\/v1\/object\/upload\/sign\//.test(u.pathname) && u.searchParams.get('token')) adresse=u.href;
+  }catch(e){}
+  if(!adresse){
+    bP.disabled=true; bC.disabled=true;
+    dire('Ce lien ne fonctionne pas. Scanne à nouveau le QR code affiché sur l’ordinateur.','bad');
+    return;
+  }
+
+  bP.addEventListener('click',function(){ cam.value=''; cam.click(); });
+  bC.addEventListener('click',function(){ gal.value=''; gal.click(); });
+  cam.addEventListener('change',function(){ if(cam.files&&cam.files[0]) envoyer(cam.files[0]); });
+  gal.addEventListener('change',function(){ if(gal.files&&gal.files[0]) envoyer(gal.files[0]); });
+
+  /* réduite à PX de côté, sur fond blanc, en JPEG : quelques centaines de Ko */
+  function reduire(fichier){
+    return new Promise(function(ok,ko){
+      var url=URL.createObjectURL(fichier), img=new Image();
+      img.onload=function(){
+        try{
+          var w=img.naturalWidth, h=img.naturalHeight, r=Math.min(1, PX/Math.max(w,h,1));
+          var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*r)); c.height=Math.max(1,Math.round(h*r));
+          var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){ b?ok(b):ko(new Error('toBlob')); },'image/jpeg',0.85);
+        }catch(e){ URL.revokeObjectURL(url); ko(e); }
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); ko(new Error('image illisible')); };
+      img.src=url;
+    });
+  }
+
+  var occupe=false, envoyee=false;
+  async function envoyer(fichier){
+    if(occupe) return;
+    if(envoyee){ dire('Une photo a déjà été envoyée avec ce QR code. Pour en envoyer une autre, affiche un nouveau QR code sur l’ordinateur.','bad'); return; }
+    if(fichier.type && !/^image\//.test(fichier.type)){ dire('Ce fichier n’est pas une photo.','bad'); return; }
+    occupe=true; bP.disabled=true; bC.disabled=true;
+    dire('⏳ Envoi de la photo…','');
+    try{
+      var blob;
+      try{ blob=await reduire(fichier); }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie encore.','bad'); return; }
+      var h={ 'x-upsert':'false', 'cache-control':'max-age=3600', 'content-type':'image/jpeg' };
+      if(prm.k){ h.apikey=prm.k; h.authorization='Bearer '+prm.k; }
+      var rep;
+      try{ rep=await fetch(adresse,{ method:'PUT', headers:h, body:blob }); }
+      catch(e){ dire('Pas de connexion : vérifie le réseau du téléphone, puis réessaie.','bad'); return; }
+      if(rep.ok){
+        envoyee=true;
+        var ap=document.getElementById('apercu'); ap.src=URL.createObjectURL(blob); ap.style.display='block';
+        document.getElementById('consigne').textContent='';
+        bP.hidden=true; bC.hidden=true;
+        dire('✅ Photo envoyée ! Regarde l’écran de ton ordinateur.','good');
+        return;
+      }
+      var txt=''; try{ txt=await rep.text(); }catch(e){}
+      if(/exist|duplicate/i.test(txt) || rep.status===409){
+        envoyee=true;
+        dire('Une photo a déjà été envoyée avec ce QR code. Pour en envoyer une autre, affiche un nouveau QR code sur l’ordinateur.','bad');
+      } else if(/expired|jwt|token|signature/i.test(txt) || rep.status===401 || rep.status===403){
+        dire('Ce QR code a expiré. Affiche-en un nouveau sur l’ordinateur.','bad');
+      } else {
+        dire('L’envoi a échoué. Réessaie dans un instant.','bad');
+      }
+    } finally {
+      occupe=false;
+      if(!envoyee){ bP.disabled=false; bC.disabled=false; }
+    }
+  }
+})();
+</script>
+</body>
+</html>
