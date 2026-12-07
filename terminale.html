@@ -1426,7 +1426,7 @@
   .svd-tbl td.svd-sgc{text-align:center}
   .svd-tbl .tvi-sel.svd-sg{min-width:64px}
   .svd-tbl .mf-cor{font-size:.85rem;padding:1px 6px;margin-left:4px}
-  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-vae,#scr-lbi,#scr-lbr,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
+  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-lnw,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-vae,#scr-lbi,#scr-lbr,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   #dHost .f-num,#dHost .f-den{width:94px} #dHost .f-dec{width:130px}
   .step-hidden{display:none}
@@ -2810,6 +2810,38 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnx .lnx-t{white-space:nowrap}
 #scr-lnx .lnx-par{display:inline-block;font-size:1.75em;line-height:1;font-weight:300;vertical-align:middle;margin:0 1px;transform:translateY(-.06em)}
 #scr-lnx .tg-in{field-sizing:content;width:auto;min-width:2.6em;max-width:none}
+/* 9.1.7 {ln-etude-fonction-carre-redigee} : les feuilles et le tableau construit */
+#scr-lnw .lnw-instr{margin:8px 0 4px}
+#scr-lnw .dexp2-sheet.lnw-sheet{margin:4px 0 6px;min-height:2.6em}
+#scr-lnw .lnw-sheet.ok,#scr-lnw .lnw-tabnote.ok{border-color:var(--blue)}
+#scr-lnw .lnw-sheet.bad,#scr-lnw .lnw-tabnote.bad{border-color:var(--red)}
+#scr-lnw .lnw-sheet.sol,#scr-lnw .lnw-tabnote.sol{border-color:var(--green);border-style:dashed}
+#scr-lnw .dexp2-line.ok,#scr-lnw .dexp2-line.bad{border-radius:8px;padding-left:8px;border-left-width:4px;border-left-style:solid}
+#scr-lnw .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
+#scr-lnw .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
+#scr-lnw .lnw-rem{margin:2px 0 8px;padding:6px 12px;border-left:4px solid var(--red);background:var(--red-soft);border-radius:8px;font-size:.95rem}
+#scr-lnw .lnw-rem[hidden]{display:none}
+#scr-lnw .lnw-cor{display:block;margin:2px 0 10px;padding:6px 12px;border:2px dashed var(--green);border-radius:8px;background:#E9F7F0;color:var(--green);line-height:2;overflow-x:auto}
+#scr-lnw .lnw-dim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 8px}
+#scr-lnw .lnw-dim label{display:inline-flex;align-items:center;gap:6px}
+#scr-lnw .lnw-tabnote{display:inline-block;max-width:100%;border:2px solid transparent;border-radius:10px;padding:2px}
+#scr-lnw .lnw-tabwrap{max-width:100%;overflow-x:auto}
+#scr-lnw .lnw-tab{border-collapse:collapse;margin:2px 0}
+#scr-lnw .lnw-tab th,#scr-lnw .lnw-tab td{border:1.5px solid var(--ink-soft);padding:4px 6px;text-align:center;vertical-align:middle;font-weight:400}
+#scr-lnw .lnw-tab .lnw-lab{text-align:left;white-space:nowrap;min-width:9em}
+#scr-lnw .lnw-tab td.lnw-vx{border-left:none;border-right:none;min-width:2.6em}
+#scr-lnw .lnw-tab td.lnw-iv{border-left:none;border-right:none;min-width:3.4em}
+#scr-lnw .lnw-tab tr.lnw-sr td.lnw-vx{background-image:linear-gradient(var(--ink-soft),var(--ink-soft));background-size:1.5px 100%;background-position:center;background-repeat:no-repeat;background-color:#fff}
+#scr-lnw .lnw-sde{margin-right:4px}
+#scr-lnw .lnw-mf{min-width:3.2em;vertical-align:middle}
+#scr-lnw .lnw-c{font:inherit;font-size:1.15rem;font-weight:700;min-width:2.2em;min-height:1.9em;padding:0 6px;border:1.5px dashed #9FB3D9;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.2}
+#scr-lnw .lnw-c-z{min-width:1.9em;position:relative;z-index:1}
+#scr-lnw .lnw-c-v{font-size:1.6rem}
+#scr-lnw .lnw-c.ok{border:2px solid var(--blue);color:var(--blue);background:#EAF0FF}
+#scr-lnw .lnw-c.bad{border:2px solid var(--red);color:var(--red);background:var(--red-soft)}
+#scr-lnw .lnw-c.sol{border:2px solid var(--green);color:var(--green);background:#E9F7F0}
+#scr-lnw .lnw-c:disabled{cursor:default;opacity:1}
+#scr-lnw .lnw-cortab td,#scr-lnw .lnw-cortab th{color:var(--green);border-color:var(--green)}
 #lnxSheet .dexp2-line.ok,#lnxSheet .dexp2-line.bad,#lnxSheet .dexp2-line.sol{border-radius:8px;padding-left:8px;border-left-width:4px;border-left-style:solid}
 #lnxSheet .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
 #lnxSheet .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
@@ -4316,6 +4348,22 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="mp-actions" id="lnfActions"></div>
     </div>
   </section>
+  <!-- 9.1.7 LOGARITHME NÉPÉRIEN — étude de ln(ax + b) + cx², RÉDIGÉE : la dérivée
+       dans une feuille, le tableau construit par l'élève, la valeur exacte des
+       extremums dans une feuille ; une photo par question. -->
+  <section class="screen" id="scr-lnw">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lnwModeTag"></span><span class="q-idx" id="lnwQIdx">Question 1 / 2</span></span>
+      <span class="score-tag"><span class="score-lbl">Questions parfaites</span>&nbsp;<b id="lnwLiveScore">0</b></span>
+    </div>
+    <div class="card tvi-card tg-card">
+      <p class="enonce" id="lnwPrompt"></p>
+      <div class="ec-graph lnf-graph" id="lnwGraph"></div>
+      <div id="lnwForm"></div>
+      <div class="mp-feedback" id="lnwFeedback" aria-live="polite"></div>
+      <div class="mp-actions" id="lnwActions"></div>
+    </div>
+  </section>
   <!-- 9.1.2 LOGARITHME NÉPÉRIEN — étude de ax(ln x)² : dérivée d'un produit, tableau, extremums en e⁻² et 1.
        Le tableau porte les ids ef-* partagés : les hôtes des autres écrans sont vidés au rendu. -->
   <section class="screen" id="scr-lnq">
@@ -5655,6 +5703,7 @@ const TESTS={
   'equadiff-verifier-solution': { name:'Vérifier qu\u2019une fonction est solution d\u2019une équation différentielle', icon:'y\u2032', desc:'La fiche « équa diff »\u00a0: y\u2032 = y + x, y\u2032 = y + e\u02e3, y\u2032 = 2xy… On remplace y par la fonction, on calcule sa dérivée (un produit se dérive par u\u2032v + uv\u2032), et on vérifie que les deux membres sont égaux.', start:()=>startEDV() },
   'ln-etude-fonction': { name:'Étude de ln(ax + b) + cx + d', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ln(ax + b) + cx + d\u00a0: la dérivée démontrée avec toutes les étapes comme au {derivee-exp} \u2014 u, u\u2032, (ln u)\u2032 = u\u2032/u \u2014, mise au même dénominateur, puis le tableau de signes et de variations comme au {etude-exponentielle}, et la valeur exacte du maximum.', start:()=>startLNF() },
   'ln-etude-fonction-carre': { name:'Étude de ln(ax + b) + cx²', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ln(ax + b) + cx\u00b2, aux extremums d\u2019abscisses entières\u00a0: la dérivée démontrée comme au {ln-etude-fonction} et mise au même dénominateur, le signe du numérateur du second degré (discriminant, racines \u2014 seules celles de l\u2019ensemble de définition comptent), le tableau de variations, puis la valeur exacte de chaque extremum.', start:()=>startLNC() },
+  'ln-etude-fonction-carre-redigee': { name:'Étude de ln(ax + b) + cx², rédigée', icon:'\u270d\ufe0f', desc:'La même étude que le {ln-etude-fonction-carre}, mais RÉDIGÉE\u00a0: la dérivée écrite ligne par ligne, le tableau de signes et de variations construit soi-même avec les facteurs de f\u2032(x), la valeur exacte de chaque extremum\u00a0; une photo de la rédaction sur papier pour chaque question.', start:()=>startLNW() },
   'ln-etude-carre': { name:'Étude de ax(ln x)²', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ax(ln x)²\u00a0: la dérivée d’un produit démontrée avec toutes les étapes comme au {derivee-exp} \u2014 u′, v′ par (w²)′ = 2w′w, simplifiée puis factorisée \u2014, le tableau de signes et de variations comme au {etude-exponentielle}, extremums en e\u207b\u00b2 et en 1, et leurs valeurs exactes.', start:()=>startLNQ() },
   'ln-signe-derivee': { name:'Signe de f′ avec ln ou exp', icon:'\ud83d\udcc9', desc:'On donne f′(x) avec un ln, puis avec une exponentielle, en alternance\u00a0: résoudre f′(x) ≥ 0 étape par étape comme sur la fiche (e^(ln x) = x, ln(e^x) = x), avec ou sans la courbe de f′, puis le tableau de signes de f′ et le tableau de variations de f.', start:()=>startLNS() },
   'ln-etude-produit': { name:'Étude de m(ax + b) ln(ax + b) + px + k', icon:'\ud83d\udcc9', desc:'Comme au {ln-etude-fonction}, sur la courbe de f(x) = (c/a)(ax + b) ln(ax + b) \u2212 (c + d)x + k\u00a0: la dérivée d\u2019un produit, (uv)\u2032 = u\u2032v + uv\u2032 et (ln u)\u2032 = u\u2032/u, case par case, jusqu\u2019à f\u2032(x) = c ln(ax + b) \u2212 d\u00a0; le signe de f\u2032 résolu comme au {ln-signe-derivee}, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum.', start:()=>startLNP() },
@@ -5833,7 +5882,10 @@ const THEMES=[
         'ln-etude-fonction-carre',
         /* « créer un exercice comme le 9.1.4 avec f(x) = (a ln x + b)/x, forme
            courante au bac » (novembre 2026), 9.1.6 */
-        'ln-etude-quotient'] },
+        'ln-etude-quotient',
+        /* « créer un exercice comme le 9.1.5 mais en mode rédigé ; l'élève crée
+           son propre tableau » (décembre 2026), 9.1.7 */
+        'ln-etude-fonction-carre-redigee'] },
       /* « Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2 » (novembre 2026) :
          les propriétés algébriques, avec ou sans les étapes, 9.2.1 */
       { num:2, nom:'Propriétés algébriques', ids:['ln-demontrer-egalite'] },
@@ -6074,7 +6126,7 @@ document.addEventListener('move-out', function(ev){
    Exclusions : fenêtres d'aide (question à l'IA), écrans hors exercice, champs MathLive. --- */
 let dernierCopieInterne='';
 (function(){
-  const ECRANS_TEST=['scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx'];
+  const ECRANS_TEST=['scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx','scr-lnw'];
   function texteCopie(){
     const el=document.activeElement;
     if(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA')){
@@ -6552,6 +6604,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='lnf' && test.questions && test.questions[test.idx]){ c=lnfConseilCtx(); }
   else if(test && test.kind==='lnq' && test.questions && test.questions[test.idx]){ c=lnqConseilCtx(); }
   else if(test && test.kind==='lnc' && test.questions && test.questions[test.idx]){ c=lncConseilCtx(); }
+  else if(test && test.kind==='lnw' && test.questions && test.questions[test.idx]){ c=lnwConseilCtx(); }
   else if(test && (test.kind==='lnp' || test.kind==='lnk') && test.questions && test.questions[test.idx]){ c=lnpConseilCtx(); }
   else if(test && test.kind==='lnd' && test.questions && test.questions[test.idx]){ c=lndConseilCtx(); }
   else if(test && test.kind==='lns' && test.questions && test.questions[test.idx]){ c=lnsConseilCtx(); }
@@ -8506,7 +8559,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -8647,7 +8700,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','vae','lbi','lbr','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
+  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','lnw','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','vae','lbi','lbr','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
   document.body.classList.toggle('ecran-exo', testScreens.includes(name));   /* le portrait y donne au cadre toute la largeur */
   if(testScreens.includes(name) && ecranQuitte && !testScreens.includes(ecranQuitte) && ecranQuitte!=='results') ecranAvantExo=ecranQuitte;
   if(name==='mode' && ecranQuitte && !testScreens.includes(ecranQuitte) && !['mode','results','dmenonce','s2lvl'].includes(ecranQuitte)) ecranAvantModes=ecranQuitte;
@@ -23062,6 +23115,553 @@ function lncConseilCtx(){
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE case fausse ou vide.';
 }
 
+/* ====================== TEST : Étude de ln(ax + b) + cx², RÉDIGÉE (kind 'lnw', 9.1.7) ======================
+   Demande de Turquet (décembre 2026) : « créer un exercice comme le 9.1.5 mais
+   en mode rédigé, avec des champs de saisie qui acceptent la rédaction d'une
+   dérivée avec ln ou le calcul exact de l'extremum ; pour le tableau de
+   variation et de signe de f′(x), l'élève crée son propre tableau en fixant le
+   nombre de lignes et de colonnes, puis le complète, en plaçant les facteurs de
+   f′(x) dans le tableau ; il ne sera pas demandé de justifier les racines du
+   second degré ; pour chaque question, l'élève peut déposer une photo, traduite
+   dans le champ de saisie ou dans le tableau ».
+   LA FONCTION est celle du 9.1.5 (lncGen, lncAns : a = ±1, deux racines
+   entières, un visage « une seule racine dans I » et un visage « deux »), la
+   courbe aussi (lncGraphSVG). TROIS PARTIES :
+   1 — la dérivée, dans une feuille : une égalité (ou une chaîne d'égalités) par
+       ligne. Une ligne commence par ce qu'elle calcule — f′(x) =, u(x) =,
+       u′(x) =, v(x) =, v′(x) =, (ln(2x + 3))′ =, (x²/4)′ =, f(x) = — ou par
+       « = » (elle continue la ligne d'avant) ; chaque membre doit VALOIR ce
+       que la ligne annonce, sur I (lnwJugerLigne : calculé en cinq points de I,
+       une dérivée (E)′ par différence centrée). Une formule à lettres
+       ((ln u)′ = u′/u) n'est pas jugée. La partie est faite quand une ligne
+       juste de f′(x) finit sur UNE fraction au numérateur développé et réduit
+       (lnwFracFinale).
+   2 — le tableau, CONSTRUIT par l'élève (lnwTab*) : il choisit le nombre de
+       valeurs de x et le nombre de facteurs, écrit les valeurs de x, chaque
+       facteur de f′(x) (champ MathLive), les signes et les 0 en touchant les
+       cases, puis la ligne de f′(x) et les flèches de f. Le juge lit les
+       facteurs : leur PRODUIT doit être f′(x) à une constante POSITIVE près
+       (une constante positive omise ne change aucun signe), chaque signe et
+       chaque 0 se lit sur le facteur de sa ligne, aux valeurs écrites par
+       l'élève. Aucun Δ n'est demandé : les racines ne se justifient pas.
+   3 — la valeur exacte de chaque extremum, dans une feuille : f(r) = … = …,
+       chaque membre égal à f(r) ; la dernière valeur, exacte (ln d'un nombre,
+       fractions), sans ln 1 laissé (lnwExacte).
+   UNE PHOTO PAR PARTIE (lnPhotoHTML('p1'|'p2'|'p3')) : la transcription du
+   modèle se pose dans la feuille (p1, p3) ou dans le tableau (p2, une ligne
+   JSON après la balise, lnwPhotoTableau). Rien n'est jugé avant « Vérifier ».
+   La question ne porte que (a, r1, r2) : lncAns() recalcule tout. */
+const LNW_P=['p1','p2','p3'];
+const lnwFeuilles={p1:null, p3:null};
+/* cinq points de I, loin des racines (entières) et du bord */
+function lnwPoints(A){ return [0.37,1.3,2.9,4.6,7.1].map(t=>A.a>0?A.x0+t:A.x0-t); }
+function lnwEgal(v,t,tol){ return typeof v==='number' && isFinite(v) && isFinite(t) && Math.abs(v-t)<=(tol||1e-7)*(1+Math.abs(t)); }
+function lnwFn(n){ return function(x){ try{ const v=lndEval(n,{x:x}); return (typeof v==='number')?v:NaN; }catch(e){ return NaN; } }; }
+function lnwAX(n){ if(!n) return false; if(n.t==='v' && n.n==='x') return true; return lnwAX(n.a)||lnwAX(n.b)||lnwAX(n.k); }
+/* le début d'un membre, débarrassé de ce qui ne se lit pas : f′(x), f^{\prime}(x), f'(x) → f'(x) */
+function lnwTete(m){
+  return saClean(String(m==null?'':m)).replace(/\\left|\\right/g,'').replace(/\\[,;:! ]|~/g,'').replace(/\s+/g,'')
+    .replace(/\^\{\\prime\}|\^\\prime|\\prime|\^\{'\}|\^'|[′’]/g,"'").replace(/\\mathrm\{([a-z])\}/g,'$1');
+}
+/* ce qu'un membre de tête annonce : la fonction (sur I) que les autres membres doivent valoir */
+function lnwCible(m, A){
+  const t=lnwTete(m);
+  if(t==='') return {k:'vide'};
+  if(/^[Mm](_?\{?\d\}?)?$/.test(t)) return {k:'nom'};
+  if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp};
+  if(/^f\(x\)$/.test(t)) return {k:'f', fn:A.f};
+  if(/^u\(x\)$/.test(t)) return {k:'aux', fn:x=>A.a*x+A.b};
+  if(/^u'\(x\)$/.test(t)) return {k:'aux', fn:x=>A.a};
+  if(/^v\(x\)$/.test(t)) return {k:'aux', fn:x=>A.sg*x*x/(2*A.Q)};
+  if(/^v'\(x\)$/.test(t)) return {k:'aux', fn:x=>A.sg*x/A.Q};
+  let r=/^f\((.+)\)$/.exec(t);
+  if(r){ const n=lndLire(r[1],'e'); if(n && !lnwAX(n)){ const c=lndEval(n,{}); if(isFinite(c)) return {k:'fc', c:c, fn:()=>A.f(c)}; } }
+  r=/^\((.+)\)'$/.exec(t);
+  if(r){ const n=lndLire(r[1],'xe'); if(n){ const E=lnwFn(n), h=1e-5; return {k:'der', tol:1e-5, fn:x=>(E(x+h)-E(x-h))/(2*h)}; } }
+  return null;
+}
+/* une ligne : { etat:'vide'|'ok'|'bad'|'neutre', cible, dernier (arbre), raison } ;
+   prec : la ligne d'avant ({cible, fnDernier, ok}), pour une ligne qui commence par « = » */
+function lnwJugerLigne(lx, prec, A){
+  const brut=saClean(String(lx==null?'':lx));
+  if(!brut.replace(/\\[,;:! ]|[\s{}]/g,'')) return {etat:'vide'};
+  const M=brut.split('=').map(s=>s.trim());
+  let cible=null, i=0;
+  if(M[0]===''){
+    if(!prec) return {etat:'bad', raison:'elle commence par « = » sans ligne avant'};
+    cible=prec.ok?prec.cible:{k:'expr', fn:prec.fnDernier}; i=1;
+  } else {
+    while(i<M.length){
+      const c=lnwCible(M[i],A);
+      if(c && c.k==='nom'){ i++; continue; }
+      if(c && c.k!=='vide'){ cible=c; i++; }
+      break;
+    }
+  }
+  const restes=M.slice(i);
+  while(restes.length && restes[restes.length-1]==='') restes.pop();   /* « f′(x) = » : la ligne s'écrit encore */
+  if(!restes.length) return {etat:'neutre'};
+  const arbres=[];
+  for(const m of restes){
+    if(m==='') return {etat:'bad', raison:'un membre est vide'};
+    const n=lndLire(m,'xe');
+    if(!n){ if(/(^|[^a-z\\])[uv](?![a-z])/.test(m)) return {etat:'neutre'}; return {etat:'bad', raison:'je n’arrive pas à la lire'}; }
+    arbres.push(n);
+  }
+  if(!cible) cible={k:'expr', fn:lnwFn(arbres[0])};
+  const P=lnwPoints(A), tol=cible.tol||1e-7;
+  const ok=arbres.every(n=>{ const g=lnwFn(n); return P.every(x=>{ const t=cible.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tol); }); })
+    && P.some(x=>isFinite(cible.fn(x)));
+  const dernier=arbres[arbres.length-1];
+  let raison='';
+  if(!ok){
+    /* une valeur APPROCHÉE d'une constante : la dire, pas « faux » tout court */
+    const approx=cible.k==='fc' && !lnwAX(dernier) && P.every(x=>{ const t=cible.fn(x); return !isFinite(t) || Math.abs(lnwFn(dernier)(x)-t)<=0.01*(1+Math.abs(t)); });
+    raison=approx?'c’est une valeur approchée : écris la valeur exacte (ln et fractions)':'un membre ne vaut pas ce que la ligne annonce';
+  }
+  return {etat:ok?'ok':'bad', cible:cible, dernier:dernier, fnDernier:lnwFn(dernier), raison:raison};
+}
+function lnwLignesDe(cle){
+  const F=lnwFeuilles[cle]; if(!F) return [];
+  return F.lignes.map(L=>{ let v=''; try{ v=String(L.mf.getValue()||''); }catch(e){} return {L:L, lx:v}; });
+}
+function lnwJugerFeuille(cle, A){
+  let prec=null;
+  return lnwLignesDe(cle).map(function(x){
+    const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=x.lx;
+    if(r.etat==='ok'||r.etat==='bad') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN)};
+    return r;
+  });
+}
+/* un polynôme DÉVELOPPÉ ET RÉDUIT : une somme de monômes (au plus un par degré, degré ≤ 2) */
+function lnwDeg(n){
+  if(!n) return null;
+  switch(n.t){
+    case 'n': return 0;
+    case 'v': return n.n==='x'?1:null;
+    case '^': return (n.a.t==='v' && n.a.n==='x' && n.b.t==='n' && n.b.v===2)?2:null;
+    case '*': { const a=lnwDeg(n.a), b=lnwDeg(n.b); return (a==null||b==null||a+b>2)?null:a+b; }
+    case '/': return (n.b.t==='n')?lnwDeg(n.a):null;
+    case 'neg': return lnwDeg(n.a);
+  }
+  return null;
+}
+function lnwPolyDev(n){
+  const T=[]; (function plat(m){ if(m.t==='+'||m.t==='-'){ plat(m.a); plat(m.b); } else if(m.t==='neg' && (m.a.t==='+'||m.a.t==='-')) T.push(null); else T.push(m); })(n);
+  if(T.some(t=>t===null)) return false;
+  const D=T.map(lnwDeg);
+  return D.every(d=>d!=null) && new Set(D).size===D.length;
+}
+function lnwFracFinale(n){ let t=n; while(t && t.t==='neg') t=t.a; return !!t && t.t==='/' && lnwPolyDev(t.a) && lnwAX(t.b); }
+/* une valeur EXACTE et finie : aucun x, chaque ln porte un nombre (ou une fraction de nombres) différent de 1 */
+function lnwExacte(n){
+  let bon=true;
+  (function voir(m){ if(!m||!bon) return;
+    if(m.t==='v' && m.n==='x') bon=false;
+    if(m.t==='ln'){ const a=m.a, num=a.t==='n'||(a.t==='/'&&a.a.t==='n'&&a.b.t==='n');
+      if(!num || Math.abs(lndEval(a,{})-1)<1e-12) bon=false; }
+    voir(m.a); voir(m.b); voir(m.k); })(n);
+  return bon;
+}
+function lnwJugerP1(A){
+  const R=lnwJugerFeuille('p1',A), ecrites=R.filter(r=>r.etat!=='vide');
+  const fini=R.some(r=>r.etat==='ok' && r.dernier && (r.cible.k==='fp' || lnwPoints(A).every(x=>lnwEgal(r.cible.fn(x),A.fp(x)))) && lnwFracFinale(r.dernier));
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:!ecrites.length, ok:fini && !faux, fini:fini, faux:faux};
+}
+function lnwJugerP3(A){
+  const R=lnwJugerFeuille('p3',A), ecrites=R.filter(r=>r.etat!=='vide');
+  const trouves=A.ex.map(e=>{ const v=A.f(e.x);
+    return R.some(r=>r.etat==='ok' && r.dernier && !lnwAX(r.dernier) && lnwExacte(r.dernier) && lnwEgal(lndEval(r.dernier,{}),v,1e-9)); });
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:!ecrites.length, ok:trouves.every(Boolean) && !faux, trouves:trouves, faux:faux};
+}
+/* ---------------- le tableau construit par l'élève ---------------- */
+const LNW_NC=[2,3,4,5,6], LNW_NL=[1,2,3,4,5];
+function lnwTabVide(nc, nl, ancien){
+  const T={nc:nc, nl:nl, x:[], lab:[], s:[], z:[], v:[]}, o=ancien||null;
+  for(let j=0;j<nc;j++) T.x.push(o && o.x[j]!=null ? o.x[j] : '');
+  for(let i=0;i<nl;i++) T.lab.push(o && o.lab[i]!=null && i<o.nl ? o.lab[i] : '');
+  for(let i=0;i<=nl;i++){
+    const src=o ? (i===nl ? o.nl : (i<o.nl ? i : -1)) : -1;   /* la ligne de f′(x) reste la dernière */
+    const s=[], z=[];
+    for(let j=0;j<nc-1;j++) s.push(src>=0 && o.s[src] && o.s[src][j]!=null && o.nc===nc ? o.s[src][j] : '');
+    for(let j=0;j<nc-2;j++) z.push(src>=0 && o.z[src] && o.z[src][j]!=null && o.nc===nc ? o.z[src][j] : '');
+    T.s.push(s); T.z.push(z);
+  }
+  for(let j=0;j<nc-1;j++) T.v.push(o && o.nc===nc && o.v[j]!=null ? o.v[j] : '');
+  return T;
+}
+/* une valeur de la ligne de x : un nombre, ou ±∞ */
+function lnwValX(lx){
+  const t=saClean(String(lx==null?'':lx)).replace(/\\left|\\right|\s/g,'');
+  if(!t) return null;
+  const m=/^([+-]|−)?(\\infty|∞|\\infin)$/.exec(t); if(m) return (m[1]==='-'||m[1]==='−')?-Infinity:Infinity;
+  const n=lndLire(t,'e'); if(!n || lnwAX(n)) return NaN;
+  const v=lndEval(n,{}); return isFinite(v)?v:NaN;
+}
+function lnwXAttendus(A){ const R=A.ex.map(e=>e.x); return A.a>0 ? [A.x0].concat(R,[Infinity]) : [-Infinity].concat(R,[A.x0]); }
+function lnwSigne(v){ return !isFinite(v)?'':(Math.abs(v)<1e-9?'0':(v>0?'+':'−')); }
+function lnwJugerTab(A){
+  const T=test.lnwTab, out={vide:true, ok:false, x:[], lab:[], s:[], z:[], v:[], produit:null, raisons:[]};
+  if(!T) return out;
+  const X=T.x.map(lnwValX), att=lnwXAttendus(A);
+  const rempli=T.x.some(v=>String(v).trim()) || T.lab.some(v=>String(v).trim()) || T.s.some(r=>r.some(Boolean)) || T.z.some(r=>r.some(Boolean)) || T.v.some(Boolean);
+  out.vide=!rempli; if(!rempli) return out;
+  /* la ligne de x */
+  const bonNb=(T.nc===att.length);
+  out.x=X.map((v,j)=>{ if(v==null) return null;
+    if(bonNb) return v===att[j] || lnwEgal(v,att[j],1e-9);
+    return att.some(a=>a===v || lnwEgal(v,a,1e-9)); });
+  const xOk=bonNb && out.x.every(b=>b===true);
+  if(!bonNb) out.raisons.push('la ligne de <i>x</i> n’a pas le bon nombre de valeurs : les bornes de <i>I</i> et les racines de <i>f</i> ′(<i>x</i>) qui sont dans <i>I</i>');
+  else if(!xOk) out.raisons.push('une valeur de la ligne de <i>x</i> est à revoir');
+  /* les intervalles et les valeurs intérieures, sur les valeurs ÉCRITES (croissantes) */
+  const lisible=X.every(v=>v!=null && !isNaN(v)) && X.every((v,j)=>j===0||v>X[j-1]);
+  const mil=[]; if(lisible) for(let j=0;j<T.nc-1;j++){ const lo=X[j], hi=X[j+1];
+    mil.push(!isFinite(lo)?hi-1:(!isFinite(hi)?lo+1:(lo+hi)/2)); }
+  /* les facteurs */
+  const F=T.lab.map(lx=>{ const t=saClean(String(lx||'')); if(!t.replace(/\s/g,'')) return null; const n=lndLire(t,'xe'); return n?lnwFn(n):undefined; });
+  const P=lnwPoints(A);
+  let produitOk=F.every(f=>typeof f==='function');
+  /* la règle des signes porte sur le PRODUIT des facteurs, le dénominateur
+     compris : f′ = N/D a le signe de N × D — le produit des lignes vaut donc
+     N × D (ou N/D, si l'élève écrit un facteur en fraction) à une constante
+     positive près */
+  const cstPos=g=>{ const rap=P.map(x=>F.reduce((p,f)=>p*f(x),1)/g(x));
+    return rap.every(r=>isFinite(r) && r>0) && rap.every(r=>Math.abs(r-rap[0])<=1e-6*Math.abs(rap[0])); };
+  if(produitOk) produitOk=cstPos(x=>A.N(x)*A.Q*(A.a*x+A.b)) || cstPos(A.fp);
+  out.produit=produitOk;
+  out.lab=F.map(f=>f===null?null:(f===undefined?false:produitOk));
+  if(F.some(f=>f===undefined)) out.raisons.push('je n’arrive pas à lire un des facteurs');
+  else if(F.every(f=>f!==null) && !produitOk) out.raisons.push('le produit de tes facteurs n’est pas <i>f</i> ′(<i>x</i>) (à une constante positive près) : il manque un facteur, ou un signe');
+  else if(F.some(f=>f===null)) out.raisons.push('écris chaque facteur au début de sa ligne');
+  /* les signes, les 0, les flèches */
+  const fns=F.concat([A.fp]);
+  let cellesOk=true;
+  for(let i=0;i<=T.nl;i++){
+    const f=fns[i], rs=[], rz=[];
+    for(let j=0;j<T.nc-1;j++){ const s=T.s[i][j];
+      const att2=(lisible && typeof f==='function')?lnwSigne(f(mil[j])):null;
+      if(att2==null){ rs.push(null); cellesOk=false; continue; }
+      rs.push(s?(s===att2):(att2?'manque':null)); if(s!==att2) cellesOk=false; }
+    for(let j=0;j<T.nc-2;j++){ const z=T.z[i][j];
+      const att2=(lisible && typeof f==='function')?(lnwSigne(f(X[j+1]))==='0'?'0':(isFinite(f(X[j+1]))?'':'||')):null;
+      if(att2==null){ rz.push(null); cellesOk=false; continue; }
+      rz.push(z?(z===att2):(att2?'manque':null)); if(z!==att2) cellesOk=false; }
+    out.s.push(rs); out.z.push(rz);
+  }
+  for(let j=0;j<T.nc-1;j++){ const v=T.v[j];
+    const att2=lisible?(A.fp(mil[j])>0?'up':'down'):null;
+    if(att2==null){ out.v.push(null); cellesOk=false; continue; }
+    out.v.push(v?(v===att2):'manque'); if(v!==att2) cellesOk=false; }
+  if(lisible && !cellesOk) out.raisons.push('un signe, un 0 ou une flèche est à revoir (ou manque)');
+  out.ok=xOk && produitOk && cellesOk;
+  return out;
+}
+function lnwCellTxt(k, v){ if(k==='v') return v==='up'?'↗':(v==='down'?'↘':''); return v||''; }
+function lnwTabHTML(){
+  const T=test.lnwTab; if(!T) return '';
+  const nc=T.nc, mf=(id,v,nom)=>'<math-field class="dexp-mf lnw-mf" id="'+id+'" aria-label="'+esc(nom)+'">'+esc(v||'')+'</math-field>';
+  const cell=(k,i,j,v,nom)=>'<button type="button" class="lnw-c lnw-c-'+k+'" data-k="'+k+'" data-i="'+i+'" data-j="'+j+'" aria-label="'+esc(nom)+'" onclick="lnwBasculer(this)">'+lnwCellTxt(k,v)+'</button>';
+  let h='<tr class="lnw-xr"><th class="lnw-lab"><i>x</i></th>';
+  for(let j=0;j<nc;j++){ h+='<td class="lnw-vx">'+mf('lnw-x'+j, T.x[j], 'valeur '+(j+1)+' de la ligne de x')+'</td>'; if(j<nc-1) h+='<td class="lnw-iv"></td>'; }
+  h+='</tr>';
+  for(let i=0;i<=T.nl;i++){
+    const fp=(i===T.nl);
+    h+='<tr class="lnw-sr'+(fp?' lnw-fp':'')+'"><th class="lnw-lab">'+(fp?'Signe de <i>f</i> ′(<i>x</i>)':'<span class="lnw-sde">Signe de</span> '+mf('lnw-l'+i, T.lab[i], 'facteur '+(i+1)+' de f′(x)'))+'</th>';
+    for(let j=0;j<nc;j++){
+      h+='<td class="lnw-vx">'+((j>0 && j<nc-1)?cell('z',i,j-1,T.z[i][j-1],'sous la valeur '+(j+1)+', ligne '+(i+1)+' : 0, || ou rien'):'')+'</td>';
+      if(j<nc-1) h+='<td class="lnw-iv">'+cell('s',i,j,T.s[i][j],'signe sur l’intervalle '+(j+1)+', ligne '+(i+1))+'</td>';
+    }
+    h+='</tr>';
+  }
+  h+='<tr class="lnw-vr"><th class="lnw-lab">Variations de <i>f</i></th>';
+  for(let j=0;j<nc;j++){ h+='<td class="lnw-vx"></td>'; if(j<nc-1) h+='<td class="lnw-iv">'+cell('v',0,j,T.v[j],'flèche sur l’intervalle '+(j+1))+'</td>'; }
+  h+='</tr>';
+  return '<div class="lnw-tabwrap"><table class="lnw-tab"><tbody>'+h+'</tbody></table></div>';
+}
+function lnwDimHTML(){
+  const T=test.lnwTab, nc=T?T.nc:3, nl=T?T.nl:2;
+  const sel=(cls,L,v,nom)=>'<select class="tvi-sel '+cls+'" aria-label="'+nom+'">'+L.map(n=>'<option value="'+n+'"'+(n===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
+  return '<div class="lnw-dim">'
+    +'<label>Nombre de valeurs de <i>x</i> (bornes comprises) : '+sel('lnw-nc',LNW_NC,nc,'nombre de valeurs de x')+'</label>'
+    +'<label>Nombre de facteurs de <i>f</i> ′(<i>x</i>) (une ligne de signe chacun) : '+sel('lnw-nl',LNW_NL,nl,'nombre de facteurs')+'</label>'
+    +'<button type="button" class="btn lnw-bat" onclick="lnwConstruire()">'+(T?'🔁 Refaire le tableau à ces dimensions':'📐 Construire le tableau')+'</button></div>';
+}
+function lnwLireDim(){
+  const nc=parseInt(((document.querySelector('#scr-lnw .lnw-nc')||{}).value)||'3',10), nl=parseInt(((document.querySelector('#scr-lnw .lnw-nl')||{}).value)||'2',10);
+  return {nc:LNW_NC.indexOf(nc)>=0?nc:3, nl:LNW_NL.indexOf(nl)>=0?nl:2};
+}
+function lnwConstruire(){
+  if(test.locked || test.kind!=='lnw') return;
+  const d=lnwLireDim();
+  test.lnwTab=lnwTabVide(d.nc, d.nl, test.lnwTab);
+  lnwPoserTab(); autoSave();
+  const p=$('lnw-x0'); if(p){ try{ p.focus(); }catch(e){} }
+}
+function lnwPoserTab(){
+  const z=$('lnwTabZone'); if(!z) return;
+  z.innerHTML=lnwDimHTML()+'<div class="pts-case lnw-tabnote" id="lnwTabNote">'+(test.lnwTab?'<div class="hors-note">'+lnwTabHTML()+'</div>':'')+'</div>';
+  if(window.mlDexp) window.mlDexp.upgrade(z);
+  z.querySelectorAll('math-field.lnw-mf').forEach(function(mf){
+    const id=mf.id, v=/^lnw-x(\d+)$/.exec(id), l=/^lnw-l(\d+)$/.exec(id);
+    const val=v?test.lnwTab.x[+v[1]]:(l?test.lnwTab.lab[+l[1]]:'');
+    if(val){ try{ mf.setValue(String(val)); }catch(e){} }
+    mf.addEventListener('input', function(){
+      let s=''; try{ s=String(mf.getValue()||''); }catch(e){}
+      if(v) test.lnwTab.x[+v[1]]=s; if(l) test.lnwTab.lab[+l[1]]=s;
+      lnwEffacerTab();
+    });
+    if(isSoutien()) mf.addEventListener('focusout', function(){ setTimeout(function(){ if(!test.locked) checkLNW(true); },0); });
+  });
+}
+/* un toucher fait tourner la case : signe « + », « − », rien ; 0, ||, rien ; ↗, ↘, rien */
+const LNW_CYCLE={s:['','+','−'], z:['','0','||'], v:['','up','down']};
+function lnwBasculer(b){
+  if(test.locked || !test.lnwTab || !b) return;
+  const k=b.getAttribute('data-k'), i=+b.getAttribute('data-i'), j=+b.getAttribute('data-j'), T=test.lnwTab;
+  const tab=k==='v'?T.v:(k==='s'?T.s[i]:T.z[i]), C=LNW_CYCLE[k];
+  tab[j]=C[(C.indexOf(tab[j]||'')+1)%C.length];
+  b.textContent=lnwCellTxt(k,tab[j]);
+  b.classList.remove('ok','bad','sol');
+  lnwEffacerTab();
+  if(isSoutien()) checkLNW(true);
+}
+function lnwEffacerTab(){ const n=$('lnwTabNote'); if(n){ n.classList.remove('ok','bad','sol'); } const r=$('lnwTabRem'); if(r){ r.innerHTML=''; r.hidden=true; } }
+function lnwPeindreTab(J, fin){
+  const z=$('lnwTabZone'); if(!z || !test.lnwTab) return;
+  z.querySelectorAll('.ok,.bad,.sol').forEach(e=>{ if(e.id!=='lnwTabNote') e.classList.remove('ok','bad','sol'); });
+  const pose=(el,v)=>{ if(!el) return; if(v===true) el.classList.add('ok'); else if(v===false) el.classList.add('bad'); };
+  J.x.forEach((v,j)=>pose($('lnw-x'+j),v));
+  J.lab.forEach((v,i)=>pose($('lnw-l'+i),v));
+  z.querySelectorAll('.lnw-c').forEach(function(b){
+    const k=b.getAttribute('data-k'), i=+b.getAttribute('data-i'), j=+b.getAttribute('data-j');
+    const v=k==='v'?J.v[j]:(k==='s'?(J.s[i]||[])[j]:(J.z[i]||[])[j]);
+    if(v==='manque'){ if(fin) b.classList.add('sol'); return; }
+    pose(b,v);
+  });
+}
+/* ---------------- la photo du TABLEAU (partie 2) ---------------- */
+function lnwPhotoTableau(box, lignes){
+  if(!box) return;
+  const note=document.createElement('p'); note.className='lnph-n';
+  let T=null;
+  try{
+    const s=(lignes||[]).join(' '), a=s.indexOf('{'), b=s.lastIndexOf('}');
+    if(a>=0 && b>a){
+      const o=JSON.parse(s.slice(a,b+1)), xs=Array.isArray(o.x)?o.x.map(String):[], L=Array.isArray(o.lignes)?o.lignes:[];
+      const nc=Math.max(2,Math.min(6,xs.length)), nl=Math.max(1,Math.min(5,L.length||1));
+      T=lnwTabVide(nc, nl, null);
+      const sg=v=>{ v=String(v||'').trim(); return v==='+'?'+':((v==='-'||v==='−')?'−':''); };
+      const zz=v=>{ v=String(v||'').trim(); return v==='0'?'0':(/^\|\|?$|^\\\|$/.test(v)?'||':''); };
+      for(let j=0;j<nc;j++) T.x[j]=xs[j]||'';
+      const ligne=(i,r)=>{ if(!r) return; (r.s||[]).slice(0,nc-1).forEach((v,j)=>{ T.s[i][j]=sg(v); }); (r.z||[]).slice(0,nc-2).forEach((v,j)=>{ T.z[i][j]=zz(v); }); };
+      for(let i=0;i<nl;i++){ const r=L[i]; if(r){ T.lab[i]=String(r.f||''); ligne(i,r); } }
+      ligne(nl, o.fp);
+      (Array.isArray(o.var)?o.var:[]).slice(0,nc-1).forEach((v,j)=>{ T.v[j]=(/up|↗|mont|croi/i.test(String(v))?'up':(/down|↘|desc|décroi/i.test(String(v))?'down':'')); });
+    }
+  }catch(e){ T=null; }
+  if(!T || test.locked || test.kind!=='lnw'){ if(!T){ note.textContent='Je n’ai pas pu recopier ton tableau : construis-le à l’écran.'; box.appendChild(note); } return; }
+  const poser=function(){ test.lnwTab=T; lnwPoserTab(); autoSave(); note.textContent='✍️ Ton tableau a été recopié à l’écran. Relis-le (la photo peut être mal lue), puis clique sur « Vérifier ».'; };
+  const ecrit=test.lnwTab && (test.lnwTab.x.some(v=>String(v).trim()) || test.lnwTab.lab.some(v=>String(v).trim()) || test.lnwTab.s.some(r=>r.some(Boolean)));
+  if(!ecrit) poser();
+  else {
+    note.textContent='Ton tableau est déjà commencé. ';
+    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+    b.textContent='✍️ Le remplacer par le tableau de la photo';
+    b.onclick=poser; note.appendChild(b);
+  }
+  box.appendChild(note);
+}
+function lnwPhotoRef(cle){
+  const q=test.questions[test.idx], A=lncAns(q), U=lncUPlain(A), D=lncDenPlain(A), I=lnPhotoTexte(lncDomHtml(A));
+  const tete='Étude de f(x) = '+lncFxPlain(A)+' sur I = '+I+'. ';
+  const sgn=(A.sg>0?'+':'−');
+  if(cle==='p1') return {enonce:tete+'Question 1 : démontrer que, pour tout x de I, f′(x) = ('+lncNPlain(A)+')/('+D+').',
+    ref:'(ln('+U+'))′ = '+numFmt(A.a)+'/('+U+') ; ('+sgn+' x²/'+(2*A.Q)+')′ = '+sgn+' x/'+A.Q+'\nf′(x) = '+numFmt(A.a)+'/('+U+') '+sgn+' x/'+A.Q
+      +' = ('+numFmt(A.a)+' × '+A.Q+')/(('+U+') × '+A.Q+') '+sgn+' (x('+U+'))/('+A.Q+'('+U+')) = ('+lncNPlain(A)+')/('+D+')'
+      +'\nRÈGLES : l’élève peut sauter des étapes ; toute écriture égale est juste ; la dernière ligne est la fraction de l’énoncé, numérateur développé et réduit.'};
+  if(cle==='p2'){ const T=lncTab(q), xs=lnwXAttendus(A).map(v=>v===Infinity?'+∞':(v===-Infinity?'−∞':numFmt(v)));
+    return {enonce:tete+'Question 2 : dresser le tableau de signes de f′(x) = ('+lncNPlain(A)+')/('+D+') et de variations de f sur I, en plaçant les facteurs de f′(x) dans le tableau.',
+      ref:'Tableau attendu — ligne de x : '+xs.join(' | ')+' ; signe de '+lncNPlain(A)+' : '+T.lignes[0].s.join(' 0 ')+' ; signe de '+D+' : '+T.lignes[1].s.join(' | ')
+        +' ; signe de f′(x) : '+T.lignes[2].s.join(' 0 ')+' ; variations de f : '+T.fleches.map(d=>d==='up'?'croissante':'décroissante').join(' puis ')+'.'
+        +'\nRÈGLES : les racines du trinôme n’ont PAS à être justifiées (aucun Δ demandé) ; seules les racines qui sont dans I figurent dans le tableau ; les facteurs peuvent être découpés autrement (par exemple '+numFmt(A.sg*A.a)+'(x − '+numFmt(A.r1)+')(x − '+numFmt(A.r2)+')), une constante positive peut être omise.'}; }
+  return {enonce:tete+'Question 3 : calculer la valeur exacte de '+(A.ex.length>1?'chaque extremum':'l’extremum')+' de f.',
+    ref:A.ex.map(e=>'f('+numFmt(e.x)+') = ln('+numFmt(e.arg)+') '+(e.cst<0?'− ':'+ ')+lncFracTxt(Math.abs(e.cp),Math.abs(e.cq))+(e.arg===1?' = '+lncFracTxt(e.cp,e.cq):'')+' ('+(e.t==='max'?'maximum':'minimum')+')').join('\n')
+      +'\nRÈGLES : valeur exacte (ln et fractions), ln 1 = 0 ; l’élève peut sauter des étapes.'};
+}
+function lnwConsigne(cle){
+  if(cle==='p2') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
+    +' puis UNE SEULE ligne JSON qui recopie FIDÈLEMENT le tableau dessiné par l’élève (erreurs comprises, sans rien corriger ni ajouter), de la forme '
+    +'{"x":["2","3","+\\\\infty"],"lignes":[{"f":"-x^2+x+6","s":["+","-"],"z":["0"]},{"f":"2(x-2)","s":["+","+"],"z":[""]}],"fp":{"s":["+","-"],"z":["0"]},"var":["up","down"]} : '
+    +'x = les valeurs de la ligne de x, de gauche à droite, en LaTeX (\\\\infty pour ∞) ; lignes = une entrée par ligne de signe d’un FACTEUR, dans l’ordre (PAS la ligne de f′(x)) : f = le facteur en LaTeX, s = le signe de chaque intervalle ("+", "-" ou ""), z = ce qui est écrit sous chaque valeur de x intérieure (ni la première ni la dernière) : "0", "||" ou "" ; '
+    +'fp = la ligne de f′(x), même forme ; var = une flèche par intervalle, "up" si elle monte, "down" si elle descend. Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
+  return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
+    +' puis recopie FIDÈLEMENT les lignes de calcul de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
+    +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE, avec son début (f\'(x) =, u(x) =, u\'(x) =, f(2) =, …) ; une ligne qui commence par « = » garde son « = ». '
+    +'Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO], sans phrase : les fractions en \\frac{…}{…}, ln en \\ln, le prime en \'. Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
+}
+/* ---------------- l'écran ---------------- */
+function lnwFeuilleHTML(cle, nom){
+  return '<div class="dexp2-sheet pts-case lnw-sheet" id="lnwSheet-'+cle+'" aria-label="'+esc(nom)+'"></div>'
+    +'<div class="lnw-rem" id="lnwRem-'+cle+'" hidden></div>';
+}
+function lnwFormHTML(q){
+  const A=lncAns(q), fp='<i>f</i> ′(<i>x</i>)', D=lncDenHtml(A), deux=A.ex.length>1;
+  let h='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+lnfFracH(lncNHtml(A),D)+'.</p>'
+    +'<p class="tvi-instr lnw-instr">Rédige ton calcul, <b>une égalité par ligne</b> : commence chaque ligne par ce que tu calcules — <i>f</i> ′(<i>x</i>) =, <i>u</i>(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, (ln(…))′ = … — ou par « = » pour continuer la ligne d’avant. Tu peux sauter des étapes. Termine par <i>f</i> ′(<i>x</i>) = la fraction de l’énoncé.</p>'
+    +lnwFeuilleHTML('p1','ta rédaction de la dérivée')
+    +'<p class="dexp-hint"><b>Entrée</b> ajoute une ligne. Au clavier : <b>ln</b> s’écrit l, n ; <b>′</b> avec la touche apostrophe ; <b>/</b> fraction ; <b>^</b> exposant.</p>'
+    +lnPhotoHTML('p1');
+  h+='<p class="tx-part">2. Dresse le tableau de signes de '+fp+' et de variations de <i>f</i> sur <i>I</i> = '+lncDomHtml(A)+'.</p>'
+    +'<p class="tvi-instr lnw-instr">Construis ton tableau : choisis le nombre de valeurs de <i>x</i> et le nombre de <b>facteurs</b> de '+fp+', puis écris les valeurs de <i>x</i> et chaque facteur au début de sa ligne. Touche une case pour écrire un signe (+, −), un 0 ou une flèche. Tu n’as <b>pas à justifier</b> les racines du trinôme.</p>'
+    +'<div id="lnwTabZone"></div><div class="lnw-rem" id="lnwTabRem" hidden></div>'
+    +lnPhotoHTML('p2');
+  h+='<p class="tx-part">3. Calcule la valeur exacte '+(deux?'de chaque extremum':'de l’extremum')+' de <i>f</i>.</p>'
+    +'<p class="tvi-instr lnw-instr">Une égalité par ligne, par exemple <i>f</i>(…) = ln(…) + … = … ; la dernière valeur s’écrit <b>exactement</b> (ln et fractions, ln 1 = 0).</p>'
+    +lnwFeuilleHTML('p3','ta rédaction de la valeur exacte')
+    +lnPhotoHTML('p3');
+  return '<div class="tg-form lnw-form">'+h+'</div>';
+}
+function lnwCreerFeuilles(){
+  ['p1','p3'].forEach(function(cle){
+    const el=$('lnwSheet-'+cle); lnwFeuilles[cle]=null; if(!el) return;
+    const F=mlFeuille({ conteneur:el, mode:'calcul', prefixes:{premiere:'',suite:''}, prefixesTexte:{premiere:'',suite:''}, focusInitial:false });
+    lnwFeuilles[cle]=F;
+    const br=test.lnwLignes && Array.isArray(test.lnwLignes[cle]) ? test.lnwLignes[cle] : null;
+    if(br && br.length){ F._sansFocus=true; br.forEach(function(v,i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
+    const noter=function(){ try{ test.lnwLignes=test.lnwLignes||{}; test.lnwLignes[cle]=F.lignes.map(L=>L.mf.getValue()); }catch(e){} };
+    el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); });
+    el.addEventListener('focusout', function(e){
+      noter();
+      if(e.relatedTarget && el.contains(e.relatedTarget)) return;
+      if(isSoutien()) setTimeout(function(){ if(!el.contains(document.activeElement) && !test.locked && test.kind==='lnw') checkLNW(true); },0);
+    });
+  });
+}
+function lnwEffacerRem(cle){ const r=$('lnwRem-'+cle); if(r){ r.innerHTML=''; r.hidden=true; } }
+async function startLNW(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='ln-etude-fonction-carre-redigee'; test.kind='lnw';
+  test.questions=lncGen();
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.lnwLignes=null; test.lnwTab=null;
+  test.maxScore=test.questions.length;
+  show('lnw'); renderLNW();
+}
+function renderLNW(){
+  const q=test.questions[test.idx], A=lncAns(q); test.locked=false;
+  $('lnwQIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('lnwModeTag').innerHTML=modeTagHTML();
+  $('lnwLiveScore').textContent=test.score;
+  $('lnwFeedback').textContent=''; $('lnwFeedback').className='mp-feedback';
+  $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Vérifier</button>';
+  $('lnwPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = '+lncDomHtml(A)+' par <b><i>f</i>(<i>x</i>) = '+lncFx(A)
+    +'</b>. On note C sa courbe représentative, tracée ci-dessous. Rédige chaque réponse ; sous chaque question, tu peux déposer une 📷 photo de ta rédaction sur papier.';
+  $('lnwGraph').innerHTML=lncGraphSVG(q);
+  $('lnwForm').innerHTML=lnwFormHTML(q);
+  lnwCreerFeuilles();
+  lnwPoserTab();
+}
+function lnwMontrerRem(id, html){ const r=$(id); if(!r) return; r.innerHTML=html||''; r.hidden=!html; }
+function lnwPeindreFeuille(cle, J, fin){
+  const el=$('lnwSheet-'+cle); if(!el) return;
+  J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad'); if(r.etat==='ok') r.L.line.classList.add('ok'); else if(r.etat==='bad') r.L.line.classList.add('bad'); });
+  el.classList.remove('ok','bad','sol');
+  if(!J.vide) el.classList.add(J.ok?'ok':'bad'); else if(fin) el.classList.add('sol');
+}
+function lnwRemP1(J){
+  if(J.vide || J.ok) return '';
+  const i=J.R.findIndex(r=>r.etat==='bad');
+  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.';
+  return 'Tes lignes sont justes ; termine par <i>f</i> ′(<i>x</i>) = une seule fraction, au numérateur <b>développé et réduit</b>.';
+}
+function lnwRemP3(J, A){
+  if(J.vide || J.ok) return '';
+  const i=J.R.findIndex(r=>r.etat==='bad');
+  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.';
+  const k=J.trouves.findIndex(b=>!b);
+  return 'Il manque la valeur exacte '+(A.ex.length>1?'d’un extremum (calcule <i>f</i> en chaque racine de <i>I</i>)':'de l’extremum')+' : simplifie jusqu’au bout (ln 1 = 0, fraction).';
+}
+function lnwCorrP1(A){
+  const U=lncUHtml(A), D=lncDenHtml(A), sO=' '+(A.sg>0?'+':'−')+' ', fr=lnfFracH;
+  return '<i>f</i> ′(<i>x</i>) = '+fr(numFmt(A.a),U)+sO+fr('<i>x</i>',A.Q)+' = '+fr(numFmt(A.a)+' × '+A.Q,'('+U+') × '+A.Q)+sO+fr('<i>x</i>('+U+')',A.Q+'('+U+')')+' = '+fr(lncNHtml(A),D);
+}
+function lnwCorrP3(A){
+  return A.ex.map(function(e){
+    const fr=(p,q)=>{ const t=lncFracTxt(Math.abs(p),Math.abs(q)).split('/'); return t.length>1?lnfFracH(t[0],t[1]):t[0]; };
+    return '<i>f</i>('+numFmt(e.x)+') = ln('+numFmt(e.arg)+') '+(e.cst<0?'−':'+')+' '+fr(e.cp,e.cq)
+      +(e.arg===1?' = '+(e.cst<0?'−':'')+fr(e.cp,e.cq):'')+' : le '+(e.t==='max'?'maximum':'minimum')+' de <i>f</i>';
+  }).join('<br>');
+}
+function lnwCorrTab(q){
+  const A=lncAns(q), T=lncTab(q), xs=lnwXAttendus(A).map(v=>v===Infinity?'+∞':(v===-Infinity?'−∞':numFmt(v))), n=xs.length;
+  const row=(lab,cells)=>'<tr><th class="lnw-lab">'+lab+'</th>'+cells+'</tr>';
+  let xr=''; xs.forEach((x,j)=>{ xr+='<td class="lnw-vx">'+x+'</td>'+(j<n-1?'<td class="lnw-iv"></td>':''); });
+  const sr=(s,zero)=>{ let c=''; for(let j=0;j<n;j++){ c+='<td class="lnw-vx">'+((j>0&&j<n-1&&zero[j-1])?'0':'')+'</td>'; if(j<n-1) c+='<td class="lnw-iv">'+s[j]+'</td>'; } return c; };
+  let vr=''; for(let j=0;j<n;j++){ vr+='<td class="lnw-vx"></td>'; if(j<n-1) vr+='<td class="lnw-iv">'+(T.fleches[j]==='up'?'↗':'↘')+'</td>'; }
+  return '<table class="lnw-tab lnw-cortab"><tbody>'+row('<i>x</i>',xr)
+    +row('Signe de '+lncNHtml(A),sr(T.lignes[0].s,T.lignes[0].zero))+row('Signe de '+lncDenHtml(A),sr(T.lignes[1].s,T.lignes[1].zero))
+    +row('Signe de <i>f</i> ′(<i>x</i>)',sr(T.lignes[2].s,T.lignes[2].zero))+row('Variations de <i>f</i>',vr)+'</tbody></table>';
+}
+function checkLNW(live){
+  if(test.locked && !live) return;
+  if(test.kind!=='lnw') return;
+  const q=test.questions[test.idx], A=lncAns(q), fb=$('lnwFeedback');
+  const J1=lnwJugerP1(A), J2=lnwJugerTab(A), J3=lnwJugerP3(A);
+  lnwPeindreFeuille('p1',J1,false); lnwPeindreFeuille('p3',J3,false);
+  lnwPeindreTab(J2,false);
+  const nt=$('lnwTabNote'); if(nt){ nt.classList.remove('ok','bad','sol'); if(!J2.vide) nt.classList.add(J2.ok?'ok':'bad'); }
+  if(live) return;
+  if(J1.vide && J2.vide && J3.vide){ fb.textContent='Rédige au moins une réponse avant de vérifier.'; fb.className='mp-feedback'; return; }
+  const allOk=J1.ok && J2.ok && J3.ok;
+  lnwMontrerRem('lnwRem-p1', lnwRemP1(J1));
+  lnwMontrerRem('lnwTabRem', (J2.vide||J2.ok)?'':'À revoir : '+(J2.raisons[0]||'un élément du tableau')+'.');
+  lnwMontrerRem('lnwRem-p3', lnwRemP3(J3,A));
+  if(!allOk && isSoutien()){
+    fb.textContent='Presque ! Corrige ce qui est en rouge (lis la remarque sous chaque question), puis revérifie.'; fb.className='mp-feedback bad';
+    $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Revérifier</button>';
+    return;
+  }
+  test.locked=true;
+  ['p1','p3'].forEach(c=>{ if(lnwFeuilles[c]) lnwFeuilles[c].verrouiller(); });
+  const z=$('lnwTabZone'); if(z){ z.querySelectorAll('math-field').forEach(m=>{ m.readOnly=true; }); z.querySelectorAll('button,select').forEach(b=>{ b.disabled=true; }); }
+  lnwPeindreFeuille('p1',J1,true); lnwPeindreFeuille('p3',J3,true); lnwPeindreTab(J2,true);
+  if(nt){ nt.classList.remove('ok','bad','sol'); nt.classList.add(J2.vide?'sol':(J2.ok?'ok':'bad')); }
+  if(allOk){
+    test.score++; $('lnwLiveScore').textContent=test.score;
+    fb.textContent=pick(['Parfait, ton étude est complète !','Très bien rédigé !','Excellent !','Bravo !']); fb.className='mp-feedback good';
+  } else {
+    fb.innerHTML=msgCorrCouleurs(J1.vide||J2.vide||J3.vide)+'<br>La correction est écrite en <b>vert</b> sous chaque question à revoir.'; fb.className='mp-feedback bad';
+    const cor=(apres,html)=>{ const el=$(apres); if(el && !(el.nextElementSibling && el.nextElementSibling.classList.contains('lnw-cor'))) el.insertAdjacentHTML('afterend','<div class="mf-cor lnw-cor">'+html+'</div>'); };
+    if(!J1.ok) cor('lnwRem-p1', lnwCorrP1(A));
+    if(!J2.ok) cor('lnwTabRem', lnwCorrTab(q));
+    if(!J3.ok) cor('lnwRem-p3', lnwCorrP3(A));
+  }
+  test.answers.push(Object.assign({}, ptsExo()||{}, {
+    q:'Étude rédigée de f(x) = '+lncFxPlain(A)+' sur '+lnPhotoTexte(lncDomHtml(A)),
+    answer:'f′(x) = ('+lncNPlain(A)+')/('+lncDenPlain(A)+') ; '+A.ex.map(e=>(e.t==='max'?'maximum':'minimum')+' en x = '+numFmt(e.x)).join(', '),
+    given:(J1.ok?'dérivée ✓':'dérivée à revoir')+' ; '+(J2.ok?'tableau ✓':'tableau à revoir')+' ; '+(J3.ok?'extremum ✓':'extremum à revoir'),
+    correct:allOk, type:'tvi'}));
+  const last=test.idx===test.questions.length-1;
+  $('lnwActions').innerHTML='<button class="btn btn-primary" onclick="nextLNW()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+}
+function nextLNW(){ if(test.idx<test.questions.length-1){ test.idx++; test.lnwLignes=null; test.lnwTab=null; renderLNW(); } else finishTest(); }
+function lnwConseilCtx(){
+  const q=test.questions[test.idx], A=lncAns(q);
+  const lig=c=>lnwLignesDe(c).map(x=>x.lx).filter(Boolean).map(x=>'« '+(window.mlDexp?window.mlDexp.toPlain(x):x)+' »').join(' ; ')||'(vide)';
+  const T=test.lnwTab;
+  return 'Exercice LOGARITHME NÉPÉRIEN, RÉDIGÉ — étude de f(x) = '+lncFxPlain(A)+' sur I = '+lnPhotoTexte(lncDomHtml(A))+'. '
+   +'1) Démontrer f′(x) = ('+lncNPlain(A)+')/('+lncDenPlain(A)+') : (ln u)′ = u′/u, (cx²)′ = 2cx, puis le même dénominateur ; l’élève rédige une égalité par ligne et peut sauter des étapes. '
+   +'2) L’élève construit lui-même le tableau de signes de f′(x) (il choisit le nombre de valeurs de x et le nombre de facteurs, écrit chaque facteur de f′(x) au début de sa ligne) et de variations de f ; les racines du trinôme n’ont pas à être justifiées ; seules les racines dans I figurent dans le tableau. '
+   +'3) Valeur exacte de chaque extremum : f(abscisse) = ln(…) + …, ln(1) = 0. '
+   +'Rédaction de l’élève — question 1 : '+lig('p1')+' ; tableau : '+(T?('valeurs de x '+T.x.map(v=>v||'(vide)').join(' | ')+', facteurs '+T.lab.map(v=>v||'(vide)').join(' ; ')):'(pas encore construit)')+' ; question 3 : '+lig('p3')+'. '
+   +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE réponse fausse ou incomplète.';
+}
+
 /* ====================== TEST : Démontrer une égalité avec ln (kind 'lnd') ====================== */
 /* La fiche « Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2 » (demande de
    Turquet, novembre 2026) : « créer un exercice avec des exemples comme dans
@@ -25355,6 +25955,7 @@ const LN_PHOTO_SANS_S='\nCONCLUSION : une phrase ou une ligne « x = … » (ou 
 const LBR_PHOTO_REGLES='\nRÈGLES DE CET EXERCICE : la formule de P(X = k) n’est PAS exigée — un calcul à la calculatrice (binomFdp, binomFRép, 1 − binomFRép) écrit comme tel suffit ; une probabilité se donne arrondie au millième (3 chiffres après la virgule) ; une espérance ou une variance demande au moins une étape de calcul ; une phrase d’interprétation est demandée pour l’espérance ; au c) de la partie B, la méthode est au choix (calculatrice ou inéquation avec ln — diviser par ln(1 − p) < 0 change le sens) et une conclusion « au moins N » est attendue. L’élève peut sauter des étapes. Ne juge QUE cette question, pas les autres.';
 function lnPhotoRef(cle){
   const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
+  if(test.kind==='lnw') return lnwPhotoRef(cle);
   if(test.kind==='lbr'){
     const T=lbrTextes(q)[cle]; if(!T) return null;
     const C=LBI_CTX[q.ci];
@@ -25392,7 +25993,8 @@ function lnPhotoRef(cle){
    publication, sans redéploiement de la fonction Edge. Une feuille déjà écrite
    n'est jamais écrasée sans un clic. Rien n'est jugé : « Vérifier » reste à l'élève. */
 const LN_PHOTO_BALISE='@@LIGNES@@';
-function lnPhotoConsigneLignes(kind){
+function lnPhotoConsigneLignes(kind, cle){
+  if(kind==='lnw') return lnwConsigne(cle);
   if(kind==='lbr') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
     +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE (phrase ou calcul). Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO] : les mots dans \\text{…}, la combinaison en \\binom{n}{k}, ≈ en \\approx, ≤ et ≥ en \\le et \\ge, une puissance en ^{…}, une virgule décimale telle quelle. '
@@ -25415,6 +26017,7 @@ function lnPhotoSeparer(t){
   return {texte:t.slice(0,i).trim(), lignes:lignes};
 }
 function lnPhotoFeuille(cle){
+  if(test.kind==='lnw') return (cle && lnwFeuilles[cle]) || null;
   if(test.kind==='lbr') return (cle && lbrFeuilles[cle]) || null;
   return {lnd:lndFeuille, lnr:lnrFeuille, lne:lneFeuille, lnx:lnxFeuille}[test.kind]||null;
 }
@@ -25435,6 +26038,7 @@ function lnPhotoPoser(lignes, cle){
   return true;
 }
 function lnPhotoRecopier(box, lignes, cle){
+  if(test.kind==='lnw' && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
   if(!box || !lignes || !lignes.length) return;
   const F=lnPhotoFeuille(cle); if(!F || test.locked) return;
   const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
@@ -25514,7 +26118,7 @@ async function lnPhotoEnvoyer(inp){
     let data='', red=null;
     try{ red=await lnPhotoReduire(fichier); data=red.data; }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
     lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), red.url);
-    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref+lnPhotoConsigneLignes(test.kind), image:data, media_type:'image/jpeg', balises:true } });
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref+lnPhotoConsigneLignes(test.kind, cle), image:data, media_type:'image/jpeg', balises:true } });
     if(r.error) throw r.error;
     const d=r.data;
     if(d && d.feedback){ const T=lnPhotoSeparer(d.feedback);
@@ -28437,6 +29041,12 @@ const RAP_LNC=`<b>Étudier ln(<i>ax</i> + <i>b</i>) + <i>cx</i>²</b><br>
 • <b>Le signe du numérateur</b> <i>ax</i>² + <i>bx</i> + <i>c</i> : Δ = <i>b</i>² − 4<i>ac</i> ; si Δ &gt; 0, deux racines \\(x_1=\\frac{-b-\\sqrt{\\Delta}}{2a}\\) et \\(x_2=\\frac{-b+\\sqrt{\\Delta}}{2a}\\) ; le trinôme est du signe de <i>a</i> à l’extérieur des racines, du signe contraire entre elles.<br>
 • <b>Attention à l’ensemble de définition</b> : une racine qui n’est pas dans <i>I</i> ne compte pas — elle n’apparaît pas dans le tableau. Dans l’exemple, Δ = 16, les racines sont −1 et 3, et seule 3 est dans ]2 ; +∞[.<br>
 • <b>La valeur d’un extremum</b> : on calcule <i>f</i> en son abscisse, en valeur exacte (ln et fraction). Dans l’exemple, \\(f(3)=\\ln 1-\\frac{9}{6}=-\\frac{3}{2}\\), car <b>ln(1) = 0</b>.`;
+const RAP_LNW=`<b>Étudier ln(<i>ax</i> + <i>b</i>) + <i>cx</i>², en rédigeant</b><br>
+• <b>La dérivée</b> : (ln <i>u</i>)′ = \\(\\frac{u'}{u}\\) et (<i>cx</i>²)′ = 2<i>cx</i>. Écris une égalité par ligne : <i>f</i> ′(<i>x</i>) = … = …, ou <i>u</i>(<i>x</i>) = …, <i>u</i> ′(<i>x</i>) = … ; une ligne qui commence par « = » continue la précédente.<br>
+• <b>Exemple</b> : <i>f</i>(<i>x</i>) = ln(<i>x</i> − 2) − \\(\\frac{x^2}{6}\\) : <i>f</i> ′(<i>x</i>) = \\(\\frac{1}{x-2}-\\frac{x}{3}=\\frac{3}{3(x-2)}-\\frac{x(x-2)}{3(x-2)}=\\frac{-x^2+2x+3}{3(x-2)}\\).<br>
+• <b>Le tableau</b> : une ligne par <b>facteur</b> de <i>f</i> ′(<i>x</i>) — le numérateur (ou ses facteurs), le dénominateur —, puis la ligne de <i>f</i> ′(<i>x</i>) (règle des signes) et les flèches de <i>f</i>. Sur la ligne de <i>x</i> : les bornes de <i>I</i> et les racines qui sont <b>dans <i>I</i></b>. Les racines du trinôme n’ont pas à être justifiées.<br>
+• <b>Dans l’exemple</b> : sur ]2 ; +∞[, 3(<i>x</i> − 2) &gt; 0 ; −<i>x</i>² + 2<i>x</i> + 3 a pour racines −1 et 3, seule 3 est dans <i>I</i> : <i>x</i> : 2 | 3 | +∞, signes + 0 −, <i>f</i> croissante puis décroissante.<br>
+• <b>La valeur exacte d’un extremum</b> : <i>f</i>(3) = ln 1 − \\(\\frac{9}{6}\\) = −\\(\\frac{3}{2}\\), car <b>ln(1) = 0</b>.`;
 const RAP_EAL=`<b>Trois points alignés, ou un plan ?</b><br>
 • <b>Remarque</b> : trois points <b>alignés</b> se prolongent sur une <b>droite</b> ; trois points <b>non alignés</b> se prolongent sur un <b>plan</b>, noté (<i>ABC</i>).<br>
 • <b>Propriété</b> : trois points <i>A</i>, <i>B</i> et <i>C</i> définissent un plan de l’espace si <i>A</i>, <i>B</i> et <i>C</i> sont <b>non alignés</b>, c’est-à-dire si <span class="elg-vec">AB</span> et <span class="elg-vec">AC</span> sont <b>non colinéaires</b>.<br>
@@ -28537,7 +29147,7 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
-const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -50927,6 +51537,7 @@ const QIA_SUGG={
   lnp:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Quelle est la dérivée de ln(ax + b) ?","Comment résoudre c ln(ax + b) − d > 0 ?","Pourquoi le sens change-t-il quand on divise par un nombre négatif ?","Que vaut ln(e) ?"],
   lnk:["Faire un rappel de cours pour cet exercice.","Comment dériver un quotient ?","Quelle est la dérivée de ln x ?","Pourquoi f′(x) a-t-il le signe de son numérateur ?","Comment résoudre ln x < k ?","Que vaut ln(e²) ?"],
   lnc:["Faire un rappel de cours pour cet exercice.","Comment dériver cx² ?","Comment mettre au même dénominateur ?","Comment trouver les racines du numérateur ?","Pourquoi une racine n’apparaît-elle pas dans le tableau ?","Comment calculer la valeur exacte d’un extremum ?"],
+  lnw:["Faire un rappel de cours pour cet exercice.","Comment rédiger la dérivée de ln(u) ?","Comment mettre au même dénominateur ?","Quels facteurs mettre dans le tableau ?","Pourquoi une racine n’apparaît-elle pas dans le tableau ?","Comment calculer la valeur exacte d’un extremum ?"],
   lnf:["Faire un rappel de cours pour cet exercice.","Comment dériver ln(u) ?","Comment mettre au même dénominateur ?","Pourquoi le dénominateur est-il positif ?","Comment trouver le signe de f′ ?","Pourquoi ln(1) = 0 ?"],
   edv:["Faire un rappel de cours pour cet exercice.","Comment vérifier qu’une fonction est solution d’une équation différentielle ?","Comment dériver e^(x²) ?","Comment dériver un produit u × v ?","Pourquoi factoriser par l’exponentielle ?","Que veut dire « réduire » un membre ?"],
   ecd:["Faire un rappel de cours pour cet exercice.","Comment écrire l’équation paramétrique d’une droite ?","Comment savoir si deux droites sont parallèles ?","Pourquoi supprimer une des deux équations identiques ?","Comment trouver k puis t ?","Deux droites sécantes sont-elles coplanaires ?","Comment montrer qu’un triangle est rectangle ?"],
@@ -51694,7 +52305,7 @@ function fermerFenetresIA(vider){
      l'élève qui y arrive en premier, et le banc ne le voyait pas parce que la
      visite séquentielle passait par le 2.1 d'abord, qui posait la rangée sur
      l'écran PARTAGÉ (signalé par Turquet, capture du 2.2, août 2026). */
-  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderVAE','renderLBI','renderLBR','renderEPC','renderEDV'];
+  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderLNW','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderVAE','renderLBI','renderLBR','renderEPC','renderEDV'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ const r=f.apply(this,arguments);
