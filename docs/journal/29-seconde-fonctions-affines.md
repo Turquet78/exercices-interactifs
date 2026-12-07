@@ -139,3 +139,54 @@ garde que [1, 0], [2, 0], [3, 1] — les trois premiers de la fiche, dans son
 ordre ; ses trois autres ([0, 1], [1, −1], [−3, −1]) sont nommés en
 commentaire. Le barème suit (`ftaCases` lit la liste : 21 cases au lieu de
 42 par question « taux »), et le contexte envoyé au modèle dit « trois ».
+
+## Les exercices du thème 9 de la Première portés en 11.3 à 11.10 (Seconde v796, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « placer les exercices de première
+sur les fonctions affines en seconde dans le thème fonction affine ». Le
+thème 9 de la Première en compte dix ; ses 9.3 et 9.6 sont déjà les 11.1 et
+11.2 (portés dans l'autre sens). Les huit autres s'ajoutent EN DERNIER au
+thème 11, dans l'ordre de la Première — rien ne se renumérote :
+
+| Seconde | Première | identifiant | moteur |
+|---|---|---|---|
+| 11.3 | 9.1 | {sens-variation-affine} | `afv` |
+| 11.4 | 9.2 | {expression-affine-graphique} | `eag` |
+| 11.5 | 9.4 | {expression-affine-fleches} | `eag` |
+| 11.6 | 9.5 | {expression-affine-marche} | `eag` |
+| 11.7 | 9.7 | {expression-affine-lecture} | `eag` |
+| 11.8 | 9.8 | {tracer-fonction-affine} | `eag` |
+| 11.9 | 9.9 | {droite-choisir-dessin} | `afd` |
+| 11.10 | 9.10 | {expression-choisir-dessin} | `afd` |
+
+**Copies, pas liens.** Les trois moteurs, leurs écrans, leurs styles, leurs
+rappels, leurs questions proposées et leurs contextes pour le modèle sont
+copiés de `premiere-specifique.html` : une retouche d'un côté ne passe pas de
+l'autre. Leurs commentaires gardent les numéros 9.x de la Première, et leur
+chronique (tirage, juge, bords, sabotages) reste dans
+`docs/journal/30-premiere-fonctions-affines.md`. Les noms ne heurtaient rien
+en Seconde (aucun `afv`, `afd`, `eag` avant eux).
+
+**Ce qui change en Seconde.** Trois choses seulement :
+- la lecture d'une fraction, `vapLit` (le 1.12 de la Première, absent ici),
+  vient avec le 11.3, renommée `afvLit` ;
+- le contexte du 11.3 pour le modèle, écrit en Première dans le corps de la
+  fonction qui le compose, devient `ctxAfv(q)` — la Seconde lit des paires
+  `{nombre, contexte}` (`conseilPaire`) ;
+- le « Vérifier » du 11.3 porte le bouton d'aide (`sfBoutonsAide()`, qui en
+  Seconde rend `conseilInlineBtn()`) : en Première, l'enveloppe des rendus
+  le posait. Les moteurs `eag` et `afd` l'appelaient déjà.
+Les styles du moteur `eag` qui viennent du 6.3 de la Première
+(`.trd-partie`, `.trd-titre`, `.trd-consigne`, `.trd-frac`) sont copiés avec
+lui. La note reste à la question (« Exercices parfaits »), comme en Première.
+
+**Ce que les bancs déclarent.** Les quatre tracés (11.5 à 11.8) ne se mènent
+pas jusqu'à une question corrigée par le banc de la pause : déclarés dans
+`pauseReprise.horsAtteinte`, pour la raison écrite en Première. Leurs gestes
+ont leurs contrôles au banc navigateur de la PREMIÈRE seulement (« 11
+tervicies », « 11 quatervicies », « 11 quinvicies ») : le moteur est le même,
+mais rien ne les rejoue sur la page de la Seconde — c'est un trou nommé.
+
+**Exécuté.** Le banc des notes et celui de la pause, restreints aux huit
+(`NOTES_EXERCICES`), verts ; les huit écrans ouverts dans Chromium, numérotés
+11.3 à 11.10, sans erreur JavaScript.
