@@ -1048,6 +1048,15 @@ partagent) fait sortir le script `#decor-noel` avant qu'il pose quoi que ce
 soit — ni classe, ni bouton, ni flocon. Prix nommé : aucun banc ne voit plus le
 décor ; il se juge à l'aperçu, en l'ouvrant.
 
+Puis « plus réaliste, donc moins rond » (décembre 2026) : le letchi n'est plus
+une ellipse semée de points. Son contour est un cœur ovoïde — épaules larges
+près du pédoncule, pointe émoussée en bas, légèrement asymétrique —, à peine
+bosselé (une courbe lissée par Catmull-Rom sur 96 points, deux ondulations
+fines), et l'écorce est un pavage d'une centaine de petites écailles
+hexagonales jitterées, chacune avec sa pointe claire, découpées par le contour
+(`clipPath`), plus la ligne de suture et un reflet. Le dessin est généré une
+fois et collé en image de fond, le même aux trois niveaux et au portail.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
