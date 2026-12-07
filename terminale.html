@@ -3124,12 +3124,12 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
     --nl-sapin:#1E6B43; --nl-sapin-f:#124A2D; --nl-rouge:#C0392B; --nl-or:#D9A21B;
     background-color:#EAF2FB;
     background-image:
-      radial-gradient(ellipse 60% 22% at 15% 104%, #fff 0 98%, transparent 100%),
-      radial-gradient(ellipse 55% 18% at 80% 106%, #fff 0 98%, transparent 100%),
       linear-gradient(rgba(43,80,200,.07) 1px,transparent 1px),
       linear-gradient(90deg,rgba(43,80,200,.07) 1px,transparent 1px),
+      radial-gradient(ellipse 60% 22% at 15% 104%, #fff 0 98%, transparent 100%),
+      radial-gradient(ellipse 55% 18% at 80% 106%, #fff 0 98%, transparent 100%),
       linear-gradient(180deg,#D7E7F7 0%,#F3F8FD 70%,#FFFFFF 100%);
-    background-size:auto,auto,28px 28px,28px 28px,auto;
+    background-size:28px 28px,28px 28px,auto,auto,auto;
     background-attachment:fixed;
   }
   body.noel::before{
@@ -5374,7 +5374,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=577;
+const APP_VERSION=578;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
