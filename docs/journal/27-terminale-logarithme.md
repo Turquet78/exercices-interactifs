@@ -1131,3 +1131,66 @@ recopiées, le brouillon les tient, le bouton remplace. **Ce qu'aucun banc ne
 voit** : la qualité réelle de la lecture d'une photo manuscrite par le modèle,
 et qu'il écrive bien la balise — sans elle, rien n'est recopié et la réponse
 reste celle d'avant.
+
+## {ln-etude-fonction-carre-redigee} (9.1.7, v581) : l'étude de ln(ax + b) + cx², rédigée
+
+Demande de Turquet (décembre 2026) : « créer un exercice comme le 9.1.5 mais en
+mode rédigé, avec des cases de champs de saisie qui acceptent la rédaction
+d'une dérivée avec ln ou le calcul exact de l'extremum ; pour le tableau de
+variation et de signe de f′(x), faire en sorte que l'élève puisse créer son
+propre tableau en fixant le nombre de lignes et de colonnes, et en le
+complétant ensuite, en plaçant les facteurs de f′(x) aussi dans le tableau ;
+il ne sera pas demandé de justifier les racines du second degré ; pour chaque
+question l'élève pourra déposer une photo, traduite dans le champ de saisie ou
+dans le tableau ».
+
+**La fonction est celle du 9.1.5** (`lncGen`, `lncAns`, `lncGraphSVG`) : un
+visage à une racine dans I, un visage à deux, en ordre mélangé. Écran propre
+(`scr-lnw`, kind `lnw`), trois parties :
+
+* **1 — la dérivée**, dans une feuille (`mlFeuille`, mode calcul, sans
+  préfixe) : une égalité ou une chaîne d'égalités par ligne. Une ligne
+  commence par ce qu'elle calcule — f′(x) =, u(x) =, u′(x) =, v(x) =,
+  v′(x) =, (ln(…))′ =, (x²/4)′ =, f(x) = — ou par « = » (elle continue la
+  précédente). `lnwJugerLigne` calcule chaque membre en cinq points de I et
+  le compare à ce que la tête annonce (une dérivée (E)′ par différence
+  centrée, ce qui accepte n'importe quelle expression E) ; une ligne sans tête
+  est une égalité, juste si ses membres sont égaux. Une formule à lettres
+  ((ln u)′ = u′/u) n'est pas jugée : ni bleue ni rouge. Finie quand une ligne
+  juste de f′(x) s'arrête sur UNE fraction au numérateur développé et réduit
+  (`lnwFracFinale`, `lnwPolyDev` : une somme de monômes, au plus un par degré).
+* **2 — le tableau construit** (`lnwTab*`) : l'élève choisit le nombre de
+  valeurs de x (bornes comprises, 2 à 6) et le nombre de facteurs (1 à 5),
+  clique « Construire le tableau », écrit les valeurs de x et chaque facteur
+  (champs MathLive), et touche les cases : + / − / rien, 0 / || / rien,
+  ↗ / ↘ / rien. Refaire le tableau à d'autres dimensions garde ce qui tient.
+  Le juge (`lnwJugerTab`) : la ligne de x contre [borne, racines dans I,
+  borne] ; le PRODUIT des facteurs doit valoir N × D (f′ = N/D a le signe de
+  N × D) — ou N/D — à une constante positive près, si bien que le découpage
+  est libre (le trinôme entier, ou σa(x − r1)(x − r2) ; 6(x + 2) ou x + 2) ;
+  chaque signe et chaque 0 se lit sur le facteur de SA ligne, aux valeurs que
+  l'élève a écrites ; f′ et les flèches sur f′. Aucun Δ n'est demandé.
+  Le tableau compte pour UNE case de la note (`.pts-case` autour, cellules dans
+  un `.hors-note`) : trois parties, un tiers de point chacune.
+* **3 — la valeur exacte de chaque extremum**, dans une feuille :
+  f(r) = ln(…) + … = …, chaque membre égal à f(r) ; une valeur finale exacte
+  (`lnwExacte` : pas de x, chaque ln porte un nombre différent de 1). Une
+  valeur approchée est nommée comme telle.
+
+**La photo, par question** (`lnPhotoHTML('p1'|'p2'|'p3')`, le circuit du
+v564) : `lnwPhotoRef` donne la référence de la question, `lnwConsigne` la
+transcription — des lignes LaTeX avec leur tête pour p1 et p3, recopiées dans
+la feuille par `lnPhotoPoser` ; pour p2, UNE ligne JSON (valeurs de x,
+facteurs avec leurs signes et leurs 0, ligne de f′, flèches) que
+`lnwPhotoTableau` pose dans le tableau. Un tableau ou une feuille déjà
+commencés ne sont remplacés que sur un clic. La fonction Edge n'a pas changé.
+
+**Essayé dans Chromium** (banc ouvert à la main) : une copie juste — u(x),
+u′(x), la formule à lettres, f′(x) en trois égalités, le tableau à trois
+facteurs σa(x − r1), x − r2 et Q(ax + b), les valeurs exactes — est parfaite
+(3 cases sur 3) ; une copie au numérateur faux et à une flèche inversée a sa
+ligne et sa flèche en rouge, ses corrections en vert (feuille et tableau),
+0,3 / 1. La photo, réponse du modèle simulée : deux lignes recopiées dans la
+feuille de la question 1, un tableau 4 × 1 posé à l'écran.
+**Ce qu'aucun banc ne voit** : la lecture réelle d'un tableau dessiné à la
+main par le modèle — qu'il écrive bien la ligne JSON.
