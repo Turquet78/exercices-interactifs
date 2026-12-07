@@ -1439,7 +1439,7 @@ en Seconde leur place (numéro, thème, tables) ; en Première, le profil porte
 place. `pauseReprise.horsAtteinte` nomme `bonhomme-deplacer` et
 `bonhomme-schema`, pour les mêmes raisons qu'en Seconde.
 
-## En soutien, une bulle d'aide pour le produit et pour la somme de deux relatifs — 7.9, 7.10, 7.11, 7.17 (Seconde v798)
+## En soutien, une bulle d'aide pour le produit et pour la somme de deux relatifs — 7.9, 7.10, 7.11, 7.17 (Seconde v799)
 
 **La demande** (Turquet, décembre 2026) : « en seconde, pour les exercices sur
 la distributivité simple et double avec les étapes sous forme de case, dans le
