@@ -1086,7 +1086,7 @@ v798, Première v526, Terminale v582.
 Puis l'étoile filante « un peu plus grosse et un peu plus lente » (même jour) :
 l'étoile passe de 40 à 52 px, sa traînée de 300 × 5 à 340 × 7 px, et elle vole
 21,6 s au lieu de 16,5 (60 % d'un cycle de 36 s au lieu de 55 % de 30 s), avec
-la même descente de 18vh. Les trois pages et le portail. Seconde v799,
+la même descente de 18vh. Les trois pages et le portail. Seconde v800,
 Première v527, Terminale v583.
 
 Puis « la guirlande, quand on commence un exercice, avec un énoncé qui
