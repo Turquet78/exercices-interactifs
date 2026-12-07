@@ -23753,6 +23753,19 @@ function lnrEquivPaire(A, L, R){
   }
   return true;
 }
+/* LA DERNIÈRE LIGNE PEUT FINIR LE CALCUL (demande de Turquet, décembre 2026,
+   pour toute résolution rédigée) : « x = 9/(−3) = −3 » conclut comme
+   « x = −3 ». x à un bout de la chaîne, aucun x dans les autres maillons —
+   leur égalité deux à deux, le juge de la ligne l'a déjà vérifiée — et c'est
+   le maillon de L'AUTRE BOUT qui doit avoir la forme finale. Rend ce maillon,
+   ou null. */
+function resChaineX(T, avecX){
+  if(!T || T.length<2 || T.some(n=>!n)) return null;
+  const estX=n=>n.t==='v'&&n.n==='x', z=T.length-1;
+  if(estX(T[0]) && T.slice(1).every(n=>!avecX(n))) return T[z];
+  if(estX(T[z]) && T.slice(0,z).every(n=>!avecX(n))) return T[0];
+  return null;
+}
 /* une ligne : chaque maillon de « A = B = C » ; deux membres sans x doivent
    être égaux, un maillon avec x doit être équivalent à l'énoncé */
 function lnrJugerLigne(A, lx){
@@ -23767,12 +23780,12 @@ function lnrJugerLigne(A, lx){
     if(!lnrAX(L) && !lnrAX(R)){ const a=lnrVal(L,0), b=lnrVal(R,0); ok=isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-9*(1+Math.abs(a)); }
     else ok=lnrEquivPaire(A, L, R);
   }
-  /* finie : « x = nombre » (ou « nombre = x »), sans ln ; un entier écrit pour la famille z */
+  /* finie : « x = nombre » (ou « nombre = x »), sans ln ; un entier écrit pour la famille z ;
+     « x = 9/(−3) = −3 » aussi, jugée sur son dernier maillon (resChaineX) */
   let fini=false;
-  if(ok && T.length===2){
-    const estX=n=>n.t==='v'&&n.n==='x';
-    const autre=estX(T[0])?T[1]:(estX(T[1])?T[0]:null);
-    if(autre && !lnrAX(autre) && !lnrAvecLn(autre)){
+  if(ok){
+    const autre=resChaineX(T, lnrAX);
+    if(autre && !lnrAvecLn(autre)){
       const nb=x=>x.t==='n'||(x.t==='neg'&&nb(x.a));
       fini=A.entier?nb(autre):true;
     }
@@ -24662,11 +24675,11 @@ function lneJugerUne(A, s){
     });
   };
   /* les valeurs écrites « x = n » (ou « n = x ») : NaN pour une autre équation */
+  /* « x = 9/(−3) = −3 » se lit aussi : le maillon de l'autre bout (resChaineX) */
   const vals=eqs.map(function(ms){
-    if(ms.length!==2) return NaN;
-    const [p,q]=ms, estX=n=>n.t==='v'&&n.n==='x';
     const nb=n=>{ const v=lndEval(n,{x:NaN}); return (typeof v==='number'&&isFinite(v))?v:NaN; };
-    if(estX(p)) return nb(q); if(estX(q)) return nb(p); return NaN;
+    const z=resChaineX(ms, n=>isNaN(nb(n)));
+    return z?nb(z):NaN;
   });
   const dansI=vals.filter(v=>!isNaN(v) && v>A.I.lo && v<A.I.hi);
   /* une valeur de I qui n'est pas solution rend la ligne fausse, même entre deux points de la grille (x = 5 ou x = 6) */
@@ -25066,13 +25079,21 @@ function lnxJugerLigne(A, lx){
   const Q=lnxEquations(lx);
   if(!Q.length) return {vide:true, ok:false, fini:false};
   let ok=true;
-  Q.forEach(function(M){ if(M.length!==2){ ok=false; return; } if(!lnxEquivalente(lndLire(M[0]), lndLire(M[1]), A)) ok=false; });
+  /* une équation peut finir son calcul, « x = ln 6/2 = ln(6)/2 » : deux maillons
+     voisins sans x sont égaux, sinon équivalents à l'énoncé */
+  Q.forEach(function(M){
+    if(M.length<2){ ok=false; return; }
+    const T=M.map(m=>lndLire(m));
+    if(!T.some(lnxAvecX)){ ok=false; return; }   /* « 0 = 0 » n'est pas une équation en x */
+    for(let k=0;k+1<T.length && ok;k++){
+      const l=T[k], r=T[k+1];
+      if(l && r && !lnxAvecX(l) && !lnxAvecX(r)){ const a=lndEval(l,{}), b=lndEval(r,{}); if(!(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-9*(1+Math.abs(a)))) ok=false; }
+      else if(!lnxEquivalente(l, r, A)) ok=false;
+    }
+  });
   const D=Q[Q.length-1];
   let fini=false;
-  if(ok && D.length===2){
-    const l=lndLire(D[0]), r=lndLire(D[1]), estX=n=>n&&n.t==='v'&&n.n==='x';
-    fini=(estX(l)&&lnxValeurFinie(r,A)) || (estX(r)&&lnxValeurFinie(l,A));
-  }
+  if(ok){ const z=resChaineX(D.map(m=>lndLire(m)), lnxAvecX); fini=!!z && lnxValeurFinie(z,A); }
   return {vide:false, ok:ok, fini:fini};
 }
 /* la case finale « x = [ ] » : une valeur — « x = … » écrit dedans se lit aussi */
