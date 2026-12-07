@@ -1083,6 +1083,22 @@ ouvre un fragment et coupe l'image, qui ne s'affichait plus du tout ; ils
 s'écrivent `%23`. Mêmes changements sur le portail (`site-maths`). Seconde
 v798, Première v526, Terminale v582.
 
+Puis l'étoile filante « un peu plus grosse et un peu plus lente » (même jour) :
+l'étoile passe de 40 à 52 px, sa traînée de 300 × 5 à 340 × 7 px, et elle vole
+21,6 s au lieu de 16,5 (60 % d'un cycle de 36 s au lieu de 55 % de 30 s), avec
+la même descente de 18vh. Les trois pages et le portail. Seconde v800,
+Première v527, Terminale v583.
+
+Puis « la guirlande, quand on commence un exercice, avec un énoncé qui
+s'affiche, ne doit plus clignoter » (même jour) : une règle CSS,
+`body:has(.screen.on .enonce) .noel-guirlande::before/::after{animation:none}`.
+Les deux couches d'ampoules restent alors allumées. Elle ne demande rien à
+`show()` ni aux exercices : dès que l'écran ouvert contient un énoncé, la
+guirlande s'arrête, et sur un menu ou un écran sans énoncé elle reprend.
+Éprouvé dans Chromium sur les trois pages : `nl-clignote` au menu, `none` sur un
+exercice, `nl-clignote` de nouveau sur un écran sans énoncé. Le portail n'a pas
+d'exercice : il n'est pas touché. Mêmes numéros (une seule PR avec l'étoile).
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
