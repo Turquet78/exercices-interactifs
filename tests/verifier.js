@@ -4815,6 +4815,7 @@ function exercices(suite){
     reduireProduit(w, P);
     developperDistributivite(w, P);
     developperDouble(w, P);
+    distributiviteBulleSoutien(w);
     developperDoubleNu(w, P);
     vraiFauxCalcul(w, P);
     valeurExpression(w, P);
@@ -28958,6 +28959,67 @@ function developperSigneMoinsNu(w, P){
     /* le 7.15 garde son schéma et ses cases de facteur */
     currentTestId='developper-signe-moins'; startDvm();
     if(test.kind!=='dvm' || test.maxScore!==48 || !document.getElementById('dvm-f-0-1') || !document.querySelector('#dvmHost .dvl-bul')) vus.push('le 7.15 a perdu son schéma ('+test.kind+', barème '+test.maxScore+')');
+    return vus.join(' | ');
+  })()`, v => v === '', undefined);
+}
+/* La bulle d'aide du soutien des 7.9, 7.10, 7.11 et 7.17 (Seconde, décembre
+   2026 : « proposer de l'aide pour les multiplications ou pour les sommes de
+   nombres relatifs, comme dans le 6.3 en Première ») : au focus d'un résultat
+   de produit, la règle des signes ; au focus d'un terme de la forme réduite
+   qui regroupe deux résultats, la somme de deux relatifs, sur les nombres que
+   l'élève a écrits, et ses deux cases écrivent le terme dans la case. Les
+   réponses sont écrites ICI à la main, sur (4x − 3)(2x − 5) et
+   3(2x − 1) − 2(4x − 5). */
+function distributiviteBulleSoutien(w){
+  const nom = 'distributivité (7.9, 7.10, 7.11, 7.17) : en soutien, une bulle d’aide facultative pour le produit et pour la somme de deux relatifs';
+  const present = evaluer(w, "typeof dvgpOuvrir==='function' && typeof startDvd==='function' && typeof startDvl==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas la bulle d\'aide de la distributivité'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], M=function(c,d){ return {c:c, d:d}; };
+    const bulle=function(){ const b=document.getElementById('dvgp'); return b ? b.textContent.replace(/\\s+/g,' ') : null; };
+    const foc=function(id){ const el=document.getElementById(id); if(!el){ vus.push(id+' absente'); return; } el.focus(); el.dispatchEvent(new Event('focus')); };
+    const remplir=function(id, v){ const el=document.getElementById(id); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); };
+    currentEleve={id:'e-controle',prenom:'Contrôle'}; currentDM=null;
+    /* ---- 7.10, en soutien */
+    currentMode='soutien'; currentTestId='developper-double'; startDvd();
+    test.questions[1]={forme:'B', f1:[M(4,1),M(-3,0)], f2:[M(2,1),M(-5,0)]}; test.idx=1; renderDvdTest();
+    foc('dvd-t-1'); let b=bulle();
+    if(!b || !/Règle des signes d’un produit/.test(b) || /x × x/.test(b)) vus.push('7.10, résultat d’un produit : '+b);
+    foc('dvd-r-1'); b=bulle();
+    if(!b || !/Écris d’abord les résultats des produits/.test(b)) vus.push('7.10, forme réduite sans les résultats : '+b);
+    ['8x²','-20x','-6x','+15'].forEach(function(v,i){ document.getElementById('dvd-t-'+i).value=v; });
+    foc('dvd-r-0'); if(bulle()!==null) vus.push('7.10, le terme en x² (rien à calculer) ouvre une bulle');
+    foc('dvd-r-1'); b=bulle();
+    if(!b || !/signes sont les mêmes/.test(b) || !/20 \\+ 6/.test(b)) vus.push('7.10, la somme −20x − 6x : '+b);
+    else {
+      remplir('dvgpN','26'); const s=document.getElementById('dvgpS'); s.value='-'; s.dispatchEvent(new Event('change'));
+      const r=document.getElementById('dvd-r-1');
+      if(r.value!=='−26x' || !r.classList.contains('ok')) vus.push('7.10, la bulle écrit « '+r.value+' » ('+r.className+') au lieu de −26x juste');
+    }
+    checkDvdAnswer(); if(bulle()!==null) vus.push('7.10, la bulle reste ouverte après « Vérifier »');
+    /* ---- en entraînement : jamais de bulle */
+    currentMode='train'; startDvd(); test.idx=1; renderDvdTest(); foc('dvd-t-1');
+    if(bulle()!==null) vus.push('une bulle s’ouvre en entraînement');
+    /* ---- 7.9, page E : x × x = x² */
+    currentMode='soutien'; currentTestId='developper-distributivite'; startDvl();
+    test.questions[4]={forme:'E', prods:[{k:M(3,1), a:M(2,1), b:M(-5,0)}]}; test.idx=4; renderDvlTest();
+    document.getElementById('dvl-f-0-1').value='3x'; document.getElementById('dvl-f-0-2').value='2x';
+    foc('dvl-t-0'); b=bulle();
+    if(!b || !/Règle des signes/.test(b) || !/x × x = x²/.test(b)) vus.push('7.9, 3x × 2x : '+b);
+    /* ---- 7.17, page F, l'ordre libre : la case prend la somme qui reste */
+    currentTestId='developper-distributivite-nu'; startDvl('dvo');
+    test.questions[5]={forme:'F', prods:[{k:M(3,0), a:M(2,1), b:M(-1,0)}, {k:M(-2,0), a:M(4,1), b:M(-5,0)}]}; test.idx=5; renderDvlTest();
+    ['+10','6x','-8x','-3'].forEach(function(v,i){ document.getElementById('dvo-t-'+i).value=v; });
+    foc('dvo-r-0'); b=bulle();
+    if(!b || !/signes sont différents/.test(b) || !/8 − 6/.test(b)) vus.push('7.17, la somme des x (6x − 8x) : '+b);
+    foc('dvo-r-1'); b=bulle();
+    if(!b || !/10 − 3/.test(b)) vus.push('7.17, la seconde case, la somme des nombres (10 − 3) : '+b);
+    foc('dvo-r-0'); document.getElementById('dvo-r-0').value='7';
+    foc('dvo-r-1'); b=bulle();
+    if(!b || !/8 − 6/.test(b)) vus.push('7.17, le nombre écrit en premier : la seconde case attend la somme des x, pas : '+b);
+    else { remplir('dvgpN','2'); const s=document.getElementById('dvgpS'); s.value='-'; s.dispatchEvent(new Event('change'));
+      if(document.getElementById('dvo-r-1').value!=='−2x') vus.push('7.17, la bulle écrit « '+document.getElementById('dvo-r-1').value+' » au lieu de −2x'); }
+    currentMode='train';
     return vus.join(' | ');
   })()`, v => v === '', undefined);
 }
