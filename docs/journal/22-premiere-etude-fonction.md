@@ -1008,3 +1008,14 @@ y ajouter.
 
 Les commentaires du code recopié parlent des numéros de la Première : le 6.n
 de là-bas est le 12.n d'ici.
+
+**Ce que l'action a trouvé, et qui ne se voyait pas à la copie.** Deux
+contrôles du banc navigateur ont rougi sur la PR : (1) le 12.2 et le 12.3
+gardaient les parenthèses de texte autour de leurs cases (`#ima-fx`,
+`#trd-x1`) — la Première les dispense comme exercices antérieurs à la règle,
+mais en Seconde ce sont des exercices NEUFS : elles sont passées en
+`.par-case`, sans rien ajouter à `parenthesesCases.anterieurs` ; (2) la touche
+x de l'équation du 12.5 n'arrivait pas au clavier : `buildKbTerm` de la Seconde
+ignorait les touches de `kbVarsFor` (qui rendait toujours `[]`). La ligne de
+la Première qui les pose en tête du clavier A est portée ; ailleurs,
+`kbVarsFor` rend toujours `[]`, rien ne change.

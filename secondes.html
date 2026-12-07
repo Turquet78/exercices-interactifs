@@ -96612,7 +96612,7 @@ function renderIma(){
   if(q.x0!=null){
     /* UNE ligne (demande de Turquet) : « L'image de X est : … qui signifie que : f( … ) = … » */
     h+='<div class="img-line ima-ligne"><span class="ima-contenu">L’image de '+X+' est : '+inp('ima-c','', 'l’image de '+X)
-      +(q.sig ? ' <span class="ima-signifie">qui signifie que :</span> <i>f</i> ( '+inp('ima-fx','sm','le nombre de départ')+' ) = '+inp('ima-fv','sm','son image') : '')+'</span></div>';
+      +(q.sig ? ' <span class="ima-signifie">qui signifie que :</span> <i>f</i> <span class="par-case">(</span>'+inp('ima-fx','sm','le nombre de départ')+'<span class="par-case">)</span> = '+inp('ima-fv','sm','son image') : '')+'</span></div>';
   }
   if(q.y0!=null){
     /* UNE ligne (demande de Turquet) : « Les antécédents de Y sont … et … qui signifie que : f( … ) = f( … ) = … » */
@@ -97193,7 +97193,7 @@ function renderTrd(){
   h+='<div class="trd-partie"><div class="trd-titre">1. Calcule les images de '+trdNb(q.x1)+' et de '+trdNb(q.x2)+'.</div>'+trdPouceHTML(1)+'<div class="trd-images">';
   [[q.x1,'1'],[q.x2,'2']].forEach(function(c){
     h+='<div class="trd-calc">'
-      +'<span class="trd-g">'+fx(c[0])+'</span><span class="trd-eg">=</span><span class="trd-dr">'+trdNb(q.a)+' × ( '+trdIn('trd-x'+c[1],'le nombre à remplacer dans f ('+trdNb(c[0])+')','sm')+' )'+bSig+'</span>'
+      +'<span class="trd-g">'+fx(c[0])+'</span><span class="trd-eg">=</span><span class="trd-dr">'+trdNb(q.a)+' × <span class="par-case">(</span>'+trdIn('trd-x'+c[1],'le nombre à remplacer dans f ('+trdNb(c[0])+')','sm')+'<span class="par-case">)</span>'+bSig+'</span>'
       +'<span class="trd-g"></span><span class="trd-eg">=</span><span class="trd-dr">'+trdIn('trd-p'+c[1],'le produit '+trdNb(q.a)+' × '+trdNb(c[0])+' calculé')+bSig+'</span>'
       +'<span class="trd-g"></span><span class="trd-eg">=</span><span class="trd-dr">'+trdIn('trd-y'+c[1],'la valeur de f ('+trdNb(c[0])+')')+'</span>'
       +'</div>';
@@ -104740,6 +104740,11 @@ function buildKbTerm(vars, compact, portrait, lettres){
      de la Terminale : « la lettre g n'est pas sur son clavier »), et chaque
      lettre a sa majuscule sous ⇧. */
   const dispo = formeA();
+  /* les touches de l'exercice (kbVarsFor) : une rangée en tête du clavier A,
+     la même dans chaque forme — portée de la Première avec le thème 12 (la
+     touche x de l'équation du 12.5 et du 12.8) ; partout ailleurs, kbVarsFor
+     rend [] et rien ne change */
+  if(vars && vars.length && dispo && dispo.layers && dispo.layers[0]) dispo.layers[0].rows.unshift(vars.slice());
   if(!lettres || !dispo || !dispo.layers || !dispo.layers.length) return dispo;
   const A = dispo.layers[0];
   const estCmd = (k, c) => k && Array.isArray(k.command) && k.command.indexOf(c) >= 0;
