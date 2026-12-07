@@ -1107,3 +1107,43 @@ graine), chaque case fausse remplie de la correction que la page avait
 écrite, une seule à l'opposé : l'indice doit venir, et la case remise au
 bon signe, la copie est juste. Un exercice où la porte ne s'applique pas
 est compté hors champ ; une reconnaissance manquée est listée.
+
+**La photo prise avec le téléphone arrive sur l'ordinateur — à côté de TOUT dépôt d'image (décembre 2026).**
+Demande de Turquet : l'élève travaille sur l'ordinateur, mais c'est son
+téléphone qui prend une photo nette ; il ne doit pas avoir à s'y connecter.
+`#photo-telephone` (fin de fichier, les trois niveaux, rien à déclarer) pose un
+bouton « 📱 Prendre la photo avec mon téléphone » juste après CHAQUE
+`<input type="file" accept="image/…">` de la page, y compris ceux qui naissent
+plus tard (un `MutationObserver`) : aujourd'hui la copie d'écran d'un
+signalement (trois niveaux) et la photo de rédaction de la Terminale. Sur un
+écran tactile (`pointer:coarse`) le bouton se cache : l'appareil photo est
+déjà là.
+
+Le clic demande à Supabase une **adresse de dépôt signée**
+(`createSignedUploadUrl`) pour un fichier du dossier `auth.uid()` du bucket
+privé « photos_telephone » (migration 012), et l'affiche en **QR code**
+(`qrcode-generator@1.4.4`, chargé au premier clic, servi au banc depuis
+`node_modules`). Le QR code mène à `photo.html` (racine du dépôt, commune aux
+trois niveaux) avec l'adresse et la clé publique dans le FRAGMENT — jamais
+envoyé au serveur des pages. Le téléphone, sans compte, prend la photo, la
+réduit (1600 px, JPEG) et la dépose par un `PUT` sur l'adresse signée — une
+seule fois. L'ordinateur guette (`list`, toutes les 2,5 s, 15 min au plus),
+récupère (`download`), EFFACE (`remove`), puis pose le fichier dans la case
+(`DataTransfer`, évènement `change`) : chaque exercice le reçoit par son chemin
+habituel, sans savoir d'où il vient. Le dossier est vidé à chaque ouverture —
+une photo arrivée après « Annuler » ne traîne pas plus loin que la suivante.
+
+Le QR code porte ~590 caractères (le jeton signé de Supabase est un JWT) :
+dense, mais relu à l'identique par un décodeur (jsQR) sur une capture à
+l'échelle 1, à 270 px ; il s'affiche à 300 px.
+
+Banc : section « 7 bis » du banc navigateur, qui joue LES DEUX appareils — le
+QR code et son lien, le chemin dans le dossier du compte, `photo.html` sans
+adresse valable (qui le dit), le `PUT` réellement émis par le téléphone (JPEG,
+clé publique, réduit à 1600 px), son corps remis au double
+(`__faux.deposerSigne`), l'arrivée dans l'aperçu du signalement sans aucun
+geste, l'effacement, « Annuler ». Un piège de banc s'y est montré au premier
+essai : `goto` vers la même page avec un autre fragment ne la RECHARGE pas —
+son script ne relisait jamais l'adresse, et le téléphone disait « Ce lien ne
+fonctionne pas » ; le banc ouvre une page neuve. Hors banc : la migration
+(schéma `storage`) et le premier dépôt sur le vrai Supabase.

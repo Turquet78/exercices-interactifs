@@ -971,6 +971,44 @@ select tablename, policyname, cmd from pg_policies
  where policyname like 'p_signalements%' order by 1, 2;
 ```
 
+## 3 duodecies. La photo prise avec le téléphone arrive sur l'ordinateur (1 min)
+
+Collez **`migrations/012_photo_depuis_le_telephone.sql`** dans l'éditeur SQL
+et exécutez-le. **Collez le fichier ENTIER.** Le dernier tableau affiché doit
+dire « Migration 012 en place : bucket « photos_telephone » privé,
+3 politiques ».
+
+Demande de Turquet (décembre 2026) : à côté de chaque dépôt d'image (copie
+d'écran d'un signalement aux trois niveaux, photo de rédaction en Terminale),
+l'ordinateur propose **« 📱 Prendre la photo avec mon téléphone »**. Un QR
+code s'affiche ; le téléphone le scanne et ouvre `photo.html` **sans se
+connecter** ; la photo apparaît sur l'ordinateur, puis est effacée du
+stockage.
+
+**À jouer AVANT la mise en ligne.** Sans elle, le bouton répond « Le serveur
+n'a pas préparé l'envoi » : rien ne casse, mais rien ne marche.
+
+### Ce qu'elle pose
+
+- un bucket **« photos_telephone », privé**, 5 Mo par fichier, images seules ;
+- trois politiques (dépôt, lecture, suppression) pour tout compte connecté,
+  **dans son propre dossier** — le premier segment du chemin est son
+  `auth.uid()`. Le dépôt sert à SIGNER l'adresse que porte le QR code : le
+  téléphone dépose ensuite sans compte, un fichier, à cet endroit-là, pendant
+  au plus 2 heures (durée fixée par Supabase).
+
+Une photo arrivée après la fermeture de la fenêtre du QR code est effacée à
+la prochaine ouverture du même compte.
+
+### Ce que le banc voit
+
+`npm run test:navigateur` (section « 7 bis ») joue les deux appareils sur le
+double de Supabase : le QR code, la page du téléphone, la requête de dépôt
+réellement envoyée, l'arrivée sur l'ordinateur, l'effacement. **La migration
+elle-même ne se joue dans aucun banc** (schéma `storage`, comme les 005 à 007),
+ni le dépôt sur le vrai Supabase : le premier essai réel est à faire à la main,
+un ordinateur et un téléphone.
+
 ---
 
 ## 4. Vous déclarer professeur (1 min)
