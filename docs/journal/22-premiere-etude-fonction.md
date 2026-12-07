@@ -966,7 +966,7 @@ f(x) décalé le touchait. Mesuré dans Chromium sur les sept questions, à 1500
 à 390 px : centre du x et centre de la case au pixel près. Le coup de pouce
 des 6.8 et 6.9 dessine par le même `isdSchema`.
 
-## Le thème copié en Seconde — thème 12 « Étude de fonction » (décembre 2026, Seconde v796)
+## Le thème copié en Seconde — thème 12 « Étude de fonction » (décembre 2026, Seconde v797)
 
 **La demande** (Turquet, décembre 2026) : « copier le thème étude de fonction
 de première en seconde ». Les neuf exercices passent en Seconde dans le même
