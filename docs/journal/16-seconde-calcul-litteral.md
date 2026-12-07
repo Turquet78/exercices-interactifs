@@ -1438,3 +1438,52 @@ en Seconde leur place (numéro, thème, tables) ; en Première, le profil porte
 `relatifsPortes.numeros` et ces fonctions vérifient le numéro 1.2.x à la
 place. `pauseReprise.horsAtteinte` nomme `bonhomme-deplacer` et
 `bonhomme-schema`, pour les mêmes raisons qu'en Seconde.
+
+## En soutien, une bulle d'aide pour le produit et pour la somme de deux relatifs — 7.9, 7.10, 7.11, 7.17 (Seconde v799)
+
+**La demande** (Turquet, décembre 2026) : « en seconde, pour les exercices sur
+la distributivité simple et double avec les étapes sous forme de case, dans le
+mode soutien proposer de l'aide pour les multiplications ou pour les sommes de
+nombres relatifs, comme dans le 6.3 en Première ».
+
+**C'est la bulle du 6.3 de la Première** (`trdGpOuvrir`, journal 22), portée
+sur les quatre exercices à cases du développement — 7.9 et 7.17 (simple), 7.10
+et 7.11 (double) —, dans un module commun (`dvgpOuvrir`, kinds `dvl`, `dvo`,
+`dvd`, `dvn`). En soutien seulement, jamais sur un écran verrouillé ni sur une
+case déjà validée, la case d'un CALCUL qui prend le focus (ou le clic) ouvre
+une petite bulle « Aide facultative » à côté du schéma, flèche tournée vers la
+case :
+· **le résultat d'un produit** (`…-t-i`) : la règle des signes d'un produit,
+  en une colonne, les signes en grand — rien d'autre, comme au 6.3 —, et
+  « x × x = x² » quand les deux facteurs ÉCRITS par l'élève portent un x ;
+· **un terme de la forme réduite qui regroupe deux résultats** (`…-r-m`) :
+  « les signes sont différents, donc on fait la soustraction grand − petit = …
+  et on prend le signe du plus fort », ou « les signes sont les mêmes, donc on
+  additionne … et on garde le même signe », sur les termes que l'élève a écrits
+  sous les produits (tant qu'ils manquent : « Écris d'abord les résultats des
+  produits »). Ses deux cases (le nombre, le signe) écrivent le terme dans la
+  case — son x et son « + » compris quand il suit un autre terme —, qui se juge
+  comme si l'élève l'avait tapé.
+Un terme de la forme réduite qui n'est qu'un résultat recopié (le x² et le
+nombre du 7.10) n'ouvre rien : il n'y a pas de calcul. Là où l'ordre est libre
+(7.9 page F, 7.11, 7.17), une case prend la somme qu'aucune autre case de la
+forme réduite n'a encore écrite ; vide de tout, elle prend celle de sa place.
+
+**Elle ne cache pas le calcul** (la règle du 6.3) : le schéma est mesuré par
+ce qu'il écrit (l'expression de départ et ses cases), la bulle se pose à
+droite, à gauche, dessous, sinon dessus. Elle vit sur `<body>`, n'existe que
+pendant son ouverture (aucun banc qui parcourt les cases ne la voit, la pause
+ne la lit pas), porte `data-bulle-aide`, se ferme au premier geste ailleurs
+(une case restée rouge retrouve alors « Comprendre mon erreur »), à Échap, à
+la croix, au redessin et à « Vérifier ».
+
+**Le contrôle** (`tests/verifier.js`, « distributivité (7.9, 7.10, 7.11,
+7.17) : en soutien, une bulle d'aide facultative… ») sur (4x − 3)(2x − 5) et
+3(2x − 1) − 2(4x − 5), réponses écrites à la main : la règle des signes au
+7.10, la consigne quand les résultats manquent, rien sur le x², « 20 + 6 »
+pour −20x − 6x et la bulle qui écrit −26x, juste ; fermée après « Vérifier » ;
+rien en entraînement ; « x × x = x² » pour 3x × 2x au 7.9 ; au 7.17, la somme
+des x puis celle des nombres, et la somme des x quand le nombre a été écrit en
+premier. Éprouvé par sabotage (la bulle de la somme coupée : quatre bords
+rouges). Essai dans Chromium : captures du 7.10 (bulle au-dessus du schéma,
+trop large pour ses côtés) et du 7.9 page E (à droite).
