@@ -5451,7 +5451,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=586;
+const APP_VERSION=587;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23141,8 +23141,9 @@ function lncConseilCtx(){
        que la ligne annonce, sur I (lnwJugerLigne : calculé en cinq points de I,
        une dérivée (E)′ par différence centrée). Une formule à lettres
        ((ln u)′ = u′/u) n'est pas jugée. La partie est faite quand une ligne
-       juste de f′(x) finit sur UNE fraction au numérateur développé et réduit
-       (lnwFracFinale).
+       juste de f′(x) finit sur une écriture SIMPLIFIÉE (lnwFormeSimple) : UNE
+       fraction au numérateur développé et réduit (lnwFracFinale), ou toute
+       autre forme simplifiée — numérateur factorisé, somme réduite.
    2 — le tableau, CONSTRUIT par l'élève (lnwTab*) : il choisit le nombre de
        valeurs de x et le nombre de facteurs, écrit les valeurs de x, chaque
        facteur de f′(x) (champ MathLive), les signes et les 0 en touchant les
@@ -23260,6 +23261,53 @@ function lnwPolyDev(n){
   return D.every(d=>d!=null) && new Set(D).size===D.length;
 }
 function lnwFracFinale(n){ let t=n; while(t && t.t==='neg') t=t.a; return !!t && t.t==='/' && lnwPolyDev(t.a) && lnwAX(t.b); }
+/* une écriture SIMPLIFIÉE de f′(x), quelle que soit sa forme (demande de Turquet,
+   décembre 2026 : « accepter toutes les dérivées correctes qui ont un résultat
+   simplifié, même si ce n'est pas la forme demandée ») :
+   • un quotient (ou un produit) de facteurs simples — nombres, polynômes
+     développés et réduits, puissances de ceux-ci : (−x² − x + 6)/(4x + 6),
+     −(x − 2)(x + 3)/(2(2x + 3)), ½ × (x − 2)(x + 3)/(2x + 3)… ;
+   • ou une somme réduite : au plus un monôme par degré et au plus UN terme à
+     x au dénominateur, chacun de la forme ci-dessus : 2/(2x + 3) − x/2.
+   Un numérateur encore à développer (2·2 − x(2x + 3)), deux fractions à x au
+   dénominateur, deux termes de même degré ne sont pas simplifiés. */
+function lnwFacteurSimple(m){
+  if(!m) return false;
+  if(m.t==='n') return true;
+  if(m.t==='^') return m.b.t==='n' && lnwPolyDev(m.a);
+  return lnwPolyDev(m);
+}
+function lnwQuotientSimple(n){
+  const num=[], den=[]; let bon=true;
+  (function cas(m, haut){ if(!m||!bon) return;
+    if(m.t==='neg'){ cas(m.a, haut); return; }
+    if(m.t==='*'){ cas(m.a, haut); cas(m.b, haut); return; }
+    if(m.t==='/'){ cas(m.a, haut); cas(m.b, !haut); return; }
+    if(!lnwFacteurSimple(m)){ bon=false; return; }
+    (haut?num:den).push(m); })(n, true);
+  if(!bon) return null;
+  /* un seul nombre de chaque côté : 2 × 3 n'est pas fini de calculer */
+  if(num.filter(m=>m.t==='n').length>1 || den.filter(m=>m.t==='n').length>1) return null;
+  return {denX:den.some(lnwAX)};
+}
+function lnwFormeSimple(n){
+  if(!n || !lnwAX(n)) return false;
+  if(lnwFracFinale(n)) return true;
+  const T=[]; let bon=true;
+  (function plat(m){ if(m.t==='+'||m.t==='-'){ plat(m.a); plat(m.b); }
+    else if(m.t==='neg' && (m.a.t==='+'||m.a.t==='-')) bon=false; else T.push(m); })(n);
+  if(!bon) return false;
+  const degres=[]; let fractions=0;
+  for(const t of T){
+    const d=lnwDeg(t);
+    if(d!=null){ degres.push(d); continue; }
+    const q=lnwQuotientSimple(t);
+    if(!q) return false;
+    if(q.denX) fractions++;
+    else if(T.length>1) return false;   /* un produit à développer au milieu d'une somme */
+  }
+  return fractions<=1 && new Set(degres).size===degres.length;
+}
 /* une valeur EXACTE et finie : aucun x, chaque ln porte un nombre (ou une fraction de nombres) différent de 1 */
 function lnwExacte(n){
   let bon=true;
@@ -23272,7 +23320,7 @@ function lnwExacte(n){
 }
 function lnwJugerP1(A){
   const R=lnwJugerFeuille('p1',A), ecrites=R.filter(r=>r.etat!=='vide');
-  const fini=R.some(r=>r.etat==='ok' && r.dernier && (r.cible.k==='fp' || lnwPoints(A).every(x=>lnwEgal(r.cible.fn(x),A.fp(x)))) && lnwFracFinale(r.dernier));
+  const fini=R.some(r=>r.etat==='ok' && r.dernier && (r.cible.k==='fp' || lnwPoints(A).every(x=>lnwEgal(r.cible.fn(x),A.fp(x)))) && lnwFormeSimple(r.dernier));
   const faux=R.filter(r=>r.etat==='bad').length;
   return {R:R, vide:!ecrites.length, ok:fini && !faux, fini:fini, faux:faux};
 }
@@ -23488,7 +23536,7 @@ function lnwPhotoRef(cle){
   if(cle==='p1') return {enonce:tete+'Question 1 : démontrer que, pour tout x de I, f′(x) = ('+lncNPlain(A)+')/('+D+').',
     ref:'(ln('+U+'))′ = '+numFmt(A.a)+'/('+U+') ; ('+sgn+' x²/'+(2*A.Q)+')′ = '+sgn+' x/'+A.Q+'\nf′(x) = '+numFmt(A.a)+'/('+U+') '+sgn+' x/'+A.Q
       +' = ('+numFmt(A.a)+' × '+A.Q+')/(('+U+') × '+A.Q+') '+sgn+' (x('+U+'))/('+A.Q+'('+U+')) = ('+lncNPlain(A)+')/('+D+')'
-      +'\nRÈGLES : l’élève peut sauter des étapes ; toute écriture égale est juste ; la dernière ligne est la fraction de l’énoncé, numérateur développé et réduit.'};
+      +'\nRÈGLES : l’élève peut sauter des étapes ; toute écriture égale est juste ; la dernière ligne est une écriture SIMPLIFIÉE de f′(x) — la fraction de l’énoncé, ou toute autre forme simplifiée et égale (numérateur factorisé, somme réduite).'};
   if(cle==='p2'){ const T=lncTab(q), xs=lnwXAttendus(A).map(v=>v===Infinity?'+∞':(v===-Infinity?'−∞':numFmt(v)));
     return {enonce:tete+'Question 2 : dresser le tableau de signes de f′(x) = ('+lncNPlain(A)+')/('+D+') et de variations de f sur I, en plaçant les facteurs de f′(x) dans le tableau.',
       ref:'Tableau attendu — ligne de x : '+xs.join(' | ')+' ; signe de '+lncNPlain(A)+' : '+T.lignes[0].s.join(' 0 ')+' ; signe de '+D+' : '+T.lignes[1].s.join(' | ')
@@ -23584,7 +23632,7 @@ function lnwRemP1(J){
   if(J.vide || J.ok) return '';
   const i=J.R.findIndex(r=>r.etat==='bad');
   if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.';
-  return 'Tes lignes sont justes ; termine par <i>f</i> ′(<i>x</i>) = une seule fraction, au numérateur <b>développé et réduit</b>.';
+  return 'Tes lignes sont justes ; termine par <i>f</i> ′(<i>x</i>) = une écriture <b>simplifiée</b> : par exemple une seule fraction, au numérateur <b>développé et réduit</b> (ou factorisé).';
 }
 function lnwRemP3(J, A){
   if(J.vide || J.ok) return '';

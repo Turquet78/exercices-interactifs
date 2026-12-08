@@ -1194,3 +1194,24 @@ ligne et sa flèche en rouge, ses corrections en vert (feuille et tableau),
 feuille de la question 1, un tableau 4 × 1 posé à l'écran.
 **Ce qu'aucun banc ne voit** : la lecture réelle d'un tableau dessiné à la
 main par le modèle — qu'il écrive bien la ligne JSON.
+
+### Toute dérivée juste et simplifiée finit la question 1 (v587)
+
+Demande de Turquet (décembre 2026) : « dans le 9.1.7, accepter toutes les
+dérivées correctes qui ont un résultat simplifié, même si ce n'est pas la forme
+demandée par l'exercice ». La question 1 n'exigeait plus seulement UNE fraction
+au numérateur développé (`lnwFracFinale`) : `lnwFormeSimple` accepte aussi
+* un quotient ou un produit de facteurs simples — nombres, polynômes développés
+  et réduits, leurs puissances : −(x − 2)(x + 1)/(2(x − 1)), ½ × (2 − x)(x + 1)/(x − 1) ;
+* une somme réduite : au plus un monôme par degré, au plus UN terme à x au
+  dénominateur : 1/(x − 1) − x/2.
+Restent non finies : un numérateur encore à développer (2 − x(x − 1)), deux
+fractions à x au dénominateur, deux termes de même degré, 2 × 2 non calculé.
+La justesse, elle, ne change pas : chaque ligne est toujours calculée en cinq
+points de I. La remarque « termine par… » et la consigne du modèle (photo)
+disent « une écriture simplifiée ».
+
+**Essayé dans Chromium** : dix écritures jugées par `lnwFormeSimple` (six
+simplifiées acceptées, quatre refusées), puis l'exercice ouvert, une ligne
+f′(x) = (x + 3)(x + 1)/(3(x + 4)) écrite dans la feuille : la question 1 est
+juste, la feuille bleue ; un numérateur au signe faux reste rouge.
