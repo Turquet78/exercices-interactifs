@@ -1708,4 +1708,4 @@ ovale ; la seconde feuille est ôtée. Puis « mets-le droit verticalement »,
 celui des exercices, et le contrôle des dessins y voudrait un dossier par
 niveau —, jamais une image en base64 (le contrôle universel l'interdit). Les
 trois boîtes passent à 70 × 96, 61 × 84, 66 × 90, le rapport de l'image.
-Seconde v809, Première v535, Terminale v594.
+Seconde v810, Première v536, Terminale v594.
