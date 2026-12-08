@@ -1183,6 +1183,11 @@ orangé (plaques, dégradé du fond, ombres, sillons, reflets) donnaient une
 tomate ; chaque couleur a donc été menée à MI-CHEMIN entre le rose d'avant et
 ce rouge orangé (moyenne composante par composante), ce qui garde le fruit
 rose-orangé.
+Puis « plus rouge et plus allongé » : dans chaque teinte du fruit, le vert et
+le bleu ramenés au plus petit des deux — ce qui ôte le rose (bleu en trop) et
+l'orange (vert en trop) sans toucher au rouge ; la tige et les feuilles gardent
+leurs couleurs. Demi-hauteur 50 au lieu de 46 ; la tige, les feuilles et l'ombre
+du creux remontent de 3,5. 127 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
