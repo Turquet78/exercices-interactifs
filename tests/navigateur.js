@@ -22173,7 +22173,17 @@ if(require.main === module) (async () => {
         await s.page.waitForTimeout(300);
         const cls = id => s.page.evaluate(id => { const e = document.getElementById(id); return e ? ['ok','bad'].filter(c => e.classList.contains(c)).join(',') : 'absente'; }, id);
         let pendant = null, apres = null, ligne2 = false, ligne3 = false, toucheX = false, souci = '';
+        let chaine = '', chaineCls = '', chaineFin = null;
         try{
+          /* LE CALCUL ET SON RÉSULTAT DANS UNE SEULE CASE (Turquet, décembre
+             2026, 12.8 de la Seconde) : « 2*-3+1=-5 » tapé d'une traite à la
+             première ligne de l'image est juste, et le calcul est fini. */
+          chaine = await s.page.evaluate(() => { const q = test.questions[test.idx]; return q.a + '*' + q.x1 + (q.b < 0 ? '' : '+') + q.b + '=' + trdF(q, q.x1); });
+          await s.page.click('#trd-l-i1-0'); await s.page.waitForTimeout(200);
+          await s.page.keyboard.type(chaine, { delay: 40 });
+          await s.page.click('#trd-l-i2-0'); await s.page.waitForTimeout(400);
+          chaineCls = await cls('trd-l-i1-0');
+          chaineFin = await s.page.evaluate(() => { const r = trdLibreSubs(test.questions[test.idx]).find(x => x.id === 'trd-l-i1-fin'); return r ? r.ok : null; });
           /* le geste de la capture de Turquet : « x » à gauche, puis à droite
              la chaîne « (k − b)/a = » pas encore finie — et la case « x »
              rougissait. Finie (« = xk »), la chaîne dans UNE case est juste. */
@@ -22203,6 +22213,8 @@ if(require.main === module) (async () => {
           await s.page.waitForTimeout(500);
           ligne3 = await s.page.evaluate(() => !!document.getElementById('trd-l-eq-2-g'));
         }catch(e){ souci = e.message; }
+        verifier('au 6.5, « calcul = résultat » écrit d\'une traite dans la case d\'une image est juste, et le calcul est fini',
+          chaineCls === 'ok' && chaineFin === true, souci || '« ' + chaine + ' » : classes « ' + chaineCls + ' », fin ' + chaineFin);
         verifier('au 6.5, le clavier mathématique installé porte la touche « x »', toucheX, souci || 'aucune touche x dans mathVirtualKeyboard.layouts');
         verifier('au 6.5, en soutien, la case « x » ne rougit pas pendant que l\'élève écrit le membre de droite',
           pendant === '', souci || 'classes de la case de gauche pendant la frappe à droite : « ' + pendant + ' »');
@@ -22211,6 +22223,31 @@ if(require.main === module) (async () => {
         verifier('au 6.5, la touche ⏎ du clavier à l\'écran (commit) ouvre la ligne suivante',
           ligne3, souci || 'aucune ligne 3 après le commit');
         verifier('l\'équation du 6.5 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+    /* Et la même règle sur les cases de l'arbre pondéré de la Terminale
+       (6.1.4 {arbre-probabilites-bac}) : « 1 − p = q » dans une case est juste
+       si chaque maillon vaut la probabilité attendue, faux sinon. */
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['arbre-probabilites-bac'] && typeof apcJugeCase === 'function');
+      if(!present){
+        ignorer('dans une case de l\'arbre pondéré, « calcul = résultat » est juste si chaque maillon l\'est', 'ce niveau n\'a pas le 6.1.4 (Terminale)');
+      } else {
+        await connecter(s.page);
+        await s.page.evaluate(() => openTest('arbre-probabilites-bac'));
+        await s.page.waitForTimeout(300);
+        await s.page.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await s.page.waitForTimeout(900);
+        const R = await s.page.evaluate(() => {
+          const q = test.questions[test.idx], v = APF_D(apcV(q)['nA']), w = 1 - v;
+          const n = x => String(Math.round(x * 1e6) / 1e6).replace('.', ',');
+          return { juste: apcJugeCase(q, 'nA', '1 − ' + n(w) + ' = ' + n(v)), faux: apcJugeCase(q, 'nA', '1 − ' + n(w) + ' = ' + n(v + 0.1)), seul: apcJugeCase(q, 'nA', n(v)) };
+        });
+        verifier('dans une case de l\'arbre pondéré, « calcul = résultat » est juste si chaque maillon l\'est, faux sinon',
+          R.juste === true && R.faux === false && R.seul === true, JSON.stringify(R));
+        verifier('l\'arbre pondéré ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }
