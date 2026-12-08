@@ -1262,7 +1262,7 @@ faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
 remarque apparaît après un vrai clic hors de la feuille, l'indice et la
 remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
 
-## La photo d'une rédaction vient du téléphone, au-dessus du champ (v589, décembre 2026)
+## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
 Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
 mettre le bouton prendre une photo avec le téléphone au-dessus du champ de
