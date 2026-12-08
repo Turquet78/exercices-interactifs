@@ -3258,13 +3258,12 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   /* pendant un exercice — un écran ouvert qui montre son énoncé —, la guirlande
      ne clignote plus : ses ampoules restent allumées et ne distraient pas
      l'élève (demande de Turquet, 7 décembre 2026) */
-  /* …et sur TOUT écran d'exercice (body.ecran-exo, posé par show()), même quand
-     l'énoncé n'a pas la classe .enonce ou s'écrit plus tard : « elle clignote
-     toujours… c'est le cas pour tous les exercices » (Seconde v802, 8 décembre
-     2026). Une règle À PART, sans :has() : un navigateur qui ne connaît pas
-     :has() (tablettes, versions anciennes) jette la règle ENTIÈRE dès qu'un
-     seul sélecteur de sa liste lui est inconnu — c'est ce qui laissait
-     clignoter la guirlande partout. */
+  /* …et sur TOUT écran d'exercice, par la classe body.ecran-exo que show()
+     pose : la plupart des exercices écrivent leur énoncé après le démarrage,
+     ou sans la classe .enonce — 208 écrans sur 282 en Seconde laissaient la
+     guirlande clignoter (« c'est le cas pour tous les exercices », v802,
+     8 décembre 2026). Une règle À PART, sans :has() : un navigateur qui ne
+     le connaît pas jetterait la règle entière. */
   body.ecran-exo .noel-guirlande::before,body.ecran-exo .noel-guirlande::after{animation:none}
   body:has(#scr-dmenonce.on) .noel-guirlande::before,body:has(#scr-dmenonce.on) .noel-guirlande::after{animation:none}
   body:not(.noel) .noel-guirlande{display:none}
