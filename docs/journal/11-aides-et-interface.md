@@ -1188,6 +1188,9 @@ le bleu ramenés au plus petit des deux — ce qui ôte le rose (bleu en trop) e
 l'orange (vert en trop) sans toucher au rouge ; la tige et les feuilles gardent
 leurs couleurs. Demi-hauteur 50 au lieu de 46 ; la tige, les feuilles et l'ombre
 du creux remontent de 3,5. 127 Ko.
+Puis « plus rouge » encore : le vert et le bleu de chaque teinte du fruit
+ramenés à 60 % de leur valeur — un rouge plus saturé, la lumière et les ombres
+gardées.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
