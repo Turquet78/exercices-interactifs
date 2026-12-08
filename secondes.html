@@ -6297,7 +6297,15 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   /* pendant un exercice — un écran ouvert qui montre son énoncé —, la guirlande
      ne clignote plus : ses ampoules restent allumées et ne distraient pas
      l'élève (demande de Turquet, 7 décembre 2026) */
-  body:has(.screen.on .enonce) .noel-guirlande::before,body:has(.screen.on .enonce) .noel-guirlande::after{animation:none}
+  /* …et sur TOUT écran d'exercice (body.plein-ecran, posé par show()), même quand
+     l'énoncé n'a pas la classe .enonce ou s'écrit plus tard : « elle clignote
+     toujours… c'est le cas pour tous les exercices » (Seconde v802, 8 décembre
+     2026). Une règle À PART, sans :has() : un navigateur qui ne connaît pas
+     :has() (tablettes, versions anciennes) jette la règle ENTIÈRE dès qu'un
+     seul sélecteur de sa liste lui est inconnu — c'est ce qui laissait
+     clignoter la guirlande partout. */
+  body.plein-ecran .noel-guirlande::before,body.plein-ecran .noel-guirlande::after{animation:none}
+  body:has(#scr-dmenonce.on) .noel-guirlande::before,body:has(#scr-dmenonce.on) .noel-guirlande::after{animation:none}
   body:not(.noel) .noel-guirlande{display:none}
   @media print{ .noel-guirlande{display:none} }
   /* sur un téléphone, la marge est trop étroite : la guirlande toucherait les cadres */
@@ -11345,7 +11353,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=802;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=803;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.

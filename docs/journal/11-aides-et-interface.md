@@ -1099,6 +1099,24 @@ guirlande s'arrête, et sur un menu ou un écran sans énoncé elle reprend.
 exercice, `nl-clignote` de nouveau sur un écran sans énoncé. Le portail n'a pas
 d'exercice : il n'est pas touché. Mêmes numéros (une seule PR avec l'étoile).
 
+**Puis « la guirlande clignote toujours… c'est le cas pour tous les
+exercices »** (Seconde v802, 8 décembre 2026). La règle était bien en ligne,
+et elle marchait dans Chromium. Mais le navigateur de Turquet ne connaît pas
+`:has()` (une tablette, ou une version ancienne). Ce n'est pas une règle
+perdue parmi d'autres : un navigateur qui ne comprend pas UN sélecteur d'une
+liste jette la règle ENTIÈRE. Le correctif ne s'appuie plus sur `:has()` :
+`body.plein-ecran` (Seconde, Première) et `body.ecran-exo` (Terminale), la
+classe que `show()` pose sur tout écran d'exercice, dans une règle à part.
+Ça couvre aussi les exercices dont l'énoncé n'a pas la classe `.enonce` ou
+s'écrit après le démarrage. L'écran `dmenonce` (Première, Terminale) garde
+sa règle `:has()`, isolée elle aussi. Éprouvé en simulant ce navigateur : dans
+Chromium, toutes les règles qui contiennent `:has()` retirées des feuilles de
+style, puis chaque écran d'exercice ouvert par `show()`. La v802 : 0 écran
+immobile sur 282 en Seconde, le défaut vu par Turquet. Le correctif : 282/282
+en Seconde, 75/75 en Première, 89/89 en Terminale. **Une règle de décor qui
+doit valoir partout ne s'appuie pas sur `:has()`, ou alors seule dans sa
+règle.** Seconde v803, Première v529, Terminale v586.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
