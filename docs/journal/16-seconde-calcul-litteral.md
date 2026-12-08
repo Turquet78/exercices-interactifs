@@ -505,7 +505,8 @@ produit (5000 séances simulées). `rpdGenItems(deja)` garde l'écriture de
 chaque produit tiré, sur les DEUX pages, et refait un tirage qui la répète :
 les quatre « ±x × ±x » de la séance prennent les quatre combinaisons de
 signes. Le contrôle de l'exercice relit les trente écritures de chaque
-séance (300 séances) ; l'ancien tirage le rougit à la première.
+séance (300 séances) ; rejouée sur l'ancien tirage, cette logique rougit
+près de 95 % des séances, dès la première.
 
 ## {developper-distributivite} — développer avec la distributivité (7.9, v513)
 
