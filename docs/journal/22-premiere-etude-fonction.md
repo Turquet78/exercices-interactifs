@@ -1020,7 +1020,7 @@ ignorait les touches de `kbVarsFor` (qui rendait toujours `[]`). La ligne de
 la Première qui les pose en tête du clavier A est portée ; ailleurs,
 `kbVarsFor` rend toujours `[]`, rien ne change.
 
-**Puis la note du 12.3 de la Seconde a compté les parties (décembre 2026, Seconde v803).**
+**Puis la note du 12.3 de la Seconde a compté les parties (décembre 2026, Seconde v804).**
 Constat de Turquet : « en seconde pour le 12.3, les élèves ont 0 pour des
 petites erreurs ». Trois questions par séance, chacune de 19 à 20 cases et un
 graphique, et un point seulement pour une question PARFAITE : le crédit
