@@ -1216,6 +1216,8 @@ Puis « des pics plus prononcés sur les bords » : le contour (qui sert aussi
 de masque aux plaques) passe de 150 points dentelés à ±1,6 % à 96 points
 alternés +5,5 % / −1,2 % — 48 pointes franches tout autour du fruit, que les
 plaques du bord épousent. 25 Ko.
+Puis « moins de pics sur les bords » : 56 points au lieu de 96 — 28 pointes,
+de la même hauteur. 24 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
