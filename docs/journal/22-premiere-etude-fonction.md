@@ -1019,3 +1019,14 @@ x de l'équation du 12.5 n'arrivait pas au clavier : `buildKbTerm` de la Seconde
 ignorait les touches de `kbVarsFor` (qui rendait toujours `[]`). La ligne de
 la Première qui les pose en tête du clavier A est portée ; ailleurs,
 `kbVarsFor` rend toujours `[]`, rien ne change.
+
+**Les points mal placés avant d'être bien placés ne sont pas des erreurs**
+(décembre 2026, signalé par Turquet sur le 12.8 de la Seconde). Au 6.3, au 6.5
+et au 6.8 (12.3, 12.5, 12.8 en Seconde), un point mal placé se peint en rouge
+et l'élève le replace : c'est le chemin de l'exercice. La note n'en tenait pas
+compte, mais `submitTrd()` écrivait « ; N point(s) mal placé(s) » sur la ligne
+de la question, et l'écran de fin d'une séance à 10/10 l'affichait comme une
+remarque d'erreur. Le compte ne s'y écrit plus (les deux niveaux) ; seule l'aide
+IA le reçoit encore (`ctxTrd`), pour guider l'élève pendant qu'il place. Banc
+navigateur, section du 6.8 : « des points mal placés puis replacés ne s'écrivent
+pas comme une remarque d'erreur sur l'écran de fin ».

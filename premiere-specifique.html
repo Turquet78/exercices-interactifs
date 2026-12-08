@@ -5013,7 +5013,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=529;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=530;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38556,7 +38556,11 @@ function submitTrd(){
     $('trdFeedback').textContent=m; $('trdFeedback').className='mp-feedback bad';
   }
   test.answers.push({...(ptsExo()||{}), correct:parfait,
-    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(st.err[0]+st.err[1]?' ; '+(st.err[0]+st.err[1])+' point(s) mal placé(s)':'')+(fini?'':' ; graphique inachevé'),
+    /* LES ESSAIS RATÉS DU PLACEMENT NE SONT PAS DES ERREURS (Turquet, décembre
+       2026, sur le 12.8 de la Seconde, même moteur) : le compte « N point(s)
+       mal placé(s) » ne s'écrit plus sur la ligne de l'écran de fin (l'aide IA
+       le garde, ctxTrd). */
+    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(fini?'':' ; graphique inachevé'),
     answer:'A('+q.x1+' ; '+trdF(q,q.x1)+'), B('+q.x2+' ; '+trdF(q,q.x2)+'), antécédent de '+q.k+' : '+trdXk(q),
     given:res.subs.filter(function(s){ return !s.fin; }).map(function(s){ return (s.nom||TRD_NOMS[s.id]||s.id)+' : '+(s.vide?'?':trdLu(s)); }).join(' ; '),
     type:'trd'});
