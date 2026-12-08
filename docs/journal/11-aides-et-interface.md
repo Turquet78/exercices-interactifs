@@ -1159,6 +1159,9 @@ Puis « légèrement creux au niveau de la tige » : le contour du dessus descen
 d'une cuvette gaussienne centrée sous la tige (`+2,6·e^(−((x−56)/8)²)·sin²t`,
 qui ne touche que le haut), une ombre douce y est posée, et la tige, son ombre
 et les feuilles descendent encore (7,4 unités en tout).
+Puis « la moitié inférieure un peu plus étroite » : le rétrécissement du bas
+passe à `0,11·sin^1,2` — il commence dès la taille et reste doux au fond, si
+bien que le bas se resserre sans redevenir pointu.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
