@@ -1155,6 +1155,10 @@ descendues de 5,2 unités pour rester posées sur le fruit.
 Puis « plus large aussi, et le bas moins pointu » : demi-axes 39 × 42 au
 lieu de 35 × 42, et le rétrécissement du bas de `0,13·sin^1,5` à
 `0,05·sin^2,5` — le bas presque rond. 108 Ko (plus de plaques à couvrir).
+Puis « légèrement creux au niveau de la tige » : le contour du dessus descend
+d'une cuvette gaussienne centrée sous la tige (`+2,6·e^(−((x−56)/8)²)·sin²t`,
+qui ne touche que le haut), une ombre douce y est posée, et la tige, son ombre
+et les feuilles descendent encore (7,4 unités en tout).
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
