@@ -22226,6 +22226,31 @@ if(require.main === module) (async () => {
       }
       await s.nav.close(); s = null;
     }
+    /* Et la même règle sur les cases de l'arbre pondéré de la Terminale
+       (6.1.4 {arbre-probabilites-bac}) : « 1 − p = q » dans une case est juste
+       si chaque maillon vaut la probabilité attendue, faux sinon. */
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['arbre-probabilites-bac'] && typeof apcJugeCase === 'function');
+      if(!present){
+        ignorer('dans une case de l\'arbre pondéré, « calcul = résultat » est juste si chaque maillon l\'est', 'ce niveau n\'a pas le 6.1.4 (Terminale)');
+      } else {
+        await connecter(s.page);
+        await s.page.evaluate(() => openTest('arbre-probabilites-bac'));
+        await s.page.waitForTimeout(300);
+        await s.page.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await s.page.waitForTimeout(900);
+        const R = await s.page.evaluate(() => {
+          const q = test.questions[test.idx], v = APF_D(apcV(q)['nA']), w = 1 - v;
+          const n = x => String(Math.round(x * 1e6) / 1e6).replace('.', ',');
+          return { juste: apcJugeCase(q, 'nA', '1 − ' + n(w) + ' = ' + n(v)), faux: apcJugeCase(q, 'nA', '1 − ' + n(w) + ' = ' + n(v + 0.1)), seul: apcJugeCase(q, 'nA', n(v)) };
+        });
+        verifier('dans une case de l\'arbre pondéré, « calcul = résultat » est juste si chaque maillon l\'est, faux sinon',
+          R.juste === true && R.faux === false && R.seul === true, JSON.stringify(R));
+        verifier('l\'arbre pondéré ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
     /* ---- 11 duodevicies. TOUTE case mathématique a les lettres, majuscules comprises ----
        Signalé par Turquet (novembre 2026), sur le 8.1.1 de la Terminale : « une
        élève qui travaille sur tablette ou téléphone ne peut pas compléter avec

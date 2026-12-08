@@ -5451,7 +5451,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=586;
+const APP_VERSION=587;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -34373,7 +34373,10 @@ function apfJugeResolL(l, n, pre){
   return {V:V, ok:fin && lignes.every(function(L){ return L.ok; }), raisons:raisons, att:att, attTex:attTex, l:l};
 }
 function apfJugeCase(q, k, raw){
-  const e=apfAttenduCase(q,k), f=apfParse(apfNorm(raw, e.v===undefined), e.v===undefined);
+  const e=apfAttenduCase(q,k);
+  /* une case à valeur : « 1 − 0,3 = 0,7 », chaque maillon juste (comme apcJugeVal) */
+  if(e.v!==undefined && String(raw).indexOf('=')>=0) return String(raw).split('=').every(function(r){ return apfJugeCase(q, k, r); });
+  const f=apfParse(apfNorm(raw, e.v===undefined), e.v===undefined);
   if(!f) return false;
   return e.v!==undefined ? Math.abs(f(0.5)-e.v)<1e-9 : apfEgal(f, e.a, e.b);
 }
@@ -34400,7 +34403,7 @@ function apfCaseHTML(q, k){
   const ins=apfArbreCases(q).indexOf(k)>=0, xs=(q.s===4 && (k==='A'||k==='nA'));
   return '<span class="apf-lab">'+apfCaseLab(q,k)+' = '
     +(ins ? '<input class="sa2-in apf-in" id="'+apfCaseId(k)+'" type="text" autocomplete="off" inputmode="numeric"'
-            +' data-pave-plus="'+(xs?'x ':'')+'( ) + ×" oninput="sa2Ajuster(this)">' : '<span class="apf-pts">…</span>')
+            +' data-pave-plus="'+(xs?'x ':'')+'( ) + × =" oninput="sa2Ajuster(this)">' : '<span class="apf-pts">…</span>')
     +'</span>';
 }
 function apfArbreHTML(q){ return apfGrilleHTML('apf', function(e){ return apfEv(q,e); }, function(k){ return apfCaseHTML(q,k); }); }
@@ -34798,12 +34801,19 @@ function apcCaseId(k){ return 'apc-t-'+k.replace('.','-'); }
 function apcCaseHTML(q, k){
   return '<span class="apf-lab">'+apfCaseLab(q,k)+' = '
     +(APC_ARBRE.indexOf(k)>=0 ? '<input class="sa2-in apf-in" id="'+apcCaseId(k)+'" type="text" autocomplete="off" inputmode="numeric"'
-            +' data-pave-plus="( ) + ×" oninput="sa2Ajuster(this)">' : '<span class="apf-pts">…</span>')
+            +' data-pave-plus="( ) + × =" oninput="sa2Ajuster(this)">' : '<span class="apf-pts">…</span>')
     +'</span>';
 }
 /* une case de l'arbre : un nombre, un calcul, ou un pourcentage (« 5 % » vaut 0,05) */
 function apcJugeCase(q, k, raw){ return apcJugeVal(APF_D(apcV(q)[k]), raw); }
+/* LE CALCUL ET SON RÉSULTAT DANS UNE SEULE CASE (demande de Turquet, décembre
+   2026, venue du 12.8 de la Seconde) : « 1 − 0,3 = 0,7 » est juste si CHAQUE
+   maillon vaut la valeur attendue ; une case sans « = » se lit comme avant. */
 function apcJugeVal(cible, raw){
+  const M=String(raw==null?'':raw).split('=');
+  return M.every(function(r){ return apcJugeVal1(cible, r); });
+}
+function apcJugeVal1(cible, raw){
   const m=/^\s*(\d+(?:[.,]\d+)?)\s*%\s*$/.exec(String(raw==null?'':raw));
   const v=m ? parseFloat(m[1].replace(',','.'))/100 : (function(){ const f=apfParse(apfNorm(raw,false),false); return f?f(0.5):NaN; })();
   return isFinite(v) && Math.abs(v-cible)<1e-9;
