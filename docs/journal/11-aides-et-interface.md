@@ -1174,6 +1174,10 @@ ni au fond.
 Puis « allonge la figure un peu » : demi-hauteur 46 au lieu de 42, le centre
 remonté de 2 pour que le fond tienne dans le cadre ; le dessus monte de 5,5,
 la tige, les feuilles et l'ombre du creux remontent d'autant. 119 Ko.
+Puis « la texture de la peau un peu plus marquée » : l'ombre de chaque plaque
+plus sombre et plus décalée (opacité ,55 → ,78), le modelé plus contrasté
+(lumière ,38 → ,5, bord sombre ,45 → ,62), les pointes et leurs reflets plus
+nets — rien n'a changé de forme ni de poids.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
