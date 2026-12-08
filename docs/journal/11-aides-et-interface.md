@@ -1194,6 +1194,8 @@ gardées.
 Puis « des plaques plus grosses » : le pas de la grille des plaques passe de
 3,2 à 4,4 (leur rayon suit) — environ deux fois moins de plaques, l'image
 retombe à 76 Ko.
+Puis « encore plus grosses » : un pas de 6, à peu près deux fois moins de
+plaques encore ; 48 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
