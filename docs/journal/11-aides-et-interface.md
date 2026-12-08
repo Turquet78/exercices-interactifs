@@ -1162,6 +1162,9 @@ et les feuilles descendent encore (7,4 unités en tout).
 Puis « la moitié inférieure un peu plus étroite » : le rétrécissement du bas
 passe à `0,11·sin^1,2` — il commence dès la taille et reste doux au fond, si
 bien que le bas se resserre sans redevenir pointu.
+Puis « le haut un peu plus large » : l'élargissement du haut passe de
+`1 + 0,07·|sin t|` à `1 + 0,12·|sin t|^0,7` — les épaules s'emplissent dès la
+taille, le dessus reste aplati et creux.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
