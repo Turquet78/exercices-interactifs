@@ -777,7 +777,7 @@ garde son dénominateur faux et reste non parfaite ; la question 2, le
 dénominateur juste puis un point, une largeur, une hauteur et une droite
 fausses avant les bonnes, vaut son point (score 1, réponse rangée juste).
 
-## {coefficient-directeur-fiche} — la fiche « QCM coefficient directeur » (9.12, Première v536, décembre 2026)
+## {coefficient-directeur-fiche} — la fiche « QCM coefficient directeur » (9.12, Première v537, décembre 2026)
 
 **La demande** (Turquet, décembre 2026, avec son cours « premier degré » en
 PDF) : « en première faire un exercice sur les fonctions affines comme les
