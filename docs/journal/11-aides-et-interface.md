@@ -1209,6 +1209,9 @@ sont les grandes plaques du centre qui donnent l'impression de taille. Les
 teintes « orangées près de la queue » restées brunes (elles ne passaient pas
 par le rougissement) sont retirées : de grosses plaques brunes se voyaient à
 côté de la tige. 28 Ko.
+Puis, une fois en ligne (Seconde v805, Première v530, Terminale v590), « plus
+large dans la moitié inférieure » : le rétrécissement du bas passe de
+`0,11·sin^1,2` à `0,04·sin^1,6`, le fond restant rond.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
