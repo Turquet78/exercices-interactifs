@@ -932,6 +932,7 @@
   .lbi-cons{margin:6px 0}
   .lbi-chaine{margin-left:8px}
   #scr-lbr .lbr-outils{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px}
+  #scr-lbr .lbr-syms{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
   #scr-lbr .lbr-sym{font:inherit;font-size:1.05rem;min-width:2.4em;padding:2px 10px;border:2px solid var(--blue,#2563eb);border-radius:999px;background:var(--surface,#fff);color:var(--blue-dark,#1e3a8a);font-weight:700;cursor:pointer;line-height:1.3}
   #scr-lbr .lbr-sym:hover{background:#eaf1ff}
   .lbs-btn{font:inherit;font-weight:700;font-size:.9rem;padding:4px 12px;border-radius:999px;border:2px solid #7c3aed;background:#f5f3ff;color:#5b21b6;cursor:pointer}
@@ -1756,11 +1757,16 @@ body .sp-eqcol math-field.dexp-mf.sp-mfq{min-height:2.35em;}
 .dexp-fac sup,.tvi-prompt sup{font-size:.7em;}
 .dexp-hint{font-size:.86rem;color:var(--ink-soft);margin:8px 0 0;}
 /* la photo d’une rédaction, sous la feuille « Sans étape » du thème 9 (lnPhotoHTML) */
-.dexp-hint.lnph{margin-top:14px;padding:10px 12px;border:1.5px dashed #9FB3D9;border-radius:10px;background:#F7F9FF;font-weight:400;font-size:.92rem;color:var(--ink)}
-.lnph-q{margin:0 0 8px}
-.lnph-r:empty{display:none}
-.lnph-r{margin-top:10px}
-.lnph-img{display:block;max-width:150px;max-height:150px;margin-top:10px;border:1px solid #C9D3E8;border-radius:6px;background:#fff;cursor:zoom-in}
+.dexp-hint.lnph{display:contents;font-weight:400;font-size:.92rem;color:var(--ink)}
+.lnph-haut{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}
+.lnph-haut:empty{display:none}
+.lnph .tel-photo-b{margin:0}
+.lnph-tact{display:none}
+@media (pointer:coarse){.lnph-tact{display:inline-flex}}
+.lnph-v,.lnph-r{flex-basis:100%;width:100%;order:9}
+.lnph-v:empty,.lnph-r:empty{display:none}
+.lnph-r{margin-top:4px}
+.lnph-img{display:block;max-width:150px;max-height:150px;margin-top:4px;border:1px solid #C9D3E8;border-radius:6px;background:#fff;cursor:zoom-in}
 .lnph-img.grand{max-width:100%;max-height:none;cursor:zoom-out}
 .lr-exemple{font-size:.88rem;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--grid);border-radius:0 8px 8px 0;padding:6px 10px;margin:0 0 8px;}
 .lr-exemple b{color:var(--ink);}
@@ -2825,6 +2831,8 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnw .lnw-rem.lnw-rem-ok{border-left-color:var(--blue);background:#eef3ff}
 #scr-lnw .lnw-aide{margin:4px 0 6px}
 #scr-lnw .lnw-aide-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#scr-lnw .lnw-ise-b{display:contents}
+#scr-lnw .lnw-ise-b[hidden]{display:none}
 #scr-lnw #lnwTabZone .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
 #scr-lnw .lnw-cor{display:block;margin:2px 0 10px;padding:6px 12px;border:2px dashed var(--green);border-radius:8px;background:#E9F7F0;color:var(--green);line-height:2;overflow-x:auto}
 #scr-lnw .lnw-dim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 8px}
@@ -3367,7 +3375,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   #loginPin:not(.pin-attente,.pin-valide,.pin-refus){border-color:rgba(43,80,200,.55)}   /* les couleurs du verdict du code restent */
   /* ===== Synthèse du logarithme népérien (thème 9) : le bouton en tête d'exercice,
      la feuille en surimpression (demande de Turquet, décembre 2026, d'après sa fiche PDF) ===== */
-  .syn-sous{margin:6px 0 14px}
+  .syn-sous{margin:6px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .syn-sous[hidden]{display:none}
   .syn-btn{font-family:"Fredoka";font-weight:600;font-size:.95rem;color:#5B2BB5;background:#F3EEFF;border:1.5px solid #C9B6F2;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
   .syn-btn:hover{background:#E8DEFF}
@@ -5484,7 +5492,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=590;
+const APP_VERSION=591;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23607,16 +23615,13 @@ function lnwFormHTML(q){
   let h='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+lnfFracH(lncNHtml(A),D)+'.</p>'
     +'<p class="tvi-instr lnw-instr">Rédige ton calcul, <b>une égalité par ligne</b> : commence chaque ligne par ce que tu calcules — <i>f</i> ′(<i>x</i>) =, <i>u</i>(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, (ln(…))′ = … — ou par « = » pour continuer la ligne d’avant. Tu peux sauter des étapes. Termine par <i>f</i> ′(<i>x</i>) = la fraction de l’énoncé.</p>'
     +lnwAideHTML('p1')+lnwFeuilleHTML('p1','ta rédaction de la dérivée')
-    +'<p class="dexp-hint"><b>Entrée</b> ajoute une ligne. Au clavier : <b>ln</b> s’écrit l, n ; <b>′</b> avec la touche apostrophe ; <b>/</b> fraction ; <b>^</b> exposant.</p>'
-    +lnPhotoHTML('p1');
+    +'<p class="dexp-hint"><b>Entrée</b> ajoute une ligne. Au clavier : <b>ln</b> s’écrit l, n ; <b>′</b> avec la touche apostrophe ; <b>/</b> fraction ; <b>^</b> exposant.</p>';
   h+='<p class="tx-part">2. Dresse le tableau de signes de '+fp+' et de variations de <i>f</i> sur <i>I</i> = '+lncDomHtml(A)+'.</p>'
     +'<p class="tvi-instr lnw-instr">Construis ton tableau : choisis le nombre de valeurs de <i>x</i> et le nombre de <b>facteurs</b> de '+fp+', puis écris les valeurs de <i>x</i> et chaque facteur au début de sa ligne. Touche une case pour écrire un signe (+, −), un 0 ou une flèche. Tu n’as <b>pas à justifier</b> les racines du trinôme.</p>'
-    +lnwAideHTML('p2')+'<div id="lnwTabZone"></div><div class="lnw-rem" id="lnwTabRem" hidden></div>'
-    +lnPhotoHTML('p2');
+    +lnwAideHTML('p2')+'<div id="lnwTabZone"></div><div class="lnw-rem" id="lnwTabRem" hidden></div>';
   h+='<p class="tx-part">3. Calcule la valeur exacte '+(deux?'de chaque extremum':'de l’extremum')+' de <i>f</i>.</p>'
     +'<p class="tvi-instr lnw-instr">Une égalité par ligne, par exemple <i>f</i>(…) = ln(…) + … = … ; la dernière valeur s’écrit <b>exactement</b> (ln et fractions, ln 1 = 0).</p>'
-    +lnwAideHTML('p3')+lnwFeuilleHTML('p3','ta rédaction de la valeur exacte')
-    +lnPhotoHTML('p3');
+    +lnwAideHTML('p3')+lnwFeuilleHTML('p3','ta rédaction de la valeur exacte');
   return '<div class="tg-form lnw-form">'+h+'</div>';
 }
 function lnwCreerFeuilles(){
@@ -23659,7 +23664,7 @@ function renderLNW(){
   $('lnwFeedback').textContent=''; $('lnwFeedback').className='mp-feedback';
   $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Vérifier</button>';
   $('lnwPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = '+lncDomHtml(A)+' par <b><i>f</i>(<i>x</i>) = '+lncFx(A)
-    +'</b>. On note C sa courbe représentative, tracée ci-dessous. Rédige chaque réponse ; sous chaque question, tu peux déposer une 📷 photo de ta rédaction sur papier.';
+    +'</b>. On note C sa courbe représentative, tracée ci-dessous. Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.';
   $('lnwGraph').innerHTML=lncGraphSVG(q);
   $('lnwForm').innerHTML=lnwFormHTML(q);
   lnwCreerFeuilles();
@@ -23893,9 +23898,9 @@ function lnwAnalyse(cle){
 }
 /* au-dessus de chaque champ : 💡 Indice et 📘 Aide synthèse */
 function lnwAideHTML(cle){
-  return '<div class="ise-zone lnw-aide" id="lnwIse-'+cle+'"'+(currentMode==='eval'?' hidden':'')+'><div class="lnw-aide-btns">'
-    +'<button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="lnwIndice(\''+cle+'\')">💡 Indice</button>'
-    +synLnBoutonHTML()+'</div>'
+  return '<div class="ise-zone lnw-aide" id="lnwIse-'+cle+'"><div class="lnw-aide-btns">'
+    +'<span class="lnw-ise-b"'+(currentMode==='eval'?' hidden':'')+'><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="lnwIndice(\''+cle+'\')">💡 Indice</button>'
+    +synLnBoutonHTML()+'</span>'+lnPhotoHTML(cle)+'</div>'
     +'<div class="ise-txt" id="lnwIseTxt-'+cle+'" aria-live="polite" hidden></div></div>';
 }
 function lnwIseEffacer(cle){
@@ -23903,7 +23908,7 @@ function lnwIseEffacer(cle){
   const z=cle==='p2'?$('lnwTabZone'):$('lnwSheet-'+cle);
   if(z) z.querySelectorAll('.ise-vise').forEach(x=>x.classList.remove('ise-vise'));
 }
-function lnwIseFermer(){ ['p1','p2','p3'].forEach(function(c){ lnwIseEffacer(c); const z=$('lnwIse-'+c); if(z) z.hidden=true; }); }
+function lnwIseFermer(){ ['p1','p2','p3'].forEach(function(c){ lnwIseEffacer(c); const z=$('lnwIse-'+c), b=z&&z.querySelector('.lnw-ise-b'); if(b) b.hidden=true; }); }
 function lnwIndice(cle){
   if(test.locked || test.kind!=='lnw' || !test.questions || !test.questions[test.idx]) return;
   lnwIseEffacer(cle);
@@ -24381,8 +24386,8 @@ function lndFormHTML(q){
     h+='<p class="dexp-hint">Une case de nombre peut porter une fraction : écris 1/2 ou 0,5.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une égalité par ligne, jusqu’à la forme de l’énoncé. Tu peux sauter des étapes : chaque égalité juste est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lndSheet"></div>'+iseZone('lnd')
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>'+lnPhotoHTML();
+      +lnPhotoHautHTML()+'<div class="dexp2-sheet pts-case" id="lndSheet"></div>'+iseZone('lnd')
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant, <b>/</b> fraction.</p>';
   }
   return h;
 }
@@ -24406,7 +24411,7 @@ function renderLND(){
   $('lndFeedback').textContent=''; $('lndFeedback').className='mp-feedback';
   $('lndActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLND()">Vérifier</button>';
   $('lndPrompt').innerHTML='Démontrer que <b>'+mlTex(A.depTex+'='+A.cible.tex, A.depHtml+' = '+A.cible.html)+'</b>'+(q.t==='let'?' (<i>a</i> et <i>b</i> sont des réels strictement positifs)':'')+'.';
-  $('lndForm').innerHTML=lndFormHTML(q);
+  $('lndForm').innerHTML=lndFormHTML(q); lnPhotoHisser('lndForm');
   lndFeuille=null;
   if(lndModeLib()==='libre'){
     lndFeuille=mlFeuille({ conteneur:'lndSheet', mode:'calcul', prefixes:{premiere:'=', suite:'='}, prefixesTexte:{premiere:'=', suite:'='} });
@@ -24778,8 +24783,8 @@ function lnrFormHTML(q){
     h+='<p class="dexp-hint">Dans une case, tu peux écrire un calcul suivi de son résultat : 1 + 8 = 9, ou une fraction (touche <b>/</b>) puis = et sa valeur. L’ensemble des solutions est ensuite {<i>x</i>}, la valeur trouvée — elle est bien dans l’ensemble de définition.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’à « <i>x</i> = … ». Tu peux sauter des étapes : chaque équation équivalente à celle de l’énoncé est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'+iseZone('lnr')
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour une puissance de e ; <b>/</b> fraction.</p>'+lnPhotoHTML();
+      +lnPhotoHautHTML()+'<div class="dexp2-sheet pts-case" id="lnrSheet"></div>'+iseZone('lnr')
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour une puissance de e ; <b>/</b> fraction.</p>';
   }
   return h;
 }
@@ -24803,7 +24808,7 @@ function renderLNR(){
   $('lnrFeedback').textContent=''; $('lnrFeedback').className='mp-feedback';
   $('lnrActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNR()">Vérifier</button>';
   $('lnrPrompt').innerHTML='Résoudre <b>'+mlTex(A.eqTex, A.eqHtml)+'</b> sur <b>'+A.domH+'</b>.';
-  $('lnrForm').innerHTML=lnrFormHTML(q);
+  $('lnrForm').innerHTML=lnrFormHTML(q); lnPhotoHisser('lnrForm');
   lnrFeuille=null;
   if(lnrModeLib()==='libre'){
     lnrFeuille=mlFeuille({ conteneur:'lnrSheet', mode:'calcul', prefixes:{premiere:'⟺', suite:'⟺'}, prefixesTexte:{premiere:'⟺', suite:'⟺'} });
@@ -25704,9 +25709,9 @@ function lneFormHTML(q){
     h+='<p class="dexp-hint">Une case de nombre accepte un calcul suivi de son résultat : 4 + 21 = 25. Deux solutions s’écrivent séparées par un point-virgule : 1 ; 4.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, jusqu’aux solutions (<i>x</i> = … ou <i>S</i> = {…}). Tu peux sauter des étapes : chaque équation équivalente sur <i>I</i> = '+A.Ihtml+' est acceptée.</p>'
-      +'<div class="lne-outils"><button type="button" class="btn lne-ou" onmousedown="event.preventDefault()" onclick="lneInsererOu()" aria-label="écrire « ou » dans la ligne">« ou »</button></div>'
+      +'<div class="lne-outils lnph-haut">'+lnPhotoHTML()+'<button type="button" class="btn lne-ou" onmousedown="event.preventDefault()" onclick="lneInsererOu()" aria-label="écrire « ou » dans la ligne">« ou »</button></div>'
       +'<div class="dexp2-sheet pts-case" id="lneSheet"></div>'+iseZone('lne')
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>'+lnPhotoHTML();
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>^</b> exposant ; Δ s’écrit <b>Delta</b> ; <i>x</i><sub>1</sub> s’écrit x_1 ; deux solutions : « <i>x</i> = 1 ou <i>x</i> = 4 », le mot « ou » par son bouton ou entre deux espaces (la barre d’espace écrit une espace).</p>';
   }
   return h;
 }
@@ -25743,7 +25748,7 @@ function renderLNE(){
   $('lneFeedback').textContent=''; $('lneFeedback').className='mp-feedback';
   $('lneActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNE()">Vérifier</button>';
   $('lnePrompt').innerHTML='Résoudre <b>'+mlTex(A.eqTex, A.eqHtml)+'</b> sur <i>I</i> = '+A.Ihtml+'.';
-  $('lneForm').innerHTML=lneFormHTML(q);
+  $('lneForm').innerHTML=lneFormHTML(q); lnPhotoHisser('lneForm');
   lneFeuille=null;
   if(lneModeLib()==='libre'){
     lneFeuille=mlFeuille({ conteneur:'lneSheet', mode:'calcul', espace:true, prefixes:{premiere:'⟺', suite:'⟺'}, prefixesTexte:{premiere:'⟺', suite:'⟺'} });
@@ -26092,8 +26097,8 @@ function lnxFormHTML(q){
     h+='<p class="dexp-hint">Donne la valeur <b>exacte</b> de <i>x</i>, avec ln (pas de valeur approchée). Au clavier : <b>ln</b> s’écrit l, n ; <b>/</b> fraction.</p>';
   } else {
     h+='<p class="tvi-instr lnd-instr">Écris une équation par ligne, chacune équivalente à la précédente, jusqu’à <i>x</i> = … (valeur exacte). Tu peux sauter des étapes : chaque équation équivalente est acceptée.</p>'
-      +'<div class="dexp2-sheet pts-case" id="lnxSheet"></div>'+iseZone('lnx')
-      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour l’exposant ; <b>/</b> fraction.</p>'+lnPhotoHTML();
+      +lnPhotoHautHTML()+'<div class="dexp2-sheet pts-case" id="lnxSheet"></div>'+iseZone('lnx')
+      +'<p class="dexp-hint"><b>Entrée</b> (ou la touche <b>⏎</b>) ajoute une ligne ; <b>retour arrière</b> sur une ligne vide la supprime. Au clavier : <b>ln</b> s’écrit l, n ; <b>e</b> puis <b>^</b> pour l’exposant ; <b>/</b> fraction.</p>';
   }
   return h;
 }
@@ -26117,7 +26122,7 @@ function renderLNX(){
   $('lnxFeedback').textContent=''; $('lnxFeedback').className='mp-feedback';
   $('lnxActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNX()">Vérifier</button>';
   $('lnxPrompt').innerHTML='Résoudre sur ℝ l’équation <b>'+mlTex(A.depTex, A.depHtml)+'</b>.';
-  $('lnxForm').innerHTML=lnxFormHTML(q);
+  $('lnxForm').innerHTML=lnxFormHTML(q); lnPhotoHisser('lnxForm');
   lnxFeuille=null;
   if(lnxModeLib()==='libre'){
     lnxFeuille=mlFeuille({ conteneur:'lnxSheet', mode:'calcul', prefixes:{premiere:'⟺', suite:'⟺'}, prefixesTexte:{premiere:'⟺', suite:'⟺'} });
@@ -26372,25 +26377,43 @@ function lnPhotoRecopier(box, lignes, cle){
   }
   box.appendChild(note);
 }
-/* le bloc, sous la feuille « Sans étape » ; .dexp-hint : la photo du circuit papier le retire */
+/* La photo de la rédaction (décembre 2026, demande de Turquet) : plus de cadre
+   sous la feuille, plus de dépôt d'un fichier de l'ordinateur. Le bloc se pose
+   AU-DESSUS du champ de saisie, à côté de « Aide synthèse » et de « Indice »
+   quand ils y sont : sur ordinateur, le bouton « 📱 Prendre la photo avec mon
+   téléphone » que #photo-telephone pose après la case cachée (le QR code) ; au
+   doigt, « 📷 Prendre la photo » ouvre l'appareil photo. .lnph est en
+   display:contents : ses boutons rejoignent la rangée qui l'accueille, la
+   vignette et la relecture de l'IA passent dessous, sur toute la largeur.
+   .dexp-hint : la photo du circuit papier le retire. */
 function lnPhotoHTML(cle){
   return '<div class="dexp-hint lnph"'+(cle?' data-cle="'+cle+'"':'')+'>'
-    +'<p class="lnph-q">📷 Tu as rédigé sur ta feuille&nbsp;? Si tu le souhaites, dépose une <b>photo de ta rédaction</b>&nbsp;: l’IA te dira ce qui ne va pas ou ce qui manque. Tu as le droit de sauter des étapes.</p>'
-    +'<button type="button" class="btn lnph-b" onclick="lnPhotoChoisir(this)">📷 Déposer une photo de ma rédaction</button>'
     +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de ma rédaction" onchange="lnPhotoEnvoyer(this)">'
+    +'<button type="button" class="btn lnph-b lnph-tact" onclick="lnPhotoChoisir(this)" title="Tu as rédigé sur ta feuille ? Prends-la en photo : l’IA te dira ce qui ne va pas ou ce qui manque. Tu as le droit de sauter des étapes.">📷 Prendre la photo de ma rédaction</button>'
     +'<div class="lnph-v"></div>'
     +'<div class="lnph-r" aria-live="polite"></div></div>';
 }
-/* Sur tablette et téléphone (pointeur tactile), le clic ouvre directement
-   l'APPAREIL PHOTO arrière (capture="environment") — demande de Turquet,
-   décembre 2026 ; sur ordinateur, le choix d'un fichier, comme avant. */
+/* une rangée à elle, au-dessus de la feuille, là où aucune rangée n'accueille le bloc */
+function lnPhotoHautHTML(cle){ return '<div class="lnph-haut">'+lnPhotoHTML(cle)+'</div>'; }
+/* 9.2.1, 9.3.x : le bloc rejoint « Aide synthèse », sous l'énoncé (.syn-sous) ;
+   à chaque rendu, l'ancien bloc en est retiré (le mode « avec les étapes » n'en a pas) */
+function lnPhotoHisser(formId){
+  const form=$(formId), sec=form&&form.closest?form.closest('section.screen'):null; if(!sec) return;
+  sec.querySelectorAll('.syn-sous .lnph').forEach(function(x){ x.remove(); });
+  const ph=form.querySelector('.lnph-haut > .lnph'), z=sec.querySelector('.syn-sous');
+  if(ph && z && !z.hidden){ const h=ph.parentNode; z.appendChild(ph); if(h && !h.children.length) h.remove(); }
+}
+/* Au doigt, le bouton ouvre directement l'APPAREIL PHOTO arrière
+   (capture="environment") ; sur ordinateur, le bouton n'existe pas : la photo
+   vient du téléphone, jamais d'un fichier de l'ordinateur. */
 function lnPhotoTactile(){
   try{ return !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches); }catch(e){ return false; }
 }
 function lnPhotoChoisir(b){
   const f=b&&b.parentNode?b.parentNode.querySelector('.lnph-f'):null;
   if(!f) return;
-  if(lnPhotoTactile()) f.setAttribute('capture','environment'); else f.removeAttribute('capture');
+  if(!lnPhotoTactile()) return;
+  f.setAttribute('capture','environment');
   f.value=''; f.click();
 }
 /* la photo envoyée, en vignette sous le bouton ; un toucher l'agrandit, un autre la rapetisse */
@@ -40075,9 +40098,9 @@ const lbrFeuilles={};
 const LBR_SYM=[['≤','\\le','inférieur ou égal'],['≥','\\ge','supérieur ou égal'],['≈','\\approx','environ égal'],
   ['<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span>','\\binom{#0}{#?}','combinaison : n en haut, k en bas']];
 function lbrOutils(key){
-  return '<div class="lbr-outils" role="group" aria-label="symboles">'
+  return '<div class="lbr-outils">'+lnPhotoHTML(key)+'<span class="lbr-syms" role="group" aria-label="symboles">'
     +LBR_SYM.map(function(s, i){ return '<button type="button" class="lbr-sym" onmousedown="event.preventDefault()" onclick="lbrSymbole(\''+key+'\','+i+')" aria-label="écrire '+s[2]+'" title="'+s[2]+'">'+s[0]+'</button>'; }).join('')
-    +'</div>';
+    +'</span></div>';
 }
 function lbrSymbole(key, i){
   const F=lbrFeuilles[key]; if(!F || !F.lignes.length || test.locked) return;
@@ -40105,8 +40128,8 @@ function lbrTextes(q){
     gc:{l:'c', B:true, t:'Déterminer le nombre de '+C.ind+' qu’il faut '+C.choisir+' pour être sûr à '+lbiPct(q.s/10)+' '+C.avoir+' au moins '+C.un+'.'}
   };
 }
-/* sous chaque feuille : le bouton 💡 Indice, puis la photo de la rédaction */
-function lbrSous(key){ return lbrIndZone(key)+lnPhotoHTML(key); }
+/* sous chaque feuille : le bouton 💡 Indice (la photo de la rédaction est au-dessus, dans lbrOutils) */
+function lbrSous(key){ return lbrIndZone(key); }
 function lbrQHTML(q, key){
   const T=lbrTextes(q)[key];
   return '<div class="lbi-q">'+lbiQ('r'+key, T.l, T.t, T.aides)+lbrOutils(key)+lbrZone(key)+lbrSous(key)+'</div>';
@@ -40271,7 +40294,7 @@ function renderLBR(){
   $('lbrPrompt').innerHTML=C.intro(q)
     +'<span class="lbi-mode">Rédige chaque réponse dans sa feuille : <b>Entrée</b> ajoute une ligne, la barre d’espace écrit une espace. Les boutons ≤, ≥, ≈ et '
     +'<span class="lbr-binom-b" aria-hidden="true"><span class="par-case par-frac lbr-par-b">(</span><span><i>n</i><i>k</i></span><span class="par-case par-frac lbr-par-b">)</span></span> écrivent dans la ligne où tu es (ils sont aussi sur le clavier à l’écran). '
-    +'Le bouton 📋 Aide synthèse ouvre toute la fiche de synthèse ; sous chaque feuille, 💡 Indice dit ce qui ne va pas ou l’étape suivante, et tu peux déposer une 📷 photo de ta rédaction sur papier.</span>';
+    +'Le bouton 📋 Aide synthèse ouvre toute la fiche de synthèse ; sous chaque feuille, 💡 Indice dit ce qui ne va pas ou l’étape suivante ; au-dessus, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.</span>';
   $('lbrPartA').innerHTML=lbrPartieAHTML(q);
   $('lbrPartB').innerHTML=lbrPartieBHTML(q);
   lbrCreerFeuilles();
