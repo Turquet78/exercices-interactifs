@@ -22539,7 +22539,7 @@ if(require.main === module) (async () => {
           });
           await p.waitForTimeout(500);
           await p.evaluate(() => submitTrd()); await p.waitForTimeout(400);
-          R.point = await p.evaluate(() => test.score === 1 && document.querySelectorAll('#trdHost .trd-pouce').length === 0);
+          R.point = await p.evaluate(() => test.score === (typeof TRD_PARTIES === 'number' ? TRD_PARTIES : 1) && (typeof TRD_PARTIES !== 'number' || test.trdParfaits === 1) && document.querySelectorAll('#trdHost .trd-pouce').length === 0);   /* Seconde : les cinq parties d'une copie juste, et un exercice parfait */
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
         verifier('au 6.8, avant la droite, seule la question 1 porte un coup de pouce ; après, les questions 1, 3, 4 et 5 (pas la 2, la même qu\'au 6.3)',
