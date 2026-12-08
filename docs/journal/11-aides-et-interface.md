@@ -1119,6 +1119,97 @@ feuilles de style ; au menu, la guirlande clignote toujours. **Un décor qui
 dépend de l'exercice ouvert se règle sur la classe que `show()` pose, pas sur
 le contenu de l'écran.** Seconde v803, Première v529, Terminale v586.
 
+Puis le letchi « plus ovale comme de vrais letchis, avec plus de nuances de
+couleur », puis « mieux voir la texture avec des petits points sur la peau,
+comme sur les photos » (8 décembre 2026). Le corps passe à 35 × 42 (au lieu
+d'un rond de 40 × 43), un peu plus étroit vers le bas, l'épaule du haut un peu
+plus large. Il porte environ 400 tubercules plus petits (grille de 3,2 au lieu
+de 4,2), chacun de SA couleur, tirée dans une palette de dix roses et rouges ;
+quelques teintes orangées et jaune-brun près de la queue ; des marbrures
+douces, plus sombres ou plus roses, dessous. Chaque tubercule a sa petite
+pointe sombre et son point de lumière en haut à gauche : ce sont les « petits
+points » demandés. La palette a été éclaircie après comparaison côte à côte
+avec la photo : les premiers essais tiraient vers le cramoisi. Le dessin pèse
+81 Ko (`data:` dans la feuille de styles, comme avant). Les trois pages et le
+portail. Seconde v805, Première v530, Terminale v590.
+
+**Puis « encore plus réaliste » (même jour) : des PLAQUES en relief, pas des
+billes.** Sur la photo, l'écorce est faite de petites plaques serrées séparées
+par des sillons sombres. Chaque tubercule devient un polygone irrégulier (5 à 7
+côtés) avec son ombre décalée en bas à droite, qui creuse le sillon, et un
+modelé (dégradé radial) éclairé en haut à gauche comme le fruit entier. Un essai
+aux filtres d'éclairage SVG (`feDiffuseLighting`, `feSpecularLighting` sur une
+carte de hauteurs) a été écarté : il peignait une peau en « vermicelles »,
+tachetée de blanc. Le poids : 191 Ko au premier jet, un polygone par plaque et
+trois couches ; ramené à 99 Ko en définissant huit plaques modèles (`<g id>`
+qui portent ombre, couleur `currentColor` et modelé) appelées par une seule
+`<use … color=…>` chacune — les `#` de ces références s'écrivent `%23` dans
+l'URI, comme les couleurs. Vérifié dans Chromium : les `<use>` d'une image de
+fond CSS s'affichent sur les quatre pages. Mêmes numéros de version (la
+modification précédente n'était pas encore publiée).
+
+Puis « un peu plus plat au niveau de la tige » : le contour du haut est
+écrasé (`y × (1 − 0,13·|sin t|⁵)`, plat au sommet, intact sur les flancs),
+l'épaule un peu plus large, et la tige, son ombre et les deux feuilles
+descendues de 5,2 unités pour rester posées sur le fruit.
+Puis « plus large aussi, et le bas moins pointu » : demi-axes 39 × 42 au
+lieu de 35 × 42, et le rétrécissement du bas de `0,13·sin^1,5` à
+`0,05·sin^2,5` — le bas presque rond. 108 Ko (plus de plaques à couvrir).
+Puis « légèrement creux au niveau de la tige » : le contour du dessus descend
+d'une cuvette gaussienne centrée sous la tige (`+2,6·e^(−((x−56)/8)²)·sin²t`,
+qui ne touche que le haut), une ombre douce y est posée, et la tige, son ombre
+et les feuilles descendent encore (7,4 unités en tout).
+Puis « la moitié inférieure un peu plus étroite » : le rétrécissement du bas
+passe à `0,11·sin^1,2` — il commence dès la taille et reste doux au fond, si
+bien que le bas se resserre sans redevenir pointu.
+Puis « le haut un peu plus large » : l'élargissement du haut passe de
+`1 + 0,07·|sin t|` à `1 + 0,12·|sin t|^0,7` — les épaules s'emplissent dès la
+taille, le dessus reste aplati et creux.
+Puis « la moitié supérieure encore un peu plus large, et le bout en bas plus
+arrondi » : `1 + 0,18·|sin t|^0,6` en haut, et le fond aplati de
+`0,08·sin⁴t` — la pointe du bas devient une courbe ronde.
+Puis « élargir encore un peu au milieu de la hauteur » : la largeur
+multipliée par `1 + 0,07·cos⁴t`, qui vaut 7 % à mi-hauteur et rien au sommet
+ni au fond.
+Puis « allonge la figure un peu » : demi-hauteur 46 au lieu de 42, le centre
+remonté de 2 pour que le fond tienne dans le cadre ; le dessus monte de 5,5,
+la tige, les feuilles et l'ombre du creux remontent d'autant. 119 Ko.
+Puis « la texture de la peau un peu plus marquée » : l'ombre de chaque plaque
+plus sombre et plus décalée (opacité ,55 → ,78), le modelé plus contrasté
+(lumière ,38 → ,5, bord sombre ,45 → ,62), les pointes et leurs reflets plus
+nets — rien n'a changé de forme ni de poids.
+Puis « plus orange » : deux essais. Toutes les teintes basculées au rouge
+orangé (plaques, dégradé du fond, ombres, sillons, reflets) donnaient une
+tomate ; chaque couleur a donc été menée à MI-CHEMIN entre le rose d'avant et
+ce rouge orangé (moyenne composante par composante), ce qui garde le fruit
+rose-orangé.
+Puis « plus rouge et plus allongé » : dans chaque teinte du fruit, le vert et
+le bleu ramenés au plus petit des deux — ce qui ôte le rose (bleu en trop) et
+l'orange (vert en trop) sans toucher au rouge ; la tige et les feuilles gardent
+leurs couleurs. Demi-hauteur 50 au lieu de 46 ; la tige, les feuilles et l'ombre
+du creux remontent de 3,5. 127 Ko.
+Puis « plus rouge » encore : le vert et le bleu de chaque teinte du fruit
+ramenés à 60 % de leur valeur — un rouge plus saturé, la lumière et les ombres
+gardées.
+Puis « des plaques plus grosses » : le pas de la grille des plaques passe de
+3,2 à 4,4 (leur rayon suit) — environ deux fois moins de plaques, l'image
+retombe à 76 Ko.
+Puis « encore plus grosses » : un pas de 6, à peu près deux fois moins de
+plaques encore ; 48 Ko.
+Puis « des plaques plus réalistes » : sur un vrai letchi, les plaques se
+TOUCHENT — une mosaïque, pas des pastilles posées sur un fond. Chaque plaque
+modèle grandit pour joindre ses voisines (échelle 1,16), reçoit un contour
+fin et sombre (le sillon), des arêtes qui montent de chaque sommet vers une
+pointe un peu décentrée, doublées d'un liseré clair, et sa pointe avec son
+point de lumière. Pointe et reflet vivent désormais DANS le modèle (`<g id>`)
+et non plus en cercles posés par plaque : 38 Ko.
+Puis « des plaques encore plus grosses » : un pas de 10. Un pas de 8 ne se
+voyait presque pas — le rayon d'une plaque décroît vers le bord du fruit, et ce
+sont les grandes plaques du centre qui donnent l'impression de taille. Les
+teintes « orangées près de la queue » restées brunes (elles ne passaient pas
+par le rougissement) sont retirées : de grosses plaques brunes se voyaient à
+côté de la tige. 28 Ko.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
