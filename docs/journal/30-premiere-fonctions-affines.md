@@ -692,3 +692,32 @@ la suite » vaut comme ailleurs. Le choix est rangé par son indice
 (`test.afdSel`) : la reprise après pause le remet. Aucune case à remplir :
 la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
 une réponse fausse, corrigée.
+
+## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v530, 11.8 de la Seconde v804, décembre 2026)
+
+**La demande** (Turquet) : « dans tous les exercices ne pas compter les essais
+faux sur un dessin. »
+
+**Ce que la recherche a trouvé** : un seul exercice faisait perdre le point
+pour un tracé raté puis corrigé, {tracer-fonction-affine} (9.8 de la
+Première, sa copie 11.8 en Seconde) — la question n'était parfaite que si
+TOUTES les étapes étaient justes du premier coup, le point, les deux flèches
+et la droite compris. Les autres dessins bloquants n'en comptaient déjà
+aucun : les flèches des 9.4 et 9.5 (`eag`), les points du 6.x (`trd`, note
+sur les cases et le graphique fini), le point G du 8.2.19, les déplacements et
+schémas du bonhomme (`bhd`, `bhs`), les étapes de la section du cube (7.1.13,
+7.1.14 de la Terminale) — leurs essais faux ne s'écrivent que pour le
+professeur.
+
+**Lu ainsi** : le DESSIN seulement. Les étapes 1 à 4 du 9.8 (le point, la
+largeur, la hauteur, la droite) ne comptent plus (`eagtErreursDessin`) ; la
+question vaut son point si le dénominateur, sa seule case, est juste du
+premier coup. Un dénominateur faux reste une erreur écrite et coûte le
+point, comme avant. L'écran le dit (« Les essais faux sur le dessin ne
+comptent pas. ») ; la réponse rangée garde le détail par étape pour le
+professeur (« … dont n sur le dessin, qui ne comptent pas »).
+
+**Le contrôle** (banc navigateur, « 11 quatervicies ») : la question 1
+garde son dénominateur faux et reste non parfaite ; la question 2, le
+dénominateur juste puis un point, une largeur, une hauteur et une droite
+fausses avant les bonnes, vaut son point (score 1, réponse rangée juste).
