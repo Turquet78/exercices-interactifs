@@ -892,7 +892,9 @@ module.exports = {
     /* Plus de déclaration « defilants.aucun » : depuis le 9.6 (décembre 2026,
        porté du 11.2 de la Seconde), le tableau de valeurs à bulles défile dans
        son enveloppe (.faf-tabw) ; le contrôle universel du § 9 la mesure. */
-    lacunes: [],
+    lacunes: [
+      "{reduire-produit} (5.1) tire chacun de ses trente produits seul : la même écriture peut revenir dans une séance (b et o, « ±x × ±x », n'ont que quatre écritures). La Seconde (7.8) les rend tous différents depuis v806 (rpdGenItems(deja), demande de Turquet limitée à la Seconde) ; le contrôle « tous différents » de son exercice ne joue qu'en Seconde.",
+    ],
   },
 
   /* ------------------------------------------------------------------ */
