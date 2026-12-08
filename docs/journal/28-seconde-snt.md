@@ -346,3 +346,29 @@ cadres.
 Même signalement : la recherche Qwant de l'indice demandait plusieurs essais
 avant de partir (sa page anti-robots). `snfCherche` ouvre Google
 (`google.com/search?hl=fr&q=…`), comme Turquet l'a proposé.
+
+### Puis la partie 2 est passée en BONUS, et la date a accepté ce que l'élève trouve en ligne (v812, décembre 2026)
+
+Deux demandes de Turquet, le 8 décembre 2026 :
+
+- « la dernière question, donner la date, ne correspond pas à ce que les
+  élèves trouvent sur Internet ». Relu ce jour-là sur data.gouv.fr : la page
+  n'affiche qu'une date, « mis à jour le 13 mai 2026 » ; l'API donne la mise
+  en ligne du jeu et de son fichier le 7 octobre 2014 ; le 02/11/2000 de la
+  fiche (« Contenu créé » du .xlsx) ne se lit qu'en ouvrant les propriétés du
+  fichier téléchargé. Les trois sont justes (`SNF_DATES`) ; seule la date du
+  téléchargement reste refusée, avec son indice. **À revoir** à la prochaine
+  mise à jour annuelle du CNC : la date affichée changera.
+- « pour la fiche n7, mettre les questions de la vidéo en bonus ainsi que la
+  fin de la feuille après » : toute la partie 2 (métadonnées d'un courriel,
+  d'une photo, puis le fichier de data.gouv.fr) est en bonus (`snfEstBonus`).
+  La note sur 20 et le seuil de 90 % de la correction ne comptent que la
+  partie 1 ; chaque réponse bonus juste ajoute `SNF_BONUS_PT` = 0,5 point,
+  la note plafonnée à 20 et arrondie au demi-point (0,25 aurait été
+  affiché « 0,3 » par `pmFmtNote`). Une case bonus vide ne s'entoure pas
+  d'ambre et porte `.hors-note` : « Valider ma feuille » ne demande pas de
+  confirmation pour elle. Le titre de la partie porte une pastille « BONUS »
+  et une phrase dit la règle. La correction de ce qui manque montre aussi
+  les réponses bonus. Exécuté dans Chromium : feuille vide (0 / 20, 24 cases
+  ambrées, aucune de la partie 2), trois bonus justes (1,5 / 20), la
+  partie 1 remplie et les bonus vides validée sans confirmation.

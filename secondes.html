@@ -2755,6 +2755,8 @@
   .snh-feuille{display:flex;flex-direction:column;gap:18px;width:100%;text-align:left;font-family:Nunito,system-ui,sans-serif;font-size:1.05rem}
   .snh-titre{margin:0;text-align:center;background:#E3E0FB;border:1.5px solid #B9B2EE;border-radius:10px;padding:8px 10px;font-family:"Fredoka";font-weight:600;font-size:1.2rem;line-height:1.35}
   .snh-partie{margin:6px 0 0;font-family:"Fredoka";font-weight:600;font-size:1.25rem;text-decoration:underline}
+  .snf-bonus{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:#FFE9A8;border:1.5px solid #E0B43A;color:#7A5200;font-size:.8em;text-decoration:none;vertical-align:2px}
+  .snf-bonus-p{margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:#FFF7DC;border:1px solid #F1D27A}
   .snh-p{margin:0;line-height:1.5}
   .snh-video{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,560px);aspect-ratio:16/9;margin:0 auto;border:3px dashed #8FA6E8;border-radius:14px;background:#EEF3FF;color:var(--blue-dark);font-family:"Fredoka";font-weight:600;font-size:1.15rem;text-align:center;padding:12px;cursor:pointer;user-select:none}
   .snh-video-onglet{text-decoration:none}
@@ -11388,7 +11390,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=811;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=812;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -103254,7 +103256,7 @@ const SNF_INDICES={
   'photo':{t:'Les métadonnées d’une photo s’appellent les données <b>EXIF</b> : ce que l’appareil enregistre tout seul au moment de la prise de vue, sans que cela se voie sur l’image. La vidéo en parle juste après les courriels.', q:'métadonnées EXIF photo'},
   'b-auteur':{t:'Ouvre la page (le lien ci-dessus), télécharge le fichier « Fréquentation des salles de cinéma », puis sur un ordinateur : <b>clic droit</b> sur le fichier téléchargé → <b>Propriétés</b> → onglet <b>Détails</b>, ligne « Auteurs ». Sur la page, tu peux aussi lire qui publie ces données.', img:true, q:'data.gouv fréquentation des salles de cinéma'},
   'b-taille':{t:'La taille d’un fichier s’écrit avec une <b>unité</b> : octets, Ko (kilooctets), Mo (mégaoctets)… Sur un ordinateur : clic droit → <b>Propriétés</b> → onglet <b>Général</b>, ligne « Taille ». Sur une tablette, la liste des téléchargements du navigateur l’affiche aussi. Le fichier est mis à jour chaque année : sa taille peut être un peu différente de celle d’un camarade qui l’a téléchargé un autre jour.', q:'voir la taille d’un fichier téléchargé'},
-  'b-date':{t:'Clic droit sur le fichier → <b>Propriétés</b> → onglet <b>Détails</b> : cherche la ligne « Contenu créé ». Attention : c’est la date de <b>création</b> du fichier, pas celle de ton téléchargement ni celle de la dernière modification.', img:true, q:'propriétés d’un fichier date de création'}
+  'b-date':{t:'Clic droit sur le fichier → <b>Propriétés</b> → onglet <b>Détails</b> : cherche la ligne « Contenu créé ». Sans le fichier, la date affichée sur la page data.gouv.fr est acceptée aussi. Attention : ce n’est pas la date de ton téléchargement.', img:true, q:'propriétés d’un fichier date de création'}
 };
 function snfIndiceBtn(k){
   return '<button type="button" class="btn btn-ghost snf-ind-btn" aria-expanded="false" aria-controls="snf-ind-'+k+'" onclick="snfIndice(\''+k+'\',this)">💡 Indice</button>';
@@ -103278,7 +103280,7 @@ function snfIndice(k, btn){
 
 /* ---- la feuille ---- */
 function snfIn(id, label, ph){
-  return '<input type="text" class="snh-in snf-l pts-case" id="'+id+'" autocomplete="off" spellcheck="false" aria-label="'+esc(label)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>';
+  return '<input type="text" class="snh-in snf-l pts-case'+(snfEstBonus(id)?' hors-note':'')+'" id="'+id+'" autocomplete="off" spellcheck="false" aria-label="'+esc(label)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>';
 }
 function snfHTML(){
   const ex={mp3:'fichier.mp3 est un fichier', odt:'fichier.odt est un fichier', avi:'fichier.avi est un fichier', apk:'fichier.apk est'};
@@ -103324,7 +103326,8 @@ function snfHTML(){
       +'<textarea class="snh-in snf-code-in pts-case" id="snf-csv" rows="6" spellcheck="false" autocomplete="off" aria-label="le répertoire des aliments au format CSV" placeholder="une ligne par ligne du tableau…"></textarea><div class="snf-erreurs" id="snf-err-csv" hidden></div></div>'
     +'<div><p class="snf-rt">Répertoire au format JSON '+snfIndiceBtn('json')+'</p>'+snfIndiceBoite('json')
       +'<textarea class="snh-in snf-code-in pts-case" id="snf-json" rows="14" spellcheck="false" autocomplete="off" aria-label="le répertoire des aliments au format JSON" placeholder="{ … }"></textarea><div class="snf-erreurs" id="snf-err-json" hidden></div></div></div>'
-    +'<h3 class="snh-partie">2. Les métadonnées</h3>'
+    +'<h3 class="snh-partie">2. Les métadonnées <span class="snf-bonus">BONUS</span></h3>'
+    +'<p class="snf-bonus-p">⭐ Toute la partie 2 est en <b>bonus</b> : chaque réponse juste ajoute '+pmFmtNote(SNF_BONUS_PT)+' point à ta note de la partie 1, sans dépasser 20. Une case laissée vide ne te coûte rien.</p>'
     +'<p class="snh-p">Les métadonnées relatives à une ressource numérique sont les informations associées à cette ressource : titre d’une vidéo, durée d’un morceau de musique, nom de l’auteur d’un document… Pour les visualiser, il faut faire un <b>clic droit</b> sur le nom du fichier et sélectionner Propriétés.</p>'
     +'<p class="snh-p"><b>a)</b> Regarder la vidéo « Comment les métadonnées permettent de vous surveiller ».</p>'
     +snhVideoHTML('snf-video','Comment les métadonnées permettent de vous surveiller', SNF_VIDEO, SNF_VIDEO_LIEN, 'dessins/secondes/snt-qr-metadonnees.webp')
@@ -103355,6 +103358,9 @@ function snfVal(id){ const el=$(id); return el?String(el.value||'').trim():''; }
 function snfMot(texte, alias){ const t=snhNorm(texte); return alias.some(function(a){ return t.indexOf(' '+snhNorm(a).trim())>=0; }); }
 function snfChiffres(s){ return String(s||'').replace(/[^0-9]/g,''); }
 function snfItem(id, nom, pts, ok, vide, part, cor){ return {id:id, el:$(id), nom:nom, pts:pts, ok:ok, vide:vide, part:ok?1:(part||0), cor:cor}; }
+/* partie 2 (la vidéo, puis data.gouv.fr) : en BONUS — chaque réponse juste ajoute SNF_BONUS_PT à la note de la partie 1, sans dépasser 20 */
+const SNF_BONUS_PT=0.5;
+function snfEstBonus(id){ return /^snf-(mail|photo|b)-/.test(id||''); }
 /* un groupe sans ordre : chaque case prend le premier attendu libre qu'elle porte */
 function snfEnsemble(pre, attendus, nom, pts, porte){
   const pris=[], items=[];
@@ -103751,9 +103757,17 @@ function snfTaille(v){
   const ko=/^m/.test(u)?x*1024:(/^(o|b|octet)/.test(u)?x/1024:x);
   return {ok:ko>=SNF_TAILLE_MIN && ko<=SNF_TAILLE_MAX, unite:true};
 }
+/* trois dates sont justes : « Contenu créé » du .xlsx (02/11/2000), la mise en ligne sur data.gouv.fr (07/10/2014),
+   et la date de mise à jour que la page affiche (13/05/2026 en décembre 2026 — elle change chaque année) */
+const SNF_DATES=[[2,11,2000],[7,10,2014],[13,5,2026]];
+const SNF_MOIS=['janv','fev','mars','avr','mai','juin','juil','aout','sept','oct','nov','dec'];
 function snfDate(v){
   const t=snhNorm(v);
-  return /(^| )0?2 11 2000( |$)/.test(t) || /(^| )2000 11 0?2( |$)/.test(t) || /(^| )0?2 nov[a-z]* 2000( |$)/.test(t);
+  return SNF_DATES.some(function(d){
+    const j='0?'+d[0], m='0?'+d[1], a=String(d[2]), mo=SNF_MOIS[d[1]-1];
+    return new RegExp('(^| )'+j+' '+m+' '+a+'( |$)').test(t) || new RegExp('(^| )'+a+' '+m+' '+j+'( |$)').test(t)
+      || new RegExp('(^| )'+j+' '+mo+'[a-z]* '+a+'( |$)').test(t);
+  });
 }
 function snfJuger(){
   const items=[], err={table:[], csv:[], json:[], b:[]};
@@ -103771,8 +103785,8 @@ function snfJuger(){
   const tt=snfTaille(ta);
   items.push(snfItem('snf-b-taille','la taille du fichier',1, tt.ok, !ta, 0, 'environ 400 Ko (374 Ko sur la fiche ; le fichier grossit un peu à chaque mise à jour)'));
   if(ta && !tt.unite) err.b.push('La taille du fichier : n’oublie pas l’<b>unité</b> (octets, Ko, Mo…).');
-  items.push(snfItem('snf-b-date','la date de création du fichier',1, !!da && snfDate(da), !da, 0, 'le 02/11/2000'));
-  if(da && !snfDate(da) && /20(1|2)\d/.test(da)) err.b.push('La date de création : ce n’est ni la date de ton téléchargement ni celle de la dernière mise à jour — cherche la ligne « Contenu créé ».');
+  items.push(snfItem('snf-b-date','la date de création du fichier',1, !!da && snfDate(da), !da, 0, 'le 02/11/2000 (« Contenu créé » dans les propriétés du fichier) ; sont aussi acceptées la date de mise en ligne sur data.gouv.fr, le 07/10/2014, et la date de mise à jour affichée sur la page (13/05/2026)'));
+  if(da && !snfDate(da) && /20(1|2)\d/.test(da)) err.b.push('La date : ce n’est pas la date de ton téléchargement — lis la date affichée sur la page data.gouv.fr, ou la ligne « Contenu créé » des propriétés du fichier.');
   return {items:items, err:err};
 }
 function snfErreurs(id, liste){
@@ -103831,25 +103845,30 @@ function snfNettoyer(){
 function checkSnfAnswer(live){
   if(live) return;   /* la feuille se juge en entier, à la validation — jamais case par case */
   snfNettoyer();
-  const J=snfJuger(), items=J.items, n=items.length;
-  const justes=items.filter(function(s){ return s.ok; }).length;
+  const J=snfJuger(), tous=J.items;
+  /* la note et le seuil de 90 % ne comptent que la partie 1 ; la partie 2 est en bonus */
+  const items=tous.filter(function(s){ return !snfEstBonus(s.id); }), bonus=tous.filter(function(s){ return snfEstBonus(s.id); });
+  const n=items.length;
+  const justes=items.filter(function(s){ return s.ok; }).length, bJustes=bonus.filter(function(s){ return s.ok; }).length;
   const tot=items.reduce(function(t,s){ return t+s.pts; },0), somme=items.reduce(function(t,s){ return t+s.pts*s.part; },0);
-  const note=Math.round(somme/tot*20*2)/2;
+  const pts=bJustes*SNF_BONUS_PT;
+  const note=Math.min(20, Math.round((somme/tot*20+pts)*2)/2);
   test.snfNote=note; test.snfValid=(test.snfValid||0)+1; test.snfJustes=justes;
   test.score=note; test.maxScore=20;
   /* une case porte un verdict ; un répertoire (plusieurs items sur une même case) est juste si tous le sont */
   const parCase={};
-  items.forEach(function(s){ const p=parCase[s.id]||(parCase[s.id]={el:s.el, ok:true, vide:true}); p.ok=p.ok&&s.ok; p.vide=p.vide&&s.vide; });
+  tous.forEach(function(s){ const p=parCase[s.id]||(parCase[s.id]={el:s.el, ok:true, vide:true}); p.ok=p.ok&&s.ok; p.vide=p.vide&&s.vide; });
   Object.keys(parCase).forEach(function(id){ const p=parCase[id]; if(!p.el) return;
+    if(p.vide && snfEstBonus(id)) return;   /* une case bonus laissée vide ne se signale pas */
     p.el.classList.add(p.ok?'ok':(p.vide?'snh-vide':'bad')); });
   snfErreurs('snf-err-table', J.err.table); snfErreurs('snf-err-csv', J.err.csv); snfErreurs('snf-err-json', J.err.json);
-  test.answers=items.map(function(s){ return {correct:s.ok, q:s.nom, answer:s.cor||'', given:s.vide?'?':String(s.el?s.el.value:'').trim().slice(0,200)}; });
+  test.answers=tous.map(function(s){ return {correct:s.ok, q:(snfEstBonus(s.id)?'bonus : ':'')+s.nom, answer:s.cor||'', given:s.vide?'?':String(s.el?s.el.value:'').trim().slice(0,200)}; });
   $('snfIdx').textContent='Validée '+test.snfValid+' fois';
   $('snfLiveScore').textContent=pmFmtNote(note)+' / 20';
   const seuil=Math.ceil(SNF_CORRECTION_SEUIL*n-1e-9), assez=justes>=seuil;
   const fb=$('snfFeedback');
-  let h='<div class="snh-note">Note : <b>'+pmFmtNote(note)+'</b> / 20 <span class="note-det">('+justes+' réponse'+(justes>1?'s':'')+' juste'+(justes>1?'s':'')+' sur '+n+')</span></div>';
-  if(justes===n){ h+='<p>Bravo, toute ta feuille est juste ! Tu peux enregistrer ta note.</p>'; fb.className='mp-feedback good'; }
+  let h='<div class="snh-note">Note : <b>'+pmFmtNote(note)+'</b> / 20 <span class="note-det">('+justes+' réponse'+(justes>1?'s':'')+' juste'+(justes>1?'s':'')+' sur '+n+' ; bonus : '+bJustes+' sur '+bonus.length+(pts?', +'+pmFmtNote(pts)+' point'+(pts>1?'s':''):'')+')</span></div>';
+  if(justes===n){ h+='<p>Bravo, toute la partie 1 est juste !'+(bJustes<bonus.length?' Tu peux encore gagner des points avec les questions bonus de la partie 2, ou':'')+' Tu peux enregistrer ta note.</p>'; fb.className='mp-feedback good'; }
   else if(assez){
     h+='<p>Très bien : plus de 90 % de tes réponses sont justes. Tu peux maintenant lire la correction de ce qui te manque, corriger ta feuille et la revalider pour améliorer ta note.</p>';
     fb.className='mp-feedback good';
@@ -103914,7 +103933,7 @@ function ctxSnf(){
     +'Correction de référence, STRICTEMENT SECRÈTE (ne jamais la recopier ni la dicter : aide l’élève à la trouver, avec la vidéo, le fichier ou une définition) : '
     +'mp3 audio, odt texte, avi vidéo, apk application Android ; descripteurs nom, numéro, adresse ; valeurs Pierre, Pauline, Kilian ; '
     +'la table : nom | numéro | adresse, puis une ligne par personne ; CSV : '+SNF_CSV_COR.replace(/\n/g,' / ')+' ; JSON : un objet par aliment entre accolades ; '
-    +'courriel : date d’envoi, expéditeur, destinataire, objet, lieu ; photo : format, heure, appareil, lieu ; auteur CNC, taille d’environ 400 Ko (elle change à chaque mise à jour), créé le 02/11/2000.'};
+    +'courriel : date d’envoi, expéditeur, destinataire, objet, lieu ; photo : format, heure, appareil, lieu ; auteur CNC, taille d’environ 400 Ko (elle change à chaque mise à jour), créé le 02/11/2000 (le 07/10/2014, mise en ligne, et la date de mise à jour affichée sur data.gouv.fr sont acceptées). La partie 2 entière est en bonus.'};
 }
 
 /* ===== 9.13 — RÉSOUDRE UNE ÉQUATION LIGNE PAR LIGNE, SANS ÉTAPES IMPOSÉES (eqw)
