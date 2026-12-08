@@ -1178,6 +1178,11 @@ Puis « la texture de la peau un peu plus marquée » : l'ombre de chaque plaque
 plus sombre et plus décalée (opacité ,55 → ,78), le modelé plus contrasté
 (lumière ,38 → ,5, bord sombre ,45 → ,62), les pointes et leurs reflets plus
 nets — rien n'a changé de forme ni de poids.
+Puis « plus orange » : deux essais. Toutes les teintes basculées au rouge
+orangé (plaques, dégradé du fond, ombres, sillons, reflets) donnaient une
+tomate ; chaque couleur a donc été menée à MI-CHEMIN entre le rose d'avant et
+ce rouge orangé (moyenne composante par composante), ce qui garde le fruit
+rose-orangé.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
