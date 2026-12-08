@@ -1212,6 +1212,10 @@ côté de la tige. 28 Ko.
 Puis, une fois en ligne (Seconde v805, Première v530, Terminale v590), « plus
 large dans la moitié inférieure » : le rétrécissement du bas passe de
 `0,11·sin^1,2` à `0,04·sin^1,6`, le fond restant rond.
+Puis « des pics plus prononcés sur les bords » : le contour (qui sert aussi
+de masque aux plaques) passe de 150 points dentelés à ±1,6 % à 96 points
+alternés +5,5 % / −1,2 % — 48 pointes franches tout autour du fruit, que les
+plaques du bord épousent. 25 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
