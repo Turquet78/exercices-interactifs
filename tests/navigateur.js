@@ -22541,7 +22541,7 @@ if(require.main === module) (async () => {
           /* deux points d'abord mal placés puis replacés : le chemin de l'exercice, pas une erreur */
           await p.evaluate(() => { trdEtat().err = [2, 1]; });
           await p.evaluate(() => submitTrd()); await p.waitForTimeout(400);
-          R.point = await p.evaluate(() => test.score === 1 && document.querySelectorAll('#trdHost .trd-pouce').length === 0);
+          R.point = await p.evaluate(() => test.score === (typeof TRD_PARTIES === 'number' ? TRD_PARTIES : 1) && (typeof TRD_PARTIES !== 'number' || test.trdParfaits === 1) && document.querySelectorAll('#trdHost .trd-pouce').length === 0);   /* Seconde : les cinq parties d'une copie juste, et un exercice parfait */
           R.sansRemarque = await p.evaluate(() => { const a = test.answers[test.answers.length - 1]; return !!a && a.correct && !/mal plac/.test(a.q); });
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);

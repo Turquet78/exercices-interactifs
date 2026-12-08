@@ -1020,6 +1020,25 @@ ignorait les touches de `kbVarsFor` (qui rendait toujours `[]`). La ligne de
 la Première qui les pose en tête du clavier A est portée ; ailleurs,
 `kbVarsFor` rend toujours `[]`, rien ne change.
 
+**Puis la note du 12.3 de la Seconde a compté les parties (décembre 2026, Seconde v804).**
+Constat de Turquet : « en seconde pour le 12.3, les élèves ont 0 pour des
+petites erreurs ». Trois questions par séance, chacune de 19 à 20 cases et un
+graphique, et un point seulement pour une question PARFAITE : le crédit
+partiel étant suspendu en Seconde (`CREDIT_PARTIEL_FIN`), une faute de signe
+par question donnait 0 / 10. Le 12.3, le 12.5 et le 12.8 (même juge,
+`submitTrd`) comptent désormais les cinq parties de la fiche, comme le 12.2
+(`maxScore` à 5 par question) : ① les images, ② le graphique (A, B, la règle,
+la droite tracée par l'élève — une droite tracée par la correction ne compte
+pas), ③ l'antécédent lu, ④ l'équation, ⑤ le tableau de signes
+(`TRD_PARTIES`, `trdPartieDe`, `trdParties`). Une partie vaut un point quand
+toutes ses cases (ou lignes rédigées) sont justes ; le barème est posé et
+compté par l'exercice, jamais par `ptsEcran()`. Le compteur du haut reste
+celui des « exercices parfaits » (`test.trdParfaits`) ; le message de
+correction dit « Parties justes : 4 / 5 (…) ». Une pause d'avant (un point par
+question) se convertit à la première vérification (score × 5). Essai dans
+Chromium : une case fausse dans chacune des trois questions → 8 / 10 (0 / 10
+avant). La Première a le même défaut (6.3, 6.5, 6.8 : un point par question
+parfaite, crédit partiel suspendu aussi) : non touchée ici, une PR par niveau.
 **Les points mal placés avant d'être bien placés ne sont pas des erreurs**
 (décembre 2026, signalé par Turquet sur le 12.8 de la Seconde). Au 6.3, au 6.5
 et au 6.8 (12.3, 12.5, 12.8 en Seconde), un point mal placé se peint en rouge
