@@ -1039,3 +1039,14 @@ question) se convertit à la première vérification (score × 5). Essai dans
 Chromium : une case fausse dans chacune des trois questions → 8 / 10 (0 / 10
 avant). La Première a le même défaut (6.3, 6.5, 6.8 : un point par question
 parfaite, crédit partiel suspendu aussi) : non touchée ici, une PR par niveau.
+
+**Puis la Première a suivi (décembre 2026, Première v531).** « Fais pareil pour
+la Première » : le 6.3, le 6.5 et le 6.8 comptent les mêmes cinq parties
+(`TRD_PARTIES`, `trdParties`, portés tels quels). Deux différences tenues :
+le `finishTest` de la Première notait sur le nombre de questions, sans lire
+`maxScore` — un 12 / 15 s'affichait 10 / 10 à l'essai ; il lit désormais
+`test.maxScore` pour `kind === 'trd'`, et pour lui seul. Et la retenue du coup
+de pouce de la fiche n° 13 (`pouceRetenue`) retire un quart des PARTIES
+obtenues (`a.trdParts`), plus un quart de point. Essai dans Chromium : une
+case fausse par question → 8 / 10 ; bancs des notes et de la pause, restreints
+aux trois exercices, verts.
