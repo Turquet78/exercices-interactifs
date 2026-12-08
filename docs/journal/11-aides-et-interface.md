@@ -1119,6 +1119,20 @@ feuilles de style ; au menu, la guirlande clignote toujours. **Un décor qui
 dépend de l'exercice ouvert se règle sur la classe que `show()` pose, pas sur
 le contenu de l'écran.** Seconde v803, Première v529, Terminale v586.
 
+Puis le letchi « plus ovale comme de vrais letchis, avec plus de nuances de
+couleur », puis « mieux voir la texture avec des petits points sur la peau,
+comme sur les photos » (8 décembre 2026). Le corps passe à 35 × 42 (au lieu
+d'un rond de 40 × 43), un peu plus étroit vers le bas, l'épaule du haut un peu
+plus large. Il porte environ 400 tubercules plus petits (grille de 3,2 au lieu
+de 4,2), chacun de SA couleur, tirée dans une palette de dix roses et rouges ;
+quelques teintes orangées et jaune-brun près de la queue ; des marbrures
+douces, plus sombres ou plus roses, dessous. Chaque tubercule a sa petite
+pointe sombre et son point de lumière en haut à gauche : ce sont les « petits
+points » demandés. La palette a été éclaircie après comparaison côte à côte
+avec la photo : les premiers essais tiraient vers le cramoisi. Le dessin pèse
+81 Ko (`data:` dans la feuille de styles, comme avant). Les trois pages et le
+portail. Seconde v804, Première v530, Terminale v589.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
