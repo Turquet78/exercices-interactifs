@@ -1165,6 +1165,9 @@ bien que le bas se resserre sans redevenir pointu.
 Puis « le haut un peu plus large » : l'élargissement du haut passe de
 `1 + 0,07·|sin t|` à `1 + 0,12·|sin t|^0,7` — les épaules s'emplissent dès la
 taille, le dessus reste aplati et creux.
+Puis « la moitié supérieure encore un peu plus large, et le bout en bas plus
+arrondi » : `1 + 0,18·|sin t|^0,6` en haut, et le fond aplati de
+`0,08·sin⁴t` — la pointe du bas devient une courbe ronde.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
