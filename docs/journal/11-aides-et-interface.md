@@ -1133,6 +1133,21 @@ avec la photo : les premiers essais tiraient vers le cramoisi. Le dessin pèse
 81 Ko (`data:` dans la feuille de styles, comme avant). Les trois pages et le
 portail. Seconde v804, Première v530, Terminale v589.
 
+**Puis « encore plus réaliste » (même jour) : des PLAQUES en relief, pas des
+billes.** Sur la photo, l'écorce est faite de petites plaques serrées séparées
+par des sillons sombres. Chaque tubercule devient un polygone irrégulier (5 à 7
+côtés) avec son ombre décalée en bas à droite, qui creuse le sillon, et un
+modelé (dégradé radial) éclairé en haut à gauche comme le fruit entier. Un essai
+aux filtres d'éclairage SVG (`feDiffuseLighting`, `feSpecularLighting` sur une
+carte de hauteurs) a été écarté : il peignait une peau en « vermicelles »,
+tachetée de blanc. Le poids : 191 Ko au premier jet, un polygone par plaque et
+trois couches ; ramené à 99 Ko en définissant huit plaques modèles (`<g id>`
+qui portent ombre, couleur `currentColor` et modelé) appelées par une seule
+`<use … color=…>` chacune — les `#` de ces références s'écrivent `%23` dans
+l'URI, comme les couleurs. Vérifié dans Chromium : les `<use>` d'une image de
+fond CSS s'affichent sur les quatre pages. Mêmes numéros de version (la
+modification précédente n'était pas encore publiée).
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
