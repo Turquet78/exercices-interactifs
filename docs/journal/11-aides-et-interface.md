@@ -1694,3 +1694,18 @@ cellule sans fond laisse passer le quadrillage, qui se mêle aux nombres.
   le dit. Une seule visite ne montre pas tous les écrans : un tableau
   transparent qui n'apparaît qu'en cours d'exercice rougira le jour où la
   visite l'ouvrira.
+
+Puis « peux-tu simplement reprendre le letchi de la photo en enlevant celui
+qui est devant » : le letchi n'est plus un dessin, c'est la PHOTO détourée. Le
+fond blanc devient transparent (l'écart au blanc fait l'alpha, la couleur est
+dé-mélangée du blanc) ; la part que cachait le letchi épluché est refaite en
+miroir du côté gauche, autour d'un axe un peu penché comme le fruit, avec un
+léger rétrécissement (0,92) pour que le bord droit rejoigne celui de la
+photo ; l'ombre portée de l'épluché se fond dans une bande autour de son
+ovale ; la seconde feuille est ôtée. Puis « mets-le droit verticalement »,
+« encore plus droit », « encore » : redressé de 30°. Un FICHIER,
+`decor/letchi.webp` (192 × 263, 17 Ko), hors de `dessins/` — ce dossier est
+celui des exercices, et le contrôle des dessins y voudrait un dossier par
+niveau —, jamais une image en base64 (le contrôle universel l'interdit). Les
+trois boîtes passent à 70 × 96, 61 × 84, 66 × 90, le rapport de l'image.
+Seconde v809, Première v535, Terminale v594.
