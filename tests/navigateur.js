@@ -22173,7 +22173,17 @@ if(require.main === module) (async () => {
         await s.page.waitForTimeout(300);
         const cls = id => s.page.evaluate(id => { const e = document.getElementById(id); return e ? ['ok','bad'].filter(c => e.classList.contains(c)).join(',') : 'absente'; }, id);
         let pendant = null, apres = null, ligne2 = false, ligne3 = false, toucheX = false, souci = '';
+        let chaine = '', chaineCls = '', chaineFin = null;
         try{
+          /* LE CALCUL ET SON RÉSULTAT DANS UNE SEULE CASE (Turquet, décembre
+             2026, 12.8 de la Seconde) : « 2*-3+1=-5 » tapé d'une traite à la
+             première ligne de l'image est juste, et le calcul est fini. */
+          chaine = await s.page.evaluate(() => { const q = test.questions[test.idx]; return q.a + '*' + q.x1 + (q.b < 0 ? '' : '+') + q.b + '=' + trdF(q, q.x1); });
+          await s.page.click('#trd-l-i1-0'); await s.page.waitForTimeout(200);
+          await s.page.keyboard.type(chaine, { delay: 40 });
+          await s.page.click('#trd-l-i2-0'); await s.page.waitForTimeout(400);
+          chaineCls = await cls('trd-l-i1-0');
+          chaineFin = await s.page.evaluate(() => { const r = trdLibreSubs(test.questions[test.idx]).find(x => x.id === 'trd-l-i1-fin'); return r ? r.ok : null; });
           /* le geste de la capture de Turquet : « x » à gauche, puis à droite
              la chaîne « (k − b)/a = » pas encore finie — et la case « x »
              rougissait. Finie (« = xk »), la chaîne dans UNE case est juste. */
@@ -22203,6 +22213,8 @@ if(require.main === module) (async () => {
           await s.page.waitForTimeout(500);
           ligne3 = await s.page.evaluate(() => !!document.getElementById('trd-l-eq-2-g'));
         }catch(e){ souci = e.message; }
+        verifier('au 6.5, « calcul = résultat » écrit d\'une traite dans la case d\'une image est juste, et le calcul est fini',
+          chaineCls === 'ok' && chaineFin === true, souci || '« ' + chaine + ' » : classes « ' + chaineCls + ' », fin ' + chaineFin);
         verifier('au 6.5, le clavier mathématique installé porte la touche « x »', toucheX, souci || 'aucune touche x dans mathVirtualKeyboard.layouts');
         verifier('au 6.5, en soutien, la case « x » ne rougit pas pendant que l\'élève écrit le membre de droite',
           pendant === '', souci || 'classes de la case de gauche pendant la frappe à droite : « ' + pendant + ' »');

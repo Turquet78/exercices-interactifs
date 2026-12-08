@@ -5013,7 +5013,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=529;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=530;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38531,7 +38531,7 @@ function submitTrd(){
     soutienAgain('trdFeedback','trdActions','submitTrd','trdHost');
     const inacheve=res.subs.filter(function(s){ return s.fin && !s.ok; }).map(function(s){ return s.bloc==='eq'?'la résolution, jusqu’à x = …':'le calcul de '+s.nom.replace('le résultat de ',''); });
     if(manque) $('trdFeedback').textContent=($('trdHost').querySelector('.bad')?'Corrige les cases en rouge, et complète celles entourées de rouge, puis revérifie.':'Complète les cases entourées de rouge, puis revérifie.');
-    if(inacheve.length && !manque && !$('trdHost').querySelector('.bad')) $('trdFeedback').textContent='Va jusqu’au bout : '+inacheve.join(' ; ')+' — la dernière ligne doit être le résultat seul.';
+    if(inacheve.length && !manque && !$('trdHost').querySelector('.bad')) $('trdFeedback').textContent='Va jusqu’au bout : '+inacheve.join(' ; ')+' — la dernière ligne doit finir par le résultat seul.';
     requestAnimationFrame(trdFleches);
     if(!fini) $('trdFeedback').textContent='Termine d’abord le graphique : '+(st.etape==='points'?'place les points A et B':st.etape==='regle'?'complète la règle':'trace la droite')+(manque?' ; et complète les cases entourées de rouge':'')+', puis revérifie.';
     return;
@@ -38676,7 +38676,7 @@ function startTrdPouce(){
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('trd'); renderTrd();
 }
-const TRD_PAVE_NB=' inputmode="numeric" data-pave-plus="× ÷ + ( )"';
+const TRD_PAVE_NB=' inputmode="numeric" data-pave-plus="× ÷ + ( ) ="';   /* « = » : le calcul et son résultat dans une case (12.8 de la Seconde, décembre 2026) */
 const TRD_PAVE_X=' inputmode="numeric" data-pave-plus="x × ÷ + ( )"';
 function trdLignesInit(){ return {i1:[''], i2:[''], eq:[['','']]}; }
 /* un calcul écrit, lu comme une expression du premier degré a·x + b ; null si
@@ -38724,6 +38724,17 @@ function trdLin(s, avecX){
   return (r && i===t.length) ? r : null;
 }
 function trdNombreSeul(s){ return /^-?(\d+(\.\d+)?|\.\d+)$/.test(trdLinTexte(s, false)); }
+/* UNE LIGNE D'IMAGE PEUT ÊTRE UNE CHAÎNE D'ÉGALITÉS (demande de Turquet,
+   décembre 2026, 12.8 de la Seconde) : « 2 × −3 + 1 = −5 », le calcul et son
+   résultat dans la même case. Chaque maillon doit valoir f (x) ; « f(−3) = »
+   recopié en tête est toléré ; la ligne est FINALE si son dernier maillon est
+   un nombre seul. Une ligne sans « = » se lit comme avant. */
+function trdLigneImage(s, fx){
+  let M=String(s).split('=');
+  if(M.length>1 && /^f\(/i.test(trdLinTexte(M[0], false))) M=M.slice(1);
+  const ok=M.every(function(m){ const v=trdLin(m, false); return !!v && v.a===0 && Math.abs(v.b-fx)<1e-9; });
+  return {ok:ok, fin:trdNombreSeul(M[M.length-1])};
+}
 /* UNE LIGNE PEUT ÊTRE UNE CHAÎNE D'ÉGALITÉS (demande de Turquet, novembre
    2026) : « x = 4/(−2) = −2 », le calcul fini dans la même case. Les deux
    cases sont lues comme une seule chaîne coupée à chaque « = » ; chaque
@@ -38877,12 +38888,12 @@ function trdLibreSubs(q){
     const fx=trdF(q,c[1]); let derniere=null;
     L[c[0]].forEach(function(v,r){
       const s=String(v||'').trim(); if(!s && r>0) return;
-      const val=trdLin(s,false), ok=!!val && val.a===0 && Math.abs(val.b-fx)<1e-9;
+      const lu=trdLigneImage(s, fx), ok=lu.ok;
       out.push({id:'trd-l-'+c[0]+'-'+r, el:$('trd-l-'+c[0]+'-'+r), ligne:true, ok:ok, vide:!s, aff:trdModeleImage(q,c[1]),
                 nom:'ligne '+(r+1)+' du calcul de f('+c[1]+')'});
-      if(s) derniere={s:s, ok:ok};
+      if(s) derniere={s:s, ok:ok, fin:lu.fin};
     });
-    const fin=!!derniere && derniere.ok && trdNombreSeul(derniere.s);
+    const fin=!!derniere && derniere.ok && derniere.fin;
     out.push({id:'trd-l-'+c[0]+'-fin', el:$('trd-l-'+c[0]+'-fin'), ligne:true, fin:true, bloc:c[0], ok:fin, vide:false, aff:trdNb(fx),
               nom:'le résultat de f('+c[1]+')'});
   });
