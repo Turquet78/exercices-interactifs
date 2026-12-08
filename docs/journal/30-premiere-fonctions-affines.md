@@ -693,7 +693,7 @@ la suite » vaut comme ailleurs. Le choix est rangé par son indice
 la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
 une réponse fausse, corrigée.
 
-## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v532, 11.8 de la Seconde v807, décembre 2026)
+## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v533, 11.8 de la Seconde v808, décembre 2026)
 
 **La demande** (Turquet) : « dans tous les exercices ne pas compter les essais
 faux sur un dessin. »
