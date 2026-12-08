@@ -1195,7 +1195,7 @@ feuille de la question 1, un tableau 4 × 1 posé à l'écran.
 **Ce qu'aucun banc ne voit** : la lecture réelle d'un tableau dessiné à la
 main par le modèle — qu'il écrive bien la ligne JSON.
 
-### Puis « 💡 Indice » et « 📘 Aide synthèse » au-dessus de chaque question, et une remarque à la sortie du champ (9.1.7, v586)
+### Puis « 💡 Indice » et « 📘 Aide synthèse » au-dessus de chaque question, et une remarque à la sortie du champ (9.1.7, v587)
 
 Demande de Turquet (8 décembre 2026) : « dans le 9.1.7, mettre un bouton
 indice pour chaque question au-dessus du champ de saisie, plus le bouton aide
