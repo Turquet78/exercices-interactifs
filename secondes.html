@@ -11352,7 +11352,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=803;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=804;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -66830,8 +66830,23 @@ function rpdFacteur(kind){
   const m=(kind==='N'||kind==='Xc') ? rand(2,9) : 1;
   return {kind:kind, s:s, m:m};
 }
-function rpdGenItems(){
-  return RPD_MODELES.map(function(km,i){ return {i:i, lettre:RPD_LETTRES[i], f1:rpdFacteur(km[0]), f2:rpdFacteur(km[1])}; });
+/* TOUS LES PRODUITS D'UNE SÉANCE SONT DIFFÉRENTS (demande de Turquet,
+   décembre 2026) : les trente produits des deux pages — b et o, tous deux
+   « x × x » au signe près, tombaient souvent sur le même. `deja` garde
+   l'écriture de chaque produit déjà tiré ; un tirage qui la répète se refait.
+   Les quatre « ±x × ±x » de la séance (b et o, deux pages) prennent ainsi
+   chacune des quatre combinaisons de signes. */
+function rpdGenItems(deja){
+  deja=deja||new Set();
+  return RPD_MODELES.map(function(km,i){
+    let f1, f2, cle, n=0;
+    do{
+      f1=rpdFacteur(km[0]); f2=rpdFacteur(km[1]);
+      cle=rpdEcritFacteur(f1)+'×'+rpdEcritFacteur(f2);
+    } while(deja.has(cle) && ++n<500);
+    deja.add(cle);
+    return {i:i, lettre:RPD_LETTRES[i], f1:f1, f2:f2};
+  });
 }
 /* « x », « -x » (X0, ou X1 à 1 : un coefficient nu) ; « 8x », « -3x » (Xc, ou
    X1, qui écrit toujours son coefficient) ; « 3 », « -2 » (N). L'inconnue x
@@ -66845,7 +66860,8 @@ function rpdEcritFacteur(f, html){
   return (f.s<0?'−':'')+f.m+x;
 }
 function rpdBuildQuestions(){
-  return [{phase:'detail', items:rpdGenItems()}, {phase:'direct', items:rpdGenItems()}];
+  const deja=new Set();
+  return [{phase:'detail', items:rpdGenItems(deja)}, {phase:'direct', items:rpdGenItems(deja)}];
 }
 /* Les quinze produits d'une page, et ce que chaque case attend. Un produit
    porte toujours au moins un facteur en x : son degré est 1 ou 2, jamais 0. */
