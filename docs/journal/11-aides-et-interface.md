@@ -1171,6 +1171,9 @@ arrondi » : `1 + 0,18·|sin t|^0,6` en haut, et le fond aplati de
 Puis « élargir encore un peu au milieu de la hauteur » : la largeur
 multipliée par `1 + 0,07·cos⁴t`, qui vaut 7 % à mi-hauteur et rien au sommet
 ni au fond.
+Puis « allonge la figure un peu » : demi-hauteur 46 au lieu de 42, le centre
+remonté de 2 pour que le fond tienne dans le cadre ; le dessus monte de 5,5,
+la tige, les feuilles et l'ombre du creux remontent d'autant. 119 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
