@@ -1152,6 +1152,9 @@ Puis « un peu plus plat au niveau de la tige » : le contour du haut est
 écrasé (`y × (1 − 0,13·|sin t|⁵)`, plat au sommet, intact sur les flancs),
 l'épaule un peu plus large, et la tige, son ombre et les deux feuilles
 descendues de 5,2 unités pour rester posées sur le fruit.
+Puis « plus large aussi, et le bas moins pointu » : demi-axes 39 × 42 au
+lieu de 35 × 42, et le rétrécissement du bas de `0,13·sin^1,5` à
+`0,05·sin^2,5` — le bas presque rond. 108 Ko (plus de plaques à couvrir).
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
