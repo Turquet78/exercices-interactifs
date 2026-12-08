@@ -1261,3 +1261,38 @@ dérivée finie ; le tableau non construit, trop court, sans facteurs, un signe
 faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
 remarque apparaît après un vrai clic hors de la feuille, l'indice et la
 remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
+
+## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
+
+Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
+mettre le bouton prendre une photo avec le téléphone au-dessus du champ de
+saisie, à côté de synthèse et indice s'ils y sont déjà ; on supprimera le cadre
+avec déposer une photo en dessous du champ de saisie. On ne déposera plus de
+photo depuis un fichier de l'ordinateur. »
+
+Le cadre pointillé (`.lnph`, sa phrase « 📷 Tu as rédigé sur ta feuille ? » et
+le bouton « Déposer une photo de ma rédaction ») a disparu des sept écrans qui
+l'avaient : 9.2.1, 9.3.1, 9.3.2, 9.3.3 en « Sans étape », les trois parties du
+9.1.7 rédigé, les questions du 6.4.2 (loi binomiale rédigée). Le bloc
+`lnPhotoHTML` ne garde que la case cachée, la vignette et la relecture ; il est
+en `display:contents`, ses boutons rejoignent la rangée qui l'accueille, la
+vignette et la relecture passent dessous, sur toute la largeur (`order:9`).
+
+* **Sur ordinateur**, le seul bouton est « 📱 Prendre la photo avec mon
+  téléphone », que `#photo-telephone` pose après la case cachée (le QR code) —
+  le contrôle universel « chaque case de dépôt d'image a son bouton » le tient
+  sans rien déclarer. Aucun bouton n'ouvre plus le choix d'un fichier
+  (`lnPhotoChoisir` ne fait rien hors d'un pointeur tactile).
+* **Au doigt**, « 📷 Prendre la photo de ma rédaction » (`.lnph-tact`, montré
+  par `pointer:coarse`) ouvre l'appareil photo arrière, comme avant ; le
+  bouton du téléphone y est caché par `#photo-telephone`.
+* **Où il se pose** : 9.2.1 et 9.3.x, dans `.syn-sous`, à côté de « 📘 Aide
+  synthèse » sous l'énoncé — `lnPhotoHisser(formId)`, après chaque rendu du
+  formulaire, retire l'ancien bloc et y monte le nouveau (le mode « Avec les
+  étapes » n'en a pas) ; sans `.syn-sous`, il reste dans sa rangée
+  `.lnph-haut`, au-dessus de la feuille. 9.1.7 : dans la rangée « 💡 Indice ·
+  📘 Aide synthèse » de chaque partie ; cette rangée ne se cache plus d'un
+  bloc (évaluation, après « Vérifier ») : seuls Indice et Synthèse
+  (`.lnw-ise-b`) se cachent, la photo reste. 6.4.2 : dans la rangée des
+  symboles ≤ ≥ ≈ (`.lbr-outils`, les symboles dans `.lbr-syms`), au-dessus de
+  chaque feuille ; l'Indice y reste dessous.
