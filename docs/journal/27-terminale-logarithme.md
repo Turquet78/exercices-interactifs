@@ -1194,3 +1194,49 @@ ligne et sa flèche en rouge, ses corrections en vert (feuille et tableau),
 feuille de la question 1, un tableau 4 × 1 posé à l'écran.
 **Ce qu'aucun banc ne voit** : la lecture réelle d'un tableau dessiné à la
 main par le modèle — qu'il écrive bien la ligne JSON.
+
+### Puis « 💡 Indice » et « 📘 Aide synthèse » au-dessus de chaque question, et une remarque à la sortie du champ (9.1.7, v586)
+
+Demande de Turquet (8 décembre 2026) : « dans le 9.1.7, mettre un bouton
+indice pour chaque question au-dessus du champ de saisie, plus le bouton aide
+synthèse ; l'indice aidera l'élève pour la prochaine étape qu'il doit faire
+dans le champ de saisie ; quand le champ de saisie est quitté, donner une
+information sur ce qu'il manque ou ce qui ne va pas, en dessous du champ ».
+
+**Au-dessus de chaque champ** (la feuille de la dérivée, le tableau, la feuille
+des extremums) : `lnwAideHTML(cle)` pose « 💡 Indice » et le bouton
+« 📘 Aide synthèse » (`synLnBoutonHTML`, le même que sous l'énoncé, qui reste).
+Le texte de l'indice s'écrit sous les deux boutons, au-dessus du champ.
+
+**Un seul juge, local, sans IA** : `lnwAnalyse(cle)` lit les juges de la note
+(`lnwJugerP1`, `lnwJugerTab`, `lnwJugerP3`) et rend la première chose fausse
+(ligne ou case entourée d'orange, `.ise-vise`), ou ce qui manque, avec l'étape
+suivante et ce qu'elle donne. Fautes RECONNUES, comparées par leurs valeurs en
+cinq points de I : à la dérivée, la partie ln (u′ oublié, 1/x, le signe,
+absente) croisée avec la partie x² (le 2 de 2x oublié, le signe, x² au lieu de
+2x, absente) — restreintes à la partie qu'annonce la tête de la ligne
+((ln(…))′ = … ne se voit pas reprocher le terme en x²) —, le même dénominateur
+à moitié fait (le numérateur non multiplié par Q ou par (ax + b), un
+dénominateur Q ou ax + b seul, les numérateurs et dénominateurs additionnés),
+un bon dénominateur au numérateur mal développé ; à la valeur d'un extremum,
+une abscisse qui n'en est pas une, le signe du terme en x², r² non divisé par
+2Q, le carré oublié, le signe de b dans le ln. Le tableau se lit dans l'ordre :
+dimensions, ligne de x (les racines de N données sous la forme factorisée,
+celles de I à garder), facteurs, signes, 0 et ||, flèches.
+
+**À la sortie d'un champ** (`lnwRemarquer`, sur le `focusout` qui quitte la
+feuille ou la zone du tableau) : la même analyse s'écrit SOUS le champ, dans
+l'encadré de remarque déjà là (`lnwRem-p1`, `lnwTabRem`, `lnwRem-p3`) — rouge
+pour ce qui ne va pas, ambre pour ce qui manque (`.lnw-rem-info`), bleu quand
+c'est complet (`.lnw-rem-ok`) — sans le résultat de l'étape suivante, que seul
+l'indice donne. Ni l'indice ni la remarque ne colorent une case ni ne comptent
+dans la note ; tous deux s'effacent à la frappe, les indices se cachent à la
+vérification, rien en évaluation.
+
+**Essayé dans Chromium** (banc ouvert à la main) sur les deux visages
+(une racine dans I, deux) et a = ±1 : feuille vide, u(x) seul, u′ oublié, le 2
+de x² oublié, le même dénominateur raté, la fraction non développée, la
+dérivée finie ; le tableau non construit, trop court, sans facteurs, un signe
+faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
+remarque apparaît après un vrai clic hors de la feuille, l'indice et la
+remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
