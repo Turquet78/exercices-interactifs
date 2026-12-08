@@ -1148,6 +1148,11 @@ l'URI, comme les couleurs. Vérifié dans Chromium : les `<use>` d'une image de
 fond CSS s'affichent sur les quatre pages. Mêmes numéros de version (la
 modification précédente n'était pas encore publiée).
 
+Puis « un peu plus plat au niveau de la tige » : le contour du haut est
+écrasé (`y × (1 − 0,13·|sin t|⁵)`, plat au sommet, intact sur les flancs),
+l'épaule un peu plus large, et la tige, son ombre et les deux feuilles
+descendues de 5,2 unités pour rester posées sur le fruit.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
