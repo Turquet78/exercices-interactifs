@@ -22575,8 +22575,11 @@ if(require.main === module) (async () => {
             ['trd-s0', 'trd-s1'].forEach((id, i) => { const v = (i === 0) === (q.a < 0) ? '+' : '-'; set(id, v); st.sels[id] = v; });
           });
           await p.waitForTimeout(500);
+          /* deux points d'abord mal placés puis replacés : le chemin de l'exercice, pas une erreur */
+          await p.evaluate(() => { trdEtat().err = [2, 1]; });
           await p.evaluate(() => submitTrd()); await p.waitForTimeout(400);
           R.point = await p.evaluate(() => test.score === (typeof TRD_PARTIES === 'number' ? TRD_PARTIES : 1) && (typeof TRD_PARTIES !== 'number' || test.trdParfaits === 1) && document.querySelectorAll('#trdHost .trd-pouce').length === 0);   /* Seconde : les cinq parties d'une copie juste, et un exercice parfait */
+          R.sansRemarque = await p.evaluate(() => { const a = test.answers[test.answers.length - 1]; return !!a && a.correct && !/mal plac/.test(a.q); });
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
         verifier('au 6.8, avant la droite, seule la question 1 porte un coup de pouce ; après, les questions 1, 3, 4 et 5 (pas la 2, la même qu\'au 6.3)',
@@ -22587,6 +22590,7 @@ if(require.main === module) (async () => {
         verifier('au 6.8, le coup de pouce de la question 4 montre l\'équation face à ses règles, et on revient aux équations rédigées', R.regles && R.retour4, dit);
         verifier('au 6.8, le coup de pouce de la question 5 montre la droite en couleurs', R.couleurs, dit);
         verifier('au 6.8, une copie juste, coups de pouce pris ou non, vaut son point, et les boutons disparaissent à la correction', R.point, dit);
+        verifier('au 6.8, des points mal placés puis replacés ne s\'écrivent pas comme une remarque d\'erreur sur l\'écran de fin', R.sansRemarque, dit);
         verifier('les coups de pouce du 6.8 ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;

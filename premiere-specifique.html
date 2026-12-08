@@ -39095,7 +39095,11 @@ function submitTrd(){
     $('trdFeedback').textContent=m; $('trdFeedback').className='mp-feedback bad';
   }
   test.answers.push({...(ptsExo()||{}), correct:parfait, trdParts:parts.ok,
-    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(st.err[0]+st.err[1]?' ; '+(st.err[0]+st.err[1])+' point(s) mal placé(s)':'')+(fini?'':' ; graphique inachevé'),
+    /* LES ESSAIS RATÉS DU PLACEMENT NE SONT PAS DES ERREURS (Turquet, décembre
+       2026, sur le 12.8 de la Seconde, même moteur) : le compte « N point(s)
+       mal placé(s) » ne s'écrit plus sur la ligne de l'écran de fin (l'aide IA
+       le garde, ctxTrd). */
+    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(fini?'':' ; graphique inachevé'),
     answer:'A('+q.x1+' ; '+trdF(q,q.x1)+'), B('+q.x2+' ; '+trdF(q,q.x2)+'), antécédent de '+q.k+' : '+trdXk(q),
     given:res.subs.filter(function(s){ return !s.fin; }).map(function(s){ return (s.nom||TRD_NOMS[s.id]||s.id)+' : '+(s.vide?'?':trdLu(s)); }).join(' ; '),
     type:'trd'});
