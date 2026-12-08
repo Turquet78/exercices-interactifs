@@ -96823,8 +96823,12 @@ function ctxEag(q){
    juste pour ouvrir la suivante ; une erreur rougit (la case, le point, la
    flèche, le trait) et un indice s'écrit ; au troisième essai faux d'une
    même étape, ce qu'il faut viser s'entoure d'orange.
-   LA NOTE : la question est parfaite si toutes les étapes sont justes du
-   premier coup — elle n'a qu'une case, le reste est du tracé. */
+   LA NOTE : la question est parfaite si le dénominateur, sa seule case, est
+   juste du premier coup. Les essais faux SUR LE DESSIN (le point, les deux
+   flèches, la droite) ne comptent pas (Turquet, décembre 2026 : « dans tous
+   les exercices ne pas compter les essais faux sur un dessin ») : chaque
+   étape doit être juste pour passer, et leur nombre s'écrit pour le
+   professeur. */
 const EAGT_ID='tracer-fonction-affine';
 function eagTr(){ return test.qId===EAGT_ID; }
 function startEagTr(){ startEag('tracer-fonction-affine'); }
@@ -96885,7 +96889,7 @@ function renderEagTr(){
   $('eagLiveScore').textContent=test.score;
   $('eagInstr').innerHTML='Trace la droite représentant la fonction affine '+eagtF(q)+', étape par étape : chaque étape doit être juste pour passer à la suivante.';
   /* la case juste reste bleue mais hors du compte des cases : la note de la
-     question est « toutes les étapes justes du premier coup », pas cette case */
+     question est « le dénominateur juste du premier coup », pas cette case */
   const d=et>0 ? '<input id="eagt-d" class="lv-in eag-in ok hors-note" value="1" disabled aria-label="le dénominateur du coefficient directeur">'
                : eagIn('eagt-d','le dénominateur du coefficient directeur');
   /* l'expression de l'énoncé d'abord : f(x) = ax + b = a/□ x + b (demande de Turquet, décembre 2026) */
@@ -96989,18 +96993,20 @@ function eagtPoser(d, a){
   clearTimeout(test.eagSave); test.eagSave=setTimeout(autoSave,800);
 }
 function eagtErreurs(){ const e=eagEtat().err; return e.reduce(function(s,v){ return s+(v||0); },0); }
+/* les essais faux du dessin (étapes 1 à 4) ne comptent pas : seul le dénominateur, une case */
+function eagtErreursDessin(){ const e=eagEtat().err; return (e[1]||0)+(e[2]||0)+(e[3]||0)+(e[4]||0); }
 function eagtFin(){
-  const q=test.questions[test.idx], st=eagEtat(), nErr=eagtErreurs(), ok=nErr===0;
+  const q=test.questions[test.idx], st=eagEtat(), nErr=eagtErreurs(), nDen=st.err[0]||0, nDes=eagtErreursDessin(), ok=nDen===0;
   if(st.fini) return;   /* la question est déjà rangée (un second rendu, une reprise) */
   st.fini=true; test.locked=true; clearTimeout(test.qTimer);
   if(ok) test.score++; $('eagLiveScore').textContent=test.score;   /* Première : un point par question parfaite */
-  if(ok){ $('eagFeedback').textContent=pick(['Bravo, tout est juste du premier coup !','Parfait !','Excellent !','Très bien !']); $('eagFeedback').className='mp-feedback good'; }
-  else { $('eagFeedback').textContent='La droite est tracée, après '+nErr+' essai'+(nErr>1?'s':'')+' faux : la question ne compte pas comme parfaite. '+eagtPourquoi(q); $('eagFeedback').className='mp-feedback bad'; }
+  if(ok){ $('eagFeedback').textContent=pick(['Bravo, la droite est tracée !','Parfait !','Excellent !','Très bien !'])+(nDes?' (Les essais faux sur le dessin ne comptent pas.)':''); $('eagFeedback').className='mp-feedback good'; }
+  else { $('eagFeedback').textContent='La droite est tracée, mais le dénominateur était faux au premier essai : la question ne compte pas comme parfaite. '+eagtPourquoi(q); $('eagFeedback').className='mp-feedback bad'; }
   const etapes=['dénominateur','point','largeur','hauteur','droite'];
   test.answers.push({...(ptsExo()||{}), correct:ok,
     q:'Tracer f(x) = '+eagtTexte(q)+' — essais faux : '+etapes.map(function(n,i){ return n+' '+(st.err[i]||0); }).join(', '),
     answer:'a = '+q.h+'/1, point (0 ; '+q.b+'), l = 1, h = '+q.h+', droite tracée',
-    given:ok?'tout juste du premier coup':nErr+' essai(s) faux avant la droite',
+    given:(nErr?nErr+' essai(s) faux avant la droite (dont '+nDes+' sur le dessin, qui ne comptent pas)':'tout juste du premier coup'),
     type:'eag'});
   const last=test.idx===test.questions.length-1;
   $('eagActions').innerHTML=sfBoutonsAide()+'<button class="btn btn-primary" id="eagNext" type="button" onclick="nextEagQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
