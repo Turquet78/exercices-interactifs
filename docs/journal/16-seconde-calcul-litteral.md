@@ -506,7 +506,11 @@ chaque produit tiré, sur les DEUX pages, et refait un tirage qui la répète :
 les quatre « ±x × ±x » de la séance prennent les quatre combinaisons de
 signes. Le contrôle de l'exercice relit les trente écritures de chaque
 séance (300 séances) ; rejouée sur l'ancien tirage, cette logique rougit
-près de 95 % des séances, dès la première.
+près de 95 % des séances, dès la première. La Première garde l'ancien tirage
+(son 5.1 est le même exercice) : la demande ne portait que sur la Seconde. Le
+contrôle « tous différents » ne joue donc qu'en Seconde, et le manque de la
+Première est déclaré dans ses `lacunes` — le banc partagé l'avait rougie à la
+première exécution dans l'action.
 
 ## {developper-distributivite} — développer avec la distributivité (7.9, v513)
 

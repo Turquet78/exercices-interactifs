@@ -28032,9 +28032,11 @@ function reduireProduit(w, P){
           if((it.f1.s!==1 && it.f1.s!==-1) || (it.f2.s!==1 && it.f2.s!==-1)) vus.push('lettre '+RPD_LETTRES[idx]+' : signe hors de +1/-1');
         });
       });
-      /* Les trente produits de la séance (deux pages) sont tous différents. */
+      /* Les trente produits de la séance (deux pages) sont tous différents —
+         en Seconde seulement (demande de Turquet, décembre 2026) : la Première
+         garde l'ancien tirage, déclaré dans ses « lacunes ». */
       const ecrits={};
-      qs.forEach(function(q,p){ rpdLignes(q).forEach(function(l){
+      if(${JSON.stringify(CIBLE==='secondes.html')}) qs.forEach(function(q,p){ rpdLignes(q).forEach(function(l){
         if(ecrits[l.expr]) vus.push('le produit '+l.expr+' revient ('+ecrits[l.expr]+' et page '+(p+1)+' '+l.lettre+')');
         else ecrits[l.expr]='page '+(p+1)+' '+l.lettre;
       }); });
