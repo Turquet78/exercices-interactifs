@@ -693,7 +693,62 @@ la suite » vaut comme ailleurs. Le choix est rangé par son indice
 la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
 une réponse fausse, corrigée.
 
-## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v533, 11.8 de la Seconde v808, décembre 2026)
+## {coefficient-hauteur-largeur} — la fiche 1, hauteur sur largeur, en trois parties (9.11, Première v534, décembre 2026)
+
+**La demande** (Turquet, décembre 2026, PDF « cours premier degré » joint) :
+« en première dans fonction affine faire un exercice comme ceux de la fiche 1
+page 1 et 2 du pdf ». La fiche : quatre exercices, chacun une droite sur un
+repère quadrillé au demi (deux carreaux par unité, de −1 à 4 et de −2 à 3),
+deux points A et B, la marche de A à B en pointillés fléchés, puis trois
+parties. Ajouté EN DERNIER au thème 9 : rien ne se renumérote. Kind `afh`.
+
+**Une question = une partie** (`q.p`, `AFH_PARTIES`), sur la même droite,
+dessinée à chaque partie :
+- A « marche » : la hauteur au niveau de l'origine, l'ordonnée à l'origine,
+  « on avance à plat de □ unité(s) », « puis on [monte] [descend] de □
+  unité(s) » (deux mots encadrés à cliquer, `test.afhMd`, rangé avec la
+  pause, un groupe `data-pts-choix` qui compte pour une case),
+  hauteur/largeur = □ unité/□ unité = □ carreaux/□ carreaux, et
+  f(x) = □/□ x □ ;
+- B « coord » : A( □ ; □ ) et B( □ ; □ ), recopiés en dessous dans des
+  ronds (pointillés pour x, tirets pour y, comme la fiche), la bulle « + □ »
+  des x au-dessus, celle des y au-dessous, puis hauteur/largeur = □/□ ;
+- C « images » : f( □ ) = □ et f( □ ) = □ (A puis B), les mêmes bulles,
+  hauteur/largeur = □/□.
+Deux droites par défaut, une qui monte puis une qui descend : six questions
+(`dmNbQuestions`).
+
+**Le centimètre de la fiche devient l'unité** : « … cm / … cm » n'a pas de
+sens à l'écran ; la fiche fait 1 cm par unité, la ligne se lit donc
+« … unité / … unité = … carreaux / … carreaux ».
+
+**Le tirage** (`afhGen`) range la droite en demi-unités entières (A = (xa, ya)/2,
+la marche L × H en carreaux) : L de 2 à 4 carreaux, |H| de 2 à 6, |a| de 1/4
+à 3 ; b sur un nœud de l'axe et non nul ; A à droite de l'axe des ordonnées ;
+A et B du même côté de l'axe des abscisses, ni l'un ni l'autre dessus — la
+flèche verticale ne traverse jamais une graduation —, B à un carreau du bord.
+
+**Le juge** (`afhJuger`) : une fraction se juge en paire, toute fraction égale
+au coefficient directeur est juste (sinon chaque étage est comparé à la
+hauteur et à la largeur) ; la fraction en carreaux exige des entiers ; un
+coefficient entier s'écrit sans dénominateur (la règle de v513). La hauteur
+de « on monte / descend de … » se juge sans signe ; la bulle des y, avec
+(« −1 », « (−1) »). Le terme constant de f(x) exige son signe (« +2 »),
+comme au 9.2. Une case de calcul accepte « calcul = résultat » (`faxNum`).
+Dans une fraction, la case fausse rougit et la bonne fraction s'écrit en
+vert après elle (`.afh-frac-cor`). Le pourquoi nomme la première erreur :
+le signe d'une droite qui descend, l'unité qui vaut deux carreaux, l'abscisse
+et l'ordonnée inversées.
+
+**La note** : un point par question parfaite, comme toute la Première.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : les trois parties d'une droite
+qui monte remplies justes — 1 / 1 chacune ; une partie A presque vide —
+les cases vides vertes, la case fausse rouge, la bonne fraction en carreaux
+écrite en vert après la fraction ; sur téléphone, le repère au-dessus, les
+bulles et leurs flèches à leur place.
+
+## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v535, 11.8 de la Seconde v809, décembre 2026)
 
 **La demande** (Turquet) : « dans tous les exercices ne pas compter les essais
 faux sur un dessin. »
