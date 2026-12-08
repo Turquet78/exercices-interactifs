@@ -1131,7 +1131,7 @@ pointe sombre et son point de lumière en haut à gauche : ce sont les « petits
 points » demandés. La palette a été éclaircie après comparaison côte à côte
 avec la photo : les premiers essais tiraient vers le cramoisi. Le dessin pèse
 81 Ko (`data:` dans la feuille de styles, comme avant). Les trois pages et le
-portail. Seconde v804, Première v530, Terminale v589.
+portail. Seconde v805, Première v530, Terminale v590.
 
 **Puis « encore plus réaliste » (même jour) : des PLAQUES en relief, pas des
 billes.** Sur la photo, l'écorce est faite de petites plaques serrées séparées
