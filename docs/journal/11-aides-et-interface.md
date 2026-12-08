@@ -1168,6 +1168,9 @@ taille, le dessus reste aplati et creux.
 Puis « la moitié supérieure encore un peu plus large, et le bout en bas plus
 arrondi » : `1 + 0,18·|sin t|^0,6` en haut, et le fond aplati de
 `0,08·sin⁴t` — la pointe du bas devient une courbe ronde.
+Puis « élargir encore un peu au milieu de la hauteur » : la largeur
+multipliée par `1 + 0,07·cos⁴t`, qui vaut 7 % à mi-hauteur et rien au sommet
+ni au fond.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
