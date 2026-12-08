@@ -347,7 +347,7 @@ Même signalement : la recherche Qwant de l'indice demandait plusieurs essais
 avant de partir (sa page anti-robots). `snfCherche` ouvre Google
 (`google.com/search?hl=fr&q=…`), comme Turquet l'a proposé.
 
-### Puis la partie 2 est passée en BONUS, et la date a accepté ce que l'élève trouve en ligne (v807, décembre 2026)
+### Puis la partie 2 est passée en BONUS, et la date a accepté ce que l'élève trouve en ligne (v809, décembre 2026)
 
 Deux demandes de Turquet, le 8 décembre 2026 :
 
