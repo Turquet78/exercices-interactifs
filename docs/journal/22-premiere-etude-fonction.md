@@ -1050,3 +1050,14 @@ de pouce de la fiche n° 13 (`pouceRetenue`) retire un quart des PARTIES
 obtenues (`a.trdParts`), plus un quart de point. Essai dans Chromium : une
 case fausse par question → 8 / 10 ; bancs des notes et de la pause, restreints
 aux trois exercices, verts.
+
+**Les points mal placés avant d'être bien placés ne sont pas des erreurs**
+(décembre 2026, signalé par Turquet sur le 12.8 de la Seconde). Au 6.3, au 6.5
+et au 6.8 (12.3, 12.5, 12.8 en Seconde), un point mal placé se peint en rouge
+et l'élève le replace : c'est le chemin de l'exercice. La note n'en tenait pas
+compte, mais `submitTrd()` écrivait « ; N point(s) mal placé(s) » sur la ligne
+de la question, et l'écran de fin d'une séance à 10/10 l'affichait comme une
+remarque d'erreur. Le compte ne s'y écrit plus (les deux niveaux) ; seule l'aide
+IA le reçoit encore (`ctxTrd`), pour guider l'élève pendant qu'il place. Banc
+navigateur, section du 6.8 : « des points mal placés puis replacés ne s'écrivent
+pas comme une remarque d'erreur sur l'écran de fin ».

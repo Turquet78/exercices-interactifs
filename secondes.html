@@ -99420,7 +99420,13 @@ function submitTrd(){
     $('trdFeedback').textContent=m; $('trdFeedback').className='mp-feedback bad';
   }
   test.answers.push({...(ptsExo()||{}), correct:parfait,
-    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(st.err[0]+st.err[1]?' ; '+(st.err[0]+st.err[1])+' point(s) mal placé(s)':'')+(fini?'':' ; graphique inachevé'),
+    /* LES ESSAIS RATÉS DU PLACEMENT NE SONT PAS DES ERREURS (Turquet, décembre
+       2026, sur le 12.8) : un point mal placé se peint en rouge et l'élève le
+       replace, c'est le chemin de l'exercice. Le compte « N point(s) mal
+       placé(s) » s'écrivait sur la ligne de l'écran de fin d'une question
+       parfaite, comme une remarque d'erreur : il n'y figure plus (l'aide IA
+       le garde, ctxTrd). */
+    q:'f(x) = '+trdExpr(q).replace(/<[^>]+>/g,'')+' — '+res.nCorrect+'/'+res.nTotal+' cases justes'+(fini?'':' ; graphique inachevé'),
     answer:'A('+q.x1+' ; '+trdF(q,q.x1)+'), B('+q.x2+' ; '+trdF(q,q.x2)+'), antécédent de '+q.k+' : '+trdXk(q),
     given:res.subs.filter(function(s){ return !s.fin; }).map(function(s){ return (s.nom||TRD_NOMS[s.id]||s.id)+' : '+(s.vide?'?':trdLu(s)); }).join(' ; '),
     type:'trd'});
