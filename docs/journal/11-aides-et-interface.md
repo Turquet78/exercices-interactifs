@@ -1203,6 +1203,12 @@ fin et sombre (le sillon), des arêtes qui montent de chaque sommet vers une
 pointe un peu décentrée, doublées d'un liseré clair, et sa pointe avec son
 point de lumière. Pointe et reflet vivent désormais DANS le modèle (`<g id>`)
 et non plus en cercles posés par plaque : 38 Ko.
+Puis « des plaques encore plus grosses » : un pas de 10. Un pas de 8 ne se
+voyait presque pas — le rayon d'une plaque décroît vers le bord du fruit, et ce
+sont les grandes plaques du centre qui donnent l'impression de taille. Les
+teintes « orangées près de la queue » restées brunes (elles ne passaient pas
+par le rougissement) sont retirées : de grosses plaques brunes se voyaient à
+côté de la tige. 28 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
