@@ -11345,7 +11345,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=802;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=803;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -98969,7 +98969,7 @@ function startTrd(){
   const qs=trdTirage(dmNbQuestions(TRD_NB));
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
-  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
+  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length*TRD_PARTIES, trdParfaits:0, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
   test.qId='tracer-droite';
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('trd'); renderTrd();
@@ -98980,7 +98980,7 @@ function renderTrd(){
   const K=trdNb(q.k), xk=trdXk(q), bSig=q.b<0?' − '+Math.abs(q.b):' + '+q.b;
   $('trdIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagTrd').innerHTML=modeTagHTML();
-  $('trdLiveScore').textContent=test.score;
+  $('trdLiveScore').textContent=test.trdParfaits||0;
   $('trdInstr').innerHTML='On considère la fonction <i>f</i> définie sur ℝ par <i>f</i> (<i>x</i>) = '+trdExpr(q)+'. Traite les questions dans l’ordre : la suite s’ouvre quand la droite est tracée.'
     +(trdPouceEx() ? '<span class="aide-ecran"> Bloqué sur une question ? Le bouton « Coup de pouce » sous son titre la montre en étapes ; « Enlever le coup de pouce » ramène la version rédigée.</span>' : '');
   const fx=function(x){ return '<i>f</i> ('+trdNb(x)+')'; };
@@ -99254,6 +99254,25 @@ function trdCheck(q){
   const nCorrect=subs.filter(function(s){ return s.ok; }).length;
   return {subs:subs, nCorrect:nCorrect, nTotal:subs.length, allOk:nCorrect===subs.length};
 }
+/* Les cinq parties de la question, comme sur la fiche : ① les deux images,
+   ② le graphique (A, B, la règle, la droite tracée par l'élève), ③ l'antécédent
+   lu, ④ l'équation, ⑤ le tableau de signes. Une partie vaut un point quand
+   toutes ses cases sont justes (au 12.5/12.8, ses lignes rédigées). */
+const TRD_PARTIES=5;
+function trdPartieDe(id){
+  if(/^trd-l-eq/.test(id) || /^trd-(r[1-4]|e[1-5])$/.test(id)) return 'eq';
+  if(/^trd-l-/.test(id) || /^trd-[xpy][12]$/.test(id)) return 'img';
+  if(id==='trd-regle') return 'gra';
+  if(id==='trd-ag') return 'ant';
+  return 'sig';   /* trd-rac, trd-s0, trd-s1 */
+}
+function trdParties(res, fini){
+  const P={img:true, gra:!!fini, ant:true, eq:true, sig:true};
+  res.subs.forEach(function(s){ const k=trdPartieDe(s.id); if(!s.ok) P[k]=false; });
+  const N={img:'images', gra:'graphique', ant:'antécédent lu', eq:'équation', sig:'tableau de signes'};
+  const noms=Object.keys(P).filter(function(k){ return P[k]; }).map(function(k){ return N[k]; });
+  return {ok:noms.length, noms:noms};
+}
 /* le graphique est-il fini : A et B justes, la droite tracée */
 function trdGrapheFini(st){ return st.etape==='fin'; }
 /* Soutien : chaque case au fil de la frappe — une case vide ne reçoit RIEN. */
@@ -99314,12 +99333,23 @@ function submitTrd(){
   trdMiroir();
   requestAnimationFrame(trdFleches);
   q.pouceVerif=!!(trdPouceEx() && TRD_POUCE_Q.some(function(n){ return !trdLibreQ(n); }));   /* fiche n° 13 : la question compte 3/4 (pouceRetenue) */
-  if(parfait) test.score++; $('trdLiveScore').textContent=test.score;   /* Première : un point par question parfaite */
+  /* La note compte les CINQ PARTIES de la question (décembre 2026, Turquet :
+     « les élèves ont 0 pour des petites erreurs ») : un point par question
+     PARFAITE, sur trois questions et plus de vingt cases chacune, faisait
+     d'une faute de signe par question un 0 / 10 — le crédit partiel étant
+     suspendu en Seconde (CREDIT_PARTIEL_FIN). Comme le 12.2 (maxScore à
+     5 par question), chaque partie juste en entier vaut un point : barème
+     posé par l'exercice, compté par son propre juge, jamais par ptsEcran(). */
+  const parts=trdParties(res, fini);
+  if(test.maxScore===test.questions.length){ test.maxScore=test.questions.length*TRD_PARTIES; test.score=(test.score||0)*TRD_PARTIES; }   /* pause d'avant : un point par question parfaite → 5 parties */
+  test.score+=parts.ok;
+  if(parfait) test.trdParfaits=(test.trdParfaits||0)+1; $('trdLiveScore').textContent=test.trdParfaits||0;
   if(parfait){ $('trdFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !']); $('trdFeedback').className='mp-feedback good'; }
   else {
     let m=res.allOk ? 'Toutes les cases sont justes, ' : msgAvecVides(res.subs, trdPourquoi(q));
     if(res.allOk) m+='mais le graphique n’était pas terminé : la correction l’a tracé en vert.';
     else if(!fini) m+=' Le graphique n’était pas terminé : la correction l’a tracé en vert.';
+    m+=' Parties justes : '+parts.ok+' / '+TRD_PARTIES+(parts.ok?' ('+parts.noms.join(', ')+')':'')+'.';
     $('trdFeedback').textContent=m; $('trdFeedback').className='mp-feedback bad';
   }
   test.answers.push({...(ptsExo()||{}), correct:parfait,
@@ -99438,7 +99468,7 @@ function startTrdPouce(){
   const qs=trdTirage(dmNbQuestions(TRD_NB));
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
-  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
+  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length*TRD_PARTIES, trdParfaits:0, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
   test.qId='tracer-droite-pouce';
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('trd'); renderTrd();
@@ -99709,7 +99739,7 @@ function startTrdLibre(){
   const qs=trdTirage(dmNbQuestions(TRD_NB));
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
-  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
+  Object.assign(test,{kind:'trd', questions:qs, idx:0, score:0, maxScore:qs.length*TRD_PARTIES, trdParfaits:0, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
   test.qId='tracer-droite-libre';
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('trd'); renderTrd();
