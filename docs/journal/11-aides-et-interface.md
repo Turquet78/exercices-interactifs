@@ -1191,6 +1191,9 @@ du creux remontent de 3,5. 127 Ko.
 Puis « plus rouge » encore : le vert et le bleu de chaque teinte du fruit
 ramenés à 60 % de leur valeur — un rouge plus saturé, la lumière et les ombres
 gardées.
+Puis « des plaques plus grosses » : le pas de la grille des plaques passe de
+3,2 à 4,4 (leur rayon suit) — environ deux fois moins de plaques, l'image
+retombe à 76 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
