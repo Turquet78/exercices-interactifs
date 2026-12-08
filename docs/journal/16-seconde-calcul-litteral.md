@@ -497,7 +497,7 @@ dans tout l'écran (message excepté) avant de le nommer, et dit sinon
 {reduire-somme} joue les deux bords en soutien : une case vide seule, puis une
 case fausse.
 
-**Trente produits, trente écritures (v804, décembre 2026).** Demande de
+**Trente produits, trente écritures (v806, décembre 2026).** Demande de
 Turquet : « faire en sorte que tous les exemples soient différents ». Chaque
 produit se tirait seul ; b et o, tous deux « ±x × ±x », n'ont que quatre
 écritures possibles — 95 % des séances posaient au moins deux fois le même
