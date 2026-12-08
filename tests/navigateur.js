@@ -23039,6 +23039,22 @@ if(require.main === module) (async () => {
           R.dFaux = await etat();
           await glisser([0, q.b], [1, q.b + q.h]);
           R.fin = await etat();
+          /* question 2 : le dénominateur juste, des essais faux SUR LE DESSIN
+             seulement — ils ne comptent pas (Turquet, décembre 2026 : « dans
+             tous les exercices ne pas compter les essais faux sur un dessin ») */
+          await p.click('#eagNext'); await p.waitForTimeout(400);
+          const q2 = await p.evaluate(() => test.questions[test.idx]);
+          await p.fill('#eagt-d', '1'); await p.click('#eagtOk'); await p.waitForTimeout(300);
+          await toucher(q2.b, 0);                              /* point faux */
+          await toucher(0, q2.b);
+          await glisser([0, q2.b], [2, q2.b]);                 /* largeur fausse */
+          await glisser([0, q2.b], [1, q2.b]);
+          await glisser([1, q2.b], [1, q2.b - Math.sign(q2.h)]);   /* hauteur fausse */
+          await glisser([1, q2.b], [1, q2.b + q2.h]);
+          await glisser([0, q2.b], [1, q2.b + q2.h + (q2.h > 0 ? -1 : 1)]);   /* droite fausse */
+          await glisser([0, q2.b], [1, q2.b + q2.h]);
+          R.fin2 = await p.evaluate(() => ({ etape: eagEtat().etape, err: eagEtat().err.slice(), score: test.score, rangees: test.answers.length,
+            correct: (test.answers[1] || {}).correct, donne: (test.answers[1] || {}).given || '', retour: (document.getElementById('eagFeedback') || {}).textContent || '' }));
         }catch(e){ souci = e.message; }
         {
           /* l'expression de l'énoncé précède celle à compléter : f (x) = ax + b = a/□ x + b */
@@ -23065,8 +23081,11 @@ if(require.main === module) (async () => {
           R.h && R.h.etape === 4 && !R.h.rouge && !R.h.droite, dit);
         verifier('au 9.8, un trait qui ne passe pas par la droite rougit et la question reste ouverte',
           R.dFaux && R.dFaux.etape === 4 && R.dFaux.rouge && !R.dFaux.suite, dit);
-        verifier('au 9.8, deux points de la droite la tracent, ouvrent « Question suivante », et la question n\'est pas parfaite après des erreurs',
-          R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && R.fin.rangees === 1 && /essais faux/.test(R.fin.retour), dit);
+        verifier('au 9.8, deux points de la droite la tracent, ouvrent « Question suivante », et un dénominateur faux laisse la question non parfaite',
+          R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && R.fin.rangees === 1 && /dénominateur était faux/.test(R.fin.retour), dit);
+        verifier('au 9.8, les essais faux sur le dessin ne comptent pas : dénominateur juste, un point, une largeur, une hauteur et une droite fausses — la question vaut son point',
+          R.fin2 && R.fin2.etape === 5 && R.fin2.err[0] === 0 && R.fin2.err[1] >= 1 && R.fin2.err[2] >= 1 && R.fin2.err[3] >= 1 && R.fin2.err[4] >= 1
+            && R.fin2.score === 1 && R.fin2.rangees === 2 && R.fin2.correct === true && /ne comptent pas/.test(R.fin2.donne) && /ne comptent pas/.test(R.fin2.retour), dit);
         verifier('le 9.8 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
