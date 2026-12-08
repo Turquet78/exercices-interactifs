@@ -692,3 +692,51 @@ la suite » vaut comme ailleurs. Le choix est rangé par son indice
 (`test.afdSel`) : la reprise après pause le remet. Aucune case à remplir :
 la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
 une réponse fausse, corrigée.
+
+## {coefficient-directeur-fiche} — la fiche « QCM coefficient directeur » (9.11, Première v534, décembre 2026)
+
+**La demande** (Turquet, décembre 2026, avec son cours « premier degré » en
+PDF) : « en première faire un exercice sur les fonctions affines comme les
+pages 7 et 8 du pdf ». Ajouté EN DERNIER au thème 9 : rien ne se renumérote.
+
+**Lu ainsi** : un seul exercice qui suit la fiche dans son ordre, en trois
+parties (`q.t`, rangé avec la question) — douze questions par défaut
+(`QCD_NB`, `dmNbQuestions`), un tiers par partie (`qcdPartie`) :
+
+* **'g', les exercices 1 à 4 (page 7)** : une droite sur un quadrillage
+  (x de −1 à 5, y de −3 à 3, des demi-carreaux pâles comme la fiche), trois
+  QCM — l'ordonnée à l'origine, le coefficient directeur, l'équation
+  « y = … ». Pentes de la fiche : ±1/2, ±1/3, ±1/4, ±2, ±3. Les deux premières
+  droites portent la marche en pointillés fléchés (deux points, la largeur
+  puis la hauteur) ; la quatrième coupe l'axe en ±0,5, comme l'exercice 4.
+  Les propositions de pente sont rangées comme la fiche : −1/m, −m, 1/m, m ;
+  celles de b dans l'ordre croissant ; les équations mélangées (la juste, la
+  pente opposée, la pente inverse, b changé de signe ou décalé).
+* **'p', les exercices 5 à 8** : A( x₁ ; y₁ ) et B( x₂ ; y₂ ), ou
+  f( x₁ ) = y₁ et f( x₂ ) = y₂, en alternance ; les nombres cerclés comme
+  la fiche (pointillés pour x, tirets pour y), la bulle « + □ » du haut
+  (la largeur) et celle du bas (la hauteur) reliées par des flèches
+  (`qcdTracer`, deux chemins : le second seul porte la pointe, depuis le bord
+  de la bulle), puis « hauteur/largeur = □/□ ».
+* **'c', les exercices 9 à 14** : le même calcul en QCM, sans bulles, les
+  propositions −1/m, −m, 1/m, m (−1/2, −1, 1/2, 1 quand la pente vaut ±1) ;
+  un tiers des questions a de grandes coordonnées (A(41 ; 36)).
+
+**Le juge.** Un point par question parfaite (la note de la Première) : les
+trois QCM d'un dessin, ou les quatre cases d'un calcul. Chaque groupe de
+cartes est un `[data-pts-choix]` (une case pour `ptsEcran`). Les cases lisent
+par `fafLit`/`faxNum` : « 7 − 4 = 3 » (chaque maillon jugé), « (−1) » ; la
+fraction se juge en paire — toute fraction égale à h/l ; un coefficient entier
+peut laisser le dénominateur vide (la règle du 9.7, `data-facultatif` sur la
+case quand la pente est entière). En soutien, une carte ou une case se juge à
+la frappe ; « Revérifier » tant que la question n'est pas juste. En
+entraînement, la bonne carte se montre en vert, une case vide reçoit sa
+valeur en vert, une case fausse sa correction à côté.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : trois QCM justes → 1 / 1 ; un QCM
+faux → la bonne carte verte et l'explication (b lu sur l'axe, la marche,
+l'équation) ; les bulles et la fraction justes → 1 / 1, « 4 cases justes sur
+4 » ; une largeur fausse et un numérateur faux → rouges, leurs corrections en
+vert, la hauteur et le dénominateur vides remplis en vert ; la partie 3 en
+QCM. Les graduations du dessin sont posées après la droite et la marche :
+au premier jet, le pointillé de la hauteur effaçait le « 1 » de l'axe.
