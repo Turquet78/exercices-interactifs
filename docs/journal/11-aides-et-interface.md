@@ -1196,6 +1196,13 @@ Puis « des plaques plus grosses » : le pas de la grille des plaques passe de
 retombe à 76 Ko.
 Puis « encore plus grosses » : un pas de 6, à peu près deux fois moins de
 plaques encore ; 48 Ko.
+Puis « des plaques plus réalistes » : sur un vrai letchi, les plaques se
+TOUCHENT — une mosaïque, pas des pastilles posées sur un fond. Chaque plaque
+modèle grandit pour joindre ses voisines (échelle 1,16), reçoit un contour
+fin et sombre (le sillon), des arêtes qui montent de chaque sommet vers une
+pointe un peu décentrée, doublées d'un liseré clair, et sa pointe avec son
+point de lumière. Pointe et reflet vivent désormais DANS le modèle (`<g id>`)
+et non plus en cercles posés par plaque : 38 Ko.
 
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
