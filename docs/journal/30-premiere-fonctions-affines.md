@@ -693,7 +693,7 @@ la suite » vaut comme ailleurs. Le choix est rangé par son indice
 la boîte des cases vides ne s'ouvre pas, un « Vérifier » sans choix est
 une réponse fausse, corrigée.
 
-## {coefficient-hauteur-largeur} — la fiche 1, hauteur sur largeur, en trois parties (9.11, Première v533, décembre 2026)
+## {coefficient-hauteur-largeur} — la fiche 1, hauteur sur largeur, en trois parties (9.11, Première v534, décembre 2026)
 
 **La demande** (Turquet, décembre 2026, PDF « cours premier degré » joint) :
 « en première dans fonction affine faire un exercice comme ceux de la fiche 1
