@@ -1036,7 +1036,8 @@ module.exports = {
       'fractions-decimales': 'une fraction décimale (30/100) est le sujet même : la rendre irréductible la ferait sortir des puissances de 10',
       'fraction-pourcentage': 'aucune opération entre fractions : on colorie une fraction pour lire un pourcentage',
       'simplifier-barres': 'simplifier EST le sujet : la fraction de départ doit être réductible',
-      'expression-affine-fractions': 'aucune opération entre fractions : on lit un coefficient directeur h/l sur une droite (h et l premiers entre eux par construction, EAGX_FRAC), ou 0'
+      'expression-affine-fractions': 'aucune opération entre fractions : on lit un coefficient directeur h/l sur une droite (h et l premiers entre eux par construction, EAGX_FRAC), ou 0',
+      'tracer-fonction-affine-fraction': 'aucune opération entre fractions : on écrit puis on trace un coefficient directeur h/l (h et l premiers entre eux par construction, eagtfTirage), ou 0'
     } },
 
     /* {croiser-denominateurs} : le même moteur que {somme-fractions}, avec les
