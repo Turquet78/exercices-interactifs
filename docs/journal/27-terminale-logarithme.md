@@ -1375,7 +1375,7 @@ terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
 lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
 caractère au bout de la ligne, le brouillon sans `\textcolor`.
 
-### La synthèse se télécharge en PDF (v599, décembre 2026)
+### La synthèse se télécharge en PDF (v600, décembre 2026)
 
 La fenêtre « Synthèse — le logarithme népérien » porte « ⬇️ Télécharger en
 PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme celle de
