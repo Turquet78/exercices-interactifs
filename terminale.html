@@ -945,7 +945,8 @@
   .lbt-sub{align-self:center;font-size:.78em;margin:0 1px;transform:translateY(.55em)}
   .lbt-barre{display:inline-block;position:relative;padding-top:6px}
   .lbt-barre::before{content:'';position:absolute;top:1px;left:2px;right:2px;border-top:2px solid currentColor;border-radius:1px}
-  .apf-lab.lbt-lab{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .apf-lab.lbt-lab{white-space:nowrap}   /* pas de flex : un <sub> devenu élément flex remonte sur la ligne de sa lettre */
+  .apf-lab.lbt-lab math-field{vertical-align:middle;margin:2px 0}
   .lbi-btn.lbt-btn-ind{border-color:#f59e0b;color:#78350f;background:#fef3c7;font-weight:700}
   .lbt-ise{margin:4px 0 8px}
   #scr-lbt .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
