@@ -1508,3 +1508,11 @@ Exécuté dans Chromium (entraînement puis évaluation) : u′(x) = a écrit au
 de a/x — la ligne 1 rouge dès qu'on passe à la ligne 2, les lignes suivantes
 orange une fois la feuille quittée, tout effacé à la première frappe, rien en
 évaluation.
+
+### La synthèse se télécharge en PDF (v604, décembre 2026)
+
+La fenêtre « Synthèse — le logarithme népérien » porte « ⬇️ Télécharger en
+PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme celle de
+la loi binomiale : un fichier `synthese-logarithme-neperien.pdf` de deux pages
+A4. Le récit, le choix de la bibliothèque et l'essai :
+`20-terminale-probabilites.md`, « La synthèse se télécharge en PDF ».
