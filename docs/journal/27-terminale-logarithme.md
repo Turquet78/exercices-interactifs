@@ -1484,7 +1484,7 @@ relus à chaque étape — feuille vide, après u(x), après u′(x), faute 2x/2
 u′ oublié, question 3 vide, tableau vide — aucun ne contient le résultat
 d'une étape.
 
-### Puis le 9.1.8 a suivi : la faute colorée dès la ligne quittée (9.1.8, v602)
+### Puis le 9.1.8 a suivi : la faute colorée dès la ligne quittée (9.1.8, v603)
 
 Demande de Turquet (décembre 2026) : « dans le 9.1.8 fais pareil que pour le
 9.1.7 ». Le 9.1.8 (kind `lnv`) roule sur le moteur du 9.1.7 et avait déjà ses
