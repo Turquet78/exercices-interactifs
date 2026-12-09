@@ -23280,9 +23280,15 @@ function lnwJugerLigne(lx, prec, A){
     arbres.push(n);
   }
   if(!cible) cible={k:'expr', fn:lnwFn(arbres[0])};
-  const P=lnwPoints(A), tol=cible.tol||1e-7;
-  const ok=arbres.every(n=>{ const g=lnwFn(n); return P.every(x=>{ const t=cible.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tol); }); })
-    && P.some(x=>isFinite(cible.fn(x)));
+  const P=lnwPoints(A);
+  const vaut=C=>{ const tol=C.tol||1e-7; return arbres.every(n=>{ const g=lnwFn(n); return P.every(x=>{ const t=C.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tol); }); })
+    && P.some(x=>isFinite(C.fn(x))); };
+  let ok=vaut(cible);
+  /* « = … » après une ligne FAUSSE qui annonçait f′(x) (ou u(x), f(2)…) : la ligne
+     qui revient à la bonne valeur est juste — seule l'erreur d'avant rougit
+     (9.1.7, décembre 2026 : « −1/(−x+6) + 2x/20 » faux, puis « = … » égal à f′(x)
+     rougissait aussi, parce qu'il ne valait pas la ligne fausse). */
+  if(!ok && M[0]==='' && prec && !prec.ok && prec.cible && prec.cible.k!=='expr' && vaut(prec.cible)){ cible=prec.cible; ok=true; }
   const dernier=arbres[arbres.length-1];
   let raison='';
   if(!ok){

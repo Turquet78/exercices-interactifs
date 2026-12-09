@@ -1344,3 +1344,22 @@ vignette et la relecture passent dessous, sur toute la largeur (`order:9`).
   (`.lnw-ise-b`) se cachent, la photo reste. 6.4.2 : dans la rangée des
   symboles ≤ ≥ ≈ (`.lbr-outils`, les symboles dans `.lbr-syms`), au-dessus de
   chaque feuille ; l'Indice y reste dessous.
+
+### Puis une ligne « = … » juste ne rougit plus derrière une ligne fausse (9.1.7, v595)
+
+Question de Turquet (9 décembre 2026), sur une copie de f(x) = ln(−x + 6) +
+x²/10 : « la deuxième ligne de la dérivée est correcte non ? pourquoi la
+mettre en rouge ? ». La ligne 1, f′(x) = −1/(−x + 6) + 2x/20, est fausse
+(2x/20 = x/10, il fallait x/5) ; la ligne 2, « = (−1)×5/((−x+6)×5) +
+x(−x+6)/(5(−x+6)) », vaut f′(x). Elle rougissait quand même : une ligne qui
+commence par « = » se jugeait contre le DERNIER membre de la ligne d'avant,
+donc contre la valeur fausse. Le message ne nommait que la ligne 1, et la page
+peignait deux lignes.
+
+Désormais (`lnwJugerLigne`) : derrière une ligne fausse qui annonçait une
+cible (f′(x), u(x), f(2)…), une ligne « = … » est juste si elle vaut la ligne
+d'avant OU la cible annoncée ; la chaîne repart alors de la cible. Seule
+l'erreur rougit, et la question reste fausse (`faux` compte la ligne 1).
+Exécuté dans Chromium sur la copie de la capture : bad, ok, ok (avant : bad,
+bad, ok) ; « = −1/(−x+6) + x/10 » derrière la même ligne 1 reste juste,
+comme la suite logique de la ligne écrite.
