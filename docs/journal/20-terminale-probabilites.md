@@ -1363,7 +1363,7 @@ se colore pas ; fausse, elle rougit et la correction verte s'écrit à côté
 lit les `select[id]`). Vu dans Chromium avant et après vérification. Le 6.4.2
 (rédigé) n'est pas touché.
 
-## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v599, décembre 2026)
+## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v600, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :
 « faire un exercice en terminale dans loi binomiale présenté comme le pdf ; il y
