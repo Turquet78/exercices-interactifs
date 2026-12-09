@@ -5517,7 +5517,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=598;
+const APP_VERSION=599;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23771,6 +23771,7 @@ function lnwCreerFeuilles(){
     el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); el.querySelectorAll('.lnw-suite,.lnw-marque').forEach(function(l){ l.classList.remove('lnw-suite','lnw-marque'); }); lnwDecolorer(cle); });
     el.addEventListener('focusout', function(e){
       noter();
+      setTimeout(function(){ lnwMarquerFautes(cle); },0);   /* la faute en rouge, sa suite en orange, dès la ligne quittée */
       if(e.relatedTarget && el.contains(e.relatedTarget)) return;
       setTimeout(function(){
         if(el.contains(document.activeElement) || test.locked || test.kind!=='lnw') return;
@@ -24069,6 +24070,31 @@ function lnwIndice(cle){
   const el=$('lnwIseTxt-'+cle); if(el){ el.innerHTML='💡 '+t; el.hidden=false; }
 }
 /* à la sortie d'un champ : ce qui ne va pas, ou ce qui manque, SOUS le champ */
+/* LA FAUTE COLORÉE DÈS QU'UNE LIGNE EST QUITTÉE (9.1.7, v599) — demande de Turquet
+   (décembre 2026) : « quand un élève quitte un champ, vérifier automatiquement et
+   mettre en rouge et en orange comme quand on vérifie à la fin ». Rouge et orange
+   seulement (lnwMarquer, comme à « Vérifier ») : aucune ligne juste ne bleuit,
+   la feuille ne prend pas de verdict, rien n'est compté. La ligne où l'élève écrit
+   encore n'est jamais colorée (la règle « aucune autre case ne rougit tant que
+   celle qu'on écrit n'est pas validée ») ; une frappe efface tout (lnwDecolorer).
+   Pas en évaluation : elle reste à l'aveugle. */
+function lnwMarquerFautes(cle){
+  if(currentMode==='eval' || test.locked || test.kind!=='lnw' || (cle!=='p1' && cle!=='p3') || !test.questions || !test.questions[test.idx]) return;
+  const el=$('lnwSheet-'+cle); if(!el) return;
+  const A=lncAns(test.questions[test.idx]);
+  let J; try{ J=cle==='p1'?lnwJugerP1(A):lnwJugerP3(A); }catch(e){ return; }
+  const actif=document.activeElement;
+  lnwDecolorer(cle);
+  J.R.forEach(function(r){
+    if(!r.L) return;
+    const ligne=r.L.line;
+    ligne.classList.remove('bad','lnw-suite','lnw-marque');
+    if(actif && ligne.contains(actif)) return;
+    if(r.etat!=='bad' && r.etat!=='suite') return;
+    let fait=false; try{ fait=lnwMarquer(r, A, r.etat==='bad'?'#dc2626':'#ea580c'); }catch(e){ fait=false; }
+    ligne.classList.add(fait?'lnw-marque':(r.etat==='bad'?'bad':'lnw-suite'));
+  });
+}
 function lnwRemarquer(cle){
   if(currentMode==='eval' || test.locked || test.kind!=='lnw' || !test.questions || !test.questions[test.idx]) return;
   let r; try{ r=lnwAnalyse(cle); }catch(e){ return; }

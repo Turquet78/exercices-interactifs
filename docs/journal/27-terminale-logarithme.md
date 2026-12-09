@@ -1374,3 +1374,24 @@ la fraction réduite → toute en orange ; 1/(−x+6) au lieu de −1/(−x+6) �
 terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
 lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
 caractère au bout de la ligne, le brouillon sans `\textcolor`.
+
+### Puis la faute se colore dès qu'une ligne est quittée (9.1.7, v599)
+
+Demande de Turquet (9 décembre 2026) : « quand un élève quitte un champ,
+vérifier automatiquement et mettre en rouge et en orange comme c'est le cas
+quand on vérifie à la fin de l'exercice ». Jusqu'ici, hors soutien, quitter la
+feuille n'écrivait que la remarque (`lnwRemarquer`) : les couleurs
+n'arrivaient qu'avec « Vérifier ».
+
+`lnwMarquerFautes(cle)`, sur chaque `focusout` d'une ligne (p1, p3), y compris
+d'une ligne à l'autre : la feuille est jugée, et seules les fautes et leur
+suite se colorent (`lnwMarquer`, rouge et orange comme en v598). Aucune ligne
+juste ne bleuit, la feuille ne prend pas de verdict, rien n'est compté. La
+ligne où le focus vient d'arriver n'est jamais colorée (la règle « aucune
+autre case ne rougit tant que celle qu'on écrit n'est pas validée ») ; une
+frappe efface tout (`lnwDecolorer`). Pas en évaluation, qui reste à l'aveugle.
+
+Exécuté dans Chromium, en entraînement : focus ligne 1 → ligne 2 : 2x/20 en
+rouge, la ligne 2 intacte ; feuille quittée : x/10 en orange et la remarque ;
+une frappe dans la ligne 1 : couleurs effacées, le caractère en place. En
+évaluation : rien ne se colore, aucune remarque.
