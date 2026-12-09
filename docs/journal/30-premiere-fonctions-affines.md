@@ -876,7 +876,7 @@ Une règle `[hidden]{display:none}` la cache désormais aux deux exercices.
 de « −2 » nommé ; une case vide remplie en vert ; les indices suivent la
 case ; en soutien, la question reste ouverte tant qu'une case est fausse.
 
-**Puis la question 6 s'est présentée comme le calcul d'une image (v541).**
+**Puis la question 6 s'est présentée comme le calcul d'une image (v542).**
 Demande de Turquet (décembre 2026) : « pour la question 6, rappeler les
 expressions de A(n) et B(n) et présenter le calcul comme quand on calcule
 l'image d'une fonction dans l'exercice 6.6 question 2 ». La question rappelle
