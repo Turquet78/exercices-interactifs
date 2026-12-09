@@ -1220,7 +1220,7 @@ Puis « moins de pics sur les bords » : 56 points au lieu de 96 — 28 pointes,
 de la même hauteur. 24 Ko.
 
 **Puis le BONHOMME YAB DES HAUTS et le VOLCAN du drapeau** (9 décembre 2026,
-Seconde v813, Première v539, Terminale v595, et le portail). « Le volcan qui
+Seconde v813, Première v539, Terminale v596, et le portail). « Le volcan qui
 se trouve sur le drapeau de l'île de La Réunion avec de la neige sur son
 sommet », « en bas à droite sur le fond de la décoration de Noël », « un peu
 plus gros » : le volcan seul, sans le rectangle du drapeau — le ciel de la
