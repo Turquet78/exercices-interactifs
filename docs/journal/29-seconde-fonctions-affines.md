@@ -208,3 +208,82 @@ les indices du juge des flèches (`eagJugeFleche`, propre au 11.5), le rappel
 `RAP_EAGF`, le contexte envoyé au modèle (qui lui dit de ne pas les appeler
 A et B). Le 11.7 (`expression-affine-lecture`) garde ses noms : on y lit
 les coordonnées de A et de B.
+
+## 11.11 — {expression-affine-sans-cases} : le 11.4 sans les cases l et h, sans pointillés
+
+Demande de Turquet (décembre 2026) : « en seconde créer un exercice comme le
+11.4 mais sans les cases l et h sur le dessin et sans les flèches qui vont
+vers les cases du bas. » Seconde seule ; ajouté EN DERNIER au thème 11, rien
+ne se renumérote.
+
+**Le même moteur.** Le kind `eag` et l'écran `#scr-eag` du 11.4 ; l'identité
+vit sur `test.qId` (`EAGS_ID`, `eagSc()`). Le dessin garde la droite, l'axe
+rouge et les deux flèches grises — la largeur et la hauteur s'y lisent —, mais
+`eagCadres` ne rend aucun cadre « l = □ » / « h = □ » et `eagFleches` ne trace
+aucun pointillé (la zone prend `eag-sans-fl`, comme au 11.6). Restent
+f(x) = □/□ x □ et la phrase du coefficient directeur et de l'ordonnée à
+l'origine, comme au 11.4.
+
+**Le juge et la note** sont ceux du 11.4 sans les deux cases du dessin
+(`eagCheck` ne les compte pas) : six cases, la fraction jugée en paire, le
+terme constant avec son signe. Rappel : celui du 11.4 (`RAP_EAG`). Le contexte
+du modèle dit qu'il n'y a ni case sur le dessin ni pointillé, et ne cite plus
+l et h parmi les réponses secrètes.
+
+**Exécuté.** L'écran ouvert dans Chromium à 1280 et 390 px : numéro 11.11,
+aucun `.eag-cadre`, aucun `svg.eag-fl`, six cases ; une copie juste vérifiée
+en entraînement : six cases bleues, aucune rouge, la question comptée.
+
+## {expression-affine-fractions} — le 11.4 aux fractions difficiles, à la pente nulle et aux demi-unités (11.12, Seconde v817, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « en seconde faire un exercice comme
+le 11.4 mais avec 0 comme coefficient directeur aussi et des fractions plus
+compliquées au coefficient directeur, avec le numérateur et le dénominateur
+tous les deux supérieurs à 2 et premiers entre eux, mais qui se tracent sur le
+dessin. L'ordonnée à l'origine peut être ± …,5 (des 1/2), mais il faut pouvoir
+tracer la marche sur le dessin, pas forcément sur l'ordonnée à l'origine dans
+ce cas-là. » Ajouté EN DERNIER au thème 11 : rien ne se renumérote.
+
+**Le même moteur** (kind `eag`, l'écran du 11.4) ; l'identité vit sur
+`test.qId` (`EAGX_ID`, `eagXf()`). Une question se range `{L, h, b, mx, my}` :
+`eagMarche` rend la marche partie de (mx ; my), et tout ce qui la lit — les
+flèches grises, les cadres, le juge des fractions, le pourquoi — suit.
+
+**Le tirage** (`eagxTirage`, par `distinctes()`), selon le rang :
+- h/l parmi 3/4, 4/3, 3/5, 5/3, 4/5, 5/4, montant ou descendant, b entier
+  non nul, la marche partie de l'axe rouge comme au 11.4 ;
+- b demi-entier (±0,5 à ±3,5). Une droite d'ordonnée à l'origine demi-entière
+  ne passe par un nœud que si l est PAIR (h/l irréductible, h impair) : parmi
+  les fractions demandées, ±3/4 et ±5/4 (l ≤ 5 dans le repère). Le nœud
+  tombe alors à l'abscisse ≡ 2 (mod 4) : de −4 à 5, la marche part toujours
+  de x = −2 (20 droites possibles). La marche part d'un nœud de
+  la droite tiré parmi ceux d'où elle tient, cadres compris (`eagxDeparts` :
+  la marche reste entre −4 et 4 en ordonnée) ; le point de l'axe rouge,
+  entre deux graduations, reste marqué ;
+- la droite horizontale : h = 0, l = 2 ou 3, b entier non nul. Une seule
+  flèche ; le cadre h = □ monte au-dessus de sa pointe (à droite il serait
+  sur la droite), le cadre l descend dessous.
+
+**Pas de pointillés vers f(x)** : les couloirs de `eagFleches` supposent la
+marche partie de l'axe rouge, avec l ≤ 3 ; ici elle part de n'importe où,
+avec l jusqu'à 5 (le 11.6 les a retirés pour la même raison). Les cadres se
+posent comme au 11.6 (`eag-cadre-lg`, le bord gauche juste après le départ).
+
+**Le juge** est celui du 11.4. Le terme constant et l'ordonnée à l'origine se
+lisent en décimal ou en fraction (`eagValB` : « +2,5 », « +5/2 ») ; le terme
+constant exige toujours son signe. À pente nulle, « 0 » seul au numérateur
+(dénominateur vide) est juste, comme tout 0/l. Les nombres s'écrivent à la
+française dans la correction (`eagNb` : « 2,5 », jamais « 2.5 ») — aux autres
+exercices du moteur, b est entier et rien ne change.
+
+**Exécuté.** Les trois formes ouvertes dans Chromium, à 1280 et 390 px
+(une première capture a montré, à pente nulle, les deux cadres côte à côte
+au-dessus de la flèche : le cadre l est descendu dessous) ; une copie juste
+(décimal puis fraction) compte 8 / 8, une copie fausse écrit la correction
+verte et le pourquoi ; bancs des notes et de la pause restreints au 11.12 et
+au 11.4, verts.
+
+Il a d'abord été écrit comme le 11.11 ; le {expression-affine-sans-cases}
+l'a précédé dans `main` le même jour, il est devenu le 11.12 (ajouté après
+lui, rien ne se renumérote) et tous deux partagent `eagFleches` et
+`renderEag` (`eagSc()` et `eagXf()` côte à côte).
