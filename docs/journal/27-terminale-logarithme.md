@@ -1395,3 +1395,31 @@ Exécuté dans Chromium, en entraînement : focus ligne 1 → ligne 2 : 2x/20 en
 rouge, la ligne 2 intacte ; feuille quittée : x/10 en orange et la remarque ;
 une frappe dans la ligne 1 : couleurs effacées, le caractère en place. En
 évaluation : rien ne se colore, aucune remarque.
+
+### Puis les indices disent la MÉTHODE, jamais le résultat d'une étape (9.1.7, v600)
+
+Demande de Turquet (9 décembre 2026) : « dans le 9.1.7, quand on donne des
+indices, il ne faut pas donner la solution complète des étapes des calculs ».
+Les indices (« 💡 Indice ») et les remarques sous le champ écrivaient les
+résultats : « u′(x) = −1 », « tu obtiens f′(x) = −1/(−x+6) + x/5 », les deux
+fractions au même dénominateur toutes faites, « (x²/10)′ = 2x/10 = x/5 », la
+factorisation du trinôme et ses racines, « écris 5 » dans la ligne de x,
+f(r) substitué puis sa valeur exacte.
+
+Chaque message dit désormais la règle ou le geste, sans le résultat :
+« écris u′(x) = …, la dérivée de −x + 6 » ; « dérive chaque terme avec
+(ln u)′ = u′/u et (x²)′ = 2x, puis remplace u et u′ » ; « multiplie le
+numérateur ET le dénominateur de chacune par ce qui manque » ; « développe le
+produit, puis regroupe les termes de même degré » ; « la dérivée de x² est 2x,
+et le dénominateur 10 ne change pas en dérivant » ; « cherche les racines du
+trinôme (Δ, ou la calculatrice) » ; « lis cette valeur de x dans ton tableau
+de la question 2 » ; « calcule d'abord le nombre dans le ln, puis simplifie la
+fraction ». Ce que l'énoncé écrit déjà (f(x), I, la fraction de f′(x) à
+démontrer) peut encore être cité. La correction écrite après « Vérifier »
+(`lnwCorrP1`, `lnwCorrP3`, le tableau) ne change pas : c'est la correction,
+pas un indice.
+
+Exécuté dans Chromium sur f(x) = ln(−x + 6) + x²/10 : l'indice et la remarque
+relus à chaque étape — feuille vide, après u(x), après u′(x), faute 2x/20,
+u′ oublié, question 3 vide, tableau vide — aucun ne contient le résultat
+d'une étape.
