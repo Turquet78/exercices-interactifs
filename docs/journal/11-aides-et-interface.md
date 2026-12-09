@@ -1243,8 +1243,8 @@ cachés hors de `body.noel` et à l'impression. Éprouvé dans Chromium sur les
 quatre pages, ordinateur et téléphone debout.
 
 Le même jour, « un peu plus gros le bonhomme, avec trois tiges de canne à
-sucre qu'il vient de couper à l'autre main » (Seconde v814, Première v540,
-Terminale v598, et le portail). Trois cannes violettes et jaunes, à nœuds, la
+sucre qu'il vient de couper à l'autre main » (Seconde v815, Première v541,
+Terminale v599, et le portail). Trois cannes violettes et jaunes, à nœuds, la
 coupe fraîche en biais en bas et les feuilles en haut, sont serrées dans la
 main gauche, et le coupe-coupe reste dans la droite. Le dessin s'élargit à
 gauche (`viewBox="-8 0 126 146"`). Il s'affiche à 202 × 234 px au lieu de
