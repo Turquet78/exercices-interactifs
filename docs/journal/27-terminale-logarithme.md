@@ -1296,3 +1296,81 @@ vignette et la relecture passent dessous, sur toute la largeur (`order:9`).
   (`.lnw-ise-b`) se cachent, la photo reste. 6.4.2 : dans la rangée des
   symboles ≤ ≥ ≈ (`.lbr-outils`, les symboles dans `.lbr-syms`), au-dessus de
   chaque feuille ; l'Indice y reste dessous.
+
+### Puis une ligne « = … » juste ne rougit plus derrière une ligne fausse (9.1.7, v595)
+
+Question de Turquet (9 décembre 2026), sur une copie de f(x) = ln(−x + 6) +
+x²/10 : « la deuxième ligne de la dérivée est correcte non ? pourquoi la
+mettre en rouge ? ». La ligne 1, f′(x) = −1/(−x + 6) + 2x/20, est fausse
+(2x/20 = x/10, il fallait x/5) ; la ligne 2, « = (−1)×5/((−x+6)×5) +
+x(−x+6)/(5(−x+6)) », vaut f′(x). Elle rougissait quand même : une ligne qui
+commence par « = » se jugeait contre le DERNIER membre de la ligne d'avant,
+donc contre la valeur fausse. Le message ne nommait que la ligne 1, et la page
+peignait deux lignes.
+
+Désormais (`lnwJugerLigne`) : derrière une ligne fausse qui annonçait une
+cible (f′(x), u(x), f(2)…), une ligne « = … » est juste si elle vaut la ligne
+d'avant OU la cible annoncée ; la chaîne repart alors de la cible. Seule
+l'erreur rougit, et la question reste fausse (`faux` compte la ligne 1).
+Exécuté dans Chromium sur la copie de la capture : bad, ok, ok (avant : bad,
+bad, ok) ; « = −1/(−x+6) + x/10 » derrière la même ligne 1 reste juste,
+comme la suite logique de la ligne écrite.
+
+### Puis l'erreur rougit une seule fois : les lignes qui en découlent sont ORANGE (9.1.7, v597)
+
+Demande de Turquet (9 décembre 2026) : « quand un élève fait une faute à une
+ligne, il faudrait juste rougir la faute et mettre en orange les écritures des
+lignes suivantes qui dépendent de cette erreur, pour faire comprendre que ce
+n'est qu'une seule erreur dans le calcul de la dérivée ».
+
+`lnwJugerLigne` : derrière une ligne fausse (ou orange), une ligne qui vaut la
+valeur FAUSSE de la ligne d'avant — « = … », ou une tête réécrite (f′(x) = …)
+— prend l'état `suite` : classe `lnw-suite` (bord, fond et texte orange),
+jamais comptée comme une faute (`faux` ne compte que `bad`), et la question
+reste fausse. Une ligne « = … » qui revient à ce que la chaîne annonçait reste
+juste, bleue (v595) ; une ligne qui ne vaut ni l'un ni l'autre est une
+seconde faute, rouge. Le message ajoute « Les lignes en orange en découlent :
+elles continuent correctement ton calcul, mais à partir de cette erreur —
+corrige la ligne rouge, c'est la seule faute. » (`lnwSuiteMot`, sous la
+feuille et dans la remarque à la sortie du champ). L'orange s'efface à la
+première frappe dans la feuille. Vaut aussi pour la question 3 (même juge).
+
+Exécuté dans Chromium : f′(x) = −1/(−x+6) + 2x/20, puis trois lignes qui
+continuent x/10 → rouge, orange, orange, orange (capture de l'écran après
+« Vérifier ») ; la copie de la v595 → rouge, bleu, bleu ; une ligne à x/7
+derrière la faute → rouge, rouge ; une copie juste → bleu, bleu.
+Piège rencontré : une ligne « = … » derrière une faute se comparait déjà à la
+valeur fausse et sortait BLEUE ; le premier essai, branché seulement sur
+« pas ok », ne la voyait pas — l'état `suite` se décide avant.
+
+### Puis la FAUTE se colore dans le calcul, pas la ligne (9.1.7, v598)
+
+Demande de Turquet (9 décembre 2026) : « est-il possible de ne mettre en rouge
+que l'erreur dans le calcul et pas la ligne ? ainsi que pour le orange ? ».
+
+Le juge (`lnwJugerLigne`) dit désormais OÙ est la faute : `marque`, le premier
+membre qui ne vaut pas la cible (pour une ligne orange, chacun de ses
+membres), et les termes auxquels le comparer — f′(x) annonce les siens,
+a/(ax + b) et ±x/Q ; sinon ceux du membre d'avant (`termesDernier`).
+`lnwMarquer` coupe ce membre en termes (+ et − hors de toute parenthèse,
+accolade ou crochet, `lnwCoupe`) ; un terme qui vaut un terme de la cible est
+juste, les autres se colorent DANS la case MathLive (`applyStyle`, rouge
+#dc2626 pour la faute, orange #ea580c pour la suite) ; si aucun terme ne
+s'apparie, ou s'il n'y en a qu'un, tout le membre se colore. La ligne prend
+`lnw-marque`, sans fond ni bord ; la plage introuvable dans la case rend la
+couleur à la ligne entière (`bad`, `lnw-suite`), comme en v597.
+
+La couleur ne touche jamais ce qui est jugé ou rangé : tout se lit en
+`getValue('latex-unstyled')` (`lnwValSans` : le juge, le brouillon `noter`),
+`F.lire` (le texte envoyé au modèle) retire `\textcolor`, et la première
+frappe dans la feuille efface les couleurs, le curseur gardé (`lnwDecolorer`).
+Piège rencontré : `mlDexp.toPlain` lit `\textcolor{#ea580c}{…}` en
+« \textcolor#ea580c(…) » — la couleur partait à l'aide par l'IA.
+
+Exécuté dans Chromium, écran après « Vérifier » : f′(x) = −1/(−x+6) + 2x/20
+→ seul 2x/20 en rouge ; puis « = −1/(−x+6) + x/10 » → x/10 en orange ;
+« = −10/(10(−x+6)) + x(−x+6)/(10(−x+6)) » → le second terme seul en orange ;
+la fraction réduite → toute en orange ; 1/(−x+6) au lieu de −1/(−x+6) → ce
+terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
+lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
+caractère au bout de la ligne, le brouillon sans `\textcolor`.
