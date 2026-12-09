@@ -1493,3 +1493,61 @@ des corrections est parfaite sous le juge, facteurs et lettres inversés aussi ;
 indices d'une case vide, d'une phrase fausse, d'un produit faux ; vérification
 d'une copie fausse : corrections vertes à côté des cases rouges, aucune erreur
 de page.
+
+## 6.4.4 — Arbre pondéré et loi binomiale, un exercice de bac (`loi-binomiale-bac`, kind `apl`, v606, décembre 2026)
+
+Demande de Turquet, avec un devoir maison en PDF (des transports en commun :
+lignes L et R, personnes interrogées, puis une loi binomiale et un programme
+Python de seuil) : « fais un exercice en Terminale comme le PDF dans loi
+binomiale ; il faudra mettre les étapes de chaque question comme dans les
+exercices 6.4.1 et 6.1.5 ; il y aura un bouton synthèse et indice aussi ».
+
+**Un type du moteur du 6.1.5, caché de ses cartes.** `APT_TYPES[9]`
+(`horsChoix`, comme le type 8 du 6.3.2) : la partie A est exactement le
+type 5 (l'arbre, l'écriture choisie dans la case étroite, la formule, le
+calcul) — même tirage (`aptT` : `case 5: case 9:`), quatre thèmes, celui du
+PDF en tête ; chaque thème porte son vocabulaire binomial (`APL_BN`). Les
+parties B et C (`aplPlan`) sont la fiche du 6.4.1 posée dans la page du
+6.1.5, ses juges réutilisés (`lbiJugeNb`, `lbiJugeArr`, `lbiJugeMot`, …) :
+B1 les phrases à trous de la loi binomiale ; B2 P(X = k) case par case, la
+valeur au millième, l'interprétation sur cartes (exactement / au plus / au
+moins / en moyenne) ; B3 « moins de m » = X ≤ m − 1, au millième, puis une
+affirmation « au moins sc % » vraie une fois sur deux, Oui/Non ; B4 E(X) ;
+C1 P(X ≥ 1) = 1 − (1 − p)ⁿ, puis le seuil 0,999 à la calculatrice et par ln
+(le sens qui change, `LBI_SENS_LN`) ; C2 la table du programme (n, 1 − p**n à
+10⁻⁴, la condition Vrai/Faux), ce qu'il retourne, sa signification sur cartes.
+`lbiNomPrec` et le message de `lbiJugeArr` savent désormais dire « à 10⁻⁴
+près ».
+
+Tirage (`aplGenD`) : N ∈ {40, 50, 60, 80, 100} ; k proche de E avec
+P(X = k) ≥ 0,03 ; m et sc tels que l'affirmation soit vraie une fois sur
+deux, à 0,01 au moins du seuil ; le seuil réel ln 0,001 / ln(1 − p) loin
+d'un entier ; chaque valeur de la table loin de 0,001 et lisible à 10⁻⁴.
+
+**Le programme du PDF teste `1 - 0.17**n`, et non 1 − 0,83ⁿ** : il ne
+calcule pas la probabilité de la question C1. Il est gardé tel quel — c'est
+le sujet —, et la question de signification le fait voir : 1 − p**n est la
+probabilité qu'au moins une personne ne soit PAS un succès ; la carte piège
+est l'interprétation de C1. Le mot « malades » du PDF (reste d'un autre
+sujet) est remplacé par le vocabulaire du contexte.
+
+**Indice** : un bouton par question (`B.ind()`, `aplIndice(n)`) désigne le
+premier élément faux, sinon le premier vide, dans l'ordre de l'écran (choix
+de l'arbre, cartes, cases) ; il l'entoure (`.ise-vise`, ambre) et dit « À
+revoir » ou « Étape suivante », sans jamais la réponse ; l'indice s'efface à
+la frappe. **Synthèse** : le bouton de l'en-tête ouvre la fiche du 6.4
+(`lbsOuvrir`), sur ce type seul ; « 📋 Aide synthèse » et « 🧮 Aide TI » sont
+aussi à côté des calculs.
+
+Le contexte envoyé au modèle a d'abord dépassé la borne de la fonction Edge
+(20 279 caractères pour 20 000, banc principal) : la description des parties
+B et C a été resserrée, et la phrase sur la branche « x » (absente de ce
+type) retirée.
+
+Exécuté dans Chromium (1 280 et 390 px) : une copie faite des corrections
+vaut 77/77, « Parfait » ; une copie fausse ou vide reçoit les corrections
+vertes, les justes en bleu, les remarques de précision ; les indices sur une
+question vide, un mot faux, un arrondi, le premier choix de l'arbre ; aucun
+défilement horizontal à 390 px. Bancs des notes, de la pause et du signe
+verts sur l'exercice. **Ce qu'aucun banc ne voit** : la pertinence des
+indices sur chaque thème tiré, et la réponse réelle du modèle.

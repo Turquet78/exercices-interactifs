@@ -931,6 +931,20 @@
   .lbi-meth{margin:12px 0 4px}
   .lbi-cons{margin:6px 0}
   .lbi-chaine{margin-left:8px}
+  /* 6.4.4 {loi-binomiale-bac} : le programme Python et sa table, l'indice qui entoure la case visée */
+  .apl-prog-zone{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}
+  .apl-prog{border:1.5px solid #1e293b;border-radius:4px;padding:6px 12px;background:#fff}
+  .apl-prog-t{font-weight:700;text-decoration:underline;margin-bottom:4px}
+  .apl-prog pre{margin:0;font-family:"Courier New",monospace;font-size:1rem;line-height:1.6}
+  .apl-ln{display:inline-block;width:1.6em;color:#64748b}
+  .apl-code{font-family:"Courier New",monospace;font-size:.95em;background:#f1f5f9;padding:0 4px;border-radius:4px}
+  .apl-tab-defile{overflow-x:auto;max-width:100%}
+  .apl-tab{border-collapse:collapse}
+  .apl-tab th,.apl-tab td{border:1px solid #475569;padding:4px 10px;text-align:center}
+  .apl-tab th code{font-family:"Courier New",monospace;font-weight:600}
+  .apl-tab math-field.dexp-mf.lbi-mf{min-width:3.2em}
+  .apl-tab .lbi-sel{font-size:1rem}
+  #scr-apt .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
   /* 6.4.3 — la synthèse proba : les événements, le tableau, les lettres en cases, l'indice */
   .lbt-evts{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;margin:4px 0 8px;font-size:1.05rem}
   .lbt-evc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -4976,7 +4990,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <!-- 6.1.5 PROBABILITÉS — SEPT EXERCICES DE BAC (le numéro de l'exercice choisi d'abord, puis ses questions) -->
   <section class="screen" id="scr-apt">
     <div class="test-top">
-      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="aptModeTag"></span><span class="q-idx" id="aptQIdx">Choix de l’exercice</span></span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="aptModeTag"></span><span class="q-idx" id="aptQIdx">Choix de l’exercice</span><button type="button" class="lbs-btn" id="aptSynBtn" hidden onclick="lbsOuvrir()" aria-haspopup="dialog">📋 Synthèse</button></span>
       <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="aptLiveScore">0</b></span>
     </div>
     <div class="card tvi-card s1-card" id="aptChoix"></div>
@@ -5565,7 +5579,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=605;
+const APP_VERSION=606;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5845,6 +5859,7 @@ const TESTS={
   'proba-suite': { name:'Probabilités et suites \u2014 un exercice de bac', icon:'\ud83d\udd01', desc:'Un même arbre qui se répète d\u2019un jour à l\u2019autre, comme au bac : l\u2019arbre des deux premiers rangs, une probabilité qui « remonte » l\u2019arbre, puis l\u2019arbre aux rangs n et n + 1 et la relation aₙ₊₁ = q aₙ + r ; la formule explicite par récurrence ou par une suite auxiliaire, la limite et le seuil, chacun interprété. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPS() },
   'loi-binomiale': { name:'Loi binomiale \u2014 la fiche : justifier, calculer, espérance, variance', icon:'\ud83c\udfaf', desc:'Un échantillon tiré au hasard, X le nombre de succès : explique pourquoi X suit une loi binomiale, calcule P(X = k), P(X \u2264 k) et P(X \u2265 k) au millième (une aide pour la TI à côté de chaque question), l\u2019espérance et son interprétation, la variance ; puis, avec n inconnu, P(X = 0), P(X \u2265 1) et le nombre minimal pour être sûr à 99 % d\u2019avoir au moins un succès, à la calculatrice puis avec ln. Six situations, d\u2019autres nombres à chaque fois.', start:()=>startLBI() },
   'loi-binomiale-synthese': { name:'Loi binomiale \u2014 la synthèse : l\u2019arbre, puis la loi binomiale', icon:'\ud83c\udf33', desc:'La fiche \u00ab Synthèse proba \u00bb : deux événements, leurs contraires en phrase, le tableau écriture et traduction, l\u2019arbre à compléter, les intersections, P(B) et la probabilité conditionnelle inverse ; puis X suit une loi binomiale de paramètre p, la probabilité du premier événement : justifier, P(X = k), au plus, au moins, l\u2019espérance, la variance ; enfin le nombre minimal pour être sûr d\u2019avoir au moins un succès. Un bouton Indice à côté de chaque question, la fiche de synthèse en tête.', start:()=>startLBT() },
+  'loi-binomiale-bac': { name:'Loi binomiale \u2014 un exercice de bac : arbre, loi binomiale, seuil', icon:'\ud83d\ude8c', desc:'Un devoir maison en trois parties. A : l\u2019arbre pondéré, une intersection, une probabilité totale donnée, puis une proportion. B : la loi binomiale justifiée, P(X = k) et son interprétation, une affirmation à vérifier, le nombre moyen. C : au moins un succès parmi n, le seuil 0,999 à la calculatrice et par ln, puis la table d\u2019un programme Python. Chaque question a ses étapes, un bouton Indice, et la fiche de synthèse.', start:()=>startAPL() },
   'loi-binomiale-redaction': { name:'Loi binomiale \u2014 la fiche rédigée', icon:'\u270d\ufe0f', desc:'La fiche de la loi binomiale, mais RÉDIGÉE : chaque réponse s\u2019écrit en phrases et en calculs, dans sa feuille. Un indice dit ce qui manque (un mot, une étape, la précision) ; la formule de P(X = k) n\u2019est pas exigée. Des boutons \u2264, \u2265, \u2248 et la combinaison en colonne, aussi sur le clavier à l\u2019écran. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier. Pour la dernière question, tu choisis ta méthode : à la calculatrice, ou par une inéquation.', start:()=>startLBR() },
   'espace-coordonnees': { name:'Espace \u2014 coordonn\u00e9es, milieu, vecteur et longueur', icon:'\ud83e\uddca', desc:'Un rep\u00e8re de l\u2019espace dessin\u00e9 en perspective et deux points A et B\u00a0: lis leurs coordonn\u00e9es, puis calcule le milieu de [AB], les coordonn\u00e9es du vecteur AB et la longueur AB, en compl\u00e9tant les formules comme sur la fiche.', start:()=>startEPC() },
   'suite-limite-puissance': { name:'Suites \u2014 limite de q\u207f', icon:'\u221e', desc:'La fiche \u00ab limite q\u207f \u00bb\u00a0: pour chaque suite, d\u00e9termine sa limite en justifiant \u2014 \u00ab lim U\u2099 = \u2026 car \u2026 \u00bb, o\u00f9 l\u2019on choisit comment est la base de la puissance (2 > 1, ou \u22121 < 0,5 < 1). Huit suites, de q\u207f seul aux quotients et aux produits de puissances.', start:()=>startLQN() },
@@ -5957,7 +5972,9 @@ const THEMES=[
          {loi-binomiale}, 6.4.1. La fiche « Synthèse proba » (décembre 2026 : « faire
          un exercice dans loi binomiale présenté comme le pdf », l'arbre puis la loi
          binomiale) : {loi-binomiale-synthese}, 6.4.3. */
-      { num:4, nom:'Loi binomiale', ids:['loi-binomiale','loi-binomiale-redaction','loi-binomiale-synthese'] }
+      { num:4, nom:'Loi binomiale', ids:['loi-binomiale','loi-binomiale-redaction','loi-binomiale-synthese',
+        /* « faire un exercice comme le pdf » (le devoir maison binomial 4, décembre 2026) : l'arbre, la loi binomiale, le seuil et le programme, 6.4.4 */
+        'loi-binomiale-bac'] }
     ] },
   /* Le thème de la Géométrie dans l'espace (demande de Turquet, octobre 2026 :
      « créer un thème espace et un sous-thème vecteurs et droites de
@@ -6706,7 +6723,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='apb' && test.questions && test.questions[test.idx]){ c=apbConseilCtx(); }
   else if(test && test.kind==='apf' && test.questions && test.questions[test.idx]){ c=apfConseilCtx(); }
   else if(test && test.kind==='apc' && test.questions && test.questions[test.idx]){ c=apcConseilCtx(); }
-  else if(test && (test.kind==='apt' || test.kind==='apv') && test.questions && test.questions[test.idx] && test.questions[test.idx].ty){ c=aptConseilCtx(); }
+  else if(test && (test.kind==='apt' || test.kind==='apv' || test.kind==='apl') && test.questions && test.questions[test.idx] && test.questions[test.idx].ty){ c=aptConseilCtx(); }
   else if(test && test.kind==='aps' && test.questions && test.questions[test.idx]){ c=apsConseilCtx(); }
   else if(test && test.kind==='sbe' && test.questions && test.questions[test.idx]){ c=sbeConseilCtx(); }
   else if(test && test.kind==='vae' && test.questions && test.questions[test.idx]){ c=vaeConseilCtx(); }
@@ -8688,7 +8705,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], lbt:['lbt',renderLBT], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], lbt:['lbt',renderLBT], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -8724,7 +8741,7 @@ function remettreSaisies(draft){
   restoreBoxes(draft);   // et on recolore les cases déjà complètes
   if(test.kind==='apc'){ apcPreparer(test.questions[test.idx]);   /* les étapes de la résolution suivent la ligne P(B) remise en place */
     document.querySelectorAll('#scr-apc .apf-in').forEach(sa2Ajuster); }   /* les cases des arbres reprennent la largeur de leur saisie */
-  if(test.kind==='apt' || test.kind==='apv'){ aptPreparer(test.questions[test.idx]); document.querySelectorAll('#scr-apt .apf-in, #scr-apt input.sa2-in').forEach(sa2Ajuster); }   /* le 6.1.5, de même */
+  if(test.kind==='apt' || test.kind==='apv' || test.kind==='apl'){ aptPreparer(test.questions[test.idx]); document.querySelectorAll('#scr-apt .apf-in, #scr-apt input.sa2-in').forEach(sa2Ajuster); }   /* le 6.1.5, de même */
   if(test.kind==='aps'){ document.querySelectorAll('#scr-aps .apf-in').forEach(sa2Ajuster); aptTraits('apq'); aptTraits('apr'); }   /* le 6.2.1, de même */
   if(test.kind==='sbe') sbeAjusterTout();   /* le 5.7.1 : les cases reprennent la largeur de leur saisie (l'escalier, lui, est dans la question) */
   if(test.kind==='vae') vaeRestaurer();   /* le 6.3.1 : les phrases choisies, les cases à leur largeur */
@@ -29933,6 +29950,12 @@ const RAP_APV=`<b>Arbre pondéré, réunion, variable aléatoire</b><br>
 • <b>Variable aléatoire</b> : on écrit ses valeurs dans l’ordre croissant, et la probabilité de chacune (total 1).<br>
 • <b>Espérance</b> : \\( E(X)=p_1x_1+p_2x_2 \\), la valeur MOYENNE de <i>X</i> sur un grand nombre d’épreuves ; sur un lot de <i>N</i>, on peut espérer environ \\( N\\times E(X) \\).<br>
 • <b>Variance</b> : \\( V(X)=p_1\\left(x_1-E(X)\\right)^2+p_2\\left(x_2-E(X)\\right)^2 \\).`;
+const RAP_APL=`<b>Arbre pondéré, loi binomiale, seuil</b><br>
+• <b>L’arbre</b> : les branches qui partent d’un même nœud ont pour somme 1 ; on <b>multiplie</b> le long d’un chemin : \\( P(R\\cap J)=P(R)\\times P_R(J) \\) ; <b>probabilités totales</b> : \\( P(J)=P(R\\cap J)+P(\\overline{R}\\cap J) \\) ; <b>remonter l’arbre</b> : \\( P_{\\overline{R}}(J)=\\frac{P(\\overline{R}\\cap J)}{P(\\overline{R})} \\).<br>
+• <b>Loi binomiale</b> : on répète <i>n</i> fois la MÊME expérience à deux issues de façon INDÉPENDANTE (tirage avec remise) ; <i>X</i> compte le NOMBRE de succès ; <i>p</i> est la probabilité d’un succès.<br>
+• <b><i>P</i>(<i>X</i> = <i>k</i>) = \\( \\binom{n}{k} \\) <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup></b> (binomFdp) ; « moins de <i>m</i> » : <i>X</i> ≤ <i>m</i> − 1 (binomFRép) ; <b><i>E</i>(<i>X</i>) = <i>n</i> × <i>p</i></b>, le nombre MOYEN de succès.<br>
+• <b>Au moins un succès</b> : <i>P</i>(<i>X</i> ≥ 1) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup>. Pour 1 − 0,83<sup><i>n</i></sup> &gt; 0,999 : 0,83<sup><i>n</i></sup> &lt; 0,001, <i>n</i> ln 0,83 &lt; ln 0,001, et l’on divise par ln 0,83 &lt; 0 : l’inégalité CHANGE DE SENS.<br>
+• <b>Un programme</b> « while condition » répète la boucle tant que la condition est VRAIE, et s’arrête au premier tour où elle est fausse.`;
 const RAP_LBI=`<b>Loi binomiale</b><br>
 • <b>Pourquoi une loi binomiale</b> : on répète <i>n</i> fois la MÊME expérience (à deux issues, succès ou échec) de façon INDÉPENDANTE ; <i>X</i> compte le NOMBRE de succès, et <i>p</i> est la probabilité d’un succès. Alors <i>X</i> suit la loi binomiale de paramètres <i>n</i> et <i>p</i>.<br>
 • <b><i>P</i>(<i>X</i> = <i>k</i>) = \\( \\binom{n}{k} \\) <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup></b> — sur une TI : binomFdp(<i>n</i>, <i>p</i>, <i>k</i>).<br>
@@ -29970,7 +29993,7 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
-const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, lbt:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -36529,6 +36552,393 @@ const APT_TYPES=[null,
           txt:d=>'Sur chaque réservation, l’agence perçoit une commission de '+d.s+' € ; ses frais de gestion s’élèvent à '+d.co+' € par réservation. Lorsqu’une réservation donne lieu à une réclamation, l’agence offre un geste commercial de '+d.re+' € au client.' } }
     ] }
 ];
+/* 9 — {loi-binomiale-bac} (6.4.4) : PAS un type du 6.1.5 (horsChoix), mais son exercice à lui
+   (demande de Turquet, décembre 2026, avec le devoir maison « binomial 4 » : les transports en
+   commun — l'arbre de la partie A, la loi binomiale d'un recensement, puis n personnes et le
+   seuil 0,999, et le programme Python « seuil »). « Mettre les étapes de chaque question comme
+   dans les exercices 6.4.1 et 6.1.5 ; un bouton Synthèse et Indice aussi. »
+   La partie A EST le type 5 du 6.1.5 (le sujet des transports en commun en faisait partie) :
+   son plan est repris tel quel ; les parties B et C sont les cases du 6.4.1 (lbiM, lbiW, ses
+   juges), rangées sous des identifiants « apl-… » (aplSpecs, aplJuger). Le premier thème est
+   celui du devoir, avec d'autres nombres ; les trois autres sont ceux du type 5. bn : ce que les
+   parties B et C disent de la situation. */
+const APL_BN=[
+  { qui:'Le recenseur', ind:'personnes', inter:'interrogées', eux:'elles', fem:true,
+    recens:N=>'Lors d’un recensement sur la population française, un recenseur interroge au hasard '+N+' personnes en une journée sur leur pratique des transports en commun. La population française est suffisamment importante pour assimiler ce recensement à un tirage avec remise. Soit <i>X</i> la variable aléatoire dénombrant les personnes utilisant régulièrement les transports en commun parmi les '+N+' personnes interrogées.',
+    succ:'personnes utilisant régulièrement les transports en commun', pl:'utilisent régulièrement les transports en commun',
+    un:'une personne', unS:'utilise régulièrement les transports en commun', nonS:'n’utilise pas régulièrement les transports en commun',
+    popC:'de la population française', stem:['transport','regul','utilis'] },
+  { qui:'L’institut', ind:'personnes', inter:'interrogées', eux:'elles', fem:true,
+    recens:N=>'Un institut de sondage interroge au hasard '+N+' personnes sur leurs sorties. La population française est suffisamment importante pour assimiler ce sondage à un tirage avec remise. Soit <i>X</i> la variable aléatoire dénombrant les personnes allant au cinéma au moins une fois par mois parmi les '+N+' personnes interrogées.',
+    succ:'personnes allant au cinéma au moins une fois par mois', pl:'vont au cinéma au moins une fois par mois',
+    un:'une personne', unS:'aille au cinéma au moins une fois par mois', nonS:'n’aille pas au cinéma au moins une fois par mois',
+    popC:'de la population française', stem:['cinema'] },
+  { qui:'La fédération', ind:'personnes', inter:'interrogées', eux:'elles', fem:true,
+    recens:N=>'Une fédération sportive interroge au hasard '+N+' personnes de la région. La population de la région est suffisamment importante pour assimiler ce sondage à un tirage avec remise. Soit <i>X</i> la variable aléatoire dénombrant les personnes pratiquant un sport en club parmi les '+N+' personnes interrogées.',
+    succ:'personnes pratiquant un sport en club', pl:'pratiquent un sport en club',
+    un:'une personne', unS:'pratique un sport en club', nonS:'ne pratique pas de sport en club',
+    popC:'de la région', stem:['sport','club','licenci','pratiq'] },
+  { qui:'La mairie', ind:'habitants', inter:'interrogés', eux:'eux', fem:false,
+    recens:N=>'Pour préparer une enquête, la mairie interroge au hasard '+N+' habitants de la ville. La ville est suffisamment peuplée pour assimiler ce choix à un tirage avec remise. Soit <i>X</i> la variable aléatoire dénombrant les habitants inscrits à la médiathèque parmi les '+N+' habitants interrogés.',
+    succ:'habitants inscrits à la médiathèque', pl:'sont inscrits à la médiathèque',
+    un:'un habitant', unS:'soit inscrit à la médiathèque', nonS:'ne soit pas inscrit à la médiathèque',
+    popC:'de la ville', stem:['inscri','mediath'] }
+];
+APT_TYPES[9]={ nom:'Arbre pondéré et loi binomiale', horsChoix:true,
+  th:[
+    { L:{A:'R',B:'-R',E:'J',F:'-J'},
+      intro:d=>'D’après une étude, les utilisateurs réguliers de transports en commun représentent '+aptPct(d.r)+' de la population française. Parmi ces utilisateurs réguliers, '+aptPct(d.j)+' sont des jeunes âgés de 18 à 24 ans. On interroge une personne au hasard et on note :',
+      def:{A:'la personne interrogée utilise régulièrement les transports en commun',E:'la personne interrogée est âgée de 18 à 24 ans'},
+      fam:['la personne utilise régulièrement les transports en commun, ou non','la personne est âgée de 18 à 24 ans, ou non'],
+      s:{A:'la personne utilise régulièrement les transports en commun',B:'la personne n’utilise pas régulièrement les transports en commun',E:'la personne soit âgée de 18 à 24 ans',F:'la personne ne soit pas âgée de 18 à 24 ans'},
+      sp:{A:'utilise régulièrement les transports en commun',B:'n’utilise pas régulièrement les transports en commun',E:'soit âgée de 18 à 24 ans',F:'ne soit pas âgée de 18 à 24 ans'},
+      i:{A:'la personne utilise régulièrement les transports en commun',B:'la personne n’utilise pas régulièrement les transports en commun',E:'la personne est âgée de 18 à 24 ans',F:'la personne n’est pas âgée de 18 à 24 ans'},
+      jeunes:'les jeunes de 18 à 24 ans', q3:'soit un jeune de 18 à 24 ans n’utilisant pas régulièrement les transports en commun', q4:'de jeunes de 18 à 24 ans parmi les utilisateurs non réguliers des transports en commun',
+      bn:APL_BN[0] }
+  ].concat(APT_TYPES[5].th.map(function(t,i){ return Object.assign({}, t, {bn:APL_BN[i+1]}); })) };
+/* ---- 6.4.4 : les nombres des parties B et C ---- */
+function aplBase(p, N){
+  const r=1-p, pmf=[Math.pow(r,N)];
+  for(let i=0;i<N;i++) pmf[i+1]=pmf[i]*(N-i)/(i+1)*p/r;
+  return {pmf:pmf, E:N*p, cdf:function(k){ let s=0; for(let i=0;i<=Math.min(k,N);i++) s+=pmf[i]; return s; }};
+}
+/* le tirage : la partie A comme au type 5 ; puis N, le k de P(X = k), la borne m et le pourcentage
+   de l'affirmation (vraie une fois sur deux, jamais à moins de 0,01 du seuil), et le p qui fait
+   tomber le seuil (n ≥ …) loin d'un entier et la table du programme loin de 0,999 */
+function aplGenD(){
+  for(let t=0;t<4000;t++){
+    const r=rand(12,30), j=rand(20,45), pj=rand(8,20), nbj=pj*100-r*j;
+    if(nbj<200 || nbj>1500) continue;
+    const x=nbj/(100-r)/100; if(x<0.03 || x>0.5) continue;
+    const N=pick([40,50,60,80,100]), p=r/100, B=aplBase(p, N);
+    if(B.E<4) continue;
+    const k1=Math.round(B.E)+rand(-2,2); if(k1<1) continue;
+    const Pb=B.pmf[k1]; if(Pb<0.03 || !lbiSur(Pb,3)) continue;
+    const vrai=Math.random()<0.5, sc=pick([90,95,99]), ms=[];
+    for(let m=Math.round(B.E)+1; m<=Math.min(N, Math.round(B.E)+12); m++){
+      const P=B.cdf(m-1);
+      if(Math.abs(P-sc/100)>=0.01 && (P>sc/100)===vrai && P<0.9995 && lbiSur(P,3)) ms.push(m);
+    }
+    if(!ms.length) continue;
+    const X=Math.log(0.001)/Math.log(1-p), f=X-Math.floor(X); if(f<0.03 || f>0.97 || !lbiSur(X,2)) continue;
+    let ok=true;
+    for(let n=1;n<=12;n++){ const v=1-Math.pow(p,n); if(Math.abs(Math.pow(p,n)-0.001)<0.0002 || !lbiSur(v,4)){ ok=false; break; } if(v>0.999) break; }
+    if(!ok) continue;
+    return {r:r*100, j:j*100, pj:pj*100, N:N, k1:k1, m:pick(ms), sc:sc};
+  }
+  return {r:1700, j:3200, pj:1100, N:50, k1:5, m:13, sc:95};   /* les nombres du devoir */
+}
+function aplV(q){
+  const d=q.d, p=d.r/1e4, r=aptR(1-p), B=aplBase(p, d.N), Pc=B.cdf(d.m-1), X=Math.log(0.001)/Math.log(r), rows=[];
+  for(let n=1;n<=30;n++){ const v=1-Math.pow(p,n); rows.push({n:n, v:v, c:v<=0.999}); if(v>0.999) break; }
+  return {N:d.N, p:p, r:r, k1:d.k1, Pb:B.pmf[d.k1], m:d.m, Pc:Pc, sc:d.sc, vrai:Pc>d.sc/100, E:aptR(d.N*p), s:0.999, rs:0.001, X:X, Nn:Math.ceil(X), rows:rows};
+}
+/* p écrit comme dans le programme Python : 0.17 */
+function aplPy(p){ return String(+p.toFixed(6)); }
+/* ---- le plan des parties B et C (aptPlan, q.ty === 9) ---- */
+function aplPlan(q, B, Q){
+  const th=aptTh(q), bn=th.bn, V=aplV(q), N=V.N, pN=lbiNb(V.p), rN=lbiNb(V.r), Xi='<i>X</i>', A=aptEv(q,'A');
+  const syn=' <button type="button" class="lbi-btn lbi-btn-syn aide-ecran" aria-haspopup="dialog" onclick="lbsOuvrir()">📋 Aide synthèse</button>';
+  const ti=k=>' <button type="button" class="lbi-btn aide-ecran" aria-expanded="false" aria-controls="apl-aide-'+k+'" onclick="lbiBascule(this)">🧮 Aide TI</button>';
+  const parmi='parmi les '+N+' '+bn.ind+' '+bn.inter, vb=lbiNb(Math.round(V.Pb*1000)/1000), vc=lbiNb(Math.round(V.Pc*1000)/1000);
+  B.titre('<b>Partie B</b>');
+  B.texte(bn.recens(N));
+  B.titre(Q('1.', 'Déterminer, en justifiant, la loi de '+Xi+' et préciser ses paramètres.')+syn);
+  B.lb('loi'); B.ind();
+  B.titre(Q('2.', 'Calculer <i>P</i>(<i>X</i> = '+V.k1+') et interpréter le résultat. (Donner une valeur approchée à 10<sup>−3</sup>&nbsp;près.)')+syn+ti('eq'));
+  B.lb('pk');
+  B.aide('Interprétation :');
+  const ph=w=>'La probabilité que, '+parmi+', '+w+' '+V.k1+' d’entre '+bn.eux+' '+bn.pl+' est environ '+vb+'.';
+  B.cartes([ph('exactement'), ph('au plus'), ph('au moins'), 'En moyenne, '+V.k1+' des '+N+' '+bn.ind+' '+bn.inter+' '+bn.pl+'.'],
+    '« <i>X</i> = '+V.k1+' » : EXACTEMENT '+V.k1+', ni plus ni moins. « Au plus '+V.k1+' » serait <i>P</i>(<i>X</i> ≤ '+V.k1+'), « au moins '+V.k1+' » <i>P</i>(<i>X</i> ≥ '+V.k1+'), et une moyenne est l’espérance.', false,
+    '« <i>X</i> = '+V.k1+' » veut dire « exactement '+V.k1+' ». Une moyenne, elle, serait l’espérance.');
+  B.ind();
+  B.titre(Q('3.', bn.qui+' indique qu’il y a plus de '+V.sc+'&nbsp;% de chance pour que, '+parmi+', moins de '+V.m+' d’entre '+bn.eux+' '+bn.pl+'. Cette affirmation est-elle vraie ? Justifier la réponse.')+syn+ti('le'));
+  B.aide('Traduis « moins de '+V.m+' » par un événement sur <i>X</i>, puis calcule sa probabilité à 10<sup>−3</sup>&nbsp;près :');
+  B.lb('evt');
+  B.aide('Alors, cette affirmation est-elle vraie ?');
+  const oui='Oui : l’affirmation est vraie.', non='Non : l’affirmation est fausse.';
+  B.cartes(V.vrai ? [oui, non] : [non, oui],
+    '« Moins de '+V.m+' » : <i>X</i> &lt; '+V.m+', c’est-à-dire <i>X</i> ≤ '+(V.m-1)+'. <i>P</i>(<i>X</i> ≤ '+(V.m-1)+') ≈ '+vc+(V.vrai?' &gt; ':' &lt; ')+lbiNb(V.sc/100)+'.', true,
+    'Compare la probabilité que tu as calculée à '+V.sc+'&nbsp;% = '+lbiNb(V.sc/100)+'.');
+  B.ind();
+  B.titre(Q('4.', 'Quel est le nombre moyen de '+bn.succ+' '+parmi+' ?')+syn);
+  B.lb('esp'); B.ind();
+  B.titre('<b>Partie C</b>');
+  B.texte('Dans cette partie, on choisit au hasard, de façon indépendante, <i>n</i> '+bn.ind+' '+bn.popC+' (<i>n</i> entier naturel non nul). On note <i>X</i> la variable aléatoire qui, à un groupe de <i>n</i> '+bn.ind+', associe le nombre de '+bn.succ+'. On suppose que <i>X</i> suit la loi binomiale de paramètres <i>n</i> et '+pN+'.');
+  B.titre(Q('1.', 'Exprimer en fonction de <i>n</i> la probabilité qu’au moins '+bn.un+' '+bn.unS+'. En déduire à partir de combien de '+bn.ind+' <i>n</i> cette probabilité est supérieure à 0,999.')+syn);
+  B.lb('c1'); B.lb('seuil'); B.ind();
+  B.titre(Q('2.', 'Compléter le tableau des valeurs prises au fil du programme lorsqu’on lance <code class="apl-code">seuil(0.999)</code> (les valeurs de <code class="apl-code">1-'+aplPy(V.p)+'**n</code> à 10<sup>−4</sup>&nbsp;près).'));
+  B.lb('prog');
+  B.titre('Que retourne ce programme ?');
+  B.lb('ret');
+  B.aide('Que représente ce nombre ?');
+  const q1=w=>'Le plus petit nombre <i>n</i> de '+bn.ind+' pour lequel la probabilité qu’au moins '+bn.un+' sur <i>n</i> '+w+' dépasse 0,999.';
+  B.cartes([q1(bn.nonS), q1(bn.unS), 'Le nombre de '+bn.succ+' parmi <i>n</i> '+bn.ind+'.', 'La probabilité qu’au moins '+bn.un+' sur <i>n</i> '+bn.nonS+'.'],
+    pN+'<sup><i>n</i></sup> = <i>P</i>(<i>X</i> = <i>n</i>) : c’est la probabilité que les <i>n</i> '+bn.ind+' soient '+(bn.fem?'toutes':'tous')+' des '+bn.succ+'. Donc 1 − '+pN+'<sup><i>n</i></sup> est la probabilité qu’au moins '+bn.un+' '+bn.nonS+' — ce n’est pas 1 − '+rN+'<sup><i>n</i></sup>, celle de la question 1. Le programme s’arrête au premier <i>n</i> pour lequel 1 − '+pN+'<sup><i>n</i></sup> &gt; 0,999, et retourne ce <i>n</i>.', false,
+    'Regarde le nombre du programme : '+aplPy(V.p)+', c’est <i>P</i>('+A+'), et non 1 − <i>P</i>('+A+'). '+pN+'<sup><i>n</i></sup> est la probabilité que les <i>n</i> '+bn.ind+' soient '+(bn.fem?'toutes':'tous')+' des '+bn.succ+'.');
+  B.ind();
+}
+/* ---- les cases des parties B et C : {g (la pièce), id, t (le juge), v, tex, txt, lab, ind (l'indice)} ---- */
+function aplSpecs(q){
+  const V=aplV(q), bn=aptTh(q).bn, L=[], pA='<i>P</i>('+aptEv(q,'A')+')', N=V.N;
+  const nb=(g,id,v,lab,ind)=>L.push({g:g, id:id, t:'nb', v:v, tex:lbiTex(v), txt:lbiNb(v), lab:lab, ind:ind});
+  const arr=(g,id,x,dec,lab,ind)=>{ const R=Math.round(x*Math.pow(10,dec))/Math.pow(10,dec); L.push({g:g, id:id, t:'arr', v:x, dec:dec, tex:lbiTex(R), txt:lbiNb(R), lab:lab, ind:ind}); };
+  const rel=(g,id,r,lab,ind)=>L.push({g:g, id:id, t:'rel', v:r, tex:r==='≤'?'\\le':r==='≥'?'\\ge':r, txt:r, lab:lab, ind:ind});
+  const iP='<i>p</i> est la probabilité d’un succès pour UN tirage : la probabilité qu’'+bn.un+' '+(bn.fem?'prise':'pris')+' au hasard '+bn.unS+', c’est '+pA+', donnée dans l’énoncé de la partie A (un pourcentage s’écrit en nombre décimal).';
+  const iBin='<i>P</i>(<i>X</i> = <i>k</i>) = (<i>n</i> sur <i>k</i>) × <i>p</i><sup><i>k</i></sup> × (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup> : remplace <i>n</i>, <i>k</i> et <i>p</i> par leurs valeurs (le bouton 📋 Aide synthèse rappelle la formule).';
+  /* B 1 */
+  nb('loi','apl-a1', N, 'B 1. nombre de répétitions', 'On répète le tirage d’'+bn.un+' autant de fois qu’il y a de '+bn.ind+' '+bn.inter+'.');
+  L.push({g:'loi', id:'apl-a2', t:'mot', re:/mem|identi|pareil/, mots:['meme','identique','pareille'], txt:'même', lab:'B 1. la … expérience', ind:'Chaque tirage se fait dans les mêmes conditions : c’est chaque fois la « … » expérience — un mot de quatre lettres.'});
+  L.push({g:'loi', id:'apl-a3', t:'mot', re:/independ/, mots:['independante','independamment'], txt:'indépendante', lab:'B 1. de façon …', ind:'Le tirage est assimilé à un tirage AVEC REMISE : un tirage ne dépend pas des autres. De façon … ?'});
+  L.push({g:'loi', id:'apl-a4', t:'compte', stem:bn.stem, txt:'le nombre de '+bn.succ, lab:'B 1. X compte …', ind:'<i>X</i> compte un NOMBRE : écris « le nombre de … » avec ce que l’on compte.'});
+  nb('loi','apl-a5', V.p, 'B 1. p', iP);
+  L.push({g:'loi', id:'apl-a6', t:'mot', re:/binomi/, mots:['binomiale'], txt:'binomiale', lab:'B 1. une loi …', ind:'La même expérience à deux issues, répétée de façon indépendante, et <i>X</i> qui compte les succès : c’est la loi de cette partie du cours (voir 📋 Synthèse).'});
+  nb('loi','apl-a7', N, 'B 1. paramètre n', '<i>n</i> est le nombre de répétitions.');
+  nb('loi','apl-a8', V.p, 'B 1. paramètre p', iP);
+  /* B 2 */
+  nb('pk','apl-b1', V.k1, 'B 2. P(X = …)', 'Recopie la valeur de <i>k</i> que donne la question.');
+  nb('pk','apl-b2', N, 'B 2. coefficient binomial, en haut', iBin);
+  nb('pk','apl-b3', V.k1, 'B 2. coefficient binomial, en bas', iBin);
+  nb('pk','apl-b4', V.p, 'B 2. p', iBin);
+  nb('pk','apl-b5', V.k1, 'B 2. exposant de p', iBin);
+  nb('pk','apl-b6', V.r, 'B 2. 1 − p', iBin);
+  nb('pk','apl-b7', N-V.k1, 'B 2. exposant de 1 − p', iBin);
+  arr('pk','apl-b8', V.Pb, 3, 'B 2. P(X = k) au millième', 'À la calculatrice (🧮 Aide TI) : <code class="apl-code">binomFdp('+N+','+aplPy(V.p)+','+V.k1+')</code>, puis arrondis au millième — trois chiffres après la virgule.');
+  /* B 3 */
+  const iE='« Moins de '+V.m+' » ne comprend pas '+V.m+' : c’est <i>X</i> &lt; '+V.m+', c’est-à-dire <i>X</i> ≤ '+(V.m-1)+'.';
+  rel('evt','apl-c1', '≤', 'B 3. le signe de l’événement', iE);
+  nb('evt','apl-c2', V.m-1, 'B 3. la borne', iE);
+  arr('evt','apl-c3', V.Pc, 3, 'B 3. P(X ≤ m − 1) au millième', '« Au plus '+(V.m-1)+' » : à la calculatrice (🧮 Aide TI), <code class="apl-code">binomFRép('+N+','+aplPy(V.p)+','+(V.m-1)+')</code>, puis arrondis au millième.');
+  /* B 4 */
+  L.push({g:'esp', id:'apl-e1', t:'calc', v:V.E, nom:'E(X)', tex:N+'\\times '+lbiTex(V.p)+'='+lbiTex(V.E), txt:N+' × '+lbiNb(V.p)+' = '+lbiNb(V.E), lab:'B 4. E(X), avec une étape',
+    ind:'Le nombre moyen est l’espérance : <i>E</i>(<i>X</i>) = <i>n</i> × <i>p</i>. Écris le produit, puis son résultat : « … × … = … ».'});
+  /* C 1 */
+  const iA='Aucun succès parmi les <i>n</i> : <i>P</i>(<i>X</i> = 0) = (1 − <i>p</i>)<sup><i>n</i></sup>, avec 1 − <i>p</i> = 1 − '+lbiNb(V.p)+'.';
+  const iB='« Au moins un » est le contraire de « aucun » : <i>P</i>(<i>X</i> ≥ 1) = 1 − <i>P</i>(<i>X</i> = 0).';
+  rel('c1','apl-ga1', '=', 'C 1. P(X = 0) : le signe', iA); nb('c1','apl-ga2', 0, 'C 1. P(X = 0) : la valeur', iA);
+  L.push({g:'c1', id:'apl-ga3', t:'expr', f:n=>Math.pow(V.r,n), tex:lbiTex(V.r)+'^{n}', txt:lbiNb(V.r)+'ⁿ', lab:'C 1. P(X = 0) en fonction de n', ind:iA+' Écris la puissance avec la touche ^ : '+lbiNb(V.r)+'^n.'});
+  rel('c1','apl-gb1', '≥', 'C 1. P(X ≥ 1) : le signe', iB); nb('c1','apl-gb2', 1, 'C 1. P(X ≥ 1) : la valeur', iB);
+  L.push({g:'c1', id:'apl-gb3', t:'expr', f:n=>1-Math.pow(V.r,n), tex:'1-'+lbiTex(V.r)+'^{n}', txt:'1 − '+lbiNb(V.r)+'ⁿ', lab:'C 1. P(X ≥ 1) en fonction de n', ind:iB});
+  const i1='On cherche quand 1 − '+lbiNb(V.r)+'<sup><i>n</i></sup> dépasse 0,999 : écris 1 − <i>p</i> en bas de la puissance, et le seuil 0,999 de l’autre côté.';
+  nb('seuil','apl-m1', V.r, 'C 1. méthode 1 : 1 − p', i1); nb('seuil','apl-m2', V.s, 'C 1. méthode 1 : le seuil', i1);
+  arr('seuil','apl-m3', V.X, 2, 'C 1. méthode 1 : x au centième', 'Résous l’équation à la calculatrice (le solveur, ou la table de 1 − '+lbiNb(V.r)+'^<i>x</i>), puis arrondis <i>x</i> au centième.');
+  nb('seuil','apl-m4', V.Nn, 'C 1. méthode 1 : l’entier', '<i>n</i> est un ENTIER plus grand que <i>x</i> : le premier entier au-dessus de <i>x</i>.');
+  const i2a='Première ligne : 1 − '+lbiNb(V.r)+'<sup><i>n</i></sup> &gt; 0,999, puis passe '+lbiNb(V.r)+'<sup><i>n</i></sup> à droite et 0,999 à gauche.';
+  const i2b='1 − 0,999 = 0,001 : récris l’inéquation '+lbiNb(V.r)+'<sup><i>n</i></sup> &lt; 0,001.';
+  const i2c='Compose par ln : ln garde l’ordre, car ln <i>x</i> est strictement croissante sur ]0 ; +∞[.';
+  const i2d='ln(<i>a</i><sup><i>n</i></sup>) = <i>n</i> ln(<i>a</i>).';
+  const i2e='Divise par ln('+lbiNb(V.r)+'), qui est NÉGATIF car '+lbiNb(V.r)+' &lt; 1 : le sens de l’inégalité change.';
+  nb('seuil','apl-n1', V.r, 'C 1. méthode 2, ligne 1 : 1 − p', i2a); nb('seuil','apl-n2', V.s, 'C 1. méthode 2, ligne 1 : le seuil', i2a);
+  nb('seuil','apl-n3', V.s, 'C 1. méthode 2, ligne 1 : le seuil passé à gauche', i2a); nb('seuil','apl-n4', V.r, 'C 1. méthode 2, ligne 1 : 1 − p passé à droite', i2a);
+  nb('seuil','apl-n5', V.r, 'C 1. méthode 2, ligne 2 : 1 − p', i2b); nb('seuil','apl-n6', V.rs, 'C 1. méthode 2, ligne 2 : 1 − seuil', i2b);
+  nb('seuil','apl-n7', V.r, 'C 1. méthode 2, ligne 3 : 1 − p', i2c); nb('seuil','apl-n8', V.rs, 'C 1. méthode 2, ligne 3 : 1 − seuil', i2c);
+  L.push({g:'seuil', id:'apl-n16', t:'choix', v:'strictement croissante', txt:'strictement croissante', lab:'C 1. méthode 2, ligne 3 : car ln x est … sur ]0 ; +∞[', ind:i2c});
+  nb('seuil','apl-n9', V.r, 'C 1. méthode 2, ligne 4 : 1 − p', i2d); nb('seuil','apl-n10', V.rs, 'C 1. méthode 2, ligne 4 : 1 − seuil', i2d);
+  nb('seuil','apl-n11', V.rs, 'C 1. méthode 2, ligne 5 : numérateur', i2e); nb('seuil','apl-n12', V.r, 'C 1. méthode 2, ligne 5 : dénominateur', i2e); nb('seuil','apl-n13', V.r, 'C 1. méthode 2, ligne 5 : car ln(…) < 0', i2e);
+  arr('seuil','apl-n14', V.X, 2, 'C 1. méthode 2 : n > … au centième', 'Calcule ln(0,001) ÷ ln('+lbiNb(V.r)+') à la calculatrice, et arrondis au centième.');
+  nb('seuil','apl-n15', V.Nn, 'C 1. méthode 2 : l’entier', '<i>n</i> est un ENTIER plus grand que ce quotient : le premier entier au-dessus.');
+  /* C 2 : la table du programme, une ligne par passage dans la boucle, puis ce qu'il retourne */
+  const pp=aplPy(V.p);
+  V.rows.forEach(function(r,i){
+    nb('prog','apl-t'+i+'n', r.n, 'C 2. ligne '+(i+1)+' : n', i===0 ? 'Ligne 2 du programme : <i>n</i> commence à 1.' : 'Ligne 4 : la boucle ajoute 1 à <i>n</i> à chaque tour.');
+    arr('prog','apl-t'+i+'v', r.v, 4, 'C 2. ligne '+(i+1)+' : 1-'+pp+'**n', 'Calcule 1 − '+lbiNb(V.p)+'<sup>'+r.n+'</sup> (** est la puissance en Python), à 10<sup>−4</sup> près.');
+    L.push({g:'prog', id:'apl-t'+i+'c', t:'choix', v:r.c?'Vrai':'Faux', txt:r.c?'Vrai':'Faux', lab:'C 2. ligne '+(i+1)+' : la condition du while',
+      ind:'Compare 1-'+pp+'**n à <i>M</i> = 0,999 : la condition « 1-'+pp+'**n &lt;= M » est-elle vraie ? Tant qu’elle est vraie, la boucle continue.'});
+  });
+  nb('ret','apl-pr', V.rows[V.rows.length-1].n, 'C 2. le nombre retourné par seuil(0.999)', 'Le programme retourne la valeur de <i>n</i> pour laquelle la condition du while devient FAUSSE : la dernière ligne du tableau.');
+  return L;
+}
+function aplSpec(q, id){ return aplSpecs(q).find(function(c){ return c.id===id; }); }
+function aplIds(q, g){ return aplSpecs(q).filter(function(c){ return c.g===g; }).map(function(c){ return c.id; }); }
+/* les signes d'événement et leur borne se jugent ensemble : X < 13 vaut X ≤ 12 */
+const APL_EVTS=[['apl-c1','apl-c2'],['apl-ga1','apl-ga2'],['apl-gb1','apl-gb2']];
+function aplJuger(q){
+  const S=aplSpecs(q), par={}, J={}, V=aplV(q);
+  S.forEach(function(c){ par[c.id]=c; });
+  S.forEach(function(c){
+    if(!$(c.id)) return;
+    const raw=lbiLu(c.id); let r;
+    if(c.t==='nb') r=lbiJugeNb(raw, c.v);
+    else if(c.t==='arr') r=lbiJugeArr(raw, c.v, c.dec);
+    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom);
+    else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
+    else if(c.t==='compte') r=lbiJugeCompte(raw, {stem:c.stem});
+    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
+    else if(c.t==='choix') r=raw ? {ok:raw===c.v} : {vide:true};
+    else if(c.t==='rel'){ const s=lbiNorm(raw); r=s ? {ok:lbiRel(raw)===c.v} : {vide:true}; }
+    else r={vide:true};
+    J[c.id]={rempli:!r.vide, ok:!!r.ok, rem:r.rem||''};
+  });
+  APL_EVTS.forEach(function(g){
+    if(!J[g[0]] || !J[g[1]]) return;
+    const r=lbiRel(lbiLu(g[0])), k=lbiJugeEntier(lbiLu(g[1]));
+    if(r && !isNaN(k) && lbiMemeEvt(r, k, par[g[0]].v, par[g[1]].v, Math.max(V.N,60)+2)){ J[g[0]].ok=true; J[g[1]].ok=true; }
+  });
+  return J;
+}
+/* ---- l'écran des parties B et C ---- */
+function aplHTML(q, k){
+  const V=aplV(q), M=lbiM, pp=aplPy(V.p), eqv='<span class="sa2-t lbi-eqv">⟺</span>';
+  const prec=lbiT('à 10<sup>−3</sup> près à la calculatrice');
+  const lnB=(id,lab)=>lbiT('ln')+lbiP('(')+M(id,lab)+lbiP(')');
+  const tiBox=c=>'<div class="lbi-aide lbi-aide-ti" id="apl-aide-'+c+'" hidden>'+LBI_TI[c]+'</div>';
+  if(k==='loi') return '<div class="lbi-q apl-q">'
+    +lbiLigne(lbiT('On répète')+M('apl-a1','nombre de répétitions')+lbiT('fois la')+lbiW('apl-a2','la … expérience')+lbiT('<b>expérience</b> de façon')+lbiW('apl-a3','de façon …')+lbiT('.'))
+    +lbiLigne(lbiT('<i>X</i> compte')+lbiW('apl-a4','X compte …')+lbiT('donc <i>p</i> =')+M('apl-a5','p'))+lbiRem('apl-a4')
+    +lbiLigne(lbiT('Donc <i>X</i> suit une loi')+lbiW('apl-a6','une loi …')+lbiT('de paramètres <i>n</i> =')+M('apl-a7','paramètre n')+lbiT('et <i>p</i> =')+M('apl-a8','paramètre p')+lbiT('.'))
+    +'</div>';
+  if(k==='pk') return tiBox('eq')+'<div class="lbi-q apl-q">'
+    +lbiLigne(lbiPX(lbiT('='), M('apl-b1','P(X = …)'))+lbiT('=')
+      +'<span class="par-case lbi-par-binom" aria-hidden="true">(</span><span class="lbi-binom"><span>'+M('apl-b2','coefficient binomial, en haut')+'</span><span>'+M('apl-b3','coefficient binomial, en bas')+'</span></span><span class="par-case lbi-par-binom" aria-hidden="true">)</span>'
+      +lbiT('×')+M('apl-b4','p')+'<span class="lbi-exp">'+M('apl-b5','exposant de p','lbi-mf-exp')+'</span>'
+      +lbiT('×')+M('apl-b6','1 − p')+'<span class="lbi-exp">'+M('apl-b7','exposant de 1 − p','lbi-mf-exp')+'</span>'
+      +lbiT('≈')+M('apl-b8','P(X = k) au millième')+prec)+lbiRem('apl-b8')
+    +'</div>';
+  if(k==='evt') return tiBox('le')+'<div class="lbi-q apl-q">'
+    +lbiLigne(lbiPX(M('apl-c1','signe de l’événement','lbi-mf-rel'), M('apl-c2','borne de l’événement'))+lbiT('≈')+M('apl-c3','probabilité de l’événement, au millième')+prec)+lbiRem('apl-c3')
+    +'</div>';
+  if(k==='esp') return '<div class="lbi-q apl-q">'
+    +lbiLigne(lbiT('<b><i>E</i>(<i>X</i>)</b> =')+M('apl-e1','E(X), avec une étape de calcul','lbi-mf-calc'))+lbiRem('apl-e1')
+    +'</div>';
+  if(k==='c1') return '<div class="lbi-q apl-q">'
+    +'<p class="apc-etape aide-ecran">D’abord la probabilité de n’en avoir aucun :</p>'
+    +lbiLigne(lbiPX(M('apl-ga1','signe de l’événement','lbi-mf-rel'), M('apl-ga2','borne de l’événement'))+lbiT('=')+M('apl-ga3','P(X = 0) en fonction de n','lbi-mf-calc'))
+    +'<p class="apc-etape aide-ecran">Puis celle d’en avoir au moins un :</p>'
+    +lbiLigne(lbiPX(M('apl-gb1','signe de l’événement','lbi-mf-rel'), M('apl-gb2','borne de l’événement'))+lbiT('=')+M('apl-gb3','P(X ≥ 1) en fonction de n','lbi-mf-calc'))
+    +'</div>';
+  if(k==='seuil') return '<div class="lbi-q apl-q">'
+    +'<p class="lbi-cons">On veut que : <i>P</i>(<i>X</i> ≥ 1) &gt; 0,999.</p>'
+    +'<p class="lbi-meth"><b>1<sup>re</sup> méthode :</b> avec la calculatrice, on résout l’équation</p>'
+    +lbiLigne(lbiT('1 −')+M('apl-m1','méthode 1 : 1 − p')+lbiSupN('x')+lbiT('=')+M('apl-m2','méthode 1 : le seuil'))
+    +lbiLigne(lbiT('on obtient : <i>x</i> ≈')+M('apl-m3','méthode 1 : x au centième')+lbiT('(arrondi au centième)'))+lbiRem('apl-m3')
+    +lbiLigne(lbiT('donc <i>n</i> est supérieur ou égal à l’entier')+M('apl-m4','méthode 1 : l’entier'))
+    +'<p class="lbi-meth"><b>2<sup>e</sup> méthode :</b> on résout l’inéquation</p>'
+    +'<div class="lbi-chaine">'
+    +lbiLigne(lbiT('1 −')+M('apl-n1','ligne 1 : 1 − p')+lbiSupN('n')+lbiT('&gt;')+M('apl-n2','ligne 1 : le seuil')+eqv+lbiT('1 −')+M('apl-n3','ligne 1 : le seuil, à gauche')+lbiT('&gt;')+M('apl-n4','ligne 1 : 1 − p, à droite')+lbiSupN('n'))
+    +lbiLigne(eqv+M('apl-n5','ligne 2 : 1 − p')+lbiSupN('n')+lbiT('&lt;')+M('apl-n6','ligne 2 : 1 − seuil'))
+    +lbiLigne(eqv+lbiT('ln')+lbiP('(')+M('apl-n7','ligne 3 : 1 − p')+lbiSupN('n')+lbiP(')')+lbiT('&lt;')+lnB('apl-n8','ligne 3 : 1 − seuil')
+      +lbiT('car ln <i>x</i> est')+lbiSel('apl-n16','ligne 3 : ln x est … sur ]0 ; +∞[', LBI_SENS_LN)+lbiT('sur ]0 ; +∞['))
+    +lbiLigne(eqv+lbiT('<i>n</i> ln')+lbiP('(')+M('apl-n9','ligne 4 : 1 − p')+lbiP(')')+lbiT('&lt;')+lnB('apl-n10','ligne 4 : 1 − seuil'))
+    +lbiLigne(eqv+lbiT('<i>n</i> &gt;')+sa2Frac(lnB('apl-n11','ligne 5 : numérateur'), lnB('apl-n12','ligne 5 : dénominateur'))
+      +lbiT('car ln')+lbiP('(')+M('apl-n13','ligne 5 : car ln(…) < 0')+lbiP(')')+lbiT('&lt; 0'))
+    +lbiLigne(eqv+lbiT('<i>n</i> &gt;')+M('apl-n14','n > … au centième')+lbiT('(arrondi au centième)'))+lbiRem('apl-n14')
+    +'</div>'
+    +lbiLigne(lbiT('donc <i>n</i> est supérieur ou égal à l’entier')+M('apl-n15','méthode 2 : l’entier'))
+    +'</div>';
+  if(k==='prog') return '<div class="apl-prog-zone">'
+    +'<div class="apl-prog"><div class="apl-prog-t">Programme :</div><pre>'
+    +['def seuil(M):','    n = 1','    while 1-'+pp+'**n &lt;= M:','        n = n+1','    return n'].map(function(l,i){ return '<span class="apl-ln">'+(i+1)+'</span>'+l; }).join('\n')
+    +'</pre></div>'
+    +'<div class="apl-tab-defile"><table class="apl-tab"><thead><tr><th><code>n</code></th><th><code>1-'+pp+'**n</code></th><th><code>M</code></th><th><code>1-'+pp+'**n &lt;= M</code></th></tr></thead><tbody>'
+    +V.rows.map(function(r,i){ return '<tr><td>'+M('apl-t'+i+'n','ligne '+(i+1)+' : n')+'</td><td>'+M('apl-t'+i+'v','ligne '+(i+1)+' : 1-'+pp+'**n à 10⁻⁴ près')+'</td><td>0,999</td><td>'
+      +lbiSel('apl-t'+i+'c','ligne '+(i+1)+' : la condition du while', ['Vrai','Faux'])+'</td></tr>'; }).join('')
+    +'</tbody></table></div></div>';
+  if(k==='ret') return '<div class="lbi-q apl-q">'+lbiLigne(lbiT('<code class="apl-code">seuil(0.999)</code> retourne')+M('apl-pr','le nombre retourné par seuil(0.999)'))+'</div>';
+  return '';
+}
+/* les remarques sous les cases (la précision, l'étape, le mot), comme au 6.4.1 : à la validation
+   de la case (Entrée, ou quand l'élève la quitte), et de nouveau à la vérification ; muettes en évaluation */
+function aplRemarquer(id){
+  if(currentMode==='eval' || test.kind!=='apl' || !test.questions || !test.questions[test.idx]) return;
+  const r=aplJuger(test.questions[test.idx])[id]; if(!r) return;
+  lbiMontrerRem(id, r.rempli ? r.rem : '');
+}
+function aplApres(q){
+  aplSpecs(q).forEach(function(c){
+    const el=$(c.id); if(!el) return;
+    if(el.classList.contains('sa2-in')){ if(c.txt && el.classList.contains('lbi-mot')) el.style.minWidth=(String(c.txt).length+1.2)+'ch'; sa2Ajuster(el); }
+    el.addEventListener('change', function(){ aplRemarquer(c.id); });
+  });
+  const corps=$('aptCorps');
+  if(corps && !corps._aplIse){ corps._aplIse=true; corps.addEventListener('input', aplIseEffacer); corps.addEventListener('change', aplIseEffacer); }
+}
+/* ---- L'INDICE, sous chaque question (la zone .ise-zone du thème 9, comme au 6.4.2) ----
+   Juge LOCAL, sans IA : la première case ou le premier choix FAUX de la question est entouré
+   d'orange (.ise-vise) et nommé, avec la remarque du juge et l'idée qui manque ; sinon, la
+   première case vide reçoit l'étape suivante. L'indice s'efface à la frappe et au choix d'une
+   carte, se cache à la vérification, n'existe pas en évaluation et ne compte pas dans la note. */
+function aplIndZone(n){
+  return '<div class="ise-zone apl-ise" id="aplIse-'+n+'"'+(currentMode==='eval'?' hidden':'')+'><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="aplIndice('+n+')">💡 Indice</button>'
+    +'<div class="ise-txt" id="aplIseTxt-'+n+'" aria-live="polite" hidden></div></div>';
+}
+function aplIseEffacer(){
+  document.querySelectorAll('#scr-apt .apl-ise .ise-txt').forEach(function(t){ t.hidden=true; t.innerHTML=''; });
+  document.querySelectorAll('#scr-apt .ise-vise').forEach(function(x){ x.classList.remove('ise-vise'); });
+}
+function aplIseFermer(){ aplIseEffacer(); document.querySelectorAll('#scr-apt .apl-ise').forEach(function(z){ z.hidden=true; }); }
+/* les éléments de chaque question, dans l'ordre de l'écran : choix (g) et cases (id) */
+function aplQuestions(q){
+  const Qs=[]; let cur=[];
+  aptPlan(q).forEach(function(p){
+    if(p.k==='arbre'){ cur.push({g:'ev'}); cur.push({arbre:true}); }
+    else if(p.k==='ligne'){ cur.push({g:p.s, p:p}); cur.push({id:p.c, p:p}); }
+    else if(p.k==='cartes') cur.push({g:p.g, p:p});
+    else if(p.k==='calc') cur.push({id:p.c, p:p});
+    else if(p.k==='lb') aplIds(q, p.lb).forEach(function(id){ cur.push({id:id}); });
+    else if(p.k==='ind'){ Qs[p.n]=cur; cur=[]; }
+  });
+  return Qs;
+}
+function aplIndTexte(q, it, faux){
+  if(it.g==='ev') return faux ? aptPourquoiEv(q) : 'Choisis l’événement des premières branches, celles qui partent de Ω : celui dont dépendent les probabilités « parmi … » de l’énoncé.';
+  if(it.g && /^s/.test(it.g)) return faux
+    ? 'L’écriture choisie devant le « = » ne convient pas : relis la question — « et » se traduit par une intersection ∩, « parmi … » ou « sachant que … » par une probabilité conditionnelle.'
+    : 'Choisis d’abord, dans la case « …… » devant le « = », l’écriture de la probabilité cherchée.';
+  if(it.g) return (faux ? 'La carte choisie ne convient pas. ' : 'Choisis la carte qui convient. ')+(it.p && it.p.ind ? it.p.ind : '');
+  if(it.arbre){
+    if(q.ch.ev!==0) return 'L’arbre est écrit dans le mauvais sens : change d’abord l’événement des premières branches.';
+    return faux ? 'Cette case de l’arbre est fausse : une donnée « parmi … » de l’énoncé se place sur une branche du second niveau, et deux branches qui partent d’un même nœud ont pour somme 1.'
+      : 'Complète l’arbre : les données de l’énoncé (un pourcentage s’écrit en nombre décimal), puis les probabilités contraires — deux branches qui partent d’un même nœud ont pour somme 1 —, et la probabilité donnée au bout de l’accolade.';
+  }
+  if(/^apl-/.test(it.id)){
+    const c=aplSpec(q, it.id), J=aplJuger(q)[it.id];
+    return (faux ? (J && J.rem ? J.rem+' ' : 'Cette case est fausse. ') : '')+(c ? c.ind : '');
+  }
+  const p=it.p;
+  if(p && p.k==='ligne'){
+    const f=p.dev0!==undefined ? p.dev0 : aptDev(q, p.w), w=aptW(q, p.w);
+    const met='Écris le calcul avec les nombres, '+(f ? 'à partir de '+w+' = '+f : 'en lisant '+w+' dans l’énoncé ou sur l’arbre')+', puis son résultat, séparés par « = ».'+(p.l && p.l.tol ? ' Une valeur approchée suffit (« ≈ »).' : '');
+    if(!faux) return met;
+    return (it.j && it.j.pourquoi ? 'Dans ta ligne, '+it.j.pourquoi+'. ' : 'Ta ligne ne donne pas la bonne valeur. ')+met;
+  }
+  return faux ? 'Cette case est fausse.' : 'Complète cette case.';
+}
+function aplIndice(n){
+  const q=test.questions && test.questions[test.idx]; if(!q || test.locked || currentMode==='eval') return;
+  aplIseEffacer();
+  const items=[];
+  (aplQuestions(q)[n]||[]).forEach(function(it){
+    if(it.arbre) aptArbreIds(q, aptSens(q)).forEach(function(id){ items.push({id:id, arbre:true}); });
+    else items.push(Object.assign({}, it));
+  });
+  let faux=null, vide=null;
+  items.forEach(function(it){
+    if(faux) return;
+    if(it.g){ const ch=q.ch[it.g]; if(ch===undefined){ if(!vide) vide=it; } else if(ch!==0) faux=it; return; }
+    const el=$(it.id); if(!el || el.disabled && el.classList.contains('ok')) return;
+    const raw=apcLire(el); if(!raw.trim()){ if(!vide) vide=it; return; }
+    const j=aptJuger(q, it.id, raw); if(!j.ok){ it.j=j; faux=it; }
+  });
+  const it=faux||vide, txt=$('aplIseTxt-'+n); if(!txt) return;
+  txt.innerHTML=!it ? 'Tout ce que tu as écrit pour cette question est juste : passe à la suivante.'
+    : (faux ? '<b>À revoir :</b> ' : '<b>Étape suivante :</b> ')+aplIndTexte(q, it, !!faux);
+  txt.hidden=false;
+  if(it){
+    const cible=it.g ? (it.g==='ev' ? $('apt-g-ev') : /^s/.test(it.g) ? $('apt-'+it.g) : $('apt-g-'+it.g)) : $(it.id);
+    if(cible){ cible.classList.add('ise-vise'); try{ cible.scrollIntoView({block:'nearest'}); }catch(e){} }
+  }
+}
+async function startAPL(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='loi-binomiale-bac'; test.kind='apl';
+  test.questions=aptGenSession(9);
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.maxScore=test.questions.length;
+  show('apt'); renderAPT();
+}
 /* un pourcentage de l'énoncé, à partir de dix-millièmes : 3375 → « 33,75 % » */
 function aptPct(v){ return '<span class="apf-lab">'+apfNb(v/100)+'&nbsp;%</span>'; }
 const aptR=v=>Math.round(v*1e9)/1e9;
@@ -36582,6 +36992,7 @@ function aptGenD(ty, c){
       if(n<50 || (a*pa+r*pr+n*x)%10) continue;
       return {a:a*100, r:r*100, pa:pa*100, pr:pr*100, x:x*100, c:(a*pa+r*pr+n*x)}; }
   }
+  if(ty===9) return aplGenD();
   if(ty===5){
     for(;;){ const r=rand(12,30), j=rand(20,45), pj=rand(8,20);
       const nbj=pj*100-r*j;   /* P(B ∩ E), en dix-millièmes : pj % − r % × j % */
@@ -36613,7 +37024,7 @@ function aptT(q){
     case 2: { const pc=10000-d.a-d.b; return {n1:['A','B','C'], n2:{A:D2,B:D2,C:D2}, p1:{A:d.a,B:d.b,C:pc}, p2:{A:{E:d.pa,F:c(d.pa)},B:{E:d.pb,F:c(d.pb)},C:{E:d.pc,F:c(d.pc)}}, inc:[]}; }
     case 3: { const n=10000-d.a-d.r; return {n1:['A','B','C'], n2:{A:D2,B:D2,C:D2}, p1:{A:d.a,B:d.r,C:n}, p2:{A:{E:d.pa,F:c(d.pa)},B:{E:d.pr,F:c(d.pr)},C:{E:d.x,F:c(d.x)}}, inc:[], fixe:{'C-E':'x'}, fin:'E'}; }
     case 4: return {n1:['A','B'], n2:{A:['E','F'],B:['E','F','G']}, p1:{A:d.m,B:c(d.m)}, p2:{A:{E:d.b1,F:c(d.b1)},B:{E:d.b2,F:d.r2,G:10000-d.b2-d.r2}}, inc:['B-F','B-G'], ajout:{br:['B-F','B-G'], int:'B-F'}};
-    case 5: { const x=(d.pj*10000-d.r*d.j)/(10000-d.r); return {n1:['A','B'], n2:{A:D2,B:D2}, p1:{A:d.r,B:c(d.r)}, p2:{A:{E:d.j,F:c(d.j)},B:{E:x,F:c(x)}}, inc:['B-E','B-F'], fin:'E'}; }
+    case 5: case 9: { const x=(d.pj*10000-d.r*d.j)/(10000-d.r); return {n1:['A','B'], n2:{A:D2,B:D2}, p1:{A:d.r,B:c(d.r)}, p2:{A:{E:d.j,F:c(d.j)},B:{E:x,F:c(x)}}, inc:['B-E','B-F'], fin:'E'}; }
     case 6: return {n1:['A','B'], n2:{A:D2,B:D2}, p1:{A:d.f,B:c(d.f)}, p2:{A:{E:d.pf,F:c(d.pf)},B:{E:d.pg,F:c(d.pg)}}, inc:[]};
     case 8: return {n1:['A','B'], n2:{A:D2,B:D2}, p1:{A:d.a,B:c(d.a)}, p2:{A:{E:d.p,F:c(d.p)},B:{E:d.x,F:c(d.x)}}, inc:[], fixe:{'B-E':'x'}, fin:'E'};
     default: { const x=(d.c*10000-d.v*d.pv)/(10000-d.v); return {n1:['A','B'], n2:{A:D2,B:D2}, p1:{A:d.v,B:c(d.v)}, p2:{A:{E:d.pv,F:c(d.pv)},B:{E:x,F:c(x)}}, inc:['B-E','B-F'], fin:'E'}; }
@@ -36771,7 +37182,7 @@ function aptVaHTML(q, k){
 }
 /* ---- LE PLAN : chaque exercice écrit ses questions dans l'ordre de son modèle ---- */
 function aptPlan(q){
-  const P=[]; let ns=0, nc=0, ng=0;
+  const P=[]; let ns=0, nc=0, ng=0, ni=0;
   const B={
     titre:function(html){ P.push({k:'titre', html:html}); },
     texte:function(html){ P.push({k:'texte', html:html}); },
@@ -36782,7 +37193,10 @@ function aptPlan(q){
     /* une ligne « [……] = formule = [calcul] » : w la bonne écriture, l ce que vaut le calcul */
     ligne:function(w, l, o){ o=o||{}; ns++; nc++; P.push({k:'ligne', s:'s'+ns, c:'apt-c'+nc, w:w, opts:[w].concat(o.pieges||aptPieges(q,w)), l:l, dev0:o.dev0, intro:o.intro}); },
     /* des cartes : la première est la bonne ; fixe : l'ordre n'est pas mélangé (Oui, puis Non) */
-    cartes:function(opts, pourquoi, fixe){ ng++; P.push({k:'cartes', g:'g'+ng, opts:opts, pourquoi:pourquoi, fixe:fixe}); },
+    cartes:function(opts, pourquoi, fixe, ind){ ng++; P.push({k:'cartes', g:'g'+ng, opts:opts, pourquoi:pourquoi, fixe:fixe, ind:ind}); },
+    /* 6.4.4 : les cases du 6.4.1 (lb : 'loi', 'pk', 'evt', 'esp', 'c1', 'seuil', 'prog', 'ret'), et le bouton « Indice » qui clôt une question */
+    lb:function(k){ P.push({k:'lb', lb:k}); },
+    ind:function(){ ni++; P.push({k:'ind', n:ni}); },
     /* une valeur à reporter dans une case AJOUTÉE à l'arbre du haut (type 4) : id la case de l'arbre */
     place:function(id, html){ P.push({k:'place', id:id, html:html}); },
     /* la branche intérieure retrouvée en posant x : u le nœud, e la branche, f sa contraire */
@@ -36794,6 +37208,7 @@ function aptPlan(q){
   };
   const th=aptTh(q), T=aptT(q), tq=APT_TYPES[q.ty], Q=(n,t)=>'<b>'+n+'</b> '+t;
   if(q.ty===8) B.titre('<b>Partie A — Probabilités conditionnelles</b>');
+  if(q.ty===9) B.titre('<b>Partie A</b>');
   if(q.ty!==7) B.titre(Q('1.', 'Représenter la situation à l’aide d’un arbre pondéré.'));
   if(q.ty===7){
     B.titre(Q('1. a)', 'Donner '+aptQp(q,'E')+'.'));
@@ -36801,6 +37216,7 @@ function aptPlan(q){
     B.titre('<b>b)</b> Représenter la situation à l’aide d’un arbre pondéré, et compléter les pointillés.');
   }
   B.arbre();
+  if(q.ty===9) B.ind();
   if(q.ty===1){
     B.titre(Q('2. a)', 'Déterminer '+aptQi(q,'A','E')+'.'));
     B.ligne(['i','A','E'], aptLigneI(q,'A','E'));
@@ -36875,18 +37291,21 @@ function aptPlan(q){
     B.cartes(q.d.vrai ? [oui, non] : [non, oui],
       aptP(q,'E')+' = '+aptN(pE)+' et '+fr+' ≈ '+(S[0]/S[1]).toFixed(3).replace('.',',')+' : '+aptN(pE)+(q.d.vrai?' est supérieur ou égal à ':' est inférieur à ')+fr+'.', true);
   }
-  if(q.ty===5){
+  if(q.ty===5 || q.ty===9){   /* le 6.4.4 reprend le type 5 pour sa partie A */
     const pj=q.d.pj/1e4, iA=aptVi(q,'A','E'), iB=aptR(pj-iA), a3=Math.round(iB*1000)/1000;
     B.titre(Q('2.', 'Calculer '+aptQi(q,'A','E')+'.'));
     B.ligne(['i','A','E'], aptLigneI(q,'A','E'));
+    if(q.ty===9) B.ind();
     B.titre(Q('3.', 'D’après cette même étude, '+th.jeunes+' représentent '+aptPct(q.d.pj)+' de la population. Montrer que la probabilité que la personne interrogée '+th.q3+' est '+aptN(a3)+' à 10<sup>−3</sup>&nbsp;près.'));
     B.ligne(['i','B','E'], {v:iB, tol:0.001, corr:aptN(pj)+' − '+aptN(iA)+' = '+aptN(iB)+(aptExact(iB,0.001)?'':' ≈ '+aptN(a3)), tex:aptN(pj)+'-'+aptN(iA)+'='+aptN(iB)+(aptExact(iB,0.001)?'':'\\approx '+aptN(a3))},
       {dev0:aptP(q,'E')+' − '+aptPi(q,'A','E')});
+    if(q.ty===9) B.ind();
     const pB=aptV1(q,'B'), v=iB/pB;
     B.titre(Q('4.', 'En déduire la proportion '+th.q4+'. '+(aptExact(v,0.001)?'':aptPrec(0.001))));
     const l=aptLigneQ(iB, pB, v, 0.001); l.vs=[v, a3/pB];   /* avec la valeur exacte de la question 3, ou son arrondi */
     l.corr=aptN(iB)+' ÷ (1 − '+aptN(aptV1(q,'A'))+') = '+l.corr; l.tex=aptFr(aptN(iB), '1-'+aptN(aptV1(q,'A')))+'='+l.tex;
     B.ligne(['c','B','E'], l);
+    if(q.ty===9){ B.ind(); aplPlan(q, B, Q); }
   }
   if(q.ty===6){
     B.titre(Q('2.', 'Calculer '+aptQi(q,'A','E')+'.'));
@@ -37238,6 +37657,7 @@ function aptIds(q){
   aptPlan(q).forEach(function(p){
     if(p.k==='ligne' || p.k==='calc') ids.push(p.c);
     if(p.k==='va') ids=ids.concat(aptVaIds(p.va));
+    if(p.k==='lb') ids=ids.concat(aplIds(q, p.lb));
     if(p.k==='place') ids.push(p.id);
     if(p.k==='x'){ if(p.arbre) ids=ids.concat(aptArbreXIds(q)); ids.push(p.c); ids=ids.concat(APT_RES); }
   });
@@ -37249,6 +37669,7 @@ function aptJuger(q, id, raw){
   if(/^apy-t-/.test(id)) return {ok:aptJugeCase(q, 'apy', id.slice(6), raw)};
   if(/^apt-r/.test(id)) return aptJugeResolCase(q, id, raw);
   if(/^apv-/.test(id)) return {ok:aptVaJuste(aptVaAff(q)[id], raw)};
+  if(/^apl-/.test(id)){ const r=aplJuger(q)[id]||{}; return {ok:!!r.ok, pourquoi:r.rem ? r.rem.replace(/\.$/,'') : ''}; }
   const l=aptLigneDe(q, id);
   return l.t==='demo' ? apfJugeDemo(raw, l) : aptJugeChaine(raw, l);
 }
@@ -37256,12 +37677,14 @@ function aptCorr(q, id){
   if(/^ap[ty]-t-/.test(id)) return aptCaseCorr(q, id.slice(0,3), id.slice(6));
   if(/^apt-r/.test(id)) return aptResolCorr(q, id, false);
   if(/^apv-/.test(id)) return aptVaAff(q)[id].corr;
+  if(/^apl-/.test(id)) return aplSpec(q, id).txt;
   return aptLigneDe(q, id).corr;
 }
 function aptCorrTex(q, id){
   if(/^ap[ty]-t-/.test(id)) return aptCorr(q, id);
   if(/^apt-r/.test(id)) return aptResolCorr(q, id, true);
   if(/^apv-/.test(id)) return aptVaAff(q)[id].corr.replace(/−/g,'-');
+  if(/^apl-/.test(id)) return aplSpec(q, id).tex;
   const l=aptLigneDe(q, id); return l.tex || l.corr;
 }
 /* ---- les choix : l'événement des premières branches, les écritures, les cartes ---- */
@@ -37333,7 +37756,7 @@ function aptMenu(s){
 }
 function aptPrendre(s, k){
   const q=test.questions[test.idx]; if(!q || test.locked) return;
-  q.ch[s]=k; apcFermerMenu(); aptSlotPeindre(q, s);
+  q.ch[s]=k; apcFermerMenu(); aplIseEffacer(); aptSlotPeindre(q, s);
   const p=aptPart(q, s), c=p && p.k==='ligne' ? $(p.c) : null; if(c) c.focus();
   if(isSoutien()) checkAPT(true);
 }
@@ -37349,7 +37772,7 @@ function aptReveler(q){
   const f0=$('apt-t-fin'); if(f0) zone.setAttribute('data-fin', f0.value);
   const aj=aptAjouts(q); if(aj.length && $(aj[0])) zone.setAttribute('data-ajout', JSON.stringify(aj.map(function(id){ return $(id).value; })));
   zone.setAttribute('data-sens', sens);
-  const T=aptT(q), fin=T.fin && sens==='0' ? ', puis, au bout de l’accolade, '+aptP(q,T.fin)+', que donne l’énoncé'+(q.ty===3||q.ty===5 ? ' un peu plus loin' : '')+' — même si la question suivante ne s’en sert pas' : '';
+  const T=aptT(q), fin=T.fin && sens==='0' ? ', puis, au bout de l’accolade, '+aptP(q,T.fin)+', que donne l’énoncé'+(q.ty===3||q.ty===5||q.ty===9 ? ' un peu plus loin' : '')+' — même si la question suivante ne s’en sert pas' : '';
   zone.innerHTML='<p class="apf-cons aide-ecran">La page a écrit les probabilités sur l’arbre. Complète-le avec les données de l’énoncé et les probabilités contraires que l’on peut en déduire'+fin+'.'
     +(T.ajout && sens==='0' ? ' Les cases encadrées en violet se complèteront à la question 2 b).' : '')+'</p>'+aptArbreHTML(q, sens);
   aptArbreIds(q, sens).filter(sansFin).forEach(function(id,i){ const el=$(id); if(el){ if(garde[i]) el.value=garde[i]; sa2Ajuster(el); aptBrancher(el); } });
@@ -37389,7 +37812,7 @@ function aptCopier(q){
 function aptChoisir(g, k){
   const q=test.questions[test.idx]; if(!q || test.locked) return;
   if(isSoutien() && q.ch[g]===0) return;   /* en soutien, un choix juste se fige ; ailleurs, il se change jusqu'à « Vérifier » */
-  q.ch[g]=k;
+  q.ch[g]=k; aplIseEffacer();
   aptPeindreCartes(q, g);
   if(g==='ev') aptReveler(q);
   if(isSoutien()) checkAPT(true);
@@ -37423,6 +37846,8 @@ function aptPartHTML(q, p){
   if(p.k==='cartes') return aptCartesHTML(q, p.g, p.opts, q.perm[p.g]);
   if(p.k==='calc') return '<div class="apf-row"><span class="apf-lab">'+p.lab+'</span>'+aptChamp(p.c, p.l.lit ? 'valeur, ou calcul = résultat' : 'calcul = résultat')+'</div>';
   if(p.k==='va') return aptVaHTML(q, p.va);
+  if(p.k==='lb') return aplHTML(q, p.lb);
+  if(p.k==='ind') return aplIndZone(p.n);
   if(p.k==='ligne') return (p.intro ? '<p class="apc-etape aide-ecran">'+p.intro+'</p>' : '')
     +'<div class="apf-row">'+aptSlotHTML(p.s)+'<span class="apc-dev" id="apt-dv-'+p.s+'"></span><span class="apf-lab">=</span>'+aptChamp(p.c, p.l.lit ? 'valeur lue dans l’énoncé' : 'calcul = résultat')+'</div>'
     +'<p class="apc-pourquoi" id="apt-h-'+p.s+'"></p>';
@@ -37453,6 +37878,7 @@ function aptEnonceHTML(q){
   if(keys.length<Object.keys(L).length) h+='Pour un événement <i>X</i> quelconque, on note <i class="apb-nb">X</i> son événement contraire.';
   if(q.ty===3) h+='<br>On note <i>x</i> '+aptQc(q,'C','E')+', c’est-à-dire <i>x</i> = '+aptPc(q,'C','E')+'.';
   if(q.ty===8) h+='<br>On note <i>x</i> '+aptQc(q,'B','E')+', c’est-à-dire <i>x</i> = '+aptPc(q,'B','E')+'.';
+  if(q.ty===9) h='Dans tout cet exercice, les probabilités seront arrondies, si nécessaire, à 10<sup>−3</sup>.<br>'+h;
   return h+'<span class="apf-mode">Dans les lignes de calcul, écris l’opération avec les nombres, puis le résultat, séparés par « = » (« ≈ » pour une valeur approchée) — '
     +'directement, sans étape intermédiaire si tu n’en as pas besoin. Une division s’écrit en fraction : touche « / » du clavier, ou le bouton « fraction » de la barre « Insérer ».</span>';
 }
@@ -37472,7 +37898,7 @@ async function startAPT(){
   $('aptQIdx').textContent='Choix de l’exercice';
   $('aptLiveScore').textContent='0';
   $('aptChoix').innerHTML=aptChoixHTML();
-  $('aptChoix').hidden=false; $('aptCarte').hidden=true;
+  $('aptChoix').hidden=false; $('aptCarte').hidden=true; $('aptSynBtn').hidden=true;
   show('apt');
 }
 function aptChoisirType(ty){
@@ -37497,11 +37923,13 @@ async function startAPV(){
 }
 function renderAPT(){
   const q=test.questions && test.questions[test.idx];
-  if(!q || !APT_TYPES[q.ty] || (q.ty===8)!==(test.kind==='apv')){ if(test.kind==='apv') startAPV(); else startAPT(); return; }   /* une séance qui n'est pas la sienne : retour au départ */
+  const kd=q && ({8:'apv', 9:'apl'}[q.ty] || 'apt');
+  if(!q || !APT_TYPES[q.ty] || kd!==test.kind){ if(test.kind==='apv') startAPV(); else if(test.kind==='apl') startAPL(); else startAPT(); return; }   /* une séance qui n'est pas la sienne : retour au départ */
   test.locked=false;
   if(!q.ch) q.ch={};
   $('aptChoix').hidden=true; $('aptCarte').hidden=false;
-  $('aptQIdx').textContent=(q.ty===8 ? 'Exercice de bac' : 'Exercice de bac type '+q.ty)+(test.questions.length>1 ? ' — '+(test.idx+1)+' / '+test.questions.length : '');
+  $('aptSynBtn').hidden=q.ty!==9;
+  $('aptQIdx').textContent=(q.ty>=8 ? 'Exercice de bac' : 'Exercice de bac type '+q.ty)+(test.questions.length>1 ? ' — '+(test.idx+1)+' / '+test.questions.length : '');
   $('aptModeTag').innerHTML=modeTagHTML();
   $('aptLiveScore').textContent=test.score;
   $('aptFeedback').textContent=''; $('aptFeedback').className='mp-feedback';
@@ -37517,6 +37945,7 @@ function renderAPT(){
   aptGroupes(q).forEach(function(g){ if(g==='ev' || /^g/.test(g)) aptPeindreCartes(q,g); else aptSlotPeindre(q,g); });
   aptReveler(q);
   aptPreparer(q);
+  if(q.ty===9) aplApres(q);
 }
 /* Juge tout ce qui est à l'écran : les choix (q.ch) et les cases. */
 function aptJugerTout(q, live){
@@ -37562,18 +37991,20 @@ function checkAPT(live){
   if(!J.allOk && isSoutien()){
     const manque=aptGroupes(q).some(function(g){ return q.ch[g]!==0; });
     aptGroupes(q).forEach(function(g){ if(/^s/.test(g)) aptSlotPeindre(q, g); });
+    if(q.ty===9) aplSpecs(q).forEach(function(c){ aplRemarquer(c.id); });
     fb.innerHTML='Presque ! '+(manque?'Fais le bon choix là où il en manque un, puis c':'C')+'orrige les cases en rouge, et revérifie.'+raisonsTxt(J.raisons);
     fb.className='mp-feedback bad';
     $('aptActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkAPT()">Revérifier</button>';
     return;
   }
   /* la question se clôt : l'arbre reprend le bon sens, tout reçoit sa correction */
-  test.locked=true; apcFermerMenu();
+  test.locked=true; apcFermerMenu(); aplIseFermer();
   aptReveler(q);
   aptGroupes(q).forEach(function(g){ if(g==='ev' || /^g/.test(g)) aptPeindreCartes(q,g); else aptSlotPeindre(q,g); });
   aptPreparer(q);
   aptFeuillesCorr(q);
   J=aptJugerTout(q, false);
+  if(q.ty===9) aplSpecs(q).forEach(function(c){ aplRemarquer(c.id); });
   if(J.allOk){
     test.score++; $('aptLiveScore').textContent=test.score;
     fb.innerHTML=esc(pick(['Parfait !','Très bien !','Excellent !','Bravo, tout l’exercice de bac est juste !']));
@@ -37585,6 +38016,7 @@ function checkAPT(live){
     fb.className='mp-feedback bad';
     aptIds(q).forEach(function(id){
       if(J.verd[id]==='direct') return;
+      if(/^apl-/.test(id)){ lbiCorr(aplSpec(q, id), J.verd[id]===true); return; }
       apcCorrCase(id, aptCorrTex(q,id), aptCorr(q,id), J.verd[id]===true); const el=$(id); if(el && /^ap[ty]-t-/.test(id)) sa2Ajuster(el); });
   }
   test.answers.push(Object.assign({}, ptsExo()||{}, {
@@ -37628,6 +38060,7 @@ function aptNomCase(q, id){
     return (pre==='apy' ? 'arbre en x ' : 'arbre ')+lab;
   }
   if(/^apv-/.test(id)){ const c=aptVaCases(q).find(function(z){ return z.id===id; }); return c ? c.lab : id; }
+  if(/^apl-/.test(id)){ const c=aplSpec(q, id); return c ? c.lab : id; }
   if(/^apt-r/.test(id)) return {'apt-r1':'résolution : opération faite sur les deux membres', 'apt-r2':'résolution : second membre après l’opération', 'apt-r3n':'résolution : numérateur de la fraction qui donne x', 'apt-r3d':'résolution : dénominateur de la fraction qui donne x', 'apt-r3':'résolution : valeur de x', 'apt-r4':'phrase réponse : la probabilité trouvée'}[id];
   const p=aptPart(q, id); return p.k==='x' ? 'démonstration de la forme réduite en x' : p.k==='calc' ? 'ligne de calcul : '+p.nom : 'ligne de calcul de '+aptWT(q, p.w);
 }
@@ -37640,17 +38073,18 @@ function aptReponseTxt(q){
 function aptPlain(q){
   const t=document.createElement('div'); t.innerHTML=aptEnonceHTML(q).replace(/<\/li>|<br>/g,' $&');
   const m=t.querySelector('.apf-mode'); if(m) m.remove();
-  const qs=aptPlan(q).filter(function(p){ return p.k==='titre' || p.k==='texte' || p.k==='place'; }).map(function(p){ const d=document.createElement('div'); d.innerHTML=p.html; return d.textContent; });
-  return (q.ty===8 ? 'Exercice de bac, probabilités et variable aléatoire. ' : 'Exercice de bac, type '+q.ty+'. ')+t.textContent.replace(/\s+/g,' ').trim()+' Questions : '+qs.join(' ');
+  const qs=aptPlan(q).filter(function(p){ return p.k==='titre' || p.k==='texte' || p.k==='place'; }).map(function(p){ const d=document.createElement('div'); d.innerHTML=p.html; d.querySelectorAll('button').forEach(function(b){ b.remove(); }); return d.textContent; });
+  return (q.ty===9 ? 'Exercice de bac, arbre pondéré et loi binomiale. ' : q.ty===8 ? 'Exercice de bac, probabilités et variable aléatoire. ' : 'Exercice de bac, type '+q.ty+'. ')+t.textContent.replace(/\s+/g,' ').trim()+' Questions : '+qs.join(' ');
 }
 function aptConseilCtx(){
   const q=test.questions[test.idx], ids=aptIds(q).filter(function(id){ return $(id); });
   const choix=aptGroupes(q).map(function(g){ const ch=q.ch[g];
     return (g==='ev'?'événement des premières branches':/^s/.test(g)?'écriture '+g:'cartes '+g)+' : '+(ch===undefined?'(pas encore choisi)':ch===0?'choix juste':'choix faux'); }).join(' ; ');
   const va=q.ty===8 ? 'Partie B (variable aléatoire X, le bénéfice) : l’élève écrit les deux valeurs de X (un nombre, ou le calcul puis le résultat), la loi de X dans un tableau (valeurs dans l’ordre croissant, probabilités en décimal ou en fraction), E(X) = p1 × x1 + p2 × x2 terme par terme puis sa valeur, choisit l’interprétation de E(X) sur des cartes, calcule V(X) = p1(x1 − E(X))² + p2(x2 − E(X))² terme par terme puis sa valeur, et enfin le bénéfice espéré sur un lot (effectif × E(X)). Les termes de E(X) et de V(X) s’écrivent dans n’importe quel ordre, et les produits de E(X) dans un sens ou dans l’autre. La réunion se calcule par P(A ∪ B) = P(A) + P(B) − P(A ∩ B), formule rappelée à l’écran. ' : '';
-  return 'Exercice de Terminale, type bac '+(q.ty===8 ? '(probabilités conditionnelles puis variable aléatoire, sur le modèle d’un bac blanc)' : '(sujet de type '+q.ty+' sur 7)')+' : arbre pondéré à partir d’un énoncé en phrases. '+aptPlain(q)+' '+va
+  const lb=q.ty===9 ? 'Parties B et C (loi binomiale, comme le 6.4.1) : B1 phrases à trous de la loi binomiale (n répétitions indépendantes, X compte les succès, paramètres n et p) ; B2 P(X = k) par (n sur k) p^k (1 − p)^(n − k) case par case, valeur au millième (binomFdp), interprétation sur cartes ; B3 « moins de m » = X ≤ m − 1, probabilité au millième (binomFRép), Oui/Non ; B4 E(X) = n × p ; C1 P(X ≥ 1) = 1 − (1 − p)^n, plus petit n avec 1 − (1 − p)^n > 0,999, calculatrice puis ln (sens changé : ln(1 − p) < 0) ; C2 table du programme Python seuil(M) qui teste 1 − p**n <= M (1 − p^n : au moins une personne n’est PAS un succès), ce qu’il retourne et sa signification sur cartes. ' : '';
+  return 'Exercice de Terminale, type bac '+(q.ty===9 ? '(arbre pondéré, puis loi binomiale et seuil, sur le modèle d’un devoir maison)' : q.ty===8 ? '(probabilités conditionnelles puis variable aléatoire, sur le modèle d’un bac blanc)' : '(sujet de type '+q.ty+' sur 7)')+' : arbre pondéré à partir d’un énoncé en phrases. '+aptPlain(q)+' '+va+lb
     +'L’élève choisit l’événement des premières branches, puis complète l’arbre avec les données et leurs contraires. Pour chaque question, il choisit dans une case étroite l’écriture littérale de la probabilité cherchée (P(A), P(A ∩ B), P_A(B)…) parmi quatre propositions, la formule qui la calcule s’écrit, puis il écrit le calcul : opération puis résultat, séparés par « = », les divisions en fraction ; aucune étape intermédiaire n’est exigée. '
-    +'Une branche intérieure retrouvée à partir d’une probabilité totale passe par x : on pose P_U(E) = x, on complète un second arbre avec x et 1 − x et la probabilité totale au bout de l’accolade, on démontre que P(E) est égale à la forme réduite en x que la consigne donne (elle est affichée : elle n’est pas secrète), puis on résout l’équation (étape par étape, ou directement la valeur de x) et on répond par une phrase. '
+    +(q.ty===9 ? '' : 'Une branche intérieure retrouvée à partir d’une probabilité totale passe par x : on pose P_U(E) = x, on complète un second arbre avec x et 1 − x et la probabilité totale au bout de l’accolade, on démontre que P(E) est égale à la forme réduite en x que la consigne donne (elle est affichée : elle n’est pas secrète), puis on résout l’équation (étape par étape, ou directement la valeur de x) et on répond par une phrase. ')
     +'Une interprétation, ou une affirmation à vérifier, se choisit sur des cartes. Une valeur approchée est demandée à 10^-2 ou 10^-3 près : toute valeur décimale à cette précision de la valeur exacte est juste, l’arrondi comme la troncature. '
     +'État des choix : '+choix+'. '
     +'Cases : '+ids.map(function(id){ return id+' = '+aptNomCase(q,id); }).join(' ; ')+'. '
@@ -39797,7 +40231,7 @@ function lbiJugeCalc(raw, val, nom){
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(M[M.length-1])) return {ok:false, rem:'Termine ton calcul par son résultat : '+nom+' = … = résultat.'};
   return {ok:true};
 }
-function lbiNomPrec(dec){ return dec===3 ? 'au millième (3 chiffres après la virgule)' : 'au centième (2 chiffres après la virgule)'; }
+function lbiNomPrec(dec){ return dec===4 ? 'à 10⁻⁴ près (4 chiffres après la virgule)' : dec===3 ? 'au millième (3 chiffres après la virgule)' : 'au centième (2 chiffres après la virgule)'; }
 function lbiJugeArr(raw, exact, dec){
   const s=lbiNorm(raw).replace(/^[≈=]+/,'');
   if(!s) return {vide:true};
@@ -39807,7 +40241,7 @@ function lbiJugeArr(raw, exact, dec){
   if(Math.abs(v-exact)<Math.pow(10,-Math.min(nd,dec))+1e-12){
     if(nd>dec) return {ok:false, rem:'La précision demandée n’est pas respectée : trop de chiffres après la virgule. Arrondis '+lbiNomPrec(dec)+'.'};
     if(nd<dec) return {ok:false, rem:'La précision demandée n’est pas respectée : pas assez de chiffres après la virgule. Arrondis '+lbiNomPrec(dec)+'.'};
-    return {ok:false, rem:'Vérifie ton arrondi '+(dec===3?'au millième':'au centième')+' : regarde le chiffre qui suit le dernier que tu gardes.'};
+    return {ok:false, rem:'Vérifie ton arrondi '+(dec===4?'à 10⁻⁴ près':dec===3?'au millième':'au centième')+' : regarde le chiffre qui suit le dernier que tu gardes.'};
   }
   return {ok:false};
 }
@@ -52977,6 +53411,7 @@ const QIA_SUGG={
   lbr:["Faire un rappel de cours pour cet exercice.","Que faut-il écrire pour justifier une loi binomiale ?","Comment calculer P(X ≥ k) avec la calculatrice ?","Comment rédiger l’interprétation de l’espérance ?","Comment résoudre 1 − 0,9ⁿ ≥ 0,99 avec ln ?","Pourquoi l’inégalité change-t-elle de sens ?"],
   vae:["Faire un rappel de cours pour cet exercice.","Pourquoi les probabilités sont-elles les mêmes au second tirage ?","Comment calculer le gain d’une issue ?","Comment regrouper les issues qui donnent le même gain ?","Comment calculer l’espérance E(X) ?","Comment calculer la variance V(X) sans se tromper de signe ?","Que veut dire l’écart type ?"],
   aps:["Faire un rappel de cours pour cet exercice.","Comment compléter l’arbre aux rangs n et n + 1 ?","Pourquoi a(n+1) s’écrit-il avec a(n) et 1 − a(n) ?","Comment choisir l’écriture de la probabilité à calculer ?","Comment rédiger l’hérédité de la récurrence ?","Comment montrer qu’une suite auxiliaire est géométrique ?","Comment justifier la limite de qⁿ ?","Comment trouver le seuil avec la calculatrice ?"],
+  apl:["Faire un rappel de cours pour cet exercice.","Comment compléter l’arbre avec les données de l’énoncé ?","Comment trouver P(R̄ ∩ J) quand on connaît P(J) ?","Comment justifier que X suit une loi binomiale ?","Comment traduire « moins de 13 » par un événement ?","Comment résoudre 1 − 0,83ⁿ > 0,999 avec ln ?","Que calcule le programme seuil ?"],
   apv:["Faire un rappel de cours pour cet exercice.","Comment compléter l’arbre quand une branche vaut x ?","Comment montrer que x vaut la valeur donnée avec les probabilités totales ?","Comment calculer la probabilité d’une réunion « ou » ?","Comment calculer une probabilité « sachant que » qui n’est pas sur l’arbre ?","Comment trouver les valeurs possibles du bénéfice X ?","Comment interpréter l’espérance E(X) ?","Comment calculer la variance V(X) ?"],
   apt:["Faire un rappel de cours pour cet exercice.","Quel événement dois-je placer sur les premières branches ?","Comment transformer un pourcentage de l’énoncé en probabilité ?","Comment savoir quelle formule choisir ?","Comment calculer P(B) avec la formule des probabilités totales ?","Comment calculer une probabilité « sachant que » qui n’est pas sur l’arbre ?","Que veut dire « poser P(A) = x » ?","Comment résoudre l’équation pour trouver x ?"],
   apb:["Faire un rappel de cours pour cet exercice.","Que vaut la somme des branches issues d’un même nœud ?","Comment calculer la probabilité d’une intersection sur un arbre ?","Comment calculer P(B) avec la formule des probabilités totales ?","Comment calculer P sachant B de A ?","Comment retrouver une branche quand on connaît P(B) ?"],
@@ -54448,7 +54883,7 @@ function kbVarsFor(id){
   /* 6.4.1 : n (la partie B), x (l'équation de la calculatrice), les signes des événements et ≈ */
   /* 6.4.2 : la rédaction — la combinaison en colonne, n, x, les signes ≤ ≥ < > et ≈ */
   if(id === 'loi-binomiale-redaction') return [KB_BINOM, KB_N, {latex:"x"}, {latex:"\\le",tooltip:"inférieur ou égal"}, {latex:"\\ge",tooltip:"supérieur ou égal"}, {latex:"<",tooltip:"strictement inférieur"}, {latex:">",tooltip:"strictement supérieur"}, {latex:"\\approx",tooltip:"environ égal"}];
-  if(id === 'loi-binomiale' || id === 'loi-binomiale-synthese') return [KB_N, {latex:"x"}, {latex:"\\le",tooltip:"inférieur ou égal"}, {latex:"\\ge",tooltip:"supérieur ou égal"}, {latex:"<",tooltip:"strictement inférieur"}, {latex:">",tooltip:"strictement supérieur"}, {latex:"\\approx",tooltip:"environ égal"}];
+  if(id === 'loi-binomiale' || id === 'loi-binomiale-synthese' || id === 'loi-binomiale-bac') return [KB_N, {latex:"x"}, {latex:"\\le",tooltip:"inférieur ou égal"}, {latex:"\\ge",tooltip:"supérieur ou égal"}, {latex:"<",tooltip:"strictement inférieur"}, {latex:">",tooltip:"strictement supérieur"}, {latex:"\\approx",tooltip:"environ égal"}];
   /* 6.2.1 : la suite aₙ et le rang n (les suites), ≈ (la valeur approchée) */
   if(id === 'proba-suite') return [{latex:"a_{n}",tooltip:"a indice n"},KB_N,{latex:"\\approx",tooltip:"environ égal"}];
   /* 5.7.1 : la suite uₙ et le rang n */
