@@ -1375,7 +1375,7 @@ terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
 lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
 caractère au bout de la ligne, le brouillon sans `\textcolor`.
 
-### Puis la faute se colore dès qu'une ligne est quittée (9.1.7, v599)
+### Puis la faute se colore dès qu'une ligne est quittée (9.1.7, v600)
 
 Demande de Turquet (9 décembre 2026) : « quand un élève quitte un champ,
 vérifier automatiquement et mettre en rouge et en orange comme c'est le cas
