@@ -875,3 +875,25 @@ Une règle `[hidden]{display:none}` la cache désormais aux deux exercices.
 3x + 10 et l'offre de téléphone — 1 / 1 aux parties justes ; « 2 » au lieu
 de « −2 » nommé ; une case vide remplie en vert ; les indices suivent la
 case ; en soutien, la question reste ouverte tant qu'une case est fausse.
+
+**Puis la question 6 s'est présentée comme le calcul d'une image (v542).**
+Demande de Turquet (décembre 2026) : « pour la question 6, rappeler les
+expressions de A(n) et B(n) et présenter le calcul comme quand on calcule
+l'image d'une fonction dans l'exercice 6.6 question 2 ». La question rappelle
+A(n) = … et B(n) = … (questions 3 et 4), puis chaque offre prend le schéma du
+6.6 (`isdSchema`, tracé par `isdTrace`) : A(n) = p n + f en tête, une flèche
+de chaque n vers sa case, « A( □ ) = p × ( □ ) + f », une accolade sous
+chaque terme, « = □ + □ » (le « + » d'un terme positif écrit par la page,
+`isdPlus`), puis « = □ € ». Les parenthèses sont des `.par-case`. Cinq cases
+par offre au lieu de deux (`eqoCases`, rôles `c1`, `cp`, `cq`, `cr`, `c2`),
+chacune avec son indice ; « calcul = résultat » reste accepté. Sur téléphone,
+la colonne des intitulés disparaît et la grille se resserre.
+
+**Un défaut d'à côté, au 6.6 aussi** : le calque SVG de `isdTrace` gardait la
+largeur du tracé précédent, et cette largeur entrait dans la mesure suivante
+(`scrollWidth`) — le schéma ne pouvait plus rétrécir et débordait à 390 px. Le
+calque est remis à zéro avant chaque mesure.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : copie juste au clavier, 11 / 11,
+« 29×4+30=146 » accepté ; un produit faux seul rougi, 0,9 / 1 ; les indices
+des nouvelles cases ; plus aucun débordement.
