@@ -1362,3 +1362,50 @@ se colore pas ; fausse, elle rougit et la correction verte s'écrit à côté
 (`lbiCorr`, comme une case) ; la pause la range avec les autres (`captureBoxes`
 lit les `select[id]`). Vu dans Chromium avant et après vérification. Le 6.4.2
 (rédigé) n'est pas touché.
+
+## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v599, décembre 2026)
+
+Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :
+« faire un exercice en terminale dans loi binomiale présenté comme le pdf ; il y
+aura les boutons Synthèse et Indice comme dans le 6.4.1 ».
+
+- **Partie A, comme la fiche** : M̄ et V̄ écrits en phrase (« ne sont pas
+  malades » ; juge `lbtJugeNeg` : une négation ET le radical, ou un synonyme
+  SANS négation — « sont saines » ; fautes tolérées par `lbiProche`) ; 1) le
+  tableau Écriture / Traduction, les LETTRES dans des cases (`lbtL`, M ou m), la
+  condition en indice (`.lbt-sub`), la barre du contraire dessinée au-dessus de
+  sa case (`.lbt-barre`) ; 2) l'arbre, la grille du 6.1.2 (`apfGrilleHTML('lbtArbre')`)
+  : les trois données imprimées, les trois contraires à écrire, au bout de chaque
+  chemin P(… ∩ …) = □ × □ = □, l'accolade et P(V) ; 3) 4) les intersections,
+  5) P(V) = □ + □ = □, 6) P_V(M) = P(M ∩ V)/P(V) = □/□ ≈ □ au millième.
+  Écart à la fiche, assumé : les lettres des NŒUDS et des branches de l'arbre
+  sont imprimées (le tableau les a déjà fait écrire), seuls les nombres s'y
+  écrivent.
+- **Deux cases qui se jugent ensemble** (`LBT_PAIRES`) : facteurs d'un produit,
+  termes d'une somme, lettres d'une intersection sans barre — dans les deux
+  ordres ; la même valeur écrite deux fois : la seconde est fausse.
+- **Parties B et C = les parties A et B du 6.4.1**, telles quelles : mêmes
+  cases, mêmes juges, mêmes aides (« Aide synthèse », « Aide TI »). Les
+  fonctions du 6.4.1 prennent un préfixe (`lbiSpecs(q, pre)`, `lbiJuger(q, pre)`,
+  `lbiPartieAHTML(q, pre)`, `lbiPartieBHTML(q, pre)` ; `lbiPre`, `lbiPreHTML`
+  réécrivent `id=` et `aria-controls=` de `lbi-` en `lbt-`) ; le 6.4.1 appelle
+  sans préfixe et ne change pas. p est P(M) de la partie A : la situation du
+  6.4.1 (`ci`) est celle de l'arbre.
+- **Les boutons** : « 📋 Synthèse » en tête (`lbsOuvrir`, la même fiche) ; un
+  « 💡 Indice » à côté de l'énoncé de CHAQUE question (`lbtPoserIndices`, posé
+  au rendu dans chaque `.lbi-q`, événements contraires compris) : il entoure
+  d'orange la première case vide ou fausse de la question (`.ise-vise`) et dit
+  comment la trouver — la remarque du juge s'il en a une, sinon l'indice de la
+  case (`ind` des cases de la partie A, `lbtIndLbi` pour celles du 6.4.1) —,
+  jamais la valeur. Effacé à la frappe, retiré à la vérification, absent en
+  évaluation.
+- **Quatre situations** (`LBT_CTX`) : virus et vaccin (M, V), ampoules et
+  contrôle (D, R), allergie et test cutané (A, T), spams et filtre (S, F) ; deux
+  par séance ; P_V(M) jamais sur un « 5 » ambigu (`lbiSur`). Repli : les nombres
+  de la fiche (0,1 ; 0,8 ; 0,5 ; 100 ; 12).
+
+Essayé dans Chromium (1280 px) : 99 cases, toutes présentes ; une copie faite
+des corrections est parfaite sous le juge, facteurs et lettres inversés aussi ;
+indices d'une case vide, d'une phrase fausse, d'un produit faux ; vérification
+d'une copie fausse : corrections vertes à côté des cases rouges, aucune erreur
+de page.
