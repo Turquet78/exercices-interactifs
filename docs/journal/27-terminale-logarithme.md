@@ -1316,7 +1316,7 @@ Exécuté dans Chromium sur la copie de la capture : bad, ok, ok (avant : bad,
 bad, ok) ; « = −1/(−x+6) + x/10 » derrière la même ligne 1 reste juste,
 comme la suite logique de la ligne écrite.
 
-### Puis l'erreur rougit une seule fois : les lignes qui en découlent sont ORANGE (9.1.7, v596)
+### Puis l'erreur rougit une seule fois : les lignes qui en découlent sont ORANGE (9.1.7, v597)
 
 Demande de Turquet (9 décembre 2026) : « quand un élève fait une faute à une
 ligne, il faudrait juste rougir la faute et mettre en orange les écritures des
