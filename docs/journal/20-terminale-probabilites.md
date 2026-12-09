@@ -1447,7 +1447,7 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
-## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v604, décembre 2026)
+## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v605, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :
 « faire un exercice en terminale dans loi binomiale présenté comme le pdf ; il y
