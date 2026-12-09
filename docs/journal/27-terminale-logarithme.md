@@ -1262,6 +1262,66 @@ faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
 remarque apparaît après un vrai clic hors de la feuille, l'indice et la
 remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
 
+## {ln-etude-quotient-redigee} (9.1.8, v601) : l'étude de (a ln x + b)/x, rédigée
+
+Demande de Turquet (9 décembre 2026) : « en terminale, créer un exercice comme
+le 9.1.6 mais présenté comme le 9.1.7 ».
+
+**La fonction est celle du 9.1.6** (`lnkGen`, `lnpAnsK`) : f(x) = (a ln x + b)/x
+sur ]0 ; +∞[, b = a(1 − t), l'extremum en e^t (1/e, 1, e, e²), un maximum et
+un minimum, t différents. **La présentation est celle du 9.1.7** : le même
+écran (`scr-lnw`), le même moteur (`lnw*`), sous un kind à lui, `lnv` — comme
+le 9.1.6 roule sur l'écran du 9.1.4 —, avec son rappel (`RAP_LNV`) et ses
+questions d'aide. La question porte `fam:'k'` ; `lnwA(q)` aiguille vers
+`lnvAns(q)`, qui donne au moteur ce qui change, et le moteur ne lit plus ces
+choses en dur quand elles sont données (le 9.1.7 n'a pas bougé) :
+
+* `pts` — les cinq points de I où chaque ligne se calcule ;
+* `aux` — u(x) = a ln x + b, u′(x) = a/x, v(x) = x, v′(x) = 1 ;
+* `xAtt`, `xsTxt` — la ligne de x attendue, 0 | e^t | +∞, et son écriture ;
+* `prods` — les produits de facteurs admis : N × x², f′, ou N seul (x² > 0
+  sur I, une ligne de x² omise ne change aucun signe) ;
+* `formeSimple` — `lnvFormeSimple` : la question 1 est finie sur UNE fraction
+  sur x² (ou k x²) au numérateur réduit — au plus un nombre et UN terme en
+  ln x —, ou un nombre fois cela : (2 − 2 ln x)/x², −2 ln x/x²,
+  2(1 − ln x)/x² ; pas (2 − ln x − ln x)/x², ni deux fractions, ni
+  (2/x × x − 2 ln x)/x².
+
+**L'indice et la remarque** (`lnvAnalyse`, p1 et p3 ; p2 reste celui du 9.1.7,
+ses textes pris à la famille — x² > 0, N = 0 ⟺ ln x = t ⟺ x = e^t, les
+valeurs d'essai arrondies au dixième). Fautes reconnues à la dérivée, sur une
+ligne de f′(x) : uv′ − u′v (le signe contraire), v au lieu de v², u′ = a au
+lieu de a/x, un « + » au lieu du « − », u′/v′, et le « − » qui ne porte que
+sur a ln x ; un bon dénominateur au numérateur mal développé. À la valeur :
+une abscisse qui n'est pas e^t, multiplier par e^t au lieu de diviser,
+ln(e^t) pris pour e^t, la division oubliée. Les corrections vertes :
+`lnvCorrP1` (u, v, u′, v′, puis la formule), `lnvCorrTab` (N, x², f′, f),
+`lnvCorrP3` (f(e^t) = (a × t + b)/e^t = la valeur).
+
+**Essayé dans Chromium** (banc ouvert à la main) : six questions sur trois
+séances, la copie juste — u, v, u′, v′, f′(x) en deux égalités, le tableau à
+deux facteurs, f(e^t) en une ligne — est parfaite ; une copie au numérateur
+retourné et au signe de f′ faux a sa ligne rouge (« ton numérateur a le
+signe contraire »), son tableau à revoir, ses corrections en vert, la séance
+finit à 6,7 / 10. Sept écritures jugées par `lnvFormeSimple` (trois acceptées,
+quatre refusées). Une pause avec une ligne et un tableau à un facteur
+(1 − ln x seul), puis « Continuer » : le kind, la question, la ligne et le
+tableau reviennent. Le 9.1.7 ouvert à côté : ses points, sa ligne de x et ses
+indices inchangés. **Ce qu'aucun banc ne voit** : la lecture d'une photo
+manuscrite par le modèle, comme au 9.1.7.
+
+### Puis ses indices ont suivi la règle du 9.1.7 : la méthode, jamais le résultat (v601)
+
+Fusionné après « les indices disent la MÉTHODE » du 9.1.7 (même jour), le
+9.1.8 a repris la même règle pour ses textes propres : plus de « u′(x) = a/x »,
+de « tu obtiens f′(x) = … », de « x = eᵏ » ni de « f(eᵏ) = … » dans un indice
+ou une remarque. Ils disent « écris u′(x) = …, la dérivée de a ln x + b »,
+« résous a ln x + b − a = 0 en isolant ln x, puis passe à l'exponentielle »,
+« lis cette valeur de x dans ton tableau », « calcule d'abord le ln avec
+ln(eᵏ) = k ». Les fautes reconnues restent nommées (« u′(x) n'est pas a »,
+« on divise par x, on ne multiplie pas »). La correction après « Vérifier »
+ne change pas.
+
 ## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
 Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
