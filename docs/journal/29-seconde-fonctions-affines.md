@@ -288,30 +288,76 @@ l'a précédé dans `main` le même jour, il est devenu le 11.12 (ajouté après
 lui, rien ne se renumérote) et tous deux partagent `eagFleches` et
 `renderEag` (`eagSc()` et `eagXf()` côte à côte).
 
-### Le 11.12 sans flèches : des points seuls (11.13), puis la droite seule (11.14) — Seconde v818, décembre 2026
+## {tracer-fonction-affine-fraction} — tracer la droite, le coefficient en fraction ou nul (11.13, Seconde v818, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice comme le 11.8
+mais avec des dénominateurs différents de 1 pour le coefficient directeur,
+il peut y avoir 0 comme coefficient directeur » — en Seconde. Ajouté EN
+DERNIER au thème 11 : rien ne se renumérote.
+
+**Le même moteur que le 11.8** (kind `eag`, `eagTr()` vaut pour les deux,
+`eagtFr()` distingue le 11.13 ; `EAGTF_ID`). Les cinq étapes, leurs indices,
+la note (parfaite si l'étape 0 est juste du premier coup ; les essais faux
+du dessin ne comptent pas) et la reprise sont les siens.
+
+**Le tirage** (`eagtfTirage`, par `distinctes()`) : a = h/L irréductible,
+L ∈ {2, 3, 4}, h ∈ [−5 ; 5] sans 0, b ∈ [−4 ; 4] sans 0, b + h ∈ [−5 ; 5] ;
+la droite qui monte et celle qui descend en alternance ; a = 0 à la
+troisième question, puis une sur quatre (rangé `{L:1, h:0, b}`, et l'énoncé
+écrit f (x) = b).
+
+**L'étape 0** : la fraction est déjà dans f (x), l'élève écrit donc les DEUX
+étages, a = □/□ (`eagt-n`, `eagt-d`). Le juge (`eagtJugeFraction`) nomme la
+première erreur : une case vide, un dénominateur nul, le signe (« le
+numérateur s'écrit avec le signe − »), la fraction inversée, une fraction
+qui n'est pas égale à a, un dénominateur négatif (la largeur va vers la
+droite), une fraction égale dont la marche sortirait du repère. Toute
+fraction égale à a, de dénominateur positif, qui tient dans le dessin, est
+juste — et c'est ELLE que l'élève trace : `st.tL`, `st.tH` (rangés avec la
+pause dans `test.eagE`), lus par `eagtMarche(q)` dans le dessin et le juge
+des flèches. Pour a = 0 : 0 au numérateur, un dénominateur positif
+quelconque (5 au plus).
+
+**a = 0** : la hauteur est nulle, l'étape 3 se saute — la largeur juste mène
+à la droite, avec le message « h = 0 : pas de flèche à tracer » ; le dessin
+écrit « h = 0 » sans flèche ; la droite est horizontale (`eagDroite` le
+tenait déjà : a = 0 donne deux abscisses infinies, bornées au repère).
+
+**Exécuté** : le banc navigateur (« 11 septvicies ») mène trois questions au
+geste de l'élève — un signe faux, une fraction égale trop grande, la bonne,
+une largeur fausse, la marche, la droite ; une fraction égale non simplifiée
+tracée telle quelle ; a = 0 avec un numérateur non nul refusé puis 0/2, la
+hauteur sautée, la droite horizontale. Capturé dans Chromium (1100 px). Le
+banc de la pause le déclare (`horsAtteinte`), comme le 11.8.
+
+La PR de {expression-affine-fractions} l'a précédé dans `main` le même
+jour, avec le numéro 11.12 et la v817 : celui-ci a été ajouté après lui, et il est
+devenu le 11.13, en v818.
+
+### Le 11.12 sans flèches : des points seuls (11.14), puis la droite seule (11.15) — Seconde v819, décembre 2026
 
 Demande de Turquet : « faire un nouvel exercice comme le 11.12 mais sans case
 pour l et h, sans les flèches, uniquement des points sur le graphique », puis,
 dans la même séance, « …et sans les points sur le graphique ».
 
-- **{expression-affine-points} (11.13)** et **{expression-affine-droite-seule}
-  (11.14)** sont le kind `eag` et le tirage du 11.12 (`eagxTirage` : fractions
+- **{expression-affine-points} (11.14)** et **{expression-affine-droite-seule}
+  (11.15)** sont le kind `eag` et le tirage du 11.12 (`eagxTirage` : fractions
   de `EAGX_FRAC`, b demi-entier avec ±3/4 ou ±5/4 et une marche qui part
   d'ailleurs que l'axe, droite horizontale). `eagXf()` les compte comme le
   11.12 : même juge, mêmes cases (`decimal`, « +1,5 » ou « +3/2 »), même phrase.
 - `eagPo()` (les deux) retire ce qui ne se montre plus : les flèches grises
   (`eagSVG`), les cadres l et h (`eagCadres`), et donc leurs deux cases dans
-  `eagCheck`. `eagNu()` (11.14 seul) retire aussi les points : la droite seule.
-- Au 11.13 restent les points du 11.12 : le point de l'axe rouge (entre deux
+  `eagCheck`. `eagNu()` (11.15 seul) retire aussi les points : la droite seule.
+- Au 11.14 restent les points du 11.12 : le point de l'axe rouge (entre deux
   graduations si b est un demi-entier), le départ de la marche quand il n'est
   pas sur l'axe, et son arrivée. L'élève imagine la marche entre deux points
   aux croisements du quadrillage.
 - Le contexte envoyé au modèle est celui du 11.12, réécrit : ni flèches ni
-  cases (ni points au 11.14), et l et h retirés des réponses attendues, l'élève
+  cases (ni points au 11.15), et l et h retirés des réponses attendues, l'élève
   n'ayant plus à les écrire.
-- Rappel commun `RAP_EAGP`. Aucun nom ne contient « fraction » : le contrôle
+- Rappel commun `RAP_EAGP`. Écrits d'abord 11.13 et 11.14 (v818) : `main` a pris le 11.13 et la v818 entre-temps ({tracer-fonction-affine-fraction}, qui a son propre tirage et ne lit pas `EAGX_FRAC`), ils ont reculé d'un cran à la fusion. Aucun nom ne contient « fraction » : le contrôle
   des fractions irréductibles ne les sélectionne pas.
-- **±1/2 et ±1/4 entrent dans le tirage des trois** (11.12, 11.13, 11.14 ;
+- **±1/2 et ±1/4 entrent dans le tirage des trois** (11.12, 11.14, 11.15 ;
   Turquet, dans la même séance : « pour diversifier les dessins »). Ils
   s'ajoutent à `EAGX_FRAC` et, quand b est un demi-entier, à la liste des
   pentes à l pair : la droite y repasse par un nœud (x impair pour 1/2,
