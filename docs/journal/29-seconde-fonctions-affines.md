@@ -196,3 +196,45 @@ Seconde : 69 contrôles verts, les tracés des 9.5, 9.7 et 9.8 compris.
 **Exécuté.** Le banc des notes et celui de la pause, restreints aux huit
 (`NOTES_EXERCICES`), verts ; les huit écrans ouverts dans Chromium, numérotés
 11.3 à 11.10, sans erreur JavaScript.
+
+## {tracer-fonction-affine-fraction} — tracer la droite, le coefficient en fraction ou nul (11.11, Seconde v813, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice comme le 11.8
+mais avec des dénominateurs différents de 1 pour le coefficient directeur,
+il peut y avoir 0 comme coefficient directeur » — en Seconde. Ajouté EN
+DERNIER au thème 11 : rien ne se renumérote.
+
+**Le même moteur que le 11.8** (kind `eag`, `eagTr()` vaut pour les deux,
+`eagtFr()` distingue le 11.11 ; `EAGTF_ID`). Les cinq étapes, leurs indices,
+la note (parfaite si l'étape 0 est juste du premier coup ; les essais faux
+du dessin ne comptent pas) et la reprise sont les siens.
+
+**Le tirage** (`eagtfTirage`, par `distinctes()`) : a = h/L irréductible,
+L ∈ {2, 3, 4}, h ∈ [−5 ; 5] sans 0, b ∈ [−4 ; 4] sans 0, b + h ∈ [−5 ; 5] ;
+la droite qui monte et celle qui descend en alternance ; a = 0 à la
+troisième question, puis une sur quatre (rangé `{L:1, h:0, b}`, et l'énoncé
+écrit f (x) = b).
+
+**L'étape 0** : la fraction est déjà dans f (x), l'élève écrit donc les DEUX
+étages, a = □/□ (`eagt-n`, `eagt-d`). Le juge (`eagtJugeFraction`) nomme la
+première erreur : une case vide, un dénominateur nul, le signe (« le
+numérateur s'écrit avec le signe − »), la fraction inversée, une fraction
+qui n'est pas égale à a, un dénominateur négatif (la largeur va vers la
+droite), une fraction égale dont la marche sortirait du repère. Toute
+fraction égale à a, de dénominateur positif, qui tient dans le dessin, est
+juste — et c'est ELLE que l'élève trace : `st.tL`, `st.tH` (rangés avec la
+pause dans `test.eagE`), lus par `eagtMarche(q)` dans le dessin et le juge
+des flèches. Pour a = 0 : 0 au numérateur, un dénominateur positif
+quelconque (5 au plus).
+
+**a = 0** : la hauteur est nulle, l'étape 3 se saute — la largeur juste mène
+à la droite, avec le message « h = 0 : pas de flèche à tracer » ; le dessin
+écrit « h = 0 » sans flèche ; la droite est horizontale (`eagDroite` le
+tenait déjà : a = 0 donne deux abscisses infinies, bornées au repère).
+
+**Exécuté** : le banc navigateur (« 11 septvicies ») mène trois questions au
+geste de l'élève — un signe faux, une fraction égale trop grande, la bonne,
+une largeur fausse, la marche, la droite ; une fraction égale non simplifiée
+tracée telle quelle ; a = 0 avec un numérateur non nul refusé puis 0/2, la
+hauteur sautée, la droite horizontale. Capturé dans Chromium (1100 px). Le
+banc de la pause le déclare (`horsAtteinte`), comme le 11.8.

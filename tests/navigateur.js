@@ -23091,6 +23091,105 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 septvicies. Au 11.11 (Seconde), tracer une droite dont le
+       coefficient directeur est une fraction, ou 0 ----
+       Demande de Turquet (décembre 2026) : « faire un exercice comme le 11.8
+       mais avec des dénominateurs différents de 1 pour le coefficient
+       directeur, il peut y avoir 0 comme coefficient directeur ». Le contrôle
+       mène une question à fraction (signe faux, fraction inversée, fraction
+       égale non simplifiée qui sort du dessin, puis la bonne, une largeur
+       fausse, la marche, la droite), puis la question à coefficient nul
+       (numérateur non nul refusé, 0/2 accepté, la hauteur sautée, la droite
+       horizontale). */
+    titre('11 septvicies. AU 11.11, LE COEFFICIENT EN FRACTION OU NUL : LA FRACTION ÉCRITE EST LA MARCHE TRACÉE');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['tracer-fonction-affine-fraction']);
+      if(!present){
+        ignorer('au 11.11, la fraction écrite est la marche tracée, et un coefficient nul saute la hauteur', 'ce niveau n\'a pas le 11.11 (Seconde)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('tracer-fonction-affine-fraction')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#eagDessin svg').getScreenCTM(); return { x: m.a * eagSx(a.x) + m.e, y: m.d * eagSy(a.y) + m.f }; }, { x, y });
+        const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+          await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+          await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+        const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
+        const fraction = async (n, d) => { await p.fill('#eagt-n', n); await p.fill('#eagt-d', d); await p.click('#eagtOk'); await p.waitForTimeout(250); };
+        const etat = () => p.evaluate(() => ({ etape: eagEtat().etape, consigne: (document.getElementById('eagConsigne') || {}).textContent || '',
+          rouge: !!document.querySelector('#eagDessin .eag-faux, #eagDessin .eag-faux-pt, #eagt-d.bad, #eagt-n.bad'),
+          droite: !!document.querySelector('#eagDessin .eag-droite'), suite: !!document.getElementById('eagNext'), score: test.score,
+          rangees: test.answers.length, retour: (document.getElementById('eagFeedback') || {}).textContent || '' }));
+        const tirage = await p.evaluate(() => test.questions.map(x => ({ L: x.L, h: x.h, b: x.b })));
+        verifier('au 11.11, les droites tirées ont un dénominateur 2, 3 ou 4, sauf la troisième, de coefficient nul',
+          tirage.length >= 3 && tirage.every((t, i) => i === 2 ? t.h === 0 : (t.L >= 2 && t.L <= 4 && t.h !== 0)), JSON.stringify(tirage));
+        const R = {}; let souci = '';
+        try{
+          const q = tirage[0];
+          R.expr = await p.evaluate(() => { const e = document.getElementById('eagtExpr'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });
+          await fraction(String(-q.h), String(q.L));                 /* le signe faux */
+          R.signe = await etat();
+          await fraction(String(q.L), String(Math.abs(q.h)));        /* inversée (le signe peut aussi être faux) */
+          R.inv = await etat();
+          await fraction(String(3 * q.h), String(3 * q.L));          /* égale, mais trop grande pour le dessin */
+          R.grand = await etat();
+          await fraction(String(q.h), String(q.L));
+          R.juste = await etat();
+          await toucher(0, q.b);
+          await glisser([0, q.b], [1, q.b]);                         /* largeur 1 : fausse */
+          R.lFaux = await etat();
+          await glisser([0, q.b], [q.L, q.b]);
+          await glisser([q.L, q.b], [q.L, q.b + q.h]);
+          R.h = await etat();
+          await glisser([0, q.b], [q.L, q.b + q.h]);
+          R.fin = await etat();
+          await p.click('#eagNext'); await p.waitForTimeout(400);
+          /* question 2 : une fraction égale non simplifiée, si elle tient, est la marche tracée */
+          const q2 = tirage[1];
+          const k = (2 * q2.L <= 5 && q2.b + 2 * q2.h >= -5 && q2.b + 2 * q2.h <= 5) ? 2 : 1;
+          await fraction(String(k * q2.h), String(k * q2.L));
+          await toucher(0, q2.b);
+          await glisser([0, q2.b], [k * q2.L, q2.b]);
+          await glisser([k * q2.L, q2.b], [k * q2.L, q2.b + k * q2.h]);
+          await glisser([0, q2.b], [k * q2.L, q2.b + k * q2.h]);
+          R.fin2 = await etat(); R.k = k;
+          await p.click('#eagNext'); await p.waitForTimeout(400);
+          /* question 3 : a = 0 */
+          const q3 = tirage[2];
+          R.expr3 = await p.evaluate(() => { const e = document.getElementById('eagtExpr'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });
+          await fraction('1', '2');
+          R.nul = await etat();
+          await fraction('0', '2');
+          await toucher(0, q3.b);
+          await glisser([0, q3.b], [2, q3.b]);
+          R.l3 = await etat();
+          await glisser([-3, q3.b], [4, q3.b]);
+          R.fin3 = await etat();
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 11.11, l\'expression de l\'énoncé montre sa fraction empilée devant les deux cases', /^f \(x\) = −?\d+\d x [+−] \d+ =/.test(R.expr || ''), R.expr || '(rien)');
+        verifier('au 11.11, un numérateur au signe faux rougit, nomme le signe et reste à la fraction',
+          R.signe && R.signe.etape === 0 && R.signe.rouge && /signe/.test(R.signe.consigne), dit);
+        verifier('au 11.11, une fraction égale dont la marche sort du dessin est refusée, avec sa raison',
+          R.grand && R.grand.etape === 0 && /sortiraient/.test(R.grand.consigne), dit);
+        verifier('au 11.11, la bonne fraction ouvre le point ; une largeur de 1 carreau rougit et nomme l = dénominateur',
+          R.juste && R.juste.etape === 1 && R.lFaux && R.lFaux.etape === 2 && R.lFaux.rouge && /l = \d/.test(R.lFaux.consigne), dit);
+        verifier('au 11.11, la marche l puis h ouvre la droite, la droite tracée ferme la question, non parfaite après des fractions fausses',
+          R.h && R.h.etape === 4 && R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && /fraction était fausse/.test(R.fin.retour), dit);
+        verifier('au 11.11, une fraction égale non simplifiée qui tient dans le dessin est juste, et c\'est elle qui se trace',
+          R.fin2 && R.fin2.etape === 5 && R.fin2.droite && R.fin2.score === 1, dit);
+        verifier('au 11.11, un coefficient nul s\'écrit f (x) = b, refuse un numérateur non nul, accepte 0/2',
+          /^f \(x\) = −?\d+ =/.test(R.expr3 || '') && R.nul && R.nul.etape === 0 && R.nul.rouge && /0/.test(R.nul.consigne), dit);
+        verifier('au 11.11, un coefficient nul saute la hauteur : la largeur juste ouvre la droite, horizontale',
+          R.l3 && R.l3.etape === 4 && /h = 0/.test(R.l3.consigne) && R.fin3 && R.fin3.etape === 5 && R.fin3.droite, dit);
+        verifier('le 11.11 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 quinvicies. Au 9.7 (Première), les coordonnées de A et B d'abord ----
        Demande de Turquet (décembre 2026) : « demander d'abord de trouver les
        coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ;
