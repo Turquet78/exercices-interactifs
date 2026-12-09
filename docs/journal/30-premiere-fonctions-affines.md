@@ -869,6 +869,8 @@ clic sans rien changer donne « Indice 2 », plus précis. Il ne juge rien.
 (`hidden`), mais `.faf-ind-zone{display:flex}` l'emportait — au 9.3 aussi.
 Une règle `[hidden]{display:none}` la cache désormais aux deux exercices.
 
+**La case du terme en x** porte la police « ApfX » (`.eqo-xt`), comme toute case qui offre la touche x : le banc navigateur l’a exigé au premier passage.
+
 **Exécuté dans Chromium** (1 280 et 390 px) : la fiche entière sur 5x + 2 =
 3x + 10 et l'offre de téléphone — 1 / 1 aux parties justes ; « 2 » au lieu
 de « −2 » nommé ; une case vide remplie en vert ; les indices suivent la
