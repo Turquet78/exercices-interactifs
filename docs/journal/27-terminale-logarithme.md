@@ -1262,7 +1262,7 @@ faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
 remarque apparaît après un vrai clic hors de la feuille, l'indice et la
 remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
 
-## {ln-etude-quotient-redigee} (9.1.8, v600) : l'étude de (a ln x + b)/x, rédigée
+## {ln-etude-quotient-redigee} (9.1.8, v601) : l'étude de (a ln x + b)/x, rédigée
 
 Demande de Turquet (9 décembre 2026) : « en terminale, créer un exercice comme
 le 9.1.6 mais présenté comme le 9.1.7 ».
@@ -1309,6 +1309,18 @@ quatre refusées). Une pause avec une ligne et un tableau à un facteur
 tableau reviennent. Le 9.1.7 ouvert à côté : ses points, sa ligne de x et ses
 indices inchangés. **Ce qu'aucun banc ne voit** : la lecture d'une photo
 manuscrite par le modèle, comme au 9.1.7.
+
+### Puis ses indices ont suivi la règle du 9.1.7 : la méthode, jamais le résultat (v601)
+
+Fusionné après « les indices disent la MÉTHODE » du 9.1.7 (même jour), le
+9.1.8 a repris la même règle pour ses textes propres : plus de « u′(x) = a/x »,
+de « tu obtiens f′(x) = … », de « x = eᵏ » ni de « f(eᵏ) = … » dans un indice
+ou une remarque. Ils disent « écris u′(x) = …, la dérivée de a ln x + b »,
+« résous a ln x + b − a = 0 en isolant ln x, puis passe à l'exponentielle »,
+« lis cette valeur de x dans ton tableau », « calcule d'abord le ln avec
+ln(eᵏ) = k ». Les fautes reconnues restent nommées (« u′(x) n'est pas a »,
+« on divise par x, on ne multiplie pas »). La correction après « Vérifier »
+ne change pas.
 
 ## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
@@ -1422,3 +1434,52 @@ la fraction réduite → toute en orange ; 1/(−x+6) au lieu de −1/(−x+6) �
 terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
 lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
 caractère au bout de la ligne, le brouillon sans `\textcolor`.
+
+### Puis la faute se colore dès qu'une ligne est quittée (9.1.7, v600)
+
+Demande de Turquet (9 décembre 2026) : « quand un élève quitte un champ,
+vérifier automatiquement et mettre en rouge et en orange comme c'est le cas
+quand on vérifie à la fin de l'exercice ». Jusqu'ici, hors soutien, quitter la
+feuille n'écrivait que la remarque (`lnwRemarquer`) : les couleurs
+n'arrivaient qu'avec « Vérifier ».
+
+`lnwMarquerFautes(cle)`, sur chaque `focusout` d'une ligne (p1, p3), y compris
+d'une ligne à l'autre : la feuille est jugée, et seules les fautes et leur
+suite se colorent (`lnwMarquer`, rouge et orange comme en v598). Aucune ligne
+juste ne bleuit, la feuille ne prend pas de verdict, rien n'est compté. La
+ligne où le focus vient d'arriver n'est jamais colorée (la règle « aucune
+autre case ne rougit tant que celle qu'on écrit n'est pas validée ») ; une
+frappe efface tout (`lnwDecolorer`). Pas en évaluation, qui reste à l'aveugle.
+
+Exécuté dans Chromium, en entraînement : focus ligne 1 → ligne 2 : 2x/20 en
+rouge, la ligne 2 intacte ; feuille quittée : x/10 en orange et la remarque ;
+une frappe dans la ligne 1 : couleurs effacées, le caractère en place. En
+évaluation : rien ne se colore, aucune remarque.
+
+### Puis les indices disent la MÉTHODE, jamais le résultat d'une étape (9.1.7, v600)
+
+Demande de Turquet (9 décembre 2026) : « dans le 9.1.7, quand on donne des
+indices, il ne faut pas donner la solution complète des étapes des calculs ».
+Les indices (« 💡 Indice ») et les remarques sous le champ écrivaient les
+résultats : « u′(x) = −1 », « tu obtiens f′(x) = −1/(−x+6) + x/5 », les deux
+fractions au même dénominateur toutes faites, « (x²/10)′ = 2x/10 = x/5 », la
+factorisation du trinôme et ses racines, « écris 5 » dans la ligne de x,
+f(r) substitué puis sa valeur exacte.
+
+Chaque message dit désormais la règle ou le geste, sans le résultat :
+« écris u′(x) = …, la dérivée de −x + 6 » ; « dérive chaque terme avec
+(ln u)′ = u′/u et (x²)′ = 2x, puis remplace u et u′ » ; « multiplie le
+numérateur ET le dénominateur de chacune par ce qui manque » ; « développe le
+produit, puis regroupe les termes de même degré » ; « la dérivée de x² est 2x,
+et le dénominateur 10 ne change pas en dérivant » ; « cherche les racines du
+trinôme (Δ, ou la calculatrice) » ; « lis cette valeur de x dans ton tableau
+de la question 2 » ; « calcule d'abord le nombre dans le ln, puis simplifie la
+fraction ». Ce que l'énoncé écrit déjà (f(x), I, la fraction de f′(x) à
+démontrer) peut encore être cité. La correction écrite après « Vérifier »
+(`lnwCorrP1`, `lnwCorrP3`, le tableau) ne change pas : c'est la correction,
+pas un indice.
+
+Exécuté dans Chromium sur f(x) = ln(−x + 6) + x²/10 : l'indice et la remarque
+relus à chaque étape — feuille vide, après u(x), après u′(x), faute 2x/20,
+u′ oublié, question 3 vide, tableau vide — aucun ne contient le résultat
+d'une étape.
