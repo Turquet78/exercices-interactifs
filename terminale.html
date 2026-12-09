@@ -23250,7 +23250,7 @@ function lnwCible(m, A){
   const t=lnwTete(m);
   if(t==='') return {k:'vide'};
   if(/^[Mm](_?\{?\d\}?)?$/.test(t)) return {k:'nom'};
-  if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp};
+  if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp, termes:[x=>A.a/(A.a*x+A.b), x=>A.sg*x/A.Q]};
   if(/^f\(x\)$/.test(t)) return {k:'f', fn:A.f};
   if(A.aux){
     if(/^u\(x\)$/.test(t)) return {k:'aux', fn:A.aux.u};
@@ -23278,6 +23278,7 @@ function lnwJugerLigne(lx, prec, A){
   if(M[0]===''){
     if(!prec) return {etat:'bad', raison:'elle commence par « = » sans ligne avant'};
     cible=prec.ok?prec.cible:{k:'expr', fn:prec.fnDernier}; i=1;
+    if(cible && !cible.termes && prec.termesDernier) cible=Object.assign({},cible,{termes:prec.termesDernier});
   } else {
     while(i<M.length){
       const c=lnwCible(M[i],A);
@@ -23296,7 +23297,7 @@ function lnwJugerLigne(lx, prec, A){
     if(!n){ if(/(^|[^a-z\\])[uv](?![a-z])/.test(m)) return {etat:'neutre'}; return {etat:'bad', raison:'je n’arrive pas à la lire'}; }
     arbres.push(n);
   }
-  if(!cible) cible={k:'expr', fn:lnwFn(arbres[0])};
+  if(!cible) cible={k:'expr', fn:lnwFn(arbres[0]), termes:lnwTermesFns(restes[0])};
   const P=lnwPoints(A);
   const vaut=C=>{ const tol=C.tol||1e-7; return arbres.every(n=>{ const g=lnwFn(n); return P.every(x=>{ const t=C.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tol); }); })
     && P.some(x=>isFinite(C.fn(x))); };
@@ -23316,8 +23317,10 @@ function lnwJugerLigne(lx, prec, A){
     if(M[0]===''){
       /* ici cible = la valeur fausse d'avant : ok veut dire « continue l'erreur » */
       if(annonce && vaut(annonce)){ cible=annonce; ok=true; }
-      else if(ok) return {etat:'suite', cible:annonce||cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:''};
-    } else if(!ok && vaut({fn:prec.fnDernier})) return {etat:'suite', cible:cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:''};
+      else if(ok) return {etat:'suite', cible:annonce||cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:'', termesDernier:lnwTermesFns(restes[restes.length-1]),
+        marque:restes.map((m,k)=>({m:i+k, ref:annonce&&annonce.termes||null}))};
+    } else if(!ok && vaut({fn:prec.fnDernier})) return {etat:'suite', cible:cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:'', termesDernier:lnwTermesFns(restes[restes.length-1]),
+        marque:restes.map((m,k)=>({m:i+k, ref:cible&&cible.termes||null}))};
   }
   const dernier=arbres[arbres.length-1];
   let raison='';
@@ -23326,17 +23329,104 @@ function lnwJugerLigne(lx, prec, A){
     const approx=cible.k==='fc' && !lnwAX(dernier) && P.every(x=>{ const t=cible.fn(x); return !isFinite(t) || Math.abs(lnwFn(dernier)(x)-t)<=0.01*(1+Math.abs(t)); });
     raison=approx?'c’est une valeur approchée : écris la valeur exacte (ln et fractions)':'un membre ne vaut pas ce que la ligne annonce';
   }
-  return {etat:ok?'ok':'bad', cible:cible, dernier:dernier, fnDernier:lnwFn(dernier), raison:raison};
+  /* LA FAUTE, pas la ligne (demande de Turquet, décembre 2026) : le premier membre
+     qui ne vaut pas la cible ; ses termes comparés à ceux de la cible (lnwMarquer) */
+  let marque=null;
+  if(!ok){
+    const tolC=cible.tol||1e-7, k=arbres.findIndex(n=>{ const g=lnwFn(n); return !P.every(x=>{ const t=cible.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tolC); }); });
+    marque=[{m:i+Math.max(0,k), ref:cible.termes||null}];
+  }
+  return {etat:ok?'ok':'bad', cible:cible, dernier:dernier, fnDernier:lnwFn(dernier), raison:raison, marque:marque, termesDernier:lnwTermesFns(restes[restes.length-1])};
+}
+/* ----- colorer LA FAUTE dans la case, pas la ligne (9.1.7, v598) -----
+   Demande de Turquet (décembre 2026) : « ne mettre en rouge que l'erreur dans le
+   calcul et pas la ligne, ainsi que pour le orange ». Un membre se coupe en
+   termes (+ et − hors de toute parenthèse, accolade ou crochet) ; chaque terme se
+   compare aux termes de la cible (f′(x) : a/(ax + b) et ±x/Q ; sinon ceux du
+   membre d'avant). Les termes qui n'y trouvent pas leur égal se colorent dans la
+   case MathLive (applyStyle, le membre entier si aucun ne s'apparie) ; la couleur
+   ne passe jamais au juge : tout se lit en 'latex-unstyled', et elle s'efface à
+   la première frappe (lnwDecolorer). Introuvable dans la case, la ligne entière
+   reprend sa couleur, comme avant. */
+function lnwCoupe(tex, sep){
+  const out=[]; let d=0, deb=0;
+  for(let j=0;j<tex.length;j++){
+    const c=tex[j];
+    if(c==='\\'){ const m=/^\\[a-zA-Z]+/.exec(tex.slice(j)); if(m){ if(m[0]==='\\left') d++; else if(m[0]==='\\right') d--; j+=m[0].length-1; } else j++; continue; }
+    if(c==='{'||c==='('||c==='[') d++;
+    else if(c==='}'||c===')'||c===']') d--;
+    else if(d===0 && sep.indexOf(c)>=0){
+      if(sep==='='){ out.push({t:tex.slice(deb,j), deb:deb}); deb=j+1; continue; }
+      const av=tex.slice(0,j).replace(/\s+$/,'');
+      if(!av.trim() || /(\\times|\\cdot|[(=+\-^_{\[])$/.test(av)) continue;
+      out.push({t:tex.slice(deb,j), deb:deb}); deb=j;
+    }
+  }
+  out.push({t:tex.slice(deb), deb:deb});
+  return out;
+}
+function lnwTermes(tex){ return lnwCoupe(String(tex||''),'+-').filter(x=>x.t.trim()); }
+function lnwTermesFns(tex){
+  const T=lnwTermes(tex).map(x=>{ const n=lndLire(saClean(x.t),'xe'); return n?lnwFn(n):null; });
+  return T.length>1 && T.every(Boolean) ? T : null;
+}
+function lnwValSans(mf){ try{ return String(mf.getValue('latex-unstyled')||''); }catch(e){ try{ return String(mf.getValue()||''); }catch(e2){ return ''; } } }
+function lnwDecolorer(cle){
+  const F=lnwFeuilles[cle]; if(!F) return;
+  F.lignes.forEach(function(L){ try{
+    const u=lnwValSans(L.mf); if(u===L.mf.getValue()) return;
+    const pos=L.mf.position; L.mf.setValue(u,{silenceNotifications:true}); try{ L.mf.position=pos; }catch(e){}
+  }catch(e){} });
+}
+/* la plage [début, fin] de la case qui s'écrit `bout`, à partir de l'offset `de` */
+function lnwPlage(mf, bout, de){
+  const nz=t=>String(t).replace(/\s+/g,''), b=nz(bout), n=mf.lastOffset;
+  if(!b) return null;
+  for(let a=de;a<n;a++) for(let e=a+1;e<=n;e++){
+    const v=nz(mf.getValue(a,e,'latex-unstyled'));
+    if(v===b) return [a,e];
+    if(v.length>b.length+40) break;
+  }
+  return null;
+}
+function lnwMarquer(r, A, couleur){
+  const mf=r.L && r.L.mf; if(!mf || !r.marque || typeof mf.applyStyle!=='function') return false;
+  const raw=lnwValSans(mf), membres=lnwCoupe(raw,'='), P=lnwPoints(A), nz=t=>String(t).replace(/\s+/g,'');
+  const plages=[];
+  for(const mq of r.marque){
+    const mb=membres[mq.m]; if(!mb) return false;
+    /* le début du membre dans la case : la plage qui va de là jusqu'au bout */
+    const suf=nz(raw.slice(mb.deb)), n=mf.lastOffset; let s0=-1;
+    for(let a=0;a<=n;a++){ if(nz(mf.getValue(a,n,'latex-unstyled'))===suf){ s0=a; break; } }
+    if(s0<0) return false;
+    const T=lnwTermes(mb.t);
+    let aColorer=T;
+    if(mq.ref && T.length>1){
+      const libres=mq.ref.slice();
+      aColorer=T.filter(x=>{ const nd=lndLire(saClean(x.t),'xe'); if(!nd) return true; const g=lnwFn(nd);
+        const j=libres.findIndex(f=>P.every(p=>{ const t=f(p); return !isFinite(t) || lnwEgal(g(p),t,1e-7); }));
+        if(j>=0){ libres.splice(j,1); return false; } return true; });
+      if(!aColorer.length || aColorer.length===T.length) aColorer=[{t:mb.t, deb:0, tout:true}];
+    } else aColorer=[{t:mb.t, deb:0, tout:true}];
+    let c=s0;
+    for(const x of aColorer){
+      let bout=x.t.trim(); if(!x.tout) bout=bout.replace(/^\+/,'').trim();
+      const pl=lnwPlage(mf, bout, c); if(!pl) return false;
+      plages.push(pl); c=pl[1];
+    }
+  }
+  plages.forEach(pl=>{ try{ mf.applyStyle({color:couleur},{range:pl, silenceNotifications:true}); }catch(e){} });
+  return plages.length>0;
 }
 function lnwLignesDe(cle){
   const F=lnwFeuilles[cle]; if(!F) return [];
-  return F.lignes.map(L=>{ let v=''; try{ v=String(L.mf.getValue()||''); }catch(e){} return {L:L, lx:v}; });
+  return F.lignes.map(L=>({L:L, lx:lnwValSans(L.mf)}));
 }
 function lnwJugerFeuille(cle, A){
   let prec=null;
   return lnwLignesDe(cle).map(function(x){
     const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=x.lx;
-    if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN)};
+    if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN), termesDernier:r.termesDernier||null};
     return r;
   });
 }
@@ -23688,10 +23778,12 @@ function lnwCreerFeuilles(){
     const el=$('lnwSheet-'+cle); lnwFeuilles[cle]=null; if(!el) return;
     const F=mlFeuille({ conteneur:el, mode:'calcul', prefixes:{premiere:'',suite:''}, prefixesTexte:{premiere:'',suite:''}, focusInitial:false });
     lnwFeuilles[cle]=F;
+    /* la couleur de la faute (lnwMarquer) ne part jamais au modèle : F.lire lit le LaTeX stylé */
+    const lire0=F.lire; F.lire=function(){ return String(lire0.apply(F,arguments)||'').replace(/\\textcolor\{?#?[0-9a-zA-Z]+\}?/g,''); };
     const br=test.lnwLignes && Array.isArray(test.lnwLignes[cle]) ? test.lnwLignes[cle] : null;
     if(br && br.length){ F._sansFocus=true; br.forEach(function(v,i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
-    const noter=function(){ try{ test.lnwLignes=test.lnwLignes||{}; test.lnwLignes[cle]=F.lignes.map(L=>L.mf.getValue()); }catch(e){} };
-    el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); el.querySelectorAll('.lnw-suite').forEach(function(l){ l.classList.remove('lnw-suite'); }); });
+    const noter=function(){ try{ test.lnwLignes=test.lnwLignes||{}; test.lnwLignes[cle]=F.lignes.map(L=>lnwValSans(L.mf)); }catch(e){} };
+    el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); el.querySelectorAll('.lnw-suite,.lnw-marque').forEach(function(l){ l.classList.remove('lnw-suite','lnw-marque'); }); lnwDecolorer(cle); });
     el.addEventListener('focusout', function(e){
       noter();
       if(e.relatedTarget && el.contains(e.relatedTarget)) return;
@@ -23732,25 +23824,31 @@ function renderLNW(){
 function lnwMontrerRem(id, html){ const r=$(id); if(!r) return; r.classList.remove('lnw-rem-info','lnw-rem-ok'); r.innerHTML=html||''; r.hidden=!html; }
 function lnwPeindreFeuille(cle, J, fin){
   const el=$('lnwSheet-'+cle); if(!el) return;
-  J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad','lnw-suite'); if(r.etat==='ok') r.L.line.classList.add('ok'); else if(r.etat==='bad') r.L.line.classList.add('bad'); else if(r.etat==='suite') r.L.line.classList.add('lnw-suite'); });
+  lnwDecolorer(cle);
+  const q=test.questions[test.idx], A=q?lncAns(q):null;
+  J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad','lnw-suite','lnw-marque');
+    if(r.etat==='ok'){ r.L.line.classList.add('ok'); return; }
+    if(r.etat!=='bad' && r.etat!=='suite') return;
+    let fait=false; try{ fait=!!A && lnwMarquer(r, A, r.etat==='bad'?'#dc2626':'#ea580c'); }catch(e){ fait=false; }
+    r.L.line.classList.add(fait?'lnw-marque':(r.etat==='bad'?'bad':'lnw-suite')); });
   el.classList.remove('ok','bad','sol');
   if(!J.vide) el.classList.add(J.ok?'ok':'bad'); else if(fin) el.classList.add('sol');
 }
 /* les lignes ORANGE : la suite juste d'un calcul faux — une seule erreur, dite une fois */
 function lnwSuiteMot(J){
   const n=J.R.filter(r=>r.etat==='suite').length;
-  return n?' '+(n>1?'Les lignes en orange en découlent : elles continuent':'La ligne en orange en découle : elle continue')+' correctement ton calcul, mais à partir de cette erreur — corrige la ligne rouge, c’est la seule faute.':'';
+  return n?' Ce qui est en orange en découle : '+(n>1?'les lignes suivantes continuent':'la ligne suivante continue')+' correctement ton calcul, mais à partir de cette erreur — corrige ce qui est en rouge, c’est la seule faute.':'';
 }
 function lnwRemP1(J){
   if(J.vide || J.ok) return '';
   const i=J.R.findIndex(r=>r.etat==='bad');
-  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
+  if(i>=0) return 'La ligne '+(i+1)+' est fausse (ce qui est en rouge) : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
   return 'Tes lignes sont justes ; termine par <i>f</i> ′(<i>x</i>) = une écriture <b>simplifiée</b> : par exemple une seule fraction, au numérateur <b>développé et réduit</b> (ou factorisé).';
 }
 function lnwRemP3(J, A){
   if(J.vide || J.ok) return '';
   const i=J.R.findIndex(r=>r.etat==='bad');
-  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
+  if(i>=0) return 'La ligne '+(i+1)+' est fausse (ce qui est en rouge) : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
   const k=J.trouves.findIndex(b=>!b);
   return 'Il manque la valeur exacte '+(A.ex.length>1?'d’un extremum (calcule <i>f</i> en chaque racine de <i>I</i>)':'de l’extremum')+' : simplifie jusqu’au bout ('+(A.fam==='k'?'ln(<i>e</i><sup><i>k</i></sup>) = <i>k</i>':'ln 1 = 0, fraction')+').';
 }
