@@ -5518,7 +5518,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=599;
+const APP_VERSION=600;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23772,6 +23772,7 @@ function lnwCreerFeuilles(){
     el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); el.querySelectorAll('.lnw-suite,.lnw-marque').forEach(function(l){ l.classList.remove('lnw-suite','lnw-marque'); }); lnwDecolorer(cle); });
     el.addEventListener('focusout', function(e){
       noter();
+      setTimeout(function(){ lnwMarquerFautes(cle); },0);   /* la faute en rouge, sa suite en orange, dès la ligne quittée */
       if(e.relatedTarget && el.contains(e.relatedTarget)) return;
       setTimeout(function(){
         if(el.contains(document.activeElement) || test.locked || test.kind!=='lnw') return;
@@ -23885,12 +23886,12 @@ function lnwFrH(p,q){ const t=lncFracTxt(p,q).replace('−',''), neg=(p<0)!==(q<
 function lnwFautesDerivee(A, avecL, avecV){
   const U=x=>A.a*x+A.b, s=A.sg, Q=A.Q, UH=lncUHtml(A);
   const L=[ {f:x=>A.a/U(x), m:null},
-            {f:x=>1/U(x), m:'(ln <i>u</i>)′ = '+lnfFracH('<i>u</i> ′','<i>u</i>')+' : n’oublie pas <i>u</i> ′(<i>x</i>) = '+numFmt(A.a)+' au numérateur'},
+            {f:x=>1/U(x), m:'(ln <i>u</i>)′ = '+lnfFracH('<i>u</i> ′','<i>u</i>')+' : n’oublie pas <i>u</i> ′(<i>x</i>), la dérivée de '+UH+', au numérateur'},
             {f:x=>1/x, m:'la dérivée de ln('+UH+') n’est pas '+lnfFracH('1','<i>x</i>')+' : (ln <i>u</i>)′ = '+lnfFracH('<i>u</i> ′','<i>u</i>')},
-            {f:x=>-A.a/U(x), m:'le signe de la dérivée de ln('+UH+') : c’est '+lnfFracH(numFmt(A.a),UH)},
+            {f:x=>-A.a/U(x), m:'le signe de la dérivée de ln('+UH+') : revois <i>u</i> ′(<i>x</i>), la dérivée de '+UH+', et son signe'},
             {f:x=>0, m:'il manque la dérivée de ln('+UH+')'} ];
   const V=[ {f:x=>s*x/Q, m:null},
-            {f:x=>s*x/(2*Q), m:'la dérivée de <i>x</i>² est 2<i>x</i> : ('+lnfFracH('<i>x</i>²',2*Q)+')′ = '+lnfFracH('2<i>x</i>',2*Q)+' = '+lnfFracH('<i>x</i>',Q)},
+            {f:x=>s*x/(2*Q), m:'la dérivée de <i>x</i>² est 2<i>x</i>, et le dénominateur '+(2*Q)+' ne change pas en dérivant'},
             {f:x=>-s*x/Q, m:'le signe devant '+lnfFracH('<i>x</i>²',2*Q)+' se garde dans la dérivée'},
             {f:x=>s*x*x/Q, m:'la dérivée de <i>x</i>² est 2<i>x</i>, pas <i>x</i>²'},
             {f:x=>0, m:'il manque la dérivée de '+(s>0?'':'−')+lnfFracH('<i>x</i>²',2*Q)} ];
@@ -23898,8 +23899,8 @@ function lnwFautesDerivee(A, avecL, avecV){
   LL.forEach(l=>VV.forEach(v=>{ if(l.m||v.m) out.push({f:x=>l.f(x)+v.f(x), m:[l.m,v.m].filter(Boolean).join(' ; et ')}); }));
   if(!(avecL && avecV)) return out;
   /* le même dénominateur à moitié fait */
-  out.push({f:x=>(A.a+s*x*U(x))/(Q*U(x)), m:'au même dénominateur, '+lnfFracH(numFmt(A.a),UH)+' = '+lnfFracH(numFmt(A.a)+' × '+Q,Q+'('+UH+')')+' : multiplie AUSSI le numérateur par '+Q});
-  out.push({f:x=>(A.a*Q+s*x)/(Q*U(x)), m:'au même dénominateur, '+lnfFracH('<i>x</i>',Q)+' = '+lnfFracH('<i>x</i>('+UH+')',Q+'('+UH+')')+' : multiplie AUSSI le numérateur par ('+UH+')'});
+  out.push({f:x=>(A.a+s*x*U(x))/(Q*U(x)), m:'au même dénominateur, quand tu multiplies le dénominateur de la première fraction, multiplie AUSSI son numérateur par le même nombre'});
+  out.push({f:x=>(A.a*Q+s*x)/(Q*U(x)), m:'au même dénominateur, quand tu multiplies le dénominateur de la seconde fraction, multiplie AUSSI son numérateur par la même expression'});
   out.push({f:x=>(A.a*Q+s*x*U(x))/U(x), m:'le dénominateur commun est '+lncDenHtml(A)+', pas ('+UH+') seul'});
   out.push({f:x=>(A.a*Q+s*x*U(x))/Q, m:'le dénominateur commun est '+lncDenHtml(A)+', pas '+Q+' seul'});
   out.push({f:x=>(A.a+s*x)/(Q*U(x)), m:'au même dénominateur '+lncDenHtml(A)+', chaque numérateur se multiplie par ce qui manque à son dénominateur'});
@@ -23917,9 +23918,9 @@ function lnwTeteDe(r){ const m=String(r.lx||'').split('=')[0]; return lnwTete(m)
 /* une ligne fausse de la dérivée : pourquoi */
 function lnwPourquoiP1(r, A){
   const t=lnwTeteDe(r), UH=lncUHtml(A);
-  if(/^u\(x\)$/.test(t)) return '<i>u</i>(<i>x</i>) est ce qui est dans le ln : <i>u</i>(<i>x</i>) = '+UH;
+  if(/^u\(x\)$/.test(t)) return '<i>u</i>(<i>x</i>) est ce qui est écrit dans le ln de <i>f</i>(<i>x</i>)';
   if(/^u'\(x\)$/.test(t)) return '<i>u</i> ′(<i>x</i>) est la dérivée de '+UH+' : c’est le coefficient de <i>x</i>';
-  if(/^v\(x\)$/.test(t)) return '<i>v</i>(<i>x</i>) est l’autre terme de <i>f</i>(<i>x</i>) : '+(A.sg>0?'':'−')+lnfFracH('<i>x</i>²',2*A.Q);
+  if(/^v\(x\)$/.test(t)) return '<i>v</i>(<i>x</i>) est l’autre terme de <i>f</i>(<i>x</i>), celui qui contient <i>x</i>²';
   if(/^v'\(x\)$/.test(t)) return '<i>v</i> ′(<i>x</i>) est la dérivée de '+(A.sg>0?'':'−')+lnfFracH('<i>x</i>²',2*A.Q)+' : la dérivée de <i>x</i>² est 2<i>x</i>';
   if(r.raison && /lire|vide|sans ligne/.test(r.raison)) return r.raison;
   const U=x=>A.a*x+A.b, cfn=r.cible&&r.cible.fn;
@@ -23934,7 +23935,7 @@ function lnwPourquoiP1(r, A){
     /* la fraction finale : le bon dénominateur, le numérateur mal développé */
     let t=m.n; while(t && t.t==='neg') t=t.a;
     if(t && t.t==='/'){ const d=lnwFn(t.b); if(lnwMeme(d, x=>A.Q*(A.a*x+A.b), A) || lnwMeme(d, x=>-A.Q*(A.a*x+A.b), A))
-      return 'ton dénominateur est juste ; revois le numérateur : '+numFmt(A.a)+' × '+A.Q+' '+(A.sg>0?'+':'−')+' <i>x</i>('+UH+'), développé et réduit'; }
+      return 'ton dénominateur est juste ; revois le numérateur : développe le produit, puis regroupe les termes de même degré'; }
   }
   return r.raison||'un membre ne vaut pas ce que la ligne annonce';
 }
@@ -23947,11 +23948,11 @@ function lnwPourquoiP3(r, A){
   if(c && c.k==='fc'){
     const e=A.ex.find(e=>Math.abs(e.x-c.c)<1e-9), x=e.x, Lu=Math.log(A.a*x+A.b), w=A.sg*x*x/(2*A.Q);
     const mem=lnwMembresFaux(r,A).map(m=>lndEval(m.n,{})).filter(v=>!(typeof v==='number' && lnwEgal(v,A.f(x),1e-9)));
-    const C=[ {v:Lu-w, m:'le signe devant '+lnfFracH('<i>x</i>²',2*A.Q)+' se garde : '+lnwNb(x)+'² = '+numFmt(x*x)+' est positif, donc on écrit '+(A.sg>0?'+':'−')+' '+lnfFracH(numFmt(x*x),2*A.Q)},
+    const C=[ {v:Lu-w, m:'le signe devant '+lnfFracH('<i>x</i>²',2*A.Q)+' se garde : un carré est toujours positif, même celui d’un nombre négatif'},
               {v:Lu+A.sg*x*x/A.Q, m:'n’oublie pas de diviser '+lnwNb(x)+'² par '+(2*A.Q)},
-              {v:Lu+A.sg*x/(2*A.Q), m:'n’oublie pas le carré : '+lnwNb(x)+'² = '+numFmt(x*x)},
-              {v:Lu-A.sg*x/(2*A.Q), m:'n’oublie pas le carré : '+lnwNb(x)+'² = '+numFmt(x*x)},
-              {v:Math.log(Math.abs(A.a*x-A.b))+w, m:'dans le ln, '+numFmt(A.a)+' × '+lnwNb(x)+' '+(A.b<0?'− '+numFmt(-A.b):'+ '+numFmt(A.b))+' = '+numFmt(A.a*x+A.b)} ];
+              {v:Lu+A.sg*x/(2*A.Q), m:'n’oublie pas le carré de '+lnwNb(x)},
+              {v:Lu-A.sg*x/(2*A.Q), m:'n’oublie pas le carré de '+lnwNb(x)+', et qu’un carré est positif'},
+              {v:Math.log(Math.abs(A.a*x-A.b))+w, m:'recalcule le nombre dans le ln : remplace <i>x</i> par '+lnwNb(x)+' dans '+lncUHtml(A)+', en respectant les signes'} ];
     for(const v of mem){ if(typeof v!=='number' || !isFinite(v)) continue; for(const k of C){ if(isFinite(k.v) && lnwEgal(v,k.v,1e-9)) return k.m; } }
     return 'un membre ne vaut pas <i>f</i>('+numFmt(x)+') : remplace chaque <i>x</i> de <i>f</i>(<i>x</i>) par '+lnwNb(x);
   }
@@ -23969,19 +23970,19 @@ function lnwAnalyse(cle){
       suite:'Rappel : '+fx+' = ln('+UH+') '+sO+' '+fr('<i>x</i>²',2*A.Q)+', (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+' et (<i>x</i>²)′ = 2<i>x</i> ; chaque ligne doit commencer par ce qu’elle calcule (<i>f</i> ′(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, …) ou par « = ».'};
     if(J.ok) return {etat:'ok', txt:'✓ Ta dérivée est démontrée.'};
     const ok=J.R.filter(r=>r.etat==='ok'), tete=t=>ok.some(r=>new RegExp(t).test(lnwTeteDe(r)));
-    const fpL=ok.filter(r=>lnwEstFp(r,A)), der=fr(numFmt(A.a),UH)+' '+sO+' '+fr('<i>x</i>',A.Q);
+    const fpL=ok.filter(r=>lnwEstFp(r,A));
     if(!fpL.length){
       if(J.vide) return {etat:'vide', suite:'Pour commencer : '+fx+' = ln(<i>u</i>(<i>x</i>)) '+sO+' '+fr('<i>x</i>²',2*A.Q)+' avec <i>u</i>(<i>x</i>) = '+UH+'. Écris <i>u</i>(<i>x</i>) = '+UH+' puis <i>u</i> ′(<i>x</i>) = … : la dérivée de '+UH+'.'};
-      if(tete("^u\\(x\\)$") && !tete("^u'\\(x\\)$")) return {etat:'manque', manque:'Il manque encore <i>u</i> ′(<i>x</i>), puis '+fpx+'.', suite:'Étape suivante : <i>u</i> ′(<i>x</i>) = '+numFmt(A.a)+' (la dérivée de '+UH+'). Puis '+fpx+' avec (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+'.'};
+      if(tete("^u\\(x\\)$") && !tete("^u'\\(x\\)$")) return {etat:'manque', manque:'Il manque encore <i>u</i> ′(<i>x</i>), puis '+fpx+'.', suite:'Étape suivante : écris <i>u</i> ′(<i>x</i>) = …, la dérivée de '+UH+'. Puis '+fpx+' avec (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+'.'};
       return {etat:'manque', manque:'Il manque encore la ligne '+fpx+' = … : la dérivée de chaque terme de '+fx+'.',
-        suite:'Étape suivante : (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+' et (<i>x</i>²)′ = 2<i>x</i>. Écris '+fpx+' = '+fr('<i>u</i> ′(<i>x</i>)','<i>u</i>(<i>x</i>)')+' '+sO+' '+fr('2<i>x</i>',2*A.Q)+' ; tu obtiens '+fpx+' = '+der+'.'};
+        suite:'Étape suivante : dérive chaque terme de '+fx+' avec (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+' et (<i>x</i>²)′ = 2<i>x</i>, puis écris '+fpx+' = … en remplaçant <i>u</i> et <i>u</i> ′ par leurs expressions.'};
     }
     const der2=fpL[fpL.length-1].dernier; let t=der2; while(t && t.t==='neg') t=t.a;
     if(!(t && t.t==='/' && lnwAX(t.b)))
       return {etat:'manque', manque:'Ta dérivée est juste, mais pas encore <b>simplifiée</b> : par exemple en une seule fraction, au même dénominateur '+lncDenHtml(A)+'.',
-        suite:'Étape suivante : mets au même dénominateur '+lncDenHtml(A)+' : '+fr(numFmt(A.a),UH)+' = '+fr(numFmt(A.a)+' × '+A.Q,A.Q+'('+UH+')')+' et '+fr('<i>x</i>',A.Q)+' = '+fr('<i>x</i>('+UH+')',A.Q+'('+UH+')')+'. Commence la ligne par « = ».'};
+        suite:'Étape suivante : mets les deux fractions au même dénominateur '+lncDenHtml(A)+' : multiplie le numérateur ET le dénominateur de chacune par ce qui manque à son dénominateur. Commence la ligne par « = ».'};
     return {etat:'manque', manque:'Ta fraction est juste, mais pas encore <b>simplifiée</b> : développe et réduis son numérateur (ou factorise-le).',
-      suite:'Étape suivante : développe et réduis le numérateur — '+numFmt(A.a)+' × '+A.Q+' '+sO+' <i>x</i>('+UH+') — ; tu obtiens '+fpx+' = '+fr(lncNHtml(A),lncDenHtml(A))+'.'};
+      suite:'Étape suivante : développe le produit du numérateur, puis regroupe les termes de même degré (<i>x</i>², <i>x</i>, nombres). Commence la ligne par « = ».'};
   }
   if(cle==='p3'){
     const J=lnwJugerP3(A);
@@ -23990,32 +23991,29 @@ function lnwAnalyse(cle){
       suite:'Rappel : '+fx+' = ln('+UH+') '+sO+' '+fr('<i>x</i>²',2*A.Q)+' ; pour <i>f</i>(<i>a</i>), remplace chaque <i>x</i> par <i>a</i>, entre parenthèses s’il est négatif.'};
     if(J.ok) return {etat:'ok', txt:'✓ '+(A.ex.length>1?'Les deux extremums ont leur':'L’extremum a sa')+' valeur exacte.'};
     const k=J.trouves.findIndex(b=>!b), e=A.ex[k], x=e.x, nom=(e.t==='max'?'maximum':'minimum');
-    const sub='<i>f</i>('+numFmt(x)+') = ln('+numFmt(A.a)+' × '+lnwNb(x)+' '+(A.b<0?'− '+numFmt(-A.b):'+ '+numFmt(A.b))+') '+sO+' '+fr(lnwNb(x)+'²',2*A.Q);
-    const val='ln('+numFmt(e.arg)+') '+(e.cst<0?'− ':'+ ')+lnwFrH(Math.abs(e.cp),Math.abs(e.cq))+(e.arg===1?' = '+lnwFrH(e.cp,e.cq):'');
     const commence=J.R.some(r=>r.etat==='ok' && r.cible && r.cible.k==='fc' && Math.abs(r.cible.c-x)<1e-9);
     if(!commence){
       const pre=J.vide?'Pour commencer : ':'Étape suivante : ';
       return {etat:J.vide?'vide':'manque', manque:'Il manque la valeur exacte '+(A.ex.length>1?'d’un extremum':'de l’extremum')+' : calcule <i>f</i> en '+(A.ex.length>1?'chaque abscisse':'l’abscisse')+' où '+fpx+' s’annule en changeant de signe.',
-        suite:pre+'le '+nom+' est atteint en <i>x</i> = '+numFmt(x)+' (là où '+fpx+' s’annule en changeant de signe). Remplace <i>x</i> par '+numFmt(x)+' : '+sub+'.'};
+        suite:pre+'un extremum est atteint là où '+fpx+' s’annule en changeant de signe : lis cette valeur de <i>x</i> dans ton tableau de la question 2, puis écris <i>f</i>(…) = … en remplaçant chaque <i>x</i> de <i>f</i>(<i>x</i>) par elle.'};
     }
     return {etat:'manque', manque:'Ta valeur de <i>f</i>('+numFmt(x)+') est juste, mais pas encore <b>simplifiée</b> : calcule ce qui est dans le ln et la fraction'+(e.arg===1?' (ln 1 = 0)':'')+'.',
-      suite:'Étape suivante : simplifie — '+numFmt(A.a)+' × '+lnwNb(x)+' '+(A.b<0?'− '+numFmt(-A.b):'+ '+numFmt(A.b))+' = '+numFmt(e.arg)+(e.arg===1?' et ln 1 = 0':'')+' ; tu obtiens <i>f</i>('+numFmt(x)+') = '+val+'.'};
+      suite:'Étape suivante : calcule d’abord le nombre dans le ln, puis simplifie la fraction'+(e.arg===1?' ; souviens-toi que ln 1 = 0':'')+'. Commence la ligne par « = ».'};
   }
   /* p2 : le tableau */
   const T=test.lnwTab, J=lnwJugerTab(A), att=lnwXAttendus(A), xs=att.map(v=>v===Infinity?'+∞':(v===-Infinity?'−∞':numFmt(v)));
   const N=lncNHtml(A), D=lncDenHtml(A), dom=lncDomHtml(A), R=A.ex.map(e=>numFmt(e.x));
   const fac=r=>'(<i>x</i> '+(r<0?'+ '+numFmt(-r):'− '+numFmt(r))+')', k=A.sg*A.a;
-  const racines='le signe de '+fpx+' = '+fr(N,D)+' dépend du signe de son numérateur et de celui de son dénominateur. '+N+' = '+(k===1?'':(k===-1?'−':numFmt(k)))+fac(A.r1)+fac(A.r2)+' : ses racines sont '+numFmt(A.r1)+' et '+numFmt(A.r2)
-    +' ; garde celles qui sont dans <i>I</i> = '+dom+'.';
+  const racines='le signe de '+fpx+' = '+fr(N,D)+' dépend du signe de son numérateur et de celui de son dénominateur. Cherche les racines du trinôme '+N+' (Δ, ou la calculatrice) ; garde celles qui sont dans <i>I</i> = '+dom+'.';
   const zone=$('lnwTabZone'), cel=(k,i,j)=>zone&&zone.querySelector('.lnw-c[data-k="'+k+'"][data-i="'+i+'"][data-j="'+j+'"]');
   if(!T) return {etat:'vide', suite:'Pour commencer : '+racines+' La ligne de <i>x</i> porte les bornes de <i>I</i> et ces racines ; les facteurs sont '+N+' et '+D+'. Choisis les dimensions, puis « Construire le tableau ».'};
   if(J.vide) return {etat:'vide', suite:'Pour commencer : écris dans la ligne de <i>x</i>, dans l’ordre, la borne de gauche de <i>I</i>, les racines de '+N+' qui sont dans <i>I</i>, puis la borne de droite. '+racines};
   if(T.nc!==att.length) return {etat:'bad', vise:$('lnw-x0'), pourquoi:'La ligne de <i>x</i> n’a pas le bon nombre de valeurs : '+(T.nc<att.length?'il en manque':'il y en a trop')+'. Elle porte les deux bornes de <i>I</i> et les racines de '+fpx+' qui sont <b>dans</b> <i>I</i>.',
-    suite:racines+' Il faut donc '+att.length+' valeurs de <i>x</i> : refais le tableau à ces dimensions.'};
+    suite:racines+' Compte les bornes de <i>I</i> et ces racines : c’est le nombre de valeurs de <i>x</i> ; refais le tableau à ces dimensions.'};
   const jx=J.x.findIndex(v=>v!==true);
   if(jx>=0){ const vide=J.x[jx]==null;
     return {etat:vide?'manque':'bad', vise:$('lnw-x'+jx), pourquoi:'La valeur '+(jx+1)+' de la ligne de <i>x</i> est à revoir.', manque:'La valeur '+(jx+1)+' de la ligne de <i>x</i> est vide.',
-      suite:(jx===0||jx===att.length-1?'C’est une borne de <i>I</i> = '+dom+' : écris '+xs[jx]+'.':'C’est une racine de '+N+' dans <i>I</i>, rangée dans l’ordre : '+xs[jx]+'.')}; }
+      suite:(jx===0||jx===att.length-1?'C’est une borne de <i>I</i> = '+dom+'.':'C’est une racine de '+N+' qui est dans <i>I</i> ; les valeurs de <i>x</i> se rangent dans l’ordre croissant.')}; }
   let il=J.lab.findIndex(v=>v===null); if(il<0) il=J.lab.findIndex(v=>v!==true);
   if(il>=0){
     const vide=J.lab[il]===null;
@@ -24070,6 +24068,31 @@ function lnwIndice(cle){
   const el=$('lnwIseTxt-'+cle); if(el){ el.innerHTML='💡 '+t; el.hidden=false; }
 }
 /* à la sortie d'un champ : ce qui ne va pas, ou ce qui manque, SOUS le champ */
+/* LA FAUTE COLORÉE DÈS QU'UNE LIGNE EST QUITTÉE (9.1.7, v599) — demande de Turquet
+   (décembre 2026) : « quand un élève quitte un champ, vérifier automatiquement et
+   mettre en rouge et en orange comme quand on vérifie à la fin ». Rouge et orange
+   seulement (lnwMarquer, comme à « Vérifier ») : aucune ligne juste ne bleuit,
+   la feuille ne prend pas de verdict, rien n'est compté. La ligne où l'élève écrit
+   encore n'est jamais colorée (la règle « aucune autre case ne rougit tant que
+   celle qu'on écrit n'est pas validée ») ; une frappe efface tout (lnwDecolorer).
+   Pas en évaluation : elle reste à l'aveugle. */
+function lnwMarquerFautes(cle){
+  if(currentMode==='eval' || test.locked || test.kind!=='lnw' || (cle!=='p1' && cle!=='p3') || !test.questions || !test.questions[test.idx]) return;
+  const el=$('lnwSheet-'+cle); if(!el) return;
+  const A=lncAns(test.questions[test.idx]);
+  let J; try{ J=cle==='p1'?lnwJugerP1(A):lnwJugerP3(A); }catch(e){ return; }
+  const actif=document.activeElement;
+  lnwDecolorer(cle);
+  J.R.forEach(function(r){
+    if(!r.L) return;
+    const ligne=r.L.line;
+    ligne.classList.remove('bad','lnw-suite','lnw-marque');
+    if(actif && ligne.contains(actif)) return;
+    if(r.etat!=='bad' && r.etat!=='suite') return;
+    let fait=false; try{ fait=lnwMarquer(r, A, r.etat==='bad'?'#dc2626':'#ea580c'); }catch(e){ fait=false; }
+    ligne.classList.add(fait?'lnw-marque':(r.etat==='bad'?'bad':'lnw-suite'));
+  });
+}
 function lnwRemarquer(cle){
   if(currentMode==='eval' || test.locked || test.kind!=='lnw' || !test.questions || !test.questions[test.idx]) return;
   let r; try{ r=lnwAnalyse(cle); }catch(e){ return; }
