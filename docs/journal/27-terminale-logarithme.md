@@ -1315,3 +1315,30 @@ l'erreur rougit, et la question reste fausse (`faux` compte la ligne 1).
 Exécuté dans Chromium sur la copie de la capture : bad, ok, ok (avant : bad,
 bad, ok) ; « = −1/(−x+6) + x/10 » derrière la même ligne 1 reste juste,
 comme la suite logique de la ligne écrite.
+
+### Puis l'erreur rougit une seule fois : les lignes qui en découlent sont ORANGE (9.1.7, v596)
+
+Demande de Turquet (9 décembre 2026) : « quand un élève fait une faute à une
+ligne, il faudrait juste rougir la faute et mettre en orange les écritures des
+lignes suivantes qui dépendent de cette erreur, pour faire comprendre que ce
+n'est qu'une seule erreur dans le calcul de la dérivée ».
+
+`lnwJugerLigne` : derrière une ligne fausse (ou orange), une ligne qui vaut la
+valeur FAUSSE de la ligne d'avant — « = … », ou une tête réécrite (f′(x) = …)
+— prend l'état `suite` : classe `lnw-suite` (bord, fond et texte orange),
+jamais comptée comme une faute (`faux` ne compte que `bad`), et la question
+reste fausse. Une ligne « = … » qui revient à ce que la chaîne annonçait reste
+juste, bleue (v595) ; une ligne qui ne vaut ni l'un ni l'autre est une
+seconde faute, rouge. Le message ajoute « Les lignes en orange en découlent :
+elles continuent correctement ton calcul, mais à partir de cette erreur —
+corrige la ligne rouge, c'est la seule faute. » (`lnwSuiteMot`, sous la
+feuille et dans la remarque à la sortie du champ). L'orange s'efface à la
+première frappe dans la feuille. Vaut aussi pour la question 3 (même juge).
+
+Exécuté dans Chromium : f′(x) = −1/(−x+6) + 2x/20, puis trois lignes qui
+continuent x/10 → rouge, orange, orange, orange (capture de l'écran après
+« Vérifier ») ; la copie de la v595 → rouge, bleu, bleu ; une ligne à x/7
+derrière la faute → rouge, rouge ; une copie juste → bleu, bleu.
+Piège rencontré : une ligne « = … » derrière une faute se comparait déjà à la
+valeur fausse et sortait BLEUE ; le premier essai, branché seulement sur
+« pas ok », ne la voyait pas — l'état `suite` se décide avant.

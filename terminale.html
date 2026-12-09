@@ -2825,6 +2825,9 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnw .dexp2-line.ok,#scr-lnw .dexp2-line.bad{border-radius:8px;padding-left:8px;border-left-width:4px;border-left-style:solid}
 #scr-lnw .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
 #scr-lnw .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
+/* la suite juste d'un calcul faux (lnwJugerLigne, etat 'suite') : orange, une seule erreur */
+#scr-lnw .dexp2-line.lnw-suite{border-radius:8px;padding-left:8px;border-left:4px solid #ea580c;background-color:#fff7ed}
+#scr-lnw .dexp2-line.lnw-suite,#scr-lnw .dexp2-line.lnw-suite math-field{color:#c2410c}
 #scr-lnw .lnw-rem{margin:2px 0 8px;padding:6px 12px;border-left:4px solid var(--red);background:var(--red-soft);border-radius:8px;font-size:.95rem}
 #scr-lnw .lnw-rem[hidden]{display:none}
 #scr-lnw .lnw-rem.lnw-rem-info{border-left-color:#f59e0b;background:#fffbeb}
@@ -5500,7 +5503,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=595;
+const APP_VERSION=596;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23270,11 +23273,24 @@ function lnwJugerLigne(lx, prec, A){
   const vaut=C=>{ const tol=C.tol||1e-7; return arbres.every(n=>{ const g=lnwFn(n); return P.every(x=>{ const t=C.fn(x); return !isFinite(t) || lnwEgal(g(x),t,tol); }); })
     && P.some(x=>isFinite(C.fn(x))); };
   let ok=vaut(cible);
-  /* « = … » après une ligne FAUSSE qui annonçait f′(x) (ou u(x), f(2)…) : la ligne
-     qui revient à la bonne valeur est juste — seule l'erreur d'avant rougit
-     (9.1.7, décembre 2026 : « −1/(−x+6) + 2x/20 » faux, puis « = … » égal à f′(x)
-     rougissait aussi, parce qu'il ne valait pas la ligne fausse). */
-  if(!ok && M[0]==='' && prec && !prec.ok && prec.cible && prec.cible.k!=='expr' && vaut(prec.cible)){ cible=prec.cible; ok=true; }
+  /* DERRIÈRE UNE ERREUR (prec.ok faux : une ligne rouge, ou une ligne orange qui la suit) :
+     • « = … » qui revient à ce que la chaîne annonçait (f′(x), u(x), f(2)…) est juste,
+       bleue (9.1.7, v595) ;
+     • une ligne qui CONTINUE JUSTE le calcul faux — elle vaut la valeur fausse de la
+       ligne d'avant — n'est pas une seconde erreur : 'suite', peinte en ORANGE, jamais
+       comptée (demande de Turquet, décembre 2026 : « juste rougir la faute et mettre en
+       orange les lignes suivantes qui dépendent de cette erreur, pour faire comprendre
+       que ce n'est qu'une seule erreur »). Vaut aussi pour une ligne qui réécrit sa
+       tête (f′(x) = …) avec la valeur fausse. */
+  if(prec && !prec.ok){
+    const annonce=prec.cible && prec.cible.k!=='expr' ? prec.cible : null;
+    const dernierA=arbres[arbres.length-1];
+    if(M[0]===''){
+      /* ici cible = la valeur fausse d'avant : ok veut dire « continue l'erreur » */
+      if(annonce && vaut(annonce)){ cible=annonce; ok=true; }
+      else if(ok) return {etat:'suite', cible:annonce||cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:''};
+    } else if(!ok && vaut({fn:prec.fnDernier})) return {etat:'suite', cible:cible, dernier:dernierA, fnDernier:lnwFn(dernierA), raison:''};
+  }
   const dernier=arbres[arbres.length-1];
   let raison='';
   if(!ok){
@@ -23292,7 +23308,7 @@ function lnwJugerFeuille(cle, A){
   let prec=null;
   return lnwLignesDe(cle).map(function(x){
     const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=x.lx;
-    if(r.etat==='ok'||r.etat==='bad') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN)};
+    if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN)};
     return r;
   });
 }
@@ -23646,7 +23662,7 @@ function lnwCreerFeuilles(){
     const br=test.lnwLignes && Array.isArray(test.lnwLignes[cle]) ? test.lnwLignes[cle] : null;
     if(br && br.length){ F._sansFocus=true; br.forEach(function(v,i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
     const noter=function(){ try{ test.lnwLignes=test.lnwLignes||{}; test.lnwLignes[cle]=F.lignes.map(L=>L.mf.getValue()); }catch(e){} };
-    el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); });
+    el.addEventListener('input', function(){ noter(); lnwEffacerRem(cle); lnwIseEffacer(cle); el.querySelectorAll('.lnw-suite').forEach(function(l){ l.classList.remove('lnw-suite'); }); });
     el.addEventListener('focusout', function(e){
       noter();
       if(e.relatedTarget && el.contains(e.relatedTarget)) return;
@@ -23687,20 +23703,25 @@ function renderLNW(){
 function lnwMontrerRem(id, html){ const r=$(id); if(!r) return; r.classList.remove('lnw-rem-info','lnw-rem-ok'); r.innerHTML=html||''; r.hidden=!html; }
 function lnwPeindreFeuille(cle, J, fin){
   const el=$('lnwSheet-'+cle); if(!el) return;
-  J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad'); if(r.etat==='ok') r.L.line.classList.add('ok'); else if(r.etat==='bad') r.L.line.classList.add('bad'); });
+  J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad','lnw-suite'); if(r.etat==='ok') r.L.line.classList.add('ok'); else if(r.etat==='bad') r.L.line.classList.add('bad'); else if(r.etat==='suite') r.L.line.classList.add('lnw-suite'); });
   el.classList.remove('ok','bad','sol');
   if(!J.vide) el.classList.add(J.ok?'ok':'bad'); else if(fin) el.classList.add('sol');
+}
+/* les lignes ORANGE : la suite juste d'un calcul faux — une seule erreur, dite une fois */
+function lnwSuiteMot(J){
+  const n=J.R.filter(r=>r.etat==='suite').length;
+  return n?' '+(n>1?'Les lignes en orange en découlent : elles continuent':'La ligne en orange en découle : elle continue')+' correctement ton calcul, mais à partir de cette erreur — corrige la ligne rouge, c’est la seule faute.':'';
 }
 function lnwRemP1(J){
   if(J.vide || J.ok) return '';
   const i=J.R.findIndex(r=>r.etat==='bad');
-  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.';
+  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
   return 'Tes lignes sont justes ; termine par <i>f</i> ′(<i>x</i>) = une écriture <b>simplifiée</b> : par exemple une seule fraction, au numérateur <b>développé et réduit</b> (ou factorisé).';
 }
 function lnwRemP3(J, A){
   if(J.vide || J.ok) return '';
   const i=J.R.findIndex(r=>r.etat==='bad');
-  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.';
+  if(i>=0) return 'La ligne '+(i+1)+' (en rouge) est fausse : '+(J.R[i].raison||'un membre ne vaut pas ce qui le précède')+'.'+lnwSuiteMot(J);
   const k=J.trouves.findIndex(b=>!b);
   return 'Il manque la valeur exacte '+(A.ex.length>1?'d’un extremum (calcule <i>f</i> en chaque racine de <i>I</i>)':'de l’extremum')+' : simplifie jusqu’au bout (ln 1 = 0, fraction).';
 }
@@ -23831,7 +23852,7 @@ function lnwAnalyse(cle){
   if(cle==='p1'){
     const J=lnwJugerP1(A);
     const i=J.R.findIndex(r=>r.etat==='bad');
-    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnwPourquoiP1(J.R[i],A)+'.',
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnwPourquoiP1(J.R[i],A)+'.'+lnwSuiteMot(J),
       suite:'Rappel : '+fx+' = ln('+UH+') '+sO+' '+fr('<i>x</i>²',2*A.Q)+', (ln <i>u</i>)′ = '+fr('<i>u</i> ′','<i>u</i>')+' et (<i>x</i>²)′ = 2<i>x</i> ; chaque ligne doit commencer par ce qu’elle calcule (<i>f</i> ′(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, …) ou par « = ».'};
     if(J.ok) return {etat:'ok', txt:'✓ Ta dérivée est démontrée.'};
     const ok=J.R.filter(r=>r.etat==='ok'), tete=t=>ok.some(r=>new RegExp(t).test(lnwTeteDe(r)));
@@ -23852,7 +23873,7 @@ function lnwAnalyse(cle){
   if(cle==='p3'){
     const J=lnwJugerP3(A);
     const i=J.R.findIndex(r=>r.etat==='bad');
-    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnwPourquoiP3(J.R[i],A)+'.',
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnwPourquoiP3(J.R[i],A)+'.'+lnwSuiteMot(J),
       suite:'Rappel : '+fx+' = ln('+UH+') '+sO+' '+fr('<i>x</i>²',2*A.Q)+' ; pour <i>f</i>(<i>a</i>), remplace chaque <i>x</i> par <i>a</i>, entre parenthèses s’il est négatif.'};
     if(J.ok) return {etat:'ok', txt:'✓ '+(A.ex.length>1?'Les deux extremums ont leur':'L’extremum a sa')+' valeur exacte.'};
     const k=J.trouves.findIndex(b=>!b), e=A.ex[k], x=e.x, nom=(e.t==='max'?'maximum':'minimum');
