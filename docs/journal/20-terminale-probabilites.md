@@ -1363,7 +1363,7 @@ se colore pas ; fausse, elle rougit et la correction verte s'écrit à côté
 lit les `select[id]`). Vu dans Chromium avant et après vérification. Le 6.4.2
 (rédigé) n'est pas touché.
 
-## 6.4.3 — Arbre pondéré et loi binomiale, un exercice de bac (`loi-binomiale-bac`, kind `apl`, v601, décembre 2026)
+## 6.4.3 — Arbre pondéré et loi binomiale, un exercice de bac (`loi-binomiale-bac`, kind `apl`, v602, décembre 2026)
 
 Demande de Turquet, avec un devoir maison en PDF (des transports en commun :
 lignes L et R, personnes interrogées, puis une loi binomiale et un programme
