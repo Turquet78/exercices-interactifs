@@ -3432,6 +3432,16 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   .syn-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid #5B2BB5;padding-bottom:10px;margin-bottom:16px}
   .syn-tete h2{margin:0;font-family:"Fredoka";font-weight:700;font-size:1.45rem;color:#3A1D7A;flex:1 1 auto}
   .syn-tete h2 small{display:block;font-family:'Nunito';font-weight:600;font-size:.9rem;color:var(--ink-soft)}
+  .syn-pdf{font-family:"Fredoka";font-weight:600;font-size:.95rem;background:#fff;color:#5B2BB5;border:2px solid #5B2BB5;border-radius:999px;padding:5px 14px;cursor:pointer;white-space:nowrap}
+  .syn-pdf:hover,.syn-pdf:focus-visible{background:#F3EEFF}
+  .syn-pdf:disabled{opacity:.7;cursor:progress}
+  .lbs-actions{display:inline-flex;align-items:center;gap:8px;flex:none}
+  .syn-pdf-doc{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);font-family:'Nunito',sans-serif}
+  .syn-pdf-doc .syn-page{box-shadow:none;border-radius:0;max-width:none;padding:6px 4px 10px}
+  .syn-pdf-doc.lbs-pdf{padding:0 18px 10px;font-size:1rem;line-height:1.5}
+  .syn-pdf-doc .lbs-tete{position:static;margin:0;padding:10px 0;cursor:auto}
+  .syn-pdf-doc .lbs-tete h2::before{content:none}
+  .syn-pdf-doc .syn-f{box-shadow:none;border:1px solid #E3E7F0}
   .syn-fermer{font-family:"Fredoka";font-weight:600;font-size:1rem;background:#5B2BB5;color:#fff;border:none;border-radius:999px;padding:7px 16px;cursor:pointer}
   .syn-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .syn-bloc{border-radius:14px;padding:12px 16px 14px;border:2px solid;background:#fff}
@@ -30098,6 +30108,7 @@ function synLnHTML(){
   const ex='e<sup><i>x</i></sup>';
   let h='<div class="syn-page" role="dialog" aria-modal="true" aria-labelledby="synLnTitre">'
     +'<div class="syn-tete"><h2 id="synLnTitre">Synthèse — le logarithme népérien<small>Tout ce qu’il faut savoir pour les exercices du thème 9</small></h2>'
+    +'<button type="button" class="syn-pdf" onclick="synPdfTelecharger(this,\'ln\')">⬇️ Télécharger en PDF</button>'
     +'<button type="button" class="syn-fermer" onclick="fermerSynLn()">✕ Fermer</button></div>'
     +'<div class="syn-grille">';
   /* 1. les propriétés algébriques */
@@ -30157,6 +30168,53 @@ function ouvrirSynLn(){
   }
   ov.hidden=false; ov.scrollTop=0;
   const b=ov.querySelector('.syn-fermer'); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
+}
+/* « ⬇️ Télécharger en PDF » dans la fenêtre de chaque synthèse (logarithme
+   népérien, loi binomiale) — demande de Turquet, décembre 2026 : « un bouton pour
+   la télécharger en PDF, pour les élèves qui le souhaitent ». Un VRAI fichier
+   (html2pdf.js : html2canvas + jsPDF), pas la boîte d'impression : sur tablette,
+   « Imprimer → Enregistrer en PDF » est un chemin que l'élève ne trouve pas.
+   La bibliothèque (~1 Mo) ne se charge qu'au premier clic, à une version exacte
+   (règle du CDN). La fiche est reconstruite à part (synLnHTML/lbsHTML), à
+   largeur fixe et sans ses boutons : la fenêtre ouverte, elle, défile et se
+   coupe ; un bloc coloré ne se coupe pas entre deux pages. Sans réseau, le
+   bouton le dit — rien d'autre ne bouge. */
+const SYN_PDF_LIB='https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js';
+let synPdfChargement=null;
+function synPdfCharger(){
+  if(window.html2pdf) return Promise.resolve(window.html2pdf);
+  if(!synPdfChargement) synPdfChargement=new Promise(function(ok,ko){
+    const sc=document.createElement('script'); sc.src=SYN_PDF_LIB; sc.async=true;
+    sc.onload=function(){ window.html2pdf?ok(window.html2pdf):ko(new Error('html2pdf absent')); };
+    sc.onerror=function(){ synPdfChargement=null; sc.remove(); ko(new Error('chargement impossible')); };
+    document.head.appendChild(sc);
+  });
+  return synPdfChargement;
+}
+const SYN_PDF={
+  ln:{ fichier:'synthese-logarithme-neperien.pdf', html:function(){ return synLnHTML(); }, cls:'syn-pdf-ln' },
+  binom:{ fichier:'synthese-loi-binomiale.pdf', html:function(){ return lbsHTML(); }, cls:'lbs-pdf' }
+};
+function synPdfTelecharger(btn, quoi){
+  const def=SYN_PDF[quoi]; if(!def || (btn && btn.disabled)) return;
+  const texte=btn?btn.textContent:'';
+  const etat=function(t){ if(btn) btn.textContent=t; };
+  if(btn) btn.disabled=true; etat('⏳ Préparation du PDF…');
+  const fin=function(t){ etat(t); setTimeout(function(){ if(btn){ btn.textContent=texte; btn.disabled=false; } }, t===texte?0:3500); };
+  synPdfCharger().then(function(h2p){
+    const el=document.createElement('div'); el.className='syn-pdf-doc '+def.cls; el.innerHTML=def.html();
+    el.querySelectorAll('button, .syn-pdf-sans').forEach(function(b){ b.remove(); });
+    el.querySelectorAll('[role="dialog"]').forEach(function(d){ d.removeAttribute('role'); d.removeAttribute('aria-modal'); });
+    return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
+      return h2p().set({
+        margin:[8,8,10,8], filename:def.fichier,
+        image:{type:'jpeg', quality:0.95},
+        html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:1024, scrollX:0, scrollY:0},
+        jsPDF:{unit:'mm', format:'a4', orientation:'portrait'},
+        pagebreak:{mode:['css','legacy'], avoid:['.syn-bloc','.lbs-bloc','.syn-ligne','tr']}
+      }).from(el).save();
+    });
+  }).then(function(){ fin(texte); }, function(e){ try{ console.warn('PDF de la synthèse :', e); }catch(_){} fin('⚠️ PDF impossible (connexion ?)'); });
 }
 function fermerSynLn(){ const ov=document.getElementById('synLn'); if(ov) ov.hidden=true; }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') fermerSynLn(); });
@@ -41411,8 +41469,9 @@ function lbsHTML(){
   const n='<i>n</i>', p='<i>p</i>', k='<i>k</i>', X='<i>X</i>', P='<i>P</i>';
   const q='(1 − '+p+')';
   return '<div class="lbs-tete"><h2 id="lbsTitre">📋 Synthèse — la loi binomiale</h2>'
-    +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></div>'
-    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
+    +'<span class="lbs-actions"><button type="button" class="syn-pdf" onclick="synPdfTelecharger(this,\'binom\')">⬇️ Télécharger en PDF</button>'
+    +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></span></div>'
+    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note syn-pdf-sans">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
     // 1. justifier
     +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> Justifier que '+X+' suit une loi binomiale</h3>'
     +'<ol class="lbs-etapes">'
