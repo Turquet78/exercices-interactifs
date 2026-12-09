@@ -1302,6 +1302,38 @@ sa barre ne sort jamais de l'écran (`lbsBorner`, aussi au redimensionnement).
 de l'écran puis bornée, déplacée au doigt, écrite dans la feuille a) pendant
 qu'elle est ouverte, refermée par Échap, rouverte à sa place.
 
+### La synthèse se télécharge en PDF (v599, décembre 2026)
+
+Demande de Turquet : « quand il y a un bouton synthèse en Terminale, quand on
+affiche la fenêtre, y mettre un bouton pour la télécharger en PDF pour les
+élèves qui le souhaitent ». Les deux fenêtres de synthèse de la Terminale — la
+loi binomiale (`lbsOuvrir`) et le logarithme népérien (`ouvrirSynLn`, voir
+`27-terminale-logarithme.md`) — portent « ⬇️ Télécharger en PDF » à côté de leur
+bouton de fermeture : une seule fonction, `synPdfTelecharger(bouton, 'binom' |
+'ln')`, table `SYN_PDF` (nom du fichier, HTML de la fiche).
+
+- **Un vrai fichier, pas la boîte d'impression.** html2pdf.js (html2canvas +
+  jsPDF), chargé au PREMIER clic seulement (~1 Mo), à une version exacte
+  (`@0.14.0`, règle du CDN). « Imprimer → Enregistrer en PDF » est un chemin
+  que l'élève sur tablette ne trouve pas.
+- **La fiche est reconstruite à part**, pas photographiée dans sa fenêtre : la
+  boîte de la loi binomiale défile (`max-height:90vh`) et aurait été coupée.
+  `synLnHTML()`/`lbsHTML()` dans un `div.syn-pdf-doc`, sans boutons ni la
+  phrase « Saisis la barre du titre… » (`.syn-pdf-sans`), à la largeur de la
+  page A4 que html2pdf lui donne — une largeur fixe de 780 px débordait à
+  droite de la page, vu au premier essai. `windowWidth:1024` : un téléphone
+  obtient la même mise en page que l'ordinateur. Un bloc coloré ne se coupe
+  pas entre deux pages (`pagebreak.avoid`).
+- **Sans réseau**, le bouton écrit « ⚠️ PDF impossible (connexion ?) » trois
+  secondes et revient ; rien d'autre ne bouge.
+
+Essayé dans Chromium : les deux fenêtres ouvertes, le bouton cliqué, le
+téléchargement reçu (`synthese-loi-binomiale.pdf`,
+`synthese-logarithme-neperien.pdf`), deux pages A4 chacune, regardées : tous
+les blocs en couleurs, rien de coupé. Ce qu'aucun banc ne voit : le
+téléchargement sur une vraie tablette (iPad, Android), qui passe par le
+gestionnaire de fichiers de l'appareil.
+
 ### 6.4.2 : plus d'« Aide TI », un bouton « 💡 Indice » et une photo à chaque question (v572, décembre 2026)
 
 Demande de Turquet : « dans l'exercice de terminale 6.4.2, supprimer le bouton
