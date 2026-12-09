@@ -23091,7 +23091,7 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
-    /* ---- 11 septvicies. Au 11.11 (Seconde), tracer une droite dont le
+    /* ---- 11 septvicies. Au 11.12 (Seconde), tracer une droite dont le
        coefficient directeur est une fraction, ou 0 ----
        Demande de Turquet (décembre 2026) : « faire un exercice comme le 11.8
        mais avec des dénominateurs différents de 1 pour le coefficient
@@ -23101,12 +23101,12 @@ if(require.main === module) (async () => {
        fausse, la marche, la droite), puis la question à coefficient nul
        (numérateur non nul refusé, 0/2 accepté, la hauteur sautée, la droite
        horizontale). */
-    titre('11 septvicies. AU 11.11, LE COEFFICIENT EN FRACTION OU NUL : LA FRACTION ÉCRITE EST LA MARCHE TRACÉE');
+    titre('11 septvicies. AU 11.12, LE COEFFICIENT EN FRACTION OU NUL : LA FRACTION ÉCRITE EST LA MARCHE TRACÉE');
     {
       s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
       const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['tracer-fonction-affine-fraction']);
       if(!present){
-        ignorer('au 11.11, la fraction écrite est la marche tracée, et un coefficient nul saute la hauteur', 'ce niveau n\'a pas le 11.11 (Seconde)');
+        ignorer('au 11.12, la fraction écrite est la marche tracée, et un coefficient nul saute la hauteur', 'ce niveau n\'a pas le 11.12 (Seconde)');
       } else {
         const p = s.page;
         await connecter(p);
@@ -23124,7 +23124,7 @@ if(require.main === module) (async () => {
           droite: !!document.querySelector('#eagDessin .eag-droite'), suite: !!document.getElementById('eagNext'), score: test.score,
           rangees: test.answers.length, retour: (document.getElementById('eagFeedback') || {}).textContent || '' }));
         const tirage = await p.evaluate(() => test.questions.map(x => ({ L: x.L, h: x.h, b: x.b })));
-        verifier('au 11.11, les droites tirées ont un dénominateur 2, 3 ou 4, sauf la troisième, de coefficient nul',
+        verifier('au 11.12, les droites tirées ont un dénominateur 2, 3 ou 4, sauf la troisième, de coefficient nul',
           tirage.length >= 3 && tirage.every((t, i) => i === 2 ? t.h === 0 : (t.L >= 2 && t.L <= 4 && t.h !== 0)), JSON.stringify(tirage));
         const R = {}; let souci = '';
         try{
@@ -23170,22 +23170,22 @@ if(require.main === module) (async () => {
           R.fin3 = await etat();
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
-        verifier('au 11.11, l\'expression de l\'énoncé montre sa fraction empilée devant les deux cases', /^f \(x\) = −?\d\d+ ?x [+−] \d+ =/.test(R.expr || ''), R.expr || '(rien)');
-        verifier('au 11.11, un numérateur au signe faux rougit, nomme le signe et reste à la fraction',
+        verifier('au 11.12, l\'expression de l\'énoncé montre sa fraction empilée devant les deux cases', /^f \(x\) = −?\d\d+ ?x [+−] \d+ =/.test(R.expr || ''), R.expr || '(rien)');
+        verifier('au 11.12, un numérateur au signe faux rougit, nomme le signe et reste à la fraction',
           R.signe && R.signe.etape === 0 && R.signe.rouge && /signe/.test(R.signe.consigne), dit);
-        verifier('au 11.11, une fraction égale dont la marche sort du dessin est refusée, avec sa raison',
+        verifier('au 11.12, une fraction égale dont la marche sort du dessin est refusée, avec sa raison',
           R.grand && R.grand.etape === 0 && /sortiraient/.test(R.grand.consigne), dit);
-        verifier('au 11.11, la bonne fraction ouvre le point ; une largeur de 1 carreau rougit et nomme l = dénominateur',
+        verifier('au 11.12, la bonne fraction ouvre le point ; une largeur de 1 carreau rougit et nomme l = dénominateur',
           R.juste && R.juste.etape === 1 && R.lFaux && R.lFaux.etape === 2 && R.lFaux.rouge && /l = \d/.test(R.lFaux.consigne), dit);
-        verifier('au 11.11, la marche l puis h ouvre la droite, la droite tracée ferme la question, non parfaite après des fractions fausses',
+        verifier('au 11.12, la marche l puis h ouvre la droite, la droite tracée ferme la question, non parfaite après des fractions fausses',
           R.h && R.h.etape === 4 && R.fin && R.fin.etape === 5 && R.fin.droite && R.fin.suite && R.fin.score === 0 && /fraction était fausse/.test(R.fin.retour), dit);
-        verifier('au 11.11, une fraction égale non simplifiée qui tient dans le dessin est juste, et c\'est elle qui se trace',
+        verifier('au 11.12, une fraction égale non simplifiée qui tient dans le dessin est juste, et c\'est elle qui se trace',
           R.fin2 && R.fin2.etape === 5 && R.fin2.droite && R.fin2.score === 1, dit);
-        verifier('au 11.11, un coefficient nul s\'écrit f (x) = b, refuse un numérateur non nul, accepte 0/2',
+        verifier('au 11.12, un coefficient nul s\'écrit f (x) = b, refuse un numérateur non nul, accepte 0/2',
           /^f \(x\) = −?\d+ =/.test(R.expr3 || '') && R.nul && R.nul.etape === 0 && R.nul.rouge && /0/.test(R.nul.consigne), dit);
-        verifier('au 11.11, un coefficient nul saute la hauteur : la largeur juste ouvre la droite, horizontale',
+        verifier('au 11.12, un coefficient nul saute la hauteur : la largeur juste ouvre la droite, horizontale',
           R.l3 && R.l3.etape === 4 && /h = 0/.test(R.l3.consigne) && R.fin3 && R.fin3.etape === 5 && R.fin3.droite, dit);
-        verifier('le 11.11 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+        verifier('le 11.12 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }

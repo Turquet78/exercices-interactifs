@@ -197,7 +197,44 @@ Seconde : 69 contrôles verts, les tracés des 9.5, 9.7 et 9.8 compris.
 (`NOTES_EXERCICES`), verts ; les huit écrans ouverts dans Chromium, numérotés
 11.3 à 11.10, sans erreur JavaScript.
 
-## {tracer-fonction-affine-fraction} — tracer la droite, le coefficient en fraction ou nul (11.11, Seconde v813, décembre 2026)
+### Le 11.5 sans les noms A et B (décembre 2026)
+
+Demande de Turquet : « dans l'exercice 11.5 de seconde enlever les noms des
+points A et B sur le dessin, et dans l'énoncé écrire : passe par deux
+points ». Les deux points restent marqués, sans nom ; l'énoncé dit « passe
+par deux points ». Tout ce qui nommait A et B au 11.5 se reformule — la
+consigne (« depuis le point de l'axe des ordonnées… jusqu'à l'autre point »),
+les indices du juge des flèches (`eagJugeFleche`, propre au 11.5), le rappel
+`RAP_EAGF`, le contexte envoyé au modèle (qui lui dit de ne pas les appeler
+A et B). Le 11.7 (`expression-affine-lecture`) garde ses noms : on y lit
+les coordonnées de A et de B.
+
+## 11.11 — {expression-affine-sans-cases} : le 11.4 sans les cases l et h, sans pointillés
+
+Demande de Turquet (décembre 2026) : « en seconde créer un exercice comme le
+11.4 mais sans les cases l et h sur le dessin et sans les flèches qui vont
+vers les cases du bas. » Seconde seule ; ajouté EN DERNIER au thème 11, rien
+ne se renumérote.
+
+**Le même moteur.** Le kind `eag` et l'écran `#scr-eag` du 11.4 ; l'identité
+vit sur `test.qId` (`EAGS_ID`, `eagSc()`). Le dessin garde la droite, l'axe
+rouge et les deux flèches grises — la largeur et la hauteur s'y lisent —, mais
+`eagCadres` ne rend aucun cadre « l = □ » / « h = □ » et `eagFleches` ne trace
+aucun pointillé (la zone prend `eag-sans-fl`, comme au 11.6). Restent
+f(x) = □/□ x □ et la phrase du coefficient directeur et de l'ordonnée à
+l'origine, comme au 11.4.
+
+**Le juge et la note** sont ceux du 11.4 sans les deux cases du dessin
+(`eagCheck` ne les compte pas) : six cases, la fraction jugée en paire, le
+terme constant avec son signe. Rappel : celui du 11.4 (`RAP_EAG`). Le contexte
+du modèle dit qu'il n'y a ni case sur le dessin ni pointillé, et ne cite plus
+l et h parmi les réponses secrètes.
+
+**Exécuté.** L'écran ouvert dans Chromium à 1280 et 390 px : numéro 11.11,
+aucun `.eag-cadre`, aucun `svg.eag-fl`, six cases ; une copie juste vérifiée
+en entraînement : six cases bleues, aucune rouge, la question comptée.
+
+## {tracer-fonction-affine-fraction} — tracer la droite, le coefficient en fraction ou nul (11.12, Seconde v817, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice comme le 11.8
 mais avec des dénominateurs différents de 1 pour le coefficient directeur,
@@ -205,7 +242,7 @@ il peut y avoir 0 comme coefficient directeur » — en Seconde. Ajouté EN
 DERNIER au thème 11 : rien ne se renumérote.
 
 **Le même moteur que le 11.8** (kind `eag`, `eagTr()` vaut pour les deux,
-`eagtFr()` distingue le 11.11 ; `EAGTF_ID`). Les cinq étapes, leurs indices,
+`eagtFr()` distingue le 11.12 ; `EAGTF_ID`). Les cinq étapes, leurs indices,
 la note (parfaite si l'étape 0 est juste du premier coup ; les essais faux
 du dessin ne comptent pas) et la reprise sont les siens.
 

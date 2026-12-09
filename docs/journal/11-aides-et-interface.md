@@ -1219,6 +1219,38 @@ plaques du bord épousent. 25 Ko.
 Puis « moins de pics sur les bords » : 56 points au lieu de 96 — 28 pointes,
 de la même hauteur. 24 Ko.
 
+**Puis le BONHOMME YAB DES HAUTS et le VOLCAN du drapeau** (9 décembre 2026,
+Seconde v813, Première v539, Terminale v596, et le portail). « Le volcan qui
+se trouve sur le drapeau de l'île de La Réunion avec de la neige sur son
+sommet », « en bas à droite sur le fond de la décoration de Noël », « un peu
+plus gros » : le volcan seul, sans le rectangle du drapeau — le ciel de la
+page tient lieu de fond bleu —, ses cinq rayons devenus une lumière jaune qui
+s'efface vers le haut, la pente éclairée à gauche comme le letchi, la neige
+du sommet bordée du bleu-gris du bonhomme, et le pied caché par une congère
+dessinée dans l'image : posé sur la congère de droite du fond, en face du
+bonhomme (`.noel-volcan`, 340 × 283 px, `right:max(8px,calc(10% - 170px))`,
+`bottom:0` ; 200 × 167 sous 600 px de large). Puis « un bonhomme de neige yab
+des hauts avec un chapeau de yab, des savates deux doigts aux pieds », « un
+chapeau de paille », « sans l'écharpe, avec un short de yab », « un
+coupe-coupe à la main, sans kayamb » : chapeau de paille tressée au bord
+effiloché, short kaki à ceinture de ficelle, savates à semelle bleue et bride
+en V, nez en piment, boutons en grains de café, coupe-coupe levé dans la main
+droite ; 152 × 188 px au lieu de 124 × 168. Les deux dessins sont des
+FICHIERS, `decor/volcan.svg` et `decor/bonhomme-yab.svg` (dans les deux
+dépôts), comme `decor/letchi.webp` — le bonhomme n'est plus une donnée
+`data:` dans la feuille de styles. Tous deux SOUS la page (`z-index:-1`) et
+cachés hors de `body.noel` et à l'impression. Éprouvé dans Chromium sur les
+quatre pages, ordinateur et téléphone debout.
+
+Le même jour, « un peu plus gros le bonhomme, avec trois tiges de canne à
+sucre qu'il vient de couper à l'autre main » (Seconde v815, Première v541,
+Terminale v599, et le portail). Trois cannes violettes et jaunes, à nœuds, la
+coupe fraîche en biais en bas et les feuilles en haut, sont serrées dans la
+main gauche, et le coupe-coupe reste dans la droite. Le dessin s'élargit à
+gauche (`viewBox="-8 0 126 146"`). Il s'affiche à 202 × 234 px au lieu de
+152 × 188, et à 130 × 151 px sur un écran de 600 px ou moins : sur
+téléphone, à la taille d'ordinateur, il aurait mangé le bas de l'écran.
+
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
