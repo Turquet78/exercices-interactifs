@@ -3562,7 +3562,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
         <button class="choice fiche" onclick="openDevoirsEleve('fiche')">
-          <span class="ic">📝</span><span class="ttl">Travaux facultatifs</span>
+          <span class="ic">📝</span><span class="ttl">Fiches de travail</span>
           <span class="ds">Les fiches de travail que ton professeur te propose en plus, et tes résultats.</span>
         </button>
         <button class="choice eleve" onclick="openThemes()">
@@ -5647,9 +5647,9 @@ const GENRE_DEVOIRS={
   dm:   { cle:'devoirs', titre:'Devoirs à la maison', badge:'Devoir', vide:'Aucun devoir à la maison pour l\u2019instant.',
           defTitre:'Devoir à la maison', ouvrir:'Ouvrir le devoir \u2192', note:'Note du devoir', du:'du devoir', tous:'Tous les devoirs',
           ajouter:'\uFF0B Nouveau devoir', familleProf:'Mes devoirs à la maison', recent:' \u00b7 le plus r\u00e9cent' },
-  fiche:{ cle:'fiches',  titre:'Travaux facultatifs', badge:'Fiche',  vide:'Aucun travail facultatif pour l\u2019instant.',
+  fiche:{ cle:'fiches',  titre:'Fiches de travail', badge:'Fiche',  vide:'Aucune fiche de travail pour l\u2019instant.',
           defTitre:'Fiche de travail',   ouvrir:'Ouvrir la fiche \u2192',  note:'Note de la fiche', du:'de la fiche', tous:'Toutes les fiches',
-          ajouter:'\uFF0B Nouvelle fiche', familleProf:'Mes travaux facultatifs', recent:' \u00b7 la plus r\u00e9cente' }
+          ajouter:'\uFF0B Nouvelle fiche', familleProf:'Mes fiches de travail', recent:' \u00b7 la plus r\u00e9cente' }
 };
 let genreEleve='dm';
 /* Les deux familles, ÉTIQUETÉES, dans une seule liste : le détail d'un devoir
