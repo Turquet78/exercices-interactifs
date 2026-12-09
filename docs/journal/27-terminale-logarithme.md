@@ -1484,7 +1484,7 @@ relus à chaque étape — feuille vide, après u(x), après u′(x), faute 2x/2
 u′ oublié, question 3 vide, tableau vide — aucun ne contient le résultat
 d'une étape.
 
-### La synthèse se télécharge en PDF (v602, décembre 2026)
+### La synthèse se télécharge en PDF (v603, décembre 2026)
 
 La fenêtre « Synthèse — le logarithme népérien » porte « ⬇️ Télécharger en
 PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme celle de

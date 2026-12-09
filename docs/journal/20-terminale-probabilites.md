@@ -1302,7 +1302,7 @@ sa barre ne sort jamais de l'écran (`lbsBorner`, aussi au redimensionnement).
 de l'écran puis bornée, déplacée au doigt, écrite dans la feuille a) pendant
 qu'elle est ouverte, refermée par Échap, rouverte à sa place.
 
-### La synthèse se télécharge en PDF (v602, décembre 2026)
+### La synthèse se télécharge en PDF (v603, décembre 2026)
 
 Demande de Turquet : « quand il y a un bouton synthèse en Terminale, quand on
 affiche la fenêtre, y mettre un bouton pour la télécharger en PDF pour les
