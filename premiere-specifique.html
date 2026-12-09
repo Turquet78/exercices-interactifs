@@ -2574,6 +2574,11 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
 #eqoHost .eqo-in.faf-in.rel-in{width:58px}
 #eqoHost .eqo-in.eqo-xt{font-family:"ApfX","Fredoka",system-ui,sans-serif;font-style:normal}
 #eqoHost .faf-ind-cible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
+#eqoHost .eqo-isd .isd-schema{font-size:1.25rem}
+#eqoHost .eqo-isd .isd-grille{grid-template-columns:auto auto auto auto}
+#eqoHost .eqo-isd{justify-content:flex-start;margin:2px 0 8px 1.2em;width:auto}
+#eqoHost .eqo-rappel{margin:2px 0 4px}
+@media(max-width:560px){ #eqoHost .eqo-isd{margin-left:0} #eqoHost .eqo-isd .isd-schema{font-size:1.05rem;padding:6px 6px 6px 0} #eqoHost .eqo-isd .isd-grille{grid-template-columns:auto auto auto;column-gap:6px} #eqoHost .eqo-isd .isd-lab{display:none} }
 #scr-eqo .eqo-offres{margin:6px 0 0;padding-left:1.4em}
 #scr-eqo .eqo-enq{font-family:"Fredoka";font-weight:600;font-size:1.15em;white-space:nowrap}
 @media(max-width:560px){ #eqoHost .eqo-l,#eqoHost .eqo-calc{font-size:1.05rem} #eqoHost .eqo-in.faf-in.rel-in{width:46px} #eqoHost .eqo-lignes{gap:12px 8px} #eqoHost .eqo-eqw{padding:30px 10px} }
@@ -5195,7 +5200,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=540;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=541;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -13363,10 +13368,13 @@ function eqoCases(q){
   if(q.p==='o2') return [
     {id:'eqo-ea', t:'num', bon:q.pA, role:'ea', o:'A'}, {id:'eqo-eb', t:'num', bon:q.fA, role:'eb', o:'A'},
     {id:'eqo-fa', t:'num', bon:q.pB, role:'ea', o:'B'}, {id:'eqo-fb', t:'num', bon:q.fB, role:'eb', o:'B'}];
-  return [
-    {id:'eqo-c1', t:'num', bon:q.ts, role:'c1', o:'A'}, {id:'eqo-c2', t:'num', bon:q.fA+q.pA*q.ts, role:'c2', o:'A'},
-    {id:'eqo-c3', t:'num', bon:q.ts, role:'c1', o:'B'}, {id:'eqo-c4', t:'num', bon:q.fB+q.pB*q.ts, role:'c2', o:'B'},
-    {id:'eqo-c5', t:'num', bon:q.ts+1, role:'c5'}];
+  /* question 6, présentée comme l'image d'un nombre au 6.6 : o(□) = p × (□) + f,
+     puis sous les accolades □ + □, puis le prix */
+  const c6=function(o, r1, r2){ const P=o==='A'?'a':'b', p=o==='A'?q.pA:q.pB, f=o==='A'?q.fA:q.fB;
+    return [{id:'eqo-'+r1, t:'num', bon:q.ts, role:'c1', o:o}, {id:'eqo-'+P+'p', t:'num', bon:q.ts, role:'cp', o:o},
+      {id:'eqo-'+P+'q', t:'num', bon:p*q.ts, role:'cq', o:o}, {id:'eqo-'+P+'r', t:'num', bon:f, role:'cr', o:o},
+      {id:'eqo-'+r2, t:'num', bon:f+p*q.ts, role:'c2', o:o}]; };
+  return c6('A','c1','c2').concat(c6('B','c3','c4'), [{id:'eqo-c5', t:'num', bon:q.ts+1, role:'c5'}]);
 }
 function eqoVal(el){ return fafLit(el?el.value:''); }
 /* un terme en lettre : « −3x », « -3t », « (−3x) », « −5x+2x = −3x » */
@@ -13459,10 +13467,27 @@ function eqoHostH(q){
       +'<p class="eqo-txt">On résout A(<i>'+L+'</i>) = B(<i>'+L+'</i>) :</p>'+eqoResolutionH(q)
       +'<div class="eqo-calc"><span class="eqo-txt">'+eqoMaj(C.les)+' coûtent la même chose pour</span>'+eqoIn('eqo-fin','le nombre de '+C.u[1])+'<span class="eqo-txt">'+C.u[1]+'.</span></div>';
   }
-  const ligne=function(o){ const i=o==='A'?['c1','c2']:['c3','c4'];
-    return '<div class="eqo-calc"><span><b>'+o+'</b></span><span class="par-case">(</span>'+eqoIn('eqo-'+i[0],'le nombre de '+C.u[1])+'<span class="par-case">)</span><span class="eqo-op">=</span>'
-      +eqoIn('eqo-'+i[1],'le prix de '+C.le+' '+o+', en euros','+ ×')+'<span>€</span></div>'; };
-  return eqoQuestionH(6,'Quel est alors ce coût commun ? Calcule-le avec chaque '+C.le.replace(/^(l’|la |le )/,'')+'.')+ligne('A')+ligne('B')
+  /* le schéma du 6.6 (isdSchema, isdTrace) : o(L) = p L + f en tête, une
+     flèche de chaque L vers sa case, une accolade sous chaque terme */
+  const schema=function(o){ const P=o==='A'?'a':'b', i=o==='A'?['c1','c2']:['c3','c4'], p=o==='A'?q.pA:q.pB, f=o==='A'?q.fA:q.fB, k='eqo-'+P;
+    const pg=p===1?'':(p===-1?'−':faxNb(p));
+    const fl=[[k+'Fxx','eqo-'+i[0],k+'Fx'],[k+'T1x',k+'p',k+'T1']], acc=[k+'G1',k+'G2'];
+    const ligne=function(cls, cells){ return cells.map(function(c){ return '<span class="isd-c '+cls+(c[1]?' '+c[1]:'')+'">'+c[0]+'</span>'; }).join(''); };
+    let h=ligne('isd-l1', [['','isd-lab'],['<span id="'+k+'Fx" class="isd-dec">'+o+'(<i id="'+k+'Fxx">'+L+'</i>)</span><span class="isd-eg">=</span>','isd-nom'],
+        ['<span id="'+k+'T1" class="isd-dec">'+pg+'<i id="'+k+'T1x">'+L+'</i></span>'],['<span>'+eqoSigneT(f)+'</span>']]);
+    h+=ligne('isd-l3', [['Avec '+C.le+' '+o+' :','isd-lab'],
+        ['<span>'+o+'<span class="par-case">(</span>'+eqoIn('eqo-'+i[0],'le nombre de '+C.u[1]+' qui remplace '+L+' dans '+o+'('+L+')')+'<span class="par-case">)</span></span><span class="isd-eg">=</span>','isd-nom'],
+        ['<span id="'+k+'G1">'+faxNb(p)+' × <span class="par-case">(</span>'+eqoIn(k+'p','le nombre qui remplace '+L+' dans '+faxNb(p)+L)+'<span class="par-case">)</span></span>'],
+        ['<span id="'+k+'G2">'+eqoSigneT(f)+'</span>']]);
+    h+=ligne('isd-l4', [['','isd-lab'],['=','isd-nom'],[eqoIn(k+'q','la valeur du produit '+faxNb(p)+' fois le nombre de '+C.u[1],'+ ×')],
+        [isdPlus(f)+eqoIn(k+'r', f>0 ? 'le terme constant, sans son signe +, déjà écrit' : 'le terme constant, avec son signe')]]);
+    h+=ligne('isd-l6', [['','isd-lab'],['=','isd-nom'],['<span>'+eqoIn('eqo-'+i[1],'le prix de '+C.le+' '+o+', en euros','+ ×')+'<span>&nbsp;€</span></span>'],['']]);
+    return '<div class="isd-page eqo-isd"><div class="isd-schema" data-fl=\''+JSON.stringify(fl)+'\' data-acc=\''+JSON.stringify(acc)+'\'>'
+      +'<svg class="isd-svg" aria-hidden="true" focusable="false"></svg><div class="isd-grille">'+h+'</div></div></div>'; };
+  return eqoQuestionH(6,'Quel est alors ce coût commun ? Calcule-le avec chaque '+C.le.replace(/^(l’|la |le )/,'')+'.')
+    +'<p class="eqo-txt eqo-rappel">On rappelle (questions 3 et 4) : A('+li+') = '+eqoTermeH(q.pA,L)+' '+eqoSigneT(q.fA)+' et B('+li+') = '+eqoTermeH(q.pB,L)+' '+eqoSigneT(q.fB)+'. '
+    +'On calcule comme l’image d’un nombre par une fonction : on remplace '+li+' par le nombre de '+C.u[1]+' trouvé à la question 5, en suivant les flèches et les accolades.</p>'
+    +schema('A')+schema('B')
     +eqoQuestionH(7,'À partir de quel nombre de '+C.u[1]+' '+C.le+' B devient-'+(C.fem?'elle':'il')+' plus '+(C.fem?'avantageuse':'avantageux')+' que '+C.le+' A ?')
     +'<div class="eqo-calc"><span class="eqo-txt">'+eqoMaj(C.le)+' B est moins '+(C.fem?'chère':'cher')+' à partir de</span>'+eqoIn('eqo-c5','le nombre de '+C.u[1])+'<span class="eqo-txt">'+C.u[1]+'.</span></div>';
 }
@@ -13490,12 +13515,14 @@ function renderEqo(){
   });
   const relire=function(){ ids.forEach(function(id){ fafGrandir($(id)); }); eqoTracer(); };
   relire(); setTimeout(relire,0); setTimeout(relire,300);
+  if(q.p==='o4') isdSuivre($('eqoHost'));
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(eqoTracer); }catch(e){}
 }
 /* les flèches en pointillés de la fiche : le terme en x de droite passe à
    gauche par-dessus, le nombre de gauche passe à droite par-dessous */
 function eqoTracer(){
   if(!test || test.kind!=='eqo') return;
+  if(document.querySelector('#eqoHost .isd-schema')) isdTrace();   /* la question 6, au schéma du 6.6 */
   const w=$('eqoEqW'); if(!w) return;
   const rw=w.getBoundingClientRect(); if(!rw.width) return;
   const R=function(id){ const e=$(id); if(!e) return null; const r=e.getBoundingClientRect(); return {l:r.left-rw.left, r:r.right-rw.left, t:r.top-rw.top, b:r.bottom-rw.top}; };
@@ -13558,8 +13585,14 @@ function eqoIndiceTexte(q, s, niv){
     : 'Relis la ligne « '+C.Mot+' '+o+' » de l’énoncé : le montant payé au départ.';
   if(r==='c1') return niv<2 ? 'Les deux coûtent la même chose pour le nombre de '+C.u[1]+' trouvé à la question 5 : c’est lui qu’on met entre les parenthèses.'
     : 'À la question 5, la solution de A('+L+') = B('+L+') donne ce nombre de '+C.u[1]+'.';
-  if(r==='c2') return niv<2 ? 'Remplace '+L+' par ce nombre dans '+o+'('+L+') = '+eqoTermeH(p,C.L)+' + '+faxNb(f)+' : la multiplication d’abord, puis l’addition.'
-    : 'Calcule '+faxNb(p)+' × '+q.ts+' + '+faxNb(f)+'. Tu peux écrire le calcul dans la case, suivi de « = » et du résultat. Les deux prix doivent être égaux.';
+  if(r==='cp') return niv<2 ? 'La flèche montre où va '+L+' : on le remplace par le même nombre que dans '+o+'( ), écrit entre les parenthèses.'
+    : 'Recopie le nombre de '+C.u[1]+' que tu as écrit dans '+o+'( ).';
+  if(r==='cq') return niv<2 ? 'Sous l’accolade, écris la valeur du terme : '+faxNb(p)+' fois le nombre entre parenthèses.'
+    : 'Calcule '+faxNb(p)+' × '+q.ts+'.';
+  if(r==='cr') return niv<2 ? 'Sous l’accolade, écris la valeur du terme '+eqoSigneT(f)+' : il ne contient pas '+L+', il ne change pas.'
+    : 'Recopie le nombre '+faxNb(Math.abs(f))+(f>0?' (le signe + est déjà écrit devant la case).':' avec son signe −.');
+  if(r==='c2') return niv<2 ? 'Calcule la somme des deux nombres de la ligne du dessus : c’est le prix de '+C.le+' '+o+'.'
+    : 'Calcule '+faxNb(p*q.ts)+' '+eqoSigneT(f)+'. Tu peux écrire le calcul dans la case, suivi de « = » et du résultat. Les deux prix doivent être égaux.';
   if(r==='c5') return niv<2 ? 'Pour '+q.ts+' '+C.u[1]+', les deux coûtent pareil. Ensuite, '+C.le+' B augmente moins vite ('+faxNb(q.pB)+' € par '+C.u[0]+' au lieu de '+faxNb(q.pA)+' €) : dès qu’on dépasse ce nombre, B est moins '+(C.fem?'chère':'cher')+'.'
     : 'Le nombre de '+C.u[1]+' est un nombre entier : prends le premier nombre entier qui dépasse '+q.ts+'. Vérifie en calculant A et B pour ce nombre.';
   return '';
@@ -13644,7 +13677,7 @@ function ctxEqo(q){
       +'« Donc : □ + '+eqoTermeT(E.a,E.L)+' = '+eqoSigneColleT(E.d)+' □ » (le terme en '+E.L+' de droite passe à gauche, le nombre de gauche passe à droite, chacun change de signe), « □ '+E.L+' = □ », « '+E.L+' = □/□ = □ »'+(q.p==='o3'?', puis le nombre de '+eqoCtx(q).u[1]:'')+'. ';
   } else if(q.p==='o1') c+='Questions 1 et 2 : le prix de A puis de B pour '+q.k0+' '+eqoCtx(q).u[1]+', en cases : « □ + □ × □ = □ € ». ';
   else if(q.p==='o2') c+='Questions 3 et 4 : A('+eqoCtx(q).L+') = □ '+eqoCtx(q).L+' + □ et B('+eqoCtx(q).L+') = □ '+eqoCtx(q).L+' + □. ';
-  else c+='Question 6 : le coût commun, A(□) = □ € et B(□) = □ €. Question 7 : à partir de combien de '+eqoCtx(q).u[1]+' B est moins cher que A. ';
+  else c+='Question 6 : le coût commun, présenté comme le calcul de l’image d’un nombre : « A(□) = '+faxNb(q.pA)+' × (□) + '+faxNb(q.fA)+' », puis sous les accolades « = □ + □ », puis « = □ € » ; de même pour B. Question 7 : à partir de combien de '+eqoCtx(q).u[1]+' B est moins cher que A. ';
   c+='Ce qu’il a écrit, case par case : '+vals+'. '
     +'Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : '+eqoCases(q).map(function(x){ return eqoSolT(q,x); }).join(', ')+'. '
     +'Méthode enseignée : quand un terme passe de l’autre côté du « = », on change son signe ; on regroupe les termes en x à gauche et les nombres à droite, on réduit, puis on divise par le nombre devant x. Le prix d’une offre est une fonction affine : prix de départ + prix par unité × nombre d’unités.';
@@ -24853,6 +24886,7 @@ function isdTrace(){
   document.querySelectorAll('.isd-schema').forEach(function(sc){
     const svg=sc.querySelector('svg.isd-svg'); if(!svg) return;
     const R=sc.getBoundingClientRect(); if(!R.width) return;
+    svg.setAttribute('width', 0); svg.setAttribute('height', 0);   /* sa taille d'avant ne gonfle pas la mesure */
     const W=sc.scrollWidth, H=sc.scrollHeight;
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox','0 0 '+W+' '+H);
     const boite=function(id){ const e=document.getElementById(id); if(!e) return null; const r=e.getBoundingClientRect();
