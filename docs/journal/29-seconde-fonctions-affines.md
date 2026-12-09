@@ -287,3 +287,36 @@ Il a d'abord été écrit comme le 11.11 ; le {expression-affine-sans-cases}
 l'a précédé dans `main` le même jour, il est devenu le 11.12 (ajouté après
 lui, rien ne se renumérote) et tous deux partagent `eagFleches` et
 `renderEag` (`eagSc()` et `eagXf()` côte à côte).
+
+### Le 11.12 sans flèches : des points seuls (11.13), puis la droite seule (11.14) — Seconde v818, décembre 2026
+
+Demande de Turquet : « faire un nouvel exercice comme le 11.12 mais sans case
+pour l et h, sans les flèches, uniquement des points sur le graphique », puis,
+dans la même séance, « …et sans les points sur le graphique ».
+
+- **{expression-affine-points} (11.13)** et **{expression-affine-droite-seule}
+  (11.14)** sont le kind `eag` et le tirage du 11.12 (`eagxTirage` : fractions
+  de `EAGX_FRAC`, b demi-entier avec ±3/4 ou ±5/4 et une marche qui part
+  d'ailleurs que l'axe, droite horizontale). `eagXf()` les compte comme le
+  11.12 : même juge, mêmes cases (`decimal`, « +1,5 » ou « +3/2 »), même phrase.
+- `eagPo()` (les deux) retire ce qui ne se montre plus : les flèches grises
+  (`eagSVG`), les cadres l et h (`eagCadres`), et donc leurs deux cases dans
+  `eagCheck`. `eagNu()` (11.14 seul) retire aussi les points : la droite seule.
+- Au 11.13 restent les points du 11.12 : le point de l'axe rouge (entre deux
+  graduations si b est un demi-entier), le départ de la marche quand il n'est
+  pas sur l'axe, et son arrivée. L'élève imagine la marche entre deux points
+  aux croisements du quadrillage.
+- Le contexte envoyé au modèle est celui du 11.12, réécrit : ni flèches ni
+  cases (ni points au 11.14), et l et h retirés des réponses attendues, l'élève
+  n'ayant plus à les écrire.
+- Rappel commun `RAP_EAGP`. Aucun nom ne contient « fraction » : le contrôle
+  des fractions irréductibles ne les sélectionne pas.
+- **±1/2 et ±1/4 entrent dans le tirage des trois** (11.12, 11.13, 11.14 ;
+  Turquet, dans la même séance : « pour diversifier les dessins »). Ils
+  s'ajoutent à `EAGX_FRAC` et, quand b est un demi-entier, à la liste des
+  pentes à l pair : la droite y repasse par un nœud (x impair pour 1/2,
+  x ≡ 2 mod 4 pour 1/4). Pour chaque pente et chaque forme, le tirage a été
+  compté hors de la page : chacune trouve entre 4 et 8 ordonnées à l'origine
+  dont la marche tient dans le quadrillage. La règle « numérateur et
+  dénominateur supérieurs à 2 » du 11.12 cède donc pour ces deux pentes-là,
+  à la demande de Turquet.
