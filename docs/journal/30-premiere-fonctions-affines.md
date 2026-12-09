@@ -824,3 +824,52 @@ l'équation) ; les bulles et la fraction justes → 1 / 1, « 4 cases justes sur
 vert, la hauteur et le dénominateur vides remplis en vert ; la partie 3 en
 QCM. Les graduations du dessin sont posées après la droite et la marche :
 au premier jet, le pointillé de la hauteur effaçait le « 1 » de l'axe.
+
+## {equation-deux-offres} — la fiche 2, l'équation puis les deux offres (9.13, Première v540, décembre 2026)
+
+**La demande** (Turquet, décembre 2026, avec le PDF « cours premier degré ») :
+« créer un exercice en première dans fonctions affines comme la page 3 du
+pdf ; on mettra les étapes avec des cases à remplir, on mettra un bouton
+indice », puis « on fera des énoncés variés ». La page 3 est la FICHE 2,
+« fonction du 1er degré ou affine et suite » : l'exercice 1 résout
+5x + 2 = 3x + 10 (les termes +2 et 3x entourés, les flèches en pointillés,
+« Donc : … + 5x = +10 … » avec deux accolades, « … x = … », « x = …/… = … »,
+et la remarque « quand un nombre passe de l'autre côté du = on doit changer
+son signe ») ; l'exercice 2 compare deux offres de téléphone en sept
+questions. Ajouté EN DERNIER au thème 9 : rien ne se renumérote. Kind `eqo`.
+
+**Une question = une partie** (`q.p`) : `e` l'exercice 1 ; `o1` (questions 1
+et 2, « □ + □ × □ = □ € »), `o2` (3 et 4, A(t) = □ t + □), `o3` (5 : la
+même résolution que l'exercice 1 sur A(t) = B(t), puis « … pour □ mois »),
+`o4` (6 : A(□) = □ € et B(□) = □ € ; 7 : « moins chère à partir de □ mois »,
+la solution + 1). Deux fiches par défaut, dix questions (`dmNbQuestions`).
+
+**Les énoncés variés** : l'équation est tirée (`eqoGenE` : a de 2 à 9, c
+parfois négatif, |a − c| de 2 à 12, une solution entière trois fois sur
+quatre, sinon une fraction à simplifier ; jamais de terme nul) avec trois
+formulations ; le contexte de l'exercice 2 est tiré parmi sept (`EQO_CTX` :
+téléphone, salle de sport, cinéma, vélo, parking, école de musique, jeux
+vidéo), chacun sa lettre (t, n, j, s), ses unités, son genre (« le tarif B
+est moins cher »), ses fourchettes de prix ; le croisement est un entier de
+3 à 12. On range l'indice du contexte (`q.cx`), jamais l'objet.
+
+**Le juge** (`eqoJuger`) : le terme en lettre se lit par `faxLitMembre`
+(« −3x », « (−3x) », « −5x+2x=−3x ») ; le nombre qui passe à droite
+s'écrit AVEC son signe (« −2 » ; « 2 » est faux et le pourquoi le dit) ; la
+fraction se juge en paire, toute fraction égale à la solution ; le produit
+du prix se lit dans les deux ordres ; une case de calcul accepte « calcul =
+résultat » (`fafLit`, la règle des résolutions). Un point par question
+parfaite.
+
+**L'indice** (`eqoIndice`) : celui du 9.3 — la première case vide ou fausse,
+entourée d'ambre, et ce qu'il faut y faire, par rôle de case ; un second
+clic sans rien changer donne « Indice 2 », plus précis. Il ne juge rien.
+
+**Un défaut d'à côté** : la zone de l'indice devait se cacher au verrou
+(`hidden`), mais `.faf-ind-zone{display:flex}` l'emportait — au 9.3 aussi.
+Une règle `[hidden]{display:none}` la cache désormais aux deux exercices.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : la fiche entière sur 5x + 2 =
+3x + 10 et l'offre de téléphone — 1 / 1 aux parties justes ; « 2 » au lieu
+de « −2 » nommé ; une case vide remplie en vert ; les indices suivent la
+case ; en soutien, la question reste ouverte tant qu'une case est fausse.
