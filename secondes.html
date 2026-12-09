@@ -6312,8 +6312,22 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
      bas ») : posé sur la congère de gauche (radial-gradient à 15 % de
      body.noel), dans la marge, SOUS la page (z-index:-1) comme la neige — il ne passe sur
      aucun exercice. */
-  .noel-bonhomme{position:fixed;left:max(8px,calc(10% - 62px));bottom:3vh;width:124px;height:168px;pointer-events:none;z-index:-1;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='130' viewBox='0 0 96 130'%3E%3Cdefs%3E%3CradialGradient id='n' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23F1F6FC'/%3E%3Cstop offset='1' stop-color='%23B9CCE4'/%3E%3C/radialGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23F28C1C'/%3E%3Cstop offset='1' stop-color='%23C9560A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%236B4423' stroke-width='2.2' stroke-linecap='round' fill='none'%3E%3Cpath d='M30 66 L8 50 M14 54 L9 45 M15 55 L5 55'/%3E%3Cpath d='M66 66 L88 49 M82 53 L86 44 M82 54 L92 55'/%3E%3C/g%3E%3Cg stroke='%239FB4D1' stroke-width='.8'%3E%3Cellipse cx='48' cy='103' rx='27' ry='24' fill='url(%23n)'/%3E%3Cellipse cx='48' cy='66' rx='20' ry='18' fill='url(%23n)'/%3E%3Ccircle cx='48' cy='36' r='14' fill='url(%23n)'/%3E%3C/g%3E%3Cpath d='M33 44 C40 50 56 50 63 44 L64 50 C56 55 40 55 32 50Z' fill='%23C0392B'/%3E%3Cpath d='M55 50 L60 66 L67 64 L62 49Z' fill='%23A93226'/%3E%3Cpath d='M57 54 L64 52 M58 58 L65 56 M59 62 L66 60' stroke='%23fff' stroke-opacity='.6' stroke-width='1.2'/%3E%3Cpath d='M36 46 L60 46' stroke='%23fff' stroke-opacity='.55' stroke-width='1.2' stroke-dasharray='3 3'/%3E%3Crect x='30' y='21' width='36' height='4' rx='2' fill='%23222'/%3E%3Crect x='36' y='3' width='24' height='19' rx='2' fill='%232B2B2B'/%3E%3Crect x='36' y='16' width='24' height='4' fill='%23C0392B'/%3E%3Cg fill='%23222'%3E%3Ccircle cx='43' cy='32' r='2'/%3E%3Ccircle cx='53' cy='32' r='2'/%3E%3Ccircle cx='41' cy='39' r='1'/%3E%3Ccircle cx='44.5' cy='40.6' r='1'/%3E%3Ccircle cx='48' cy='41.2' r='1'/%3E%3Ccircle cx='51.5' cy='40.6' r='1'/%3E%3Ccircle cx='55' cy='39' r='1'/%3E%3Ccircle cx='48' cy='62' r='2'/%3E%3Ccircle cx='48' cy='70' r='2'/%3E%3Ccircle cx='48' cy='78' r='2'/%3E%3C/g%3E%3Cpath d='M48 35 L63 38 L48 39Z' fill='url(%23c)'/%3E%3Ccircle cx='42.4' cy='31.4' r='.6' fill='%23fff'/%3E%3Ccircle cx='52.4' cy='31.4' r='.6' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+  /* LE BONHOMME YAB DES HAUTS et LE VOLCAN (9 décembre 2026, « un bonhomme de
+     neige yab des hauts », « le volcan du drapeau en bas à droite ») : le
+     bonhomme porte le chapeau de paille effiloché, un short kaki à ceinture de
+     ficelle, des savates deux doigts, un nez en piment, des boutons en grains
+     de café, et tient un coupe-coupe (decor/bonhomme-yab.svg). En face, sur la
+     congère de droite, le volcan du drapeau de La Réunion, son sommet enneigé,
+     les cinq rayons en lumière qui s'efface, le pied caché par la neige
+     (decor/volcan.svg). Des fichiers, jamais une donnée embarquée ; SOUS la
+     page (z-index:-1) comme la neige : ils ne passent sur aucun exercice. */
+  .noel-bonhomme{position:fixed;left:max(8px,calc(10% - 76px));bottom:3vh;width:152px;height:188px;pointer-events:none;z-index:-1;
+    background:url("decor/bonhomme-yab.svg") no-repeat center/contain}
+  .noel-volcan{position:fixed;right:max(8px,calc(10% - 170px));bottom:0;width:340px;height:283px;pointer-events:none;z-index:-1;
+    background:url("decor/volcan.svg") no-repeat center bottom/contain}
+  @media (max-width:600px){ .noel-volcan{width:200px;height:167px} }
+  body:not(.noel) .noel-volcan{display:none}
+  @media print{ .noel-volcan{display:none} }
   body:not(.noel) .noel-bonhomme{display:none}
   @media print{ .noel-bonhomme{display:none} }
   /* LES GUIRLANDES DES CÔTÉS (même demande, puis « la guirlande doit
@@ -11390,7 +11404,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=813;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=815;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -15242,11 +15256,11 @@ Exemple : la droite coupe l'axe des ordonnées en −2 ; 2 carreaux vers la droi
 Piège classique : écrire L au numérateur — c'est la hauteur qui monte au numérateur, la longueur reste en bas ; et oublier le signe de <i>b</i> après le <i>x</i>.`;
 
 const RAP_EAGF=`<b>Tracer la largeur et la hauteur, puis lire f(<i>x</i>) = <i>a</i><i>x</i> + <i>b</i></b><br>
-<b>① La largeur</b> : elle part du point A, là où la droite coupe l'axe des ordonnées (en rouge), et va <b>horizontalement vers la droite</b>, jusqu'à la verticale du point B.<br>
-<b>② La hauteur</b> : elle part de la pointe de la largeur et va <b>verticalement</b> jusqu'au point B — vers le haut si la droite monte, vers le bas si elle descend.<br>
-<b>③ Lire</b> : <i>l</i> est le nombre de carreaux de la largeur, <i>h</i> celui de la hauteur, <b>négatif</b> quand la flèche descend ; <i>a</i> = \\(\\frac{h}{l}\\) et <i>b</i> est l'ordonnée de A.<br>
-Exemple : A(0 ; −2) et B(2 ; 1) : largeur 2 vers la droite, hauteur 3 vers le haut ; <i>a</i> = \\(\\frac{3}{2}\\), <i>b</i> = −2, et <i>f</i>(<i>x</i>) = \\(\\frac{3}{2}\\)<i>x</i> − 2.<br>
-Piège classique : partir de B, ou tracer la hauteur depuis A — la largeur d'abord, depuis A ; la hauteur ensuite, jusqu'à B.`;
+<b>① La largeur</b> : elle part du point marqué là où la droite coupe l'axe des ordonnées (en rouge), et va <b>horizontalement vers la droite</b>, jusqu'à la verticale de l'autre point.<br>
+<b>② La hauteur</b> : elle part de la pointe de la largeur et va <b>verticalement</b> jusqu'à l'autre point — vers le haut si la droite monte, vers le bas si elle descend.<br>
+<b>③ Lire</b> : <i>l</i> est le nombre de carreaux de la largeur, <i>h</i> celui de la hauteur, <b>négatif</b> quand la flèche descend ; <i>a</i> = \\(\\frac{h}{l}\\) et <i>b</i> est l'ordonnée du point de l'axe.<br>
+Exemple : les points (0 ; −2) et (2 ; 1) : largeur 2 vers la droite, hauteur 3 vers le haut ; <i>a</i> = \\(\\frac{3}{2}\\), <i>b</i> = −2, et <i>f</i>(<i>x</i>) = \\(\\frac{3}{2}\\)<i>x</i> − 2.<br>
+Piège classique : partir de l'autre point, ou tracer la hauteur depuis le point de l'axe — la largeur d'abord, depuis le point de l'axe ; la hauteur ensuite, jusqu'à l'autre point.`;
 
 const RAP_EAGT=`<b>Tracer la droite de f(<i>x</i>) = <i>a</i><i>x</i> + <i>b</i></b><br>
 <b>① Le coefficient directeur en fraction</b> : un nombre entier est une fraction de dénominateur 1 : −2 = \\(\\frac{-2}{1}\\). Le numérateur est la hauteur <i>h</i>, le dénominateur la largeur <i>l</i>.<br>
@@ -96278,7 +96292,7 @@ function eagSVG(q){
   if(eagMa()) return eagSVGMa(q);
   const et=eagEtape(), st=eagFl()?eagEtat():null, a=eagA(q);
   let s='<svg viewBox="0 0 '+EAG_G.W+' '+EAG_G.H+'" xmlns="http://www.w3.org/2000/svg" class="lv-svg eag-svg" role="img" aria-label="'
-    +(eagLu()?'la droite représentant f et ses deux points A et B':et<2?'la droite représentant f et ses deux points A et B : trace la flèche de la '+(et?'hauteur':'largeur'):'la droite représentant f, avec les flèches de l et de h')+'">'
+    +(eagLu()?'la droite représentant f et ses deux points A et B':et<2?'la droite représentant f et deux de ses points : trace la flèche de la '+(et?'hauteur':'largeur'):'la droite représentant f, avec les flèches de l et de h')+'">'
     +eagGrille()+eagDroite(q);
   const lu=eagLu();
   if(et>=1 && !lu) s+=eagFleche(0,q.b,q.L,q.b);
@@ -96290,8 +96304,11 @@ function eagSVG(q){
   }
   s+='<circle class="eag-pt" id="eagPt0" cx="'+eagSx(0).toFixed(1)+'" cy="'+eagSy(q.b).toFixed(1)+'" r="4.5"/>'
     +'<circle class="eag-pt" cx="'+eagSx(q.L).toFixed(1)+'" cy="'+eagSy(q.b+q.h).toFixed(1)+'" r="4"/>';
-  /* les noms A et B pendant le tracé (et toujours au 9.5), du côté où la droite ne passe pas */
-  if(et<2 || lu){
+  /* les noms A et B au 11.7 seulement (on y lit leurs coordonnées), du côté où
+     la droite ne passe pas ; au 11.5, les deux points ne se nomment plus
+     (Turquet, décembre 2026 : « enlever les noms des points A et B sur le
+     dessin ») */
+  if(lu){
     const dy=a>0?15:-8;
     s+='<text class="eag-nom" x="'+(eagSx(0)+9).toFixed(1)+'" y="'+(eagSy(q.b)+dy).toFixed(1)+'">A</text>'
       +'<text class="eag-nom" x="'+(eagSx(q.L)+9).toFixed(1)+'" y="'+(eagSy(q.b+q.h)+dy).toFixed(1)+'">B</text>';
@@ -96384,13 +96401,13 @@ function renderEag(){
     : eagLu()
     ? 'La droite de la fonction affine <i>f</i> passe par les points A et B. Lis d’abord sur le dessin les coordonnées de A et de B, puis complète l’expression de <i>f</i>.'
     : fl
-    ? 'La droite de la fonction affine <i>f</i> passe par les points A et B. Trace la flèche de la largeur, puis celle de la hauteur, puis détermine l’expression de <i>f</i>.'
+    ? 'La droite de la fonction affine <i>f</i> passe par deux points. Trace la flèche de la largeur, puis celle de la hauteur, puis détermine l’expression de <i>f</i>.'
     : 'Détermine graphiquement l’expression de la fonction affine <i>f</i> dont on a tracé la droite.';
   let h='';
   if(fl){
     h+='<div class="trd-partie"><div class="trd-titre">'+(ma
         ? '1. Trace sur le dessin une marche : la flèche de la <b>largeur</b>, depuis un point de la droite, vers la droite, puis la flèche de la <b>hauteur</b>, jusqu’à la droite.'
-        : '1. Trace sur le dessin la flèche de la <b>largeur</b>, depuis le point A vers la droite, puis la flèche de la <b>hauteur</b>, jusqu’au point B.')+'</div>'
+        : '1. Trace sur le dessin la flèche de la <b>largeur</b>, depuis le point de l’axe des ordonnées vers la droite, puis la flèche de la <b>hauteur</b>, jusqu’à l’autre point.')+'</div>'
       +(et<2 ? '<p class="trd-consigne'+(st.cls?' '+st.cls:'')+'" id="eagConsigne">'+(st.msg?esc(st.msg)+' ':'')+(st.cls==='trd-mal'?'':(ma?EAGM_CONSIGNES:EAGF_CONSIGNES)[et])+'</p>'
              : '<p class="trd-consigne trd-bien" id="eagConsigne">Les deux flèches sont justes.</p>')
       +'</div>';
@@ -96524,20 +96541,20 @@ function eagJugeFleche(q, k, d, a){
   const A={x:0, y:q.b}, C={x:q.L, y:q.b}, B={x:q.L, y:q.b+q.h};
   const eq=function(u,v){ return u.x===v.x && u.y===v.y; };
   if(k===0){
-    if(eq(d,C) && eq(a,A)) return 'Ta flèche va dans le mauvais sens : la largeur part du point A et va vers la droite.';
-    if(!eq(d,A)) return 'La flèche de la largeur part du point A, là où la droite coupe l’axe des ordonnées (en rouge).';
-    if(a.y!==d.y) return 'La largeur est une flèche horizontale : depuis A, elle reste sur la même ligne du quadrillage, sans monter ni descendre.';
+    if(eq(d,C) && eq(a,A)) return 'Ta flèche va dans le mauvais sens : la largeur part du point de l’axe des ordonnées et va vers la droite.';
+    if(!eq(d,A)) return 'La flèche de la largeur part du point marqué là où la droite coupe l’axe des ordonnées (en rouge).';
+    if(a.y!==d.y) return 'La largeur est une flèche horizontale : depuis son point de départ, elle reste sur la même ligne du quadrillage, sans monter ni descendre.';
     if(a.x<d.x) return 'La largeur va vers la droite, pas vers la gauche.';
-    if(a.x<C.x) return 'Ta flèche s’arrête trop tôt : elle va jusqu’à la verticale du point B, juste '+(q.h>0?'en dessous':'au-dessus')+' de lui.';
-    if(a.x>C.x) return 'Ta flèche va trop loin : elle s’arrête à la verticale du point B, juste '+(q.h>0?'en dessous':'au-dessus')+' de lui.';
+    if(a.x<C.x) return 'Ta flèche s’arrête trop tôt : elle va jusqu’à la verticale de l’autre point, juste '+(q.h>0?'en dessous':'au-dessus')+' de lui.';
+    if(a.x>C.x) return 'Ta flèche va trop loin : elle s’arrête à la verticale de l’autre point, juste '+(q.h>0?'en dessous':'au-dessus')+' de lui.';
     return '';
   }
-  if(eq(d,B) && eq(a,C)) return 'Ta flèche va dans le mauvais sens : la hauteur part de la pointe de la largeur et va jusqu’au point B.';
+  if(eq(d,B) && eq(a,C)) return 'Ta flèche va dans le mauvais sens : la hauteur part de la pointe de la largeur et va jusqu’à l’autre point.';
   if(!eq(d,C)) return 'La flèche de la hauteur part de la pointe de la flèche de la largeur.';
   if(a.x!==d.x) return 'La hauteur est une flèche verticale : elle '+(q.h>0?'monte':'descend')+' tout droit, sans aller à droite ni à gauche.';
-  if((a.y-d.y)*q.h<0) return 'Ta flèche va vers '+(q.h>0?'le bas':'le haut')+' : le point B est '+(q.h>0?'au-dessus':'au-dessous')+' de la pointe de la largeur.';
-  if(Math.abs(a.y-d.y)<Math.abs(q.h)) return 'Ta flèche s’arrête trop tôt : elle va jusqu’au point B.';
-  if(Math.abs(a.y-d.y)>Math.abs(q.h)) return 'Ta flèche va trop loin : elle s’arrête sur le point B.';
+  if((a.y-d.y)*q.h<0) return 'Ta flèche va vers '+(q.h>0?'le bas':'le haut')+' : l’autre point est '+(q.h>0?'au-dessus':'au-dessous')+' de la pointe de la largeur.';
+  if(Math.abs(a.y-d.y)<Math.abs(q.h)) return 'Ta flèche s’arrête trop tôt : elle va jusqu’à l’autre point.';
+  if(Math.abs(a.y-d.y)>Math.abs(q.h)) return 'Ta flèche va trop loin : elle s’arrête sur l’autre point.';
   return '';
 }
 /* le juge d'une flèche du 9.5 : la marche part du point noir choisi */
@@ -96812,8 +96829,8 @@ function ctxEag(q){
     return {nombre:'', contexte:cm};
   }
   const c='L’élève doit déterminer graphiquement l’expression f(x) = ax + b d’une fonction affine dont la droite est tracée sur un repère quadrillé (de −4 à 5 en abscisse, de −5 à 5 en ordonnée), l’axe des ordonnées en rouge.'
-    +(fl?' D’abord, deux points sont marqués sur la droite : A, où elle coupe l’axe des ordonnées, et B, plus à droite. L’élève trace lui-même au quadrillage la flèche de la largeur (depuis A, horizontale, vers la droite, jusqu’à la verticale de B), puis la flèche de la hauteur (de la pointe de la largeur, verticale, jusqu’à B). Une flèche fausse s’affiche en rouge avec un indice, et la suite reste fermée tant qu’elle n’est pas juste.'
-      +(et<2?' Où en est l’élève : il trace la flèche de la '+(et?'hauteur (la largeur est juste)':'largeur')+(st.err[et]?', '+st.err[et]+' essai(s) faux pour cette flèche'+(st.faux?' — la dernière allait de ('+st.faux.x1+' ; '+st.faux.y1+') à ('+st.faux.x2+' ; '+st.faux.y2+')':''):'')+'. Ne donne pas les coordonnées d’arrivée : guide-le par la méthode (horizontale vers la droite jusqu’à la verticale de B, puis verticale jusqu’à B).':' Les deux flèches sont tracées et justes.'):'')
+    +(fl?' D’abord, deux points sont marqués sur la droite, sans nom : l’un où elle coupe l’axe des ordonnées, l’autre plus à droite. L’élève trace lui-même au quadrillage la flèche de la largeur (depuis le point de l’axe, horizontale, vers la droite, jusqu’à la verticale de l’autre point), puis la flèche de la hauteur (de la pointe de la largeur, verticale, jusqu’à l’autre point). Les points ne s’appellent pas A et B sur le dessin : ne les nomme pas ainsi. Une flèche fausse s’affiche en rouge avec un indice, et la suite reste fermée tant qu’elle n’est pas juste.'
+      +(et<2?' Où en est l’élève : il trace la flèche de la '+(et?'hauteur (la largeur est juste)':'largeur')+(st.err[et]?', '+st.err[et]+' essai(s) faux pour cette flèche'+(st.faux?' — la dernière allait de ('+st.faux.x1+' ; '+st.faux.y1+') à ('+st.faux.x2+' ; '+st.faux.y2+')':''):'')+'. Ne donne pas les coordonnées d’arrivée : guide-le par la méthode (horizontale vers la droite jusqu’à la verticale de l’autre point, puis verticale jusqu’à lui).':' Les deux flèches sont tracées et justes.'):'')
     +(eagLu()?' Sur le dessin, seulement la droite et deux points : A, où elle coupe l’axe des ordonnées, et B, plus à droite ; aucune flèche, rien à tracer. D’abord, l’élève écrit les coordonnées A( … ; … ) et B( … ; … ) ; tant qu’un nombre est faux, il rougit, un indice s’écrit, et l’expression reste fermée.'
       +(eagluEtape()<1?' Où en est l’élève : il lit les coordonnées de A et B'+(eagEtat().err[0]?', '+eagEtat().err[0]+' essai(s) faux':'')+'. Ne donne pas les coordonnées : rappelle la méthode (abscisse d’abord, lue sur l’axe horizontal à la verticale du point ; ordonnée ensuite, lue sur l’axe vertical à la hauteur du point).':' Les coordonnées sont justes : A(0 ; '+q.b+') et B('+q.L+' ; '+(q.b+q.h)+').')
       +' Ensuite, l’élève complète f(x) = …/… x … (le numérateur, le dénominateur, puis le dernier terme écrit avec son signe) ; il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine.'
@@ -107458,6 +107475,8 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   });
   var bonhomme=document.createElement('div'); bonhomme.className='noel-bonhomme'; bonhomme.setAttribute('aria-hidden','true');
   document.body.prepend(bonhomme);
+  var volcan=document.createElement('div'); volcan.className='noel-volcan'; volcan.setAttribute('aria-hidden','true');
+  document.body.prepend(volcan);
   ['g','d'].forEach(function(c){ var g=document.createElement('div'); g.className='noel-guirlande '+c;
     g.setAttribute('aria-hidden','true'); document.body.prepend(g); });
   var filante=document.createElement('div'); filante.className='noel-filante'; filante.setAttribute('aria-hidden','true');

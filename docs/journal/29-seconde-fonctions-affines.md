@@ -197,6 +197,18 @@ Seconde : 69 contrôles verts, les tracés des 9.5, 9.7 et 9.8 compris.
 (`NOTES_EXERCICES`), verts ; les huit écrans ouverts dans Chromium, numérotés
 11.3 à 11.10, sans erreur JavaScript.
 
+### Le 11.5 sans les noms A et B (décembre 2026)
+
+Demande de Turquet : « dans l'exercice 11.5 de seconde enlever les noms des
+points A et B sur le dessin, et dans l'énoncé écrire : passe par deux
+points ». Les deux points restent marqués, sans nom ; l'énoncé dit « passe
+par deux points ». Tout ce qui nommait A et B au 11.5 se reformule — la
+consigne (« depuis le point de l'axe des ordonnées… jusqu'à l'autre point »),
+les indices du juge des flèches (`eagJugeFleche`, propre au 11.5), le rappel
+`RAP_EAGF`, le contexte envoyé au modèle (qui lui dit de ne pas les appeler
+A et B). Le 11.7 (`expression-affine-lecture`) garde ses noms : on y lit
+les coordonnées de A et de B.
+
 ## 11.11 — {expression-affine-sans-cases} : le 11.4 sans les cases l et h, sans pointillés
 
 Demande de Turquet (décembre 2026) : « en seconde créer un exercice comme le
