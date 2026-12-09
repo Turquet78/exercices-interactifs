@@ -3301,7 +3301,7 @@ module.exports = {
        la Première portent ne valent PAS ici, et le dire est ce qui empêche
        le banc de les exiger à tort. La liste de l'élève est la liste
        historique de la Terminale, qui recopie les exercices. */
-    fiches: { titre: 'Travaux facultatifs', badge: 'Fiche', note: 'Note de la fiche',
+    fiches: { titre: 'Fiches de travail', badge: 'Fiche', note: 'Note de la fiche',
               ordre: false, sur20: false, compacte: false },
 
     ordreDevoirs: true,
