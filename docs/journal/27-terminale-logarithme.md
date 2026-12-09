@@ -1342,3 +1342,35 @@ derrière la faute → rouge, rouge ; une copie juste → bleu, bleu.
 Piège rencontré : une ligne « = … » derrière une faute se comparait déjà à la
 valeur fausse et sortait BLEUE ; le premier essai, branché seulement sur
 « pas ok », ne la voyait pas — l'état `suite` se décide avant.
+
+### Puis la FAUTE se colore dans le calcul, pas la ligne (9.1.7, v598)
+
+Demande de Turquet (9 décembre 2026) : « est-il possible de ne mettre en rouge
+que l'erreur dans le calcul et pas la ligne ? ainsi que pour le orange ? ».
+
+Le juge (`lnwJugerLigne`) dit désormais OÙ est la faute : `marque`, le premier
+membre qui ne vaut pas la cible (pour une ligne orange, chacun de ses
+membres), et les termes auxquels le comparer — f′(x) annonce les siens,
+a/(ax + b) et ±x/Q ; sinon ceux du membre d'avant (`termesDernier`).
+`lnwMarquer` coupe ce membre en termes (+ et − hors de toute parenthèse,
+accolade ou crochet, `lnwCoupe`) ; un terme qui vaut un terme de la cible est
+juste, les autres se colorent DANS la case MathLive (`applyStyle`, rouge
+#dc2626 pour la faute, orange #ea580c pour la suite) ; si aucun terme ne
+s'apparie, ou s'il n'y en a qu'un, tout le membre se colore. La ligne prend
+`lnw-marque`, sans fond ni bord ; la plage introuvable dans la case rend la
+couleur à la ligne entière (`bad`, `lnw-suite`), comme en v597.
+
+La couleur ne touche jamais ce qui est jugé ou rangé : tout se lit en
+`getValue('latex-unstyled')` (`lnwValSans` : le juge, le brouillon `noter`),
+`F.lire` (le texte envoyé au modèle) retire `\textcolor`, et la première
+frappe dans la feuille efface les couleurs, le curseur gardé (`lnwDecolorer`).
+Piège rencontré : `mlDexp.toPlain` lit `\textcolor{#ea580c}{…}` en
+« \textcolor#ea580c(…) » — la couleur partait à l'aide par l'IA.
+
+Exécuté dans Chromium, écran après « Vérifier » : f′(x) = −1/(−x+6) + 2x/20
+→ seul 2x/20 en rouge ; puis « = −1/(−x+6) + x/10 » → x/10 en orange ;
+« = −10/(10(−x+6)) + x(−x+6)/(10(−x+6)) » → le second terme seul en orange ;
+la fraction réduite → toute en orange ; 1/(−x+6) au lieu de −1/(−x+6) → ce
+terme seul en rouge ; la copie qui revient à f′(x) → la faute rouge, les
+lignes suivantes bleues. Une frappe dans la ligne 1 : couleurs effacées, le
+caractère au bout de la ligne, le brouillon sans `\textcolor`.
