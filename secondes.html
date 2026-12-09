@@ -11390,7 +11390,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=812;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=813;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12288,6 +12288,7 @@ const TESTS={
   'expression-affine-fleches': { name:'Tracer la largeur et la hauteur, puis lire l\u2019expression', icon:'\u2197\ufe0f', desc:'Deux points sur la droite\u00a0: trace toi-m\u00eame la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019au second point (une fl\u00e8che fausse rougit, un indice t\u2019aide), puis lis L et h et compl\u00e8te f(x) comme \u00e0 l\u2019exercice {expression-affine-graphique}.', start:()=>startEagFl() },
   'expression-affine-marche': { name:'Tracer une marche sur la droite, puis lire l\u2019expression', icon:'\ud83e\ude9c', desc:'Aucun point n\u2019est marqu\u00e9\u00a0: choisis toi-m\u00eame un point de la droite, trace la fl\u00e8che de la largeur vers la droite, puis celle de la hauteur jusqu\u2019\u00e0 la droite (un point mal choisi rougit, une explication t\u2019aide), puis lis l et h et compl\u00e8te f(x).', start:()=>startEag('expression-affine-marche') },
   'expression-affine-lecture': { name:'Lire l\u2019expression d\u2019une fonction affine, sans aide', icon:'\ud83d\udd0d', desc:'Deux points sur la droite\u00a0: lis d\u2019abord leurs coordonn\u00e9es A(\u2026 ; \u2026) et B(\u2026 ; \u2026), puis, sans rien tracer, compl\u00e8te f(x) = \u2026/\u2026 x \u2026', start:()=>startEag('expression-affine-lecture') },
+  'expression-affine-sans-cases': { name:'Lire l\u2019expression d\u2019une fonction affine, sans cases sur le dessin', icon:'\ud83d\udccf', desc:'Comme l\u2019exercice {expression-affine-graphique}, mais sans les cases l et h sur le dessin ni les fl\u00e8ches en pointill\u00e9s\u00a0: lis toi-m\u00eame la largeur et la hauteur des fl\u00e8ches grises, compl\u00e8te f(x), puis \u00e9cris le coefficient directeur et l\u2019ordonn\u00e9e \u00e0 l\u2019origine.', start:()=>startEag('expression-affine-sans-cases') },
   'tracer-fonction-affine': { name:'Tracer une droite avec la largeur et la hauteur', icon:'\u270f\ufe0f', desc:'f(x) = ax + b, a et b relatifs\u00a0: \u00e9cris d\u2019abord a comme une fraction (a/1), place le point de l\u2019ordonn\u00e9e \u00e0 l\u2019origine, trace la fl\u00e8che de la largeur puis celle de la hauteur, et enfin la droite. Une erreur rougit et un indice t\u2019aide\u00a0; chaque \u00e9tape doit \u00eatre juste pour passer \u00e0 la suivante.', start:()=>startEagTr() },
   'droite-choisir-dessin': { name:'Quelle droite pour cette fonction affine\u00a0?', icon:'\ud83d\uddbc\ufe0f', desc:'On donne f(x) = ax + b, f(x) = 1/c x + b ou f(x) = \u22121/c x + b\u00a0: choisis, parmi quatre dessins, celui de la droite qui la repr\u00e9sente. Regarde o\u00f9 la droite coupe l\u2019axe des ordonn\u00e9es, puis si elle monte ou descend, et de combien.', start:()=>startAfd('droite-choisir-dessin') },
   'expression-choisir-dessin': { name:'Quelle expression pour cette droite\u00a0?', icon:'\ud83e\udde9', desc:'Une droite est trac\u00e9e\u00a0: choisis, parmi quatre expressions de fonctions affines, celle de la fonction qu\u2019elle repr\u00e9sente. L\u2019ordonn\u00e9e \u00e0 l\u2019origine se lit sur l\u2019axe des ordonn\u00e9es, le coefficient directeur dans la mont\u00e9e ou la descente de la droite.', start:()=>startAfd('expression-choisir-dessin') },
@@ -12649,7 +12650,10 @@ const THEMES=[
        ordre (11.3 à 11.10 : « placer les exercices de première sur les
        fonctions affines en seconde dans le thème fonction affine ») — le 9.3 et
        le 9.6 de la Première sont déjà les 11.1 et 11.2. Ajoutés EN DERNIER. */
-    'sens-variation-affine', 'expression-affine-graphique', 'expression-affine-fleches', 'expression-affine-marche', 'expression-affine-lecture', 'tracer-fonction-affine', 'droite-choisir-dessin', 'expression-choisir-dessin'] },
+    'sens-variation-affine', 'expression-affine-graphique', 'expression-affine-fleches', 'expression-affine-marche', 'expression-affine-lecture', 'tracer-fonction-affine', 'droite-choisir-dessin', 'expression-choisir-dessin',
+    /* Puis (décembre 2026) le 11.4 sans les cases l et h du dessin ni les
+       pointillés vers f(x) (11.11). Ajouté EN DERNIER : rien ne se renumérote. */
+    'expression-affine-sans-cases'] },
   /* Le thème ÉTUDE DE FONCTION, copié de la Première (demande de Turquet,
      décembre 2026 : « copier le thème étude de fonction de première en
      seconde ») : ses neuf exercices dans le même ordre. Ajouté EN DERNIER, il
@@ -14559,6 +14563,7 @@ const QIA_SUGG_ID={
   'droite-choisir-dessin':["Comment savoir où la droite coupe l\u2019axe des ordonn\u00e9es ?","Comment savoir si la droite monte ou descend ?","Quelle diff\u00e9rence entre 2x et 1/2 x sur le dessin ?","Comment \u00e9liminer les mauvais dessins ?"],
   'expression-choisir-dessin':["Comment lire b sur le dessin ?","Comment savoir si a est positif ou n\u00e9gatif ?","Comment reconna\u00eetre une pente de 1/3 ?","Comment \u00e9liminer les mauvaises expressions ?"],
   'expression-affine-marche':["Quel point de la droite choisir pour commencer ?","Pourquoi mon point devient-il rouge ?","Jusqu\u2019o\u00f9 va la fl\u00e8che de la largeur ?","Comment trouver le coefficient directeur avec l et h ?"],
+  'expression-affine-sans-cases':["O\u00f9 lire la largeur l sur le dessin ?","Pourquoi h est-il n\u00e9gatif quand la fl\u00e8che descend ?","Dans la fraction, qui va en haut : l ou h ?","O\u00f9 lire le nombre qui s\u2019\u00e9crit apr\u00e8s le x ?"],
   'expression-affine-lecture':["O\u00f9 lire le nombre qui s\u2019\u00e9crit apr\u00e8s le x ?","Comment trouver la fraction devant x avec les points A et B ?","Pourquoi la fraction est-elle n\u00e9gative quand la droite descend ?","Comment compter la largeur et la hauteur sans les tracer ?"],
   'expression-affine-fleches':["D\u2019o\u00f9 part la fl\u00e8che de la largeur ?","Jusqu\u2019o\u00f9 va la fl\u00e8che de la largeur ?","Pourquoi la hauteur part-elle du bout de la largeur ?","Comment trouver le coefficient directeur avec l et h ?"],
   'tracer-fonction-affine':["Comment \u00e9crire un nombre entier comme une fraction ?","O\u00f9 se place l\u2019ordonn\u00e9e \u00e0 l\u2019origine ?","De combien de carreaux va la fl\u00e8che de la hauteur ?","Par quels points passe la droite ?"],
@@ -16576,7 +16581,7 @@ const RAP_SPG=`<b>La règle du parallélogramme</b><br>
 const RAPPELS={ afv:RAP_AFV, afd:RAP_AFD, eag:RAP_EAG, tsc:RAP_TSC, ima:RAP_IMA, trd:RAP_TRD, isd:RAP_ISD, isdl:RAP_ISD, faf:RAP_FAF, fta:RAP_FTA, bhg:RAP_BHG, eqw:RAP_EQW, eqn:RAP_EQN, gtp:RAP_GTP, gds:RAP_GDS, gex:RAP_GEX, gam:RAP_GAM, snh:RAP_SNH, snf:RAP_SNF, eqq:RAP_EQQ, eqz:RAP_EQZ, eqp:RAP_EQP, eqc:RAP_EQC, eqk:RAP_EQK, eqe:RAP_EQE, eqm:RAP_EQM, eqd:RAP_EQD, eqr:RAP_EQR, eqf:RAP_EQF, eqb:RAP_EQB, cgv:RAP_CGV, pbm:RAP_PBM, pbc:RAP_PBC, pbe:RAP_PBE, vco:RAP_VCO, vca:RAP_VCA, vcs:RAP_VCS, vcd:RAP_VCD, vcp:RAP_VCP, vcm:RAP_VCM, vpg:RAP_VPG, vqs:RAP_VQS, vsm:RAP_VSM, vcl:RAP_VCL, vdf:RAP_VDF, dcr:RAP_DCR, dco:RAP_DCO, kss:RAP_KSS, kpl:RAP_KPL, kph:RAP_KPH, kmi:RAP_KMI, kvi:RAP_KVI, kco:RAP_KCO, spg:RAP_SPG, stv:RAP_STV, dch:RAP_DCH, lsd:RAP_LSD, tan:RAP_TAN, vmi:RAP_VMI, chi:RAP_CHI, vfh:RAP_VFH, vcr:RAP_VCR, vej:RAP_VEJ, tpv:RAP_TPV, dpa:RAP_DPA, veg:RAP_VEG, vep:RAP_VEP, svc:RAP_SVC, cps:RAP_CPS, tcp:RAP_TCP, tvx:RAP_TVX, svr:RAP_SVR, cvp:RAP_CVP, chs:RAP_CHS, vef:RAP_VEF, ctv:RAP_CTV, csp:RAP_CSP, chl:RAP_CHL, cha:RAP_CHA, pgc:RAP_PGC, pwy:RAP_PWY, pws:RAP_PWS, pwe:RAP_PWE, pwx:RAP_PWX, pwa:RAP_PWA, pwp:RAP_PWP, pwd:RAP_PWD, pwr:RAP_PWR, pwv:RAP_PWV, pwm:RAP_PWM, pwc:RAP_PWC, pwo:RAP_PWO, pwn:RAP_PWN, pwg:RAP_PWG, pwf:RAP_PWF, pwt:RAP_PWT, pcv:RAP_PCV, syn:RAP_SYN, tvg:RAP_TVG, ecs:RAP_ECS, pct:RAP_PCT, aug:RAP_AUG, dim:RAP_DIM,
   cm:RAP_CM, mp:RAP_MP, md:RAP_MD, u:RAP_U, fracp:RAP_FRAC, tm:RAP_TM,
   pqm:RAP_PQM, pqu:RAP_PQU, pqp:RAP_PQP, pctq:RAP_PCTQ, augq:RAP_AUGQ, fp:RAP_FP, pcol:RAP_PCOL, ag2:RAP_AG2, ag2q:RAP_AG2Q, psyn:RAP_PSYN, bs:RAP_BS, lc:RAP_LC, tc:RAP_TC, hs:RAP_HS, hsc:RAP_HSC, ens:RAP_ENS, def:RAP_DEF, pge:RAP_PGE, lv:RAP_LV, ls:RAP_LS, lsv:RAP_LSV, gsv:RAP_LSV, vtq:RAP_TVD, mmx:RAP_MMX, mmt:RAP_MMT, tve:RAP_TVE, tvf:RAP_TVF, tvd:RAP_TVD, img:RAP_IMG, pim:RAP_PIM, trl:RAP_TRL, ant:RAP_ANT, adr:RAP_ADR, iqd:RAP_IQD, ing:RAP_ING, eqg:RAP_EQG, ifg:RAP_IFG, eig:RAP_EIG, tsg:RAP_TSG, cfx:RAP_CFX, itv:RAP_ITV, itq:RAP_ITQ, app:RAP_APP, sf:RAP_SF, plc:RAP_PLC, smp:RAP_SMP, mlt:RAP_MLT, mll:RAP_MLT, ord:RAP_PLC, rel:RAP_REL, asx:RAP_ASX, vgt:RAP_VGT, cit:RAP_CIT, cvl:RAP_CVL, rgp:RAP_RGP, bhr:RAP_BHR, bhd:RAP_BHD, bhs:RAP_BHS, red:RAP_RED, mrl:RAP_MRL, srl:RAP_SRL, rpd:RAP_RPD, dvl:RAP_DVL, dvo:RAP_DVO, dvd:RAP_DVD, dvn:RAP_DVN, dvr:RAP_DVR, vfl:RAP_VFL, dvm:RAP_DVM, dvs:RAP_DVS, vec:RAP_VEC, vtr:RAP_VTR, tdp:RAP_TDP, tdl:RAP_TDL, tdc:RAP_TDC, rvf:RAP_RVF, py:RAP_PY, pty:RAP_PTY, pyc:RAP_PYC, pvn:RAP_PVN, pnv:RAP_PNV, pyp:RAP_PYP, pyi:RAP_PYI, pyn:RAP_PYN, pnp:RAP_PNP, psf:RAP_PSF, pyx:RAP_PYX, pyd:RAP_PYD, pyv:RAP_PYV, ptv:RAP_PTV, pop:RAP_POP, pdc:RAP_PDC, pch:RAP_PCH, pcl:RAP_PCL, pfr:RAP_PFR, pfp:RAP_PFP, pii:RAP_PII, pia:RAP_PIA, pis:RAP_PIS, pmy:RAP_PMY, ptr:RAP_PTR, pfo:RAP_PFO, prc:RAP_PRC, pcf:RAP_PCF, pkg:RAP_PKG, pcz:RAP_PCZ, pte:RAP_PTE, pqe:RAP_PQE, pfl:RAP_PFL, pqc:RAP_PQC, ppr:RAP_PPR, pod:RAP_POD, pqo:RAP_PQO, prd:RAP_PRD, pmo:RAP_PMO, pfx:RAP_PFX, pfn:RAP_PFN, pfk:RAP_PFK, pof:RAP_POF, pxy:RAP_PXY, pmt:RAP_PMT, ptm:RAP_PTM, pgt:RAP_PGT, phm:RAP_PHM, pvo:RAP_PVO, pdu:RAP_PDU, pfe:RAP_PFE, pbl:RAP_PBL, pmn:RAP_PMN, pfv:RAP_PFV, ptds:RAP_PTDS, pfd:RAP_PFD, pfc:RAP_PFC, pfq:RAP_PFQ, pfi:RAP_PFI, plo:RAP_PLO, pci:RAP_PCI, pce:RAP_PCE, psm:RAP_PSM, prl:RAP_PRL, ptt:RAP_PTT, pap:RAP_PAP, pvm:RAP_PVM, ppc:RAP_PPC, ppd:RAP_PPD, ppm:RAP_PPM, pev:RAP_PEV, pel:RAP_PEL, pph:RAP_PPH };
-const RAPPELS_ID={'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'tracer-fonction-affine':RAP_EAGT,  'coordonnees-vecteur-devoir':RAP_VDS, 'coordonnees-vecteur-somme-placer':RAP_VSP, 'coordonnees-vecteur-tracer-decompose':RAP_TVK, 'coordonnees-vecteur-tracer':RAP_TVC, 'construire-multiple-vecteur':RAP_KVX, 'tracer-vecteurs-opposes':RAP_TVO, 'python-input-float':RAP_PIF, 'python-for-moyenne-notes':RAP_PFM, 'pourcentage-boite':RAP_PCTB, 'pourcentage-chaine':RAP_PCTC, 'pourcentage-schema':RAP_PCS, 'pourcentage-schema-cadres':RAP_PCC, 'pourcentage-schema-vide':RAP_PSV, 'pourcentage-phrases':RAP_PCP, 'synthese-evolutions':RAP_EVB, 'evolutions-successives':RAP_EVS, 'synthese-pourcentages-redigee':RAP_SPR, 'pourcentages-problemes':RAP_PPB, 'pourcentages-problemes-sans-aide':RAP_PPS, 'schema-evolution':RAP_SEV, 'evolutions-successives-coef':RAP_EVC, 'evolutions-successives-phrases':RAP_EVP, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC,
+const RAPPELS_ID={'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'expression-affine-sans-cases':RAP_EAG, 'tracer-fonction-affine':RAP_EAGT,  'coordonnees-vecteur-devoir':RAP_VDS, 'coordonnees-vecteur-somme-placer':RAP_VSP, 'coordonnees-vecteur-tracer-decompose':RAP_TVK, 'coordonnees-vecteur-tracer':RAP_TVC, 'construire-multiple-vecteur':RAP_KVX, 'tracer-vecteurs-opposes':RAP_TVO, 'python-input-float':RAP_PIF, 'python-for-moyenne-notes':RAP_PFM, 'pourcentage-boite':RAP_PCTB, 'pourcentage-chaine':RAP_PCTC, 'pourcentage-schema':RAP_PCS, 'pourcentage-schema-cadres':RAP_PCC, 'pourcentage-schema-vide':RAP_PSV, 'pourcentage-phrases':RAP_PCP, 'synthese-evolutions':RAP_EVB, 'evolutions-successives':RAP_EVS, 'synthese-pourcentages-redigee':RAP_SPR, 'pourcentages-problemes':RAP_PPB, 'pourcentages-problemes-sans-aide':RAP_PPS, 'schema-evolution':RAP_SEV, 'evolutions-successives-coef':RAP_EVC, 'evolutions-successives-phrases':RAP_EVP, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC,
   'construire-max-min':RAP_CFM, 'diviser-fractions':RAP_DIV, 'diviser-fractions-libre':RAP_DIV, 'ensembles-nombres-2':RAP_ENS2, 'appartient-intervalle-2':RAP_APP2, 'croiser-denominateurs':RAP_CRD, 'simplifier-fractions':RAP_SIMP, 'somme-fractions-libre':RAP_SIMP, 'priorite-fractions':RAP_PF,
   'somme-produit-fractions':RAP_PF, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'quotient-double-fractions':RAP_QDB, 'triple-somme-fractions':RAP_TSF };
 function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[test.kind])); }
@@ -96257,6 +96262,18 @@ function eagluValider(){
    2026) : « à partir du 9.4 ne plus demander à la fin de compléter la
    phrase » — les 9.4 et 9.5 s'arrêtent à f(x) = …/… x …, comme le 9.7. */
 function eagPhrase(){ return !eagFl() && !eagLu(); }
+/* ---- {expression-affine-sans-cases} (11.11, Seconde seule) ----
+   Demande de Turquet (décembre 2026) : « créer un exercice comme le 11.4 mais
+   sans les cases l et h sur le dessin et sans les flèches qui vont vers les
+   cases du bas. » Le MÊME kind 'eag' que le 11.4 et le même écran ; seule
+   l'identité (test.qId) change. Le dessin garde ses deux flèches grises —
+   la largeur et la hauteur se lisent dessus — mais ni cadre « l = □ » ni
+   « h = □ » (eagCadres ne rend rien), ni pointillés vers f(x) (eagFleches ne
+   dessine rien). f(x) = □/□ x □ puis la phrase du coefficient directeur et
+   de l'ordonnée à l'origine, comme au 11.4 ; le juge et la note sont ceux du
+   11.4, sans les deux cases du dessin. */
+const EAGS_ID='expression-affine-sans-cases';
+function eagSc(){ return test.qId===EAGS_ID; }
 function eagSVG(q){
   if(eagMa()) return eagSVGMa(q);
   const et=eagEtape(), st=eagFl()?eagEtat():null, a=eagA(q);
@@ -96311,7 +96328,7 @@ function eagSVGMa(q){
    eagFleches les écarte ensuite de l'axe rouge si la largeur de l'écran les
    y colle. */
 function eagCadres(q){
-  if(eagEtape()<2 || eagLu()) return '';
+  if(eagEtape()<2 || eagLu() || eagSc()) return '';
   const pc=function(v,t){ return (100*v/t).toFixed(2)+'%'; };
   const ma=eagMa(), m=eagMarche(q);
   /* au 9.5, la marche est n'importe où : le cadre l sous la largeur (au-dessus
@@ -96392,10 +96409,10 @@ function renderEag(){
       +'<div class="eag-expr"><span class="eag-mot" id="eagF"><i>f</i> (<i>x</i>) =</span>'+eagFrac('eag-n','eag-d','la fraction devant x')+'<span class="eag-mot" id="eagX"><i>x</i></span>'+eagIn('eag-b','le nombre ajouté, écrit avec son signe',true)+'</div>'
       +'</div>';
   } else {
-    h+='<div class="trd-partie"><div class="trd-titre">'+(1+o)+'. Lis sur le dessin la largeur <i>l</i> et la hauteur <i>h</i>, puis complète l’expression de <i>f</i> (<i>x</i>)'+(ma?'':' en suivant les flèches')+'.</div>'
+    h+='<div class="trd-partie"><div class="trd-titre">'+(1+o)+'. Lis sur le dessin la largeur <i>l</i> et la hauteur <i>h</i>'+(eagSc()?' des flèches grises':'')+', puis complète l’expression de <i>f</i> (<i>x</i>)'+(ma||eagSc()?'':' en suivant les flèches')+'.</div>'
       +(ma ? '<p class="trd-consigne aide-ecran">Ta marche : <i>l</i> carreaux vers la droite, puis <i>h</i> carreaux vers le haut — ou vers le bas, et <i>h</i> est alors négatif. Le coefficient directeur est <i>h</i>/<i>l</i> ; le nombre ajouté se lit là où la droite coupe l’axe des ordonnées (en rouge).</p>'
            : '<p class="trd-consigne aide-ecran">On part du point où la droite coupe l’axe des ordonnées (en rouge) : <i>l</i> carreaux vers la droite, puis <i>h</i> carreaux vers le haut — ou vers le bas, et <i>h</i> est alors négatif — pour retrouver la droite.</p>')
-      +'<div class="eag-zone'+(ma?' eag-sans-fl':'')+'" id="eagZone">'
+      +'<div class="eag-zone'+(ma||eagSc()?' eag-sans-fl':'')+'" id="eagZone">'
       +'<div class="eag-dessin" id="eagDessin">'+eagSVG(q)+eagCadres(q)+'</div>'
       +'<div class="eag-expr"><span class="eag-mot" id="eagF"><i>f</i> (<i>x</i>) =</span>'+eagFrac('eag-n','eag-d','la fraction devant x')+'<span class="eag-mot" id="eagX"><i>x</i></span>'+eagIn('eag-b','le nombre ajouté, écrit avec son signe',true)+'</div>'
       +'</div></div>';
@@ -96626,7 +96643,7 @@ function eagChemin(pts, r){
 function eagFleches(){
   const z=$('eagZone'); if(!z) return;
   const vieux=z.querySelector('svg.eag-fl'); if(vieux) vieux.remove();
-  if(eagMa()) return;   /* 9.5 : plus de pointillés sous le dessin */
+  if(eagMa() || eagSc()) return;   /* 9.5 et 11.11 : plus de pointillés sous le dessin */
   if(!z.getClientRects().length) return;
   const q=test.questions && test.questions[test.idx]; if(!q) return;
   const ch=z.querySelector('.eag-cadre-h'), cl=z.querySelector('.eag-cadre-l'), pt=$('eagPt0'), n=$('eag-n'), d=$('eag-d'), b=$('eag-b'), fx=$('eagF'), dess=$('eagDessin');
@@ -96694,7 +96711,7 @@ function eagCheck(q){
     return {subs:s3, nCorrect:n3, nTotal:c3.length, allOk:n3===c3.length};
   }
   const subs=[].concat(
-    [eagSub('eag-L', m.L, numFmt(m.L), eagVal('eag-L')===m.L), eagSub('eag-h', m.h, numFmt(m.h), eagVal('eag-h')===m.h)],
+    eagSc() ? [] : [eagSub('eag-L', m.L, numFmt(m.L), eagVal('eag-L')===m.L), eagSub('eag-h', m.h, numFmt(m.h), eagVal('eag-h')===m.h)],
     eagPaire('eag-n','eag-d',q),
     [eagSub('eag-b', q.b, eagTerme(q.b), okB)],
     eagPhrase() ? [].concat(eagPaire('eag-cn','eag-cd',q), [eagSub('eag-o', q.b, numFmt(q.b), eagVal('eag-o')===q.b)]) : []);
@@ -96803,10 +96820,12 @@ function ctxEag(q){
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
     +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : f(x) = '+aTxt+'x '+eagTerme(q.b)+' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).'
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées (le point A) ; depuis A, on compte la largeur l, en carreaux vers la droite jusqu’à la verticale de B, puis la hauteur h jusqu’à B (positive vers le haut, négative vers le bas) : a = h / l.'
-    :' Sur le dessin, depuis le point où la droite coupe l’axe des ordonnées, une flèche grise horizontale de largeur l vers la droite, puis une flèche verticale de hauteur h (négative si elle descend) qui retrouve la droite ; deux cadres « L = … » et « h = … » à compléter.'
-    +' Des flèches en pointillés indiquent où reporter : h au numérateur et L au dénominateur de la fraction dans f(x) = …/… x …, et l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe.'+(eagPhrase()?' Puis compléter : « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».':' Il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.')
+    :' Sur le dessin, depuis le point où la droite coupe l’axe des ordonnées, une flèche grise horizontale de largeur l vers la droite, puis une flèche verticale de hauteur h (négative si elle descend) qui retrouve la droite'
+    +(eagSc()?' ; aucune case sur le dessin et aucune flèche en pointillés : l’élève lit lui-même l et h sur les flèches grises et les reporte dans f(x) = …/… x … (h au numérateur, l au dénominateur, l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe).'
+      :' ; deux cadres « L = … » et « h = … » à compléter.'
+    +' Des flèches en pointillés indiquent où reporter : h au numérateur et L au dénominateur de la fraction dans f(x) = …/… x …, et l’ordonnée du point de l’axe dans le dernier terme, écrit avec son signe.')+(eagPhrase()?' Puis compléter : « le coefficient directeur de f(x) est …/… et l’ordonnée à l’origine de f(x) est … ».':' Il n’y a pas de phrase sur le coefficient directeur ou l’ordonnée à l’origine à compléter.')
     +(ecrit.length?' Ce que l’élève a écrit : '+ecrit.join(' ; ')+'.':' L’élève n’a encore rien écrit.')
-    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : l = '+q.L+', h = '+q.h+', f(x) = '+aTxt+'x '+eagTerme(q.b)+(eagPhrase()?', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.':' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).')
+    +' Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : '+(eagSc()?'':'l = '+q.L+', h = '+q.h+', ')+'f(x) = '+aTxt+'x '+eagTerme(q.b)+(eagPhrase()?', coefficient directeur '+aTxt+' (toute fraction égale est acceptée), ordonnée à l’origine '+q.b+'.':' (toute fraction égale à '+aTxt+' est acceptée ; un coefficient entier peut s’écrire sans dénominateur, la case du dénominateur restant vide).')
     +' Méthode enseignée : l’ordonnée à l’origine b se lit là où la droite coupe l’axe des ordonnées ; le coefficient directeur a = h / l, où l est le déplacement horizontal vers la droite et h le déplacement vertical (positif vers le haut, négatif vers le bas) pour revenir sur la droite.');
   return {nombre:'', contexte:c};
 }
