@@ -23170,7 +23170,7 @@ if(require.main === module) (async () => {
           R.fin3 = await etat();
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
-        verifier('au 11.11, l\'expression de l\'énoncé montre sa fraction empilée devant les deux cases', /^f \(x\) = −?\d+\d x [+−] \d+ =/.test(R.expr || ''), R.expr || '(rien)');
+        verifier('au 11.11, l\'expression de l\'énoncé montre sa fraction empilée devant les deux cases', /^f \(x\) = −?\d\d+ ?x [+−] \d+ =/.test(R.expr || ''), R.expr || '(rien)');
         verifier('au 11.11, un numérateur au signe faux rougit, nomme le signe et reste à la fraction',
           R.signe && R.signe.etape === 0 && R.signe.rouge && /signe/.test(R.signe.consigne), dit);
         verifier('au 11.11, une fraction égale dont la marche sort du dessin est refusée, avec sa raison',
