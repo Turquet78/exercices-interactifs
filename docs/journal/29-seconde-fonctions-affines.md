@@ -208,3 +208,28 @@ les indices du juge des flèches (`eagJugeFleche`, propre au 11.5), le rappel
 `RAP_EAGF`, le contexte envoyé au modèle (qui lui dit de ne pas les appeler
 A et B). Le 11.7 (`expression-affine-lecture`) garde ses noms : on y lit
 les coordonnées de A et de B.
+
+## 11.11 — {expression-affine-sans-cases} : le 11.4 sans les cases l et h, sans pointillés
+
+Demande de Turquet (décembre 2026) : « en seconde créer un exercice comme le
+11.4 mais sans les cases l et h sur le dessin et sans les flèches qui vont
+vers les cases du bas. » Seconde seule ; ajouté EN DERNIER au thème 11, rien
+ne se renumérote.
+
+**Le même moteur.** Le kind `eag` et l'écran `#scr-eag` du 11.4 ; l'identité
+vit sur `test.qId` (`EAGS_ID`, `eagSc()`). Le dessin garde la droite, l'axe
+rouge et les deux flèches grises — la largeur et la hauteur s'y lisent —, mais
+`eagCadres` ne rend aucun cadre « l = □ » / « h = □ » et `eagFleches` ne trace
+aucun pointillé (la zone prend `eag-sans-fl`, comme au 11.6). Restent
+f(x) = □/□ x □ et la phrase du coefficient directeur et de l'ordonnée à
+l'origine, comme au 11.4.
+
+**Le juge et la note** sont ceux du 11.4 sans les deux cases du dessin
+(`eagCheck` ne les compte pas) : six cases, la fraction jugée en paire, le
+terme constant avec son signe. Rappel : celui du 11.4 (`RAP_EAG`). Le contexte
+du modèle dit qu'il n'y a ni case sur le dessin ni pointillé, et ne cite plus
+l et h parmi les réponses secrètes.
+
+**Exécuté.** L'écran ouvert dans Chromium à 1280 et 390 px : numéro 11.11,
+aucun `.eag-cadre`, aucun `svg.eag-fl`, six cases ; une copie juste vérifiée
+en entraînement : six cases bleues, aucune rouge, la question comptée.
