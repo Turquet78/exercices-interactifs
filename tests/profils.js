@@ -373,7 +373,8 @@ module.exports = {
     fractionsIrreductibles: { sans: {
       'fractions-decimales': 'une fraction décimale (30/100) est le sujet même : la rendre irréductible la ferait sortir des puissances de 10',
       'fraction-pourcentage': 'aucune opération entre fractions : on colorie une fraction pour lire un pourcentage',
-      'ecriture-decimale-fractions': 'une somme de fractions DÉCIMALES (4/100, 32/1000) : les réduire les ferait sortir des puissances de 10, comme au 1.6'
+      'ecriture-decimale-fractions': 'une somme de fractions DÉCIMALES (4/100, 32/1000) : les réduire les ferait sortir des puissances de 10, comme au 1.6',
+      'expression-affine-fractions': 'aucune opération entre fractions : on lit un coefficient directeur h/l sur une droite (h et l premiers entre eux par construction, EAGX_FRAC), ou 0'
     } },
     /* Le dépôt de cours en PDF : la table où vivent ses métadonnées, à côté
        des devoirs et des réglages. Un niveau qui n'aurait pas ce dépôt le dit
