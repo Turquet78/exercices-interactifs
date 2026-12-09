@@ -989,6 +989,8 @@
   #scr-lbr .dexp2-line.ok,#scr-lbr .dexp2-line.bad{border-radius:8px;padding-left:8px;border-left-width:4px;border-left-style:solid}
   #scr-lbr .dexp2-line.ok{background-color:#EAF0FF;border-left-color:var(--blue)}
   #scr-lbr .dexp2-line.bad{background-color:var(--red-soft);border-left-color:var(--red)}
+  #scr-lbr .dexp2-line.lbr-suite{border-radius:8px;padding-left:8px;border-left:4px solid #ea580c;background-color:#fff7ed}
+  #scr-lbr .dexp2-line.lbr-suite,#scr-lbr .dexp2-line.lbr-suite math-field{color:#c2410c}
   #scr-lbr .lbr-cor{display:block;margin:2px 0 10px;padding:6px 12px;border:2px dashed var(--green);border-radius:8px;background:#E9F7F0;color:var(--green);line-height:1.7}
   #scr-lbr .lbr-meth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
   #scr-lbr .lbr-meth-btn{font:inherit;padding:4px 14px;border:2px solid var(--blue,#2563eb);border-radius:999px;background:#fff;color:var(--blue-dark,#1e3a8a);cursor:pointer;font-weight:700}
@@ -3411,6 +3413,16 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   .syn-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid #5B2BB5;padding-bottom:10px;margin-bottom:16px}
   .syn-tete h2{margin:0;font-family:"Fredoka";font-weight:700;font-size:1.45rem;color:#3A1D7A;flex:1 1 auto}
   .syn-tete h2 small{display:block;font-family:'Nunito';font-weight:600;font-size:.9rem;color:var(--ink-soft)}
+  .syn-pdf{font-family:"Fredoka";font-weight:600;font-size:.95rem;background:#fff;color:#5B2BB5;border:2px solid #5B2BB5;border-radius:999px;padding:5px 14px;cursor:pointer;white-space:nowrap}
+  .syn-pdf:hover,.syn-pdf:focus-visible{background:#F3EEFF}
+  .syn-pdf:disabled{opacity:.7;cursor:progress}
+  .lbs-actions{display:inline-flex;align-items:center;gap:8px;flex:none}
+  .syn-pdf-doc{width:100%;box-sizing:border-box;background:#fff;color:var(--ink);font-family:'Nunito',sans-serif}
+  .syn-pdf-doc .syn-page{box-shadow:none;border-radius:0;max-width:none;padding:6px 4px 10px}
+  .syn-pdf-doc.lbs-pdf{padding:0 18px 10px;font-size:1rem;line-height:1.5}
+  .syn-pdf-doc .lbs-tete{position:static;margin:0;padding:10px 0;cursor:auto}
+  .syn-pdf-doc .lbs-tete h2::before{content:none}
+  .syn-pdf-doc .syn-f{box-shadow:none;border:1px solid #E3E7F0}
   .syn-fermer{font-family:"Fredoka";font-weight:600;font-size:1rem;background:#5B2BB5;color:#fff;border:none;border-radius:999px;padding:7px 16px;cursor:pointer}
   .syn-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .syn-bloc{border-radius:14px;padding:12px 16px 14px;border:2px solid;background:#fff}
@@ -5519,7 +5531,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=602;
+const APP_VERSION=604;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -23251,7 +23263,7 @@ function lnwCible(m, A){
   const t=lnwTete(m);
   if(t==='') return {k:'vide'};
   if(/^[Mm](_?\{?\d\}?)?$/.test(t)) return {k:'nom'};
-  if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp, termes:[x=>A.a/(A.a*x+A.b), x=>A.sg*x/A.Q]};
+  if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp, termes:A.termesFp||[x=>A.a/(A.a*x+A.b), x=>A.sg*x/A.Q]};
   if(/^f\(x\)$/.test(t)) return {k:'f', fn:A.f};
   if(A.aux){
     if(/^u\(x\)$/.test(t)) return {k:'aux', fn:A.aux.u};
@@ -23827,7 +23839,7 @@ function lnwMontrerRem(id, html){ const r=$(id); if(!r) return; r.classList.remo
 function lnwPeindreFeuille(cle, J, fin){
   const el=$('lnwSheet-'+cle); if(!el) return;
   lnwDecolorer(cle);
-  const q=test.questions[test.idx], A=q?lncAns(q):null;
+  const q=test.questions[test.idx], A=q?lnwA(q):null;
   J.R.forEach(r=>{ if(!r.L) return; r.L.line.classList.remove('ok','bad','lnw-suite','lnw-marque');
     if(r.etat==='ok'){ r.L.line.classList.add('ok'); return; }
     if(r.etat!=='bad' && r.etat!=='suite') return;
@@ -24094,9 +24106,9 @@ function lnwIndice(cle){
    celle qu'on écrit n'est pas validée ») ; une frappe efface tout (lnwDecolorer).
    Pas en évaluation : elle reste à l'aveugle. */
 function lnwMarquerFautes(cle){
-  if(currentMode==='eval' || test.locked || test.kind!=='lnw' || (cle!=='p1' && cle!=='p3') || !test.questions || !test.questions[test.idx]) return;
+  if(currentMode==='eval' || test.locked || !lnwKind() || (cle!=='p1' && cle!=='p3') || !test.questions || !test.questions[test.idx]) return;
   const el=$('lnwSheet-'+cle); if(!el) return;
-  const A=lncAns(test.questions[test.idx]);
+  const A=lnwA(test.questions[test.idx]);
   let J; try{ J=cle==='p1'?lnwJugerP1(A):lnwJugerP3(A); }catch(e){ return; }
   const actif=document.activeElement;
   lnwDecolorer(cle);
@@ -24194,6 +24206,8 @@ function lnvAns(q){
   const A={ fam:'k', q:q, B:B, a:a, b:b, t:t, E:E, f:B.f,
     N:x=>a*t-a*Math.log(x),
     fp:x=>x>0?(a*t-a*Math.log(x))/(x*x):NaN,
+    /* les termes de f′(x) écrite en somme : at/x² et −a ln x/x² (lnwMarquer, 9.1.8, v603) */
+    termesFp:[x=>a*t/(x*x), x=>-a*Math.log(x)/(x*x)],
     ex:[{x:E, t:B.ext}],
     pts:[0.23,0.61,1.7,3.3,5.9],
     aux:{u:x=>a*Math.log(x)+b, up:x=>a/x, v:x=>x, vp:x=>1},
@@ -30055,6 +30069,7 @@ function synLnHTML(){
   const ex='e<sup><i>x</i></sup>';
   let h='<div class="syn-page" role="dialog" aria-modal="true" aria-labelledby="synLnTitre">'
     +'<div class="syn-tete"><h2 id="synLnTitre">Synthèse — le logarithme népérien<small>Tout ce qu’il faut savoir pour les exercices du thème 9</small></h2>'
+    +'<button type="button" class="syn-pdf" onclick="synPdfTelecharger(this,\'ln\')">⬇️ Télécharger en PDF</button>'
     +'<button type="button" class="syn-fermer" onclick="fermerSynLn()">✕ Fermer</button></div>'
     +'<div class="syn-grille">';
   /* 1. les propriétés algébriques */
@@ -30114,6 +30129,53 @@ function ouvrirSynLn(){
   }
   ov.hidden=false; ov.scrollTop=0;
   const b=ov.querySelector('.syn-fermer'); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
+}
+/* « ⬇️ Télécharger en PDF » dans la fenêtre de chaque synthèse (logarithme
+   népérien, loi binomiale) — demande de Turquet, décembre 2026 : « un bouton pour
+   la télécharger en PDF, pour les élèves qui le souhaitent ». Un VRAI fichier
+   (html2pdf.js : html2canvas + jsPDF), pas la boîte d'impression : sur tablette,
+   « Imprimer → Enregistrer en PDF » est un chemin que l'élève ne trouve pas.
+   La bibliothèque (~1 Mo) ne se charge qu'au premier clic, à une version exacte
+   (règle du CDN). La fiche est reconstruite à part (synLnHTML/lbsHTML), à
+   largeur fixe et sans ses boutons : la fenêtre ouverte, elle, défile et se
+   coupe ; un bloc coloré ne se coupe pas entre deux pages. Sans réseau, le
+   bouton le dit — rien d'autre ne bouge. */
+const SYN_PDF_LIB='https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js';
+let synPdfChargement=null;
+function synPdfCharger(){
+  if(window.html2pdf) return Promise.resolve(window.html2pdf);
+  if(!synPdfChargement) synPdfChargement=new Promise(function(ok,ko){
+    const sc=document.createElement('script'); sc.src=SYN_PDF_LIB; sc.async=true;
+    sc.onload=function(){ window.html2pdf?ok(window.html2pdf):ko(new Error('html2pdf absent')); };
+    sc.onerror=function(){ synPdfChargement=null; sc.remove(); ko(new Error('chargement impossible')); };
+    document.head.appendChild(sc);
+  });
+  return synPdfChargement;
+}
+const SYN_PDF={
+  ln:{ fichier:'synthese-logarithme-neperien.pdf', html:function(){ return synLnHTML(); }, cls:'syn-pdf-ln' },
+  binom:{ fichier:'synthese-loi-binomiale.pdf', html:function(){ return lbsHTML(); }, cls:'lbs-pdf' }
+};
+function synPdfTelecharger(btn, quoi){
+  const def=SYN_PDF[quoi]; if(!def || (btn && btn.disabled)) return;
+  const texte=btn?btn.textContent:'';
+  const etat=function(t){ if(btn) btn.textContent=t; };
+  if(btn) btn.disabled=true; etat('⏳ Préparation du PDF…');
+  const fin=function(t){ etat(t); setTimeout(function(){ if(btn){ btn.textContent=texte; btn.disabled=false; } }, t===texte?0:3500); };
+  synPdfCharger().then(function(h2p){
+    const el=document.createElement('div'); el.className='syn-pdf-doc '+def.cls; el.innerHTML=def.html();
+    el.querySelectorAll('button, .syn-pdf-sans').forEach(function(b){ b.remove(); });
+    el.querySelectorAll('[role="dialog"]').forEach(function(d){ d.removeAttribute('role'); d.removeAttribute('aria-modal'); });
+    return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
+      return h2p().set({
+        margin:[8,8,10,8], filename:def.fichier,
+        image:{type:'jpeg', quality:0.95},
+        html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:1024, scrollX:0, scrollY:0},
+        jsPDF:{unit:'mm', format:'a4', orientation:'portrait'},
+        pagebreak:{mode:['css','legacy'], avoid:['.syn-bloc','.lbs-bloc','.syn-ligne','tr']}
+      }).from(el).save();
+    });
+  }).then(function(){ fin(texte); }, function(e){ try{ console.warn('PDF de la synthèse :', e); }catch(_){} fin('⚠️ PDF impossible (connexion ?)'); });
 }
 function fermerSynLn(){ const ov=document.getElementById('synLn'); if(ov) ov.hidden=true; }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') fermerSynLn(); });
@@ -40276,7 +40338,7 @@ function lbrPhrase(l){ return (String(l).match(/[A-Za-zÀ-ÿ]{2,}/g)||[]).length
 const LBR_Q=['a','b','c','d','e','f','ga','gb','gc'];
 function lbrLignes(key){
   const F=lbrFeuilles[key]; if(!F) return [];
-  return F.lignes.map(function(L){ let lx=''; try{ lx=String(L.mf.getValue()); }catch(e){} return {L:L, lx:lx, t:lbrPlain(lx)}; });
+  return F.lignes.map(function(L){ const lx=lnwValSans(L.mf); return {L:L, lx:lx, t:lbrPlain(lx)}; });
 }
 function lbrTexte(key){ return lbrLignes(key).map(function(x){ return x.t; }).filter(Boolean); }
 /* b, c, d : la probabilité d'un événement, au millième */
@@ -40300,14 +40362,14 @@ function lbrJugeProba(lignes, q, cib){
   }); });
   let finOk=false;
   if(!bon) rem.push(fauxEv ? cib.remEvt : 'écris la probabilité que tu calcules avec X : « P(X … '+cib.k+') ≈ … »');
-  if(fauxComp) rem.push('le contraire de « X ≥ '+cib.k+' » est « X ≤ '+(cib.k-1)+' » : P(X ≥ '+cib.k+') = 1 − P(X ≤ '+(cib.k-1)+')');
+  if(fauxComp) rem.push('ton événement contraire n’est pas le bon : le contraire de « X ≥ '+cib.k+' » regroupe les valeurs de 0 jusqu’à l’entier juste AVANT '+cib.k);
   if(etapeFausse) rem.push('une étape de ton calcul ne donne pas cette probabilité : vérifie « '+etapeFausse.replace(/\*/g,' × ').replace(/\./g,',')+' »');
   if(fin===null) rem.push('donne la valeur de la probabilité, arrondie au millième (3 chiffres après la virgule)');
   else {
     const J=lbiJugeArr(fin, cib.v, 3);
     finOk=!!J.ok;
     if(J.rem) rem.push(J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,''));
-    else if(!finOk){ const v=parseFloat(fin), a=(cib.alts||[]).find(function(x){ return Math.abs(v-x.v)<6e-4; }); if(a) rem.push(a.rem); }
+    else if(!finOk && !fauxComp){ const v=parseFloat(fin), a=(cib.alts||[]).find(function(x){ return Math.abs(v-x.v)<6e-4; }); if(a) rem.push(a.rem); }
   }
   const ok=bon && !fauxEv && !fauxComp && !etapeFausse && finOk;
   return {ok:ok, rem:ok ? '' : (rem.length ? 'Il manque une précision — '+rem.join(' ; ')+'.' : '')};
@@ -40325,7 +40387,7 @@ function lbrJugeCalcul(lignes, q, nom, val, interp){
   if(chaine===null) lignes.forEach(function(l){ if(chaine===null && !lbrPhrase(l) && /=/.test(l) && /\d/.test(l)) chaine=l.replace(/\s+/g,''); });
   let calcOk=false;
   if(chaine===null) rem.push('écris le calcul : '+nom+' = … = …, avec au moins une étape');
-  else { const J=lbiJugeCalc(chaine, val, nom); calcOk=!!J.ok; if(J.rem) rem.push(J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,'')); }
+  else { const J=lbiJugeCalc(chaine, val, nom); calcOk=!!J.ok; if(J.rem) rem.push(J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,'')); else if(!calcOk) rem.push('une étape de ton calcul ne donne pas '+nom+' : revois la formule et les valeurs de n et p que tu y mets'); }
   let phOk=true;
   if(interp){
     const ph=lignes.filter(lbrPhrase).join(' ');
@@ -40387,7 +40449,7 @@ function lbrEtapeDe(m){
 }
 function lbrJugeGC(lignes, q){
   const V=lbiValeurs(q), C=LBI_CTX[q.ci], cible=function(n){ return 1-Math.pow(V.r,n)>=V.s-1e-12; };
-  const R={vide:!lignes.length, lignes:[], etape:0, concl:false, rem:[], ok:false};
+  const R={vide:!lignes.length, lignes:[], ens:[], etape:0, concl:false, rem:[], ok:false};
   if(R.vide) return R;
   const ensemble=function(g, d, o, v){
     const t=[];
@@ -40440,11 +40502,11 @@ function lbrJugeGC(lignes, q){
           const f=function(t){ const vv={}; vv[v]=t; return lbrEval(g,vv)-lbrEval(d,vv); };
           const ok=f(V.X-0.01)*f(V.X+0.01)<0;
           if(lbrPur(d) && Number.isInteger(+d) && /^[nx]$/.test(g)){ const ok2=+d===V.N; marque(ok2, ok2 ? '' : 'vérifie ta conclusion : n est un entier, le premier qui convient'); if(ok2) R.concl=true; continue; }
-          marque(ok, ok ? '' : 'l’équation « '+p.replace(/\*/g,' × ').replace(/\./g,',')+' » n’a pas la bonne solution : P(X ≥ 1) = 1 − (1 − p)ⁿ'); if(ok) R.etape=Math.max(R.etape, 1);
+          marque(ok, ok ? '' : 'l’équation « '+p.replace(/\*/g,' × ').replace(/\./g,',')+' » n’a pas la bonne solution : pars de ton expression de P(X ≥ 1) (question b))'); if(ok) R.etape=Math.max(R.etape, 1);
           continue;
         }
         const E=ensemble(g, d, o, v); if(!E) continue;
-        let juste=true, envers=true;
+        let juste=true, envers=true, suiteE=false;
         for(let n=1;n<=LBR_NMAX;n++){ if(E[n-1]!==cible(n)) juste=false; if(E[n-1]===cible(n)) envers=false; }
         if(juste){
           marque(true);
@@ -40452,7 +40514,9 @@ function lbrJugeGC(lignes, q){
           R.etape=Math.max(R.etape, et);
           if(et===6 && lbrPur(gv ? d : g) && Number.isInteger(+(gv ? d : g)) && +(gv ? d : g)===V.N && (o==='≥' || o==='>')) R.concl=true;
           if(et===6 && (o==='>' ) && +(gv ? d : g)===V.N-1) R.concl=true;
-        } else marque(false, envers ? 'la ligne « '+lbrAffiche(p)+' » a le mauvais sens : quand on multiplie ou divise par un nombre NÉGATIF (−1, ou ln('+lbiNb(V.r)+') < 0), l’inégalité change de sens'
+        } else { const ee=E.map(function(b){ return b?1:0; }).join(''); suiteE=R.ens.some(function(x, j){ return j<li && x===ee; }); R.ens[li]=ee; }
+        /* une ligne qui garde les solutions d'une ligne fausse d'avant en DÉCOULE : sa remarque serait une seconde faute */
+        if(!juste) marque(false, suiteE ? '' : envers ? 'la ligne « '+lbrAffiche(p)+' » a le mauvais sens : quand on multiplie ou divise par un nombre NÉGATIF (−1, ou ln('+lbiNb(V.r)+') < 0), l’inégalité change de sens'
           : 'la ligne « '+lbrAffiche(p)+' » n’est pas équivalente à l’inéquation de départ : vérifie-la');
       }
     });
@@ -40476,8 +40540,8 @@ function lbrIndiceTexte(q){
   if(Array.isArray(R.lignes) && R.lignes.some(function(e){ return e===false; })) return 'Corrige d’abord la ligne en rouge (relis la remarque sous la feuille).';
   if(R.concl) return 'Ta rédaction est complète : vérifie-la.';
   const e=R.etape;
-  if(e<1) return 'Étape 1 — traduis la condition avec la question b) : P(X ≥ 1) ≥ '+lbiNb(V.s)+' s’écrit 1 − '+r+'<sup><i>n</i></sup> ≥ '+lbiNb(V.s)+'.';
-  if(e<2) return 'Étape 2 — isole '+r+'<sup><i>n</i></sup> : retire 1 aux deux membres, puis multiplie par −1 : l’inégalité CHANGE DE SENS (on obtient '+r+'<sup><i>n</i></sup> ≤ …).';
+  if(e<1) return 'Étape 1 — traduis la condition <i>P</i>(<i>X</i> ≥ 1) ≥ '+lbiNb(V.s)+' : remplace <i>P</i>(<i>X</i> ≥ 1) par ton expression en fonction de <i>n</i> (question b)).';
+  if(e<2) return 'Étape 2 — isole la puissance '+r+'<sup><i>n</i></sup> : retire 1 aux deux membres, puis multiplie par −1 : l’inégalité CHANGE DE SENS.';
   if(e<3) return 'Étape 3 — applique la fonction ln aux deux membres : elle est croissante sur ]0 ; +∞[, l’inégalité GARDE son sens.';
   if(e<4) return 'Étape 4 — utilise ln(<i>a</i><sup><i>n</i></sup>) = <i>n</i> ln(<i>a</i>) pour faire descendre <i>n</i>.';
   if(e<5) return 'Étape 5 — divise les deux membres par ln('+r+') : ce nombre est NÉGATIF ('+r+' &lt; 1), l’inégalité CHANGE DE SENS.';
@@ -40494,9 +40558,9 @@ function lbrJuger(q){
   J.c=lbrJugeProba(lbrTexte('c'), q, {rel:'≤', k:q.k2, v:V.Pc, remEvt:'« au plus '+q.k2+' » : X prend les valeurs 0, 1, …, '+q.k2+' — vérifie ton événement',
     alts:[{v:V.PcMoins, rem:'« au plus '+q.k2+' » comprend '+q.k2+' : P(X ≤ '+q.k2+')'}]});
   J.d=lbrJugeProba(lbrTexte('d'), q, {rel:'≥', k:q.k3, v:V.Pd, comp:pre(q.k3-1), remEvt:'« au moins '+q.k3+' » : X prend les valeurs '+q.k3+', '+(q.k3+1)+', … — vérifie ton événement',
-    alts:[{v:V.PdPlus, rem:'P(X ≥ '+q.k3+') = 1 − P(X ≤ '+(q.k3-1)+') : c’est '+(q.k3-1)+', pas '+q.k3},
-          {v:V.PdC, rem:'« au moins » : P(X ≥ '+q.k3+') = 1 − P(X ≤ '+(q.k3-1)+')'},
-          {v:V.PdC2, rem:'« au moins » : P(X ≥ '+q.k3+') = 1 − P(X ≤ '+(q.k3-1)+')'}]});
+    alts:[{v:V.PdPlus, rem:'« X ≥ '+q.k3+' » contient '+q.k3+' : son contraire s’arrête à l’entier juste AVANT '+q.k3},
+          {v:V.PdC, rem:'« au moins » : passe par l’événement contraire, P(X ≥ '+q.k3+') = 1 − P(contraire)'},
+          {v:V.PdC2, rem:'« au moins » : passe par l’événement contraire, P(X ≥ '+q.k3+') = 1 − P(contraire)'}]});
   J.e=lbrJugeCalcul(lbrTexte('e'), q, 'E', V.E, true);
   J.f=lbrJugeCalcul(lbrTexte('f'), q, 'V', V.V, false);
   J.ga=lbrJugeN(lbrTexte('ga'), q, {rel:'=', k:0, f:function(n){ return Math.pow(V.r,n); }, remEvt:'« aucun » : c’est X = 0',
@@ -40504,7 +40568,7 @@ function lbrJuger(q){
           {f:function(n){ return Math.pow(V.p,n); }, rem:'X = 0 : aucun succès — chaque tirage est un ÉCHEC, de probabilité 1 − p'}]});
   J.gb=lbrJugeN(lbrTexte('gb'), q, {rel:'≥', k:1, f:function(n){ return 1-Math.pow(V.r,n); }, remEvt:'« au moins un » : c’est X ≥ 1',
     alts:[{f:function(n){ return Math.pow(V.r,n); }, rem:'« au moins un » est le contraire de « aucun » : P(X ≥ 1) = 1 − P(X = 0)'},
-          {f:function(n){ return 1-Math.pow(V.p,n); }, rem:'P(X = 0) = (1 − p)ⁿ : P(X ≥ 1) = 1 − P(X = 0)'}]});
+          {f:function(n){ return 1-Math.pow(V.p,n); }, rem:'P(X ≥ 1) = 1 − P(X = 0), et P(X = 0) est ta réponse au a)'}]});
   J.gc=lbrJugeGC(lbrTexte('gc'), q);
   return J;
 }
@@ -40639,13 +40703,13 @@ function lbrIndiceTexteQ(q, key){
   const calc={
     b:'calcule-la : à la calculatrice, '+P('=',q.k1)+' = binomFdp('+n+', '+p+', '+q.k1+') — touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), ligne A ; ou avec la formule '+lbiBinomTxt('n','k')+' '+p+'<sup><i>k</i></sup> (1 − '+p+')<sup><i>n</i> − <i>k</i></sup>. Puis arrondis au millième',
     c:'calcule-la : à la calculatrice, '+P('≤',q.k2)+' = binomFRép('+n+', '+p+', '+q.k2+') — touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), ligne B. Puis arrondis au millième',
-    d:'calcule-la : '+P('≥',q.k3)+' = 1 − '+P('≤',q.k3-1)+', à la calculatrice 1 − binomFRép('+n+', '+p+', '+(q.k3-1)+') — touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), ligne B. Puis arrondis au millième'
+    d:'calcule-la par l’événement contraire : '+P('≥',q.k3)+' = 1 − <i>P</i>(contraire), à la calculatrice 1 − binomFRép('+n+', '+p+', …) avec la plus grande valeur du contraire — touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), ligne B. Puis arrondis au millième'
   };
   const debut={
     a:'décris l’expérience : « On répète … fois la même expérience, de façon indépendante. » Puis dis ce que compte '+X+', et conclus avec la loi et ses paramètres.',
     b:'écris la probabilité cherchée avec '+X+' : « exactement '+q.k1+' » s’écrit '+P('=',q.k1)+'. Puis '+calc.b+'.',
     c:'écris la probabilité cherchée avec '+X+' : « au plus '+q.k2+' » s’écrit '+P('≤',q.k2)+' ('+X+' prend les valeurs 0, 1, …, '+q.k2+'). Puis '+calc.c+'.',
-    d:'écris la probabilité cherchée avec '+X+' : « au moins '+q.k3+' » s’écrit '+P('≥',q.k3)+'. Passe par l’événement contraire : '+P('≥',q.k3)+' = 1 − '+P('≤',q.k3-1)+'.',
+    d:'écris la probabilité cherchée avec '+X+' : « au moins '+q.k3+' » s’écrit '+P('≥',q.k3)+'. Passe par l’événement contraire : quelles valeurs de '+X+' ne sont PAS « au moins '+q.k3+' » ?',
     e:'écris la formule de l’espérance d’une loi binomiale, <i>E</i> = '+n+' × '+p+', remplace '+n+' et '+p+' par leurs valeurs et calcule. Puis une phrase : « En moyenne, … ».',
     f:'écris la formule de la variance d’une loi binomiale, <i>V</i> = '+n+' × '+p+' × (1 − '+p+'), remplace '+n+' et '+p+' par leurs valeurs et calcule.',
     ga:'« '+C.aucun+' » s’écrit '+X+' = 0 : écris '+P('=',0)+' = … Pour '+X+' = 0, chacun des '+n+' tirages est un ÉCHEC, de probabilité 1 − '+p+'.',
@@ -40661,7 +40725,7 @@ function lbrIndiceTexteQ(q, key){
         return {t:'La ligne '+(i+1)+' (entourée) est à revoir : '+(pt ? pt.replace(/^la ligne « [^»]*» /i,'elle ') : 'elle n’est pas équivalente à l’inéquation de départ')+'.', ligne:i}; }
       return {t:lbrIndiceTexte(q)};
     }
-    if(J.vide) return {t:'Pour commencer : écris l’inéquation à résoudre, avec la question b) : 1 − '+r+'<sup>'+n+'</sup> ≥ '+s+'. Puis, à la calculatrice, cherche le premier '+n+' qui convient (une table de <i>Y</i>₁ = 1 − '+r+'<sup><i>X</i></sup>).'};
+    if(J.vide) return {t:'Pour commencer : écris l’inéquation à résoudre, <i>P</i>(<i>X</i> ≥ 1) ≥ '+s+', avec ton expression de <i>P</i>(<i>X</i> ≥ 1) de la question b). Puis, à la calculatrice, cherche le premier '+n+' qui convient (une table de <i>Y</i>₁ = cette expression, <i>X</i> à la place de '+n+').'};
   }
   if(J.ok) return {t:'Ta réponse est complète : passe à la question suivante, ou clique sur « Vérifier ».'};
   if(J.vide) return {t:'Pour commencer : '+debut[key]};
@@ -40680,15 +40744,150 @@ function lbrIndiceQ(key){
   const el=$('lbrIseTxt-'+key); if(el){ el.innerHTML='💡 '+r.t; el.hidden=false; }
   if(r.ligne!=null){
     const F=lbrFeuilles[key];
-    const vis=F ? F.lignes.filter(function(L){ let v=''; try{ v=L.mf.getValue(); }catch(e){} return lbrPlain(v)!==''; }) : [];
+    const vis=F ? F.lignes.filter(function(L){ return lbrPlain(lnwValSans(L.mf))!==''; }) : [];
     if(vis[r.ligne]) vis[r.ligne].line.classList.add('ise-vise');
   }
 }
+/* ---- LA FAUTE EN ROUGE, CE QUI EN DÉCOULE EN ORANGE (6.4.2, v603) ----
+   Demande de Turquet (décembre 2026) : « pour le 6.4.2 fais de même pour les cases
+   rédigées, rouge et orange comme le 9.1.7 ». Chaque ligne d'une feuille de calcul
+   (b à f, a) et b) de la partie B) se coupe en membres (lbrProps, lbrChaine) ; un
+   membre calculable qui ne vaut pas la réponse est une FAUTE (rouge) — sauf s'il vaut
+   la faute d'avant : il en DÉCOULE (orange). Un événement faux (P(X ≤ k) pour « exactement
+   k », un mauvais contraire) est une faute, et sa probabilité devient la faute d'avant.
+   Au c) de la partie B, une ligne fausse qui a les mêmes solutions qu'une ligne fausse
+   d'avant en découle. La couleur se pose dans la case MathLive (applyStyle) ; elle ne
+   passe jamais au juge (lnwValSans) et s'efface à la première frappe. Introuvable dans
+   la case, la ligne entière prend la couleur. La question a) se juge sur ses idées :
+   rien n'y est coloré. */
+function lbrProbaEvt(q, rel, k){
+  const V=lbiValeurs(q), n=V.n, p=V.p, r=V.r;
+  const pmf=[Math.pow(r,n)]; for(let i=0;i<n;i++) pmf[i+1]=pmf[i]*(n-i)/(i+1)*p/r;
+  const cdf=j=>{ let s=0; for(let i=0;i<=Math.min(j,n);i++) s+=pmf[i]; return s; };
+  if(rel==='=') return pmf[k]||0;
+  if(rel==='≤') return cdf(k);
+  if(rel==='<') return cdf(k-1);
+  if(rel==='≥') return 1-cdf(k-1);
+  if(rel==='>') return 1-cdf(k);
+  return NaN;
+}
+function lbrFautes(key, q){
+  const V=lbrValeurs(q), LL=lbrLignes(key).filter(function(x){ return x.t!==''; }), out=[];
+  const proba={b:{rel:'=', k:q.k1, v:V.Pb}, c:{rel:'≤', k:q.k2, v:V.Pc}, d:{rel:'≥', k:q.k3, v:V.Pd, comp:{rel:'≤', k:q.k3-1}}}[key];
+  const calc={e:V.E, f:V.V}[key];
+  const fonc={ga:function(n){ return Math.pow(V.r,n); }, gb:function(n){ return 1-Math.pow(V.r,n); }}[key];
+  if(key==='gc'){
+    const R=lbrJugeGC(LL.map(function(x){ return x.t; }), q), vus=[];
+    LL.forEach(function(x, i){
+      if(R.lignes[i]!==false){ out.push(null); return; }
+      const e=R.ens[i], suite=!!e && vus.indexOf(e)>=0;
+      if(e) vus.push(e);
+      out.push({L:x.L, tout:true, c:suite?'o':'r'});
+    });
+    return out;
+  }
+  if(!proba && calc===undefined && !fonc) return out;
+  let w=null;   /* la faute d'avant : une valeur, ou une fonction de n */
+  const N=Math.max(q.n,60)+2;
+  const egal=function(a, b, pur){ return pur ? (Math.abs(a-b)<6e-4 || lbiJugeArr(String(a), b, 3).ok) : Math.abs(a-b)<=2e-3*Math.max(1,Math.abs(b)); };
+  const vautF=function(m, f){ return [1,2,3,7,12].every(function(n){ const v=lbrEval(m,{n:n}); return !isNaN(v) && lbiEgal(v, f(n)); }); };
+  LL.forEach(function(x){
+    const bouts=[];
+    lbrProps(x.t).forEach(function(pr){
+      const Ch=lbrChaine(pr, fonc ? {n:1} : undefined);
+      if(!Ch.O.length) return;
+      Ch.M.forEach(function(m){
+        if(!m) return;
+        if(/P\(/i.test(m)){
+          if(!proba) return;
+          lbrEvts(m).forEach(function(ev){
+            const cib=ev.comp ? proba.comp : proba;
+            if(!cib || lbiMemeEvt(ev.rel, ev.k, cib.rel, cib.k, N)) return;
+            const vEv=lbrProbaEvt(q, ev.rel, ev.k), vSiCeci=ev.comp ? 1-vEv : vEv;
+            const suite=w!==null && typeof w==='number' && egal(vSiCeci, w, false);
+            bouts.push({b:'P('+'X'+ev.rel+ev.k+')', c:suite?'o':'r'});
+            if(!suite) w=vSiCeci;
+          });
+          return;
+        }
+        if(fonc){
+          if(!/n/.test(m) || isNaN(lbrEval(m,{n:1}))) return;
+          if(vautF(m, fonc)) return;
+          const suite=typeof w==='function' && vautF(m, w);
+          bouts.push({b:m, c:suite?'o':'r'});
+          if(!suite){ const mm=m; w=function(n){ return lbrEval(mm,{n:n}); }; }
+          return;
+        }
+        const v=lbrEval(m); if(isNaN(v)) return;
+        const pur=lbrPur(m), T=proba ? proba.v : calc;
+        let juste;
+        if(proba) juste=pur ? (v>=0 && v<=1 ? !!lbiJugeArr(m, T, 3).ok : true) : Math.abs(v-T)<=2e-3;
+        else juste=lbiEgal(v, T);
+        if(juste) return;
+        if(proba && pur && (v<0 || v>1)) return;
+        const suite=w!==null && typeof w==='number' && egal(v, w, pur && !!proba);
+        bouts.push({b:m, c:suite?'o':'r'});
+        if(!suite) w=v;
+      });
+    });
+    out.push(bouts.length ? {L:x.L, bouts:bouts} : null);
+  });
+  return out;
+}
+/* la plage de la case qui se lit `bout` (en texte clair), à partir de l'offset `de` */
+function lbrPlage(mf, bout, de){
+  const nz=t=>String(t).replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/×|·/g,'*'), b=nz(bout), n=mf.lastOffset;
+  if(!b) return null;
+  for(let a=de;a<n;a++) for(let e=a+1;e<=n;e++){
+    let v=''; try{ v=nz(lbrPlain(mf.getValue(a,e,'latex-unstyled'))); }catch(_){ v=''; }
+    if(v===b){ /* le plus long qui se lit encore pareil : « 0,19 » ne s'arrête pas avant son dernier chiffre */
+      let f=e; while(f<n){ let w=''; try{ w=nz(lbrPlain(mf.getValue(a,f+1,'latex-unstyled'))); }catch(_){ break; } if(w!==b) break; f++; }
+      return [a,f]; }
+    if(v.length>b.length+40) break;
+  }
+  return null;
+}
+function lbrDecolorer(key){
+  const F=lbrFeuilles[key]; if(!F) return;
+  F.lignes.forEach(function(L){ L.line.classList.remove('bad','lbr-suite','lbr-marque'); try{
+    const u=lnwValSans(L.mf); if(u===L.mf.getValue()) return;
+    const pos=L.mf.position; L.mf.setValue(u,{silenceNotifications:true}); try{ L.mf.position=pos; }catch(e){}
+  }catch(e){} });
+}
+/* colore les fautes d'une feuille ; `garde` : la ligne où l'élève écrit n'est pas touchée.
+   Rend vrai s'il y a de l'orange (le message le dit alors). */
+function lbrMarquerFautes(key, garde){
+  if(currentMode==='eval' || test.kind!=='lbr' || !test.questions || !test.questions[test.idx]) return false;
+  if(!lbrFeuilles[key]) return false;
+  let F; try{ F=lbrFautes(key, test.questions[test.idx]); }catch(e){ return false; }
+  const actif=garde ? document.activeElement : null;
+  lbrDecolorer(key);
+  let orange=false;
+  F.forEach(function(f){
+    if(!f) return;
+    const L=f.L, mf=L.mf;
+    if(actif && L.line.contains(actif)) return;
+    let fait=false;
+    try{
+      const pl=[];
+      if(f.tout){ if(mf.lastOffset>0) pl.push({r:[0,mf.lastOffset], c:f.c}); }
+      else { let de=0; for(const x of f.bouts){ const r=lbrPlage(mf, x.b, de); if(!r){ pl.length=0; break; } pl.push({r:r, c:x.c}); de=r[1]; } }
+      pl.forEach(function(x){ mf.applyStyle({color:x.c==='o'?'#ea580c':'#dc2626'},{range:x.r, silenceNotifications:true}); });
+      fait=pl.length>0;
+    }catch(e){ fait=false; }
+    const rouge=f.tout ? f.c==='r' : f.bouts.some(function(x){ return x.c==='r'; });
+    if(!rouge) orange=true; else if(!f.tout && f.bouts.some(function(x){ return x.c==='o'; })) orange=true;
+    L.line.classList.add(fait ? 'lbr-marque' : (rouge ? 'bad' : 'lbr-suite'));
+  });
+  return orange;
+}
+const LBR_SUITE_MOT=' Ce qui est en orange découle de ta faute : le calcul continue juste à partir de ce qui est en rouge — corrige ce qui est en rouge, c’est la seule faute.';
 /* les remarques : quand l'élève QUITTE la feuille (il a fini d'écrire), et à la vérification */
 function lbrRemarquer(key){
   if(currentMode==='eval' || test.kind!=='lbr' || !test.questions || !test.questions[test.idx] || test.locked) return;
   const r=lbrJuger(test.questions[test.idx])[key]; if(!r) return;
-  lbiMontrerRem('lbrSheet-'+key, r.vide ? '' : r.rem);
+  const orange=lbrMarquerFautes(key, true);
+  lbiMontrerRem('lbrSheet-'+key, r.vide ? '' : (r.rem && orange ? r.rem+LBR_SUITE_MOT : r.rem));
 }
 function lbrCreerFeuilles(){
   LBR_Q.forEach(function(key){
@@ -40697,12 +40896,13 @@ function lbrCreerFeuilles(){
     lbrFeuilles[key]=F;
     const br=test.lbrLignes && Array.isArray(test.lbrLignes[key]) ? test.lbrLignes[key] : null;
     if(br && br.length){ F._sansFocus=true; br.forEach(function(v, i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
-    const noter=function(){ try{ test.lbrLignes=test.lbrLignes||{}; test.lbrLignes[key]=F.lignes.map(function(L){ return L.mf.getValue(); }); }catch(e){} };
+    const noter=function(){ try{ test.lbrLignes=test.lbrLignes||{}; test.lbrLignes[key]=F.lignes.map(function(L){ return lnwValSans(L.mf); }); }catch(e){} };
     el.addEventListener('input', noter);
-    el.addEventListener('input', function(){ lbrIseEffacer(key); });
+    el.addEventListener('input', function(){ lbrIseEffacer(key); lbrDecolorer(key); });
     el.addEventListener('focusout', function(e){
       noter();
       const vers=e.relatedTarget;
+      if(!test.locked) setTimeout(function(){ if(!test.locked) lbrMarquerFautes(key, true); }, 0);   /* la faute en rouge, sa suite en orange, dès la ligne quittée */
       if(vers && el.contains(vers)) return;   /* le curseur reste dans la feuille : l'élève écrit encore */
       setTimeout(function(){
         if(el.contains(document.activeElement) || test.locked || test.kind!=='lbr') return;
@@ -40744,9 +40944,10 @@ function lbrPeindre(key, classe){
 }
 function lbrPeindreLignes(R){
   const F=lbrFeuilles.gc; if(!F) return;
-  const vis=F.lignes.filter(function(L){ let v=''; try{ v=L.mf.getValue(); }catch(e){} return lbrPlain(v)!==''; });
-  F.lignes.forEach(function(L){ L.line.classList.remove('ok','bad'); });
-  (R.lignes||[]).forEach(function(e, i){ const L=vis[i]; if(L && e!==null && e!==undefined) L.line.classList.add(e ? 'ok' : 'bad'); });
+  const vis=F.lignes.filter(function(L){ return lbrPlain(lnwValSans(L.mf))!==''; });
+  F.lignes.forEach(function(L){ L.line.classList.remove('ok'); });
+  /* les lignes justes en bleu ; les fausses, rouge ou orange, par lbrMarquerFautes */
+  (R.lignes||[]).forEach(function(e, i){ const L=vis[i]; if(L && e===true) L.line.classList.add('ok'); });
 }
 function checkLBR(live){
   if(test.locked && !live) return;
@@ -40758,7 +40959,8 @@ function checkLBR(live){
     if(!r.ok) allOk=false;
     /* UNE FEUILLE VIDE NE REÇOIT AUCUNE COULEUR — en direct comme à la vérification */
     lbrPeindre(key, r.vide ? '' : (r.ok ? 'ok' : 'bad'));
-    if(!live && currentMode!=='eval') lbiMontrerRem('lbrSheet-'+key, r.vide ? '' : r.rem);
+    const orange=lbrMarquerFautes(key, live);
+    if(!live && currentMode!=='eval') lbiMontrerRem('lbrSheet-'+key, r.vide ? '' : (r.rem && orange ? r.rem+LBR_SUITE_MOT : r.rem));
   });
   lbrPeindreLignes(J.gc);
   if(live) return;
@@ -40832,8 +41034,9 @@ function lbsHTML(){
   const n='<i>n</i>', p='<i>p</i>', k='<i>k</i>', X='<i>X</i>', P='<i>P</i>';
   const q='(1 − '+p+')';
   return '<div class="lbs-tete"><h2 id="lbsTitre">📋 Synthèse — la loi binomiale</h2>'
-    +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></div>'
-    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
+    +'<span class="lbs-actions"><button type="button" class="syn-pdf" onclick="synPdfTelecharger(this,\'binom\')">⬇️ Télécharger en PDF</button>'
+    +'<button type="button" class="lbs-fermer" onclick="lbsFermer()" aria-label="Fermer la synthèse">✕</button></span></div>'
+    +'<p class="lbs-sous">L’expérience de Bernoulli répétée : tout ce qu’il faut savoir écrire. <span class="lbs-note syn-pdf-sans">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
     // 1. justifier
     +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> Justifier que '+X+' suit une loi binomiale</h3>'
     +'<ol class="lbs-etapes">'

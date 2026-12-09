@@ -1483,3 +1483,36 @@ Exécuté dans Chromium sur f(x) = ln(−x + 6) + x²/10 : l'indice et la remarq
 relus à chaque étape — feuille vide, après u(x), après u′(x), faute 2x/20,
 u′ oublié, question 3 vide, tableau vide — aucun ne contient le résultat
 d'une étape.
+
+### Puis le 9.1.8 a suivi : la faute colorée dès la ligne quittée (9.1.8, v603)
+
+Demande de Turquet (décembre 2026) : « dans le 9.1.8 fais pareil que pour le
+9.1.7 ». Le 9.1.8 (kind `lnv`) roule sur le moteur du 9.1.7 et avait déjà ses
+indices « méthode, jamais résultat » (v601) ; mais trois portes du moteur ne le
+connaissaient pas. `lnwMarquerFautes` sortait sur `test.kind!=='lnw'` — rien ne
+se colorait à la sortie d'une ligne — et, comme `lnwPeindreFeuille`, lisait la
+question par `lncAns()` (la famille du 9.1.7) au lieu de `lnwA()` : sur une
+question `lnv`, les points de comparaison et f′ étaient ceux d'une autre
+fonction, et la coloration par termes retombait sur la ligne entière. Enfin la
+cible « f′(x) = » comparait les termes à a/(ax + b) et ±x/Q, ceux du 9.1.7 ;
+`lnvAns()` porte maintenant `termesFp` (at/x² et −a ln x/x², f′ écrite en
+somme), que `lnwCible` prend quand il est là.
+
+Une limite nommée : une ligne du 9.1.8 est le plus souvent UNE fraction
+(u′v − uv′)/v² ; elle n'a qu'un terme, et c'est le membre entier qui se colore.
+Ne rougir que le terme fautif du numérateur demanderait de comparer les termes
+du numérateur à ceux d'un numérateur de référence, qui dépend du dénominateur
+choisi par l'élève.
+
+Exécuté dans Chromium (entraînement puis évaluation) : u′(x) = a écrit au lieu
+de a/x — la ligne 1 rouge dès qu'on passe à la ligne 2, les lignes suivantes
+orange une fois la feuille quittée, tout effacé à la première frappe, rien en
+évaluation.
+
+### La synthèse se télécharge en PDF (v604, décembre 2026)
+
+La fenêtre « Synthèse — le logarithme népérien » porte « ⬇️ Télécharger en
+PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme celle de
+la loi binomiale : un fichier `synthese-logarithme-neperien.pdf` de deux pages
+A4. Le récit, le choix de la bibliothèque et l'essai :
+`20-terminale-probabilites.md`, « La synthèse se télécharge en PDF ».
