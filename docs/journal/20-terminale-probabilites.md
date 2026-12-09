@@ -1363,7 +1363,59 @@ se colore pas ; fausse, elle rougit et la correction verte s'écrit à côté
 lit les `select[id]`). Vu dans Chromium avant et après vérification. Le 6.4.2
 (rédigé) n'est pas touché.
 
-## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v603, décembre 2026)
+### 6.4.2 : la faute en rouge, ce qui en découle en orange ; les indices sans le résultat (v603, décembre 2026)
+
+Demande de Turquet : « pour le 6.4.2 fais de même pour les cases rédigées,
+rouge et orange comme le 9.1.7, et l'indice qui ne donne pas le résultat
+comme le 9.1.7 ».
+
+**La couleur** (`lbrFautes`, `lbrMarquerFautes`, `lbrPlage`, `lbrDecolorer`).
+Chaque ligne d'une feuille de calcul — b) à f), a) et b) de la partie B — se
+coupe en membres par la lecture du juge (`lbrProps`, `lbrChaine`). Un membre
+calculable qui ne vaut pas la réponse (à 2·10⁻³ près pour une étape, l'arrondi
+au millième pour la valeur finale ; `lbiEgal` pour E et V ; l'égalité sur cinq
+valeurs de n pour une expression en n) est une faute, ROUGE ; un membre qui
+vaut la faute d'avant en DÉCOULE, ORANGE. Un événement faux — P(X ≤ k) pour
+« exactement », un mauvais contraire dans 1 − P(…) — est une faute, et sa
+probabilité devient « la faute d'avant » : « 1 − P(X ≤ 8) ≈ 0,548 » rougit
+P(X ≤ 8) et met 0,548 en orange. Au c) de la partie B, une ligne fausse dont
+l'ensemble de solutions (les entiers 1 à 400, déjà calculé par `lbrJugeGC`,
+rangé dans `R.ens`) est celui d'une ligne fausse d'avant en découle : un sens
+oublié à la ligne 2 rougit la ligne 2, la ligne ln qui le garde est orange — et
+la remarque ne la reproche plus comme une seconde faute. La couleur se pose dans
+la case MathLive (`applyStyle`) dès qu'une ligne est quittée (la ligne où l'on
+écrit n'est pas touchée), puis à la vérification ; elle s'efface à la première
+frappe ; jamais en évaluation. Elle ne passe jamais au juge : `lbrLignes`, le
+brouillon et l'indice lisent `lnwValSans` (le LaTeX sans `\textcolor`). La
+question a) se juge sur ses idées : rien n'y est coloré. Au c) de la partie B,
+les lignes justes restent bleues à la vérification ; les fausses ne prennent
+plus le fond rouge entier, elles portent leur couleur. Quand il y a de l'orange,
+la remarque le dit (`LBR_SUITE_MOT`) : « corrige ce qui est en rouge, c'est la
+seule faute ».
+
+**Les indices** ne donnent plus une étape toute faite : le contraire de
+« X ≥ k » se décrit (« les valeurs de 0 jusqu'à l'entier juste avant k »)
+au lieu de s'écrire P(X ≤ k − 1), dans la remarque, l'indice de départ et
+l'aide à la calculatrice (« 1 − binomFRép(n, p, …) avec la plus grande valeur
+du contraire ») ; l'étape 1 de l'inéquation et le départ de la méthode à la
+calculatrice disent de remplacer P(X ≥ 1) par l'expression de la question b),
+sans l'écrire ; l'étape 2 ne dit plus « on obtient rⁿ ≤ … » ; au b) de la
+partie B, P(X = 0) renvoie à la réponse du a) au lieu de (1 − p)ⁿ. Au e) et au
+f), un calcul faux se nomme (« une étape de ton calcul ne donne pas E : revois
+la formule et les valeurs de n et p ») — la remarque ne disait rien. Au d), la
+remarque d'un mauvais contraire ne se double plus de celle de l'arrondi
+voisin.
+
+Exécuté dans Chromium sur une copie, en entraînement puis en évaluation : b)
+un exposant faux (rouge) et sa valeur arrondie (orange) ; d) un mauvais
+contraire (rouge) et sa valeur (orange) ; e) n × (1 − p) au lieu de n × p
+(rouge) et son résultat (orange) ; b) de la partie B, 1 − pⁿ (rouge) ; c),
+le sens oublié (rouge) et la ligne ln qui suit (orange) ; l'effacement à la
+frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
+quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
+d'élève réelle, mots et calculs mêlés sur la même ligne.
+
+## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v604, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :
 « faire un exercice en terminale dans loi binomiale présenté comme le pdf ; il y
