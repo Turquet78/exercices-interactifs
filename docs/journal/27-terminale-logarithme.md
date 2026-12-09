@@ -1262,7 +1262,7 @@ faux ou vide ; l'extremum non commencé, au signe faux, non simplifié. La
 remarque apparaît après un vrai clic hors de la feuille, l'indice et la
 remarque s'effacent à la frappe, les trois zones se cachent après « Vérifier ».
 
-## {ln-etude-quotient-redigee} (9.1.8, v595) : l'étude de (a ln x + b)/x, rédigée
+## {ln-etude-quotient-redigee} (9.1.8, v596) : l'étude de (a ln x + b)/x, rédigée
 
 Demande de Turquet (9 décembre 2026) : « en terminale, créer un exercice comme
 le 9.1.6 mais présenté comme le 9.1.7 ».
