@@ -1447,6 +1447,25 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
+### 6.4.2 et 6.4.5 : la feuille de la dernière question se voit avant le choix de la méthode (v609, décembre 2026)
+
+Signalé par Turquet : « en terminale dans le 6.4.2, il n'y a pas de champ de
+saisie pour la dernière question ». La feuille du c) de la partie B
+(`#lbrGcZone`) — et celle du c2 du 6.4.5 (`#abrGcZone`) — restait `hidden`
+jusqu'au clic sur « À la calculatrice » ou « En résolvant une inéquation », et
+rien ne disait qu'il fallait cliquer : l'élève voyait la question, deux boutons,
+et aucune case. Le juge (`lbrJugeGC`) ne lit pas la méthode ; elle ne règle que
+la consigne et l'indice. La zone se montre donc dès le départ, et tant
+qu'aucune méthode n'est choisie, la consigne le demande (`abrConsMeth(null)`,
+commune aux deux exercices) ; l'indice disait déjà « Choisis d'abord ta
+méthode ».
+
+Contrôle universel (banc navigateur, section 9) : « une question à méthode au
+choix montre sa case avant le choix » — tout groupe `aria-label="ta méthode"`
+visible doit avoir, dans sa question, une case visible. Éprouvé par sabotage
+dans Chromium : la zone recachée, la mesure rend faux aux deux exercices ; un
+niveau sans question de ce genre le dit, sans rougir.
+
 ## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v605, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :

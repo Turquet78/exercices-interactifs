@@ -17380,6 +17380,7 @@ if(require.main === module) (async () => {
       const casesCalculDits = []; let nCasesCalcul = 0, nCasesFois = 0;
       const avecTables = new Set(), sansTables = new Set();
       const svgSelectionnables = []; let nSvgVus = 0, nMfVus = 0;
+      const methodesSansCase = []; let nMethodesVues = 0;
       const tdTransparentes = []; let nTdVus = 0;
       const corPyCopiables = [], enoncePyBloque = []; let nCorPy = 0;
       const casesEntreeMuettes = []; let nCasesEntree = 0;
@@ -17762,6 +17763,17 @@ if(require.main === module) (async () => {
                        de l'écran — y compris celui qu'on dessinera demain. */
                     svgSel: [...on.querySelectorAll('svg')].filter(visible).filter(g => getComputedStyle(g).userSelect !== 'none').length,
                     nSvg: [...on.querySelectorAll('svg')].filter(visible).length,
+                    /* UNE QUESTION À MÉTHODE AU CHOIX MONTRE SA CASE AVANT LE
+                       CHOIX (signalé par Turquet, décembre 2026 : « dans le
+                       6.4.2, il n'y a pas de champ de saisie pour la dernière
+                       question » — la feuille restait cachée jusqu'au clic sur
+                       « Ta méthode », et rien ne le disait). Chaque groupe
+                       « ta méthode » visible doit avoir, dans sa question, une
+                       case où écrire, visible elle aussi. */
+                    methodes: [...on.querySelectorAll('[role="group"][aria-label="ta méthode"]')].filter(visible).map(g => {
+                      const qn = g.closest('.lbi-q') || g.parentElement;
+                      return [...qn.querySelectorAll('math-field, input, textarea, .pts-case')].some(visible);
+                    }),
                     /* LES CELLULES D'UN TABLEAU ONT UN FOND (demande de
                        Turquet, décembre 2026, fonctions affines : « les
                        cellules ne sont pas transparentes, mais avec un fond
@@ -18138,6 +18150,8 @@ if(require.main === module) (async () => {
           nTdVus += (vu.nTd || 0);
           if(vu.tdTransp && vu.tdTransp.length) tdTransparentes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.tdTransp.length + ' cellule(s), ' + [...new Set(vu.tdTransp)].slice(0, 2).join(', '));
           if(vu.svgSel) svgSelectionnables.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — ' + vu.svgSel + ' figure(s)');
+          nMethodesVues += (vu.methodes || []).length;
+          if((vu.methodes || []).some(x => !x)) methodesSansCase.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ')');
           nLimCases += (vu.limCases || 0);
           if(vu.limKb && !(vu.limKb.infini && vu.limKb.vers))
             sansClavierLim.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' (' + mode + ') — '
@@ -19039,6 +19053,13 @@ if(require.main === module) (async () => {
       verifier('aucune figure SVG d\'un exercice ne se sélectionne comme du texte (user-select : none)',
         nSvgVus > 0 && svgSelectionnables.length === 0,
         svgSelectionnables.length ? svgSelectionnables.slice(0, 4).join(' | ') : (nSvgVus ? nSvgVus + ' figure(s) relues' : 'aucune figure visible : rien mesuré'));
+      /* UNE QUESTION À MÉTHODE AU CHOIX MONTRE SA CASE AVANT LE CHOIX (6.4.2 et
+         6.4.5 de la Terminale, décembre 2026). Un niveau sans question de ce
+         genre ne mesure rien : il le dit, sans rougir. */
+      if(nMethodesVues === 0) ignorer('une question à méthode au choix montre sa case avant le choix', 'aucune question à méthode au choix sur ce niveau');
+      else verifier('une question à méthode au choix montre sa case avant le choix',
+        methodesSansCase.length === 0,
+        methodesSansCase.length ? 'case cachée jusqu’au choix : ' + methodesSansCase.slice(0, 4).join(' | ') : nMethodesVues + ' question(s) relues');
       /* AUCUNE CELLULE DE TABLEAU N'EST TRANSPARENTE (demande de Turquet,
          décembre 2026) : la règle `:where(td,th){background-color:#fff}` des
          trois pages donne un fond blanc à toute cellule qui n'en a pas
