@@ -47274,7 +47274,7 @@ function pythonCalculMental(w, P){
       nextPCM(); if(test.questions[test.idx].e!==e){ vus.push("écran "+test.questions[test.idx].e+" au lieu de "+e); return; }
       const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-l1"), function(n){ return n.textContent.trim(); });
       if(hl.length!==2||hl.some(function(t){ return t!=="point = point + 1"; })) vus.push(e+" : les lignes surlignées ne sont pas point = point + 1 : "+hl.join(" / "));
-      if(!/point = point \+ 1/.test(document.getElementById("pcmInstr").textContent)) vus.push(e+" : la question n’est pas dans l’encadré Énoncé");
+      if(!/point = point \\+ 1/.test(document.getElementById("pcmInstr").textContent)) vus.push(e+" : la question n’est pas dans l’encadré Énoncé");
       if(document.getElementById("pcmRun")||document.getElementById("pcmConsole")) vus.push(e+" : la question demande encore d’exécuter");
       const sel=document.getElementById("pcm-choix"), bi=document.querySelector("#scr-pcm .pcm-ind-btn");
       if(!sel||!bi||!(sel.compareDocumentPosition(bi)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : l’indice n’est pas en bas, sous la liste");
