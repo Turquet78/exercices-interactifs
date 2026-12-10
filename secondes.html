@@ -53889,7 +53889,7 @@ const PCM_LIGNES={
         'Si la réponse est juste, le programme affiche le bon résultat.'],
       bravo:'else veut dire « sinon » : quand la condition du if est fausse, Python exécute les lignes décalées sous le else — ici la correction, a * b calculé.',
       indice:'else veut dire « sinon ». Que se passe-t-il quand la réponse tapée n’est pas égale à a * b ? Les lignes décalées sous le else ne s’exécutent que dans ce cas.' },
-  p:{ lignes:[9,19], titre:'Que fait la ligne <code class="inline">point = point + 1</code> ?', aria:'ce que fait la ligne point = point + 1',
+  p:{ lignes:[9,18], titre:'Que fait la ligne <code class="inline">point = point + 1</code> ?', aria:'ce que fait la ligne point = point + 1',
       choix:['Elle ajoute 1 à la valeur de la variable point : le nombre de points augmente de 1.',
         'Elle met la variable point à 1, quelle que soit sa valeur avant.',
         'Elle affiche point + 1 dans la console.',
@@ -53897,7 +53897,7 @@ const PCM_LIGNES={
         'Elle demande à l’utilisateur combien il a de points.'],
       bravo:'Python calcule d’abord point + 1, à droite du signe =, avec la valeur de point, puis range le résultat dans point : la variable augmente de 1.',
       indice:'Suis la valeur de point : elle vaut 0 au départ (ligne 2). Python calcule d’abord ce qui est à droite du signe =, point + 1, puis range le résultat dans la variable de gauche.' },
-  q:{ lignes:[9,19], titre:'Quand la ligne <code class="inline">point = point + 1</code> est-elle exécutée ?', aria:'quand la ligne point = point + 1 est exécutée',
+  q:{ lignes:[9,18], titre:'Quand la ligne <code class="inline">point = point + 1</code> est-elle exécutée ?', aria:'quand la ligne point = point + 1 est exécutée',
       choix:['Seulement quand la réponse est juste : elle est décalée sous le if, comme print("Bravo !").',
         'À chaque question, que la réponse soit juste ou fausse.',
         'Seulement quand la réponse est fausse.',
@@ -54053,13 +54053,17 @@ function pcmListeHTML(src, hl){
 /* ---- 3. Cycle de vie ---- */
 async function startPCM(){ const qs=pcmBuildQuestions(); if(!pzDemarrer('pcm', qs, pcmCases)) return; show('pcm'); renderPCM(); }
 let _pcmRep=null, _pcmU=null, _pcmSaveTimer=null;
+/* Les deux questions sur point = point + 1 (8 et 9) se présentent comme la
+   question 1 : la question dans l'encadré « Énoncé », la liste sous le
+   programme, l'indice en bas (demande de Turquet). */
+const PCM_ENONCE_HAUT={p:true, q:true};
 function renderPCM(){
   const q=test.questions[test.idx]; test.locked=false; _pcmRep=null;
   pzEntete('pcm');
   const L=PCM_LIGNES[q.e], edit=pcmEditable(q), src=pcmProgDe(q);
   /* Un programme à exécuter ou à écrire (1, 6, 7 et 10) : sa consigne monte dans l'encadré
      « Énoncé », en tête de l'écran (demande de Turquet). */
-  $('pcmInstr').innerHTML='<b>'+PCM_PARTIES[pcmPartie(q.e)]+'</b>'+(!L?'<span class="pcm-consigne">'+pcmTitre(q)+'</span>':'');
+  $('pcmInstr').innerHTML='<b>'+PCM_PARTIES[pcmPartie(q.e)]+'</b>'+((!L||PCM_ENONCE_HAUT[q.e])?'<span class="pcm-consigne">'+pcmTitre(q)+'</span>':'');
   const indH='<div class="pcm-ind-row"><button type="button" class="btn btn-ghost pcm-ind-btn" aria-expanded="false" aria-controls="pcmIndice" onclick="pcmIndice(this)">💡 Indice</button></div>'
     +'<div class="pcm-indice" id="pcmIndice" hidden></div>';
   /* Une question sur une ligne (L) ne se réexécute pas : le programme, puis
@@ -54067,7 +54071,7 @@ function renderPCM(){
   if(L){
     $('pcmHost').innerHTML='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'
       +'<p class="py-label">Le programme</p>'+pcmListeHTML(src, L.lignes)
-      +'<div class="pyn-titre pcm-question">✏️ '+L.titre+'</div>'
+      +(PCM_ENONCE_HAUT[q.e]?'<p class="py-label pcm-question">Ta réponse</p>':'<div class="pyn-titre pcm-question">✏️ '+L.titre+'</div>')
       +'<select class="py-sel pz-choix pts-case" id="pcm-choix" aria-label="'+esc(L.aria)+'"><option value="" selected disabled>Choisis la bonne phrase…</option>'
       +q.perm.map(function(i){ return '<option value="'+i+'">'+esc(L.choix[i])+'</option>'; }).join('')+'</select>'+indH
       +'</div><div id="pcmModele"></div></div>';

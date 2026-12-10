@@ -8127,9 +8127,14 @@ Turquet : aux questions 2 à 5 (et 8, 9, les deux sur `point = point + 1`),
 l'élève ne réexécute plus rien — ni bouton « ▶ Exécuter », ni console : le
 programme, sa ligne surlignée, puis la question et la liste de ses réponses
 JUSTE EN DESSOUS. Les indices qui disaient « exécute le programme » parlent
-maintenant de la ligne. Et aux questions 1, 6, 7 et 10, la consigne (« Modifie le
+maintenant de la ligne. Et aux questions 1, 6, 7 et 10 — puis 8 et 9, les deux questions sur `point = point + 1` (`PCM_ENONCE_HAUT`) —, la consigne (« Modifie le
 programme pour qu'il pose une addition… », « Complète le programme… ») quitte
 le titre de l'étape pour l'encadré « Énoncé » en tête de l'écran
 (`.pcm-consigne`). Le bouton « 💡 Indice » est descendu à la fin de chaque étape, sous la console ou sous la liste. Le banc principal (`pythonCalculMental`) exige, sur chaque
 question de liste, l'absence de `#pcmRun` et de `#pcmConsole`, et l'ordre
 programme → question → liste.
+La capture de la question 8 a montré un défaut parti en ligne avec la v820 :
+aux questions 8 et 9, la seconde ligne surlignée était la 19 (`else :`) et
+non la 18 (`point = point + 1`) — `lignes:[9,19]`. Le banc comparait les
+NUMÉROS surlignés à `PCM_LIGNES`, c'est-à-dire la table à elle-même ; il relit
+maintenant le TEXTE des lignes surlignées.

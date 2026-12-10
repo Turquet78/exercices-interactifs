@@ -47265,8 +47265,16 @@ function pythonCalculMental(w, P){
     pcmExecuter(); ent(repondre()); ent("1000");
     if(!/Nombre de points : 1$/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme 2 n’affiche pas les points : "+document.getElementById("pcmConsole").textContent.slice(-60));
     checkPCM(); if(test.score!==6) vus.push("le 7 n’est pas compté");
-    nextPCM(); let sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
-    nextPCM(); sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
+    ["p","q"].forEach(function(e, k){
+      nextPCM(); if(test.questions[test.idx].e!==e){ vus.push("écran "+test.questions[test.idx].e+" au lieu de "+e); return; }
+      const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-l1"), function(n){ return n.textContent.trim(); });
+      if(hl.length!==2||hl.some(function(t){ return t!=="point = point + 1"; })) vus.push(e+" : les lignes surlignées ne sont pas point = point + 1 : "+hl.join(" / "));
+      if(!/point = point \+ 1/.test(document.getElementById("pcmInstr").textContent)) vus.push(e+" : la question n’est pas dans l’encadré Énoncé");
+      if(document.getElementById("pcmRun")||document.getElementById("pcmConsole")) vus.push(e+" : la question demande encore d’exécuter");
+      const sel=document.getElementById("pcm-choix"), bi=document.querySelector("#scr-pcm .pcm-ind-btn");
+      if(!sel||!bi||!(sel.compareDocumentPosition(bi)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : l’indice n’est pas en bas, sous la liste");
+      sel.value="0"; checkPCM();
+    });
     /* 10 : cinq questions, une copie fausse : rouge et le modèle vert */
     nextPCM(); ta=document.getElementById("pcm-prog");
     if(test.questions[test.idx].e!=="cinq"||ta.value!==PCM_PROG2) vus.push("le 10 ne s’ouvre pas sur le programme 2");
