@@ -8159,3 +8159,85 @@ rien ne le lit encore). Le banc principal joue la copie de l'addition au `if`
 resté `a * b` (seule cette ligne rouge, rien de verrouillé), puis celle des
 cinq questions au `point` de la troisième décalé sous le `else` (cette ligne-là
 seule, à son numéro), puis « Voir la correction ».
+
+## {python-randint} — un nombre au hasard, randint (6.7.15, Condition if else ; décembre 2026, v823)
+
+**La demande.** Turquet, décembre 2026 : « faire un exercice en python dans
+if else qui demande d'exécuter un programme qui met un entier aléatoire
+entre 1 et 9 dans une variable nombre1, et qui affiche ce nombre. Demander de
+l'exécuter 5 fois. Ensuite demander ce que fait randint(1 ; 9), puis demander
+de modifier le programme pour qu'il affiche des nombres entre 50 et 59, et le
+tester 5 fois aussi. Dans cet exercice, quand un programme doit être
+modifié, quand on vérifie ou qu'on appuie sur le bouton indice en bas de la
+page, mettre uniquement en rouge ce qui est faux en donnant un indice
+dessous. Puis demander de modifier le programme pour rajouter un deuxième
+nombre entre 10 et 20 dans la variable nombre2, et qui affiche ce nombre.
+L'élève devra exécuter le programme 1 fois au moins. » Il ferme le
+sous-thème 6.7, derrière {python-calcul-mental} ; rien n'est renuméroté.
+« randint(1 ; 9) » de la demande s'écrit `randint(1, 9)` à l'écran : le
+point-virgule est précisément une faute que le relevé nomme.
+
+**Quatre questions, une par écran** (`q.e`, `PRA_ORDRE`) : `x1` exécuter
+`from random import randint / nombre1 = randint(1, 9) / print(nombre1)`
+5 fois ; `r` que fait `randint(1, 9)` (une liste : la bonne phrase et trois
+pièges tirés parmi cinq — toujours le même nombre, un décimal, jamais 9,
+demande un nombre, affiche 1 à 9) ; `m50` le modifier pour des nombres entre
+50 et 59, puis l'exécuter 5 fois ; `n2` lui ajouter `nombre2`, entre 10 et
+20, et son `print`, puis l'exécuter au moins une fois. Le `n2` part du
+programme du `m50` : celui de l'élève s'il était juste, le modèle sinon
+(`q.base`).
+
+**Les exécutions se comptent** (`q.n`, rangé dans la question : il survit à
+la pause) et repartent de 0 dès que le programme change. Chaque exécution
+s'AJOUTE à la console : les cinq nombres tirés restent sous les yeux, c'est
+ce qui fait voir le hasard. « Vérifier » avant le compte : 1 à 4 exécutions
+(ou un programme juste pas assez exécuté) → un message, rien de compté ni
+de verrouillé ; aucune exécution au `x1` → faux en entraînement, comme le
+6.7.14 (sans quoi un banc qui vérifie sans exécuter tournerait en rond).
+
+**Les juges exécutent** (`praDiag50`, `praDiagN2`) et lisent les tirages
+(`r.alea` : leurs bornes) et ce qui s'affiche : `nombre1=randint(50,59)`,
+`print("Le nombre est", nombre1)`, `import random` + `random.randint`, et
+`nombre2` tiré avant le `print(nombre1)` passent. Nommés : rien modifié,
+d'autres bornes (« entre 50 et 60 »), le nombre non affiché ou entre
+guillemets, plusieurs tirages, un `input`, `nombre1` sorti de 50–59 au `n2`,
+le second nombre rangé ailleurs que dans `nombre2`, `nombre2` non affiché.
+
+**Ce qui est faux, et seulement lui, en rouge** (`praReleve`,
+`praReleveHTML`). Quand le juge refuse — à « Vérifier » comme au bouton
+**💡 Indice**, posé en bas de la page à côté de « Vérifier » (`praBoutons`) —,
+la copie est comparée au programme attendu, d'abord ligne par ligne (une
+distance d'édition sur les lignes, deux lignes ne se répondant que si leurs
+mots diffèrent de 60 % au plus), puis mot par mot (`praJetons` : noms,
+nombres, textes, signes, et le décalage de début de ligne). Le mot faux ou
+en trop est rouge (`.pra-faux.bad`), ce qui manque est une case rouge « ? »
+(`.pra-manque.bad`), une ligne qui manque une ligne « ? ? ? », et sous chaque
+ligne fautive, jusqu'à trois indices (`praConseil`) : la borne de gauche ou
+de droite de randint (et « avec 60, randint pourrait tirer 60 : le second
+nombre est compris »), la virgule au lieu du point-virgule, les guillemets
+autour de `nombre1`, la majuscule, le décalage, la parenthèse, le nom de la
+variable, la ligne qui manque (« Il manque la ligne qui affiche nombre2 »).
+Le programme attendu du `n2` est celui de l'élève et ses deux lignes, dans
+les deux ordres possibles (`praAttendus`) : le relevé prend le plus proche.
+Le relevé s'affiche SOUS la case, dans un cadre de lecture (une case de
+texte ne sait pas colorier un mot) ; il se replie à la frappe. La case du
+programme, elle, ne rougit pas — « uniquement ce qui est faux ». En
+entraînement, la copie fausse se verrouille avec son relevé, et un programme
+qui convient s'écrit en vert dessous ; en soutien, rien n'est révélé, et le
+rouge du relevé suffit à `#passer-soutien` (il cherche un `.bad` visible).
+
+**Déclarations** (`tests/profils.js`) : pas de définition avant l'énoncé
+(`pythonAvant.sans` — elle dirait ce que fait randint), pas de correction au
+fil de la frappe (`soutienEnDirect.sans`), pas de bouton des tables.
+
+**Contrôle** : `pythonRandint` (banc principal) — la place et le numéro, la
+séance, les juges (les modèles et 6 copies justes, 14 fausses chacune avec
+son mot), et pour chaque copie fausse les morceaux EXACTS que le relevé met
+en rouge (« 60 » et rien d'autre, « ; », « "nombre1" », le décalage, les
+lignes qui manquent) ; l'écran joué de bout en bout (le compte, la console
+qui garde les cinq nombres, la liste, l'indice en bas qui rougit « ; » et
+« 60 » seuls, la case qui ne rougit pas, le relevé replié à la frappe, la
+copie juste qui attend ses 5 exécutions, `nombre2` ajouté au programme du
+3, la copie fausse verrouillée avec son modèle vert, le soutien) ; et les
+trois programmes comparés à un vrai CPython. Éprouvé par sabotage : un
+relevé qui rougit toute la ligne fautive fait rougir les deux contrôles.
