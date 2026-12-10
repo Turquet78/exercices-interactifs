@@ -8120,3 +8120,16 @@ l'addition exécutée, les points, la copie fausse du 10 rouge avec le modèle
 vert), l'indice, la synthèse et Échap, le soutien qui ne verrouille ni ne
 révèle ; et les programmes comparés à un vrai CPython (`random.randint`
 remplacé par les tirages connus).
+
+**Puis les questions sur une ligne ne se sont plus exécutées, et la consigne
+des programmes à écrire est montée dans l'énoncé (v821).** Demande de
+Turquet : aux questions 2 à 5 (et 8, 9, les deux sur `point = point + 1`),
+l'élève ne réexécute plus rien — ni bouton « ▶ Exécuter », ni console : le
+programme, sa ligne surlignée, puis la question et la liste de ses réponses
+JUSTE EN DESSOUS. Les indices qui disaient « exécute le programme » parlent
+maintenant de la ligne. Et aux questions 6 et 10, la consigne (« Modifie le
+programme pour qu'il pose une addition… », « Complète le programme… ») quitte
+le titre de l'étape pour l'encadré « Énoncé » en tête de l'écran
+(`.pcm-consigne`). Le banc principal (`pythonCalculMental`) exige, sur chaque
+question de liste, l'absence de `#pcmRun` et de `#pcmConsole`, et l'ordre
+programme → question → liste.

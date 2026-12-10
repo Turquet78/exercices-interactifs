@@ -47225,7 +47225,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition, les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition, les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47244,6 +47244,9 @@ function pythonCalculMental(w, P){
       nextPCM(); const q=test.questions[test.idx]; if(q.e!==e){ vus.push("écran "+q.e+" au lieu de "+e); return; }
       const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-num"), function(n){ return +n.textContent; }).join(",");
       if(hl!==PCM_LIGNES[e].lignes.join(",")) vus.push(e+" : lignes surlignées "+hl);
+      if(document.getElementById("pcmRun")||document.getElementById("pcmConsole")) vus.push(e+" : une question sur une ligne demande encore d’exécuter (bouton ou console)");
+      { const pr=document.querySelector("#scr-pcm .pyx-ligne"), qu=document.querySelector("#scr-pcm .pcm-question"), se=document.getElementById("pcm-choix");
+        if(!pr||!qu||!se||!(pr.compareDocumentPosition(qu)&Node.DOCUMENT_POSITION_FOLLOWING)||!(qu.compareDocumentPosition(se)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : la question et ses réponses ne sont pas sous le programme"); }
       const sel=document.getElementById("pcm-choix"); if(!sel||sel.options.length!==5){ vus.push(e+" : pas de liste de quatre phrases"); return; }
       sel.value=k===1?String(q.perm.find(function(i){ return i!==0; })):"0"; sel.dispatchEvent(new Event("change")); checkPCM();
       if(k===1){ if(!sel.classList.contains("bad")||!document.querySelector("#scr-pcm .mf-cor")) vus.push("i : la fausse phrase ne rougit pas, ou la bonne n’est pas écrite en vert"); }
