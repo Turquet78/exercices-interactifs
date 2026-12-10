@@ -1635,3 +1635,91 @@ Chromium sur 40 tirages : le pire passe de ~20 100 à 16 878 caractères.
 sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
 lettres près, mais une tournure inattendue peut être refusée), le geste du
 menu au doigt sur une vraie tablette, et la réponse réelle du modèle.
+
+## 6.4.6 — La synthèse proba rédigée, l'arbre construit par l'élève (`loi-binomiale-synthese-redaction`, kind `lbu`, v608, décembre 2026)
+
+Demande de Turquet : « en terminale faire un exercice comme le 6.4.3, mais en
+mode rédaction comme le 6.4.2 ; il faudra aussi proposer à l'élève de construire
+son arbre ; essaye de trouver une méthode pour construire cet arbre ».
+
+**Mis à la fin de la partie (6.4.6)**, pas à côté du 6.4.3 : l'y glisser aurait
+renuméroté le 6.4.4, déjà en ligne. Écrit le même jour que le 6.4.5
+(`loi-binomiale-bac-redaction`, kind `abr`), par une autre session, sur une
+demande voisine : fusionné le premier, il a pris le 6.4.5 et la v607. Les deux
+arbres construits diffèrent (ici une liste par nœud, là un menu) ; ils
+partagent le code du 6.4.2.
+
+**Les parties B et C sont le 6.4.2, tel quel.** Mêmes feuilles (`lbrPartieAHTML`,
+`lbrPartieBHTML`), mêmes identifiants (`lbrSheet-…`), mêmes juges (`lbrJuger`),
+mêmes indices, même rouge et orange. Le code du 6.4.2 ne testait que
+`test.kind==='lbr'` : il teste `lbrKind()` (lbr ou lbu), lit les clés de
+`lbrCles()`, juge par `lbrJugerTout()` et revérifie en soutien par `lbrCheck()`.
+Les deux écrans portant les MÊMES identifiants, chaque rendu vide les
+conteneurs de l'autre (`renderLBR`, `renderLBU`) : `$('lbrSheet-a')` ne trouve
+jamais deux feuilles (essayé : 6.4.6, puis 6.4.2, puis reprise du 6.4.6).
+`p` est P(M) de la partie A, comme au 6.4.3 (tirage `lbtGenSession`).
+
+**La partie A, rédigée** — une feuille par question, une case comptée chacune :
+• les événements contraires, une ligne chacun (« M̄ : … », juge `lbtJugeNeg` ;
+la ligne se rattache à son événement par sa lettre barrée, sinon par ses mots) ;
+1) les trois données traduites (P(M) = …, P_M(V) = …, P_M̄(V) = …) ; 3) 4) 5) 6)
+les calculs. Les données sont écrites en clair sous l'énoncé (le tableau
+« Écriture / Traduction » du 6.4.3 est devenu la question 1). Au-dessus de ces
+feuilles, quatre boutons : la barre (`\overline{#0}`), ∩, P avec sa condition en
+indice (`P_{#0}\left(#?\right)`), ≈ — aussi sur le clavier à l'écran.
+
+**Le juge des calculs : chaque égalité écrite doit être VRAIE** (`lbuVerite`).
+`lbuPlain` lit la barre (`\overline{M}` → M'), ∩ et l'indice ; chaque P(…) écrit
+— P(M), P_M(V), P(M ∩ V), P_V(M), P(M̄ ∩ V)… — prend sa vraie valeur dans la
+situation (`lbuProba`), puis chaque membre de la chaîne est comparé au premier.
+Ce juge unique tient tout : « P(M ∩ V) = P(M) × P(V) » est fausse (la valeur de
+P(M) × P(V) n'est pas celle de P(M ∩ V)), « P(V) = 0,8 » aussi (« parmi les
+malades » était une condition : la remarque le nomme), « P_V(M) = 0,8 »
+(condition et événement inversés : nommé). Une étape au moins (la formule ou le
+calcul), la valeur exacte aux questions 3 à 5, le millième à la 6
+(`lbiJugeArr`). Les mots autour (« on a P(V) = … par les probabilités totales »)
+ne gênent pas ; une ligne qui commence par « = » continue la chaîne d'avant. Le
+rouge et l'orange du 6.4.2 suivent (`lbuFautes`, `lbrPlage` reçoit la lecture
+avec la barre).
+
+**LA MÉTHODE POUR CONSTRUIRE L'ARBRE** (`lbuArbreHTML`, question 2). Au départ, un
+seul nœud, Ω, et sous lui un bouton « ➕ ». Un clic trace DEUX branches (un
+événement et son contraire : on ne trace jamais une branche seule) ; chacune finit
+sur un nœud que l'élève NOMME dans une liste (M, M̄, V, V̄) et porte une case pour
+sa probabilité. « ➕ » sous un nœud du premier niveau trace ses deux branches à
+lui ; « ✕ » les retire (une case déjà juste, en soutien, ne s'efface pas). Les
+traits se reposent à chaque changement de taille (`lbuTraits`, sans pointe : la
+règle des flèches ne s'applique pas ; `apfTraits('lbu')` y renvoie, pour la photo
+d'un devoir sur papier). La structure vit dans `test.lbuArbre` (les nœuds
+développés), les cases dans les saisies : la pause range l'une et l'autre
+(essayé : reprise identique, cases et traits).
+Ce que l'élève décide, et que l'arbre imprimé du 6.4.3 décidait pour lui : QUEL
+événement au premier niveau, et QUELLE probabilité sur chaque branche. Le juge
+(`lbuJugeArbre`) :
+- au premier niveau, l'événement dont l'énoncé donne la probabilité SANS
+  condition, et son contraire ; V au premier niveau est refusé, la remarque dit
+  pourquoi sans nommer M ; au second, l'autre événement et son contraire ; deux
+  fois le même nom sous un nœud : le second est faux ; l'ordre haut/bas est libre ;
+- la probabilité d'une branche se juge sur les NOMS QUE L'ÉLÈVE A CHOISIS : P du
+  nœud au premier niveau, P sachant le nœud d'où elle part au second — une
+  branche juste sous un nom faux n'est pas comptée fausse deux fois ; une
+  probabilité non conditionnelle au second niveau est nommée ; un calcul
+  (« 1 − 0,1 = 0,9 ») est accepté ;
+- douze cases (six noms, six probabilités) : celles que l'élève n'a pas tracées
+  comptent à la vérification (`.pts-vide`), une copie blanche ne gagne rien ;
+  l'arbre attendu s'écrit en vert sous le sien s'il n'est pas juste.
+Un « 💡 Indice » sous l'arbre (`lbuIndiceArbre`) entoure la première chose à
+faire — le ➕, un nom, une probabilité — et dit comment, jamais la valeur. La
+remarque sous l'arbre (`lbuArbre-rem`) nomme la première case fausse dès qu'on la
+quitte.
+
+Exécuté dans Chromium (1 280 et 390 px) : l'arbre construit au clic, ses douze
+cases justes ; les juges de la partie A sur une copie juste (six questions),
+puis sur des fautes — condition oubliée, condition inversée, P(M) × P(V),
+sans étape, mauvais facteur (rouge puis orange), arrondi au centième, phrase
+fausse ; soutien : V au premier niveau rougit, la remarque et l'indice le
+disent ; pause, passage par le 6.4.2, reprise : arbre et feuilles identiques ;
+vérification : 18 cases justes sur 27 sur une copie aux parties B et C vides,
+l'arbre attendu en vert. **Ce qu'aucun banc ne voit** : la construction de
+l'arbre au doigt sur une vraie tablette (la liste des noms est celle du système),
+et une rédaction d'élève réelle de la partie A.
