@@ -1723,3 +1723,29 @@ vérification : 18 cases justes sur 27 sur une copie aux parties B et C vides,
 l'arbre attendu en vert. **Ce qu'aucun banc ne voit** : la construction de
 l'arbre au doigt sur une vraie tablette (la liste des noms est celle du système),
 et une rédaction d'élève réelle de la partie A.
+
+## 6.4.2 et cie — « E = np = 0,1 × 120 = 12 » refusé (v609, décembre 2026)
+
+**La capture de Turquet** : au 6.4.2, question e), la ligne « E = np = 0.1 × 120 =
+12 on a en moyenne 12 spams sur 120 » recevait « une étape de ton calcul ne
+donne pas E ». Deux causes, toutes deux dans la lecture de la chaîne, aucune
+dans le calcul de l'élève : le maillon **« np »** (la formule avec ses lettres)
+ne se calculait pas — `lbiEval` sans variables rend NaN, donc « faux » ; et la
+**phrase d'interprétation écrite sur la même ligne** se collait au dernier
+membre (« 12onaenmoyenne… »). Le 6.4.4 (`abrJugeE`) coupait la chaîne à la
+première lettre : « E(X) = np = … » y devenait une chaîne vide, même message.
+
+**Le remède est dans `lbiJugeCalc`, partagé par tous** (6.4.1 en cases, 6.4.2,
+6.4.4 en cases et rédigé, 6.4.6) : un quatrième argument `{n, p}` ; un maillon
+à lettres se calcule avec n, p et q = 1 − p, et il est juste s'il vaut le
+résultat (« np », « n × p », « np(1 − p) », « npq ») — faux sinon
+(« n(1 − p) » pour E). Il ne compte pas pour l'étape exigée, qui reste un calcul
+en nombres : « E = np = 12 » demande toujours « 120 × 0,1 ». Le dernier membre
+suivi de lettres se lit comme son nombre (« 12 on a… » → 12). `lbrJugeCalcul`
+reconnaît « E » comme dernier mot du premier membre (« donc E = … »).
+`lbiNorm` efface `\left`/`\right`.
+
+**Contrôle** (banc principal) : « loi binomiale : « E = np = 0,1 × 120 = 12 »
+suivi de sa phrase est juste, la formule fausse ne l'est pas » — éprouvé sur
+l'ancienne page : il y rougit (quatre formules refusées, la ligne de la capture
+aussi).
