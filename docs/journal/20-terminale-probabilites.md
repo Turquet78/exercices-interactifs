@@ -1447,6 +1447,31 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
+### 6.4.2 : une seule feuille pour la dernière question, les deux méthodes acceptées (v612, décembre 2026)
+
+Demande de Turquet : « il faudrait afficher un champ de saisie et accepter les
+deux méthodes, avec calculatrice ou avec une inéquation ; donc il faut aussi
+supprimer les deux boutons qui proposent les deux choix ». La feuille du c) de
+la partie B restait cachée jusqu'au clic sur « À la calculatrice » ou « En
+résolvant une inéquation » : l'élève croyait n'avoir aucune case.
+
+- Les deux boutons (`.lbr-meth`, `lbrChoisirMeth`) disparaissent ; la feuille
+  `#lbrGcZone` se montre d'emblée, sous une consigne qui nomme les deux
+  méthodes.
+- Le juge (`lbrJugeGC`) n'a jamais lu la méthode : il accepte la table,
+  l'équation de la calculatrice et x ≈ …, comme les étapes par ln. Éprouvé
+  dans Chromium sur deux copies justes, une par méthode : toutes deux
+  `ok`, chaque ligne juste.
+- L'indice DEVINE la méthode dans la feuille (`lbrMeth`) : un « ln » écrit,
+  c'est l'inéquation (étapes de `lbrIndiceTexte`, ligne fausse entourée) ;
+  écrite sans ln, la calculatrice ; vide, il propose les deux.
+- Le 6.4.6, qui porte les mêmes feuilles (`lbrPartieBHTML`), suit. Le 6.4.5
+  (`abr`, c2) garde ses deux boutons : il n'était pas visé.
+
+Exécuté dans Chromium, en entraînement et en évaluation : aucun bouton de
+méthode, une feuille visible de 67 px ; l'indice d'une feuille vide, d'une
+ligne sans ln, d'une ligne avec ln ; aucune erreur JavaScript.
+
 ## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v605, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :

@@ -5677,7 +5677,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=611;
+const APP_VERSION=612;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -5959,7 +5959,7 @@ const TESTS={
   'loi-binomiale-synthese': { name:'Loi binomiale \u2014 la synthèse : l\u2019arbre, puis la loi binomiale', icon:'\ud83c\udf33', desc:'La fiche \u00ab Synthèse proba \u00bb : deux événements, leurs contraires en phrase, le tableau écriture et traduction, l\u2019arbre à compléter, les intersections, P(B) et la probabilité conditionnelle inverse ; puis X suit une loi binomiale de paramètre p, la probabilité du premier événement : justifier, P(X = k), au plus, au moins, l\u2019espérance, la variance ; enfin le nombre minimal pour être sûr d\u2019avoir au moins un succès. Un bouton Indice à côté de chaque question, la fiche de synthèse en tête.', start:()=>startLBT() },
   'loi-binomiale-bac': { name:'Loi binomiale \u2014 un exercice de bac : arbre, loi binomiale, seuil', icon:'\ud83d\ude8c', desc:'Un devoir maison en trois parties. A : l\u2019arbre pondéré, une intersection, une probabilité totale donnée, puis une proportion. B : la loi binomiale justifiée, P(X = k) et son interprétation, une affirmation à vérifier, le nombre moyen. C : au moins un succès parmi n, le seuil 0,999 à la calculatrice et par ln, puis la table d\u2019un programme Python. Chaque question a ses étapes, un bouton Indice, et la fiche de synthèse.', start:()=>startAPL() },
   'loi-binomiale-bac-redaction': { name:'Loi binomiale \u2014 l\u2019exercice de bac rédigé, l\u2019arbre construit', icon:'\ud83c\udf32', desc:'L\u2019exercice de bac de la loi binomiale (l\u2019arbre pondéré, la loi binomiale, le seuil et le programme), mais RÉDIGÉ : tu CONSTRUIS l\u2019arbre (\uff0b fait partir une branche, tu choisis son événement et écris sa probabilité, avec une méthode pas à pas), puis chaque réponse s\u2019écrit dans sa feuille, en phrases et en calculs. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier.', start:()=>startABR() },
-  'loi-binomiale-redaction': { name:'Loi binomiale \u2014 la fiche rédigée', icon:'\u270d\ufe0f', desc:'La fiche de la loi binomiale, mais RÉDIGÉE : chaque réponse s\u2019écrit en phrases et en calculs, dans sa feuille. Un indice dit ce qui manque (un mot, une étape, la précision) ; la formule de P(X = k) n\u2019est pas exigée. Des boutons \u2264, \u2265, \u2248 et la combinaison en colonne, aussi sur le clavier à l\u2019écran. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier. Pour la dernière question, tu choisis ta méthode : à la calculatrice, ou par une inéquation.', start:()=>startLBR() },
+  'loi-binomiale-redaction': { name:'Loi binomiale \u2014 la fiche rédigée', icon:'\u270d\ufe0f', desc:'La fiche de la loi binomiale, mais RÉDIGÉE : chaque réponse s\u2019écrit en phrases et en calculs, dans sa feuille. Un indice dit ce qui manque (un mot, une étape, la précision) ; la formule de P(X = k) n\u2019est pas exigée. Des boutons \u2264, \u2265, \u2248 et la combinaison en colonne, aussi sur le clavier à l\u2019écran. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier. Pour la dernière question, les deux méthodes sont acceptées : à la calculatrice, ou par une inéquation.', start:()=>startLBR() },
   'loi-binomiale-synthese-redaction': { name:'Loi binomiale \u2014 la synthèse rédigée : construire l\u2019arbre, puis la loi binomiale', icon:'\ud83c\udf32', desc:'La fiche \u00ab Synthèse proba \u00bb, RÉDIGÉE : les événements contraires en phrase, les données traduites en probabilités, puis TU CONSTRUIS l\u2019arbre pondéré (\u2795 trace deux branches, tu nommes chaque nœud et écris la probabilité de chaque branche), les intersections, P(B) et la probabilité conditionnelle inverse ; puis la loi binomiale rédigée comme au {loi-binomiale-redaction}. Un bouton Indice sous chaque réponse et sous l\u2019arbre, la fiche de synthèse en tête.', start:()=>startLBU() },
   'espace-coordonnees': { name:'Espace \u2014 coordonn\u00e9es, milieu, vecteur et longueur', icon:'\ud83e\uddca', desc:'Un rep\u00e8re de l\u2019espace dessin\u00e9 en perspective et deux points A et B\u00a0: lis leurs coordonn\u00e9es, puis calcule le milieu de [AB], les coordonn\u00e9es du vecteur AB et la longueur AB, en compl\u00e9tant les formules comme sur la fiche.', start:()=>startEPC() },
   'suite-limite-puissance': { name:'Suites \u2014 limite de q\u207f', icon:'\u221e', desc:'La fiche \u00ab limite q\u207f \u00bb\u00a0: pour chaque suite, d\u00e9termine sa limite en justifiant \u2014 \u00ab lim U\u2099 = \u2026 car \u2026 \u00bb, o\u00f9 l\u2019on choisit comment est la base de la puissance (2 > 1, ou \u22121 < 0,5 < 1). Huit suites, de q\u207f seul aux quotients et aux produits de puissances.', start:()=>startLQN() },
@@ -41693,31 +41693,27 @@ function lbrPartieAHTML(q){
   return ['a','b','c','d','e','f'].map(function(k){ return lbrQHTML(q, k); }).join('');
 }
 function lbrPartieBHTML(q){
-  const C=LBI_CTX[q.ci], m=lbrMeth(), T=lbrTextes(q);
+  const C=LBI_CTX[q.ci], T=lbrTextes(q);
+  /* Une seule feuille, sans bouton de méthode (demande de Turquet, décembre 2026 :
+     « afficher un champ de saisie et accepter les deux méthodes, avec calculatrice
+     ou avec une inéquation ; supprimer les deux boutons ») — le juge (lbrJugeGC)
+     n'a jamais lu la méthode ; l'indice la DEVINE dans ce qui est écrit (lbrMeth). */
   return '<p class="lbi-cons">'+C.partieB+'</p>'
     +lbrQHTML(q, 'ga')+lbrQHTML(q, 'gb')
     +'<div class="lbi-q">'+lbiQ('rgc', T.gc.l, T.gc.t)
-      +'<div class="lbr-meth" role="group" aria-label="ta méthode">Ta méthode : '
-        +'<button type="button" class="lbr-meth-btn" aria-pressed="'+(m==='calc')+'" onclick="lbrChoisirMeth(\'calc\')">🧮 À la calculatrice</button>'
-        +'<button type="button" class="lbr-meth-btn" aria-pressed="'+(m==='ineq')+'" onclick="lbrChoisirMeth(\'ineq\')">✍️ En résolvant une inéquation</button></div>'
-      +'<div id="lbrGcZone"'+(m ? '' : ' hidden')+'>'
-        +'<p class="lbr-cons" id="lbrGcCons">'+(m==='ineq' ? 'Résous l’inéquation, une ligne par étape (tu peux en sauter) ; le bouton <b>💡 Indice</b> te dit l’étape à faire. Termine par une phrase de conclusion.'
-          : 'Écris l’inéquation, ce que tu cherches à la calculatrice (une table, ou l’équation 1 − …<sup><i>x</i></sup> = …) et ce que tu trouves, puis une phrase de conclusion.')+'</p>'
+      +'<div id="lbrGcZone">'
+        +'<p class="lbr-cons" id="lbrGcCons">Deux méthodes sont acceptées : <b>à la calculatrice</b> (écris l’inéquation, ce que tu cherches — une table, ou l’équation 1 − …<sup><i>x</i></sup> = … — et ce que tu trouves), ou <b>en résolvant l’inéquation</b>, une ligne par étape (tu peux en sauter). Termine par une phrase de conclusion.</p>'
         +lbrOutils('gc')+lbrZone('gc')+lbrSous('gc')
       +'</div>'
     +'</div>';
 }
-function lbrMeth(){ return (test.lbrMeth==='calc' || test.lbrMeth==='ineq') ? test.lbrMeth : null; }
-function lbrChoisirMeth(m){
-  if(test.locked || lbrMeth()===m) return;
-  test.lbrMeth=m;
-  document.querySelectorAll('.screen.on .lbr-meth-btn').forEach(function(b, i){ b.setAttribute('aria-pressed', String((i===0 ? 'calc' : 'ineq')===m)); });
-  const z=$('lbrGcZone'); if(z) z.hidden=false;
-  const c=$('lbrGcCons'); if(c) c.innerHTML=m==='ineq' ? 'Résous l’inéquation, une ligne par étape (tu peux en sauter) ; le bouton <b>💡 Indice</b> te dit l’étape à faire. Termine par une phrase de conclusion.'
-    : 'Écris l’inéquation, ce que tu cherches à la calculatrice (une table, ou l’équation 1 − …<sup><i>x</i></sup> = …) et ce que tu trouves, puis une phrase de conclusion.';
-  lbrIseEffacer('gc');
-  autoSave();
-  const F=lbrFeuilles.gc; if(F && F.lignes.length){ try{ F.lignes[F.lignes.length-1].mf.focus(); }catch(e){} }
+/* la méthode se lit dans la feuille : un ln écrit, c'est l'inéquation ; une feuille
+   écrite sans ln, la calculatrice ; une feuille vide, aucune encore (l'indice
+   propose alors les deux) */
+function lbrMeth(){
+  const t=lbrTexte('gc').join(' ');
+  if(!t.trim()) return null;
+  return /\bln\b|\blog\b/i.test(t) ? 'ineq' : 'calc';
 }
 /* ---- L'INDICE DE CHAQUE QUESTION (demande de Turquet, décembre 2026 : « placer un
    bouton indice sur le modèle des exercices sur le logarithme népérien ») ----
@@ -41770,7 +41766,7 @@ function lbrIndiceTexteQ(q, key){
   };
   if(key==='gc'){
     const m=lbrMeth();
-    if(!m) return {t:'Choisis d’abord ta méthode : « À la calculatrice » ou « En résolvant une inéquation ».'};
+    if(!m) return {t:'Pour commencer : écris l’inéquation à résoudre, <i>P</i>(<i>X</i> ≥ 1) ≥ '+s+', avec ton expression de <i>P</i>(<i>X</i> ≥ 1) de la question b). Puis, au choix : cherche à la calculatrice le premier '+n+' qui convient (une table), ou résous l’inéquation avec la fonction ln.'};
     if(m==='ineq'){
       const R=lbrJugeGC(lbrTexte('gc'), q);
       const i=Array.isArray(R.lignes) ? R.lignes.findIndex(function(e){ return e===false; }) : -1;
