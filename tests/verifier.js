@@ -2117,6 +2117,25 @@ function branchements(w){
      Puis, là où le navigateur garde une mémoire, le PREMIER exercice alterne
      d'une séance à l'autre, la récurrence d'abord ; jsdom n'en a pas (origine
      opaque) : ce bord-là se déclare, et le banc navigateur l'a éprouvé. */
+  /* LOI BINOMIALE, E = np = 0,1 × 120 = 12 (6.4.2 rédigé, Turquet, décembre 2026) :
+     la formule écrite avec ses lettres, puis la phrase d'interprétation sur la
+     même ligne, faisaient dire « une étape de ton calcul ne donne pas E ». La
+     formule est un maillon juste si elle vaut le résultat (n, p, q = 1 − p),
+     fausse sinon ; l'étape exigée reste un calcul en nombres. */
+  if(typeof w.lbiJugeCalc === 'function'){
+    verifierEval(w, 'loi binomiale : « E = np = 0,1 × 120 = 12 » suivi de sa phrase est juste, la formule fausse ne l\'est pas', `(function(){
+      const q={n:120, pc:10, ci:0}, W={n:120, p:0.1}, vus=[];
+      const juste=[['np=0.1\\\\times120=12', 12], ['n\\\\times p=120\\\\times0.1=12', 12], ['np\\\\left(1-p\\\\right)=120\\\\times0.1\\\\times0.9=10.8', 10.8], ['npq=12\\\\times0.9=10.8', 10.8], ['120\\\\times0.1=12', 12]];
+      const faux=[['n\\\\left(1-p\\\\right)=120\\\\times0.9=108', 12], ['np=12', 12], ['np=0.1\\\\times120=13', 12]];
+      juste.forEach(function(c){ if(!lbiJugeCalc(c[0], c[1], 'E', W).ok) vus.push('refusé : '+c[0]); });
+      faux.forEach(function(c){ if(lbiJugeCalc(c[0], c[1], 'E', W).ok) vus.push('accepté : '+c[0]); });
+      if(typeof lbrJugeCalcul === 'function'){
+        const J=lbrJugeCalcul(['E = np = 0.1*120 = 12 on a en moyenne 12 spams sur 120'], q, 'E', 12, false);
+        if(!J.ok) vus.push('6.4.2, la ligne de la capture : '+J.rem);
+      }
+      return vus.join(' | ');
+    })()`, v => v === '', undefined);
+  }
   if(typeof w.apsGenSession === 'function'){
     verifierEval(w, 'au {proba-suite}, chaque séance pose deux exercices, l\'un par récurrence, l\'autre par la suite auxiliaire', `(function(){
       currentDM=null;
