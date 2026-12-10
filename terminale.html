@@ -36878,7 +36878,7 @@ function aplJuger(q){
     const raw=lbiLu(c.id); let r;
     if(c.t==='nb') r=lbiJugeNb(raw, c.v);
     else if(c.t==='arr') r=lbiJugeArr(raw, c.v, c.dec);
-    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom);
+    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom, {n:V.N, p:V.p});
     else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
     else if(c.t==='compte') r=lbiJugeCompte(raw, {stem:c.stem});
     else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
@@ -40306,7 +40306,7 @@ function lbiLu(id){
 }
 function lbiNorm(s){
   return String(s==null?'':s).replace(/\\approx|≈/g,'≈').replace(/[−–]/g,'-').replace(/,/g,'.')
-    .replace(/\\times|\\cdot|×|·/g,'*').replace(/\\%/g,'%').replace(/\\/g,'').replace(/\s+/g,'');
+    .replace(/\\(?:left|right)(?![a-z])/g,'').replace(/\\times|\\cdot|×|·/g,'*').replace(/\\%/g,'%').replace(/\\/g,'').replace(/\s+/g,'');
 }
 /* une expression : nombres (décimaux, %), + − × / ^, parenthèses, multiplication
    sous-entendue, et les lettres de vars ; NaN si elle ne se lit pas */
@@ -40347,13 +40347,20 @@ function lbiJugeEntier(raw){
   const M=lbiMembres(raw); if(M.length!==1) return NaN;
   const v=lbiEval(M[0]); return (!isNaN(v) && Math.abs(v-Math.round(v))<1e-9) ? Math.round(v) : NaN;
 }
-function lbiJugeCalc(raw, val, nom){
+/* vars : {n, p} de la loi — la formule écrite avec ses lettres (« E = np = 0,1 × 120 = 12 »,
+   « V = np(1 − p) », q = 1 − p) est un maillon juste si elle vaut le résultat ; elle ne compte
+   pas pour l'étape, qui reste un calcul en nombres. Le résultat suivi de la phrase
+   d'interprétation sur la même ligne (« = 12 on a en moyenne… ») se lit « 12 ». */
+function lbiJugeCalc(raw, val, nom, vars){
   if(!lbiNorm(raw)) return {vide:true};
   const M=lbiMembres(raw);
-  const etape=M.some(function(m){ return /[*\/^+:]/.test(m) || /.-/.test(m); });
+  if(M.length>1){ const d=/^(-?(?:\d+\.?\d*|\.\d+))[A-Za-zÀ-ÿ'’]/.exec(M[M.length-1]); if(d) M[M.length-1]=d[1]; }
+  const W=vars ? Object.assign({q:1-vars.p}, vars) : null, lettre=m=>/[A-Za-z]/.test(m);
+  const evalM=m=>W && lettre(m) ? lbiEval(m, W) : lbiEval(m);
+  const etape=M.some(function(m){ return !lettre(m) && (/[*\/^+:]/.test(m) || /.-/.test(m)); });
   if(!etape) return {ok:false, rem:'Écris au moins une étape de calcul : '+nom+' = … = résultat (par exemple le produit, puis sa valeur).'};
   if(M.some(function(m){ return m===''; })) return {ok:false};
-  if(!M.every(function(m){ const v=lbiEval(m); return !isNaN(v) && lbiEgal(v,val); })) return {ok:false};
+  if(!M.every(function(m){ const v=evalM(m); return !isNaN(v) && lbiEgal(v,val); })) return {ok:false};
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(M[M.length-1])) return {ok:false, rem:'Termine ton calcul par son résultat : '+nom+' = … = résultat.'};
   return {ok:true};
 }
@@ -40494,7 +40501,7 @@ function lbiJuger(q, pre){
     const raw=lbiLu(c.id); let r;
     if(c.t==='nb') r=lbiJugeNb(raw, c.v);
     else if(c.t==='arr') r=lbiJugeArr(raw, c.v, c.dec);
-    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom);
+    else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom, {n:q.n, p:q.pc/100});
     else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
     else if(c.t==='compte') r=lbiJugeCompte(raw, C);
     else if(c.t==='interp') r=lbiJugeInterp(raw, q);
@@ -41376,13 +41383,13 @@ function lbrJugeCalcul(lignes, q, nom, val, interp){
   let chaine=null;
   lignes.forEach(function(l){ lbrProps(l).forEach(function(p){
     if(chaine!==null) return;
-    const s=p.replace(/\s+/g,''), C=s.split(/=|≈/);
-    if(C.length>=2 && re.test(C[0])) chaine=C.slice(1).join('=');
+    const C=p.split(/=|≈/), g=C[0].trim().split(/\s+/).pop();
+    if(C.length>=2 && re.test(g)) chaine=C.slice(1).join('=').replace(/\s+/g,'');
   }); });
   if(chaine===null) lignes.forEach(function(l){ if(chaine===null && !lbrPhrase(l) && /=/.test(l) && /\d/.test(l)) chaine=l.replace(/\s+/g,''); });
   let calcOk=false;
   if(chaine===null) rem.push('écris le calcul : '+nom+' = … = …, avec au moins une étape');
-  else { const J=lbiJugeCalc(chaine, val, nom); calcOk=!!J.ok; if(J.rem) rem.push(J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,'')); else if(!calcOk) rem.push('une étape de ton calcul ne donne pas '+nom+' : revois la formule et les valeurs de n et p que tu y mets'); }
+  else { const J=lbiJugeCalc(chaine, val, nom, {n:q.n, p:q.pc/100}); calcOk=!!J.ok; if(J.rem) rem.push(J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,'')); else if(!calcOk) rem.push('une étape de ton calcul ne donne pas '+nom+' : revois la formule et les valeurs de n et p que tu y mets'); }
   let phOk=true;
   if(interp){
     const ph=lignes.filter(lbrPhrase).join(' ');
@@ -42191,7 +42198,7 @@ function abrJugeE(lignes, q){
   lignes.forEach(function(l){ lbrProps(l).forEach(function(p){
     if(ch!==null) return;
     const m=/E(?:\(X\))?(?:=|≈)(.*)$/.exec(p.replace(/\s+/g,''));
-    if(m) ch=m[1].replace(/[A-Za-zÀ-ÿ'’].*$/,'');
+    if(m) ch=m[1];
   }); });
   if(ch===null) lignes.forEach(function(l){
     if(ch!==null) return;
@@ -42199,7 +42206,7 @@ function abrJugeE(lignes, q){
     if(m) ch=m[0];
   });
   if(ch===null) return {ok:false, rem:'Il manque une précision — le nombre moyen est l’espérance : écris le calcul, E(X) = … = …, avec au moins une étape.'};
-  const J=lbiJugeCalc(ch, V.E, 'E(X)');
+  const J=lbiJugeCalc(ch, V.E, 'E(X)', {n:V.N, p:V.p});
   if(J.ok) return {ok:true, rem:''};
   return {ok:false, rem:'Il manque une précision — '+(J.rem ? J.rem.charAt(0).toLowerCase()+J.rem.slice(1).replace(/\.$/,'') : 'une étape de ton calcul ne donne pas E(X) : revois la formule de l’espérance et les valeurs de n et p')+'.'};
 }
