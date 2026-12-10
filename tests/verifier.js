@@ -47226,7 +47226,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition, les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47245,6 +47245,9 @@ function pythonCalculMental(w, P){
       nextPCM(); const q=test.questions[test.idx]; if(q.e!==e){ vus.push("écran "+q.e+" au lieu de "+e); return; }
       const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-num"), function(n){ return +n.textContent; }).join(",");
       if(hl!==PCM_LIGNES[e].lignes.join(",")) vus.push(e+" : lignes surlignées "+hl);
+      if(document.getElementById("pcmRun")||document.getElementById("pcmConsole")) vus.push(e+" : une question sur une ligne demande encore d’exécuter (bouton ou console)");
+      { const pr=document.querySelector("#scr-pcm .pyx-ligne"), qu=document.querySelector("#scr-pcm .pcm-question"), se=document.getElementById("pcm-choix");
+        if(!pr||!qu||!se||!(pr.compareDocumentPosition(qu)&Node.DOCUMENT_POSITION_FOLLOWING)||!(qu.compareDocumentPosition(se)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : la question et ses réponses ne sont pas sous le programme"); }
       const sel=document.getElementById("pcm-choix"); if(!sel||sel.options.length!==5){ vus.push(e+" : pas de liste de quatre phrases"); return; }
       sel.value=k===1?String(q.perm.find(function(i){ return i!==0; })):"0"; sel.dispatchEvent(new Event("change")); checkPCM();
       if(k===1){ if(!sel.classList.contains("bad")||!document.querySelector("#scr-pcm .mf-cor")) vus.push("i : la fausse phrase ne rougit pas, ou la bonne n’est pas écrite en vert"); }
@@ -47255,7 +47258,12 @@ function pythonCalculMental(w, P){
     nextPCM(); let ta=document.getElementById("pcm-prog");
     if(test.questions[test.idx].e!=="add"||!ta||ta.readOnly||ta.value!==PCM_PROG1) vus.push("le 6 ne s’ouvre pas sur le programme 1 modifiable");
     document.querySelector("#scr-pcm .pcm-ind-btn").click(); if(!/Trois choses/.test(document.getElementById("pcmIndice").textContent)) vus.push("l’indice du 6 : "+document.getElementById("pcmIndice").textContent);
+    /* une copie fausse : seule la ligne du if rougit, rien n'est verrouillé */
+    ta.value=PCM_MODELE_ADD.replace("== a + b","== a * b"); ta.dispatchEvent(new Event("input")); checkPCM();
+    { const rg=[].map.call(document.querySelectorAll("#pcmFond .pcm-rouge"), function(n){ return n.textContent.trim(); });
+      if(test.locked||!ta.classList.contains("bad")||rg.join("|")!=="if reponse == a * b :"||!document.getElementById("pcmRenonce")||!/Corrige la ligne en rouge/.test(document.getElementById("pcmFeedback").textContent)) vus.push("6 faux : verrou "+test.locked+", lignes rouges "+rg.join("|")+", "+document.getElementById("pcmFeedback").textContent.slice(0,90)); }
     ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
+    if(document.querySelector("#pcmFond .pcm-rouge")) vus.push("les lignes rouges restent pendant que l’élève corrige");
     pcmExecuter(); const ma=/Combien font (-?\\d+) \\+ (-?\\d+)/.exec(document.getElementById("pcmConsole").textContent); if(!ma) vus.push("l’addition ne s’exécute pas"); else { ent(String((+ma[1])+(+ma[2]))); if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("l’addition exécutée ne dit pas Bravo"); }
     checkPCM(); if(test.score!==5||!ta.classList.contains("ok")) vus.push("l’addition juste n’est pas comptée");
     /* 7 : deux questions */
@@ -47263,13 +47271,29 @@ function pythonCalculMental(w, P){
     pcmExecuter(); ent(repondre()); ent("1000");
     if(!/Nombre de points : 1$/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme 2 n’affiche pas les points : "+document.getElementById("pcmConsole").textContent.slice(-60));
     checkPCM(); if(test.score!==6) vus.push("le 7 n’est pas compté");
-    nextPCM(); let sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
-    nextPCM(); sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
+    ["p","q"].forEach(function(e, k){
+      nextPCM(); if(test.questions[test.idx].e!==e){ vus.push("écran "+test.questions[test.idx].e+" au lieu de "+e); return; }
+      const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-l1"), function(n){ return n.textContent.trim(); });
+      if(hl.length!==2||hl.some(function(t){ return t!=="point = point + 1"; })) vus.push(e+" : les lignes surlignées ne sont pas point = point + 1 : "+hl.join(" / "));
+      if(!/point = point \\+ 1/.test(document.getElementById("pcmInstr").textContent)) vus.push(e+" : la question n’est pas dans l’encadré Énoncé");
+      if(document.getElementById("pcmRun")||document.getElementById("pcmConsole")) vus.push(e+" : la question demande encore d’exécuter");
+      const sel=document.getElementById("pcm-choix"), bi=document.querySelector("#scr-pcm .pcm-ind-btn");
+      if(!sel||!bi||!(sel.compareDocumentPosition(bi)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : l’indice n’est pas en bas, sous la liste");
+      sel.value="0"; checkPCM();
+    });
     /* 10 : cinq questions, une copie fausse : rouge et le modèle vert */
     nextPCM(); ta=document.getElementById("pcm-prog");
     if(test.questions[test.idx].e!=="cinq"||ta.value!==PCM_PROG2) vus.push("le 10 ne s’ouvre pas sur le programme 2");
     ta.value=PCM_PROG2+"\\n"; ta.dispatchEvent(new Event("input")); checkPCM();
-    if(!ta.classList.contains("bad")||!document.querySelector("#pcmModele .sol")) vus.push("la copie à deux questions n’est pas rouge, ou le modèle vert manque");
+    if(test.locked||!ta.classList.contains("bad")||document.querySelector("#pcmModele .sol")||!document.getElementById("pcmRenonce")) vus.push("la copie à deux questions se verrouille, ou n’offre pas « Voir la correction »");
+    /* le point de la 3e question décalé sous le else : cette ligne seule rougit */
+    { const L=PCM_MODELE_CINQ.split("\\n"), ip=L.map(function(l,i){ return /^ +point = point \\+ 1$/.test(l)?i:-1; }).filter(function(i){ return i>=0; })[2];
+      const pl=L.splice(ip,1)[0]; L.splice(ip+2,0,pl);
+      ta.value=L.join("\\n"); ta.dispatchEvent(new Event("input")); checkPCM();
+      const rg=[].map.call(document.querySelectorAll("#pcmFond .pcm-fl"), function(n,i){ return n.classList.contains("pcm-rouge")?(i+1)+":"+n.textContent.trim():null; }).filter(Boolean);
+      if(test.locked||rg.join("|")!==(ip+3)+":point = point + 1") vus.push("le point sous le else : lignes rouges "+rg.join("|")+" au lieu de "+(ip+3)); }
+    checkPCM(false, true);
+    if(!test.locked||!document.querySelector("#pcmModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
     if(test.score!==8) vus.push("score final "+test.score);
     if(!/résultats/.test(document.getElementById("pcmActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
     /* la synthèse */

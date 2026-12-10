@@ -8121,7 +8121,46 @@ vert), l'indice, la synthèse et Échap, le soutien qui ne verrouille ni ne
 révèle ; et les programmes comparés à un vrai CPython (`random.randint`
 remplacé par les tirages connus).
 
-## {python-randint} — un nombre au hasard, randint (6.7.15, Condition if else ; décembre 2026, v822)
+**Puis les questions sur une ligne ne se sont plus exécutées, et la consigne
+des programmes à écrire est montée dans l'énoncé (v822).** Demande de
+Turquet : aux questions 2 à 5 (et 8, 9, les deux sur `point = point + 1`),
+l'élève ne réexécute plus rien — ni bouton « ▶ Exécuter », ni console : le
+programme, sa ligne surlignée, puis la question et la liste de ses réponses
+JUSTE EN DESSOUS. Les indices qui disaient « exécute le programme » parlent
+maintenant de la ligne. Et aux questions 1, 6, 7 et 10 — puis 8 et 9, les deux questions sur `point = point + 1` (`PCM_ENONCE_HAUT`) —, la consigne (« Modifie le
+programme pour qu'il pose une addition… », « Complète le programme… ») quitte
+le titre de l'étape pour l'encadré « Énoncé » en tête de l'écran
+(`.pcm-consigne`). Le bouton « 💡 Indice » est descendu à la fin de chaque étape, sous la console ou sous la liste. Le banc principal (`pythonCalculMental`) exige, sur chaque
+question de liste, l'absence de `#pcmRun` et de `#pcmConsole`, et l'ordre
+programme → question → liste.
+La capture de la question 8 a montré un défaut parti en ligne avec la v820 :
+aux questions 8 et 9, la seconde ligne surlignée était la 19 (`else :`) et
+non la 18 (`point = point + 1`) — `lignes:[9,19]`. Le banc comparait les
+NUMÉROS surlignés à `PCM_LIGNES`, c'est-à-dire la table à elle-même ; il relit
+maintenant le TEXTE des lignes surlignées.
+
+**Puis un programme faux n'a plus été corrigé d'office : ses lignes fautives
+rougissent, et l'élève se corrige.** Demande de Turquet : « quand on vérifie
+un programme, mettre en rouge uniquement ce qui ne va pas en donnant un indice
+et laisser l'élève se corriger ». Aux questions 6 et 10, une copie fausse ne se
+verrouille plus et le modèle vert n'apparaît plus : chaque défaut que nomment
+`pcmDiagAdd`/`pcmDiagCinq` porte maintenant ses lignes (`lignes`, par
+`pcmOu`, `pcmErrLigne` — le numéro d'une erreur de l'interpréteur —,
+`pcmPointMal` — un `point = point + 1` qui n'est pas sous un if —,
+`pcmIfSansPoint`), peintes en rouge sur un calque posé DERRIÈRE la zone de
+saisie (`#pcmFond`, mêmes mesures, défilement suivi) ; le message dit
+l'indice et « Corrige la ligne en rouge, puis revérifie ». Le calque s'efface à
+la première frappe. Un défaut qui ne tient à aucune ligne (« ton programme ne
+pose que 2 questions ») ne rougit que le cadre. « Voir la correction »
+(`checkPCM(false, true)`) abandonne : verrou, modèle vert, question comptée
+fausse — absent en soutien, où `#passer-soutien` le fait déjà. Une copie
+corrigée après un ou plusieurs essais compte JUSTE (`q.essais` garde le compte,
+rien ne le lit encore). Le banc principal joue la copie de l'addition au `if`
+resté `a * b` (seule cette ligne rouge, rien de verrouillé), puis celle des
+cinq questions au `point` de la troisième décalé sous le `else` (cette ligne-là
+seule, à son numéro), puis « Voir la correction ».
+
+## {python-randint} — un nombre au hasard, randint (6.7.15, Condition if else ; décembre 2026, v823)
 
 **La demande.** Turquet, décembre 2026 : « faire un exercice en python dans
 if else qui demande d'exécuter un programme qui met un entier aléatoire
