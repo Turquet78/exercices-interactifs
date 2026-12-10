@@ -1551,3 +1551,87 @@ question vide, un mot faux, un arrondi, le premier choix de l'arbre ; aucun
 défilement horizontal à 390 px. Bancs des notes, de la pause et du signe
 verts sur l'exercice. **Ce qu'aucun banc ne voit** : la pertinence des
 indices sur chaque thème tiré, et la réponse réelle du modèle.
+
+## 6.4.5 — L'exercice de bac rédigé, l'arbre construit (`loi-binomiale-bac-redaction`, kind `abr`, v607, décembre 2026)
+
+Demande de Turquet : « faire un exercice comme le 6.4.4, mais en mode
+rédaction comme le 6.4.2 ; il faudra aussi proposer à l'élève de construire
+son arbre — essaye de trouver une méthode pour construire cet arbre ».
+
+**Le sujet est celui du 6.4.4** (`aptGenSession(9)`, `aplV`) : mêmes
+contextes, mêmes nombres, même programme `seuil`. Seule la façon de répondre
+change. Dix feuilles de rédaction (`mlFeuille`, comme au 6.4.2) : A.2, A.3,
+A.4, B.1 à B.4, C.1 a) et b), C.2 ; plus l'arbre (question A.1) et la table du
+programme. **Chaque élément vaut une case** (`ptsEcran()`) : l'arbre et la
+table sont deux `.pts-case` qui enveloppent un dessin `.hors-note` — leurs
+cases intérieures ne se comptent pas une à une, sinon l'arbre pèserait six
+fois une rédaction.
+
+**La méthode pour construire l'arbre** (bouton « 📐 Méthode », et les indices
+qui la citent étape par étape) :
+1. repérer les deux événements de l'énoncé et leurs contraires ;
+2. de Ω, faire partir l'événement dont la probabilité est donnée SEULE (sans
+   « parmi les … »), puis son contraire ;
+3. au bout de chaque branche, l'autre événement et son contraire — les
+   probabilités « parmi les … » s'écrivent là ;
+4. un pourcentage s'écrit en décimal ; deux branches d'un même nœud ont pour
+   somme 1 ;
+5. une branche que l'énoncé ne donne pas reste vide (ou x, 1 − x) : une
+   question la fera calculer ;
+6. lire l'arbre : on multiplie le long d'un chemin.
+
+**Le geste** : « ＋ » sous Ω, ou sous le bout d'une branche du premier
+niveau, ouvre un petit menu des quatre lettres (l'événement, son contraire,
+l'autre et son contraire) ; le choix fait partir la branche, et le curseur va
+dans sa case de probabilité. « ✕ » retire une branche (et ce qui en part).
+L'état vit dans `test.abrArbre` (`{k:[{e, v, k:[{e, v}]}]}`), du JSON : il
+part avec le brouillon de pause et redessine l'arbre à la reprise
+(`abrRestaurer`). Le dessin reprend la grille et les traits du 6.4.4
+(`aptTraits`), sur des identifiants à lui (`abr-n-…`, `abr-l-…`).
+
+**Le juge de l'arbre** (`abrArbreJuger`) : la structure d'abord — le premier
+niveau doit être l'événement de la probabilité seule et son contraire, chacun
+une fois ; sous chacun, l'autre événement et son contraire —, puis les
+valeurs (calcul accepté, « 1 − 0,17 » ; à 10⁻³ près). Les branches que le
+sujet ne donne pas (`aptT(q).inc`) peuvent rester vides. L'indice vise
+l'élément en cause (`.ise-vise`) : le Ω, une lettre, une case.
+
+**Les juges des feuilles** : ceux du 6.4.2 (`lbrJugeProba`, `lbrJugeGC`,
+`lbrJugeN`, `lbrIndiceTexte`), rendus paramétrables sans changer le 6.4.2
+(valeurs, contexte, nom de la question passés en options) ; et pour la
+partie A, un juge à lui (`abrJugeA`) : l'écriture P(A ∩ E) ou P_B(E) doit
+traduire la question (« et » → ∩, « parmi » → conditionnelle), au moins une
+étape avec les nombres, un résultat juste ou arrondi à 10⁻³. Une ligne qui ne
+fait que recopier une donnée (« P(J) = 0,11 ») ne se juge pas — sauf si elle
+porte la valeur cherchée : c'est alors la bonne valeur sous une écriture
+fausse, et c'est dit. B.2 exige une phrase avec « exactement » et le nombre ;
+B.3, la conclusion vraie/fausse (« pas vraie » est une négation) ; C.2, le
+nombre retourné, « le plus petit », le seuil 0,999 et la négation (« ne … pas »)
+que le programme calcule. La barre du contraire se lit « R¯ »
+(`abrPlain` : `\overline{R}`).
+
+Exécuté dans Chromium (1 280 et 390 px) : l'arbre construit aux clics (menu,
+curseur dans la case), une copie juste reconnue 12/12, « Très bien rédigé » ;
+une copie fausse à 10/12, ses deux feuilles rouges avec la remarque et la
+correction verte. À 390 px, la table du programme débordait de son cadre
+(enfant d'une rangée flex) : `min-width:0`, elle défile maintenant dans son
+cadre comme au 6.4.4. Les indices de l'arbre suivent la méthode (vide → Ω ;
+un seul événement → le contraire ; la mauvaise lettre au second niveau →
+« l'AUTRE événement »). Le contexte envoyé au modèle : ~2 100 caractères.
+
+**Le contexte du 6.4.4 a dépassé la borne dans l'action** (20 085
+caractères pour 20 000 — il dépend du thème tiré : 19 458 au banc local). Ce
+n'était pas ce changement, mais un élève tombant sur ce thème aurait lu
+« Demande de conseil invalide ». `aptConseilCtx` (le 6.1.5, le 6.3.2 et le
+6.4.4) écrivait chaque case TROIS fois — son nom et son identifiant dans
+« Cases », son identifiant dans « Saisies actuelles », son nom dans les
+réponses attendues. Une seule liste désormais : « nom : saisie [réponse
+attendue, SECRÈTE] », les identifiants internes en moins (le modèle parle à
+l'élève avec les noms) ; les choix (premières branches, écritures, cartes)
+restent dans « Autres réponses attendues » (`aptReponseChoix`). Mesuré dans
+Chromium sur 40 tirages : le pire passe de ~20 100 à 16 878 caractères.
+
+**Ce qu'aucun banc ne voit** : la pertinence des indices et des remarques
+sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
+lettres près, mais une tournure inattendue peut être refusée), le geste du
+menu au doigt sur une vraie tablette, et la réponse réelle du modèle.
