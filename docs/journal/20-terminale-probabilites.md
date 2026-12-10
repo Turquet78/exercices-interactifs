@@ -1661,6 +1661,28 @@ sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
 lettres près, mais une tournure inattendue peut être refusée), le geste du
 menu au doigt sur une vraie tablette, et la réponse réelle du modèle.
 
+### Puis l'arbre en PHOTO (v613, décembre 2026)
+
+Demande de Turquet : « accepter d'avoir une photo pour la saisie de l'arbre ».
+L'élève qui a dessiné son arbre sur sa feuille le photographie : le bouton
+(`lnPhotoHTML('arbre','mon arbre')`, à côté de « 📐 Méthode » ; « 📱 » sur
+ordinateur, par `#photo-telephone`) part dans le circuit des photos des
+feuilles (`lnPhotoEnvoyer`, action `photo` de la fonction Edge). La référence
+(`abrPhotoRef`) est l'arbre corrigé et ses règles ; la consigne de
+transcription (`abrPhotoConsigne`) demande, après la balise `@@LIGNES@@`, UN
+objet JSON `{"b":[{"e","p","k":[…]}]}` — les lettres de l'énoncé, l'apostrophe
+pour le contraire —, comme le tableau des 9.1.7/9.1.8 (`lnwPhotoTableau`). La
+page le lit (`abrPhotoLire` : `\overline{M}`, `M̄`, « non M » reconnus, une
+lettre étrangère à l'énoncé écartée, quatre branches au plus par nœud), le
+pose dans `test.abrArbre` et le redessine : l'élève le corrige avec « ＋ »,
+« ✕ » et ses cases, et c'est le JUGE LOCAL (`abrArbreJuger`) qui le note à
+« Vérifier » — jamais le modèle. Un arbre déjà commencé ne s'écrase que sur
+le bouton « ✍️ Le remplacer par l'arbre de la photo ». Exécuté dans Chromium,
+la réponse du modèle simulée : un arbre juste lu en `\overline{…}` se pose et
+se juge juste ; un second envoi au premier niveau faux remplace sur clic et
+rougit la branche ; une transcription illisible le dit. **Ce qu'aucun banc ne
+voit** : la lecture par le modèle d'une vraie photo d'arbre.
+
 ## 6.4.6 — La synthèse proba rédigée, l'arbre construit par l'élève (`loi-binomiale-synthese-redaction`, kind `lbu`, v608, décembre 2026)
 
 Demande de Turquet : « en terminale faire un exercice comme le 6.4.3, mais en
