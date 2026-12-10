@@ -1447,7 +1447,7 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
-### 6.4.2 : une seule feuille pour la dernière question, les deux méthodes acceptées (v611, décembre 2026)
+### 6.4.2 : une seule feuille pour la dernière question, les deux méthodes acceptées (v612, décembre 2026)
 
 Demande de Turquet : « il faudrait afficher un champ de saisie et accepter les
 deux méthodes, avec calculatrice ou avec une inéquation ; donc il faut aussi
