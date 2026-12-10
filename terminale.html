@@ -5672,7 +5672,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=608;
+const APP_VERSION=609;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -26883,6 +26883,7 @@ function lnPhotoRef(cle){
     return {enonce:lnPhotoTexte(X.intro)+' '+lbuDonnees(q).map(function(d){ return d.ph+'.'; }).join(' ')+' Partie A, question '+T.l+' '+lnPhotoTexte(barre(T.t)),
             ref:'Réponse corrigée : '+lnPhotoTexte(barre(lbuCorrection(q, cle)))+LBU_PHOTO_REGLES};
   }
+  if(test.kind==='abr' && cle==='arbre') return abrPhotoRef(q);
   if(test.kind==='abr'){
     const T=abrTextes(q)[cle]; if(!T) return null;
     return {enonce:abrPlainQ(q)+' Question '+lnPhotoTexte((T.n||'')+' '+T.t),
@@ -26927,6 +26928,7 @@ function lnPhotoRef(cle){
 const LN_PHOTO_BALISE='@@LIGNES@@';
 function lnPhotoConsigneLignes(kind, cle){
   if(kind==='lnw' || kind==='lnv') return lnwConsigne(cle);
+  if(kind==='abr' && cle==='arbre') return abrPhotoConsigne();
   if(kind==='lbr' || kind==='lbu' || kind==='abr') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
     +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE (phrase ou calcul). Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO] : les mots dans \\text{…}, la combinaison en \\binom{n}{k}, un événement contraire en \\overline{M}, une intersection en \\cap, une probabilité conditionnelle en P_{M}(V), ≈ en \\approx, ≤ et ≥ en \\le et \\ge, une puissance en ^{…}, une virgule décimale telle quelle. '
@@ -26972,6 +26974,7 @@ function lnPhotoPoser(lignes, cle){
 }
 function lnPhotoRecopier(box, lignes, cle){
   if((test.kind==='lnw' || test.kind==='lnv') && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
+  if(test.kind==='abr' && cle==='arbre'){ abrPhotoArbre(box, lignes); return; }
   if(!box || !lignes || !lignes.length) return;
   const F=lnPhotoFeuille(cle); if(!F || test.locked) return;
   const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
@@ -26996,10 +26999,11 @@ function lnPhotoRecopier(box, lignes, cle){
    display:contents : ses boutons rejoignent la rangée qui l'accueille, la
    vignette et la relecture de l'IA passent dessous, sur toute la largeur.
    .dexp-hint : la photo du circuit papier le retire. */
-function lnPhotoHTML(cle){
+function lnPhotoHTML(cle, quoi){
+  quoi=quoi||'ma rédaction';   /* « mon arbre » : l'arbre du 6.4.5 */
   return '<div class="dexp-hint lnph"'+(cle?' data-cle="'+cle+'"':'')+'>'
-    +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de ma rédaction" onchange="lnPhotoEnvoyer(this)">'
-    +'<button type="button" class="btn lnph-b lnph-tact" onclick="lnPhotoChoisir(this)" title="Tu as rédigé sur ta feuille ? Prends-la en photo : l’IA te dira ce qui ne va pas ou ce qui manque. Tu as le droit de sauter des étapes.">📷 Prendre la photo de ma rédaction</button>'
+    +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de '+quoi+'" onchange="lnPhotoEnvoyer(this)">'
+    +'<button type="button" class="btn lnph-b lnph-tact" onclick="lnPhotoChoisir(this)" title="Tu as '+(quoi==='mon arbre'?'dessiné ton arbre':'rédigé')+' sur ta feuille ? Prends-la en photo : l’IA te dira ce qui ne va pas ou ce qui manque'+(quoi==='mon arbre'?', et ton arbre sera recopié à l’écran.':'. Tu as le droit de sauter des étapes.')+'">📷 Prendre la photo de '+quoi+'</button>'
     +'<div class="lnph-v"></div>'
     +'<div class="lnph-r" aria-live="polite"></div></div>';
 }
@@ -42375,9 +42379,9 @@ function abrCorrHTML(q){
 }
 function abrArbreZoneHTML(q){
   return '<div class="lbi-q abr-q"><p class="lbi-qt"><b>1.</b> Représenter la situation à l’aide d’un arbre pondéré.</p>'
-    +'<div class="abr-boutons"><button type="button" class="lbi-btn aide-ecran" aria-expanded="false" aria-controls="abr-methode" onclick="lbiBascule(this)">📐 Méthode pour construire l’arbre</button></div>'
+    +'<div class="abr-boutons"><button type="button" class="lbi-btn aide-ecran" aria-expanded="false" aria-controls="abr-methode" onclick="lbiBascule(this)">📐 Méthode pour construire l’arbre</button>'+lnPhotoHTML('arbre','mon arbre')+'</div>'
     +'<div class="lbi-aide abr-methode" id="abr-methode" hidden>'+abrMethodeHTML(q)+'</div>'
-    +'<p class="abr-mode aide-ecran">« ＋ » à côté d’un point (Ω, ou le bout d’une branche) en fait partir une branche : choisis son événement. « ✕ » retire une branche. Écris sur chaque branche sa probabilité.</p>'
+    +'<p class="abr-mode aide-ecran">« ＋ » à côté d’un point (Ω, ou le bout d’une branche) en fait partir une branche : choisis son événement. « ✕ » retire une branche. Écris sur chaque branche sa probabilité. Tu peux aussi dessiner l’arbre sur ta feuille et le prendre en photo : il sera recopié ici.</p>'
     +'<div class="abr-zone pts-case" id="abrZone" aria-label="ton arbre pondéré"><div class="hors-note abr-dessin" id="abrDessin">'+abrGrilleHTML(q)+'</div></div>'
     +lbiRem('abrZone')
     +'<div class="ise-zone abr-ise" id="abrIse-arbre"'+(currentMode==='eval'?' hidden':'')+'><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="abrIndiceQ(\'arbre\')">💡 Indice</button>'
@@ -42800,7 +42804,7 @@ function renderABR(){
   $('abrPrompt').innerHTML=aptEnonceHTML(q).replace(/<span class="apf-mode">[\s\S]*<\/span>$/,'')
     +'<span class="lbi-mode">Construis l’arbre, puis rédige chaque réponse dans sa feuille : <b>Entrée</b> ajoute une ligne, la barre d’espace écrit une espace. '
     +'Les boutons ∩, la barre du contraire, <i>P</i><sub>□</sub>(□), ≤, ≥, ≈ et la combinaison écrivent dans la ligne où tu es. '
-    +'Le bouton 📋 Synthèse ouvre la fiche de la loi binomiale ; sous chaque feuille, 💡 Indice dit ce qui ne va pas ou l’étape suivante ; au-dessus, 📱 t’envoie la photo de ta rédaction sur papier.</span>';
+    +'Le bouton 📋 Synthèse ouvre la fiche de la loi binomiale ; sous chaque feuille, 💡 Indice dit ce qui ne va pas ou l’étape suivante ; au-dessus, 📱 t’envoie la photo de ta rédaction sur papier — l’arbre aussi : dessiné sur ta feuille, sa photo le recopie à l’écran.</span>';
   $('abrPartA').innerHTML=abrPartieAHTML(q);
   $('abrPartB').innerHTML=abrPartieBHTML(q);
   $('abrPartC').innerHTML=abrPartieCHTML(q);
@@ -42915,6 +42919,83 @@ function abrArbreTxt(q){
   const S=abrEtat(), lt=k=>aptEvT(q,k);
   if(!S.k.length) return '(vide)';
   return S.k.map(function(n){ return lt(n.e)+' ['+(n.v||'…')+']'+(n.k.length ? ' → '+n.k.map(function(c){ return lt(c.e)+' ['+(c.v||'…')+']'; }).join(', ') : ''); }).join(' ; ');
+}
+/* L'ARBRE EN PHOTO (demande de Turquet, décembre 2026 : « accepter d'avoir une photo pour
+   la saisie de l'arbre »). Comme le tableau des 9.1.7/9.1.8 (lnwPhotoTableau) : le modèle
+   commente la photo, puis recopie l'arbre en JSON après la balise ; la page le pose dans
+   test.abrArbre et le redessine — c'est le juge LOCAL (abrArbreJuger) qui le note, jamais
+   le modèle. Un arbre déjà commencé ne s'écrase que sur un clic. */
+function abrLettresPhoto(q){ return ABR_EVS.map(function(k){ const L=aptTh(q).L[k]; return {k:k, t:L.charAt(0)==='-' ? L.slice(1)+"'" : L}; }); }
+function abrArbreRefTxt(q){
+  const T=aptT(q), inc=T.inc||[], lt=k=>aptEvT(q,k), nb=v=>apfNb(v/1e4);
+  return T.n1.map(function(a){ return 'Ω → '+lt(a)+' : '+nb(T.p1[a])+' ; puis '+T.n2[a].map(function(b){ return lt(a)+' → '+lt(b)+' : '+(inc.indexOf(a+'-'+b)>=0 ? '(non donnée par l’énoncé : vide, ou x et 1 − x)' : nb(T.p2[a][b])); }).join(' ; '); }).join('\n');
+}
+function abrPhotoRef(q){
+  return {enonce:abrPlainQ(q)+' Question 1. Représenter la situation à l’aide d’un arbre pondéré.',
+          ref:'Arbre corrigé (premier niveau puis second niveau) :\n'+abrArbreRefTxt(q)
+            +'\nRÈGLES DE CET EXERCICE : au premier niveau, l’événement dont l’énoncé donne la probabilité seule et son contraire ; au second niveau, au bout de CHAQUE branche, l’autre événement et son contraire ; un pourcentage s’écrit en décimal ; deux branches d’un même nœud ont pour somme 1 ; une probabilité que l’énoncé ne donne pas peut rester vide (ou x et 1 − x). Ne juge QUE l’arbre, pas les autres questions.'};
+}
+function abrPhotoConsigne(){
+  const q=test.questions[test.idx], L=abrLettresPhoto(q).map(function(x){ return x.t; }).join(', ');
+  return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
+    +' puis recopie FIDÈLEMENT l’arbre dessiné par l’élève — erreurs comprises, sans rien corriger, compléter ni ajouter — en UN objet JSON sur une seule ligne : '
+    +'{"b":[{"e":"lettre","p":"probabilité","k":[{"e":"lettre","p":"probabilité"}]}]} — "b" : les branches qui partent de la racine, dans l’ordre du dessin (de haut en bas) ; "k" : les branches qui partent du bout de chacune. '
+    +'Les lettres possibles : '+L+' (l’apostrophe note le contraire, la lettre surmontée d’une barre). "p" : le nombre écrit sur la branche, tel quel (virgule décimale, pourcentage, x, 1 − x, un calcul) ; "" si rien n’est écrit. '
+    +'Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
+}
+/* la lettre lue sur la photo → l'événement (A, B, E, F) ; null si elle n'est pas de l'énoncé */
+function abrLettrePhoto(q, t){
+  let s=String(t==null?'':t).trim()
+    .replace(/\\(?:overline|bar|widebar|overbar)\s*\{\s*([A-Za-z])\s*\}/g,"$1'")
+    .replace(/^non\s+([A-Za-z])$/i,"$1'").replace(/([A-Za-z])\s*[̄̅¯′’]/g,"$1'").replace(/\s+/g,'');
+  const m=/^([A-Za-z])('?)$/.exec(s); if(!m) return null;
+  s=m[1].toUpperCase()+m[2];
+  const x=abrLettresPhoto(q).find(function(y){ return y.t===s; });
+  return x ? x.k : null;
+}
+function abrProbaPhoto(p){
+  return String(p==null?'':p).replace(/\\left|\\right/g,'').replace(/\\times|\\cdot/g,'×').replace(/\\%/g,'%').replace(/\{,\}/g,',')
+    .replace(/[−–]/g,'-').replace(/\\[a-z]+/gi,'').replace(/[{}$]/g,'').trim().slice(0,24);
+}
+function abrPhotoLire(q, lignes){
+  const s=(lignes||[]).join(' '), a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a<0 || b<=a) return null;
+  let o=null; try{ o=JSON.parse(s.slice(a,b+1)); }catch(e){ return null; }
+  const B=o && Array.isArray(o.b) ? o.b : null; if(!B) return null;
+  const S={k:[]};
+  B.forEach(function(n){
+    if(!n || S.k.length>=4) return;
+    const e=abrLettrePhoto(q, n.e); if(!e) return;
+    const N={e:e, v:abrProbaPhoto(n.p), k:[]};
+    (Array.isArray(n.k) ? n.k : []).forEach(function(c){
+      if(!c || N.k.length>=4) return;
+      const f=abrLettrePhoto(q, c.e); if(f) N.k.push({e:f, v:abrProbaPhoto(c.p)});
+    });
+    S.k.push(N);
+  });
+  return S.k.length ? S : null;
+}
+function abrPhotoArbre(box, lignes){
+  if(!box || test.kind!=='abr') return;
+  const note=document.createElement('p'); note.className='lnph-n';
+  const q=test.questions[test.idx], S=abrPhotoLire(q, lignes);
+  if(!S){ note.textContent='Je n’ai pas pu recopier ton arbre : construis-le à l’écran avec « ＋ ».'; box.appendChild(note); return; }
+  if(test.locked) return;
+  const poser=function(){
+    if(test.locked) return;
+    test.abrArbre=S; abrMenuFermer(); abrIseEffacer('arbre'); abrDecolorerArbre(); lbiMontrerRem('abrZone', '');
+    abrDessiner(); autoSave();
+    note.textContent='✍️ Ton arbre a été recopié à l’écran. Relis-le (la photo peut être mal lue), corrige-le avec « ＋ », « ✕ » et ses cases, puis clique sur « Vérifier ».';
+    if(isSoutien()) checkABR(true);
+  };
+  if(!abrEtat().k.length) poser();
+  else {
+    note.textContent='Ton arbre est déjà commencé. ';
+    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+    b.textContent='✍️ Le remplacer par l’arbre de la photo';
+    b.onclick=poser; note.appendChild(b);
+  }
+  box.appendChild(note);
 }
 function abrPlainQ(q){ return lnPhotoTexte(aptEnonceHTML(q).replace(/<span class="apf-mode">[\s\S]*<\/span>$/,'')).slice(0,700)+' (exercice de bac rédigé, arbre construit)'; }
 function abrConseilCtx(){
