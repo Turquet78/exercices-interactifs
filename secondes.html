@@ -1776,6 +1776,13 @@
   /* {python-calcul-mental} (6.7.14) : l'indice, les lignes de la question surlignées, la fiche de synthèse */
   .pcm-ind-row{display:flex;justify-content:flex-start;margin:10px 0 4px}
   .pyn-titre.pcm-question{margin-top:14px}
+  .pcm-ed{position:relative;background:#fff;border-radius:10px}
+  .pcm-ed .pyp-edit{position:relative;z-index:1}
+  .pcm-ed .pyp-edit:not(.ok):not(.sol){background:transparent}
+  .pcm-fond{position:absolute;inset:0;z-index:0;margin:0;box-sizing:border-box;padding:12px 16px;border:2px solid transparent;border-left-width:4px;overflow:hidden;pointer-events:none;color:transparent;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:1.15rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4}
+  .pcm-fond .pcm-fl{display:block}
+  .pcm-fond .pcm-rouge{background:#ffd0d0;box-shadow:-6px 0 0 #ffd0d0,6px 0 0 #ffd0d0;border-radius:3px}
+  @media(max-width:520px){ .pcm-fond{font-size:1rem;padding:10px 12px} }
   .pcm-consigne{display:block;margin-top:8px;font-size:1.12rem;color:#1a2b6b}
   .pcm-ind-btn{padding:4px 12px;font-size:.95rem}
   .pcm-indice{margin:0 0 10px;padding:8px 12px;background:#FFFBEA;border:1.5px solid #F0D98A;border-radius:10px;line-height:1.5;text-align:left}
@@ -53939,11 +53946,39 @@ function pcmJouer(src, H, repond){
   return {r:null, err:new Error('ton programme pose plus de 40 questions'), rep:rep};
 }
 function pcmBravo(r){ return pzLignes(r).filter(function(l){ return /bravo/.test(pcmSansAccent(l.t)); }).length; }
+/* Les lignes d'un programme d'élève à peindre en rouge (demande de Turquet :
+   « mettre en rouge uniquement ce qui ne va pas, en donnant un indice »). */
+function pcmOu(src, re){ const o=[]; String(src||'').split('\n').forEach(function(l,i){ if(re.test(l)) o.push(i+1); }); return o; }
+function pcmErrLigne(err){ const m=/ligne (\d+)/.exec((err&&err.message)||String(err||'')); return m?[+m[1]]:[]; }
+const PCM_RE_POINT=/^\s*point\s*=\s*point\s*\+\s*1\s*$/;
+function pcmIndent(l){ return l.match(/^\s*/)[0].length; }
+/* les lignes point = point + 1 qui ne sont pas décalées sous un if */
+function pcmPointMal(src){
+  const L=String(src||'').split('\n'), o=[];
+  L.forEach(function(l,i){
+    if(!PCM_RE_POINT.test(l)) return;
+    const ind=pcmIndent(l); let j=i-1;
+    while(j>=0 && (!L[j].trim() || pcmIndent(L[j])>=ind)) j--;
+    if(ind===0 || j<0 || !/^\s*if\b/.test(L[j])) o.push(i+1);
+  });
+  return o;
+}
+/* les if dont le bloc n'a pas sa ligne point = point + 1 */
+function pcmIfSansPoint(src){
+  const L=String(src||'').split('\n'), o=[];
+  L.forEach(function(l,i){
+    if(!/^\s*if\b/.test(l)) return;
+    const ind=pcmIndent(l); let ok=false;
+    for(let j=i+1;j<L.length;j++){ if(!L[j].trim()) continue; if(pcmIndent(L[j])<=ind) break; if(PCM_RE_POINT.test(L[j])) ok=true; }
+    if(!ok) o.push(i+1);
+  });
+  return o;
+}
 function pcmDebut(src, base, faute){
-  const non=function(d){ return {ok:false, vide:false, dits:[d]}; };
+  const non=function(d,l){ return {ok:false, vide:false, dits:[d], lignes:l||[]}; };
   if(!String(src||'').trim()) return {ok:false, vide:true, dits:['Ton programme est vide : repars du programme de l’énoncé.']};
-  if(/[«»“”‘’]/.test(pzHorsTextes(src))) return non('Les guillemets « » (ou “ ”) ne sont pas ceux de Python : il faut les guillemets droits du clavier, " ou \'.');
-  if(/^[ \t]*(?:if|elif)\b[^\n]*[^=!<>]=(?!=)/m.test(pzHorsTextes(src))) return non('Dans la condition d’un if, il faut deux « = » : if reponse == a + b : compare, un seul « = » range une valeur.');
+  if(/[«»“”‘’]/.test(pzHorsTextes(src))) return non('Les guillemets « » (ou “ ”) ne sont pas ceux de Python : il faut les guillemets droits du clavier, " ou \'.', pcmOu(src,/[«»“”‘’]/));
+  if(/^[ \t]*(?:if|elif)\b[^\n]*[^=!<>]=(?!=)/m.test(pzHorsTextes(src))) return non('Dans la condition d’un if, il faut deux « = » : if reponse == a + b : compare, un seul « = » range une valeur.', pcmOu(src,/^[ \t]*(?:if|elif)\b.*[^=!<>]=(?!=)/));
   if(pcmNorm(src)===pcmNorm(base)) return non(faute);
   return null;
 }
@@ -53953,31 +53988,31 @@ function pcmDiagAdd(src){
   src=String(src||'');
   const d0=pcmDebut(src, PCM_PROG1, 'Tu n’as encore rien modifié : ton programme pose toujours une multiplication.');
   if(d0) return d0;
-  const non=function(d){ return {ok:false, vide:false, dits:[d]}; };
+  const non=function(d,l){ return {ok:false, vide:false, dits:[d], lignes:l||[]}; };
   for(const [a,b] of PCM_ADD_CAS){
     const H=[a,b,a,b,a,b];
     const juste=pcmJouer(src, H, function(){ return a+b; });
-    if(juste.err) return non(pyiTraduire(src, juste.err, {}));
+    if(juste.err) return non(pyiTraduire(src, juste.err, {}), pcmErrLigne(juste.err));
     const r=juste.r;
     if(!r.entrees.length) return non('Ton programme ne demande plus la réponse : garde la ligne reponse = int(input()).');
-    if(r.entrees.length>1) return non('Ton programme pose '+r.entrees.length+' questions : il n’en faut qu’une, comme le programme de départ.');
+    if(r.entrees.length>1) return non('Ton programme pose '+r.entrees.length+' questions : il n’en faut qu’une, comme le programme de départ.', pcmOu(src,/input\s*\(/));
     if(r.alea.length<2) return non('Ton programme doit tirer deux nombres au hasard, a et b : garde a = randint(-5, 5) et b = randint(-5, 5).');
-    if(r.alea.some(function(t){ return t.a!==-5 || t.b!==5; })) return non('Les nombres doivent rester des entiers entre −5 et 5 : randint(-5, 5).');
+    if(r.alea.some(function(t){ return t.a!==-5 || t.b!==5; })) return non('Les nombres doivent rester des entiers entre −5 et 5 : randint(-5, 5).', pcmOu(src,/randint(?!\(\s*-5\s*,\s*5\s*\))/));
     const L=pzLignes(r), Q=L.filter(function(l){ return l.nb.indexOf(String(a))>=0 && l.nb.indexOf(String(b))>=0; })[0];
-    if(Q && /[×*]/.test(Q.t) && Q.t.indexOf('+')<0) return non('La question affichée parle encore de multiplication : dans print("Combien font", a, "×", b, "?"), remplace le signe × par +.');
-    if(!L.some(function(l){ return l.t.indexOf('+')>=0; })) return non('La question affichée doit montrer l’addition : print("Combien font", a, "+", b, "?").');
+    if(Q && /[×*]/.test(Q.t) && Q.t.indexOf('+')<0) return non('La question affichée parle encore de multiplication : dans print("Combien font", a, "×", b, "?"), remplace le signe × par +.', pcmOu(src,/print\s*\(\s*["']Combien/));
+    if(!L.some(function(l){ return l.t.indexOf('+')>=0; })) return non('La question affichée doit montrer l’addition : print("Combien font", a, "+", b, "?").', pcmOu(src,/print\s*\(\s*["']Combien/));
     if(!pcmBravo(r)){
       const prod=pcmJouer(src, H, function(){ return a*b; });
-      if(!prod.err && pcmBravo(prod.r)) return non('Ton if compare encore la réponse à a * b : pour une addition, c’est if reponse == a + b :');
-      return non('Quand on tape la bonne somme ('+a+' + '+b+' = '+(a+b)+'), ton programme n’affiche pas « Bravo ! » : regarde la condition du if.');
+      if(!prod.err && pcmBravo(prod.r)) return non('Ton if compare encore la réponse à a * b : pour une addition, c’est if reponse == a + b :', pcmOu(src,/^\s*if\b/));
+      return non('Quand on tape la bonne somme ('+a+' + '+b+' = '+(a+b)+'), ton programme n’affiche pas « Bravo ! » : regarde la condition du if.', pcmOu(src,/^\s*if\b/));
     }
     const faux=pcmJouer(src, H, function(){ return a*b; });
-    if(faux.err) return non('Avec une mauvaise réponse, ton programme s’arrête : '+pyiTraduire(src, faux.err, {}));
-    if(pcmBravo(faux.r)) return non('Ton programme affiche « Bravo ! » même quand la réponse est fausse : regarde la condition du if.');
+    if(faux.err) return non('Avec une mauvaise réponse, ton programme s’arrête : '+pyiTraduire(src, faux.err, {}), pcmErrLigne(faux.err));
+    if(pcmBravo(faux.r)) return non('Ton programme affiche « Bravo ! » même quand la réponse est fausse : regarde la condition du if.', pcmOu(src,/^\s*if\b/));
     const LF=pzLignes(faux.r).filter(function(l){ return !(l.nb.indexOf(String(a))>=0 && l.nb.indexOf(String(b))>=0 && l.t.indexOf('+')>=0); });
     if(!LF.some(function(l){ return l.nb.indexOf(String(a+b))>=0; })){
-      if(LF.some(function(l){ return l.nb.indexOf(String(a*b))>=0; })) return non('Quand la réponse est fausse, ton programme donne encore a * b comme correction : sous le else, c’est print("Non, c\'était", a + b).');
-      return non('Quand la réponse est fausse, ton programme doit afficher la bonne somme : sous le else, print("Non, c\'était", a + b).');
+      if(LF.some(function(l){ return l.nb.indexOf(String(a*b))>=0; })) return non('Quand la réponse est fausse, ton programme donne encore a * b comme correction : sous le else, c’est print("Non, c\'était", a + b).', pcmOu(src,/print\s*\(\s*["']Non/));
+      return non('Quand la réponse est fausse, ton programme doit afficher la bonne somme : sous le else, print("Non, c\'était", a + b).', pcmOu(src,/print\s*\(\s*["']Non/));
     }
   }
   return {ok:true, vide:false, dits:[]};
@@ -53988,26 +54023,26 @@ function pcmDiagCinq(src){
   src=String(src||'');
   const d0=pcmDebut(src, PCM_PROG2, 'Tu n’as encore rien modifié : ton programme pose toujours deux questions. Copie-colle le bloc d’une question pour en ajouter.');
   if(d0) return d0;
-  const non=function(d){ return {ok:false, vide:false, dits:[d]}; };
+  const non=function(d,l){ return {ok:false, vide:false, dits:[d], lignes:l||[]}; };
   const H=PCM_CINQ_H;
   const faux=pcmJouer(src, H, function(){ return 1000; });
-  if(faux.err) return non(pyiTraduire(src, faux.err, {}));
+  if(faux.err) return non(pyiTraduire(src, faux.err, {}), pcmErrLigne(faux.err));
   const N=faux.r.entrees.length;
   if(N<5) return non('Ton programme ne pose que '+N+' question'+(N>1?'s':'')+' : il en faut 5. Copie-colle le bloc d’une question (des deux lignes randint jusqu’au print du else) pour en ajouter.');
   if(N>5) return non('Ton programme pose '+N+' questions : il en faut exactement 5.');
   const juste=pcmJouer(src, H, function(i){ return H[2*i]*H[2*i+1]; });
-  if(juste.err) return non('Avec les bonnes réponses, ton programme s’arrête : '+pyiTraduire(src, juste.err, {}));
+  if(juste.err) return non('Avec les bonnes réponses, ton programme s’arrête : '+pyiTraduire(src, juste.err, {}), pcmErrLigne(juste.err));
   const r=juste.r;
   if(r.alea.length!==10) return non('Chaque question doit tirer deux nouveaux nombres : les lignes a = randint(-5, 5) et b = randint(-5, 5) au début de chaque bloc ('+r.alea.length+' tirages au lieu de 10).');
-  if(r.alea.some(function(t){ return t.a!==-5 || t.b!==5; })) return non('Les nombres doivent rester des entiers entre −5 et 5 : randint(-5, 5).');
+  if(r.alea.some(function(t){ return t.a!==-5 || t.b!==5; })) return non('Les nombres doivent rester des entiers entre −5 et 5 : randint(-5, 5).', pcmOu(src,/randint(?!\(\s*-5\s*,\s*5\s*\))/));
   const pt=function(x){ const n=x&&x.env&&x.env.point; return (n && n.t==='int')?n.v:null; };
   if(pt(r)===null) return non('La variable point a disparu : garde point = 0 au début, et point = point + 1 sous chaque if.');
-  if(pcmBravo(r)!==5) return non('Avec 5 bonnes réponses, ton programme affiche « Bravo ! » '+pcmBravo(r)+' fois au lieu de 5 : chaque question compare la réponse à a * b.');
-  if(pt(faux.r)!==0) return non('Avec 5 mauvaises réponses, ton programme compte quand même '+pt(faux.r)+' point'+(Math.abs(pt(faux.r))>1?'s':'')+' : la ligne point = point + 1 doit être décalée sous le if, pas sous le else ni après.');
-  if(pt(r)!==5) return non('Avec 5 bonnes réponses, ton programme compte '+pt(r)+' point'+(Math.abs(pt(r))>1?'s':'')+' au lieu de 5 : chaque bloc a besoin de point = point + 1, décalé sous son if.');
+  if(pcmBravo(r)!==5) return non('Avec 5 bonnes réponses, ton programme affiche « Bravo ! » '+pcmBravo(r)+' fois au lieu de 5 : chaque question compare la réponse à a * b.', pcmOu(src,/^\s*if\b(?!.*==\s*a\s*\*\s*b\s*:)/));
+  if(pt(faux.r)!==0) return non('Avec 5 mauvaises réponses, ton programme compte quand même '+pt(faux.r)+' point'+(Math.abs(pt(faux.r))>1?'s':'')+' : la ligne point = point + 1 doit être décalée sous le if, pas sous le else ni après.', pcmPointMal(src));
+  if(pt(r)!==5) return non('Avec 5 bonnes réponses, ton programme compte '+pt(r)+' point'+(Math.abs(pt(r))>1?'s':'')+' au lieu de 5 : chaque bloc a besoin de point = point + 1, décalé sous son if.', pcmIfSansPoint(src));
   const L=pzLignes(r), der=L[L.length-1];
-  if(!der || der.nb[der.nb.length-1]!=='5' || pcmBravo({prints:[r.prints[r.prints.length-1]]})) return non('Le nombre de points doit s’afficher à la fin, une seule fois : print("Nombre de points :", point), sans décalage, sous la dernière question.');
-  if(L.filter(function(l){ return /point/.test(pcmSansAccent(l.t)); }).length>1) return non('Le nombre de points ne doit s’afficher qu’une fois, à la fin : une seule ligne print("Nombre de points :", point), tout en bas.');
+  if(!der || der.nb[der.nb.length-1]!=='5' || pcmBravo({prints:[r.prints[r.prints.length-1]]})) return non('Le nombre de points doit s’afficher à la fin, une seule fois : print("Nombre de points :", point), sans décalage, sous la dernière question.', pcmOu(src,/print\s*\(.*point\s*\)/));
+  if(L.filter(function(l){ return /point/.test(pcmSansAccent(l.t)); }).length>1) return non('Le nombre de points ne doit s’afficher qu’une fois, à la fin : une seule ligne print("Nombre de points :", point), tout en bas.', pcmOu(src,/print\s*\(.*point\s*\)/));
   return {ok:true, vide:false, dits:[]};
 }
 
@@ -54083,7 +54118,7 @@ function renderPCM(){
   }
   let h='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'+''
     +'<p class="py-label">'+(edit?'Ton programme':'Le programme')+'</p>';
-  if(edit) h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='cinq'?22:11)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="ton programme Python"></textarea>';
+  if(edit) h+='<div class="pcm-ed"><pre class="pcm-fond" id="pcmFond" aria-hidden="true"></pre><textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='cinq'?22:11)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="ton programme Python"></textarea></div>';
   else h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='x2'?22:10)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="le programme Python à exécuter" readonly></textarea>';
   h+='<div class="py-runrow"><button class="btn btn-ghost" id="pcmRun" type="button" onclick="pcmExecuter()">▶ Exécuter '+(edit?'mon programme':'le programme')+'</button></div>'
     +'<p class="py-label">La console</p><pre class="py-console" id="pcmConsole"></pre>'+indH;
@@ -54092,7 +54127,8 @@ function renderPCM(){
   const ta=$('pcm-prog');
   if(ta){
     ta.value=edit?(q.prog||src):src;
-    if(edit){ ta.addEventListener('input', pcmSaisie); ta.addEventListener('keydown', pcmTouche); }
+    if(edit){ ta.addEventListener('input', pcmSaisie); ta.addEventListener('keydown', pcmTouche);
+      ta.addEventListener('scroll', function(){ const f=$('pcmFond'); if(f) f.scrollTop=ta.scrollTop; }); }
   }
   pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Vérifier</button>');
 }
@@ -54112,10 +54148,18 @@ function pcmTouche(e){
   ta.selectionStart=ta.selectionEnd=a+ins.length;
   pcmSaisie();
 }
+/* Les lignes à revoir, peintes en rouge DERRIÈRE la zone de saisie (un calque
+   aux mêmes mesures) : l'élève corrige dans son programme, rien n'est verrouillé. */
+function pcmFond(lignes){
+  const f=$('pcmFond'), ta=$('pcm-prog'); if(!f||!ta) return;
+  if(!lignes||!lignes.length){ f.innerHTML=''; return; }
+  f.innerHTML=ta.value.split('\n').map(function(l,i){ return '<span class="pcm-fl'+(lignes.indexOf(i+1)>=0?' pcm-rouge':'')+'">'+(esc(l)||' ')+'</span>'; }).join('');
+  f.scrollTop=ta.scrollTop;
+}
 function pcmSaisie(){
   if(test.locked) return;
   const q=test.questions[test.idx], ta=$('pcm-prog'); if(!q||!ta||!pcmEditable(q)) return;
-  q.prog=ta.value; ta.classList.remove('bad');
+  q.prog=ta.value; ta.classList.remove('bad'); pcmFond([]);
   const z=$('pcmIndice'); if(z) z.hidden=true;
   if(_pcmRep){ _pcmRep=null; const c=$('pcmConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000);
@@ -54162,7 +54206,7 @@ function pcmExecuter(){
   _pcmRep=[]; _pcmU=Array.from({length:40}, function(){ return Math.random(); });
   pcmPas();
 }
-function checkPCM(live){
+function checkPCM(live, renonce){
   if(live) return;            /* pas de correction au fil de la frappe — déclaré dans tests/profils.js */
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
@@ -54179,6 +54223,18 @@ function checkPCM(live){
     d=q.e==='add'?pcmDiagAdd(ec.value):pcmDiagCinq(ec.value);
   } else d=q.fin?{ok:true, dits:[]}:{ok:false, vide:false, dits:['Exécute d’abord le programme jusqu’au bout : clique sur « ▶ Exécuter le programme », puis tape ta réponse dans la console et appuie sur Entrée.']};
   const z=$('pcmIndice'); if(z) z.hidden=true;
+  /* Un programme à écrire qui ne va pas : seules les lignes en cause rougissent,
+     avec l'indice, et l'élève se corrige ; « Voir la correction » abandonne. */
+  if(edit && !d.ok && !d.vide && !renonce){
+    q.essais=(q.essais||0)+1;
+    ec.classList.add('bad'); pcmFond(d.lignes);
+    const n=(d.lignes||[]).length;
+    fb.textContent='Pas encore. '+d.dits.join(' ')+' '+(n?(n>1?'Corrige les lignes en rouge':'Corrige la ligne en rouge'):'Corrige ton programme')+', puis revérifie.';
+    fb.className='mp-feedback bad';
+    pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Revérifier</button>'
+      +(isSoutien()?'':'<button class="btn btn-ghost" id="pcmRenonce" type="button" onclick="checkPCM(false,true)">Voir la correction</button>'));
+    return;
+  }
   if(!d.ok && isSoutien()){
     if(!d.vide) ec.classList.add('bad');        /* une case vide ne rougit jamais */
     fb.textContent=(d.vide?'':'Pas encore. ')+d.dits.join(' ')+(L?' Le bouton 💡 Indice peut t’aider ; choisis une autre phrase.':(edit?' Corrige ton programme, puis revérifie.':' Puis revérifie.'));
@@ -54202,7 +54258,7 @@ function checkPCM(live){
     if(d.vide){ ec.value=M; ec.classList.add('sol'); fb.textContent='Tu n’avais rien écrit — la correction a écrit en vert un programme qui convient.'; }
     else {
       ec.classList.add('bad');
-      fb.textContent=d.dits.join(' ')+' Un programme qui convient est écrit en vert en dessous.';
+      fb.textContent=(renonce?'':d.dits.join(' ')+' ')+'Un programme qui convient est écrit en vert en dessous.';
       $('pcmModele').innerHTML='<p class="py-label">Un programme qui convient</p><pre class="py-code pyp-modele sol">'+esc(M)+'</pre>';
     }
     fb.className='mp-feedback bad';

@@ -8138,3 +8138,24 @@ aux questions 8 et 9, la seconde ligne surlignée était la 19 (`else :`) et
 non la 18 (`point = point + 1`) — `lignes:[9,19]`. Le banc comparait les
 NUMÉROS surlignés à `PCM_LIGNES`, c'est-à-dire la table à elle-même ; il relit
 maintenant le TEXTE des lignes surlignées.
+
+**Puis un programme faux n'a plus été corrigé d'office : ses lignes fautives
+rougissent, et l'élève se corrige.** Demande de Turquet : « quand on vérifie
+un programme, mettre en rouge uniquement ce qui ne va pas en donnant un indice
+et laisser l'élève se corriger ». Aux questions 6 et 10, une copie fausse ne se
+verrouille plus et le modèle vert n'apparaît plus : chaque défaut que nomment
+`pcmDiagAdd`/`pcmDiagCinq` porte maintenant ses lignes (`lignes`, par
+`pcmOu`, `pcmErrLigne` — le numéro d'une erreur de l'interpréteur —,
+`pcmPointMal` — un `point = point + 1` qui n'est pas sous un if —,
+`pcmIfSansPoint`), peintes en rouge sur un calque posé DERRIÈRE la zone de
+saisie (`#pcmFond`, mêmes mesures, défilement suivi) ; le message dit
+l'indice et « Corrige la ligne en rouge, puis revérifie ». Le calque s'efface à
+la première frappe. Un défaut qui ne tient à aucune ligne (« ton programme ne
+pose que 2 questions ») ne rougit que le cadre. « Voir la correction »
+(`checkPCM(false, true)`) abandonne : verrou, modèle vert, question comptée
+fausse — absent en soutien, où `#passer-soutien` le fait déjà. Une copie
+corrigée après un ou plusieurs essais compte JUSTE (`q.essais` garde le compte,
+rien ne le lit encore). Le banc principal joue la copie de l'addition au `if`
+resté `a * b` (seule cette ligne rouge, rien de verrouillé), puis celle des
+cinq questions au `point` de la troisième décalé sous le `else` (cette ligne-là
+seule, à son numéro), puis « Voir la correction ».
