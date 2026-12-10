@@ -1447,6 +1447,31 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
+### 6.4.2 : une seule feuille pour la dernière question, les deux méthodes acceptées (v612, décembre 2026)
+
+Demande de Turquet : « il faudrait afficher un champ de saisie et accepter les
+deux méthodes, avec calculatrice ou avec une inéquation ; donc il faut aussi
+supprimer les deux boutons qui proposent les deux choix ». La feuille du c) de
+la partie B restait cachée jusqu'au clic sur « À la calculatrice » ou « En
+résolvant une inéquation » : l'élève croyait n'avoir aucune case.
+
+- Les deux boutons (`.lbr-meth`, `lbrChoisirMeth`) disparaissent ; la feuille
+  `#lbrGcZone` se montre d'emblée, sous une consigne qui nomme les deux
+  méthodes.
+- Le juge (`lbrJugeGC`) n'a jamais lu la méthode : il accepte la table,
+  l'équation de la calculatrice et x ≈ …, comme les étapes par ln. Éprouvé
+  dans Chromium sur deux copies justes, une par méthode : toutes deux
+  `ok`, chaque ligne juste.
+- L'indice DEVINE la méthode dans la feuille (`lbrMeth`) : un « ln » écrit,
+  c'est l'inéquation (étapes de `lbrIndiceTexte`, ligne fausse entourée) ;
+  écrite sans ln, la calculatrice ; vide, il propose les deux.
+- Le 6.4.6, qui porte les mêmes feuilles (`lbrPartieBHTML`), suit. Le 6.4.5
+  (`abr`, c2) garde ses deux boutons : il n'était pas visé.
+
+Exécuté dans Chromium, en entraînement et en évaluation : aucun bouton de
+méthode, une feuille visible de 67 px ; l'indice d'une feuille vide, d'une
+ligne sans ln, d'une ligne avec ln ; aucune erreur JavaScript.
+
 ## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v605, décembre 2026)
 
 Demande de Turquet, avec la fiche « Synthèse proba » (le virus, la vaccination) :
@@ -1635,6 +1660,28 @@ Chromium sur 40 tirages : le pire passe de ~20 100 à 16 878 caractères.
 sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
 lettres près, mais une tournure inattendue peut être refusée), le geste du
 menu au doigt sur une vraie tablette, et la réponse réelle du modèle.
+
+### Puis l'arbre en PHOTO (v613, décembre 2026)
+
+Demande de Turquet : « accepter d'avoir une photo pour la saisie de l'arbre ».
+L'élève qui a dessiné son arbre sur sa feuille le photographie : le bouton
+(`lnPhotoHTML('arbre','mon arbre')`, à côté de « 📐 Méthode » ; « 📱 » sur
+ordinateur, par `#photo-telephone`) part dans le circuit des photos des
+feuilles (`lnPhotoEnvoyer`, action `photo` de la fonction Edge). La référence
+(`abrPhotoRef`) est l'arbre corrigé et ses règles ; la consigne de
+transcription (`abrPhotoConsigne`) demande, après la balise `@@LIGNES@@`, UN
+objet JSON `{"b":[{"e","p","k":[…]}]}` — les lettres de l'énoncé, l'apostrophe
+pour le contraire —, comme le tableau des 9.1.7/9.1.8 (`lnwPhotoTableau`). La
+page le lit (`abrPhotoLire` : `\overline{M}`, `M̄`, « non M » reconnus, une
+lettre étrangère à l'énoncé écartée, quatre branches au plus par nœud), le
+pose dans `test.abrArbre` et le redessine : l'élève le corrige avec « ＋ »,
+« ✕ » et ses cases, et c'est le JUGE LOCAL (`abrArbreJuger`) qui le note à
+« Vérifier » — jamais le modèle. Un arbre déjà commencé ne s'écrase que sur
+le bouton « ✍️ Le remplacer par l'arbre de la photo ». Exécuté dans Chromium,
+la réponse du modèle simulée : un arbre juste lu en `\overline{…}` se pose et
+se juge juste ; un second envoi au premier niveau faux remplace sur clic et
+rougit la branche ; une transcription illisible le dit. **Ce qu'aucun banc ne
+voit** : la lecture par le modèle d'une vraie photo d'arbre.
 
 ## 6.4.6 — La synthèse proba rédigée, l'arbre construit par l'élève (`loi-binomiale-synthese-redaction`, kind `lbu`, v608, décembre 2026)
 
