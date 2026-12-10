@@ -38141,10 +38141,19 @@ function aptNomCase(q, id){
   const p=aptPart(q, id); return p.k==='x' ? 'démonstration de la forme réduite en x' : p.k==='calc' ? 'ligne de calcul : '+p.nom : 'ligne de calcul de '+aptWT(q, p.w);
 }
 function aptReponseTxt(q){
+  return aptReponseChoix(q)+' ; '
+    +aptIds(q).filter(function(id){ return aptAttendue(q,id)!==null; }).map(function(id){ return aptNomCase(q,id)+' : '+aptCorr(q,id); }).join(' ; ');
+}
+/* les choix attendus (premières branches, écritures, cartes) : ce qui n'est pas une case */
+function aptReponseChoix(q){
   const ch=aptGroupes(q).filter(function(g){ return g!=='ev'; }).map(function(g){
     const p=aptPart(q,g); return p.g ? 'cartes : « '+p.opts[0].replace(/<[^>]+>/g,'')+' »' : 'écriture : '+aptWT(q, aptSlotOpts(q,p)[0]); });
-  return 'premières branches : '+aptT(q).n1.map(function(k){ return aptEvT(q,k); }).join(', ')+' ; '+ch.join(' ; ')+' ; '
-    +aptIds(q).filter(function(id){ return !/^apt-t-/.test(id) || aptArbreIds(q,'0').indexOf(id)>=0 || aptAjouts(q).indexOf(id)>=0; }).map(function(id){ return aptNomCase(q,id)+' : '+aptCorr(q,id); }).join(' ; ');
+  return 'premières branches : '+aptT(q).n1.map(function(k){ return aptEvT(q,k); }).join(', ')+(ch.length ? ' ; '+ch.join(' ; ') : '');
+}
+/* la réponse attendue d'une case, ou null pour une case de l'arbre que le sujet ne fait pas remplir */
+function aptAttendue(q, id){
+  if(/^apt-t-/.test(id) && aptArbreIds(q,'0').indexOf(id)<0 && aptAjouts(q).indexOf(id)<0) return null;
+  return aptCorr(q,id);
 }
 function aptPlain(q){
   const t=document.createElement('div'); t.innerHTML=aptEnonceHTML(q).replace(/<\/li>|<br>/g,' $&');
@@ -38163,9 +38172,9 @@ function aptConseilCtx(){
     +(q.ty===9 ? '' : 'Une branche intérieure retrouvée à partir d’une probabilité totale passe par x : on pose P_U(E) = x, on complète un second arbre avec x et 1 − x et la probabilité totale au bout de l’accolade, on démontre que P(E) est égale à la forme réduite en x que la consigne donne (elle est affichée : elle n’est pas secrète), puis on résout l’équation (étape par étape, ou directement la valeur de x) et on répond par une phrase. ')
     +'Une interprétation, ou une affirmation à vérifier, se choisit sur des cartes. Une valeur approchée est demandée à 10^-2 ou 10^-3 près : toute valeur décimale à cette précision de la valeur exacte est juste, l’arrondi comme la troncature. '
     +'État des choix : '+choix+'. '
-    +'Cases : '+ids.map(function(id){ return id+' = '+aptNomCase(q,id); }).join(' ; ')+'. '
-    +'Réponses attendues, à ne JAMAIS révéler : '+aptReponseTxt(q)+'. '
-    +'Saisies actuelles de l’élève : '+ids.map(function(id){ return id+'='+(apcLire($(id)).trim()||'(vide)'); }).join(', ')+'. '
+    +'Cases, chacune sous la forme « nom : saisie actuelle de l’élève [réponse attendue, SECRÈTE] » : '+ids.map(function(id){ const at=aptAttendue(q,id);
+      return aptNomCase(q,id)+' : '+(apcLire($(id)).trim()||'(vide)')+(at===null ? '' : ' ['+at+']'); }).join(' ; ')+'. '
+    +'Autres réponses attendues, à ne JAMAIS révéler : '+aptReponseChoix(q)+'. '
     +'CONTRAINTE ANTI-RECOPIE : ne donne AUCUNE de ces valeurs, aucun de ces calculs, et ne dis pas quelle proposition est la bonne. '
     +'Méthode à rappeler sans donner la réponse : le premier niveau de l’arbre porte les événements dont dépendent les probabilités conditionnelles de l’énoncé ; somme 1 sur les branches d’un même nœud ; '
     +'on multiplie le long d’un chemin ; P(E) est la somme des chemins qui mènent à E ; P_E(A) = P(A∩E) ÷ P(E) ; avec P_U(E) = x, P(E) s’écrit a·x + b, puis on résout l’équation. '
@@ -42752,6 +42761,7 @@ function renderABR(){
   $('abrPartC').innerHTML=abrPartieCHTML(q);
   abrCreerFeuilles();
   abrDessiner();
+  if(window.mlDexp) window.mlDexp.upgrade($('abrPartC'));   /* les cases de la table : clavier de la Terminale, inputmode, curseur */
   const tab=$('abrTab');
   if(tab && !tab._abr){ tab._abr=true;
     tab.addEventListener('input', function(){ abrIseEffacer('tab'); });

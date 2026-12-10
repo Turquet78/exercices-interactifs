@@ -1619,6 +1619,18 @@ cadre comme au 6.4.4. Les indices de l'arbre suivent la méthode (vide → Ω ;
 un seul événement → le contraire ; la mauvaise lettre au second niveau →
 « l'AUTRE événement »). Le contexte envoyé au modèle : ~2 100 caractères.
 
+**Le contexte du 6.4.4 a dépassé la borne dans l'action** (20 085
+caractères pour 20 000 — il dépend du thème tiré : 19 458 au banc local). Ce
+n'était pas ce changement, mais un élève tombant sur ce thème aurait lu
+« Demande de conseil invalide ». `aptConseilCtx` (le 6.1.5, le 6.3.2 et le
+6.4.4) écrivait chaque case TROIS fois — son nom et son identifiant dans
+« Cases », son identifiant dans « Saisies actuelles », son nom dans les
+réponses attendues. Une seule liste désormais : « nom : saisie [réponse
+attendue, SECRÈTE] », les identifiants internes en moins (le modèle parle à
+l'élève avec les noms) ; les choix (premières branches, écritures, cartes)
+restent dans « Autres réponses attendues » (`aptReponseChoix`). Mesuré dans
+Chromium sur 40 tirages : le pire passe de ~20 100 à 16 878 caractères.
+
 **Ce qu'aucun banc ne voit** : la pertinence des indices et des remarques
 sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
 lettres près, mais une tournure inattendue peut être refusée), le geste du
