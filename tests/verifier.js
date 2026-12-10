@@ -4983,6 +4983,7 @@ function exercices(suite){
     pythonIfQcm(w, P);
     pythonQcm(w, P);
     pythonCalculMental(w, P);
+    pythonRandint(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -47304,6 +47305,148 @@ function pythonCalculMental(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, h, p]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, h, p, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ' ; ' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* {python-randint} (Seconde, 6.7.15) : demande de Turquet (décembre 2026) —
+   un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et
+   l'affiche, exécuté 5 fois ; ce que fait randint(1, 9) ; le modifier pour des
+   nombres entre 50 et 59 (5 exécutions) ; lui ajouter nombre2, entre 10 et 20
+   (au moins une exécution). Quand un programme modifié est faux — à
+   « Vérifier » comme au bouton 💡 Indice, en bas de la page —, seul ce qui est
+   faux est rouge, un indice dessous. Les copies voyagent par window.__praCas :
+   aucun antislash dans le code évalué. */
+function pythonRandint(w, P){
+  const nom = '{python-randint} : un nombre au hasard, randint';
+  if(!P.pythonRandint){ ignorer(nom, 'ce niveau n\'a pas l\'exercice de randint'); return; }
+  const ID = P.pythonRandint.exercice, NUM = P.pythonRandint.numero;
+  const present = evaluer(w, "typeof startPRA==='function' && typeof praDiag50==='function' && typeof praDiagN2==='function' && typeof praReleve==='function' && typeof PRA_PROG1==='string'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPRA / praDiag50 / praDiagN2 / praReleve / PRA_PROG1 introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-calcul-mental}, dans le sous-thème 6.7 « Condition if else », et rien d’autre ne bouge', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
+    if(!st) vus.push("pas de sous-thème 6.7");
+    else if(st.ids.indexOf("${ID}")!==st.ids.indexOf("python-calcul-mental")+1) vus.push("il ne suit pas {python-calcul-mental} : "+st.ids.join(","));
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-calcul-mental"]!=="6.7.14"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
+    if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
+    if(!RAPPELS.pra) vus.push("pas de rappel");
+    if(PRA_PROG1!=="from random import randint"+String.fromCharCode(10)+"nombre1 = randint(1, 9)"+String.fromCharCode(10)+"print(nombre1)") vus.push("le programme de départ : "+PRA_PROG1);
+    const q=praBuildQuestions();
+    if(q.map(function(x){ return x.e; }).join(",")!=="x1,r,m50,n2") vus.push("ordre "+q.map(function(x){ return x.e; }).join(","));
+    if(q[1].perm.length!==4||q[1].perm.indexOf(0)<0||new Set(q[1].perm).size!==4) vus.push("la liste : "+q[1].perm.join(","));
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  const NL = '\n', T = 'from random import randint' + NL;
+  w.__praCas = {
+    j50: [ T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)', T + 'nombre1=randint(50,59)' + NL + NL + 'print("Le nombre est", nombre1)',
+           'import random' + NL + 'nombre1 = random.randint(50, 59)' + NL + 'print(nombre1)' ],
+    f50: [ ['', 'vide', ''], [null, 'rien modifié', '1|9'],
+           [T + 'nombre1 = randint(50, 60)' + NL + 'print(nombre1)', 'entre 50 et 60', '60'],
+           [T + 'nombre1 = randint(50 ; 59)' + NL + 'print(nombre1)', '', ';'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print("nombre1")', 'afficher', '"nombre1"'],
+           [T + 'nombre1 = Randint(50, 59)' + NL + 'print(nombre1)', '', 'Randint'],
+           [T + 'nombre1 = randint(50, 59)', 'afficher', '?'],
+           ['nombre1 = randint(50, 59)' + NL + 'print(nombre1)', '', '?'],
+           [T + 'nombre1 = randint(50, 59)' + NL + '    print(nombre1)', '', '    '] ],
+    jN2: [ T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre2)',
+           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1)' + NL + 'print(nombre2)',
+           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1, nombre2)' ],
+    fN2: [ [null, 'rien ajouté', '?|?'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 21)' + NL + 'print(nombre2)', 'entre 10 et 20', '21'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1)', 'afficher nombre2', 'nombre1'],
+           [T + 'nombre1 = randint(1, 9)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre2)', 'entre 50 et 59', '1|9'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre1 = randint(10, 20)' + NL + 'print(nombre1)', 'nombre', 'nombre1|nombre1'] ]
+  };
+  verifierEval(w, 'les juges exécutent : 3 + 3 copies justes passent (écrites autrement, ou dans l’autre ordre), 9 + 5 fausses sont refusées chacune avec son mot ; et le relevé ne met en rouge QUE ce qui est faux — le mot, le signe, la ligne qui manque —, un indice sous chaque ligne fautive', `(function(){
+    const vus=[], C=window.__praCas, qN={e:"n2", base:PRA_MODELE_50}, q5={e:"m50"};
+    C.j50.forEach(function(p){ const r=praDiag50(p); if(!r.ok) vus.push("50 refusée : "+r.dits.join(" ")); });
+    C.jN2.forEach(function(p){ const r=praDiagN2(p, PRA_MODELE_50); if(!r.ok) vus.push("n2 refusée : "+r.dits.join(" ")); });
+    if(!praDiagN2(PRA_MODELE_N2, PRA_MODELE_50).ok || !praDiag50(PRA_MODELE_50).ok) vus.push("un modèle refusé");
+    const rouges=function(q, src){ const rel=praReleve(q, src), r=[];
+      rel.forEach(function(x){ if(x.manque){ r.push("?"); return; } x.t.forEach(function(t,i){ if(x.faux[i]) r.push(x.l.slice(t.d,t.f)); }); Object.keys(x.manques).forEach(function(){ r.push("?"); }); });
+      return {r:r, conseils:rel.filter(function(x){ return x.conseils.length; }).length, lignes:rel.filter(function(x){ return !x.manque; }).length}; };
+    const essai=function(q, diag, c, base){
+      const src=c[0]===null?base:c[0], d=diag(src);
+      if(d.ok){ vus.push("acceptée : "+c[1]+" "+c[2]); return; }
+      if(c[1]==="vide"){ if(!d.vide) vus.push("la copie vide n’est pas « vide »"); return; }
+      if(c[1] && d.dits.join(" ").indexOf(c[1])<0) vus.push(c[1]+" : « "+d.dits.join(" ")+" »");
+      const R=rouges(q, src), att=c[2].split("|");
+      if(R.r.join("|")!==att.join("|")) vus.push("rouge attendu ["+att.join(", ")+"], rouge lu ["+R.r.join(", ")+"] pour "+JSON.stringify(src));
+      if(!R.conseils) vus.push("aucun indice pour "+JSON.stringify(src));
+    };
+    C.f50.forEach(function(c){ essai(q5, praDiag50, c, PRA_PROG1); });
+    C.fN2.forEach(function(c){ essai(qN, function(s){ return praDiagN2(s, PRA_MODELE_50); }, c, PRA_MODELE_50); });
+    const nonAjout=rouges(qN, PRA_MODELE_50); if(nonAjout.r.length!==2) vus.push("n2 intact : deux lignes qui manquent attendues, lu "+nonAjout.r.join(","));
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'l’écran, joué de bout en bout : 5 exécutions demandées (le compte, la console qui garde chaque nombre tiré), la liste, la modification refusée avec ses seuls morceaux faux en rouge — au bouton 💡 Indice en bas de la page comme à « Vérifier » — sans que la case du programme rougisse, la copie juste qui attend ses 5 exécutions, nombre2 ajouté au programme de l’élève ; le soutien ne verrouille rien', `(function(){
+    const vus=[], avant=currentMode, fb=function(){ return document.getElementById("praFeedback").textContent; };
+    currentMode="train"; startPRA();
+    if(!document.getElementById("scr-pra").classList.contains("on")) vus.push("l’écran ne s’ouvre pas");
+    if(test.questions.length!==4||test.maxScore!==4) vus.push("barème "+test.maxScore);
+    const bi=document.getElementById("praIndBtn");
+    if(!bi||!document.getElementById("praActions").contains(bi)) vus.push("le bouton 💡 Indice n’est pas en bas, à côté de « Vérifier »");
+    /* 1 : cinq exécutions */
+    praExecuter(); praExecuter(); checkPRA();
+    if(test.locked||!/encore le programme 3 fois/.test(fb())) vus.push("après 2 exécutions : "+fb());
+    praExecuter(); praExecuter(); praExecuter();
+    const L=document.getElementById("praConsole").textContent.split(String.fromCharCode(10));
+    if(L.length!==5||L.some(function(x){ return !/^[1-9]$/.test(x); })) vus.push("la console ne garde pas les 5 nombres : "+JSON.stringify(L));
+    checkPRA(); if(test.score!==1||!document.getElementById("pra-prog").classList.contains("ok")) vus.push("les 5 exécutions ne sont pas comptées");
+    /* 2 : la liste */
+    nextPRA(); let sel=document.getElementById("pra-choix"); if(!sel||sel.options.length!==5) vus.push("pas de liste de quatre phrases");
+    else { sel.value="0"; sel.dispatchEvent(new Event("change")); checkPRA(); if(!sel.classList.contains("ok")) vus.push("la bonne phrase n’est pas bleue"); }
+    /* 3 : de 50 à 59 */
+    nextPRA(); let ta=document.getElementById("pra-prog");
+    if(!ta||ta.readOnly||ta.value!==PRA_PROG1) vus.push("le 3 ne s’ouvre pas sur le programme modifiable");
+    ta.value=PRA_PROG1.replace("1, 9","50 ; 60"); ta.dispatchEvent(new Event("input"));
+    document.getElementById("praIndBtn").click();
+    let rel=document.getElementById("praRelu");
+    const rouge=function(){ rel=document.getElementById("praRelu"); return [].map.call(rel.querySelectorAll(".bad"), function(e){ return e.textContent; }).join("|"); };
+    if(rouge()!==";|60"||rel.hidden||rel.querySelectorAll(".pra-conseil").length!==1) vus.push("l’indice : rouge « "+rouge()+" », "+rel.querySelectorAll(".pra-conseil").length+" indice(s)");
+    if(ta.classList.contains("bad")) vus.push("la case du programme rougit en entier");
+    ta.value=PRA_MODELE_50; ta.dispatchEvent(new Event("input"));
+    if(!document.getElementById("praRelu").hidden) vus.push("le relevé ne se replie pas à la frappe");
+    checkPRA(); if(test.locked||!/encore 5 fois/.test(fb())) vus.push("la copie juste non exécutée : "+fb());
+    for(let i=0;i<5;i++) praExecuter();
+    if(document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).some(function(x){ return +x<50||+x>59; })) vus.push("la console ne montre pas des nombres de 50 à 59");
+    checkPRA(); if(test.score!==3) vus.push("la copie juste exécutée 5 fois n’est pas comptée");
+    /* 4 : nombre2, sur le programme de l'élève ; une copie fausse en entraînement */
+    nextPRA(); ta=document.getElementById("pra-prog");
+    if(ta.value!==PRA_MODELE_50) vus.push("le 4 ne part pas du programme du 3 : "+JSON.stringify(ta.value));
+    ta.value=PRA_MODELE_N2.replace("print(nombre2)","print(nombre1)"); ta.dispatchEvent(new Event("input")); checkPRA();
+    if(!test.locked||rouge()!=="nombre1"||ta.classList.contains("bad")||!document.querySelector("#praModele .sol")) vus.push("la copie fausse : rouge « "+rouge()+" », modèle vert "+!!document.querySelector("#praModele .sol"));
+    if(!/résultats/.test(document.getElementById("praActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
+    /* le soutien : rien ne se verrouille, rien n'est révélé */
+    currentMode="soutien"; startPRA(); test.idx=2; renderPRA(); ta=document.getElementById("pra-prog");
+    ta.value=PRA_PROG1.replace("9","59"); ta.dispatchEvent(new Event("input")); checkPRA();
+    if(test.locked||document.querySelector("#praModele .sol")||rouge()!=="1") vus.push("soutien : la copie fausse verrouille, révèle, ou ne met pas le 1 seul en rouge (« "+rouge()+" »)");
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = 'ce qu’affichent les programmes de {python-randint} est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    return [[PRA_PROG1,[7]],[PRA_MODELE_50,[53]],[PRA_MODELE_N2,[59,10]]].map(function(c){
+      return [c[0], c[1], pyRun(c[0], [], c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")];
+    });
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'le programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, h]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, h, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 
