@@ -1661,7 +1661,7 @@ sur chaque thème tiré (le juge des phrases tolère les fautes à quatre
 lettres près, mais une tournure inattendue peut être refusée), le geste du
 menu au doigt sur une vraie tablette, et la réponse réelle du modèle.
 
-### Puis l'arbre en PHOTO (v612, décembre 2026)
+### Puis l'arbre en PHOTO (v613, décembre 2026)
 
 Demande de Turquet : « accepter d'avoir une photo pour la saisie de l'arbre ».
 L'élève qui a dessiné son arbre sur sa feuille le photographie : le bouton
