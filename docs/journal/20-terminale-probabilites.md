@@ -1447,24 +1447,30 @@ frappe, la vérification qui recolore, rien en évaluation ; une copie juste,
 quatre tirages : aucune couleur. **Ce qu'aucun banc ne voit** : une rédaction
 d'élève réelle, mots et calculs mêlés sur la même ligne.
 
-### 6.4.2 et 6.4.5 : la feuille de la dernière question se voit avant le choix de la méthode (v609, décembre 2026)
+### 6.4.2 : une seule feuille pour la dernière question, les deux méthodes acceptées (v609, décembre 2026)
 
-Signalé par Turquet : « en terminale dans le 6.4.2, il n'y a pas de champ de
-saisie pour la dernière question ». La feuille du c) de la partie B
-(`#lbrGcZone`) — et celle du c2 du 6.4.5 (`#abrGcZone`) — restait `hidden`
-jusqu'au clic sur « À la calculatrice » ou « En résolvant une inéquation », et
-rien ne disait qu'il fallait cliquer : l'élève voyait la question, deux boutons,
-et aucune case. Le juge (`lbrJugeGC`) ne lit pas la méthode ; elle ne règle que
-la consigne et l'indice. La zone se montre donc dès le départ, et tant
-qu'aucune méthode n'est choisie, la consigne le demande (`abrConsMeth(null)`,
-commune aux deux exercices) ; l'indice disait déjà « Choisis d'abord ta
-méthode ».
+Demande de Turquet : « il faudrait afficher un champ de saisie et accepter les
+deux méthodes, avec calculatrice ou avec une inéquation ; donc il faut aussi
+supprimer les deux boutons qui proposent les deux choix ». La feuille du c) de
+la partie B restait cachée jusqu'au clic sur « À la calculatrice » ou « En
+résolvant une inéquation » : l'élève croyait n'avoir aucune case.
 
-Contrôle universel (banc navigateur, section 9) : « une question à méthode au
-choix montre sa case avant le choix » — tout groupe `aria-label="ta méthode"`
-visible doit avoir, dans sa question, une case visible. Éprouvé par sabotage
-dans Chromium : la zone recachée, la mesure rend faux aux deux exercices ; un
-niveau sans question de ce genre le dit, sans rougir.
+- Les deux boutons (`.lbr-meth`, `lbrChoisirMeth`) disparaissent ; la feuille
+  `#lbrGcZone` se montre d'emblée, sous une consigne qui nomme les deux
+  méthodes.
+- Le juge (`lbrJugeGC`) n'a jamais lu la méthode : il accepte la table,
+  l'équation de la calculatrice et x ≈ …, comme les étapes par ln. Éprouvé
+  dans Chromium sur deux copies justes, une par méthode : toutes deux
+  `ok`, chaque ligne juste.
+- L'indice DEVINE la méthode dans la feuille (`lbrMeth`) : un « ln » écrit,
+  c'est l'inéquation (étapes de `lbrIndiceTexte`, ligne fausse entourée) ;
+  écrite sans ln, la calculatrice ; vide, il propose les deux.
+- Le 6.4.6, qui porte les mêmes feuilles (`lbrPartieBHTML`), suit. Le 6.4.5
+  (`abr`, c2) garde ses deux boutons : il n'était pas visé.
+
+Exécuté dans Chromium, en entraînement et en évaluation : aucun bouton de
+méthode, une feuille visible de 67 px ; l'indice d'une feuille vide, d'une
+ligne sans ln, d'une ligne avec ln ; aucune erreur JavaScript.
 
 ## 6.4.3 — La synthèse proba : l'arbre, puis la loi binomiale (`loi-binomiale-synthese`, kind `lbt`, v605, décembre 2026)
 
