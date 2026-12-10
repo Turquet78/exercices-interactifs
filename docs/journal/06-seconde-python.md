@@ -8039,3 +8039,84 @@ jamais sous jsdom (le piège de `#console-attend-entree`).
 Contrôle : section 9 du banc navigateur, greffé sur la visite qui clique
 chaque « ▶ » en entraînement — chaque case a son ⏎ et sa console son
 « Arrêter », et un clic sur « Arrêter » retire la case et écrit l'arrêt.
+
+## {python-calcul-mental} — le calcul mental en Python (6.7.14, Condition if else ; décembre 2026, v820)
+
+**La demande.** Turquet, décembre 2026 : « fais un exercice en seconde [une
+question de calcul mental] sans str, avec des nombres entiers entre −5 et 5,
+et on utilisera reponse pour la variable r. On demandera à l'élève
+d'exécuter pour tester le programme, on posera des questions pour lui
+demander ce que fait la ligne random, puis la ligne input, puis les lignes
+if, et enfin la ligne else. On lui demandera de changer le programme pour
+qu'il fasse une addition. Dans un deuxième temps, un programme qui demande un
+*, puis un 2ᵉ *, et qui compte le nombre de points, affiché en bas ; des
+questions pour expliquer ce que fait la ligne point = point + 1. Puis
+compléter le programme pour avoir 5 questions de calcul mental. Un bouton
+indice et un bouton synthèse, comme en Terminale dans l'exercice 9.1.7. »
+Il ferme le sous-thème 6.7, derrière {python-if-qcm-une} ; rien n'est
+renuméroté.
+
+**Sans `str()`** : la question s'écrit `print("Combien font", a, "×", b, "?")`
+— les virgules de `print` séparent textes et nombres — puis
+`reponse = int(input())`, sans texte dans `input`. La réponse se tape donc
+sous la question. `3 × -4` s'affiche tel quel (pas de parenthèses autour d'un
+négatif : `print` ne sait pas les poser sans `if` de plus).
+
+**Dix questions, une par écran** (`q.e`, `PCM_ORDRE`), trois parties, une
+case chacune : `x1` exécuter le programme 1 (juste quand il est allé au bout,
+comme le 1) du 6.7.12) ; `r`, `i`, `f`, `e` : que fait la ligne randint, la
+ligne input, les lignes if, les lignes else — une liste de quatre phrases (la
+bonne et trois pièges tirés parmi quatre ou cinq), les lignes en question
+surlignées dans le programme ; `add` : le modifier pour qu'il pose une
+addition ; `x2` exécuter le programme 2 (deux multiplications, `point = 0`,
+`point = point + 1` sous chaque `if`, `print("Nombre de points :", point)` en
+bas) ; `p` : que fait `point = point + 1`, `q` : quand s'exécute-t-elle ;
+`cinq` : le compléter pour poser 5 questions. Chaque écran a sa console :
+on peut exécuter aussi pendant les questions sur les lignes.
+
+**La console et le hasard.** La console rejoue le programme depuis le début à
+chaque Entrée (le dialogue du 6.7.8) : sans précaution, `randint` tirait de
+nouveaux a et b entre la question posée et la réponse jugée. L'interpréteur
+accepte désormais des tirages UNIFORMES donnés d'avance,
+`pyRun(src, entrees, {unif:[…]})` (`randint(lo, hi)` prend
+`lo + ⌊u·(hi − lo + 1)⌋`) : un lancement fixe ses 40 tirages, le suivant en
+prend d'autres. Une liste d'entiers (`hasard`, {python-pile-face}) garde son
+sens.
+
+**Les juges exécutent.** `pcmDiagAdd` joue la copie sous trois tirages où
+a + b ≠ a × b (`PCM_ADD_CAS`) : la bonne somme doit afficher « Bravo », le
+produit non, et la correction du `else` doit écrire la somme. Nommés : rien
+modifié, la question encore en ×, le `if` encore sur `a * b`, le `else`
+encore sur `a * b`, un seul « = », les guillemets « », d'autres bornes que
+−5 et 5, plus d'une question, `input()` sans `int`. `pcmDiagCinq` joue la
+copie sous 16 tirages connus (`PCM_CINQ_H`), cinq réponses justes puis cinq
+fausses : 5 questions exactement, deux tirages par question, 5 « Bravo » et
+5 points, 0 point tout faux (vérifié AVANT le compte juste : un
+`point = point + 1` sorti du `if` se nomme ainsi), le nombre de points
+affiché une fois, à la fin.
+
+**L'indice (💡)** : un texte par question ; pour un programme à écrire, la
+première chose que le juge relève dans la copie (ou, copie intacte, les trois
+changements de l'addition / le copier-coller du bloc). Rien n'est compté,
+tout se replie à la frappe et à la vérification. **La synthèse (📘 Aide
+synthèse, sous l'énoncé)** : une surimpression construite au premier clic,
+cinq blocs en couleurs (randint ; print et int(input()) ; if … else et
+== / = ; compter les points ; les opérations et le copier-coller), Échap
+la ferme. Pas de PDF, à la différence de la Terminale.
+
+**Déclarations** (`tests/profils.js`) : pas de définition avant l'énoncé
+(`pythonAvant.sans` — elle donnerait les réponses), pas de correction au fil
+de la frappe (`soutienEnDirect.sans`), pas de bouton des tables (`TABLES_SANS` :
+c'est du calcul mental).
+
+**Contrôle** : `pythonCalculMental` (banc principal) — la place et le numéro,
+aucun `str(` ni autre chose que `reponse = int(input())` et `randint(-5, 5)`,
+la séance (l'ordre, quatre phrases par liste), ce qu'affichent les programmes
+sous des tirages connus, les tirages uniformes stables d'une exécution à
+l'autre, les juges (les modèles et 5 copies justes, 19 fausses chacune avec
+son mot), l'écran joué de bout en bout dans la console (Bravo compté, les
+lignes surlignées, la bonne phrase bleue, la fausse rouge et la bonne en vert,
+l'addition exécutée, les points, la copie fausse du 10 rouge avec le modèle
+vert), l'indice, la synthèse et Échap, le soutien qui ne verrouille ni ne
+révèle ; et les programmes comparés à un vrai CPython (`random.randint`
+remplacé par les tirages connus).

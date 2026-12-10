@@ -4963,6 +4963,7 @@ function exercices(suite){
     pythonIfPlusGrandTrois(w, P);
     pythonIfQcm(w, P);
     pythonQcm(w, P);
+    pythonCalculMental(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -47110,6 +47111,180 @@ function pythonQcm(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* {python-calcul-mental} (Seconde, 6.7.14) : demande de Turquet (décembre
+   2026) — une question de calcul mental (randint(-5, 5), int(input()),
+   if … else), exécutée, ses lignes expliquées une à une, changée en addition ;
+   puis deux multiplications qui comptent les points (point = point + 1) ;
+   puis cinq questions. Un bouton Indice par question, la fiche de synthèse.
+   Les copies voyagent par window.__pcmCas : aucun antislash dans le code évalué. */
+function pythonCalculMental(w, P){
+  const nom = '{python-calcul-mental} : le calcul mental en Python';
+  if(!P.pythonCalculMental){ ignorer(nom, 'ce niveau n\'a pas l\'exercice du calcul mental'); return; }
+  const ID = P.pythonCalculMental.exercice, NUM = P.pythonCalculMental.numero;
+  const present = evaluer(w, "typeof startPCM==='function' && typeof pcmDiagAdd==='function' && typeof pcmDiagCinq==='function' && typeof PCM_PROG1==='string'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPCM / pcmDiagAdd / pcmDiagCinq / PCM_PROG1 introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', derrière {python-if-qcm-une}, dans le sous-thème 6.7 « Condition if else », et rien d’autre ne bouge', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
+    if(!st) vus.push("pas de sous-thème 6.7");
+    else if(st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-qcm-une")+1) vus.push("il ne suit pas {python-if-qcm-une} : "+st.ids.join(","));
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-if-qcm-une"]!=="6.7.13"||TEST_NUM["python-qcm"]!=="6.7.12"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
+    if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
+    if(!RAPPELS.pcm) vus.push("pas de rappel");
+    if(/str *\\(/.test(PCM_PROG1+PCM_PROG2)) vus.push("un str() dans les programmes");
+    if(!/reponse = int\\(input\\(\\)\\)/.test(PCM_PROG1)) vus.push("pas de reponse = int(input())");
+    if(!/randint\\(-5, 5\\)/.test(PCM_PROG1)) vus.push("pas de randint(-5, 5)");
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'la séance : dix questions dans l’ordre (exécuter, randint, input, if, else, addition, exécuter, point = point + 1 deux fois, cinq questions), chaque liste a quatre phrases dont la bonne ; ce qu’affichent les programmes sous des tirages connus', `(function(){
+    const vus=[], qs=pcmBuildQuestions();
+    if(qs.map(function(q){ return q.e; }).join(",")!=="x1,r,i,f,e,add,x2,p,q,cinq") vus.push("ordre "+qs.map(function(q){ return q.e; }).join(","));
+    qs.forEach(function(q){ if(PCM_LIGNES[q.e]){ if(q.perm.length!==4||q.perm.indexOf(0)<0||new Set(q.perm).size!==4) vus.push(q.e+" : liste "+q.perm.join(",")); } });
+    const sort=function(src, H, rep){ return pyRun(src, rep, H).prints.map(function(x){ return x.vals.map(pyRep).join(" "); }).join(" / "); };
+    let t=sort(PCM_PROG1, [3,-4], ["-12"]); if(t!=="Combien font 3 × -4 ? / Bravo !") vus.push("programme 1, réponse juste : "+t);
+    t=sort(PCM_PROG1, [3,-4], ["5"]); if(t!=="Combien font 3 × -4 ? / Non, c’était -12".replace("’","'")) vus.push("programme 1, réponse fausse : "+t);
+    t=sort(PCM_PROG2, [2,5,-1,-1], ["10","0"]); if(!/Bravo ! .*Non, c'était 1 \\/ Nombre de points : 1$/.test(t)) vus.push("programme 2 : "+t);
+    /* les tirages uniformes : la console rejoue le programme, a et b ne changent pas */
+    const U=[0.99,0.0,0.5]; const r1=pyRun(PCM_PROG1, ["0"], {unif:U.slice()}), r2=pyRun(PCM_PROG1, ["0"], {unif:U.slice()});
+    if(r1.alea.map(function(x){ return x.v; }).join(",")!=="5,-5"||r2.alea.map(function(x){ return x.v; }).join(",")!=="5,-5") vus.push("tirages uniformes : "+r1.alea.map(function(x){ return x.v; }).join(","));
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  const NL = '\n';
+  const p1 = (q, cond, cor) => 'from random import randint' + NL + 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL + 'print("Combien font", a, "' + q + '", b, "?")' + NL
+    + 'reponse = int(input())' + NL + 'if ' + cond + ' :' + NL + '    print("Bravo !")' + NL + 'else :' + NL + '    print("Non, c\'était", ' + cor + ')';
+  const bloc = (avecTirage, pt) => (avecTirage === false ? '' : 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL) + 'print("Combien font", a, "×", b, "?")' + NL + 'reponse = int(input())' + NL
+    + 'if reponse == a * b :' + NL + '    print("Bravo !")' + NL + (pt || '    point = point + 1') + NL + 'else :' + NL + '    print("Non, c\'était", a * b)' + NL;
+  const prog = (blocs, fin) => 'from random import randint' + NL + 'point = 0' + NL + blocs.join('') + (fin === undefined ? 'print("Nombre de points :", point)' : fin);
+  w.__pcmCas = {
+    addJustes: [
+      p1('+', 'reponse == b + a', 'a + b'),
+      p1('+', 'a + b == reponse', 'b + a').replace('Non, c', 'Faux, la réponse était'),
+      'from random import randint' + NL + 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL + 'print("Combien font", a, "+", b, "?")' + NL + 'reponse = int(input())' + NL + 's = a + b' + NL + 'if reponse == s :' + NL + '    print("Bravo !")' + NL + 'else :' + NL + '    print("Non, c\'était", s)',
+    ],
+    addFausses: [
+      ['', 'vide'],
+      [null, 'rien modifié'],
+      [p1('×', 'reponse == a + b', 'a + b'), 'remplace le signe ×'],
+      [p1('+', 'reponse == a * b', 'a + b'), 'compare encore la réponse à a * b'],
+      [p1('+', 'reponse == a + b', 'a * b'), 'encore a * b'],
+      [p1('+', 'reponse = a + b', 'a + b'), 'deux « = »'],
+      [p1('+', 'reponse == a + b', 'a + b').replace('"Bravo !"', '«Bravo !»'), 'guillemets'],
+      [p1('+', 'reponse == a + b', 'a + b').replace(/randint\(-5, 5\)/g, 'randint(1, 10)'), 'entre −5 et 5'],
+      [p1('+', 'reponse == a + b', 'a + b').replace('int(input())', 'input()'), 'Bravo'],
+      [p1('+', 'reponse == a + b', 'a + b').replace('    print("Bravo !")', 'print("Bravo !")'), ''],
+    ],
+    cinqJustes: [
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()]),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()], 'print("Tu as", point, "points sur", 5)').replace('point = 0', 'point = 0' + NL + 'print("Calcul mental : 5 questions")'),
+    ],
+    cinqFausses: [
+      ['', 'vide'],
+      [null, 'rien modifié'],
+      [prog([bloc(), bloc(), bloc()]), 'ne pose que 3 questions'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(), bloc()]), 'exactement 5'],
+      [prog([bloc(), bloc(), bloc(false), bloc(false), bloc(false)]), 'deux nouveaux nombres'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(true, '    print("Super")')]), 'compte 4 points'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc().replace('    print("Non, c\'était", a * b)', '    print("Non, c\'était", a * b)' + NL + 'point = point + 1')]), 'quand même'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()], ''), 'à la fin'],
+      [prog([bloc() + 'print("Nombre de points :", point)' + NL, bloc(), bloc(), bloc(), bloc()]), 'qu’une fois'],
+    ]
+  };
+  verifierEval(w, 'les juges : les modèles et 3 + 2 copies justes passent, 10 + 9 copies fausses sont refusées chacune avec son mot (la copie vide ne rougit pas : elle est « vide »)', `(function(){
+    const vus=[], C=window.__pcmCas;
+    [PCM_MODELE_ADD].concat(C.addJustes).forEach(function(p){ const r=pcmDiagAdd(p); if(!r.ok) vus.push("addition refusée : "+p.slice(60,140)+" — "+r.dits.join(" ")); });
+    [PCM_MODELE_CINQ].concat(C.cinqJustes).forEach(function(p){ const r=pcmDiagCinq(p); if(!r.ok) vus.push("cinq refusées : "+r.dits.join(" ")); });
+    C.addFausses.forEach(function(c){ const r=pcmDiagAdd(c[0]===null?PCM_PROG1:c[0]); if(r.ok) vus.push("addition acceptée : "+c[1]); else if(c[1]==='vide'?!r.vide:r.dits.join(" ").indexOf(c[1])<0) vus.push(c[1]+" : « "+r.dits.join(" ")+" »"); });
+    C.cinqFausses.forEach(function(c){ const r=pcmDiagCinq(c[0]===null?PCM_PROG2:c[0]); if(r.ok) vus.push("cinq acceptées : "+c[1]); else if(c[1]==='vide'?!r.vide:r.dits.join(" ").indexOf(c[1])<0) vus.push(c[1]+" : « "+r.dits.join(" ")+" »"); });
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition, les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
+    const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
+    const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
+    currentMode="train"; startPCM();
+    if(!document.getElementById("scr-pcm").classList.contains("on")) vus.push("l’écran ne s’ouvre pas");
+    if(test.questions.length!==10||test.maxScore!==10) vus.push("barème "+test.maxScore);
+    if(document.getElementById("pcmConsole").textContent) vus.push("la console n’est pas vide au départ");
+    if(!document.querySelector("#scr-pcm .pcm-syn-btn")) vus.push("pas de bouton Aide synthèse");
+    /* l'indice */
+    const bi=document.querySelector("#scr-pcm .pcm-ind-btn"); if(!bi) vus.push("pas de bouton Indice"); else { bi.click(); if(document.getElementById("pcmIndice").hidden||!/Exécuter/.test(document.getElementById("pcmIndice").textContent)) vus.push("l’indice du 1 ne s’ouvre pas"); }
+    /* 1 : exécuter */
+    pcmExecuter(); const r1=repondre(); if(r1===null) vus.push("la console ne pose pas la question : "+document.getElementById("pcmConsole").textContent);
+    ent(r1); if(!/Bravo !/.test(document.getElementById("pcmConsole").textContent)) vus.push("la bonne réponse ne donne pas Bravo : "+document.getElementById("pcmConsole").textContent);
+    checkPCM(); if(test.score!==1||!document.getElementById("pcm-prog").classList.contains("ok")) vus.push("l’exécution n’est pas comptée");
+    /* 2 à 5 : les listes */
+    ["r","i","f","e"].forEach(function(e, k){
+      nextPCM(); const q=test.questions[test.idx]; if(q.e!==e){ vus.push("écran "+q.e+" au lieu de "+e); return; }
+      const hl=[].map.call(document.querySelectorAll("#scr-pcm .pcm-hl .pyx-num"), function(n){ return +n.textContent; }).join(",");
+      if(hl!==PCM_LIGNES[e].lignes.join(",")) vus.push(e+" : lignes surlignées "+hl);
+      const sel=document.getElementById("pcm-choix"); if(!sel||sel.options.length!==5){ vus.push(e+" : pas de liste de quatre phrases"); return; }
+      sel.value=k===1?String(q.perm.find(function(i){ return i!==0; })):"0"; sel.dispatchEvent(new Event("change")); checkPCM();
+      if(k===1){ if(!sel.classList.contains("bad")||!document.querySelector("#scr-pcm .mf-cor")) vus.push("i : la fausse phrase ne rougit pas, ou la bonne n’est pas écrite en vert"); }
+      else if(!sel.classList.contains("ok")) vus.push(e+" : la bonne phrase n’est pas bleue");
+    });
+    if(test.score!==4) vus.push("score après les listes "+test.score);
+    /* 6 : l'addition */
+    nextPCM(); let ta=document.getElementById("pcm-prog");
+    if(test.questions[test.idx].e!=="add"||!ta||ta.readOnly||ta.value!==PCM_PROG1) vus.push("le 6 ne s’ouvre pas sur le programme 1 modifiable");
+    document.querySelector("#scr-pcm .pcm-ind-btn").click(); if(!/Trois choses/.test(document.getElementById("pcmIndice").textContent)) vus.push("l’indice du 6 : "+document.getElementById("pcmIndice").textContent);
+    ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
+    pcmExecuter(); const ma=/Combien font (-?\\d+) \\+ (-?\\d+)/.exec(document.getElementById("pcmConsole").textContent); if(!ma) vus.push("l’addition ne s’exécute pas"); else { ent(String((+ma[1])+(+ma[2]))); if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("l’addition exécutée ne dit pas Bravo"); }
+    checkPCM(); if(test.score!==5||!ta.classList.contains("ok")) vus.push("l’addition juste n’est pas comptée");
+    /* 7 : deux questions */
+    nextPCM(); if(test.questions[test.idx].e!=="x2") vus.push("le 7 n’est pas le programme des points");
+    pcmExecuter(); ent(repondre()); ent("1000");
+    if(!/Nombre de points : 1$/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme 2 n’affiche pas les points : "+document.getElementById("pcmConsole").textContent.slice(-60));
+    checkPCM(); if(test.score!==6) vus.push("le 7 n’est pas compté");
+    nextPCM(); let sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
+    nextPCM(); sel=document.getElementById("pcm-choix"); sel.value="0"; checkPCM();
+    /* 10 : cinq questions, une copie fausse : rouge et le modèle vert */
+    nextPCM(); ta=document.getElementById("pcm-prog");
+    if(test.questions[test.idx].e!=="cinq"||ta.value!==PCM_PROG2) vus.push("le 10 ne s’ouvre pas sur le programme 2");
+    ta.value=PCM_PROG2+"\\n"; ta.dispatchEvent(new Event("input")); checkPCM();
+    if(!ta.classList.contains("bad")||!document.querySelector("#pcmModele .sol")) vus.push("la copie à deux questions n’est pas rouge, ou le modèle vert manque");
+    if(test.score!==8) vus.push("score final "+test.score);
+    if(!/résultats/.test(document.getElementById("pcmActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
+    /* la synthèse */
+    pcmSynOuvrir(); const ov=document.getElementById("pcmSyn");
+    if(!ov||ov.hidden||ov.querySelectorAll(".pcm-syn-bloc").length!==5) vus.push("la synthèse ne s’ouvre pas sur ses cinq blocs");
+    document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); if(ov&&!ov.hidden) vus.push("Échap ne ferme pas la synthèse");
+    /* le soutien : rien ne se verrouille, rien n'est révélé */
+    currentMode="soutien"; startPCM(); checkPCM();
+    if(test.locked||!document.getElementById("pcm-prog").classList.contains("bad")) vus.push("soutien : le 1 non exécuté verrouille ou ne rougit pas");
+    nextPCM(); sel=document.getElementById("pcm-choix"); sel.value=String(test.questions[1].perm.find(function(i){ return i!==0; })); checkPCM();
+    if(test.locked||document.querySelector("#scr-pcm .mf-cor")) vus.push("soutien : la fausse phrase verrouille ou révèle la bonne");
+    currentMode=avant;
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = 'ce qu’affichent les programmes et les modèles de {python-calcul-mental} est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const res=[];
+    [[PCM_PROG1,[3,-4],["-12"]],[PCM_PROG1,[-5,0],["7"]],[PCM_MODELE_ADD,[3,-4],["-1"]],[PCM_MODELE_ADD,[-2,-3],["6"]],
+     [PCM_PROG2,[2,5,-1,-1],["10","0"]],[PCM_MODELE_CINQ,[2,-3,-4,5,1,-1,-5,-2,3,4],["-6","-20","0","10","12"]]].forEach(function(c){
+      res.push([c[0], c[1], c[2], pyRun(c[0], c[2].slice(), c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]);
+    });
+    return res;
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'le programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, h, p]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, h, p, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ' ; ' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 
