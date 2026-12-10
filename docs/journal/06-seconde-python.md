@@ -8122,7 +8122,7 @@ révèle ; et les programmes comparés à un vrai CPython (`random.randint`
 remplacé par les tirages connus).
 
 **Puis les questions sur une ligne ne se sont plus exécutées, et la consigne
-des programmes à écrire est montée dans l'énoncé (v821).** Demande de
+des programmes à écrire est montée dans l'énoncé (v822).** Demande de
 Turquet : aux questions 2 à 5 (et 8, 9, les deux sur `point = point + 1`),
 l'élève ne réexécute plus rien — ni bouton « ▶ Exécuter », ni console : le
 programme, sa ligne surlignée, puis la question et la liste de ses réponses
