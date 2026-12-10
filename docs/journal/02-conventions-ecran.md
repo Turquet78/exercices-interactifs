@@ -1147,3 +1147,40 @@ essai : `goto` vers la même page avec un autre fragment ne la RECHARGE pas —
 son script ne relisait jamais l'adresse, et le téléphone disait « Ce lien ne
 fonctionne pas » ; le banc ouvre une page neuve. Hors banc : la migration
 (schéma `storage`) et le premier dépôt sur le vrai Supabase.
+
+**Entrée au milieu d'une ligne la coupe en deux — dans TOUTE feuille de rédaction (décembre 2026).**
+Demande de Turquet sur le 6.4.2 de la Terminale : « quand on appuie sur la
+touche Entrée en milieu de ligne, il faudrait que la partie à droite du curseur
+passe à la ligne suivante en décalant toutes les lignes du dessous », puis
+« la même chose pour tous les champs de saisie du site, ceux qui sont des
+calculs avec des formules mathématiques ». Entrée ouvrait toujours une ligne
+VIDE sous la ligne courante, et laissait tout le texte en haut.
+Chaque feuille crée sa ligne à sa façon (`mlFeuille`, commune aux trois pages,
+`dexp2AddLine` en Terminale, une vingtaine de feuilles propres à un exercice) :
+on n'en touche aucune. Une porte sur le document, `#entree-coupe-ligne` (fin
+de fichier, les trois pages, à l'identique) : à Entrée — ou au `change` d'un
+champ qui garde le focus, ce qu'émet la touche ⏎ du clavier à l'écran —, elle
+note la partie à droite du curseur ; si, dans la seconde, le curseur arrive
+dans un champ MathLive NEUF et VIDE, posé sur la ligne juste en dessous (la
+ligne suivante dans le document, aucun champ entre les deux), seul champ de
+sa ligne comme le champ quitté, la partie de droite y descend, le curseur
+devant elle, et un `input` part des deux champs (le brouillon suit). Les
+bords tenus : un curseur dans une fraction, un exposant, une racine ne coupe
+pas (`getElementInfo(position).depth`, 0 au premier étage — la ligne nouvelle
+reste vide, comme avant) ; Entrée en fin de ligne n'a rien à descendre ; Entrée
+qui passe à une case qui existait déjà ne déplace rien ; une ligne à deux
+champs (membre gauche = membre droit) n'est
+pas coupée — descendre le bout d'un membre droit dans un membre gauche
+changerait le sens de l'égalité.
+**Ce qui n'est pas couvert, et c'est nommé** : les feuilles faites de cases
+en TEXTE (`<input>`) que la page reconstruit entière à chaque Entrée — l'image
+rédigée (12.8 de la Seconde, 6.8 de la Première, `isdl`) en est une. La case
+quittée y disparaît avec le rendu, et couper avant de savoir si Entrée ouvrira
+une ligne ferait perdre le texte quand elle ne l'ouvre pas.
+Banc navigateur, « 11 octovicies », les trois niveaux : une feuille
+`mlFeuille` posée sur l'écran ouvert, « 12+34 » coupé après « 12 », la ligne du
+dessous décalée, le curseur devant « +34 » ; la touche ⏎ (`commit`) ; la
+fraction ; Entrée en fin de ligne ; deux cases hors feuille ; en Terminale, le
+6.4.2 lui-même, brouillon compris. Éprouvé à l'envers en retirant la porte
+`focusin` : trois contrôles rougissent. Vérifié aussi à la main sur la feuille
+de la dérivée (`derivee-exp-2`, `dexp2AddLine`).

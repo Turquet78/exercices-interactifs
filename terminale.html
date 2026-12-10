@@ -57383,6 +57383,83 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   document.addEventListener('keydown', function(e){ if(e.code==='IntlBackslash') nettoyer(e.target); }, true);
 })();
 </script>
+<script id="entree-coupe-ligne">
+/* ENTRÉE AU MILIEU D'UNE LIGNE LA COUPE EN DEUX — dans TOUTE feuille où
+   Entrée ouvre une ligne nouvelle, les trois niveaux (demande de Turquet sur
+   le 6.4.2 de la Terminale, décembre 2026 : « quand on appuie sur Entrée en
+   milieu de ligne, la partie à droite du curseur passe à la ligne suivante, en
+   décalant toutes les lignes du dessous » ; « la même chose pour tous les
+   champs de saisie du site »). Chaque feuille crée sa ligne à sa façon
+   (mlFeuille, dexp2AddLine, une vingtaine d'autres) : on ne touche à aucune.
+   Une porte sur le document : à Entrée (ou au « change » d'un champ qui garde
+   le focus — la touche ⏎ du clavier à l'écran), on note ce qui est à droite
+   du curseur ; si, dans la seconde, le curseur arrive dans un champ NEUF et
+   VIDE, posé à la ligne juste en dessous, seul champ de sa ligne comme le
+   champ quitté, la partie de droite y descend, le curseur devant elle. Sinon
+   rien ne change : Entrée qui passe à la case suivante, ou qui vérifie, ne
+   déplace rien. Coupe au premier étage seulement : un curseur dans une
+   fraction, un exposant, une racine ne coupe pas (la ligne nouvelle reste
+   vide, comme avant). Banc navigateur : « 11 octovicies ». */
+(function(){
+  let arme=null;
+  function ligneDe(mf){ return mf && mf.parentElement; }
+  function seulDeSaLigne(mf){
+    const l=ligneDe(mf); if(!l) return false;
+    return l.querySelectorAll('math-field').length===1;
+  }
+  function armer(mf){
+    if(!mf || mf.tagName!=='MATH-FIELD' || mf.readOnly) return;
+    if(arme && arme.src===mf && Date.now()-arme.t<200) return;   /* keydown puis change du même geste */
+    arme=null;
+    try{
+      if(!mf.selectionIsCollapsed) return;
+      const pos=mf.position, fin=mf.lastOffset;
+      if(!(pos>=0 && pos<fin)) return;   /* curseur en fin de ligne : rien à descendre */
+      const inf=mf.getElementInfo(pos); if(!inf || inf.depth!==0) return;
+      const droite=mf.getValue(pos, fin, 'latex'), gauche=mf.getValue(0, pos, 'latex');
+      if(!droite || !seulDeSaLigne(mf)) return;
+      arme={ src:mf, t:Date.now(), tout:mf.getValue(), gauche:gauche, droite:droite,
+             avant:new Set(document.querySelectorAll('math-field')) };
+    }catch(e){ arme=null; }
+  }
+  function suivantDans(a, b){
+    /* b vient juste après a : aucun autre champ entre les deux */
+    if(!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+    const tous=[...document.querySelectorAll('math-field')];
+    return tous.indexOf(b)===tous.indexOf(a)+1;
+  }
+  function poserDebut(mf){ try{ mf.position=0; }catch(e){} }
+  function signaler(mf){ try{ mf.dispatchEvent(new InputEvent('input', { bubbles:true, composed:true, inputType:'insertText' })); }catch(e){} }
+  function descendre(cible){
+    const a=arme; if(!a) return;
+    if(Date.now()-a.t>1000){ arme=null; return; }
+    if(!cible || cible.tagName!=='MATH-FIELD' || cible===a.src) return;
+    arme=null;
+    if(a.avant.has(cible)) return;   /* Entrée est passée à une case qui existait : rien ne descend */
+    try{
+      if(!a.src.isConnected || a.src.getValue()!==a.tout) return;
+      if(cible.readOnly || cible.getValue()!=='' || !seulDeSaLigne(cible)) return;
+      const ls=ligneDe(a.src), lc=ligneDe(cible);
+      if(!ls || !lc || ls===lc || lc.previousElementSibling!==ls || !suivantDans(a.src, cible)) return;
+      a.src.setValue(a.gauche, { silenceNotifications:true });
+      cible.setValue(a.droite, { silenceNotifications:true });
+      poserDebut(cible);
+      requestAnimationFrame(function(){ if(document.activeElement===cible) poserDebut(cible); });
+      signaler(a.src); signaler(cible);
+    }catch(e){}
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    armer(e.target);
+  }, true);
+  document.addEventListener('change', function(e){
+    const mf=e.target;
+    if(mf && mf.tagName==='MATH-FIELD' && mf.hasFocus && mf.hasFocus()) armer(mf);
+  }, true);
+  document.addEventListener('focusin', function(e){ if(arme) descendre(e.target); }, true);
+  window.entreeCoupeLigne={ armer:armer };
+})();
+</script>
 <script id="fraction-numworks">
 /* LE TRAIT DE FRACTION COUVRE LE PRODUIT QUI LE PRÉCÈDE — comme l'éditeur de
    la calculatrice NumWorks (demande de Turquet, octobre 2026 : « 3x4/2 qui

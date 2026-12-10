@@ -22519,6 +22519,110 @@ if(require.main === module) (async () => {
       verifier('la touche x² ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
     }
+    /* ---- 11 octovicies. Entrée au milieu d'une ligne la coupe en deux ----
+       Demande de Turquet sur le 6.4.2 de la Terminale (décembre 2026) : dans
+       une feuille où Entrée ouvre une ligne, Entrée au milieu d'une ligne fait
+       descendre la partie à droite du curseur sur la ligne nouvelle, et les
+       lignes du dessous se décalent — « la même chose pour tous les champs de
+       saisie du site ». Le script #entree-coupe-ligne (fin de fichier, les
+       trois niveaux) le fait pour toute feuille, sans rien déclarer. Le
+       contrôle pose une feuille commune (mlFeuille) sur l'écran ouvert, tape
+       au clavier et relit : la coupe, le curseur devant la partie descendue,
+       la touche ⏎ du clavier à l'écran (un « commit »), un curseur dans une
+       fraction qui ne coupe pas, Entrée en fin de ligne qui ouvre une ligne
+       vide ; puis deux cases côte à côte, hors feuille, où Entrée passe à la
+       case suivante sans rien y déplacer. En Terminale, le 6.4.2 lui-même.
+       Éprouvé à l'envers en retirant le script : la ligne nouvelle reste vide
+       et la ligne quittée garde tout. */
+    titre('11 octovicies. ENTRÉE AU MILIEU D\'UNE LIGNE FAIT DESCENDRE LA PARTIE À DROITE DU CURSEUR');
+    {
+      s = await ouvrir(chromium, ml, {});
+      await connecter(s.page);
+      const p = s.page;
+      const pret = await p.evaluate(() => {
+        const sc = document.querySelector('section.screen.on'); if(!sc || typeof mlFeuille !== 'function') return false;
+        const d = document.createElement('div');
+        d.innerHTML = '<div id="bancCoupe" style="min-width:20em"></div>'
+          + '<div><math-field id="bancCase1" style="min-width:6em;display:inline-block"></math-field></div>'
+          + '<div><math-field id="bancCase2" style="min-width:6em;display:inline-block"></math-field></div>';
+        sc.insertBefore(d, sc.firstChild);
+        window.__bancF = mlFeuille({ conteneur: 'bancCoupe', mode: 'calcul', focusInitial: false, verrou: () => false });
+        return true;
+      });
+      if(!pret){
+        verifier('Entrée au milieu d\'une ligne fait descendre la partie à droite du curseur', false, 'aucun écran ouvert, ou pas de mlFeuille');
+      } else {
+        const lignes = () => p.evaluate(() => window.__bancF.lignes.map(L => L.mf.value));
+        /* le curseur dans la ligne i, à la position pos — et on attend que la case l'ait (piège du focus en retard) */
+        const placer = async (i, pos) => {
+          await p.evaluate(([i, pos]) => { const m = window.__bancF.lignes[i].mf; m.focus(); m.position = pos; }, [i, pos]);
+          await p.waitForFunction(i => { const m = window.__bancF.lignes[i].mf; return document.activeElement === m; }, i, { timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(120);
+        };
+        await placer(0, 0);
+        await p.keyboard.type('12+34', { delay: 30 });
+        await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+        await p.keyboard.type('5', { delay: 30 }); await p.waitForTimeout(150);
+        let L = await lignes();
+        verifier('Entrée en fin de ligne ouvre une ligne vide, rien ne descend', L.length === 2 && L[0] === '12+34' && L[1] === '5', JSON.stringify(L));
+        await placer(0, 2);
+        await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+        await p.keyboard.type('9', { delay: 30 }); await p.waitForTimeout(200);
+        L = await lignes();
+        verifier('Entrée après « 12 » dans « 12+34 » : « +34 » descend sur la ligne nouvelle, le curseur devant, la ligne du dessous se décale',
+          L.length === 3 && L[0] === '12' && L[1] === '9+34' && L[2] === '5', JSON.stringify(L));
+        /* la touche ⏎ du clavier à l'écran : un « commit », sans keydown */
+        await placer(1, 1);
+        await p.evaluate(() => { window.__bancF.lignes[1].mf.executeCommand('commit'); });
+        await p.waitForTimeout(400);
+        L = await lignes();
+        verifier('la touche ⏎ du clavier à l\'écran coupe la ligne de même', L.length === 4 && L[0] === '12' && L[1] === '9' && L[2] === '+34' && L[3] === '5', JSON.stringify(L));
+        /* un curseur dans une fraction ne coupe pas */
+        await p.evaluate(() => { window.__bancF.lignes[3].mf.value = '\\frac{3}{4}+1'; });
+        await placer(3, 1);
+        await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+        L = await lignes();
+        verifier('un curseur dans une fraction ne coupe pas la ligne (la ligne nouvelle reste vide)',
+          L.length === 5 && /frac/.test(L[3]) && /\+1$/.test(L[3]) && L[4] === '', JSON.stringify(L));
+        /* hors feuille : Entrée passe à la case suivante, qui existait — rien n'y descend */
+        await p.evaluate(() => {
+          const a = document.getElementById('bancCase1'), b = document.getElementById('bancCase2');
+          a.value = '7+8';
+          a.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); b.focus(); } });
+          a.focus(); a.position = 1;
+        });
+        await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'bancCase1', null, { timeout: 3000 }).catch(() => {});
+        await p.waitForTimeout(120);
+        await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+        const C = await p.evaluate(() => [document.getElementById('bancCase1').value, document.getElementById('bancCase2').value, document.activeElement && document.activeElement.id]);
+        verifier('hors feuille, Entrée qui passe à la case suivante ne déplace rien', C[0] === '7+8' && C[1] === '' && C[2] === 'bancCase2', JSON.stringify(C));
+        await p.evaluate(() => { const d = document.getElementById('bancCoupe'); if(d && d.parentNode) d.parentNode.remove(); });
+        /* le 6.4.2 de la Terminale, là où la demande est née */
+        const lbr = await p.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['loi-binomiale-redaction']);
+        if(!lbr) ignorer('au 6.4.2, Entrée au milieu d\'une ligne la coupe', 'exercice de la Terminale');
+        else {
+          await p.evaluate(() => openTest('loi-binomiale-redaction')); await p.waitForTimeout(300);
+          await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+          await p.waitForTimeout(900);
+          await p.evaluate(() => { const m = document.querySelector('#lbrSheet-a math-field'); m.focus(); });
+          await p.waitForFunction(() => document.activeElement === document.querySelector('#lbrSheet-a math-field'), null, { timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(150);
+          await p.keyboard.type('12+34', { delay: 30 });
+          await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+          await p.keyboard.type('6', { delay: 30 });
+          await p.evaluate(() => { const m = document.querySelector('#lbrSheet-a math-field'); m.focus(); m.position = 2; });
+          await p.waitForFunction(() => document.activeElement === document.querySelector('#lbrSheet-a math-field'), null, { timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(150);
+          await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+          const V = await p.evaluate(() => ({ vu: [...document.querySelectorAll('#lbrSheet-a math-field')].map(m => m.value),
+            garde: test.lbrLignes && test.lbrLignes.a }));
+          verifier('au 6.4.2, Entrée au milieu d\'une ligne la coupe, les lignes du dessous se décalent, et le brouillon le garde',
+            JSON.stringify(V.vu) === '["12","+34","6"]' && JSON.stringify(V.garde) === '["12","+34","6"]', JSON.stringify(V));
+        }
+        verifier('la coupe d\'une ligne ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
     /* ---- 11 undevicies. Au 6.8, le coup de pouce de chaque question, aller et retour ----
        Demande de Turquet (novembre 2026) : le 6.5, et sous chaque question
        présentée autrement qu'au 6.3 un bouton « Coup de pouce » qui la montre
