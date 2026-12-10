@@ -1774,7 +1774,7 @@
   .pyp-edit.bad{border-color:var(--red);background:var(--red-soft)}
   .pyp-edit.sol{border-color:var(--green);border-style:dashed;background:var(--green-soft);color:var(--green)}
   /* {python-calcul-mental} (6.7.14) : l'indice, les lignes de la question surlignées, la fiche de synthèse */
-  .pcm-ind-row{display:flex;justify-content:flex-start;margin:2px 0 8px}
+  .pcm-ind-row{display:flex;justify-content:flex-start;margin:10px 0 4px}
   .pyn-titre.pcm-question{margin-top:14px}
   .pcm-consigne{display:block;margin-top:8px;font-size:1.12rem;color:#1a2b6b}
   .pcm-ind-btn{padding:4px 12px;font-size:.95rem}
@@ -54067,9 +54067,9 @@ function renderPCM(){
   if(L){
     $('pcmHost').innerHTML='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'
       +'<p class="py-label">Le programme</p>'+pcmListeHTML(src, L.lignes)
-      +'<div class="pyn-titre pcm-question">✏️ '+L.titre+'</div>'+indH
+      +'<div class="pyn-titre pcm-question">✏️ '+L.titre+'</div>'
       +'<select class="py-sel pz-choix pts-case" id="pcm-choix" aria-label="'+esc(L.aria)+'"><option value="" selected disabled>Choisis la bonne phrase…</option>'
-      +q.perm.map(function(i){ return '<option value="'+i+'">'+esc(L.choix[i])+'</option>'; }).join('')+'</select>'
+      +q.perm.map(function(i){ return '<option value="'+i+'">'+esc(L.choix[i])+'</option>'; }).join('')+'</select>'+indH
       +'</div><div id="pcmModele"></div></div>';
     const sel=$('pcm-choix');
     sel.value=q.choix||'';
@@ -54077,12 +54077,12 @@ function renderPCM(){
     pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Vérifier</button>');
     return;
   }
-  let h='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'+(edit?'':'<div class="pyn-titre">✏️ '+pcmTitre(q)+'</div>')+indH
+  let h='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'+(edit?'':'<div class="pyn-titre">✏️ '+pcmTitre(q)+'</div>')
     +'<p class="py-label">'+(edit?'Ton programme':'Le programme')+'</p>';
   if(edit) h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='cinq'?22:11)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="ton programme Python"></textarea>';
   else h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='x2'?22:10)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="le programme Python à exécuter" readonly></textarea>';
   h+='<div class="py-runrow"><button class="btn btn-ghost" id="pcmRun" type="button" onclick="pcmExecuter()">▶ Exécuter '+(edit?'mon programme':'le programme')+'</button></div>'
-    +'<p class="py-label">La console</p><pre class="py-console" id="pcmConsole"></pre>';
+    +'<p class="py-label">La console</p><pre class="py-console" id="pcmConsole"></pre>'+indH;
   h+='</div><div id="pcmModele"></div></div>';
   $('pcmHost').innerHTML=h;
   const ta=$('pcm-prog');

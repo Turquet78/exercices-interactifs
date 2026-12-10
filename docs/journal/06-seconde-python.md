@@ -8130,6 +8130,6 @@ JUSTE EN DESSOUS. Les indices qui disaient « exécute le programme » parlent
 maintenant de la ligne. Et aux questions 6 et 10, la consigne (« Modifie le
 programme pour qu'il pose une addition… », « Complète le programme… ») quitte
 le titre de l'étape pour l'encadré « Énoncé » en tête de l'écran
-(`.pcm-consigne`). Le banc principal (`pythonCalculMental`) exige, sur chaque
+(`.pcm-consigne`). Le bouton « 💡 Indice » est descendu à la fin de chaque étape, sous la console ou sous la liste. Le banc principal (`pythonCalculMental`) exige, sur chaque
 question de liste, l'absence de `#pcmRun` et de `#pcmConsole`, et l'ordre
 programme → question → liste.
