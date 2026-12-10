@@ -685,7 +685,7 @@ parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
 a = 1 et a = −1) ; une copie à une case remplie, fausse (Δ = 7), la reçoit en
 rouge avec 16 en vert à côté, et les 29 autres corrections en vert.
 
-### Puis la dérivée présentée comme la fiche « présentation f′(x) » (v609)
+### Puis la dérivée présentée comme la fiche « présentation f′(x) » (v610)
 
 Demande de Turquet (décembre 2026), avec la fiche f(x) = ln(−x + 1) − x²/4 :
 « présenter la première question sur la dérivée comme le pdf joint ; on
