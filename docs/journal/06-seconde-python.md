@@ -8127,7 +8127,7 @@ Turquet : aux questions 2 à 5 (et 8, 9, les deux sur `point = point + 1`),
 l'élève ne réexécute plus rien — ni bouton « ▶ Exécuter », ni console : le
 programme, sa ligne surlignée, puis la question et la liste de ses réponses
 JUSTE EN DESSOUS. Les indices qui disaient « exécute le programme » parlent
-maintenant de la ligne. Et aux questions 6 et 10, la consigne (« Modifie le
+maintenant de la ligne. Et aux questions 1, 6, 7 et 10, la consigne (« Modifie le
 programme pour qu'il pose une addition… », « Complète le programme… ») quitte
 le titre de l'étape pour l'encadré « Énoncé » en tête de l'écran
 (`.pcm-consigne`). Le bouton « 💡 Indice » est descendu à la fin de chaque étape, sous la console ou sous la liste. Le banc principal (`pythonCalculMental`) exige, sur chaque

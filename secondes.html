@@ -54057,9 +54057,9 @@ function renderPCM(){
   const q=test.questions[test.idx]; test.locked=false; _pcmRep=null;
   pzEntete('pcm');
   const L=PCM_LIGNES[q.e], edit=pcmEditable(q), src=pcmProgDe(q);
-  /* Un programme à écrire (6 et 10) : sa consigne monte dans l'encadré
+  /* Un programme à exécuter ou à écrire (1, 6, 7 et 10) : sa consigne monte dans l'encadré
      « Énoncé », en tête de l'écran (demande de Turquet). */
-  $('pcmInstr').innerHTML='<b>'+PCM_PARTIES[pcmPartie(q.e)]+'</b>'+(edit?'<span class="pcm-consigne">'+pcmTitre(q)+'</span>':'');
+  $('pcmInstr').innerHTML='<b>'+PCM_PARTIES[pcmPartie(q.e)]+'</b>'+(!L?'<span class="pcm-consigne">'+pcmTitre(q)+'</span>':'');
   const indH='<div class="pcm-ind-row"><button type="button" class="btn btn-ghost pcm-ind-btn" aria-expanded="false" aria-controls="pcmIndice" onclick="pcmIndice(this)">💡 Indice</button></div>'
     +'<div class="pcm-indice" id="pcmIndice" hidden></div>';
   /* Une question sur une ligne (L) ne se réexécute pas : le programme, puis
@@ -54077,7 +54077,7 @@ function renderPCM(){
     pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Vérifier</button>');
     return;
   }
-  let h='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'+(edit?'':'<div class="pyn-titre">✏️ '+pcmTitre(q)+'</div>')
+  let h='<div class="py-cell"><div class="pyn-etape" id="pcmEtape">'+''
     +'<p class="py-label">'+(edit?'Ton programme':'Le programme')+'</p>';
   if(edit) h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='cinq'?22:11)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="ton programme Python"></textarea>';
   else h+='<textarea id="pcm-prog" class="pyp-edit pts-case" rows="'+(q.e==='x2'?22:10)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="le programme Python à exécuter" readonly></textarea>';
