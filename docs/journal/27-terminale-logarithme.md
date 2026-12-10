@@ -685,6 +685,38 @@ parfaites (32 cases sur 32 pour un maximum, 44 sur 44 pour deux extremums,
 a = 1 et a = −1) ; une copie à une case remplie, fausse (Δ = 7), la reçoit en
 rouge avec 16 en vert à côté, et les 29 autres corrections en vert.
 
+### Puis la dérivée présentée comme la fiche « présentation f′(x) » (v609)
+
+Demande de Turquet (décembre 2026), avec la fiche f(x) = ln(−x + 1) − x²/4 :
+« présenter la première question sur la dérivée comme le pdf joint ; on
+remplira automatiquement les cases du dessous qui doivent être les mêmes ».
+La partie 1 devient une grille de cinq lignes, colonne par colonne (libellé,
+premier terme, signe, second terme, indication) :
+
+    f(x)  = ln(ax + b)        σ x²/(2Q)          ← une flèche de chaque terme
+    f′(x) = □/□               σ □/(2Q)              vers sa dérivée (lnfTrace)
+    f′(x) = □/□               σ □/Q              ← simplifie
+    f′(x) = □ × □/((□) × □)   σ □ × (□)/(Q × (□)) ← même dénominateur
+    f′(x) = □/(Q(ax + b))                       ← développe et réduis
+
+La page écrit les dénominateurs 2Q, Q et Q(ax + b), comme la fiche ; l'élève
+écrit 2x (`lnc-c2`), puis x (`lnc-h1`). **Les cases du dessous qui sont les
+mêmes se remplissent toutes seules** (`LNC_MIR`, `lncMiroirs`) : la dérivée de
+ln recopiée deux fois (□/□ de la ligne simplifiée, puis le premier facteur du
+numérateur et le (□) du dénominateur au même dénominateur), x recopié devant
+« × (□) ». Miroirs en lecture seule, `.dq-mirror` (hors note, hors de
+`#confirmer-vides`), recopiés à chaque frappe ; leur verdict est celui de leur
+source, et `checkLNF` ne les compte ni dans « il te manque » ni comme case
+remplie, et ne les rouvre jamais en soutien. Les cases dont le sens a changé
+ont pris des ids neufs (`lnc-c2`, `lnc-h1`, `lnc-q*`, `lnc-u*`) : un brouillon
+de l'ancienne présentation ne remet rien dans une case qui ne veut plus dire
+la même chose.
+
+Essayé dans Chromium (a = 1, Q = 4 et a = −1, Q = 6) : les miroirs suivent la
+frappe, une copie juste est toute bleue, les flèches tombent sur les deux
+fractions ; en soutien, une dérivée de ln fausse rougit avec ses deux miroirs,
+qui restent en lecture seule.
+
 ## {ln-equation-produit} (9.3.2, v545) : ln(u) + ln(v) = …, le trinôme et Δ
 
 Demande de Turquet (novembre 2026), avec la fiche « Résoudre ln(−x + 2) +
