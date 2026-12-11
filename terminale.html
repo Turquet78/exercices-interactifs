@@ -24856,7 +24856,8 @@ async function startLNZ(){
   recoveryRowId=null; recoveryClosed=false;
   cfg=await loadConfig();
   currentTestId='ln-etude-carre-redigee'; test.kind='lnz';
-  test.questions=lnqGen().map(q=>({fam:'q', a:q.a}));
+  /* le tirage du 9.1.2 (a > 0 puis a < 0, deux familles), marqué de la famille du moteur */
+  test.questions=lnqGen(); test.questions.forEach(q=>{ q.fam='q'; });
   test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
   test.lnwLignes=null; test.lnwTab=null;
   test.maxScore=test.questions.length;
