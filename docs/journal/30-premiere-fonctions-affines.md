@@ -938,7 +938,7 @@ calque est remis à zéro avant chaque mesure.
 « 29×4+30=146 » accepté ; un produit faux seul rougi, 0,9 / 1 ; les indices
 des nouvelles cases ; plus aucun débordement.
 
-## {coefficient-directeur-bulles}, {coefficient-directeur-qcm}, {coefficient-directeur-dessin} — un exercice par PDF « coeff direct » (9.14 à 9.16, Première v544, décembre 2026)
+## {coefficient-directeur-bulles}, {coefficient-directeur-qcm}, {coefficient-directeur-dessin} — un exercice par PDF « coeff direct » (9.14 à 9.16, Première v545, décembre 2026)
 
 **La demande** (Turquet, décembre 2026, avec trois PDF « coeff direct 1 »,
 « coeff direct 2 » et « coeff direct 3 ») : « en première faire 3 exercices
