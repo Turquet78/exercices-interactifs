@@ -1840,6 +1840,8 @@ i.pb-P{margin-right:.14em}
   .afh-mir-vide{color:var(--ink-soft)}
   .afh-et{margin:0 .6em;font-family:"Nunito",sans-serif}
   .afh-manque{outline:2.5px solid var(--red);outline-offset:2px}
+  #afhFeedback{white-space:pre-line}
+  .afh-proj{stroke:#94A3B8;stroke-width:1.3;stroke-dasharray:3 3;opacity:.85;fill:none}
   @media(max-width:560px){ .afh-li{font-size:.98rem} .afh-calc{font-size:.98rem} .afh-in.faf-in.rel-in{width:42px} .afh-mirs{font-size:1rem} }
   /* ===== 9.6 — Fonctions affines : la fiche 1, tableau lu et quotients (fta), porté du 11.2 de la Seconde ===== */
   #ftaHost{text-align:left;color:var(--ink)}
@@ -5201,7 +5203,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=543;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=544;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -42375,7 +42377,7 @@ function startAfh(){
   Object.keys(test).forEach(function(k){ delete test[k]; });
   Object.assign(test,{kind:'afh', questions:qs, idx:0, score:0,
     maxScore:qs.length, answers:[], startTime:Date.now(),
-    qTimer:null, fbTimer:null, locked:false, afhMd:null});
+    qTimer:null, fbTimer:null, locked:false, afhMd:null, afhEss:null});
   test.qId='coefficient-hauteur-largeur';
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('afh'); renderAfh();
@@ -42458,6 +42460,14 @@ function afhSVG(q){
   for(let x=-1;x<=4;x++) if(x) s+='<text class="afd-ax" x="'+afhSx(x)+'" y="'+(afhSy(0)+15)+'" text-anchor="middle">'+numFmt(x)+'</text>';
   for(let y=-2;y<=3;y++) if(y) s+='<text class="afd-ax" x="'+(afhSx(0)-6)+'" y="'+(afhSy(y)+4)+'" text-anchor="end">'+numFmt(y)+'</text>';
   s+='<text class="afd-ax" x="'+(afhSx(0)-6)+'" y="'+(afhSy(0)+15)+'" text-anchor="end">0</text>';
+  /* questions 2 et 3 : les coordonnées de A et B indiquées discrètement — un
+     pointillé vertical jusqu'à l'axe des abscisses, un horizontal jusqu'à
+     l'axe des ordonnées ; posés AVANT la droite et la marche, qui restent par-dessus */
+  if(afhPart(q)!=='marche') [[m.xA,m.yA],[m.xB,m.yB]].forEach(function(P){
+    const px=afhSx(P[0]), py=afhSy(P[1]);
+    s+='<line class="afh-proj" x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+afhSy(0)+'"/>'
+      +'<line class="afh-proj" x1="'+px+'" y1="'+py+'" x2="'+afhSx(0)+'" y2="'+py+'"/>';
+  });
   /* la droite, coupée au cadre */
   const xs=[(G.y0-b)/a, (G.y1-b)/a], lo=Math.max(G.x0, Math.min(xs[0],xs[1])), hi=Math.min(G.x1, Math.max(xs[0],xs[1]));
   s+='<line class="faf-droite" x1="'+afhSx(lo).toFixed(1)+'" y1="'+afhSy(a*lo+b).toFixed(1)+'" x2="'+afhSx(hi).toFixed(1)+'" y2="'+afhSy(a*hi+b).toFixed(1)+'"/>';
@@ -42622,13 +42632,27 @@ function afhPourquoi(q, res){
       const pt=/A$/.test(c.role)?'A':'B', x=pt==='A'?m.xA:m.xB, y=pt==='A'?m.yA:m.yB;
       const val=fafLit(v);
       if(faxEgal(val, /^c?x/.test(c.role)?y:x)) return 'Attention à l’ordre : on écrit d’abord l’abscisse (sur l’axe horizontal), puis l’ordonnée.';
-      if(/^c/.test(c.role)) return 'Le point '+pt+'('+afhNb(x)+' ; '+afhNb(y)+') est sur la droite : l’image de '+afhNb(x)+' est '+afhNb(y)+', on écrit f('+afhNb(x)+') = '+afhNb(y)+'.';
-      return 'Depuis '+pt+', descends (ou monte) tout droit jusqu’à l’axe des abscisses pour lire '+afhNb(x)+', puis va à l’horizontale jusqu’à l’axe des ordonnées pour lire '+afhNb(y)+'. Un carreau vaut 0,5.';
+      /* l'indice guide sans donner la valeur : la coordonnée se cherche par essais */
+      const lire='suis le pointillé vertical de '+pt+' jusqu’à l’axe des abscisses (l’abscisse), et le pointillé horizontal jusqu’à l’axe des ordonnées (l’ordonnée). Un carreau vaut 0,5.';
+      if(/^c/.test(c.role)) return 'Le point '+pt+' est sur la droite : dans f(…) = …, on écrit son abscisse entre les parenthèses et son ordonnée, l’image, après le « = ». Pour les lire, '+lire;
+      return 'Pour lire les coordonnées de '+pt+', '+lire;
     }
     case 'dx': return 'De '+afhNb(m.xA)+' à '+afhNb(m.xB)+', x augmente de '+afhNb(q.L/2)+'.';
     case 'dy': return 'De '+afhNb(m.yA)+' à '+afhNb(m.yB)+', y '+(mon?'augmente de '+afhNb(q.H/2):'diminue : on ajoute '+afhNb(q.H/2)+', avec son signe −')+'.';
   }
   return '';
+}
+/* Un indice de correction pour CHAQUE case fausse (demande de Turquet,
+   décembre 2026 : « quand une case est fausse dans cet exercice, mettre un
+   indice de correction ») — un par ligne, les doublons écartés. */
+function afhIndices(q, res){
+  const vus={}, l=[];
+  res.subs.forEach(function(s){
+    if(s.ok || s.vide || s.fac) return;
+    const t=afhPourquoi(q, {subs:[s], pj:res.pj});
+    if(t && !vus[t]){ vus[t]=1; l.push('Indice : '+t); }
+  });
+  return l.join('\n');
 }
 /* ---- la correction ----
    Une case vide ne rougit jamais. Dans une fraction, la correction écrite à
@@ -42681,13 +42705,16 @@ function checkAfhAnswer(live){
     });
     return;
   }
+  /* questions 2 et 3 : une coordonnée fausse rougit et se change — l'essai ne
+     compte pas, rien n'est corrigé ni compté tant qu'elle est fausse */
+  if(afhCoordFausses(q, res)) return;
   afhCorriger(q, res);
-  const pourquoi=afhPourquoi(q, res);
+  const pourquoi=afhIndices(q, res);
   if(!res.allOk && isSoutien()){
     let manque=0;
     res.subs.forEach(function(s){ if(s.vide && !s.fac){ manque++; if(s.el) s.el.classList.add('afh-manque'); } });
     soutienAgain('afhFeedback','afhActions','checkAfhAnswer','afhHost');
-    if(manque) $('afhFeedback').textContent=($('afhHost').querySelector('.bad')?'Corrige ce qui est en rouge, et complète ce qui est entouré, puis revérifie.':'Complète les cases entourées'+(res.subs.some(function(s){ return s.choix && s.vide; })?' et choisis « monte » ou « descend »':'')+', puis revérifie.');
+    if(manque) $('afhFeedback').textContent=($('afhHost').querySelector('.bad')?'Corrige ce qui est en rouge, et complète ce qui est entouré, puis revérifie.':'Complète les cases entourées'+(res.subs.some(function(s){ return s.choix && s.vide; })?' et choisis « monte » ou « descend »':'')+', puis revérifie.')+(pourquoi?'\n'+pourquoi:'');
     else if(pourquoi) $('afhFeedback').textContent=pourquoi;
     afhTracer(); return;
   }
@@ -42699,10 +42726,38 @@ function checkAfhAnswer(live){
   else { $('afhFeedback').textContent=msgAvecVides(comptees, pourquoi); $('afhFeedback').className='mp-feedback bad'; }
   test.answers.push({...(ptsExo()||{}), correct:res.allOk, q:'Droite par A('+afhNb(afhPts(q).xA)+' ; '+afhNb(afhPts(q).yA)+') et B('+afhNb(afhPts(q).xB)+' ; '+afhNb(afhPts(q).yB)+') — '+AFH_TITRES[afhPart(q)],
     answer:comptees.map(function(s){ return s.choix?(q.H>0?'monte':'descend'):s.aff; }).join(' ; '),
-    given:comptees.map(function(s){ return s.choix?(s.v||'?'):(s.vide?'?':String(s.el.value).trim()); }).join(' ; ')});
+    given:comptees.map(function(s){ return s.choix?(s.v||'?'):(s.vide?'?':String(s.el.value).trim()); }).join(' ; ')
+      +(test.afhEss && test.afhEss.idx===test.idx && test.afhEss.n ? ' (dont '+test.afhEss.n+' essai(s) faux sur les coordonnées, qui ne comptent pas)' : '')});
   const last=test.idx===test.questions.length-1;
   $('afhActions').innerHTML='<button class="btn btn-primary" id="afhNext" onclick="nextAfhQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
   const nb=$('afhNext'); if(nb) nb.focus();
+}
+/* Les coordonnées de A et B (questions 2 et 3) se cherchent par essais : une
+   coordonnée écrite fausse rougit, l'écran dit de la changer, et rien d'autre
+   n'est jugé — ni correction écrite, ni point perdu (demande de Turquet,
+   décembre 2026, « à retenir pour tous les exercices qui demandent les
+   coordonnées »). Une case vide ne rougit pas. Rend vrai si la vérification
+   s'arrête là. */
+function afhCoordFausses(q, res){
+  if(afhPart(q)==='marche') return false;
+  const coord=res.subs.filter(function(s){ return s.c && /^c?[xy][AB]$/.test(s.c.role); });
+  const fausses=coord.filter(function(s){ return !s.ok && !s.vide; });
+  if(!fausses.length) return false;
+  coord.forEach(function(s){ const el=s.el; if(!el) return;
+    el.classList.remove('ok','bad','sol','afh-manque');
+    if(s.ok){ el.classList.add('ok'); el.disabled=true; }
+    else if(!s.vide){ el.classList.add('bad'); el.disabled=false; }
+  });
+  if(!test.afhEss || test.afhEss.idx!==test.idx) test.afhEss={idx:test.idx, n:0};
+  test.afhEss.n++;
+  const pq=afhIndices(q, {subs:fausses, pj:res.pj});
+  $('afhFeedback').textContent=(fausses.length>1?'Des coordonnées sont fausses (en rouge) : change-les':'Une coordonnée est fausse (en rouge) : change-la')
+    +', puis revérifie. Ces essais ne comptent pas comme une erreur.'+(pq?'\n'+pq:'');
+  $('afhFeedback').className='mp-feedback bad';
+  $('afhActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkAfhAnswer()">Revérifier</button>';
+  const f=fausses[0].el; if(f) setTimeout(function(){ f.focus(); }, 40);
+  afhTracer();
+  return true;
 }
 function nextAfhQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderAfh(); autoSave(); } else finishTest(); }
 function ctxAfh(q){
