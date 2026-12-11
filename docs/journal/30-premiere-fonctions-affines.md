@@ -937,3 +937,32 @@ calque est remis à zéro avant chaque mesure.
 **Exécuté dans Chromium** (1 280 et 390 px) : copie juste au clavier, 11 / 11,
 « 29×4+30=146 » accepté ; un produit faux seul rougi, 0,9 / 1 ; les indices
 des nouvelles cases ; plus aucun débordement.
+
+## {coefficient-directeur-bulles}, {coefficient-directeur-qcm}, {coefficient-directeur-dessin} — un exercice par PDF « coeff direct » (9.14 à 9.16, Première v545, décembre 2026)
+
+**La demande** (Turquet, décembre 2026, avec trois PDF « coeff direct 1 »,
+« coeff direct 2 » et « coeff direct 3 ») : « en première faire 3 exercices
+dans fonction affine, un pour chaque pdf ». Les trois PDF sont les trois
+parties de la fiche du 9.12, séparées :
+
+* **9.14 {coefficient-directeur-bulles}** — PDF 1, exercices 5 à 8 : A et B,
+  ou f(x₁) et f(x₂), en alternance ; la bulle du haut (la largeur), celle du
+  bas (la hauteur), puis hauteur/largeur = □/□. Huit questions par défaut.
+* **9.15 {coefficient-directeur-qcm}** — PDF 2, exercices 9 à 14 : le même
+  calcul en QCM, sans bulles, propositions −1/m, −m, 1/m, m, de grandes
+  coordonnées une fois sur trois. Dix questions par défaut.
+* **9.16 {coefficient-directeur-dessin}** — PDF 3, exercices 1 à 4 : une
+  droite sur un quadrillage, trois QCM (ordonnée à l'origine, coefficient
+  directeur, équation). Huit questions par défaut.
+
+**Même moteur, pas même identité** : kind `qcd`, `test.qId` porte
+l'identité, `QCD_PARTIE_ID` en déduit la partie, `QCD_NB_PARTIE` le nombre
+de questions (`dmNbQuestions`). Chaque question garde sa partie (`q.t`) :
+la reprise d'une pause n'a rien de plus à ranger. « Recommencer » route par
+`startQcd(test.qId)` ; le corrigé type (`QIA_MODELES.qcd`) tire dans la
+partie de l'exercice ouvert. Le 9.12 reste tel quel. Ajoutés EN DERNIER au
+thème 9 : rien ne se renumérote.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : les trois écrans, numéros 9.14
+à 9.16 ; chaque exercice mené à sa fin avec une question fausse → 7 / 8,
+9 / 10, 7 / 8, la note enregistrée sous l'identité de l'exercice.
