@@ -257,6 +257,12 @@ const DEMANDES = {
   photo:      { eleve_id: 't1', action: 'photo', balises: true, media_type: 'image/png', image: PIXEL,
                 question: 'Résoudre sur ℝ l’équation e^(x) − 4 = 0.',
                 attendu: 'e^(x) − 4 = 0\n⟺ e^(x) = 4\n⟺ ln(e^(x)) = ln(4)\n⟺ x = ln 4' },
+  /* LA COPIE D'UN DM SUR PAPIER (Terminale, décembre 2026) : plusieurs pages,
+     chacune avec ses dimensions ; la réponse est un JSON de remarques placées */
+  copie:      { eleve_id: 't1', action: 'copie', balises: true,
+                images: [{ data: PIXEL, media_type: 'image/png', l: 1000, h: 1400 }, { data: PIXEL, media_type: 'image/jpeg', l: 800, h: 1100 }],
+                question: 'Question 1 : Démontre que f′(x) = (x + 1)e^x.\nQuestion 2 : Étudie le signe de f′(x).',
+                attendu: 'Question 1 : f′(x) = e^x + x e^x = (x + 1)e^x\nQuestion 2 : f′(x) > 0 pour x > −1' },
 };
 const TEXTES = {
   conseil:    'Commence par chercher un dénominateur commun à 4 et à 6.',
@@ -264,6 +270,11 @@ const TEXTES = {
   redaction:  '{"criteres":{"variation":true,"continuite":true,"monotonie":true,"unicite":true},"correct":true,"feedback":"Tout y est."}',
   definition: '{"correct": true, "feedback": "Ta définition est juste."}',
   photo:      'Il y a quelque chose à revoir. [KO]Ta ligne 2 oublie le ln.[/KO]',
+  copie:      '{"bilan": "Ta dérivée est juste. Un point à revoir.", "remarques": ['
+            + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "commentaire": "Le signe de x + 1 est faux pour x < −1."},'
+            + '{"page": 2, "x": 700, "y": 1000, "l": 900, "h": 900, "forme": "souligner", "type": "oubli", "question": "3", "commentaire": "Conclus."},'
+            + '{"page": 5, "x": 1, "y": 1, "l": 50, "h": 50, "forme": "vague", "type": "autre", "question": "4", "commentaire": "La question 4 manque."},'
+            + '{"page": 1, "x": 10, "y": 10, "l": 50, "h": 50, "commentaire": ""}]}',
 };
 
 /* Et dès le départ, avant le moindre chargement : le fetch natif n'est
@@ -325,7 +336,7 @@ titre('1. CE QUI PART AU MODÈLE');
   /* Le second bord : un contrôle qui n'a rien à mesurer ne mesure rien, et
      doit le dire — sans quoi une fonction qui n'appelle plus le modèle
      passerait tous les contrôles ci-dessous sans en avoir subi un seul. */
-  verifier('les cinq actions (conseil, verif, redaction, definition, photo) ont bien interrogé le modèle',
+  verifier('les six actions (conseil, verif, redaction, definition, photo, copie) ont bien interrogé le modèle',
     vues.length === Object.keys(DEMANDES).length, 'requêtes notées pour : ' + (vues.join(', ') || 'aucune — rien mesuré'));
 
   function surChaque(intitule, defaut){
@@ -352,7 +363,7 @@ titre('1. CE QUI PART AU MODÈLE');
     if(t === undefined) return null;
     return (t && t.type === 'adaptive' && !('budget_tokens' in t)) ? null : 'thinking = ' + JSON.stringify(t);
   });
-  surChaque('l\'effort vaut « low » pour l\'indice du bouton Conseil, « medium » pour verif, redaction, definition et photo', (q, a) => {
+  surChaque('l\'effort vaut « low » pour l\'indice du bouton Conseil, « medium » pour verif, redaction, definition, photo et copie', (q, a) => {
     const voulu = a === 'conseil' ? 'low' : 'medium';
     const vu = q.corps.output_config && q.corps.output_config.effort;
     return vu === voulu ? null : 'output_config.effort = ' + JSON.stringify(vu) + ', attendu « ' + voulu + ' »';
@@ -497,6 +508,66 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
         fautes.push(nom + ' → ' + (r.texte || '').slice(0, 120) + (e.requetes.length !== q ? ' (le modèle a été appelé)' : ''));
     }
     verifier('photo : un fichier qui n\'est pas une photo lisible rend une erreur, sans appeler le modèle ni écrire au journal',
+      fautes.length === 0, fautes.join(' | '));
+  }
+
+  /* LA COPIE D'UN DM SUR PAPIER : chaque page part en bloc « image »,
+     annoncée par son numéro et ses dimensions, AVANT le texte (l'énoncé, la
+     correction de référence) ; la réponse est VALIDÉE champ par champ — une
+     page qui n'existe pas, un rectangle qui sort de l'image, une forme ou un
+     type inconnus ne se dessinent pas au hasard ; le journal ne garde ni
+     image ni correction. */
+  {
+    const avant = e.requetes.length;
+    j = await jouer('copie', TEXTES.copie);
+    const q = e.requetes.length > avant ? e.requetes[e.requetes.length - 1] : null;
+    const c = q && q.corps.messages && q.corps.messages[0] && q.corps.messages[0].content;
+    const forme = Array.isArray(c) ? c.map(b => b.type === 'image' ? 'image:' + b.source.media_type : (/^Page \d+ \(\d+ × \d+ pixels\)/.test(b.text) ? 'page:' + b.text : 'texte')).join(' | ') : '';
+    verifier('copie : chaque page part en image, annoncée par son numéro et ses dimensions, puis l\'énoncé et la correction',
+      forme === 'page:Page 1 (1000 × 1400 pixels) : | image:image/png | page:Page 2 (800 × 1100 pixels) : | image:image/jpeg | texte'
+        && /Étudie le signe/.test(c[4].text) && /\(x \+ 1\)e\^x/.test(c[4].text), forme);
+    const sys = q && q.corps ? String(q.corps.system || '') : '';
+    verifier('copie : la consigne demande le JSON des remarques placées, et de ne pas donner la solution',
+      /"remarques"/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys), sys.slice(0, 200));
+    const R = j.remarques || [];
+    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, forme, type)',
+      j.bilan === 'Ta dérivée est juste. Un point à revoir.' && R.length === 3
+        && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.' })
+        && R[1].page === 2 && R[1].x + R[1].l <= 800 && R[1].y + R[1].h <= 1100 && R[1].forme === 'souligner' && R[1].type === 'oubli'
+        && R[2].page === 0 && R[2].l === 0 && R[2].forme === 'encadrer' && R[2].type === 'erreur',
+      JSON.stringify(j));
+    const l = lignes[lignes.length - 1];
+    const ligne = l && l.nouvelles[0] ? JSON.stringify(l.nouvelles[0].ligne) : '';
+    verifier('copie : le journal note la relecture (ensemble « copie », nombre de pages), jamais les images',
+      /"ensemble":"copie"/.test(ligne) && /\[copie, 2 page\(s\)\]/.test(ligne) && !ligne.includes(PIXEL), ligne.slice(0, 300));
+    e.scenario = () => ({ reponse: reponseModele('Ta copie est très bien, bravo !') });
+    const n = e.journal.length;
+    const r = await appel(h, e, DEMANDES.copie);
+    verifier('copie : une réponse qui n\'est pas le JSON demandé rend une erreur, jamais une copie « sans remarque »',
+      r.json && typeof r.json.error === 'string' && /illisible/.test(r.json.error) && !('remarques' in r.json) && e.journal.length === n + 1,
+      r.texte.slice(0, 200));
+  }
+  {
+    const fautes = [];
+    const neuf = Array.from({ length: 9 }, () => ({ data: PIXEL, media_type: 'image/png', l: 10, h: 10 }));
+    const lourd = Array.from({ length: 5 }, () => ({ data: 'A'.repeat(3999996), media_type: 'image/png', l: 10, h: 10 }));
+    const mauvais = [
+      ['aucune page', { images: [] }],
+      ['neuf pages', { images: neuf }],
+      ['une page en PDF', { images: [{ data: PIXEL, media_type: 'application/pdf', l: 10, h: 10 }] }],
+      ['une page qui n\'est pas du base64', { images: [{ data: 'pas <du> base64 !', media_type: 'image/png' }] }],
+      ['une copie trop lourde en tout', { images: lourd }],
+      ['un énoncé vide', { question: '' }],
+    ];
+    for(const [nom, change] of mauvais){
+      e.scenario = () => ({ reponse: reponseModele(TEXTES.copie) });
+      const q = e.requetes.length, n = e.journal.length;
+      const r = await appel(h, e, Object.assign({}, DEMANDES.copie, change));
+      const k = r.json || {};
+      if(e.requetes.length !== q || e.journal.length !== n || typeof k.error !== 'string' || k.remarques)
+        fautes.push(nom + ' → ' + (r.texte || '').slice(0, 120) + (e.requetes.length !== q ? ' (le modèle a été appelé)' : ''));
+    }
+    verifier('copie : des pages absentes, trop nombreuses, illisibles ou trop lourdes rendent une erreur, sans appeler le modèle',
       fautes.length === 0, fautes.join(' | '));
   }
 

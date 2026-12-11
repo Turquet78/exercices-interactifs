@@ -2185,6 +2185,32 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 #dmcVoile{position:fixed;inset:0;z-index:10000;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center}
 .dmc-voile-boite{font-weight:800;color:var(--ink);font-size:1.1rem}
 .dme-corps .lv-tblwrap{overflow-x:auto}
+/* LA COPIE DÉPOSÉE ET RELUE (décembre 2026) : les pages en vignettes, puis
+   chaque page relue en grand, les problèmes soulignés ou encadrés en ROUGE,
+   numérotés, et leurs commentaires dessous. */
+.dmcp{margin-top:22px;padding:14px 16px;border:1.5px solid var(--grid);border-radius:14px;background:#fff;text-align:left}
+.dmcp h4{margin:0 0 4px;font-size:1.08rem}
+.dmcp-boutons{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+.dmcp-boutons .tel-photo-b{margin:0}
+.dmcp-vignettes{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.dmcp-vig{position:relative;width:96px;border:1.5px solid var(--grid);border-radius:8px;background:#fff;padding:3px;text-align:center;font-size:.8rem}
+.dmcp-vig img{display:block;width:100%;height:120px;object-fit:contain;background:#f6f7fb}
+.dmcp-vig button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--grid);background:#fff;cursor:pointer;font:inherit;line-height:1;padding:0}
+.dmcp-etat{min-height:1.3em;margin:6px 0;font-weight:600}
+.dmcp-etat.bad{color:#c0392b}
+.dmcp-bilan{margin:12px 0 8px}
+.dmcp-page{position:relative;margin:14px auto 6px;max-width:820px;border:1.5px solid var(--grid);border-radius:6px;overflow:hidden;background:#fff}
+.dmcp-page img{display:block;width:100%;height:auto}
+.dmcp-page svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dmcp-page .dmcp-pnum{position:absolute;left:6px;top:6px;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 7px;font-weight:800;font-size:.85rem}
+.dmcp-marque{fill:none;stroke:#d0021b;stroke-width:3;vector-effect:non-scaling-stroke}
+.dmcp-marque.flash{stroke-width:6}
+.dmcp-num circle{fill:#d0021b}
+.dmcp-num text{fill:#fff;font-weight:800;font-family:'Nunito',sans-serif;text-anchor:middle;dominant-baseline:central}
+.dmcp-liste{list-style:none;margin:8px 0 0;padding:0}
+.dmcp-liste li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:6px 8px;border-left:4px solid #d0021b;background:#fff5f5;border-radius:4px;cursor:pointer}
+.dmcp-liste li .dmcp-n{flex:none;width:24px;height:24px;border-radius:50%;background:#d0021b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.dmcp-type{font-weight:800;color:#b0001a}
 .papier-seul{display:none}
 .dme-corps .papier-seul,.dme-pdf .papier-seul{display:revert}
 /* LE PAPIER EST SOBRE ET DENSE (Turquet, octobre 2026 : « est-il possible que
@@ -4190,6 +4216,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <p class="lead" id="dmeIntro"></p>
       <div id="dmeCorps" class="dme-corps"></div>
       <div class="row" style="justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap" id="dmeActions"></div>
+      <div id="dmeCopie"></div>
     </div>
   </section>
 
@@ -5678,7 +5705,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=614;
+const APP_VERSION=615;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -7414,6 +7441,7 @@ async function dmEnonce(devoirId, testId){
     dmeCtx={devoirId:devoirId, testId:testId, envoye:false, choix:true};
     $('dmeTitre').innerHTML='📄 '+esc(testLabel(testId))+(dmBonusCourant()?' '+dmBonusBadge():'');
     $('dmeIntro').textContent='Choisis d’abord ton exercice : son énoncé, en version papier, s’affichera ensuite.';
+    dmcpRetirerBloc();
     $('dmeCorps').innerHTML=t.papierChoix();
     $('dmeActions').innerHTML='<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
     show('dmenonce');
@@ -7443,6 +7471,7 @@ function dmEnonceMontrer(devoirId, testId){
   $('dmeTitre').innerHTML='📄 '+esc(testLabel(testId))+(dmBonusCourant()?' '+dmBonusBadge():'');
   $('dmeIntro').textContent='Voici ton énoncé, en version papier : l’énoncé et toutes les questions, à rédiger sur ta feuille. Ouvre-le en PDF pour l’imprimer : ton professeur en reçoit le même exemplaire, avec ton prénom — c’est CETTE version-là qu’il corrigera.'
     +(dmAvecCorrection(devoirId)?' Une fois l’énoncé ouvert, tu pourras aussi ouvrir sa correction.':'');
+  dmcpRetirerBloc();
   $('dmeCorps').innerHTML=corps;
   $('dmeActions').innerHTML=
     '<button class="btn btn-primary" id="dmePapierBtn" onclick="dmePapier()">📄 Ouvrir mon énoncé en PDF</button>'
@@ -7708,7 +7737,7 @@ function dmEnonceHTML(){
 }
 /* Quitter l'écran d'énoncé VIDE son hôte — la convention des hôtes partagés :
    un clone qui resterait dans le document est un écran fantôme de plus. */
-function dmeViderCorps(){ const h=$('dmeCorps'); if(h) h.innerHTML=''; }
+function dmeViderCorps(){ const h=$('dmeCorps'); if(h) h.innerHTML=''; dmcpRetirerBloc(); }
 function dmeRetour(){
   const c=dmeCtx; dmeCtx=null; dmeViderCorps();
   if(!c){ retourSignalements(); return; }      /* vue professeur : retour aux signalements, au même endroit */
@@ -7747,6 +7776,7 @@ async function dmePapier(){
       +dmePdfBouton('📄 Ouvrir à nouveau le PDF')
       +(corr?dmcPdfBouton('📄 Ouvrir la correction en PDF'):'')
       +'<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
+    dmcpPoser();
     toast('Énoncé envoyé au professeur','ok');
     /* PAS d'await : le PDF se prépare (bibliothèques, rendu) pendant que
        l'élève lit la confirmation, et son échec se dit par lui-même */
@@ -7792,6 +7822,7 @@ function voirEnonceDM(id){
   dmeCtx=null;
   $('dmeTitre').textContent='📄 '+(r.prenom||'élève')+' — '+testLabel(r.exercice);
   $('dmeIntro').textContent='Voici l’énoncé exact que cet élève a reçu pour son devoir sur papier : c’est cette version-là qu’il traite sur sa feuille. Le PDF est celui qu’il a téléchargé.';
+  dmcpRetirerBloc();
   $('dmeCorps').innerHTML=corps;
   dmePdfPoser(String(r.message||'').replace(/^DM sur papier — [^—]*— /,'')||testLabel(r.exercice), r.prenom||'');
   $('dmeActions').innerHTML=dmePdfBouton('📄 Ouvrir le PDF')
@@ -7889,6 +7920,7 @@ function dmeRevoir(r, devoirId){
     +dmePdfBouton('📄 Ouvrir mon énoncé en PDF')
     +(corr?dmcPdfBouton('📄 Ouvrir la correction en PDF'):'')
     +'<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
+  dmcpPoser();
   show('dmenonce');
   return true;
 }
@@ -8073,14 +8105,14 @@ async function dmcQuestion(i, orig){
   return photo;
 }
 let dmcVoile=null;
-function dmcVoiler(on){
+function dmcVoiler(on, texte){
   if(on && !dmcVoile){
     dmcVoile=document.createElement('div'); dmcVoile.id='dmcVoile';
-    dmcVoile.innerHTML='<div class="dmc-voile-boite">⏳ Préparation de la correction…</div>';
+    dmcVoile.innerHTML='<div class="dmc-voile-boite">'+esc(texte||'⏳ Préparation de la correction…')+'</div>';
     document.body.appendChild(dmcVoile);
   } else if(!on && dmcVoile){ dmcVoile.remove(); dmcVoile=null; }
 }
-async function dmCorrigeHTML(){
+async function dmCorrigeHTML(texteVoile){
   const n=(test.questions||[]).length; if(!n) return null;
   const orig=[];   /* chaque question en JSON : le tirage, rendu intact à la fin */
   for(let k=0;k<n;k++) orig.push(JSON.stringify(test.questions[k]));
@@ -8088,7 +8120,7 @@ async function dmCorrigeHTML(){
   const mode=currentMode, rejeu=REJEU, vides=window.confirmerCasesVides;
   const fx=sb&&sb.functions, invoke=fx&&fx.invoke, bulle=toast;
   let out='', faites=0;
-  dmcVoiler(true);
+  dmcVoiler(true, texteVoile);
   try{
     REJEU=true; currentMode='train'; window.confirmerCasesVides=false;
     toast=function(){};          /* les réponses d'essai ne parlent pas à l'élève */
@@ -8136,6 +8168,218 @@ async function dmcPdf(){
     i.corEnCours=false;
     const b2=$('dmcPdfBtn'); if(b2){ b2.disabled=false; if(lib) b2.textContent=lib; }
   }
+}
+
+/* ---------- Devoir sur papier : LA COPIE DÉPOSÉE, ET SES ERREURS MONTRÉES ----------
+   Demande de Turquet (décembre 2026) : « en Terminale, pour les devoirs maison
+   papier, faire en sorte que les élèves puissent déposer des photos avec un
+   code barre, ou un fichier PDF, ou une image ; proposer à l'élève de lui
+   montrer ses éventuelles erreurs ou oublis en soulignant ou en encadrant en
+   rouge les problèmes, avec des commentaires ».
+   LE DÉPÔT : un seul <input type="file" accept="image/*,application/pdf"
+   multiple> — #photo-telephone y pose de lui-même, sur ordinateur, le bouton
+   « 📱 Prendre la photo avec mon téléphone » (le QR code) : chaque photo prise
+   au téléphone arrive comme une page de plus. Un PDF est découpé en pages-
+   images ICI (pdf.js, chargé au premier PDF) : le modèle lit des images, et
+   la page dessine ses marques sur ces mêmes images. Chaque page est réduite
+   (DMCP_PX, JPEG) ; DMCP_PAGES au plus, la borne de la fonction Edge.
+   LA RELECTURE se PROPOSE, elle ne part que sur un clic : la fonction Edge
+   (action « copie ») reçoit les pages, l'énoncé exact du devoir (#dmeCorps,
+   le tirage envoyé au professeur) et la correction que la page sait écrire
+   (dmCorrigeHTML, la même que le PDF de la correction) comme référence —
+   avec la consigne de ne pas la donner. Elle rend, pour chaque problème, la
+   page et un rectangle en pixels de l'image envoyée : la page le SOULIGNE ou
+   l'ENCADRE en rouge, numéroté, et écrit le commentaire dessous.
+   RIEN N'EST RANGÉ ni NOTÉ : ni la copie, ni la relecture ne partent en base
+   (la fonction ne journalise que le nombre de pages) ; la note du devoir sur
+   papier reste celle du professeur. */
+const DMCP_PX=1600, DMCP_PAGES=8;
+const DMCP_PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const DMCP_PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let dmcpPages=[], dmcpOccupe=false;
+function dmcpHTML(){
+  return '<div class="dmcp" id="dmcp">'
+    +'<h4>📝 Ma copie : me montrer mes erreurs ou oublis</h4>'
+    +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+DMCP_PAGES+' pages au plus. '
+    +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs ou oublis : soulignés ou encadrés en <b style="color:#d0021b">rouge</b> sur ta copie, avec un commentaire. Ta copie n’est pas envoyée à ton professeur et rien n’est noté.</p>'
+    +'<div class="dmcp-boutons">'
+    +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
+    +'<button type="button" class="btn btn-ghost" id="dmcpChoisir" onclick="dmcpChoisir()">📎 Ajouter une photo, une image ou un PDF</button>'
+    +'</div>'
+    +'<div class="dmcp-vignettes" id="dmcpVignettes"></div>'
+    +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
+    +'<button type="button" class="btn btn-primary" id="dmcpRelire" onclick="dmcpRelire()" hidden>🔍 Me montrer mes erreurs ou oublis</button>'
+    +'<div id="dmcpResultat"></div>'
+    +'</div>';
+}
+/* posé sous les boutons de l'élève, jamais dans la vue du professeur */
+function dmcpPoser(){ dmcpPages=[]; const z=$('dmeCopie'); if(z) z.innerHTML=dmcpHTML(); }
+function dmcpRetirerBloc(){ dmcpPages=[]; const z=$('dmeCopie'); if(z) z.innerHTML=''; }
+function dmcpDire(t, c){ const p=$('dmcpEtat'); if(p){ p.textContent=t; p.className='dmcp-etat '+(c||''); } }
+function dmcpChoisir(){ const f=$('dmcpFichier'); if(f){ f.value=''; f.click(); } }
+/* une image (fichier ou canevas) réduite à DMCP_PX de côté, sur fond blanc, en JPEG */
+function dmcpCanevasEnPage(c, nom){
+  const r=Math.min(1, DMCP_PX/Math.max(c.width, c.height, 1));
+  let k=c;
+  if(r<1){
+    k=document.createElement('canvas'); k.width=Math.max(1,Math.round(c.width*r)); k.height=Math.max(1,Math.round(c.height*r));
+    const g=k.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,k.width,k.height); g.drawImage(c,0,0,k.width,k.height);
+  }
+  const url=k.toDataURL('image/jpeg',0.85);
+  return {url:url, data:url.split(',')[1]||'', l:k.width, h:k.height, nom:nom};
+}
+function dmcpImage(fichier){
+  return new Promise(function(ok, ko){
+    const url=URL.createObjectURL(fichier), img=new Image();
+    img.onload=function(){
+      try{
+        const c=document.createElement('canvas'); c.width=img.naturalWidth||1; c.height=img.naturalHeight||1;
+        const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0);
+        URL.revokeObjectURL(url); ok(dmcpCanevasEnPage(c, fichier.name||'photo'));
+      }catch(e){ URL.revokeObjectURL(url); ko(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); ko(new Error('image illisible')); };
+    img.src=url;
+  });
+}
+/* un PDF, page par page, en images. isEvalSupported:false — pdf.js n'évalue
+   aucun code tiré d'une police du fichier. */
+async function dmcpPdf(fichier, place){
+  await dmeChargerScript(DMCP_PDFJS);
+  const lib=window.pdfjsLib; if(!lib) throw new Error('pdf.js absent');
+  lib.GlobalWorkerOptions.workerSrc=DMCP_PDFJS_WORKER;
+  const doc=await lib.getDocument({data:new Uint8Array(await fichier.arrayBuffer()), isEvalSupported:false}).promise;
+  const out=[];
+  try{
+    for(let p=1; p<=doc.numPages && out.length<place; p++){
+      const page=await doc.getPage(p), v1=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:Math.min(3, DMCP_PX/Math.max(v1.width, v1.height, 1))});
+      const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(vp.width)); c.height=Math.max(1,Math.round(vp.height));
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+      await page.render({canvasContext:g, viewport:vp}).promise;
+      out.push(dmcpCanevasEnPage(c, (fichier.name||'copie.pdf')+' p. '+p));
+    }
+  } finally { try{ doc.destroy(); }catch(e){} }
+  return {pages:out, total:doc.numPages};
+}
+function dmcpEstPdf(f){ return /pdf/i.test(f.type||'') || /\.pdf$/i.test(f.name||''); }
+async function dmcpAjouter(inp){
+  const fichiers=Array.prototype.slice.call((inp&&inp.files)||[]);
+  try{ inp.value=''; }catch(e){}
+  if(!fichiers.length || dmcpOccupe) return;
+  dmcpOccupe=true;
+  let refus=[];
+  try{
+    for(const f of fichiers){
+      const place=DMCP_PAGES-dmcpPages.length;
+      if(place<=0){ refus.push('« '+(f.name||'fichier')+' » : '+DMCP_PAGES+' pages au plus'); continue; }
+      if(dmcpEstPdf(f)){
+        dmcpDire('Je découpe ton PDF en pages…','');
+        try{
+          const r=await dmcpPdf(f, place);
+          r.pages.forEach(function(p){ dmcpPages.push(p); });
+          if(r.total>r.pages.length) refus.push('seules les '+r.pages.length+' premières pages de « '+(f.name||'PDF')+' » sont gardées ('+DMCP_PAGES+' pages au plus)');
+        }catch(e){ refus.push('« '+(f.name||'PDF')+' » ne s’ouvre pas ('+((e&&e.message)||'PDF illisible')+')'); }
+      } else if(!f.type || /^image\//.test(f.type)){
+        try{ dmcpPages.push(await dmcpImage(f)); }
+        catch(e){ refus.push('« '+(f.name||'photo')+' » n’est pas une image lisible (JPEG ou PNG)'); }
+      } else refus.push('« '+(f.name||'fichier')+' » n’est ni une image ni un PDF');
+    }
+  } finally { dmcpOccupe=false; }
+  dmcpVignettes();
+  if(refus.length) dmcpDire(refus.join(' ; ')+'.','bad');
+  else dmcpDire(dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+' prête'+(dmcpPages.length>1?'s':'')+'. Ajoute les suivantes, ou demande la relecture.','');
+}
+function dmcpVignettes(){
+  const z=$('dmcpVignettes'); if(!z) return;
+  z.innerHTML=dmcpPages.map(function(p, k){
+    return '<div class="dmcp-vig"><img src="'+p.url+'" alt="page '+(k+1)+' de ta copie">Page '+(k+1)
+      +'<button type="button" title="Retirer cette page" aria-label="retirer la page '+(k+1)+'" onclick="dmcpRetirer('+k+')">✕</button></div>';
+  }).join('');
+  const b=$('dmcpRelire'); if(b) b.hidden=!dmcpPages.length;
+}
+function dmcpRetirer(k){ dmcpPages.splice(k,1); dmcpVignettes(); const r=$('dmcpResultat'); if(r) r.innerHTML=''; dmcpDire(dmcpPages.length?'':'Ta copie est vide : ajoute une page.',''); }
+/* l'énoncé du devoir en texte, question par question, tel que l'élève l'a reçu */
+function dmcpEnonceTexte(){
+  const c=$('dmeCorps'); if(!c) return '';
+  const qs=c.querySelectorAll('.dme-q');
+  if(!qs.length) return lnPhotoTexte(c.innerHTML);
+  return Array.prototype.map.call(qs, function(q, i){ return 'Question '+(i+1)+' : '+lnPhotoTexte(q.innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,'')); }).join('\n');
+}
+/* la correction de référence : écrite une fois par écran (dmePdfInfo), comme le PDF de la correction */
+async function dmcpCorrectionTexte(){
+  const i=dmePdfInfo;
+  if(i && typeof i.corTexte==='string') return i.corTexte;
+  let t='';
+  try{
+    const h=await dmCorrigeHTML('⏳ Je prépare la lecture de ta copie…');
+    if(h){ const d=document.createElement('div'); d.innerHTML=h;
+      t=Array.prototype.map.call(d.querySelectorAll('.dme-q'), function(q, k){ return 'Question '+(k+1)+' : '+lnPhotoTexte(q.innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,'')); }).join('\n'); }
+  }catch(e){ t=''; }
+  if(i && dmePdfInfo===i) i.corTexte=t;
+  return t;
+}
+async function dmcpRelire(){
+  if(dmcpOccupe || !dmcpPages.length) return;
+  if(!currentEleve || !currentEleve.id){ dmcpDire('Connecte-toi pour faire relire ta copie.','bad'); return; }
+  const b=$('dmcpRelire'), res=$('dmcpResultat');
+  dmcpOccupe=true; if(b) b.disabled=true;
+  const pages=dmcpPages.slice();
+  try{
+    dmcpDire('⏳ Je prépare la correction de référence…','');
+    const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte();
+    dmcpDire('⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id:currentEleve.id, action:'copie', balises:true,
+      question:enonce, attendu:cor, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) } });
+    if(r.error) throw r.error;
+    const d=r.data;
+    /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
+    if(d && /définition/.test(String(d.error||''))){ dmcpDire('La relecture des copies n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
+    if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
+    dmcpDire('','');
+    if(res) res.innerHTML=dmcpResultatHTML(d, pages);
+  }catch(e){ dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
+  finally{ dmcpOccupe=false; const b2=$('dmcpRelire'); if(b2) b2.disabled=false; }
+}
+const DMCP_TYPES={erreur:'Erreur', oubli:'Oubli', imprecision:'Imprécision'};
+/* chaque page relue, ses marques en rouge dessus ; les commentaires numérotés dessous */
+function dmcpResultatHTML(d, pages){
+  const R=d.remarques.filter(function(m){ return m && m.commentaire; });
+  const num=new Map(); R.forEach(function(m, k){ num.set(m, k+1); });
+  let h='<div class="dmcp-bilan mp-feedback conseil">'+esc(d.bilan).replace(/\n/g,'<br>')+'</div>';
+  const item=function(m){
+    const n=num.get(m);
+    return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
+      +(m.question?' — question '+esc(m.question):'')+'</span> : '+esc(m.commentaire)+'</span></li>';
+  };
+  pages.forEach(function(p, k){
+    const M=R.filter(function(m){ return m.page===k+1; });
+    if(!M.length) return;
+    const r=Math.max(14, Math.round(p.l/55)), ep=Math.max(3, Math.round(p.l/300));
+    let svg='<svg viewBox="0 0 '+p.l+' '+p.h+'" preserveAspectRatio="none" aria-hidden="true">';
+    M.forEach(function(m){
+      const n=num.get(m);
+      svg+=m.forme==='souligner'
+        ? '<path class="dmcp-marque" data-dmcp-n="'+n+'" d="M'+m.x+' '+(m.y+m.h)+' h'+m.l+'"/>'
+        : '<rect class="dmcp-marque" data-dmcp-n="'+n+'" x="'+m.x+'" y="'+m.y+'" width="'+m.l+'" height="'+m.h+'" rx="'+ep+'"/>';
+      const cx=Math.max(r, m.x-r-2), cy=Math.max(r, Math.min(p.h-r, m.y+Math.min(m.h, 2*r)/2));
+      svg+='<g class="dmcp-num"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><text x="'+cx+'" y="'+cy+'" font-size="'+Math.round(r*1.2)+'">'+n+'</text></g>';
+    });
+    svg+='</svg>';
+    h+='<div class="dmcp-page" id="dmcpPage'+(k+1)+'"><img src="'+p.url+'" alt="page '+(k+1)+' de ta copie, relue">'+svg+'<span class="dmcp-pnum">Page '+(k+1)+'</span></div>'
+      +'<ol class="dmcp-liste">'+M.map(item).join('')+'</ol>';
+  });
+  const S=R.filter(function(m){ return !m.page; });
+  if(S.length) h+='<p style="margin:14px 0 0;font-weight:800">Sans emplacement sur ta copie :</p><ol class="dmcp-liste">'+S.map(item).join('')+'</ol>';
+  if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur ni aucun oubli relevé sur ta copie.</p>';
+  h+='<p class="note" style="margin-top:10px">L’IA peut se tromper ou mal lire ton écriture : relis chaque remarque avant de corriger ta copie.</p>';
+  return h;
+}
+/* un commentaire touché : sa marque s'épaissit un instant, la page vient à l'écran */
+function dmcpMontrer(n){
+  const m=document.querySelector('#dmcpResultat .dmcp-marque[data-dmcp-n="'+n+'"]'); if(!m) return;
+  const pg=m.closest('.dmcp-page'); if(pg && pg.scrollIntoView) pg.scrollIntoView({behavior:'smooth', block:'center'});
+  m.classList.add('flash'); setTimeout(function(){ m.classList.remove('flash'); }, 1400);
 }
 
 /* ---------- Le PDF de l'énoncé papier ----------

@@ -2809,6 +2809,9 @@ module.exports = {
     /* le témoin du banc jsdom (tests/verifier.js, « le devoir sur papier ») :
        ecranNiveau — le 1.2 et son écran de niveau, propres à ce niveau */
     devoirPapier: { exercice: 'tangente-exp', questions: 3, texte: 'Démontre que', aide: 'Rappel', ecranNiveau: true },
+    /* La copie d'un DM sur papier, déposée et relue par l'IA, ses erreurs
+       marquées en rouge (décembre 2026) : la Terminale seule. */
+    copiePapier: { exercice: 'tangente-exp', question: 'Démontre que' },
     dmPdf: { exercice: 'tangente-exp', aide: 'Rappel', question: 'Démontre que',
              onglet: true,      /* le PDF s'ouvre dans un seul onglet (Turquet, novembre 2026) */
              /* et le GUIDAGE de la résolution (Turquet, octobre 2026, devant le

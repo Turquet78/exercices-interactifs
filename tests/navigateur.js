@@ -3766,6 +3766,145 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ===== 6 sexies ter bis. LA COPIE D'UN DM SUR PAPIER, DÉPOSÉE ET RELUE =====
+       Demande de Turquet (décembre 2026, Terminale) : l'élève dépose sa copie —
+       photos par le QR code, images, ou un PDF — et l'IA lui montre ses erreurs
+       ou oublis, SOULIGNÉS ou ENCADRÉS EN ROUGE sur la copie, avec un
+       commentaire. Le modèle n'est pas joint (le double de Supabase répond
+       pour lui) : le banc tient la forme de ce qui part — chaque page en JPEG
+       avec ses dimensions, l'énoncé exact, la correction de référence — et
+       que la marque se pose À L'ENDROIT DIT, sur la bonne page, en rouge.
+       Le PDF se découpe par pdf.js, servi depuis node_modules à la version que
+       la page demande ; il n'est pas dans les dépendances du banc (il tirerait
+       canvas, que jsdom prendrait) : absent, ce bord se déclare. */
+    titre('6 sexies ter bis. LA COPIE D\'UN DM SUR PAPIER, DÉPOSÉE ET RELUE');
+    if(!P.copiePapier){
+      ignorer('la copie d\'un DM sur papier se dépose et se relit, ses erreurs marquées en rouge',
+        'la demande ne porte que la Terminale (décembre 2026)');
+    } else {
+      const CP = P.copiePapier;
+      const src = fs.readFileSync(path.join(RACINE, CIBLE), 'utf8');
+      s = await ouvrir(chromium, ml, {});
+      /* pdf.js et jsPDF (qui FABRIQUE le PDF d'essai), servis localement */
+      const mPdf = src.match(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/([0-9.]+)\/pdf\.min\.js/);
+      let pdfLocal = null;
+      try{ pdfLocal = require(path.join(RACINE, 'node_modules', 'pdfjs-dist', 'package.json')).version; }catch(e){ pdfLocal = null; }
+      const pdfServi = !!mPdf && pdfLocal === mPdf[1];
+      if(pdfServi) for(const f of ['pdf.min.js', 'pdf.worker.min.js'])
+        await s.page.route(mPdf[0].replace('pdf.min.js', f), r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
+          body: fs.readFileSync(path.join(RACINE, 'node_modules/pdfjs-dist/build', f), 'utf8') }));
+      const mJs = src.match(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/[0-9.]+\/jspdf\.umd\.min\.js/);
+      if(mJs) await s.page.route(mJs[0], r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
+        body: fs.readFileSync(path.join(RACINE, 'node_modules/jspdf/dist/jspdf.umd.min.js'), 'utf8') }));
+      await connecter(s.page);
+      await s.page.evaluate(async ex => {
+        window.confirm = () => true;
+        window.dmePdf = function(){}; window.dmeOuvrirOnglet = function(){ return null; };
+        mesDevoirs = [{ id:'dm-copie', num:7, actif:true, titre:'Devoir du banc', exercices:[{ id:ex, modes:['train'] }] }];
+        await dmePapierOuvrir('dm-copie', ex);
+      }, CP.exercice);
+      const avant = await s.page.evaluate(() => !!document.getElementById('dmcp'));
+      await s.page.evaluate(() => dmePapier());
+      await s.page.waitForTimeout(400);
+      const bloc = await s.page.evaluate(() => {
+        const i = document.getElementById('dmcpFichier');
+        const t = i && i.nextElementSibling;
+        return { la: !!document.getElementById('dmcp'), accept: i ? i.getAttribute('accept') : '', multiple: !!(i && i.multiple),
+                 tel: !!t && t.classList.contains('tel-photo-b') && !!t.getClientRects().length,
+                 ajouter: !!document.getElementById('dmcpChoisir') };
+      });
+      verifier('l\'énoncé envoyé, l\'écran papier propose de déposer la copie : photos, images ou PDF, plusieurs à la fois',
+        !avant && bloc.la && /image/.test(bloc.accept) && /pdf/.test(bloc.accept) && bloc.multiple && bloc.ajouter,
+        JSON.stringify({ avantEnvoi: avant, ...bloc }));
+      verifier('à côté du dépôt de la copie, le bouton du QR code « Prendre la photo avec mon téléphone » (ordinateur)',
+        bloc.tel, 'aucun .tel-photo-b visible juste après #dmcpFichier');
+      /* une photo de copie : une page blanche de 1000 × 1400, des lignes d'écriture */
+      const png = await s.page.evaluate(() => {
+        const c = document.createElement('canvas'); c.width = 1000; c.height = 1400;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1400); g.fillStyle = '#123';
+        g.font = '40px serif'; for(let k = 0; k < 8; k++) g.fillText('f′(x) = ' + k + ' e^x', 80, 120 + 150 * k);
+        return c.toDataURL('image/png').split(',')[1];
+      });
+      await s.page.setInputFiles('#dmcpFichier', { name: 'copie-1.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+      await s.page.waitForFunction(() => document.querySelectorAll('#dmcpVignettes .dmcp-vig').length >= 1, null, { timeout: 10000 }).catch(() => {});
+      let nPages = await s.page.evaluate(() => document.querySelectorAll('#dmcpVignettes .dmcp-vig').length);
+      verifier('une photo déposée devient une page de la copie, en vignette', nPages === 1, nPages + ' vignette(s)');
+      const refus = await s.page.evaluate(async () => {
+        const i = document.getElementById('dmcpFichier'), dt = new DataTransfer();
+        dt.items.add(new File(['bonjour'], 'notes.txt', { type: 'text/plain' })); i.files = dt.files;
+        i.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise(r => setTimeout(r, 300));
+        return { n: document.querySelectorAll('#dmcpVignettes .dmcp-vig').length, etat: document.getElementById('dmcpEtat').textContent };
+      });
+      verifier('un fichier qui n\'est ni une image ni un PDF est refusé, et le dit', refus.n === 1 && /ni une image ni un PDF/.test(refus.etat),
+        JSON.stringify(refus));
+      if(!pdfServi){
+        ignorer('un PDF déposé se découpe en pages, une vignette par page',
+          !mPdf ? 'la page ne demande pas pdf.js sur cdnjs' : 'pdfjs-dist ' + mPdf[1] + ' n\'est pas installé pour le banc (npm install --no-save --omit=optional pdfjs-dist@' + mPdf[1] + ')');
+      } else {
+        const pdf = await s.page.evaluate(async () => {
+          await dmeChargerScript(DME_PDF_LIBS[1]);
+          const d = new window.jspdf.jsPDF(); d.text('Page A de ma copie', 20, 20); d.addPage(); d.text('Page B de ma copie', 20, 20);
+          const o = new Uint8Array(d.output('arraybuffer')); let x = ''; for(const c of o) x += String.fromCharCode(c); return btoa(x);
+        });
+        await s.page.setInputFiles('#dmcpFichier', { name: 'copie.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf, 'base64') });
+        await s.page.waitForFunction(() => document.querySelectorAll('#dmcpVignettes .dmcp-vig').length >= 3, null, { timeout: 30000 }).catch(() => {});
+        nPages = await s.page.evaluate(() => document.querySelectorAll('#dmcpVignettes .dmcp-vig').length);
+        const etat = await s.page.evaluate(() => document.getElementById('dmcpEtat').textContent);
+        verifier('un PDF de deux pages déposé devient deux pages de la copie', nPages === 3, nPages + ' vignette(s) — « ' + etat + ' »');
+      }
+      /* la relecture : le double répond à la place du modèle, et note ce qui part */
+      await s.page.evaluate(() => {
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom, o){
+          if(o && o.body && o.body.action === 'copie'){
+            window.__copieCorps = o.body;
+            return Promise.resolve({ data: { bilan: 'Ta dérivée est juste. Deux points à revoir.', remarques: [
+              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de la dérivée est faux.' },
+              { page: 1, x: 80, y: 690, l: 600, h: 60, forme: 'souligner', type: 'imprecision', question: '3', commentaire: 'Justifie la limite.' },
+              { page: 0, x: 0, y: 0, l: 0, h: 0, forme: 'encadrer', type: 'oubli', question: '4', commentaire: 'La question 4 n’est pas traitée.' }] }, error: null });
+          }
+          return inv.apply(this, arguments);
+        };
+      });
+      await s.page.click('#dmcpRelire');
+      await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-page'), null, { timeout: 60000 }).catch(() => {});
+      const rel = await s.page.evaluate(() => {
+        const b = window.__copieCorps || null;
+        const pg = document.querySelector('#dmcpResultat .dmcp-page'), im = pg && pg.querySelector('img');
+        const rect = pg && pg.querySelector('rect.dmcp-marque'), trait = pg && pg.querySelector('path.dmcp-marque');
+        const R = im ? im.getBoundingClientRect() : null, e = R ? R.width / 1000 : 0;
+        const rr = rect ? rect.getBoundingClientRect() : null, tr = trait ? trait.getBoundingClientRect() : null;
+        return {
+          parti: !!b, images: b ? b.images.map(x => ({ t: x.media_type, l: x.l, h: x.h, jpeg: /^\/9j\//.test(x.data) })) : [],
+          question: b ? b.question : '', attendu: b ? b.attendu.length : 0, voile: !!document.getElementById('dmcVoile'),
+          ecran: (document.querySelector('.screen.on') || {}).id,
+          rect: rr && R ? [rr.left - R.left, rr.top - R.top, rr.width, rr.height].map(v => Math.round(v / e)) : null,
+          trait: tr && R ? [tr.left - R.left, tr.bottom - R.top, tr.width].map(v => Math.round(v / e)) : null,
+          rouge: rect ? getComputedStyle(rect).stroke : '', traitRouge: trait ? getComputedStyle(trait).stroke : '',
+          coms: [...document.querySelectorAll('#dmcpResultat .dmcp-liste li')].map(l => l.textContent),
+          bilan: (document.querySelector('#dmcpResultat .dmcp-bilan') || {}).textContent || '',
+        };
+      });
+      verifier('la relecture part avec chaque page en JPEG et ses dimensions, l\'énoncé exact et la correction de référence',
+        rel.parti && rel.images.length === nPages && rel.images.every(x => x.t === 'image/jpeg' && x.jpeg && x.l > 0 && x.h > 0)
+          && rel.images[0].l === 1000 && rel.images[0].h === 1400 && rel.question.indexOf(CP.question) >= 0 && rel.attendu > 20,
+        JSON.stringify({ images: rel.images, question: rel.question.slice(0, 80), attendu: rel.attendu }));
+      verifier('la relecture laisse l\'élève sur son écran papier, sans voile', rel.ecran === 'scr-dmenonce' && !rel.voile,
+        JSON.stringify({ ecran: rel.ecran, voile: rel.voile }));
+      const pres = (a, b) => !!a && a.every((v, k) => Math.abs(v - b[k]) <= 6);
+      verifier('l\'erreur à encadrer est encadrée EN ROUGE, à l\'endroit dit sur la page',
+        pres(rel.rect, [100, 400, 500, 80]) && /rgb\(208, 2, 27\)/.test(rel.rouge), JSON.stringify({ rect: rel.rect, stroke: rel.rouge }));
+      verifier('l\'erreur à souligner est soulignée EN ROUGE, sous la ligne dite',
+        pres(rel.trait, [80, 750, 600]) && /rgb\(208, 2, 27\)/.test(rel.traitRouge), JSON.stringify({ trait: rel.trait, stroke: rel.traitRouge }));
+      verifier('chaque problème a son commentaire numéroté, l\'oubli sans emplacement compris, et le bilan s\'affiche',
+        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
+        JSON.stringify({ coms: rel.coms, bilan: rel.bilan }));
+      const quitte = await s.page.evaluate(() => { dmeRetour(); return !!document.getElementById('dmcp'); });
+      verifier('quitter l\'écran papier retire la copie déposée', !quitte, '#dmcp est resté dans la page');
+      await s.nav.close(); s = null;
+    }
+
     /* ===== 6 sexies quater. L'ÉVALUATION : À L'AVEUGLE, PUIS LA COPIE CORRIGÉE =====
        Demande de Turquet (novembre 2026, Première) : une troisième famille de
        devoirs, les évaluations — l'entraînement seul, une tentative, un bouton
