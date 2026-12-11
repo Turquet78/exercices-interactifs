@@ -1171,6 +1171,30 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > le fichier déployé porte `const PHOTO_SYS`. Puis une photo déposée depuis le
 > 9.3.3 en « Sans étape » laisse une ligne `photo` dans `corrections_ia`.
 
+> ### ⚠️ Décembre 2026 : la copie d'un devoir sur papier — redéployez
+>
+> En **Terminale**, sur l'écran d'un exercice de devoir fait **sur papier**
+> (une fois l'énoncé envoyé), l'élève peut **déposer sa copie** : des photos
+> (le QR code « 📱 Prendre la photo avec mon téléphone »), des images ou un
+> PDF, huit pages au plus. Sur un clic, l'IA lui montre ses erreurs ou oublis,
+> **soulignés ou encadrés en rouge** sur ses pages, avec un commentaire. La
+> fonction gagne l'action **`copie`** : les pages (réduites en JPEG par la
+> page, le PDF découpé en images), l'énoncé exact et la correction que la page
+> sait écrire, comme référence que le modèle ne doit pas donner. Rien n'est
+> rangé : `corrections_ia` garde une ligne `ensemble = copie`, « [copie, N
+> page(s)] » suivi de l'énoncé. Une relecture compte dans le quota commun, et
+> dans un quota propre de **10 copies par élève et par jour**
+> (`COPIE_DAILY_LIMIT`).
+>
+> **Le geste : redéployez la fonction.** Tant que ce n'est pas fait, le bouton
+> « 🔍 Me montrer mes erreurs ou oublis » répond « La relecture des copies
+> n'est pas encore installée sur le serveur : préviens ton professeur. » ;
+> rien d'autre n'est touché.
+>
+> **Vérifier que c'est fait.** Edge Functions → `corriger-definition` → Code :
+> le fichier déployé porte `const COPIE_SYS`. Puis une copie relue laisse une
+> ligne `copie` dans `corrections_ia`.
+
 ---
 
 ## 6. Redonner un code à chaque élève

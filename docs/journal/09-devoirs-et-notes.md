@@ -2529,3 +2529,57 @@ l'envoi échoue ; sa correction se télécharge sans envoi préalable, le bouton
 ouvre donc l'onglet lui-même. Boutons et phrases disent « Ouvrir ». Le profil
 de la Terminale déclare `dmPdf.onglet` : le banc navigateur (6 sexies ter) y lit
 désormais les PDF dans l'onglet, comme en Première.
+
+**Puis la COPIE du devoir sur papier s'est déposée, et l'IA en a marqué les
+erreurs EN ROUGE** (Terminale v615, demande de Turquet, décembre 2026 : « pour
+les devoirs maison papier, faire en sorte que les élèves puissent déposer des
+photos avec un code barre, ou un fichier PDF, ou une image ; proposer à
+l'élève de lui montrer ses éventuelles erreurs ou oublis en soulignant ou en
+encadrant en rouge les problèmes, avec des commentaires »).
+*Le dépôt* : sous les boutons de l'écran papier, une fois l'énoncé envoyé (et
+à chaque retour sur l'exercice, `dmeRevoir`), le bloc `#dmcp` — jamais dans la
+vue du professeur. Un seul `<input type="file" accept="image/*,application/pdf"
+multiple>` : `#photo-telephone` y pose de lui-même le bouton du QR code (« le
+code barre »), et chaque photo prise au téléphone devient une page de plus.
+Un PDF se DÉCOUPE en images dans la page (pdf.js 3.11.174, cdnjs, chargé au
+premier PDF, `isEvalSupported:false`) : le modèle lit des images, et la page
+dessine ses marques sur CES images — aucun repère à traduire. Chaque page est
+réduite à 1 600 px en JPEG ; huit pages au plus (`DMCP_PAGES`, la borne de la
+fonction).
+*La relecture se propose* : « 🔍 Me montrer mes erreurs ou oublis », sur un
+clic. La fonction Edge gagne l'action `copie` : les pages, chacune annoncée
+« Page k (L × H pixels) », l'énoncé exact (`#dmeCorps`, le tirage envoyé au
+professeur) et la correction que la page sait écrire (`dmCorrigeHTML`, celle
+du PDF de la correction, écrite une fois par écran) comme référence, avec la
+consigne de ne pas la donner. Elle rend un JSON — un bilan, et par problème la
+page, un rectangle EN PIXELS de l'image envoyée, « souligner » ou « encadrer »,
+le type (erreur, oubli, imprécision), la question, un commentaire —
+VALIDÉ champ par champ : une page qui n'existe pas ou un rectangle trop petit
+passent dans la liste « Sans emplacement », un rectangle qui déborde est
+borné. Les maths des commentaires s'écrivent en texte simple (aucun LaTeX : un
+« \frac » dans du JSON se lit comme un saut de page). La page pose sur chaque
+page relue un calque SVG (`viewBox` aux dimensions de l'image) : trait sous le
+rectangle, ou cadre, en rouge (#d0021b), numéroté ; les commentaires
+numérotés dessous, un clic épaissit la marque.
+*Rien n'est rangé ni noté* : la copie ne part pas au professeur (le dire à
+l'élève : « Ta copie n'est pas envoyée à ton professeur »), la fonction ne
+journalise que « [copie, N page(s)] » et l'énoncé. Un quota propre de 10
+copies par élève et par jour (`COPIE_DAILY_LIMIT`), en plus du quota commun.
+Une fonction pas encore redéployée prend `copie` pour une définition : la page
+reconnaît sa réponse et dit que la relecture n'est pas installée.
+*Bancs* : `tests/fonction-ia.js` (les pages en blocs image annoncés, la
+consigne, la validation des remarques — éprouvée en laissant passer une page
+5 sur une copie de 2 —, le journal sans image, une réponse non JSON en erreur,
+les gardes avant le modèle) ; banc navigateur, « 6 sexies ter bis » : le bloc
+et son bouton QR code, une photo puis un PDF de deux pages devenus trois
+vignettes, un fichier texte refusé, ce qui part (JPEG, dimensions, énoncé,
+correction), le cadre et le trait EN ROUGE à l'endroit dit — éprouvé par
+sabotage (encre bleue, trait posé en haut du rectangle : deux rouges).
+**pdf.js n'est pas une dépendance du banc** : `pdfjs-dist` tire `canvas`
+(natif, facultatif), que jsdom prendrait s'il le trouvait. Le banc le sert
+s'il est installé à la bonne version (`npm install --no-save --omit=optional
+pdfjs-dist@3.11.174`), et déclare le bord du PDF sinon — dans l'action, il est
+donc déclaré. Ce qu'aucun banc ne voit : la justesse des rectangles rendus par
+le vrai modèle sur une vraie écriture manuscrite (le message final dit à
+l'élève que l'IA peut mal lire), et la fonction redéployée
+(`supabase/LISEZMOI.md`).
