@@ -1354,6 +1354,58 @@ ln(eᵏ) = k ». Les fautes reconnues restent nommées (« u′(x) n'est pas a �
 « on divise par x, on ne multiplie pas »). La correction après « Vérifier »
 ne change pas.
 
+## {ln-etude-carre-redigee} (9.1.9, v614) : l'étude de ax(ln x)², rédigée
+
+Demande de Turquet (11 décembre 2026) : « en terminale, faire un exercice comme
+le 9.1.2 mais en mode rédigé comme le 9.1.7 ».
+
+**La fonction est celle du 9.1.2** (`lnqGen`, `lnqAns`, `lnqTab`,
+`lnqGraphSVG`) : f(x) = ax(ln x)² sur ]0 ; +∞[, |a| de 2 à 4, a > 0 puis
+a < 0 en ordre mélangé ; f′(x) = a ln(x)(ln(x) + 2), extremums en e⁻² (valeur
+4a e⁻²) et en 1 (valeur 0). **La présentation est celle du 9.1.7**, par le
+chemin du 9.1.8 : le même écran (`scr-lnw`), le même moteur (`lnw*`), sous un
+kind à lui, `lnz`, avec son rappel (`RAP_LNZ`) et ses questions d'aide. La
+question porte `fam:'q'` ; `lnwA(q)` aiguille vers `lnzAns(q)`, qui donne au
+moteur ce qui change :
+
+* `pts`, `aux` — u(x) = ax, u′(x) = a, v(x) = (ln x)², v′(x) = 2 ln x/x ;
+* `xAtt`, `xsTxt` — 0 | e⁻² | 1 | +∞ (e^{−2} ou 1/e² écrits, lus comme des
+  nombres) ;
+* `prods` — f′ seul, à une constante positive près : a, ln x, ln x + 2 en
+  trois lignes, ou a omis s'il est positif, ou −ln x et −(ln x + 2)… ;
+* `formeSimple` — `lnzFormeSimple` : ln x tient lieu de variable ; un
+  polynôme réduit en ln x (au plus un terme par degré, un seul nombre par
+  terme) — 3(ln x)² + 6 ln x —, ou un produit de tels facteurs —
+  3 ln(x)(ln(x) + 2), ln x(3 ln x + 6). Pas 3(ln x)² + 3x × 2 ln x/x, ni
+  3(ln x)² + 2 × 3 ln x ;
+* les textes du tableau, que le moteur prend quand ils sont là (le 9.1.7 et
+  le 9.1.8 n'ont pas bougé) : `racinesTxt` (f′ est un PRODUIT, ln x = 0 et
+  ln x + 2 = 0), `facsTxt`, `facteursTxt`, `xSuiteTxt`, `domH`.
+
+**L'indice et la remarque** (`lnzAnalyse`, p1 et p3 ; p2 reste celui du
+moteur) disent la méthode, jamais le résultat d'une étape, comme au 9.1.7
+(v600). Fautes reconnues à la dérivée : (w²)′ sans w′ (le 1/x oublié), sans
+w (le ln x oublié), (w′)², un terme du produit oublié (u′v ou uv′), u′v′, le
+« − » au lieu du « + », u′ faux, le signe contraire. À la valeur : une
+abscisse qui n'est pas celle d'un extremum, ln(e⁻²) non calculé, le carré
+oublié, (−2)² pris négatif, le facteur x oublié, ln 1 pris pour 1. Les
+corrections vertes : `lnzCorrP1` (u, v, u′, v′, la formule, la forme
+factorisée), `lnzCorrTab` (les lignes de `lnqTab`), `lnzCorrP3`.
+
+**Essayé dans Chromium** (le banc ouvert à la main, `ouvrir`/`connecter` du
+banc navigateur) : une séance de deux questions — la copie juste de la
+première (u, v, u′, v′, f′ en deux lignes, le tableau à trois facteurs, f(e⁻²)
+et f(1) chacun en une ligne) est parfaite, 3 cases sur 3 ; la seconde, v′ sans
+le 1/x et le carré de ln(e⁻²) oublié, a sa faute en rouge dans la case et la
+ligne suivante en orange, les trois corrections en vert, et la séance finit sur
+l'écran des résultats. Huit écritures de f′ jugées par `lnzFormeSimple` (six
+acceptées, deux refusées) ; un tableau à deux facteurs, a omis, 1/e² écrit :
+juste ; −ln x à la place de ln x : refusé. Les indices relus à chaque étape
+(feuille vide, u et v seuls, v′ faux, f′ non simplifiée, « − » au lieu du
+« + », u′v′, la valeur d'un seul extremum, ln 1, x oublié, f(2)).
+**Ce qu'aucun banc ne voit** : la lecture d'une photo manuscrite par le
+modèle, comme au 9.1.7.
+
 ## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
 Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
