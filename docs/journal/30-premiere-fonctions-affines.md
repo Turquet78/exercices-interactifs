@@ -748,6 +748,46 @@ les cases vides vertes, la case fausse rouge, la bonne fraction en carreaux
 écrite en vert après la fraction ; sur téléphone, le repère au-dessus, les
 bulles et leurs flèches à leur place.
 
+### Les coordonnées de A et B : pointillés, essais libres, un indice par case fausse (9.11, Première v544, décembre 2026)
+
+**La demande** (Turquet) : « faire apparaître discrètement des pointillés
+horizontaux et verticaux qui indiquent les coordonnées des points A et B sur le
+dessin, sans effacer les flèches de la marche, qui doivent rester par-dessus.
+Quand une coordonnée de point est fausse, la mettre en rouge et indiquer qu'il
+faut la changer. On ne comptera pas comme une erreur les différents essais pour
+trouver les coordonnées. À retenir pour tous les exercices qui demandent les
+coordonnées. » Précisé : « c'était pour la question 2 et la question 3 » (les
+parties « coord » et « images ») ; puis « quand une case est fausse dans cet
+exercice, mettre un indice de correction ».
+
+**Les pointillés** (`.afh-proj`, gris clair, 1,3 px, tirets 3/3) : de A et de B,
+un trait vertical jusqu'à l'axe des abscisses et un horizontal jusqu'à l'axe des
+ordonnées — parties 2 et 3 seulement, la partie « marche » n'en a pas. Ils sont
+posés dans le SVG AVANT la droite et la marche : la marche reste par-dessus
+(le trait vertical de B se confond avec la flèche verticale, qui le couvre).
+
+**Les essais** (`afhCoordFausses`, appelé en tête de `checkAfhAnswer` hors
+soutien en direct) : si une des quatre coordonnées ÉCRITES est fausse, elle
+rougit, les justes se peignent en bleu et se figent, l'écran dit « change-la,
+puis revérifie. Ces essais ne comptent pas comme une erreur », le bouton devient
+« Revérifier » — et rien d'autre n'est jugé : ni correction écrite, ni point
+perdu, ni réponse rangée. Une case vide ne rougit pas (elle suit la
+vérification ordinaire). Le nombre d'essais (`test.afhEss`) s'écrit pour le
+professeur dans la réponse rangée (« dont n essai(s) faux sur les coordonnées,
+qui ne comptent pas »).
+
+**Les indices** (`afhIndices`) : un « Indice : … » par case fausse, une ligne
+chacun, doublons écartés (`#afhFeedback{white-space:pre-line}`), dans les trois
+modes et sur les trois parties. L'indice d'une coordonnée ne donne plus sa
+valeur (il disait « pour lire 1, … pour lire 1,5 ») : il renvoie aux
+pointillés — la coordonnée se cherche par essais.
+
+**Exécuté dans Chromium** (1 280 px) : partie 2, quatre pointillés, A( 1,5 ; −1,5 )
+pour A(0,5 ; −1,5) — l'abscisse rouge, l'ordonnée bleue, l'indice, rien de
+rangé, la question non verrouillée ; puis tout juste : 1 / 1, « 1 essai faux
+sur les coordonnées » dans la réponse rangée ; partie 1 : aucun pointillé ;
+partie 3 : quatre.
+
 ## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v535, 11.8 de la Seconde v809, décembre 2026)
 
 **La demande** (Turquet) : « dans tous les exercices ne pas compter les essais
