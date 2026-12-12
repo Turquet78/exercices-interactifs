@@ -5705,7 +5705,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=617;
+const APP_VERSION=619;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -27417,6 +27417,7 @@ const ABR_PHOTO_REGLES='\nRÈGLES DE CET EXERCICE : une probabilité s’écrit 
 function lnPhotoRef(cle){
   const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
   if(test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') return lnwPhotoRef(cle);
+  if(test.kind==='lbu' && cle==='arbre') return lbuPhotoRef(q);
   if(test.kind==='lbu' && LBU_QA.indexOf(cle)>=0){   /* la partie A du 6.4.6 */
     const T=lbuTextes(q)[cle], X=lbtCtx(q), barre=h=>String(h).replace(/<i class="apb-ev apb-nb">([A-Z])<\/i>/g,'$1\u0304');
     return {enonce:lnPhotoTexte(X.intro)+' '+lbuDonnees(q).map(function(d){ return d.ph+'.'; }).join(' ')+' Partie A, question '+T.l+' '+lnPhotoTexte(barre(T.t)),
@@ -27467,7 +27468,7 @@ function lnPhotoRef(cle){
 const LN_PHOTO_BALISE='@@LIGNES@@';
 function lnPhotoConsigneLignes(kind, cle){
   if(kind==='lnw' || kind==='lnv' || kind==='lnz') return lnwConsigne(cle);
-  if(kind==='abr' && cle==='arbre') return abrPhotoConsigne();
+  if((kind==='abr' || kind==='lbu') && cle==='arbre') return abrPhotoConsigne();
   if(kind==='lbr' || kind==='lbu' || kind==='abr') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
     +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE (phrase ou calcul). Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO] : les mots dans \\text{…}, la combinaison en \\binom{n}{k}, un événement contraire en \\overline{M}, une intersection en \\cap, une probabilité conditionnelle en P_{M}(V), ≈ en \\approx, ≤ et ≥ en \\le et \\ge, une puissance en ^{…}, une virgule décimale telle quelle. '
@@ -27514,6 +27515,7 @@ function lnPhotoPoser(lignes, cle){
 function lnPhotoRecopier(box, lignes, cle){
   if((test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
   if(test.kind==='abr' && cle==='arbre'){ abrPhotoArbre(box, lignes); return; }
+  if(test.kind==='lbu' && cle==='arbre'){ lbuPhotoArbre(box, lignes); return; }
   if(!box || !lignes || !lignes.length) return;
   const F=lnPhotoFeuille(cle); if(!F || test.locked) return;
   const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
@@ -43472,7 +43474,9 @@ function abrArbreTxt(q){
    commente la photo, puis recopie l'arbre en JSON après la balise ; la page le pose dans
    test.abrArbre et le redessine — c'est le juge LOCAL (abrArbreJuger) qui le note, jamais
    le modèle. Un arbre déjà commencé ne s'écrase que sur un clic. */
-function abrLettresPhoto(q){ return ABR_EVS.map(function(k){ const L=aptTh(q).L[k]; return {k:k, t:L.charAt(0)==='-' ? L.slice(1)+"'" : L}; }); }
+function abrLettresPhoto(q){
+  if(test.kind==='lbu'){ const L=lbtCtx(q).L; return [{k:'A', t:L[0]}, {k:'nA', t:L[0]+"'"}, {k:'B', t:L[1]}, {k:'nB', t:L[1]+"'"}]; }   /* le 6.4.6 */
+  return ABR_EVS.map(function(k){ const L=aptTh(q).L[k]; return {k:k, t:L.charAt(0)==='-' ? L.slice(1)+"'" : L}; }); }
 function abrArbreRefTxt(q){
   const T=aptT(q), inc=T.inc||[], lt=k=>aptEvT(q,k), nb=v=>apfNb(v/1e4);
   return T.n1.map(function(a){ return 'Ω → '+lt(a)+' : '+nb(T.p1[a])+' ; puis '+T.n2[a].map(function(b){ return lt(a)+' → '+lt(b)+' : '+(inc.indexOf(a+'-'+b)>=0 ? '(non donnée par l’énoncé : vide, ou x et 1 − x)' : nb(T.p2[a][b])); }).join(' ; '); }).join('\n');
@@ -44066,7 +44070,8 @@ function lbuPartieAHTML(q){
     +'<ul class="lbu-donnees"><li>'+X.trA+' est égale à '+lbiNb(V.a)+'.</li><li>'+X.parmiA+', '+X.trB+' est égale à '+lbiNb(V.b)+'.</li><li>'+X.parmiNA+', '+X.trB+' est égale à '+lbiNb(V.c)+'.</li></ul>'
     +lbuQHTML(q, 'tr')
     +'<div class="lbi-q"><div class="lbi-qt"><b>2)</b> Construire l’arbre pondéré qui représente la situation.</div>'
-      +'<p class="lbr-cons">Le bouton <b>➕</b> sous un nœud trace deux branches (un événement et son contraire), <b>✕</b> les retire. Choisis le nom de chaque nœud dans sa liste, et écris sur chaque branche sa probabilité.</p>'
+      +'<div class="lbr-outils">'+lnPhotoHTML('arbre','mon arbre')+'</div>'
+      +'<p class="lbr-cons">Le bouton <b>➕</b> sous un nœud trace deux branches (un événement et son contraire), <b>✕</b> les retire. Choisis le nom de chaque nœud dans sa liste, et écris sur chaque branche sa probabilité. Tu peux aussi dessiner l’arbre sur ta feuille et le prendre en photo : il sera recopié ici.</p>'
       +'<div id="lbuArbreZone">'+lbuArbreHTML('lbu', q, false)+'</div>'+lbiRem('lbuArbre')
       +'<div class="ise-zone lbu-ise"'+(currentMode==='eval'?' hidden':'')+'><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="lbuIndiceArbre()">💡 Indice</button><div class="ise-txt" id="lbuIseArbre" aria-live="polite" hidden></div></div>'
     +'</div>'
@@ -44105,6 +44110,56 @@ function renderLBU(){
   lbuSuivreTraits('lbu');
 }
 /* la reprise d'une pause : les cases de l'arbre sont remises (restoreBoxes), ses traits suivent */
+/* L'ARBRE EN PHOTO (demande de Turquet, décembre 2026 : « fais pareil pour l'arbre du 6.4.6 »,
+   après le 6.4.5). La lecture est celle du 6.4.5 (abrPhotoConsigne, abrPhotoLire : le JSON après
+   la balise, les lettres de l'énoncé, l'apostrophe du contraire) ; la pose est celle de ce moteur :
+   au plus deux branches par nœud, les nœuds ouverts dans test.lbuArbre, chaque nom dans sa liste,
+   chaque probabilité dans sa case. C'est le juge LOCAL (lbuJugeArbre) qui note, jamais le modèle. */
+function lbuPhotoRef(q){
+  const X=lbtCtx(q), A=lbuAttendu(q), nb=lbiNb, n=e=>lbuNom(q, e);
+  return {enonce:lnPhotoTexte(X.intro)+' '+lbuDonnees(q).map(function(d){ return d.ph+'.'; }).join(' ')+' Partie A, question 2) Construire l’arbre pondéré qui représente la situation.',
+          ref:'Arbre corrigé (premier niveau puis second niveau ; l’ordre des deux branches d’un nœud est libre) :\n'
+            +'Ω → '+n('A')+' : '+nb(A.r0.v)+' ; puis '+n('A')+' → '+n('B')+' : '+nb(A.r00.v)+' ; '+n('A')+' → '+n('nB')+' : '+nb(A.r01.v)+'\n'
+            +'Ω → '+n('nA')+' : '+nb(A.r1.v)+' ; puis '+n('nA')+' → '+n('B')+' : '+nb(A.r10.v)+' ; '+n('nA')+' → '+n('nB')+' : '+nb(A.r11.v)
+            +'\nRÈGLES DE CET EXERCICE : au premier niveau, l’événement dont l’énoncé donne la probabilité sans condition et son contraire ; au second niveau, au bout de CHAQUE branche, l’autre événement et son contraire, avec sa probabilité CONDITIONNELLE ; deux branches d’un même nœud ont pour somme 1. Ne juge QUE l’arbre, pas les autres questions.'};
+}
+function lbuPhotoArbre(box, lignes){
+  if(!box || test.kind!=='lbu') return;
+  const note=document.createElement('p'); note.className='lnph-n';
+  const q=test.questions[test.idx], S=abrPhotoLire(q, lignes), z=$('lbuArbreZone');
+  if(!S || !z){ note.textContent='Je n’ai pas pu recopier ton arbre : construis-le à l’écran avec « ➕ ».'; box.appendChild(note); return; }
+  if(test.locked) return;
+  const poser=function(){
+    if(test.locked || test.kind!=='lbu') return;
+    if(z.querySelector('select:disabled, math-field[disabled]') || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.disabled; })){
+      note.textContent='Une partie de ton arbre est déjà corrigée : complète-le à l’écran.'; return; }
+    const B=S.k.slice(0,2), ouv=['r'];
+    B.forEach(function(n, i){ if(n.k.length) ouv.push('r'+i); });
+    test.lbuArbre=ouv;
+    z.querySelectorAll('select[id],math-field[id]').forEach(function(el){ if(el.tagName==='SELECT') el.value=''; else { try{ el.setValue(''); }catch(e){} } el.classList.remove('ok','bad'); });
+    lbuRedessiner();
+    const ecrire=function(p, n){
+      const sel=$('lbuN-'+p), mf=$('lbuB-'+p);
+      if(sel) sel.value=n.e;
+      if(mf){ try{ mf.setValue(String(n.v||'')); }catch(e){} }
+    };
+    B.forEach(function(n, i){ ecrire('r'+i, n); n.k.slice(0,2).forEach(function(c, j){ ecrire('r'+i+j, c); }); });
+    lbuIseArbreEffacer(); lbiMontrerRem('lbuArbre', '');
+    requestAnimationFrame(function(){ lbuTraits('lbu'); });
+    autoSave();
+    note.textContent='✍️ Ton arbre a été recopié à l’écran. Relis-le (la photo peut être mal lue), corrige-le avec « ➕ », « ✕ », ses listes et ses cases, puis clique sur « Vérifier ».';
+    if(isSoutien()) checkLBU(true);
+  };
+  const commence=lbuOuverts().length || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.tagName==='SELECT' ? el.value : lbiLu(el.id); });
+  if(!commence) poser();
+  else {
+    note.textContent='Ton arbre est déjà commencé. ';
+    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+    b.textContent='✍️ Le remplacer par l’arbre de la photo';
+    b.onclick=poser; note.appendChild(b);
+  }
+  box.appendChild(note);
+}
 function lbuRestaurer(){ lbuTraits('lbu'); requestAnimationFrame(function(){ lbuTraits('lbu'); }); }
 function checkLBU(live){
   if(test.locked && !live) return;
@@ -59397,6 +59452,41 @@ function choisirReprise(mode){
     if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
   }
   window.photoTelephoneFermer=fermer;
+})();
+</script>
+<script id="joyeux-noel">
+/* « Joyeux Noël, <prénom> ! » (demande de Turquet, décembre 2026) : une fois
+   l'élève entré avec son code (currentEleve), une bannière rouge traverse
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
+   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
+   coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
+(function(){
+  function saison(){ const d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6); }
+  function coupe(){
+    if(window.joyeuxNoel===true) return false;
+    return window.joyeuxNoel===false||navigator.webdriver||/jsdom/i.test(navigator.userAgent||'');
+  }
+  const st=document.createElement('style');
+  st.textContent='#joyeuxNoel{position:fixed;left:50%;top:50%;width:0;height:0;z-index:2147483000;pointer-events:none;transform:rotate(-18deg)}'
+    +'#joyeuxNoel span{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(calc(-75vmax - 100%),-50%);'
+    +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
+    +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
+    +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
+    +'@media print{#joyeuxNoel{display:none}}';
+  document.head.appendChild(st);
+  let prenomAffiche=null;
+  function tenir(){
+    let el=document.getElementById('joyeuxNoel');
+    let eleve=null; try{ eleve=(typeof currentEleve!=='undefined')?currentEleve:null; }catch(e){}
+    const prenom=eleve&&eleve.prenom?String(eleve.prenom).trim():'';
+    if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
+    if(el&&prenomAffiche===prenom) return;
+    if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
+    el.firstChild.textContent='🎄 Joyeux Noël, '+prenom+' ! 🎄';
+    prenomAffiche=prenom;
+  }
+  setInterval(tenir,1000); tenir();
 })();
 </script>
 </body>
