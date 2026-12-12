@@ -5989,7 +5989,7 @@ const TESTS={
   'loi-binomiale-bac': { name:'Loi binomiale \u2014 un exercice de bac : arbre, loi binomiale, seuil', icon:'\ud83d\ude8c', desc:'Un devoir maison en trois parties. A : l\u2019arbre pondéré, une intersection, une probabilité totale donnée, puis une proportion. B : la loi binomiale justifiée, P(X = k) et son interprétation, une affirmation à vérifier, le nombre moyen. C : au moins un succès parmi n, le seuil 0,999 à la calculatrice et par ln, puis la table d\u2019un programme Python. Chaque question a ses étapes, un bouton Indice, et la fiche de synthèse.', start:()=>startAPL() },
   'loi-binomiale-bac-redaction': { name:'Loi binomiale \u2014 l\u2019exercice de bac rédigé, l\u2019arbre construit', icon:'\ud83c\udf32', desc:'L\u2019exercice de bac de la loi binomiale (l\u2019arbre pondéré, la loi binomiale, le seuil et le programme), mais RÉDIGÉ : tu CONSTRUIS l\u2019arbre (\uff0b fait partir une branche, tu choisis son événement et écris sa probabilité, avec une méthode pas à pas), puis chaque réponse s\u2019écrit dans sa feuille, en phrases et en calculs. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier.', start:()=>startABR() },
   'loi-binomiale-redaction': { name:'Loi binomiale \u2014 la fiche rédigée', icon:'\u270d\ufe0f', desc:'La fiche de la loi binomiale, mais RÉDIGÉE : chaque réponse s\u2019écrit en phrases et en calculs, dans sa feuille. Un indice dit ce qui manque (un mot, une étape, la précision) ; la formule de P(X = k) n\u2019est pas exigée. Des boutons \u2264, \u2265, \u2248 et la combinaison en colonne, aussi sur le clavier à l\u2019écran. Sous chaque feuille, un bouton Indice dit ce qui ne va pas ou l\u2019étape suivante, et tu peux déposer une photo de ta rédaction sur papier. Pour la dernière question, les deux méthodes sont acceptées : à la calculatrice, ou par une inéquation.', start:()=>startLBR() },
-  'loi-binomiale-synthese-redaction': { name:'Loi binomiale \u2014 la synthèse rédigée : construire l\u2019arbre, puis la loi binomiale', icon:'\ud83c\udf32', desc:'La fiche \u00ab Synthèse proba \u00bb, RÉDIGÉE : les événements contraires en phrase, les données traduites en probabilités, puis TU CONSTRUIS l\u2019arbre pondéré (\u2795 trace deux branches, tu nommes chaque nœud et écris la probabilité de chaque branche), les intersections, P(B) et la probabilité conditionnelle inverse ; puis la loi binomiale rédigée comme au {loi-binomiale-redaction}. Un bouton Indice sous chaque réponse et sous l\u2019arbre, la fiche de synthèse en tête.', start:()=>startLBU() },
+  'loi-binomiale-synthese-redaction': { name:'Loi binomiale \u2014 la synthèse rédigée : construire l\u2019arbre, puis la loi binomiale', icon:'\ud83c\udf32', desc:'La fiche \u00ab Synthèse proba \u00bb, RÉDIGÉE : les données traduites en probabilités, puis TU CONSTRUIS l\u2019arbre pondéré (\u2795 trace deux branches, tu nommes chaque nœud et écris la probabilité de chaque branche), les intersections, P(B) et la probabilité conditionnelle inverse ; puis la loi binomiale rédigée comme au {loi-binomiale-redaction}. Un bouton Indice sous chaque réponse et sous l\u2019arbre, la fiche de synthèse en tête.', start:()=>startLBU() },
   'espace-coordonnees': { name:'Espace \u2014 coordonn\u00e9es, milieu, vecteur et longueur', icon:'\ud83e\uddca', desc:'Un rep\u00e8re de l\u2019espace dessin\u00e9 en perspective et deux points A et B\u00a0: lis leurs coordonn\u00e9es, puis calcule le milieu de [AB], les coordonn\u00e9es du vecteur AB et la longueur AB, en compl\u00e9tant les formules comme sur la fiche.', start:()=>startEPC() },
   'suite-limite-puissance': { name:'Suites \u2014 limite de q\u207f', icon:'\u221e', desc:'La fiche \u00ab limite q\u207f \u00bb\u00a0: pour chaque suite, d\u00e9termine sa limite en justifiant \u2014 \u00ab lim U\u2099 = \u2026 car \u2026 \u00bb, o\u00f9 l\u2019on choisit comment est la base de la puissance (2 > 1, ou \u22121 < 0,5 < 1). Huit suites, de q\u207f seul aux quotients et aux produits de puissances.', start:()=>startLQN() },
   'suite-algo-seuil': { name:'Suites \u2014 tableau de valeurs et algorithme Python', icon:'\ud83d\udd01', desc:'Une suite (U\u2099) d\u00e9finie par r\u00e9currence, toujours monotone et convergente\u00a0: a) \u00e0 l\u2019aide d\u2019un tableau de valeurs que l\u2019on peut faire d\u00e9filer au-del\u00e0 du rang 10, conjecture ses variations et sa limite\u00a0; b) compl\u00e8te l\u2019algorithme Python (une boucle while) pour qu\u2019il renvoie le rang du premier terme franchissant un seuil\u00a0; c) retrouve ce rang dans le tableau.', start:()=>startSAG() },
@@ -27417,6 +27417,7 @@ const ABR_PHOTO_REGLES='\nRÈGLES DE CET EXERCICE : une probabilité s’écrit 
 function lnPhotoRef(cle){
   const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
   if(test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') return lnwPhotoRef(cle);
+  if(test.kind==='lbu' && cle==='arbre') return lbuPhotoRef(q);
   if(test.kind==='lbu' && LBU_QA.indexOf(cle)>=0){   /* la partie A du 6.4.6 */
     const T=lbuTextes(q)[cle], X=lbtCtx(q), barre=h=>String(h).replace(/<i class="apb-ev apb-nb">([A-Z])<\/i>/g,'$1\u0304');
     return {enonce:lnPhotoTexte(X.intro)+' '+lbuDonnees(q).map(function(d){ return d.ph+'.'; }).join(' ')+' Partie A, question '+T.l+' '+lnPhotoTexte(barre(T.t)),
@@ -27467,7 +27468,7 @@ function lnPhotoRef(cle){
 const LN_PHOTO_BALISE='@@LIGNES@@';
 function lnPhotoConsigneLignes(kind, cle){
   if(kind==='lnw' || kind==='lnv' || kind==='lnz') return lnwConsigne(cle);
-  if(kind==='abr' && cle==='arbre') return abrPhotoConsigne();
+  if((kind==='abr' || kind==='lbu') && cle==='arbre') return abrPhotoConsigne();
   if(kind==='lbr' || kind==='lbu' || kind==='abr') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
     +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE (phrase ou calcul). Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO] : les mots dans \\text{…}, la combinaison en \\binom{n}{k}, un événement contraire en \\overline{M}, une intersection en \\cap, une probabilité conditionnelle en P_{M}(V), ≈ en \\approx, ≤ et ≥ en \\le et \\ge, une puissance en ^{…}, une virgule décimale telle quelle. '
@@ -27514,6 +27515,7 @@ function lnPhotoPoser(lignes, cle){
 function lnPhotoRecopier(box, lignes, cle){
   if((test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
   if(test.kind==='abr' && cle==='arbre'){ abrPhotoArbre(box, lignes); return; }
+  if(test.kind==='lbu' && cle==='arbre'){ lbuPhotoArbre(box, lignes); return; }
   if(!box || !lignes || !lignes.length) return;
   const F=lnPhotoFeuille(cle); if(!F || test.locked) return;
   const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
@@ -43472,7 +43474,9 @@ function abrArbreTxt(q){
    commente la photo, puis recopie l'arbre en JSON après la balise ; la page le pose dans
    test.abrArbre et le redessine — c'est le juge LOCAL (abrArbreJuger) qui le note, jamais
    le modèle. Un arbre déjà commencé ne s'écrase que sur un clic. */
-function abrLettresPhoto(q){ return ABR_EVS.map(function(k){ const L=aptTh(q).L[k]; return {k:k, t:L.charAt(0)==='-' ? L.slice(1)+"'" : L}; }); }
+function abrLettresPhoto(q){
+  if(test.kind==='lbu'){ const L=lbtCtx(q).L; return [{k:'A', t:L[0]}, {k:'nA', t:L[0]+"'"}, {k:'B', t:L[1]}, {k:'nB', t:L[1]+"'"}]; }   /* le 6.4.6 */
+  return ABR_EVS.map(function(k){ const L=aptTh(q).L[k]; return {k:k, t:L.charAt(0)==='-' ? L.slice(1)+"'" : L}; }); }
 function abrArbreRefTxt(q){
   const T=aptT(q), inc=T.inc||[], lt=k=>aptEvT(q,k), nb=v=>apfNb(v/1e4);
   return T.n1.map(function(a){ return 'Ω → '+lt(a)+' : '+nb(T.p1[a])+' ; puis '+T.n2[a].map(function(b){ return lt(a)+' → '+lt(b)+' : '+(inc.indexOf(a+'-'+b)>=0 ? '(non donnée par l’énoncé : vide, ou x et 1 − x)' : nb(T.p2[a][b])); }).join(' ; '); }).join('\n');
@@ -43567,7 +43571,8 @@ function abrConseilCtx(){
    identifiants, mêmes juges, mêmes indices — lbrKind() leur ouvre ce kind ; les deux
    écrans ne portent jamais leurs feuilles en même temps, chaque rendu vide l'autre).
    La partie A est RÉDIGÉE, une feuille par question :
-     • les événements contraires, une phrase chacun (« M̄ : … », juge lbtJugeNeg) ;
+     (la feuille des événements contraires, en phrase, a été retirée en décembre 2026 :
+      l'exercice commence à la question 1 ; lbuJugeEv reste, sans appelant) ;
      1) les trois données traduites : P(M) = …, P_M(V) = …, P_M̄(V) = … ;
      2) L'ARBRE, CONSTRUIT PAR L'ÉLÈVE (lbuArbreHTML) — la méthode : au départ un seul
         nœud, Ω ; son bouton « ➕ » trace DEUX branches (un événement et son contraire) ;
@@ -43586,7 +43591,7 @@ function abrConseilCtx(){
         en orange, comme au 6.4.2 (lbuFautes).
    La structure de l'arbre vit dans test.lbuArbre (les nœuds développés), ses cases dans
    les saisies : la pause range l'une et l'autre. */
-const LBU_QA=['ev','tr','p3','p4','p5','p6'];
+const LBU_QA=['tr','p3','p4','p5','p6'];   /* la feuille des événements contraires ('ev') est retirée : l'exercice commence à la question 1 (Turquet, décembre 2026) */
 function lbrKind(){ return test.kind==='lbr' || test.kind==='lbu'; }
 function lbrCles(){ return test.kind==='lbu' ? LBU_QA.concat(LBR_Q) : LBR_Q; }
 function lbrJugerTout(q){ return test.kind==='lbu' ? lbuJuger(q) : lbrJuger(q); }
@@ -43798,7 +43803,7 @@ function lbuJugeCalc(lignes, q, cib){
 }
 function lbuJugerA(q){
   const K=lbuCibles(q);
-  return {ev:lbuJugeEv(lbuTexte('ev'), q), tr:lbuJugeTr(lbuTexte('tr'), q),
+  return {tr:lbuJugeTr(lbuTexte('tr'), q),
           p3:lbuJugeCalc(lbuTexte('p3'), q, K.p3), p4:lbuJugeCalc(lbuTexte('p4'), q, K.p4),
           p5:lbuJugeCalc(lbuTexte('p5'), q, K.p5), p6:lbuJugeCalc(lbuTexte('p6'), q, K.p6)};
 }
@@ -44063,9 +44068,10 @@ function lbuPartieAHTML(q){
   return '<p class="lbi-cons">'+X.intro+'</p>'
     +'<div class="lbt-evts"><div><i>'+A+'</i> : '+X.suj+' '+X.A+'.</div><div><i>'+B+'</i> : '+X.suj+' '+X.B+'.</div></div>'
     +'<ul class="lbu-donnees"><li>'+X.trA+' est égale à '+lbiNb(V.a)+'.</li><li>'+X.parmiA+', '+X.trB+' est égale à '+lbiNb(V.b)+'.</li><li>'+X.parmiNA+', '+X.trB+' est égale à '+lbiNb(V.c)+'.</li></ul>'
-    +lbuQHTML(q, 'ev')+lbuQHTML(q, 'tr')
+    +lbuQHTML(q, 'tr')
     +'<div class="lbi-q"><div class="lbi-qt"><b>2)</b> Construire l’arbre pondéré qui représente la situation.</div>'
-      +'<p class="lbr-cons">Le bouton <b>➕</b> sous un nœud trace deux branches (un événement et son contraire), <b>✕</b> les retire. Choisis le nom de chaque nœud dans sa liste, et écris sur chaque branche sa probabilité.</p>'
+      +'<div class="lbr-outils">'+lnPhotoHTML('arbre','mon arbre')+'</div>'
+      +'<p class="lbr-cons">Le bouton <b>➕</b> sous un nœud trace deux branches (un événement et son contraire), <b>✕</b> les retire. Choisis le nom de chaque nœud dans sa liste, et écris sur chaque branche sa probabilité. Tu peux aussi dessiner l’arbre sur ta feuille et le prendre en photo : il sera recopié ici.</p>'
       +'<div id="lbuArbreZone">'+lbuArbreHTML('lbu', q, false)+'</div>'+lbiRem('lbuArbre')
       +'<div class="ise-zone lbu-ise"'+(currentMode==='eval'?' hidden':'')+'><button type="button" class="btn ise-btn" onmousedown="event.preventDefault()" onclick="lbuIndiceArbre()">💡 Indice</button><div class="ise-txt" id="lbuIseArbre" aria-live="polite" hidden></div></div>'
     +'</div>'
@@ -44104,6 +44110,56 @@ function renderLBU(){
   lbuSuivreTraits('lbu');
 }
 /* la reprise d'une pause : les cases de l'arbre sont remises (restoreBoxes), ses traits suivent */
+/* L'ARBRE EN PHOTO (demande de Turquet, décembre 2026 : « fais pareil pour l'arbre du 6.4.6 »,
+   après le 6.4.5). La lecture est celle du 6.4.5 (abrPhotoConsigne, abrPhotoLire : le JSON après
+   la balise, les lettres de l'énoncé, l'apostrophe du contraire) ; la pose est celle de ce moteur :
+   au plus deux branches par nœud, les nœuds ouverts dans test.lbuArbre, chaque nom dans sa liste,
+   chaque probabilité dans sa case. C'est le juge LOCAL (lbuJugeArbre) qui note, jamais le modèle. */
+function lbuPhotoRef(q){
+  const X=lbtCtx(q), A=lbuAttendu(q), nb=lbiNb, n=e=>lbuNom(q, e);
+  return {enonce:lnPhotoTexte(X.intro)+' '+lbuDonnees(q).map(function(d){ return d.ph+'.'; }).join(' ')+' Partie A, question 2) Construire l’arbre pondéré qui représente la situation.',
+          ref:'Arbre corrigé (premier niveau puis second niveau ; l’ordre des deux branches d’un nœud est libre) :\n'
+            +'Ω → '+n('A')+' : '+nb(A.r0.v)+' ; puis '+n('A')+' → '+n('B')+' : '+nb(A.r00.v)+' ; '+n('A')+' → '+n('nB')+' : '+nb(A.r01.v)+'\n'
+            +'Ω → '+n('nA')+' : '+nb(A.r1.v)+' ; puis '+n('nA')+' → '+n('B')+' : '+nb(A.r10.v)+' ; '+n('nA')+' → '+n('nB')+' : '+nb(A.r11.v)
+            +'\nRÈGLES DE CET EXERCICE : au premier niveau, l’événement dont l’énoncé donne la probabilité sans condition et son contraire ; au second niveau, au bout de CHAQUE branche, l’autre événement et son contraire, avec sa probabilité CONDITIONNELLE ; deux branches d’un même nœud ont pour somme 1. Ne juge QUE l’arbre, pas les autres questions.'};
+}
+function lbuPhotoArbre(box, lignes){
+  if(!box || test.kind!=='lbu') return;
+  const note=document.createElement('p'); note.className='lnph-n';
+  const q=test.questions[test.idx], S=abrPhotoLire(q, lignes), z=$('lbuArbreZone');
+  if(!S || !z){ note.textContent='Je n’ai pas pu recopier ton arbre : construis-le à l’écran avec « ➕ ».'; box.appendChild(note); return; }
+  if(test.locked) return;
+  const poser=function(){
+    if(test.locked || test.kind!=='lbu') return;
+    if(z.querySelector('select:disabled, math-field[disabled]') || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.disabled; })){
+      note.textContent='Une partie de ton arbre est déjà corrigée : complète-le à l’écran.'; return; }
+    const B=S.k.slice(0,2), ouv=['r'];
+    B.forEach(function(n, i){ if(n.k.length) ouv.push('r'+i); });
+    test.lbuArbre=ouv;
+    z.querySelectorAll('select[id],math-field[id]').forEach(function(el){ if(el.tagName==='SELECT') el.value=''; else { try{ el.setValue(''); }catch(e){} } el.classList.remove('ok','bad'); });
+    lbuRedessiner();
+    const ecrire=function(p, n){
+      const sel=$('lbuN-'+p), mf=$('lbuB-'+p);
+      if(sel) sel.value=n.e;
+      if(mf){ try{ mf.setValue(String(n.v||'')); }catch(e){} }
+    };
+    B.forEach(function(n, i){ ecrire('r'+i, n); n.k.slice(0,2).forEach(function(c, j){ ecrire('r'+i+j, c); }); });
+    lbuIseArbreEffacer(); lbiMontrerRem('lbuArbre', '');
+    requestAnimationFrame(function(){ lbuTraits('lbu'); });
+    autoSave();
+    note.textContent='✍️ Ton arbre a été recopié à l’écran. Relis-le (la photo peut être mal lue), corrige-le avec « ➕ », « ✕ », ses listes et ses cases, puis clique sur « Vérifier ».';
+    if(isSoutien()) checkLBU(true);
+  };
+  const commence=lbuOuverts().length || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.tagName==='SELECT' ? el.value : lbiLu(el.id); });
+  if(!commence) poser();
+  else {
+    note.textContent='Ton arbre est déjà commencé. ';
+    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+    b.textContent='✍️ Le remplacer par l’arbre de la photo';
+    b.onclick=poser; note.appendChild(b);
+  }
+  box.appendChild(note);
+}
 function lbuRestaurer(){ lbuTraits('lbu'); requestAnimationFrame(function(){ lbuTraits('lbu'); }); }
 function checkLBU(live){
   if(test.locked && !live) return;
@@ -44189,7 +44245,7 @@ function lbuConseilCtx(){
   const q=test.questions[test.idx], V=lbiValeurs(q), W=lbtVals(q), X=lbtCtx(q), J=lbuJuger(q), JA=lbuJugeArbre(q), A=X.L[0], B=X.L[1];
   const arbre=lbuOuverts().length ? LBU_NOEUDS.filter(function(p){ return lbuExiste(p); }).map(function(p){ const n=$('lbuN-'+p); return p+' : nœud '+(n && n.value ? lbuNom(q, n.value) : '(sans nom)')+', branche '+(lbiLu('lbuB-'+p)||'(vide)'); }).join(' ; ') : '(rien de tracé)';
   return 'Exercice de Terminale : arbre de probabilités puis loi binomiale, RÉDIGÉ (la fiche « Synthèse proba »). '+lbtPlain(q)+' '
-    +'Partie A : l’élève rédige dans des feuilles les événements contraires en phrase, la traduction des données (P('+A+'), P_'+A+'('+B+'), P_'+A+'̄('+B+')), '
+    +'Partie A : l’élève rédige dans des feuilles la traduction des données (P('+A+'), P_'+A+'('+B+'), P_'+A+'̄('+B+')), '
     +'CONSTRUIT l’arbre pondéré (bouton ➕ sous un nœud pour tracer deux branches, le nom de chaque nœud dans une liste, la probabilité sur chaque branche : '+A+' et son contraire au premier niveau, '+B+' et son contraire au second), '
     +'puis calcule P('+A+' ∩ '+B+'), P('+A+'̄ ∩ '+B+'), P('+B+') (probabilités totales) et P_'+B+'('+A+') au millième, avec au moins une étape. '
     +'Parties B et C : la loi binomiale rédigée (justifier, P(X = k), P(X ≤ k), P(X ≥ k) au millième, E et V avec une étape, P(X = 0) et P(X ≥ 1) en fonction de n, le plus petit n tel que P(X ≥ 1) ≥ '+lbiNb(V.s)+'). '
