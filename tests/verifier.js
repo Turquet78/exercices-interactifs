@@ -37069,7 +37069,7 @@ function pythonJeux(w, P){
     const th=THEMES.find(function(t){ return t.num===6; }), vus=[], E=${JSON.stringify(R.exercices)};
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===${R.sousTheme}; });
     if(!st||st.nom!=="Jeux") vus.push("pas de sous-thème « Jeux »");
-    else if(th.sous[th.sous.length-1]!==st) vus.push("le sous-thème Jeux n’est pas le dernier");
+    else if(th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème Jeux n’est pas le dernier");
     else if(st.ids.join(",")!==Object.keys(E).map(function(k){ return E[k]; }).join(",")) vus.push("ordre "+st.ids.join(","));
     Object.keys(E).forEach(function(k, i){
       const id=E[k];
@@ -41481,7 +41481,7 @@ function pythonIfFraisPort(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||!/if/i.test(st.nom)||!/else/i.test(st.nom)) vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-location")+1||st.ids.indexOf("python-if-location")<0) vus.push("il ne suit pas {python-if-location} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-input-rectangle"]!=="6.3.10"||TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-samoussa"]!=="6.7.2"||TEST_NUM["python-if-plus-grand"]!=="6.7.3"||TEST_NUM["python-if-cinema"]!=="6.7.4"||TEST_NUM["python-if-location"]!=="6.7.5"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("les autres ont bougé");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
@@ -43158,7 +43158,7 @@ function pythonPileFace(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||!/condition if else/i.test(st.nom)) vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids.slice(0,7).join(",")!=="python-if-else,python-samoussa,python-if-plus-grand,python-if-cinema,python-if-location,python-if-frais-port,${ID}") vus.push("il ne suit pas les six autres : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier du thème 6");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier du thème 6");
     if(TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-samoussa"]!=="6.7.2"||TEST_NUM["python-if-plus-grand"]!=="6.7.3"||TEST_NUM["python-if-cinema"]!=="6.7.4"||TEST_NUM["python-if-location"]!=="6.7.5"||TEST_NUM["python-if-frais-port"]!=="6.7.6") vus.push("les autres du 6.7 ont bougé");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-range"]!=="6.6.2"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
@@ -44212,8 +44212,8 @@ function pythonIfCinema(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||st.nom!=="Condition if else") vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand")+1) vus.push("il ne suit pas {python-if-plus-grand} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier du thème");
-    if(th&&th.sous&&(th.sous.length!==7||th.sous[5].num!==6||th.sous[5].nom!=="Boucle for in range")) vus.push("les sous-thèmes d’avant ont bougé");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier du thème");
+    if(th&&th.sous&&(th.sous.filter(function(s){ return s.nom!=="Jeux"; }).length!==7||th.sous[5].num!==6||th.sous[5].nom!=="Boucle for in range")) vus.push("les sous-thèmes d’avant ont bougé");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-samoussa"]!=="6.7.2"||TEST_NUM["python-if-plus-grand"]!=="6.7.3"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
@@ -44425,7 +44425,7 @@ function pythonSamoussa(w, P){
     if(!st||st.nom!=="Condition if else") vus.push("pas de sous-thème 6.7 Condition if else");
     /* il ouvrait le sous-thème ; {python-if-else}, la fiche « 1/ Définition », est passé devant lui */
     else if(st.ids[1]!=="${ID}"||st.ids[0]!=="python-if-else") vus.push("il ne suit pas {python-if-else} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier du thème");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier du thème");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
@@ -45042,7 +45042,7 @@ function pythonIfElse(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||st.nom!=="Condition if else") vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids[0]!=="${ID}"||st.ids[1]!=="python-samoussa") vus.push("il n’ouvre pas le sous-thème devant {python-samoussa} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier du thème");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier du thème");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
@@ -45252,7 +45252,7 @@ function pythonIfPlusGrand(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||st.nom!=="Condition if else") vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids[0]!=="python-if-else"||st.ids[1]!=="python-samoussa"||st.ids[2]!=="${ID}") vus.push("il ne suit pas {python-if-else} puis {python-samoussa} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
@@ -46745,7 +46745,7 @@ function pythonIfPlusGrandTrois(w, P){
     const st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
     if(!st||!/condition/i.test(st.nom)||!/if/.test(st.nom)||!/else/.test(st.nom)) vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids.indexOf("python-pile-face")<0||st.ids.indexOf("${ID}")!==st.ids.indexOf("python-pile-face")+1) vus.push("il ne suit pas {python-pile-face} : "+st.ids.join(","));
-    if(th&&th.sous&&th.sous[th.sous.length-1]!==st) vus.push("le sous-thème n’est pas le dernier du thème");
+    if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Jeux"; })) vus.push("le sous-thème n’est pas le dernier du thème");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-samoussa"]!=="6.7.2"||TEST_NUM["python-if-plus-grand"]!=="6.7.3"||TEST_NUM["python-if-cinema"]!=="6.7.4"||TEST_NUM["python-if-location"]!=="6.7.5"||TEST_NUM["python-if-frais-port"]!=="6.7.6"||TEST_NUM["python-pile-face"]!=="6.7.7"||TEST_NUM["python-for-table"]!=="6.6.12"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["python-affichage"]!=="6.1.1"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
