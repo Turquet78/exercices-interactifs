@@ -47231,7 +47231,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée ; juste mais non testée par l’élève : refusée, la console d’avant effacée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47269,6 +47269,13 @@ function pythonCalculMental(w, P){
       if(test.locked||!ta.classList.contains("bad")||rg.join("|")!=="if reponse == a * b :"||!document.getElementById("pcmRenonce")||!/Corrige la ligne en rouge/.test(document.getElementById("pcmFeedback").textContent)) vus.push("6 faux : verrou "+test.locked+", lignes rouges "+rg.join("|")+", "+document.getElementById("pcmFeedback").textContent.slice(0,90)); }
     ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
     if(document.querySelector("#pcmFond .pcm-rouge")) vus.push("les lignes rouges restent pendant que l’élève corrige");
+    /* le cas de la capture de Turquet : le programme d'origine testé, puis l'addition écrite et vérifiée sans être exécutée */
+    ta.value=PCM_PROG1; ta.dispatchEvent(new Event("input")); pcmExecuter(); ent(repondre());
+    if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme d’origine ne s’exécute pas");
+    ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
+    if(document.getElementById("pcmConsole").textContent) vus.push("la sortie du programme d’avant reste dans la console après une modification");
+    checkPCM();
+    if(test.locked||test.score!==4||ta.classList.contains("bad")||!/teste-le toi-même/.test(document.getElementById("pcmFeedback").textContent)) vus.push("l’addition juste, non exécutée, se valide : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,80));
     pcmExecuter(); const ma=/Combien font (-?\\d+) \\+ (-?\\d+)/.exec(document.getElementById("pcmConsole").textContent); if(!ma) vus.push("l’addition ne s’exécute pas"); else { ent(String((+ma[1])+(+ma[2]))); if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("l’addition exécutée ne dit pas Bravo"); }
     checkPCM(); if(test.score!==5||!ta.classList.contains("ok")) vus.push("l’addition juste n’est pas comptée");
     /* 7 : deux questions */
@@ -47302,7 +47309,7 @@ function pythonCalculMental(w, P){
     if(test.locked||!/après chaque question/.test(document.getElementById("pcmFeedback").textContent)) vus.push("les points à la fin seulement ne sont pas refusés : "+document.getElementById("pcmFeedback").textContent.slice(0,90));
     /* un programme juste, jamais exécuté : il ne se valide pas, rien de compté */
     ta.value=PCM_MODELE_CINQ; ta.dispatchEvent(new Event("input")); checkPCM();
-    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/teste-le toi-même une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
     /* exécuté jusqu'au bout : les points après chaque question, puis validé et compté — après tous ces essais */
     pcmExecuter(); for(let n=0;n<5;n++) ent(n%2?"1000":repondre());
     { const lp=document.getElementById("pcmConsole").textContent.match(/Nombre de points : \\d+/g)||[]; if(lp.join("|")!=="Nombre de points : 1|Nombre de points : 1|Nombre de points : 2|Nombre de points : 2|Nombre de points : 3") vus.push("les points après chaque question : "+lp.join("|")); }

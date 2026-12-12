@@ -11480,7 +11480,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=825;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=826;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -54118,7 +54118,7 @@ function pcmIndiceTexte(q){
     ?'Trois choses à changer : dans la question affichée, le signe × devient + ; dans la condition du if, a * b devient a + b ; et sous le else, la correction a * b devient a + b.'
     :'Il faut 5 questions, et le nombre de points après chacune. Ajoute print("Nombre de points :", point), sans décalage, juste sous le print("Non, c’était", a * b) de chaque bloc. Puis sélectionne un bloc entier, de a = randint(-5, 5) jusqu’à ce nouveau print, copie-le (Ctrl + C) et colle-le (Ctrl + V) jusqu’à avoir 5 questions. Le print du bas, devenu inutile, peut s’effacer.';
   const d=q.e==='add'?pcmDiagAdd(src):pcmDiagCinq(src);
-  if(d.ok) return (q.e==='cinq' && q.exec!==pcmNorm(src))?'Ton programme convient : exécute-le une fois jusqu’au bout (« ▶ Exécuter le programme », puis réponds aux 5 questions), puis clique sur « Vérifier ».':'Ton programme convient : exécute-le pour le tester, puis clique sur « Vérifier ».';
+  if(d.ok) return (q.exec!==pcmNorm(src))?'Ton programme convient : teste-le toi-même, une fois jusqu’au bout (« ▶ Exécuter mon programme », puis réponds '+(q.e==='cinq'?'aux 5 questions':'à la question')+' dans la console), puis clique sur « Vérifier ».':'Ton programme convient : exécute-le pour le tester, puis clique sur « Vérifier ».';
   return d.dits.join(' ');
 }
 function pcmIndice(btn){
@@ -54212,7 +54212,8 @@ function pcmSaisie(){
   const q=test.questions[test.idx], ta=$('pcm-prog'); if(!q||!ta||!pcmEditable(q)) return;
   q.prog=ta.value; ta.classList.remove('bad'); pcmFond([]);
   const z=$('pcmIndice'); if(z) z.hidden=true;
-  if(_pcmRep){ _pcmRep=null; const c=$('pcmConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
+  /* le programme a changé : la sortie d'avant ne le teste plus, elle s'efface */
+  _pcmRep=null; { const c=$('pcmConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','py-err'); } }
   clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000);
 }
 /* Le dialogue du 6.7.8 : le programme est rejoué depuis le début avec les
@@ -54251,7 +54252,7 @@ function pcmPas(){
   c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
   if(q && (q.e==='x1'||q.e==='x2') && !test.locked){ q.fin=true; clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000); }
   /* la partie 3 ne se valide qu'après une exécution complète du programme tel qu'il est écrit */
-  if(q && q.e==='cinq' && !test.locked){ q.exec=pcmNorm(src); clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000); }
+  if(q && pcmEditable(q) && !test.locked){ q.exec=pcmNorm(src); clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000); }
 }
 function pcmExecuter(){
   const q=test.questions[test.idx], ta=$('pcm-prog'); if(!q) return;
@@ -54278,9 +54279,9 @@ function checkPCM(live, renonce){
   const z=$('pcmIndice'); if(z) z.hidden=true;
   /* Partie 3 : un programme juste ne se valide qu'exécuté une fois jusqu'au bout
      (demande de Turquet) — rien de compté, rien de rougi, l'élève l'exécute. */
-  if(edit && d.ok && q.e==='cinq' && !renonce && q.exec!==pcmNorm(ec.value)){
+  if(edit && d.ok && !renonce && q.exec!==pcmNorm(ec.value)){
     pcmFond([]);
-    fb.textContent='Ton programme a l’air juste ! Avant de le valider, exécute-le une fois jusqu’au bout : clique sur « ▶ Exécuter le programme » et réponds aux 5 questions dans la console, puis revérifie.';
+    fb.textContent='Ton programme a l’air juste ! Avant de le valider, teste-le toi-même une fois jusqu’au bout : clique sur « ▶ Exécuter mon programme » et réponds '+(q.e==='cinq'?'aux 5 questions':'à la question')+' dans la console, puis revérifie.';
     fb.className='mp-feedback';
     pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Revérifier</button>'
       +(isSoutien()?'':'<button class="btn btn-ghost" id="pcmRenonce" type="button" onclick="checkPCM(false,true)">Voir la correction</button>'));
