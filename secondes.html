@@ -55193,10 +55193,15 @@ function pkBoutons(k, label, renonce){
 }
 function pkSuite(k){
   const last=test.idx===test.questions.length-1;
-  pzActions(k, '<button class="btn btn-primary" id="'+k+'Next" type="button" onclick="pkNext()">'+(last?'Voir mes résultats':'Question suivante')+'</button>');
+  pzActions(k, '<button class="btn btn-primary" id="'+k+'Next" type="button" onclick="next'+k.toUpperCase()+'()">'+(last?'Voir mes résultats':'Question suivante')+'</button>');
   const nb=$(k+'Next'); if(nb) nb.focus();
 }
 function pkNext(){ pzSuivant(PK[test.kind].render); }
+/* la suite d'une question se nomme next… : c'est le nom que la reprise d'une pause sait rappeler */
+function nextPKT(){ pkNext(); }
+function nextPKB(){ pkNext(); }
+function nextPKE(){ pkNext(); }
+function nextPKP(){ pkNext(); }
 
 /* ---- 0 bis. La console : le dialogue du 6.7.14 (pcmPas), aux identifiants de
    l'écran. Le programme est rejoué depuis le début à chaque Entrée, avec les
