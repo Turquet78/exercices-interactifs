@@ -261,6 +261,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Une case qui écrit un nombre avec son signe offre « + » au pavé — dans TOUS les exercices.** `data-pave-plus="+"` ; le pavé n'a que « − » d'office.
 - **La photo prise avec le téléphone arrive sur l'ordinateur — à côté de TOUT dépôt d'image.** `#photo-telephone`, `photo.html`, migration 012 ; le téléphone ne se connecte pas.
 - **Entrée au milieu d'une ligne la coupe en deux — dans TOUTE feuille de rédaction.** `#entree-coupe-ligne` ; la feuille en cases de texte de l'image rédigée coupe elle-même (`isdlTouche`) ; une autre feuille en texte reconstruite devrait en faire autant.
+- **En Terminale, un exercice rédigé a « Vérifier » (sans note) et « Évaluer » (la note) — dans TOUT écran à feuille de rédaction, en entraînement.** `#verifier-evaluer` : la vérification de la page rejouée en soutien, puis défaite ; les bancs la coupent par `window.verifierEvaluerActif=false`.
 
 ### Verdicts, juges locaux et relecture par l'IA
 
