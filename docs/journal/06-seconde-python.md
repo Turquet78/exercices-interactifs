@@ -8306,3 +8306,93 @@ affichée retiré — deux contrôles rougissent (les leurres passaient, la copi
 * **Exécuté jusqu'au bout avant de valider** — `pcmPas()` range, à la fin d'une exécution complète (ni erreur, ni attente, ni « Arrêter »), le programme exécuté normalisé dans `q.exec` (du JSON : la pause le garde). Un programme jugé juste dont le texte n'est pas celui exécuté ne se valide pas : « Ton programme a l'air juste ! Avant de le valider, exécute-le une fois jusqu'au bout… », rien de compté, rien de rougi, « Revérifier ». Une modification après l'exécution redemande une exécution. Seule la question 10 est concernée ; l'addition (6) se valide sans exécution, comme avant.
 
 Sabotage : la garde d'exécution neutralisée (`if(false)`), le banc rougit « un programme juste non exécuté se valide » ; remise, il est vert.
+
+## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v829)
+
+**La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
+liste d'idées proposée dans une autre session — la mention au bac (le cas
+d'école de l'ordre des conditions : « ce programme donne la mauvaise mention,
+pourquoi ? »), le signe d'un nombre, un tarif par tranche d'âge, remettre des
+lignes dans l'ordre avec un elif sur le modèle de {python-if-qcm-ordre}, et un
+point au-dessus, en dessous ou sur la droite y = 2x + 1, pont avec les
+fonctions affines. Avec les préférences déjà exprimées au 6.7.14 : jamais de
+`str()`, `int(input())` pour lire un nombre ; les questions sur un programme
+sous le programme, sans le réexécuter ; la consigne dans l'encadré Énoncé ;
+« 💡 Indice » en bas de chaque question ; un programme faux n'a que ses lignes
+fautives en rouge, rien n'est verrouillé, essais illimités, « Voir la
+correction » pour abandonner ; un programme à écrire ne se valide qu'exécuté
+jusqu'au bout dans son état actuel, la console s'efface quand il change.
+
+**Un sous-thème neuf, 6.8 « Condition if elif else ».** Ajouté EN DERNIER au
+thème 6, il ne renumérote rien — et il laisse le 6.7 aux deux sessions qui y
+construisaient en même temps (la #1399 sur le 6.7.14, et les exercices de
+calcul mental 1a à 1d).
+
+**Un exercice, dix questions, quatre parties** — le moteur du 6.7.14 recopié
+sous le préfixe `pie` (kind `pie`), une question par écran (`q.e`,
+`PIE_ORDRE`) :
+
+1. *Le signe d'un nombre* — `x1` exécuter `PIE_SIGNE` avec un nombre positif,
+   un négatif et 0 : les réponses déjà vues se cochent sous la console
+   (`q.vus`, du JSON : la pause le garde) ; une ou deux vues à « Vérifier » :
+   un message, rien de compté ; aucune : faux en entraînement, comme le 1 du
+   6.7.14 (sans quoi un banc qui vérifie sans exécuter tournerait en rond) ;
+   `el`, `es` : que fait `elif nombre < 0 :`, quand s'exécute `print("nul")` ;
+   `ord` : les sept lignes mélangées (jamais `input` en tête), ▲ ▼, chaque
+   ligne garde son décalage.
+2. *La mention au bac* — `lire` : ce qu'affiche `PIE_MENTION` pour une note
+   tirée (les bords 10, 12, 14, 16 souvent : `12 < 12` est faux) ; `bug` :
+   `PIE_BUG` teste `note >= 10` en premier et affiche « Passable » pour 17 —
+   pourquoi ? (la demande disait « TB pour 9/20 » : avec `note >= 10` en tête,
+   c'est 17 qui sort « Passable », c'est ce que l'écran montre) ; `corr` : le
+   corriger.
+3. *Le tarif selon l'âge* — `tarif` : compléter `if age < 12 :` avec elif et
+   else (senior à 7 € dès 65 ans, adulte à 9 €).
+4. *Au-dessus ou en dessous de la droite y = 2x + 1* — `dr` : compléter
+   `if y > 2 * x + 1 :` avec elif et else ; `dl` : ce qu'affiche le programme
+   pour un point tiré (au-dessus, en dessous, sur la droite, ou « rien »).
+
+**Les juges exécutent** (`pieJuger`) : la mention sur toutes les notes de 0 à
+20 (17 et 12 d'abord : la faute de l'énoncé se nomme sur la note de la
+question), le tarif sur 65, 12, 64, 66, 11… ans, la droite sur dix points dont
+trois SUR la droite. Chaque cas doit afficher UNE ligne, lue par mots sans
+accent ni majuscule (« TB », « Mention : très bien », « refuse » passent ;
+« Bien » se cherche après « Assez bien » et « Très bien »). Nommés : rien
+modifié, la copie vide (« vide » : elle ne rougit pas, la correction l'écrit
+en vert), les guillemets « », un seul « = », les deux-points, `Elif`/`else if`,
+plusieurs lignes affichées (des `if` séparés : « Écris elif »), rien
+d'affiché (il manque le else), une mention inconnue, le mauvais prix, un
+`input` de trop. Un programme du tarif ou de la droite qui marche SANS elif
+(un `if` imbriqué dans le else) est refusé : l'exercice porte sur elif.
+
+**Ce qui rougit.** La ligne de la condition qui a mené au mauvais print (pas
+un `else`, qui n'en a pas), ET celle du print attendu, restée fausse
+(`piePrintsDe`) : pour la mention à `elif note >= 15`, les deux lignes
+`elif note >= 15 :` et `elif note >= 12 :` (14 tombe dans la seconde) ; pour
+le tarif à `elif age > 65`, cette ligne seule. Un print se retrouve par ses
+textes entre guillemets, le plus long l'emporte — la première version rougit
+`print("Bien")` pour « Assez bien », vu en jouant l'écran. Plusieurs prints
+affichés : les `if` qui devraient être des `elif`. Le calque rouge est celui du
+6.7.14 (`.pcm-fond` derrière la zone de saisie) ; le bouton Indice rougit
+aussi. L'ordre des lignes se juge sur l'unique ordre juste : les lignes mal
+placées rougissent (`.pie-mal`), avec l'indice de la première faute (input
+d'abord, if avant elif et else, else en dernier, chaque print sous sa
+condition), rien de verrouillé.
+
+**Déclarations** (`tests/profils.js`) : pas de définition avant l'énoncé
+(`pythonAvant.sans` — elle donnerait les réponses), pas de correction au fil
+de la frappe (`soutienEnDirect.sans`), pas de bouton des tables.
+
+**Contrôle** : `pythonIfElif` (banc principal) — la place (seul exercice du
+6.8, dernier sous-thème, le 6.7 inchangé), aucun `str(`, chaque `input` dans
+un `int(…)` ; la séance (l'ordre, les listes, l'ordre de départ jamais juste),
+ce qu'affichent les programmes sur toutes les notes, les bonnes réponses de
+`lire` et `dl` comparées à ce qu'affiche le programme ; les juges (les modèles
+et 4 + 3 + 2 copies justes, 10 + 7 + 6 fausses, chacune avec son mot ET ses
+lignes rouges exactes) et l'ordre (juste, non touché, trois fautes avec leurs
+lignes) ; l'écran joué de bout en bout (le signe exécuté trois fois, deux
+réponses vues sans rien compter, les listes sous le programme, l'ordre faux
+sans verrou puis remis aux flèches, la mention corrigée après des essais, non
+validée avant d'être exécutée, la console effacée à la frappe, le tarif, la
+droite abandonnée par « Voir la correction », le soutien) ; et CPython sur
+les programmes et les modèles (61 exécutions).

@@ -4984,6 +4984,7 @@ function exercices(suite){
     pythonQcm(w, P);
     pythonCalculMental(w, P);
     pythonRandint(w, P);
+    pythonIfElif(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -47345,6 +47346,228 @@ function pythonCalculMental(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, h, p]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, h, p, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ' ; ' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* {python-if-elif} (Seconde, 6.8.1) : demande de Turquet (décembre 2026,
+   « fais le 2 avec elif ») — le signe d'un nombre (exécuté avec un nombre
+   positif, un négatif et 0 ; elif et else expliqués ; les lignes remises dans
+   l'ordre), la mention au bac (lue pour une note ; le programme qui teste
+   note >= 10 en premier, expliqué puis corrigé), le tarif selon l'âge et un
+   point par rapport à la droite y = 2x + 1, complétés avec elif et else. Un
+   programme faux : seules ses lignes en cause rougissent, rien n'est
+   verrouillé ; un programme juste ne se valide qu'exécuté jusqu'au bout.
+   Les copies voyagent par window.__pieCas : aucun antislash dans le code évalué. */
+function pythonIfElif(w, P){
+  const nom = '{python-if-elif} : if, elif, else';
+  if(!P.pythonIfElif){ ignorer(nom, 'ce niveau n\'a pas l\'exercice de if, elif, else'); return; }
+  const ID = P.pythonIfElif.exercice, NUM = P.pythonIfElif.numero;
+  const present = evaluer(w, "typeof startPIE==='function' && typeof pieDiagCorr==='function' && typeof pieDiagTarif==='function' && typeof pieDiagDroite==='function' && typeof PIE_SIGNE==='string'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPIE / pieDiagCorr / pieDiagTarif / pieDiagDroite / PIE_SIGNE introuvables alors que tests/profils.js déclare l\'exercice'); return;
+  }
+  verifierEval(w, nom + ' : numéroté ' + NUM + ', seul exercice du sous-thème 6.8 « Condition if elif else », ajouté en dernier : le 6.7 ne bouge pas', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[];
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===8; });
+    if(!st||st.nom!=="Condition if elif else") vus.push("pas de sous-thème 6.8 « Condition if elif else »");
+    else if(st.ids.indexOf("${ID}")!==0) vus.push("il n’ouvre pas le 6.8 : "+st.ids.join(","));
+    if(th&&th.sous[th.sous.length-1]!==st) vus.push("le 6.8 n’est pas le dernier sous-thème");
+    if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
+    if(TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-calcul-mental"]!=="6.7.14") vus.push("le 6.7 a bougé");
+    if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
+    if(!RAPPELS.pie) vus.push("pas de rappel");
+    const tout=PIE_SIGNE+PIE_MENTION+PIE_BUG+PIE_TARIF+PIE_DROITE+PIE_MODELE_CORR+PIE_MODELE_TARIF+PIE_MODELE_DROITE;
+    if(/str *\\(/.test(tout)) vus.push("un str() dans les programmes");
+    if((tout.match(/input\\(/g)||[]).length!==(tout.match(/int\\(input\\(/g)||[]).length) vus.push("un input sans int(…)");
+    if(!/^elif /m.test(PIE_SIGNE)||!/^else :/m.test(PIE_SIGNE)) vus.push("le programme du signe n’a pas son elif et son else");
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'la séance : dix questions dans l’ordre (exécuter, elif, else, l’ordre, lire une mention, pourquoi « Passable » pour 17, corriger, le tarif, la droite, un point), chaque liste avec sa bonne réponse ; ce qu’affichent les programmes ; les bonnes réponses des listes calculées par l’exécution', `(function(){
+    const vus=[], qs=pieBuildQuestions();
+    if(qs.map(function(q){ return q.e; }).join(",")!=="x1,el,es,ord,lire,bug,corr,tarif,dr,dl") vus.push("ordre "+qs.map(function(q){ return q.e; }).join(","));
+    qs.forEach(function(q){ if(q.perm){ const L=pieListe(q); if(q.perm.indexOf(L.bon)<0||new Set(q.perm).size!==q.perm.length||q.perm.length<4) vus.push(q.e+" : liste "+q.perm.join(",")); } });
+    const o=qs[3].o; if(!o||o.length!==7||o[0]===0||new Set(o).size!==7) vus.push("l’ordre de départ "+(o&&o.join("")));
+    const sort=function(src, rep){ return pyRun(src, rep).prints.map(function(x){ return x.vals.map(pyRep).join(" "); }).join(" / "); };
+    [["7","positif"],["-3","négatif"],["0","nul"]].forEach(function(c){ const t=sort(PIE_SIGNE,[c[0]]); if(t!==c[1]) vus.push("signe "+c[0]+" : "+t); });
+    for(let n=0;n<=20;n++){ const t=sort(PIE_MENTION,[String(n)]); if(t!==PIE_MENTIONS[pieMentionDe(n)]) vus.push("mention "+n+" : "+t); if(sort(PIE_MODELE_CORR,[String(n)])!==t) vus.push("modèle "+n); }
+    if(sort(PIE_BUG,["17"])!=="Passable") vus.push("le programme faux ne dit pas Passable pour 17");
+    /* la bonne réponse de « lire » et de « dl » est ce qu'affiche le programme */
+    PIE_NOTES_LIRE.forEach(function(n){ const q={e:"lire", note:n}, L=pieListe(q); if(L.choix[L.bon]!=="« "+sort(PIE_MENTION,[String(n)])+" »") vus.push("lire "+n+" : "+L.choix[L.bon]); });
+    PIE_POINTS_DL.forEach(function(p, i){ const L=pieListe({e:"dl", pt:i}); if(L.choix[L.bon]!==sort(PIE_MODELE_DROITE,[String(p[0]),String(p[1])])) vus.push("dl "+p.join(";")+" : "+L.choix[L.bon]); });
+    if(!PIE_POINTS_DL.some(function(p){ return pieCote(p[0],p[1])===2; })) vus.push("aucun point sur la droite dans la question dl");
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  const NL = '\n';
+  const C = (src) => src.split('|').join(NL);
+  w.__pieCas = {
+    corrJustes: [
+      C('note = int(input("Ta note sur 20 : "))|if note < 10 :|    print("Refusé")|elif note < 12 :|    print("Passable")|elif note < 14 :|    print("Assez bien")|elif note < 16 :|    print("Bien")|else :|    print("Très bien")'),
+      C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("TB")|elif note >= 14 :|    print("B")|elif note >= 12 :|    print("AB")|elif note >= 10 :|    print("Passable")|else :|    print("Refuse")'),
+      C('note = int(input("Ta note : "))|if note >= 10 and note < 12 :|    print("Passable")|elif note >= 12 and note < 14 :|    print("Assez bien")|elif note >= 14 and note < 16 :|    print("Bien")|elif note >= 16 :|    print("Très bien")|else :|    print("Refusé")'),
+      C('note = int(input("Ta note sur 20 : "))|if note > 15 :|    print("Mention : très bien")|elif note > 13 :|    print("Mention : bien")|elif note > 11 :|    print("Mention : assez bien")|elif note > 9 :|    print("passable")|else :|    print("refusé")'),
+    ],
+    corrFausses: [
+      ['', 'vide', []],
+      [null, 'rien modifié', []],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("Très bien")|elif note >= 14 :|    print("Bien")|elif note >= 10 :|    print("Passable")|elif note >= 12 :|    print("Assez bien")|else :|    print("Refusé")'), 'au lieu de « Assez bien »', ['elif note >= 10 :','elif note >= 12 :']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("Très bien")|if note >= 14 :|    print("Bien")|if note >= 12 :|    print("Assez bien")|if note >= 10 :|    print("Passable")|else :|    print("Refusé")'), 'Écris elif', ['if note >= 14 :','if note >= 12 :','if note >= 10 :']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("Très bien")|elif note >= 14 :|    print("Bien")|elif note >= 12 :|    print("Assez bien")|elif note >= 10 :|    print("Passable")'), 'n’affiche rien', []],
+      [C('note = int(input("Ta note sur 20 : "))|if note = 16 :|    print("Très bien")|else :|    print("Refusé")'), 'deux « = »', ['if note = 16 :']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16|    print("Très bien")|else :|    print("Refusé")'), 'deux-points', ['if note >= 16']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("Très bien")|Elif note >= 14 :|    print("Bien")|else :|    print("Refusé")'), 'minuscules', ['Elif note >= 14 :']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print(«Très bien»)|else :|    print("Refusé")'), 'guillemets', ['    print(«Très bien»)']],
+      [C('note = int(input("Ta note sur 20 : "))|if note >= 16 :|    print("Excellent")|elif note >= 14 :|    print("Bien")|elif note >= 12 :|    print("Assez bien")|elif note >= 10 :|    print("Passable")|else :|    print("Refusé")'), 'Excellent', ['    print("Excellent")']],
+    ],
+    tarifJustes: [
+      C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age >= 65 :|    print("Tarif senior : 7 €")|else :|    print("Tarif adulte : 9 €")'),
+      C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age < 65 :|    print("Tarif adulte :", 9, "€")|else :|    print("tarif senior 7 euros")'),
+      C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age > 64 :|    print("Tarif senior : 7 €")|else :|    print("Tarif adulte : 9 €")'),
+    ],
+    tarifFausses: [
+      ['', 'vide', []],
+      [null, 'rien ajouté', []],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age > 65 :|    print("Tarif senior : 7 €")|else :|    print("Tarif adulte : 9 €")'), 'déjà le tarif senior', ['elif age > 65 :']],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|if age >= 65 :|    print("Tarif senior : 7 €")|else :|    print("Tarif adulte : 9 €")'), 'Écris elif', ['if age >= 65 :']],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age >= 65 :|    print("Tarif senior : 7 €")'), 'il faut un else', []],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age >= 65 :|    print("Tarif senior : 9 €")|else :|    print("Tarif adulte : 9 €")'), 'coûte 7 €', ['    print("Tarif senior : 9 €")']],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|else :|    if age >= 65 :|        print("Tarif senior : 7 €")|    else :|        print("Tarif adulte : 9 €")'), 'utiliser elif', []],
+    ],
+    drJustes: [
+      C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y < 2 * x + 1 :|    print("Le point est en dessous de la droite.")|else :|    print("Le point est sur la droite.")'),
+      C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y == 2 * x + 1 :|    print("Le point est sur la droite")|else :|    print("Le point est au dessous de la droite")'),
+    ],
+    drFausses: [
+      ['', 'vide', []],
+      [null, 'rien ajouté', []],
+      [C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y <= 2 * x + 1 :|    print("Le point est en dessous de la droite.")|else :|    print("Le point est sur la droite.")'), 'sur la droite : 2 × 2 + 1 = 5', ['elif y <= 2 * x + 1 :']],
+      [C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y < 2 * x :|    print("Le point est en dessous de la droite.")|else :|    print("Le point est sur la droite.")'), 'en dessous de la droite', ['elif y < 2 * x :']],
+      [C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y < 2 * x + 1 :|    print("Le point est en dessous de la droite.")'), 'n’affiche rien', []],
+      [C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y < 2 * x + 1 :|    print("Le point est en dessous de la droite.")|else :|    print("Le point est sur la droite.")|z = int(input("encore ? "))'), 'plus de 2 réponses', ['z = int(input("encore ? "))']],
+    ]
+  };
+  verifierEval(w, 'les juges : les modèles et 4 + 3 + 2 copies justes passent, 10 + 7 + 6 copies fausses sont refusées chacune avec son mot, et les lignes rouges sont exactement celles en cause (la copie vide est « vide », elle ne rougit pas)', `(function(){
+    const vus=[], C=window.__pieCas;
+    const ligne=function(src, l){ return l.map(function(n){ return src.split(String.fromCharCode(10))[n-1]; }).join(" / "); };
+    [["corr",pieDiagCorr,PIE_MODELE_CORR,PIE_BUG],["tarif",pieDiagTarif,PIE_MODELE_TARIF,PIE_TARIF],["dr",pieDiagDroite,PIE_MODELE_DROITE,PIE_DROITE]].forEach(function(J){
+      [J[2]].concat(C[J[0]+"Justes"]).forEach(function(p){ const r=J[1](p); if(!r.ok) vus.push(J[0]+" refusé : "+p.slice(40,120)+" — "+r.dits.join(" ")); });
+      C[J[0]+"Fausses"].forEach(function(c){
+        const src=c[0]===null?J[3]:c[0], r=J[1](src);
+        if(r.ok){ vus.push(J[0]+" accepté : "+c[1]); return; }
+        if(c[1]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[1])<0){ vus.push(J[0]+", "+c[1]+" : « "+r.dits.join(" ")+" »"); return; }
+        const rg=ligne(src, r.lignes||[]); if(rg!==c[2].join(" / ")) vus.push(J[0]+", "+c[1]+" : en rouge « "+rg+" » au lieu de « "+c[2].join(" / ")+" »");
+      });
+    });
+    /* l'ordre : juste, non touché (vide), et faux — les lignes mal placées seules */
+    let q={o:[0,1,2,3,4,5,6], bouge:true}; if(!pieJugeOrdre(q).ok) vus.push("l’ordre juste est refusé");
+    q={o:[1,2,3,4,5,6,0], bouge:false}; if(!pieJugeOrdre(q).vide) vus.push("l’ordre non touché n’est pas vide");
+    q={o:[0,1,2,5,6,3,4], bouge:true}; { const d=pieJugeOrdre(q); if(d.ok||d.mal.join(",")!=="3,4,5,6"||!/else vient en dernier/.test(d.dits[0])) vus.push("else avant elif : "+d.mal.join(",")+" "+d.dits[0]); }
+    q={o:[1,2,0,3,4,5,6], bouge:true}; { const d=pieJugeOrdre(q); if(d.ok||d.mal.join(",")!=="0,1,2"||!/input/.test(d.dits[0])) vus.push("input pas en premier : "+d.dits[0]); }
+    q={o:[0,1,4,3,2,5,6], bouge:true}; { const d=pieJugeOrdre(q); if(d.ok||d.mal.join(",")!=="2,4"||!/sous la condition/.test(d.dits[0])) vus.push("deux print échangés : "+d.mal.join(",")+" "+d.dits[0]); }
+    return vus.slice(0,5).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'l’écran, joué de bout en bout : le signe exécuté trois fois dans la console (une ou deux réponses vues : rien de compté), les listes sous le programme (lignes surlignées, sans exécuter ; bonne bleue, fausse rouge et la bonne en vert), l’ordre (faux : les lignes mal placées seules en rouge, rien de verrouillé), les programmes à compléter (faux : leurs lignes seules en rouge, rien de verrouillé ; justes : validés seulement exécutés jusqu’au bout ; la console effacée quand le programme change), « Voir la correction », l’indice en bas, le soutien', `(function(){
+    const vus=[], avant=currentMode, $$=function(i){ return document.getElementById(i); };
+    const ent=function(v){ const r=$$("pie-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
+    const rouges=function(){ return [].map.call(document.querySelectorAll("#pieFond .pcm-rouge"), function(n){ return n.textContent.trim(); }).join("|"); };
+    currentMode="train"; startPIE();
+    if(!$$("scr-pie").classList.contains("on")) vus.push("l’écran ne s’ouvre pas");
+    if(test.questions.length!==10||test.maxScore!==10) vus.push("barème "+test.maxScore);
+    if(!/trois fois/.test($$("pieInstr").textContent)) vus.push("la consigne du 1 n’est pas dans l’encadré Énoncé");
+    /* 1 : le signe, exécuté trois fois */
+    pieExecuter(); ent("7"); if(!/positif$/.test($$("pieConsole").textContent)) vus.push("7 ne donne pas positif : "+$$("pieConsole").textContent);
+    pieExecuter(); ent("-3"); checkPIE();
+    if(test.locked||test.score!==0||!/Il te manque encore : nul/.test($$("pieFeedback").textContent)) vus.push("deux réponses vues : "+test.locked+" "+$$("pieFeedback").textContent.slice(0,80));
+    pieExecuter(); ent("0"); if(!/✓ « nul »/.test($$("pieVus").textContent)) vus.push("nul n’est pas marqué vu : "+$$("pieVus").textContent);
+    checkPIE(); if(test.score!==1||!$$("pie-prog").classList.contains("ok")) vus.push("les trois réponses vues ne sont pas comptées");
+    /* 2, 3 : les listes */
+    ["el","es"].forEach(function(e, k){
+      nextPIE(); const q=test.questions[test.idx]; if(q.e!==e){ vus.push("écran "+q.e+" au lieu de "+e); return; }
+      const hl=[].map.call(document.querySelectorAll("#scr-pie .pcm-hl .pyx-num"), function(n){ return +n.textContent; }).join(",");
+      if(hl!==PIE_LISTES[e].lignes.join(",")) vus.push(e+" : lignes surlignées "+hl);
+      if($$("pieRun")||$$("pieConsole")) vus.push(e+" : une question sur une ligne demande encore d’exécuter");
+      { const pr=document.querySelector("#scr-pie .pyx-ligne"), qu=document.querySelector("#scr-pie .pcm-question"), se=$$("pie-choix"), bi=document.querySelector("#scr-pie .pcm-ind-btn");
+        if(!pr||!qu||!se||!bi||!(pr.compareDocumentPosition(qu)&Node.DOCUMENT_POSITION_FOLLOWING)||!(qu.compareDocumentPosition(se)&Node.DOCUMENT_POSITION_FOLLOWING)||!(se.compareDocumentPosition(bi)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(e+" : programme → question → liste → indice, pas dans cet ordre"); }
+      const sel=$$("pie-choix"); if(sel.options.length!==5){ vus.push(e+" : pas quatre réponses"); return; }
+      sel.value=k===1?String(q.perm.find(function(i){ return i!==0; })):"0"; sel.dispatchEvent(new Event("change")); checkPIE();
+      if(k===1){ if(!sel.classList.contains("bad")||!document.querySelector("#scr-pie .mf-cor")) vus.push("es : la fausse réponse ne rougit pas, ou la bonne n’est pas en vert"); }
+      else if(!sel.classList.contains("ok")) vus.push(e+" : la bonne réponse n’est pas bleue");
+    });
+    /* 4 : l'ordre */
+    nextPIE(); { const q=test.questions[test.idx], L=$$("pie-liste");
+      if(q.e!=="ord"||!L||L.querySelectorAll(".pod-ligne").length!==7) vus.push("le 4 n’est pas la liste des sept lignes");
+      q.o=[0,1,2,5,6,3,4]; q.bouge=true; L.innerHTML=pieOrdreHTML(q); checkPIE();
+      const mal=[].map.call(L.querySelectorAll(".pod-ligne"), function(b,i){ return b.classList.contains("pie-mal")?i:null; }).filter(function(x){ return x!==null; }).join(",");
+      if(test.locked||mal!=="3,4,5,6"||!$$("pieRenonce")) vus.push("l’ordre faux : verrou "+test.locked+", lignes rouges "+mal);
+      pieBouger(5,-1); pieBouger(6,-1); pieBouger(4,-1); pieBouger(5,-1);
+      if(q.o.join("")!=="0123456") vus.push("les flèches : "+q.o.join(""));
+      checkPIE(); if(test.score!==3||!L.classList.contains("ok")) vus.push("l’ordre remis n’est pas compté : "+test.score); }
+    /* 5, 6 : lire une mention, pourquoi Passable */
+    nextPIE(); { const q=test.questions[test.idx]; $$("pie-choix").value=String(pieMentionDe(q.note)); checkPIE(); }
+    nextPIE(); if(!/Passable/.test(document.querySelector("#scr-pie .pcm-question").textContent)) vus.push("la question 6 ne parle pas de Passable"); $$("pie-choix").value="0"; checkPIE();
+    if(test.score!==5) vus.push("score après les listes "+test.score);
+    /* 7 : corriger */
+    nextPIE(); let ta=$$("pie-prog");
+    if(test.questions[test.idx].e!=="corr"||ta.readOnly||ta.value!==PIE_BUG) vus.push("le 7 ne s’ouvre pas sur le programme faux, modifiable");
+    if(!/Corrige le programme/.test($$("pieInstr").textContent)) vus.push("la consigne du 7 n’est pas dans l’encadré Énoncé");
+    document.querySelector("#scr-pie .pcm-ind-btn").click(); if(!/Python s’arrête à la première condition vraie/.test($$("pieIndice").textContent)) vus.push("l’indice du 7 : "+$$("pieIndice").textContent);
+    checkPIE(); if(test.locked||!/rien modifié/.test($$("pieFeedback").textContent)) vus.push("le programme non modifié : "+$$("pieFeedback").textContent.slice(0,80));
+    ta.value=PIE_MODELE_CORR.replace("note >= 14","note >= 15"); ta.dispatchEvent(new Event("input")); checkPIE();
+    if(test.locked||rouges()!=="elif note >= 15 :|elif note >= 12 :"||!/Corrige les lignes en rouge/.test($$("pieFeedback").textContent)) vus.push("7 faux : verrou "+test.locked+", rouge "+rouges());
+    /* l'indice rougit aussi */
+    ta.dispatchEvent(new Event("input")); if(rouges()) vus.push("le rouge reste à la frappe");
+    document.querySelector("#scr-pie .pcm-ind-btn").click(); if(rouges()!=="elif note >= 15 :|elif note >= 12 :") vus.push("l’indice ne rougit pas les lignes : "+rouges());
+    ta.value=PIE_MODELE_CORR; ta.dispatchEvent(new Event("input")); checkPIE();
+    if(test.locked||test.score!==5||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test($$("pieFeedback").textContent)) vus.push("un programme juste non exécuté se valide : "+$$("pieFeedback").textContent.slice(0,80));
+    pieExecuter(); ent("13"); if(!/Assez bien$/.test($$("pieConsole").textContent)) vus.push("la console du 7 : "+$$("pieConsole").textContent);
+    ta.value=PIE_MODELE_CORR+" "; ta.dispatchEvent(new Event("input")); if($$("pieConsole").textContent) vus.push("la console ne s’efface pas quand le programme change");
+    ta.value=PIE_MODELE_CORR; ta.dispatchEvent(new Event("input")); pieExecuter(); ent("17"); checkPIE();
+    if(!test.locked||test.score!==6||!ta.classList.contains("ok")) vus.push("le 7 juste, exécuté, après des essais, n’est pas compté : "+test.score);
+    /* 8 : le tarif */
+    nextPIE(); ta=$$("pie-prog"); ta.value=PIE_MODELE_TARIF.replace("age >= 65","age > 65"); ta.dispatchEvent(new Event("input")); checkPIE();
+    if(test.locked||rouges()!=="elif age > 65 :") vus.push("8 faux : rouge "+rouges());
+    ta.value=PIE_MODELE_TARIF; ta.dispatchEvent(new Event("input")); pieExecuter(); ent("65"); if(!/senior/.test($$("pieConsole").textContent)) vus.push("65 ans : "+$$("pieConsole").textContent); checkPIE();
+    if(test.score!==7) vus.push("le tarif juste n’est pas compté");
+    /* 9 : la droite, « Voir la correction » */
+    nextPIE(); ta=$$("pie-prog"); ta.value=PIE_DROITE+"\\nelse :\\n    print(\\"Le point est en dessous de la droite.\\")"; ta.dispatchEvent(new Event("input")); checkPIE();
+    if(test.locked||!$$("pieRenonce")) vus.push("9 faux : verrouillé, ou pas de « Voir la correction »");
+    checkPIE(false, true); if(!test.locked||!document.querySelector("#pieModele .sol")||test.score!==7) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
+    /* 10 : un point */
+    nextPIE(); { const q=test.questions[test.idx]; $$("pie-choix").value=String(pieListe(q).bon); checkPIE(); }
+    if(test.score!==8||!/résultats/.test($$("pieActions").textContent)) vus.push("au bout : "+test.score);
+    /* le soutien : rien ne se verrouille, rien n'est révélé */
+    currentMode="soutien"; startPIE(); checkPIE();
+    if(test.locked||$$("pie-prog").classList.contains("bad")) vus.push("soutien : le 1 jamais exécuté verrouille, ou rougit");
+    nextPIE(); const sel=$$("pie-choix"); sel.value=String(test.questions[1].perm.find(function(i){ return i!==0; })); checkPIE();
+    if(test.locked||document.querySelector("#scr-pie .mf-cor")||!sel.classList.contains("bad")) vus.push("soutien : la fausse réponse verrouille, révèle, ou ne rougit pas");
+    test.idx=6; renderPIE(); checkPIE(); if(test.locked||$$("pieRenonce")) vus.push("soutien : « Voir la correction » offert, ou verrou");
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = 'ce qu’affichent les programmes et les modèles de {python-if-elif} est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const res=[], P=[];
+    ["7","-3","0"].forEach(function(n){ P.push([PIE_SIGNE,[n]]); });
+    [0,9,10,11,12,13,14,15,16,17,20].forEach(function(n){ P.push([PIE_MENTION,[String(n)]]); P.push([PIE_BUG,[String(n)]]); P.push([PIE_MODELE_CORR,[String(n)]]); });
+    [0,11,12,64,65,90].forEach(function(n){ P.push([PIE_MODELE_TARIF,[String(n)]]); });
+    PIE_POINTS_DL.concat(PIE_POINTS_DR).forEach(function(p){ P.push([PIE_MODELE_DROITE,[String(p[0]),String(p[1])]]); });
+    P.forEach(function(c){ res.push([c[0], c[1], pyRun(c[0], c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]); });
+    return res;
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'le programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, p]) => '_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, p, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + p.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 
