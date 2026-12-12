@@ -5705,7 +5705,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=616;
+const APP_VERSION=617;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -58464,7 +58464,8 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     if(window.confirmerCasesVides===false) return false;
     return typeof currentMode!=='undefined' && currentMode==='train';
   }
-  function estVerifier(b){ return !!b && !b.disabled && /^\s*(re)?(vérifier|valider)\b/i.test(b.textContent||''); }
+  /* « Évaluer » est la vérification qui note des écrans rédigés (#verifier-evaluer) ; son « Vérifier » (data-ve), qui ne note rien, ne demande rien */
+  function estVerifier(b){ return !!b && !b.disabled && !b.hasAttribute('data-ve') && /^\s*((re)?(vérifier|valider)|évaluer)\b/i.test(b.textContent||''); }
   function visible(e){
     if(!e || !e.isConnected || !e.getClientRects().length) return false;
     return getComputedStyle(e).visibility!=='hidden';
@@ -58733,7 +58734,7 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     if(typeof enEvaluation==='function' && enEvaluation()) return false;
     return true;
   }
-  function estVerifier(b){ return !!b && !b.disabled && /^\s*(re)?(vérifier|valider)\b/i.test(b.textContent||''); }
+  function estVerifier(b){ return !!b && !b.disabled && !b.hasAttribute('data-ve') && /^\s*((re)?(vérifier|valider)|évaluer)\b/i.test(b.textContent||''); }   /* « Vérifier » sans note (#verifier-evaluer, data-ve) : hors champ */
   function visible(e){
     if(!e || !e.isConnected || !e.getClientRects().length) return false;
     return getComputedStyle(e).visibility!=='hidden';
@@ -58997,6 +58998,161 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     const t=e.target; if(!t || !t.classList || !t.classList.contains('signe-a-revoir')) return;
     t.classList.remove('signe-a-revoir');
   }, true);
+})();
+</script>
+<style>
+/* « Vérifier » sans note, à côté d'« Évaluer » (#verifier-evaluer) */
+.ve-verifier{margin-right:6px}
+.ve-bilan{margin-top:6px;font-weight:600;color:#1F3864}
+.ve-bilan .ve-r{color:#dc2626}
+.ve-bilan .ve-o{color:#ea580c}
+.ve-bilan .ve-a{color:#B7791F}
+</style>
+<script id="verifier-evaluer">
+/* DANS UN EXERCICE RÉDIGÉ, « VÉRIFIER » NE NOTE PAS, « ÉVALUER » NOTE (demande
+   de Turquet, décembre 2026 : « dans les exercices rédigés, proposer un bouton
+   vérifier qui montre les erreurs ou les oublis, en mettant en rouge les
+   erreurs et en orange les conséquences des erreurs ; l'élève pourra ensuite
+   corriger les cases posant problème ; et un bouton évaluer qui donne la note
+   en affichant les problèmes de la même manière ; l'élève aura donc validé
+   cette question »).
+   EN ENTRAÎNEMENT, sur tout écran qui montre une feuille de rédaction
+   (.dexp2-sheet, mlFeuille), le bouton de vérification de la page devient
+   « Évaluer » — il garde son geste : la vérification ordinaire, la note de la
+   question (afficherNoteExo), la correction verte, la question validée — et un
+   bouton « Vérifier » se pose devant lui.
+   « Vérifier » REJOUE LA VÉRIFICATION DE LA PAGE EN MODE SOUTIEN, le temps
+   d'une vérification : c'est le mode où chaque juge peint déjà ce qui est
+   faux (rouge ; orange pour ce qui découle d'une faute, là où le juge le
+   sait : 6.4.2, 6.4.6, 6.1.x rédigés, 9.1.7 à 9.1.9…) et écrit sa remarque
+   SANS montrer la correction ni verrouiller. Rien n'est compté : le score, les
+   réponses et le verrou de la séance sont remis comme avant. Les réponses
+   oubliées (une feuille vide, une case vide : casesVidesEcran() de
+   #confirmer-vides) s'entourent de pointillés ambre.
+   Une copie juste partout : la vérification de soutien l'aurait comptée et
+   verrouillée — la porte la défait (réponse, score, verrou, état des cases et
+   des boutons, barre d'actions remis), garde les couleurs bleues et dit
+   « Tout est juste : clique sur « Évaluer » ».
+   Une vérification relue par l'IA (TVI, récurrence, suite auxiliaire…) répond
+   en différé : le mode soutien tient jusqu'à sa réponse (bouton
+   « Vérification… » rendu, verrou, autre écran), jamais plus de 90 s.
+   Hors champ : le soutien (il fait déjà cela), l'évaluation, le rejeu, un écran
+   sans feuille de rédaction. Une page qui ne coupe rien d'office : les bancs
+   la coupent (window.verifierEvaluerActif=false) et la rallument là où ils
+   l'éprouvent. */
+(function(){
+  const SAISIES='input,textarea,select,math-field';
+  let occupe=false;
+  function visible(e){
+    if(!e || !e.isConnected || !e.getClientRects().length) return false;
+    return getComputedStyle(e).visibility!=='hidden';
+  }
+  function ecran(){ return document.querySelector('section.screen.on'); }
+  function actif(){
+    if(window.verifierEvaluerActif===false) return false;
+    if(typeof currentMode==='undefined' || currentMode!=='train') return false;
+    try{ if(REJEU) return false; }catch(x){}
+    if(typeof enEvaluation==='function' && enEvaluation()) return false;
+    return true;
+  }
+  function redige(scr){ return [...scr.querySelectorAll('.dexp2-sheet')].some(visible); }
+  const MOT=/^\s*((re)?(vérifier|valider)|réessayer)/i;   /* « Réessayer » : la relecture par l'IA était indisponible */
+  function estVerifier(b){ return !!b && !b.disabled && !b.hasAttribute('data-ve') && !b.hasAttribute('data-ve-eval') && MOT.test(b.textContent||''); }
+  function decorer(){
+    if(occupe || !actif()) return;
+    const scr=ecran(); if(!scr || !redige(scr)) return;
+    if(typeof test==='undefined' || !test || test.locked) return;
+    [...scr.querySelectorAll('button')].filter(visible).filter(estVerifier).forEach(function(b){
+      const txt=b.textContent, suite=txt.replace(MOT,'').replace(/\s+$/,'');
+      b.setAttribute('data-ve-eval', txt);
+      b.textContent='Évaluer'+suite;
+      b.title='Donne la note de la question et la valide : la correction s’affiche.';
+      const v=document.createElement('button');
+      v.type='button'; v.className='btn btn-ghost ve-verifier'; v.setAttribute('data-ve','verifier');
+      v.textContent='Vérifier'+suite;
+      v.title='Montre les erreurs (en rouge), ce qui en découle (en orange) et les oublis, sans rien noter : tu peux ensuite corriger.';
+      v.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); verifier(v, b); });
+      b.insertAdjacentElement('beforebegin', v);
+    });
+  }
+  /* une barre d'actions remise telle qu'avant : nos boutons retirés, le bouton
+     de la page rendu à son nom — decorer() les repose */
+  function nettoyer(zone){
+    zone.querySelectorAll('[data-ve]').forEach(function(x){ x.remove(); });
+    zone.querySelectorAll('[data-ve-eval]').forEach(function(x){ x.textContent=x.getAttribute('data-ve-eval'); x.removeAttribute('data-ve-eval'); x.removeAttribute('title'); });
+  }
+  function oterOublis(scr){ scr.querySelectorAll('.case-oubliee').forEach(function(e){ e.classList.remove('case-oubliee'); }); }
+  function enCours(zone){
+    return !!zone && zone.isConnected && [...zone.querySelectorAll('button')].some(function(b){ return b.disabled && /rification|relecture|…/i.test(b.textContent||''); });
+  }
+  function verifier(v, be){
+    if(occupe || !actif() || !be.isConnected || typeof test==='undefined' || !test || test.locked) return;
+    const scr=be.closest('section.screen'); if(!scr || !scr.classList.contains('on')) return;
+    oterOublis(scr);
+    const zone=be.parentElement;
+    const av={ score:test.score, n:(test.answers||[]).length, zone:zone, html:zone?zone.innerHTML:'',
+      etats:[...scr.querySelectorAll('*')].filter(function(e){ return e instanceof HTMLElement; })
+        .map(function(e){ return { e:e, h:e.hidden, d:e.disabled, r:e.readOnly }; }),
+      scores:[...scr.querySelectorAll('.score-tag b')].map(function(e){ return { e:e, t:e.textContent }; }) };
+    occupe=true;
+    const mode=currentMode, cv=window.confirmerCasesVides, as=window.autoSave;
+    currentMode='soutien'; window.confirmerCasesVides=false; window.indiceSigneMuet=true; window.autoSave=function(){};
+    try{ be.click(); }
+    catch(x){ console.warn('vérifier sans noter :', x); }
+    finally{ window.confirmerCasesVides=cv; window.indiceSigneMuet=false; }
+    const t0=Date.now();
+    const fini=function(){ return !scr.classList.contains('on') || test.locked || Date.now()-t0>90000 || !enCours(zone); };
+    const finir=function(){ currentMode=mode; window.autoSave=as; occupe=false; try{ conclure(scr, av); }catch(x){ console.warn('vérifier sans noter :', x); } };
+    if(fini()){ finir(); return; }
+    const m=setInterval(function(){ if(fini()){ clearInterval(m); finir(); } }, 120);
+  }
+  function conclure(scr, av){
+    const dernier=window.verifierEvaluerDernier={ issue:'' };
+    const n=(test.answers||[]).length, verrouille=!!test.locked;
+    const juste=verrouille && n>av.n && !!test.answers[n-1].correct;
+    if(Array.isArray(test.answers) && test.answers.length>av.n) test.answers.length=av.n;
+    test.score=av.score; test.locked=false;
+    if(verrouille){
+      av.etats.forEach(function(s){ const e=s.e; if(!e.isConnected) return;
+        if(e.hidden!==s.h) e.hidden=s.h;
+        if('disabled' in e && e.disabled!==s.d) e.disabled=s.d;
+        if(e.tagName==='MATH-FIELD' || 'readOnly' in e){ try{ if(e.readOnly!==s.r) e.readOnly=s.r; }catch(x){} } });
+      av.scores.forEach(function(s){ if(s.e.isConnected) s.e.textContent=s.t; });
+      if(av.zone && av.zone.isConnected){ av.zone.innerHTML=av.html; nettoyer(av.zone); }
+      if(!juste) console.warn('vérifier sans noter : la vérification de soutien a verrouillé une copie fausse');
+    }
+    /* le bouton « 🎓 Soutien » que la vérification de soutien a posé (conseilInlineBtn) n'est pas de l'entraînement */
+    if(av.zone && av.zone.isConnected && av.html.indexOf('conseilCourant()')<0)
+      av.zone.querySelectorAll('button[onclick="conseilCourant()"]').forEach(function(x){ x.remove(); });
+    if(!scr.classList.contains('on')){ dernier.issue='ecran'; return; }
+    const fb=scr.querySelector('.mp-feedback');
+    if(juste){
+      dernier.issue='juste';
+      if(fb){ fb.className='mp-feedback good';
+        fb.innerHTML='✔ Tout est juste et complet. Clique sur « <b>Évaluer</b> » pour valider la question et obtenir ta note.'; }
+    } else {
+      dernier.issue='a-corriger';
+      let oublis=[];
+      try{ oublis=(typeof window.casesVidesEcran==='function') ? window.casesVidesEcran() : []; }catch(x){ oublis=[]; }
+      oublis.forEach(function(e){ (e.closest('.dexp2-sheet,.ardoise')||e).classList.add('case-oubliee'); });
+      dernier.oublis=oublis.length;
+      if(fb){
+        fb.querySelectorAll('.ve-bilan').forEach(function(x){ x.remove(); });
+        const d=document.createElement('div'); d.className='ve-bilan';
+        d.innerHTML='Ce n’est qu’une vérification : rien n’est noté. Ce qui est en <span class="ve-r">rouge</span> est faux'
+          +', ce qui est en <span class="ve-o">orange</span> découle d’une erreur'
+          +(oublis.length ? ', ce qui est entouré de <span class="ve-a">pointillés</span> est oublié' : '')
+          +'. Corrige, puis vérifie de nouveau — ou clique sur « Évaluer » pour être noté.';
+        fb.appendChild(d);
+      }
+    }
+    /* la note d'une réponse défaite ne s'affiche pas (afficherNoteExo part en différé) */
+    setTimeout(function(){ if(fb) fb.querySelectorAll('.note-exo').forEach(function(x){ x.remove(); }); }, 0);
+    decorer();
+  }
+  window.verifierEvaluerDecorer=decorer;
+  setInterval(decorer, 250);
+  document.addEventListener('click', function(){ setTimeout(decorer, 0); }, true);
 })();
 </script>
 <script id="sortie-reprise">

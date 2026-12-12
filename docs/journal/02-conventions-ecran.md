@@ -1184,3 +1184,64 @@ fraction ; Entrée en fin de ligne ; deux cases hors feuille ; en Terminale, le
 6.4.2 lui-même, brouillon compris. Éprouvé à l'envers en retirant la porte
 `focusin` : trois contrôles rougissent. Vérifié aussi à la main sur la feuille
 de la dérivée (`derivee-exp-2`, `dexp2AddLine`).
+
+**Dans un exercice rédigé de la Terminale, « Vérifier » montre sans noter, « Évaluer » note — `#verifier-evaluer`.**
+Demande de Turquet (décembre 2026) : « en terminale, dans les exercices
+rédigés, proposer un bouton vérifier qui montre les erreurs ou les oublis, en
+mettant en rouge les erreurs (cela peut être juste un nombre, une opération,
+un signe, un mot ou une partie de phrase) et en orange les conséquences des
+erreurs ; l'élève pourra ensuite corriger les cases posant problème ; et un
+bouton évaluer qui donne la note en affichant les problèmes de la même
+manière ; l'élève aura donc validé cet exercice ou question ».
+En entraînement, la vérification d'un exercice rédigé était définitive : la
+première copie vérifiée était notée, la correction verte écrite. Le soutien,
+lui, savait déjà ce qu'il fallait : chaque juge y peint ce qui est faux, écrit
+sa remarque, et laisse corriger sans rien montrer de la correction.
+**Une seule porte, rien à déclarer, aucun juge touché** (fin de
+`terminale.html`) : sur tout écran qui montre une feuille de rédaction
+(`.dexp2-sheet`, `mlFeuille`), en entraînement, le bouton de vérification de
+la page devient « Évaluer… » — même geste : la note de la question
+(`afficherNoteExo`), la correction, la question validée — et un bouton
+« Vérifier… » se pose devant lui (`data-ve`). « Vérifier » REJOUE LA
+VÉRIFICATION DE LA PAGE EN MODE SOUTIEN : rouge, et orange là où le juge sait
+ce qui découle d'une faute (`lnwJugerLigne` au 9.1.7 à 9.1.9, `lbrFautes` aux
+6.4.2, 6.4.5 et 6.4.6) ; puis la porte remet le score, les réponses et le
+verrou de la séance. Les réponses oubliées (`casesVidesEcran()`, de
+`#confirmer-vides` : une feuille vide compte pour une) s'entourent des
+pointillés ambre `.case-oubliee`. Une copie juste partout, que le soutien
+aurait comptée et verrouillée : la porte défait la réponse et le point, rend
+l'état de chaque case et de chaque bouton (lecture seule, `disabled`,
+`hidden` — les « 💡 Indice » que `iseFermer` cache), la barre d'actions telle
+qu'avant, garde les lignes bleues et dit « Tout est juste : clique sur
+« Évaluer » ». Le bouton « 🎓 Soutien » que `conseilInlineBtn()` pose en
+soutien est retiré ; la note d'une réponse défaite (`afficherNoteExo`, en
+différé) aussi.
+**Une vérification relue par l'IA répond en différé** (2.5, 3.2, 3.3, 5.1.4,
+5.2.4) : le mode soutien tient jusqu'à sa réponse — le bouton
+« Vérification… » rendu, le verrou, un autre écran —, 90 s au plus ;
+`autoSave` est muet pendant ce temps. « Réessayer » (relecture indisponible)
+est décoré comme « Vérifier ».
+Les portes voisines : `#confirmer-vides` et `#signe-indice` reconnaissent
+« Évaluer » comme une vérification et laissent passer le « Vérifier » sans
+note (`data-ve`) — il ne demande rien pour des cases vides : il les montre.
+**Ce qui n'est pas couvert, et c'est nommé** : le rouge au mot près et
+l'orange ne viennent que là où le juge de l'exercice les sait. Les 9.1.7 à
+9.1.9 et les 6.4.2, 6.4.5, 6.4.6 colorent le terme fautif et sa suite ; les
+autres feuilles (dérivées 4.1.2 et 4.1.5, 4.4.2, 5.2.5, 5.4.3, démontrer et
+résoudre du thème 9 sans étape) rougissent la LIGNE fausse, sans orange ; les
+rédactions jugées sur leurs idées (TVI, récurrence, suite auxiliaire,
+limites) disent ce qui manque dans leur bilan, sans rien colorer dans la
+feuille. Le soutien, l'évaluation, le rejeu et les écrans sans feuille sont
+hors champ. Une page dont Entrée, dans une case,
+appelle sa vérification sans passer par le bouton évaluerait : aucun des
+seize écrans rédigés ne le fait aujourd'hui (Entrée y ouvre une ligne).
+Banc navigateur, « 11 novemvicies » (Terminale) : au 9.2.1 sans étape, une
+copie juste vérifiée (rien compté, la feuille ouverte, « Évaluer » la note
+ensuite 1 / 1), une copie fausse (rouge, rien compté, aucune correction, puis
+« Évaluer » la corrige) ; au 6.4.2, neuf feuilles dont une écrite (rien
+compté, feuilles vides entourées) ; en soutien, rien ne change. Les autres
+bancs coupent la porte (`window.verifierEvaluerActif=false`). Éprouvé à
+l'envers en coupant la porte : six contrôles rougissent. Essayé aussi à la
+main, par script, sur les seize exercices rédigés du menu : « Vérifier » ne
+compte rien, ne verrouille rien, ne montre aucune correction ; « Évaluer »
+note ensuite.
