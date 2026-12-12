@@ -183,6 +183,27 @@ La ligne finit par « = □/□ » (`lnq-v3`, `lnq-v4`) : la fraction se juge
 d'abord en entier — 4 ln x / 2x passe —, sinon le numérateur contre 2 ln(x)
 et le dénominateur contre x ; la correction écrit 2 ln(x) / x.
 
+### Puis la dérivée présentée comme la fiche « présentation f′(x) », comme au 9.1.5 (v624)
+
+Demande de Turquet (décembre 2026), après la même retouche au 9.1.5 : « fais
+pareil pour le 9.1.1 ». La partie 1 prend la grille du 9.1.5 (`lncd-grille`,
+les flèches de `lnfTrace`) :
+
+    f(x)  = ln(ax + b)       ± x + d
+              ↓                ↓
+    f′(x) = □/□              □            (c, avec son signe)
+    f′(x) = □/□  ±  1 × (□)/(1 × (□))     ← même dénominateur ax + b
+    f′(x) = □/(ax + b)                    ← développe
+    f′(x) = □/(ax + b)                    ← réduis
+
+Les lignes « (ln(ax + b))′ = », « (cx + d)′ = » et « f′(x) = □/□ □ »
+disparaissent : la ligne fléchée les remplace. La dérivée de ln se recopie
+toute seule au même dénominateur (`LNF_MIR` : `lnf-s1`, `lnf-s2`, miroirs de
+`lnf-n1`, `lnf-dn1`) ; `lncMiroirs` sert les deux exercices, selon `test.kind`.
+`lnf-s3` n'existe plus. Essayé dans Chromium sur a = 1 et a = −1 : copie juste
+toute bleue, 4 cases justes sur 25 comptées sans les miroirs ; en soutien, la
+dérivée fausse rougit avec ses deux miroirs, qui restent en lecture seule.
+
 ## {ln-demontrer-egalite} (9.2.1, v537) : démontrer une égalité avec ln
 
 Demande de Turquet (novembre 2026), avec la fiche « Démontrer que ln 8 +
