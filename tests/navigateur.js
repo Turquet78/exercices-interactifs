@@ -3860,7 +3860,7 @@ if(require.main === module) (async () => {
           if(o && o.body && o.body.action === 'copie'){
             window.__copieCorps = o.body;
             return Promise.resolve({ data: { bilan: 'Ta dérivée est juste. Deux points à revoir.', remarques: [
-              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de la dérivée est faux.' },
+              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', cite: '−10', suites: [{ x: 300, y: 1000, l: 150, h: 90 }], commentaire: 'Le signe de la dérivée est faux.' },
               { page: 1, x: 80, y: 690, l: 600, h: 60, forme: 'souligner', type: 'imprecision', question: '3', commentaire: 'Justifie la limite.' },
               { page: 0, x: 0, y: 0, l: 0, h: 0, forme: 'encadrer', type: 'oubli', question: '4', commentaire: 'La question 4 n’est pas traitée.' }] }, error: null });
           }
@@ -3875,12 +3875,16 @@ if(require.main === module) (async () => {
         const rect = pg && pg.querySelector('rect.dmcp-marque'), trait = pg && pg.querySelector('path.dmcp-marque');
         const R = im ? im.getBoundingClientRect() : null, e = R ? R.width / 1000 : 0;
         const rr = rect ? rect.getBoundingClientRect() : null, tr = trait ? trait.getBoundingClientRect() : null;
+        const su = pg && pg.querySelector('rect.dmcp-suite'), sr = su ? su.getBoundingClientRect() : null;
         return {
           parti: !!b, images: b ? b.images.map(x => ({ t: x.media_type, l: x.l, h: x.h, jpeg: /^\/9j\//.test(x.data) })) : [],
           question: b ? b.question : '', attendu: b ? b.attendu.length : 0, voile: !!document.getElementById('dmcVoile'),
           ecran: (document.querySelector('.screen.on') || {}).id,
           rect: rr && R ? [rr.left - R.left, rr.top - R.top, rr.width, rr.height].map(v => Math.round(v / e)) : null,
           trait: tr && R ? [tr.left - R.left, tr.bottom - R.top, tr.width].map(v => Math.round(v / e)) : null,
+          suite: sr && R ? [sr.left - R.left, sr.top - R.top, sr.width, sr.height].map(v => Math.round(v / e)) : null,
+          orange: su ? getComputedStyle(su).stroke : '', nSuites: pg ? pg.querySelectorAll('.dmcp-suite').length : 0,
+          legende: (pg && pg.parentNode.querySelector('.dmcp-legende') || {}).textContent || '',
           rouge: rect ? getComputedStyle(rect).stroke : '', traitRouge: trait ? getComputedStyle(trait).stroke : '',
           coms: [...document.querySelectorAll('#dmcpResultat .dmcp-liste li')].map(l => l.textContent),
           bilan: (document.querySelector('#dmcpResultat .dmcp-bilan') || {}).textContent || '',
@@ -3895,10 +3899,13 @@ if(require.main === module) (async () => {
       const pres = (a, b) => !!a && a.every((v, k) => Math.abs(v - b[k]) <= 6);
       verifier('l\'erreur à encadrer est encadrée EN ROUGE, à l\'endroit dit sur la page',
         pres(rel.rect, [100, 400, 500, 80]) && /rgb\(208, 2, 27\)/.test(rel.rouge), JSON.stringify({ rect: rel.rect, stroke: rel.rouge }));
+      verifier('ce que l\'erreur a entraîné sur les lignes suivantes est entouré EN ORANGE, à l\'endroit dit, et la légende le dit',
+        rel.nSuites === 1 && pres(rel.suite, [300, 1000, 150, 90]) && /rgb\(240, 138, 0\)/.test(rel.orange) && /En orange/.test(rel.legende),
+        JSON.stringify({ suite: rel.suite, stroke: rel.orange, n: rel.nSuites, legende: rel.legende }));
       verifier('l\'erreur à souligner est soulignée EN ROUGE, sous la ligne dite',
         pres(rel.trait, [80, 750, 600]) && /rgb\(208, 2, 27\)/.test(rel.traitRouge), JSON.stringify({ trait: rel.trait, stroke: rel.traitRouge }));
-      verifier('chaque problème a son commentaire numéroté, l\'oubli sans emplacement compris, et le bilan s\'affiche',
-        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
+      verifier('chaque problème a son commentaire numéroté, l\'écriture fautive citée, l\'oubli sans emplacement compris, et le bilan s\'affiche',
+        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /« −10 »/.test(rel.coms[0]) && /orange/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
         JSON.stringify({ coms: rel.coms, bilan: rel.bilan }));
       const quitte = await s.page.evaluate(() => { dmeRetour(); return !!document.getElementById('dmcp'); });
       verifier('quitter l\'écran papier retire la copie déposée', !quitte, '#dmcp est resté dans la page');
@@ -22775,7 +22782,10 @@ if(require.main === module) (async () => {
        note ; une copie fausse : rouge, rien compté, aucune correction), au
        6.4.2 (plusieurs feuilles : aucune correction, les feuilles vides
        entourées), et en soutien, où rien ne change. Éprouvé à l'envers en
-       retirant le script : aucun bouton « Évaluer ». */
+       retirant le script : aucun bouton « Évaluer ». Puis #faute-orange (même
+       demande, « le rouge précis et l'orange partout ») : au 9.2.1, le seul
+       terme faux rougit dans la case, la ligne qui en découle est orange, et
+       la couleur s'efface à la première frappe. */
     titre('11 novemvicies. TERMINALE, EXERCICE RÉDIGÉ : « VÉRIFIER » MONTRE SANS NOTER, « ÉVALUER » NOTE');
     {
       s = await ouvrir(chromium, ml, {});
@@ -22813,11 +22823,22 @@ if(require.main === module) (async () => {
         E = await lire();
         verifier('« Évaluer » valide la question et donne sa note', E.n === 1 && E.score === 1 && E.locked && E.note, JSON.stringify(E));
         await p.evaluate(() => nextLND()); await p.waitForTimeout(600);
-        await ecrire('\\ln7'); await p.waitForTimeout(200);
-        await clic('[data-ve]'); await p.waitForTimeout(700);
+        /* une faute (« + ln 2 » ajouté au départ), puis la même ligne recopiée : la suite juste de la faute */
+        await p.evaluate(() => { const dep = lndAns(test.questions[test.idx]).depTex + '+\\ln2';
+          [0, 1].forEach(i => { const L = lndFeuille.lignes[i] || lndFeuille.ajouterLigne(i - 1); L.mf.setValue(dep); L.mf.dispatchEvent(new Event('input', { bubbles: true })); }); });
+        await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(900);
         E = await lire();
         verifier('une copie fausse vérifiée : l\'erreur en rouge, rien compté, aucune correction montrée, on peut corriger',
-          E.issue === 'a-corriger' && E.bad > 0 && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+          E.issue === 'a-corriger' && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+        const FO = await p.evaluate(() => [...document.querySelectorAll('#lndSheet .dexp2-line')].map(l => ({ c: l.className, v: l.querySelector('math-field').getValue() })));
+        verifier('#faute-orange : seul le terme faux (« ln 2 ») est en rouge dans la case, la ligne qui en découle est orange',
+          FO.length === 2 && /fo-marque/.test(FO[0].c) && /\\textcolor\{#dc2626\}\{\\ln ?2\}$/.test(FO[0].v) && (FO[0].v.match(/textcolor/g) || []).length === 1
+            && /fo-suite/.test(FO[1].c) && !/textcolor/.test(FO[1].v), JSON.stringify(FO));
+        await p.evaluate(() => { const m = lndFeuille.lignes[0].mf; m.setValue(m.getValue() + '1'); m.dispatchEvent(new Event('input', { bubbles: true, composed: true })); });
+        await p.waitForTimeout(200);
+        const FO2 = await p.evaluate(() => [...document.querySelectorAll('#lndSheet .dexp2-line')].map(l => l.className + ' ' + l.querySelector('math-field').getValue()));
+        verifier('#faute-orange : la couleur s\'efface à la première frappe, et ne part jamais au juge', FO2.every(t => !/textcolor|fo-suite|fo-marque/.test(t)), JSON.stringify(FO2));
         await clic('[data-ve-eval]'); await p.waitForTimeout(700);
         E = await lire();
         verifier('puis « Évaluer » la note fausse, correction verte comprise', E.n === 2 && E.score === 1 && E.locked && E.cor > 0, JSON.stringify(E));

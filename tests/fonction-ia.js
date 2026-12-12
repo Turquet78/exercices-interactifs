@@ -271,9 +271,9 @@ const TEXTES = {
   definition: '{"correct": true, "feedback": "Ta définition est juste."}',
   photo:      'Il y a quelque chose à revoir. [KO]Ta ligne 2 oublie le ln.[/KO]',
   copie:      '{"bilan": "Ta dérivée est juste. Un point à revoir.", "remarques": ['
-            + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "commentaire": "Le signe de x + 1 est faux pour x < −1."},'
+            + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "cite": "−10", "suites": [{"x": 300, "y": 600, "l": 120, "h": 70}, {"x": 900, "y": 1300, "l": 400, "h": 400}, {"x": 5, "y": 5, "l": 2, "h": 2}], "commentaire": "Le signe de x + 1 est faux pour x < −1."},'
             + '{"page": 2, "x": 700, "y": 1000, "l": 900, "h": 900, "forme": "souligner", "type": "oubli", "question": "3", "commentaire": "Conclus."},'
-            + '{"page": 5, "x": 1, "y": 1, "l": 50, "h": 50, "forme": "vague", "type": "autre", "question": "4", "commentaire": "La question 4 manque."},'
+            + '{"page": 5, "x": 1, "y": 1, "l": 50, "h": 50, "forme": "vague", "type": "autre", "question": "4", "suites": [{"x": 10, "y": 10, "l": 50, "h": 50}], "commentaire": "La question 4 manque."},'
             + '{"page": 1, "x": 10, "y": 10, "l": 50, "h": 50, "commentaire": ""}]}',
 };
 
@@ -527,12 +527,13 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
       forme === 'page:Page 1 (1000 × 1400 pixels) : | image:image/png | page:Page 2 (800 × 1100 pixels) : | image:image/jpeg | texte'
         && /Étudie le signe/.test(c[4].text) && /\(x \+ 1\)e\^x/.test(c[4].text), forme);
     const sys = q && q.corps ? String(q.corps.system || '') : '';
-    verifier('copie : la consigne demande le JSON des remarques placées, et de ne pas donner la solution',
-      /"remarques"/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys), sys.slice(0, 200));
+    verifier('copie : la consigne demande le JSON des remarques placées au plus serré, avec leurs conséquences, et de ne pas donner la solution',
+      /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys) && /Ne réclame JAMAIS de phrase de conclusion/.test(sys) && !/conclusion fausse ou absente/.test(sys), sys.slice(0, 200));
     const R = j.remarques || [];
-    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, forme, type)',
+    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type)',
       j.bilan === 'Ta dérivée est juste. Un point à revoir.' && R.length === 3
-        && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.' })
+        && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, suites: [{ x: 300, y: 600, l: 120, h: 70 }, { x: 900, y: 1300, l: 100, h: 100 }], cite: '−10', forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.' })
+        && JSON.stringify(R[1].suites) === '[]' && R[1].cite === '' && JSON.stringify(R[2].suites) === '[]'
         && R[1].page === 2 && R[1].x + R[1].l <= 800 && R[1].y + R[1].h <= 1100 && R[1].forme === 'souligner' && R[1].type === 'oubli'
         && R[2].page === 0 && R[2].l === 0 && R[2].forme === 'encadrer' && R[2].type === 'erreur',
       JSON.stringify(j));

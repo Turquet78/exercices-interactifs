@@ -1781,6 +1781,11 @@
   .pra-manque.bad{display:inline-block;color:#C62828;border:2px dashed #E53935;border-radius:4px;padding:0 4px;margin:0 2px;font-weight:700;line-height:1.2}
   .pra-conseil{margin:0 0 6px 1.9em;padding:4px 10px;background:#FFFBEA;border:1.5px solid #F0D98A;border-radius:8px;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;line-height:1.45;white-space:normal}
   .pra-compte{margin-left:12px;color:var(--ink-soft);font-size:.95rem}
+  .pra-banque{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+  .pra-ligne-prop{font:inherit;cursor:pointer;background:#F4F7FF;border:1.5px solid #B9C8EE;border-radius:8px;padding:4px 10px;text-align:left}
+  .pra-ligne-prop:hover:not(:disabled){background:#E6EDFF;border-color:#7C96D8}
+  .pra-ligne-prop:disabled{cursor:default;opacity:.6}
+  .pra-ligne-prop code{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:1.05rem;white-space:pre}
   /* {python-calcul-mental} (6.7.14) : l'indice, les lignes de la question surlignées, la fiche de synthèse */
   .pcm-ind-row{display:flex;justify-content:flex-start;margin:10px 0 4px}
   .pyn-titre.pcm-question{margin-top:14px}
@@ -12574,7 +12579,7 @@ const TESTS={
   'python-qcm-erreur': { name:'Un QCM qui ne marche pas', icon:'\ud83d\udc1e', desc:'Ce programme pose une question \u00e0 choix multiples\u2026 mais il contient une erreur. Ex\u00e9cute-le, trouve l\u2019erreur, puis corrige-le.', start:()=>startPQE() },
   'python-if-plus-grand-trois': { name:'Bonus\u00a0: le plus grand de trois nombres', icon:'\ud83d\udd00', desc:'Bonus\u00a0: \u00e9cris un programme qui demande 3 nombres d\u00e9cimaux et qui affiche le plus grand des trois, avec if \u2026 else. Ex\u00e9cute-le pour lui r\u00e9pondre.', start:()=>startPGT() },
   'python-if-qcm-ordre': { name:'Un QCM \u00e0 remettre dans l\u2019ordre', icon:'\ud83e\udde9', desc:'Les lignes d\u2019un programme qui pose une question de QCM et compte les points ont \u00e9t\u00e9 m\u00e9lang\u00e9es\u00a0: remets-les dans l\u2019ordre avec \u25b2 et \u25bc.', start:()=>startPQO() },
-  'python-randint': { name:'Un nombre au hasard\u00a0: randint', icon:'\ud83c\udfb2', desc:'Ex\u00e9cute 5 fois un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et l\u2019affiche, dis ce que fait randint(1, 9), puis modifie-le pour des nombres entre 50 et 59, et ajoute nombre2, entre 10 et 20. Ce qui est faux s\u2019\u00e9crit en rouge, avec un indice dessous.', start:()=>startPRA() },
+  'python-randint': { name:'Des nombres au hasard\u00a0: randint et for', icon:'\ud83c\udfb2', desc:'Ex\u00e9cute 5 fois un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et l\u2019affiche, dis ce que fait randint(1, 9), modifie-le pour des nombres entre 50 et 59, ajoute nombre2, entre 10 et 20, puis r\u00e9p\u00e8te le tirage avec une boucle for\u00a0: 5, 20, 100 nombres. Ce qui est faux s\u2019\u00e9crit en rouge, avec un indice dessous.', start:()=>startPRA() },
   'python-calcul-mental': { name:'Calcul mental en Python', icon:'\ud83e\udde0', desc:'Ex\u00e9cute un programme qui pose une question de calcul mental (randint, int(input()), if \u2026 else), explique ce que fait chaque ligne, transforme-le en addition ; puis compte les points avec point = point + 1, et compl\u00e8te-le pour poser 5 questions. Un bouton Indice \u00e0 chaque question, et la fiche de synth\u00e8se.', start:()=>startPCM() },
   'python-qcm': { name:'Mon QCM en Python', icon:'\u2753', desc:'Ex\u00e9cute le programme d\u2019un QCM \u00e9crit avec if \u2026 else, puis modifie-le pour cr\u00e9er ton propre QCM, avec tes questions et tes r\u00e9ponses \u2014 le copier-coller ajoute des questions. Fais-le tester \u00e0 un ami de la classe.', start:()=>startPQP() },
   'python-remplacer-lettre': { name:'Remplacer la premi\u00e8re lettre par "*"', icon:'\u2b50', desc:'Fais un programme qui remplace la premi\u00e8re lettre d\u2019une cha\u00eene par "*" : "gaston" devient "*aston". On reconstruit la cha\u00eene lettre par lettre, avec une boucle for.', start:()=>startPRL() },
@@ -14528,7 +14533,7 @@ const QIA_SUGG={
   pfn:["Comment répéter une instruction sans la recopier ?","Combien de fois for k in range(1,9) répète-t-il ?","Pourquoi la ligne du print doit-elle être décalée ?","Comment écrire mon nom et mon prénom dans un print ?"],
   pfk:["Comment faire prendre à x les valeurs de 0 à 10 ?","Comment afficher un texte et un nombre dans le même print ?","Comment s’écrit x² en Python ?","Pourquoi la ligne du print doit-elle être décalée ?"],
   pgt:["Comment comparer deux nombres en Python ?","Comment écrire if, elif et else ?","Que se passe-t-il si deux nombres sont égaux ?","Pourquoi faut-il écrire float(…) autour de input ?"],
-  pra:["Que fait randint(1, 9) ?","Pourquoi le nombre change-t-il à chaque exécution ?","Comment tirer un nombre entre 50 et 59 ?","Pourquoi print(nombre1) s’écrit-il sans guillemets ?"],
+  pra:["Que fait randint(1, 9) ?","Pourquoi le nombre change-t-il à chaque exécution ?","Comment tirer un nombre entre 50 et 59 ?","Pourquoi print(nombre1) s’écrit-il sans guillemets ?","Que fait la ligne for i in range(5): ?"],
   pcm:["Que fait randint(-5, 5) ?","Pourquoi écrit-on int(input()) ?","Quelle différence entre = et == ?","Comment compter les points avec point = point + 1 ?"],
   pqp:["Pourquoi faut-il deux « = » dans if reponse == \"d\" ?","Comment ajouter une question à mon QCM ?","Pourquoi la note augmente-t-elle de 1 ?","Que faut-il changer dans les messages de la fin ?"],
   ptm:["Comment faire prendre à k les valeurs de 1 à 9 ?","Pourquoi range(1,10) s’arrête-t-il à 9 ?","Comment écrire du texte et des nombres dans le même print ?","Comment calculer le résultat de chaque ligne ?"],
@@ -16034,7 +16039,9 @@ Pour ajouter une question : copier-coller le bloc d’une question, puis changer
 const RAP_PRA=`<b>Un nombre au hasard</b><br>
 <code class="inline">from random import randint</code> une seule fois, au début : permet d’utiliser randint<br>
 <code class="inline">nombre1 = randint(1, 9)</code> un entier au hasard de 1 à 9, 1 et 9 compris, rangé dans nombre1<br>
-<code class="inline">print(nombre1)</code> afficher le nombre rangé dans nombre1 (sans guillemets)`;
+<code class="inline">print(nombre1)</code> afficher le nombre rangé dans nombre1 (sans guillemets)<br>
+<code class="inline">print("le premier nombre est", nombre1)</code> afficher un texte, puis le nombre<br>
+<code class="inline">for i in range(5):</code> répéter 5 fois les lignes décalées de 4 espaces en dessous`;
 /* Le rappel de {python-calcul-mental} (6.7.14) : la synthèse en quatre lignes. */
 const RAP_PCM=`<b>Le calcul mental en Python</b><br>
 <code class="inline">a = randint(-5, 5)</code> un entier au hasard de −5 à 5 (après <code class="inline">from random import randint</code>)<br>
@@ -54425,13 +54432,42 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') pcmSynFer
    rouge « ? », la ligne qui manque une ligne rouge, et sous chaque ligne
    fautive, son indice. La case du programme elle-même ne rougit pas : la
    demande est « uniquement ce qui est faux ». Le même relevé s'ouvre au
-   bouton 💡 Indice, en bas de la page à côté de « Vérifier ». */
+   bouton 💡 Indice, en bas de la page à côté de « Vérifier ».
+
+   PUIS (Turquet, décembre 2026, v826) : « dans la question 4 proposer des
+   lignes possibles pour le programme. On affichera le premier nombre est, le
+   deuxième nombre est. On continuera en proposant une boucle for qui affiche
+   5 nombres entre 1 et 9. L'élève exécutera le programme, et on lui demandera
+   ce que fait la ligne for. Puis on lui demandera de modifier le programme
+   pour avoir 20 nombres entre 1 et 9, puis 100 nombres entre 1 et 9, puis 10
+   nombres entre 20 et 30. » — « ce sont toujours des nombres aléatoires ».
+   NEUF QUESTIONS : aux quatre premières s'ajoutent f5 (exécuter la boucle),
+   rf (que fait la ligne for, une liste), f20, f100, f10 (modifier, au moins
+   une exécution chacune). À la question 4, huit lignes proposées (PRA_BANQUE,
+   trois justes et cinq leurres, l'ordre tiré et rangé en q.banque) : un clic
+   insère la ligne sous celle du curseur ; le juge veut deux lignes
+   affichées, « le premier nombre est … » puis « le deuxième nombre est … »
+   (accents, majuscules et 4 fautes permis). Chaque programme modifié part de
+   celui de la question d'avant (PRA_DEPUIS), celui de l'élève s'il était
+   juste. */
 const PRA_PROG1='from random import randint\nnombre1 = randint(1, 9)\nprint(nombre1)';
 const PRA_MODELE_50=PRA_PROG1.replace('randint(1, 9)', 'randint(50, 59)');
-const PRA_MODELE_N2=PRA_MODELE_50+'\nnombre2 = randint(10, 20)\nprint(nombre2)';
-const PRA_ORDRE=['x1','r','m50','n2'];
+/* les deux phrases que le programme de la question 4 affiche (demande de Turquet) */
+const PRA_PH1='le premier nombre est', PRA_PH2='le deuxième nombre est';
+const PRA_PRINT1='print("'+PRA_PH1+'", nombre1)', PRA_PRINT2='print("'+PRA_PH2+'", nombre2)';
+const PRA_MODELE_N2='from random import randint\nnombre1 = randint(50, 59)\n'+PRA_PRINT1+'\nnombre2 = randint(10, 20)\n'+PRA_PRINT2;
+/* les lignes proposées à la question 4 : trois justes, cinq leurres faits des erreurs attendues */
+const PRA_BANQUE=['nombre2 = randint(10, 20)', PRA_PRINT1, PRA_PRINT2,
+  'nombre2 = randint(10 ; 20)', 'nombre2 = randint(11, 19)', 'print("'+PRA_PH2+' nombre2")', 'print("'+PRA_PH1+'", nombre2)', 'print(nombre2, "'+PRA_PH2+'")'];
+/* la boucle for : toujours des nombres tirés au hasard (Turquet) */
+function praProgFor(N, lo, hi){ return 'from random import randint\nfor i in range('+N+'):\n    nombre1 = randint('+lo+', '+hi+')\n    print(nombre1)'; }
+const PRA_FOR={f5:{N:5, lo:1, hi:9}, f20:{N:20, lo:1, hi:9}, f100:{N:100, lo:1, hi:9}, f10:{N:10, lo:20, hi:30}};
+const PRA_PROG_F=praProgFor(5, 1, 9);
+const PRA_ORDRE=['x1','r','m50','n2','f5','rf','f20','f100','f10'];
 /* le nombre d'exécutions demandé avant « Vérifier » */
-const PRA_EXEC={x1:5, r:0, m50:5, n2:1};
+const PRA_EXEC={x1:5, r:0, m50:5, n2:1, f5:1, rf:0, f20:1, f100:1, f10:1};
+/* chaque programme modifié part de celui de la question d'avant : celui de l'élève s'il était juste */
+const PRA_DEPUIS={n2:'m50', f100:'f20', f10:'f100'};
 const PRA_LISTE={ lignes:[2], titre:'Que fait <code class="inline">randint(1, 9)</code> ?', aria:'ce que fait randint(1, 9)',
   choix:['Elle tire au hasard un nombre entier entre 1 et 9, 1 et 9 compris.',
     'Elle donne toujours le même nombre entre 1 et 9.',
@@ -54441,14 +54477,25 @@ const PRA_LISTE={ lignes:[2], titre:'Que fait <code class="inline">randint(1, 9)
     'Elle affiche tous les nombres de 1 à 9.'],
   bravo:'randint(1, 9) tire au hasard un nombre ENTIER de 1 à 9, les deux nombres compris : c’est pour cela que le nombre affiché change à chaque exécution.',
   indice:'Regarde les nombres affichés pendant tes exécutions : sont-ils toujours les mêmes ? ont-ils une virgule ? As-tu déjà vu 1 ou 9 ? « random » veut dire « hasard » en anglais, et « int » est le début de « integer », « entier ».' };
+const PRA_LISTE_F={ lignes:[2], titre:'Que fait la ligne <code class="inline">for i in range(5):</code> ?', aria:'ce que fait la ligne for i in range(5):',
+  choix:['Elle répète 5 fois les lignes décalées en dessous : le programme tire et affiche 5 nombres au hasard.',
+    'Elle tire au hasard un nombre entre 0 et 5.',
+    'Elle affiche le nombre 5.',
+    'Elle tire 5 fois le même nombre.',
+    'Elle répète 4 fois les lignes décalées en dessous.',
+    'Elle répète 5 fois tout le programme, la ligne from random import randint comprise.'],
+  bravo:'for i in range(5): répète 5 fois les lignes DÉCALÉES de 4 espaces en dessous : à chaque tour, randint tire un nouveau nombre et print l’affiche — 5 nombres au hasard en une seule exécution.',
+  indice:'Compte les nombres affichés quand tu exécutes le programme une seule fois. Quelles lignes sont décalées sous le for ? « range(5) » veut dire « 5 tours ».' };
+const PRA_LISTES={r:PRA_LISTE, rf:PRA_LISTE_F};
 function praBuildQuestions(){
   return PRA_ORDRE.map(function(e){
-    if(e==='r'){ const pieges=pcmMelange([1,2,3,4,5]).slice(0,3); return {e:e, perm:pcmMelange([0].concat(pieges)), choix:'', n:0, ok:null}; }
+    if(PRA_LISTES[e]){ const pieges=pcmMelange([1,2,3,4,5]).slice(0,3); return {e:e, perm:pcmMelange([0].concat(pieges)), choix:'', n:0, ok:null}; }
+    if(e==='n2') return {e:e, banque:pcmMelange(PRA_BANQUE.map(function(x,i){ return i; })), n:0, ok:null};
     return {e:e, n:0, ok:null};
   });
 }
 function praCases(q){ return 1; }
-function praEditable(q){ return q.e==='m50' || q.e==='n2'; }
+function praEditable(q){ return q.e==='m50' || q.e==='n2' || q.e==='f20' || q.e==='f100' || q.e==='f10'; }
 
 /* ---- 1. Les juges : ils exécutent ---- */
 function praTirages(r, lo, hi){ return r.alea.filter(function(t){ return t.a===lo && t.b===hi; }); }
@@ -54458,6 +54505,13 @@ function praDebut(src){
   return null;
 }
 function praEssai(src){ try{ return {r:pyRun(src, []), err:null}; }catch(e){ return {r:null, err:e}; } }
+/* un texte écrit par l'élève : accents, majuscules, ponctuation et 4 fautes permis (Turquet) */
+function praNorm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+function praLev(a, b){
+  const D=[]; for(let i=0;i<=a.length;i++){ D.push([i]); for(let j=1;j<=b.length;j++) D[i][j]=i?Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j; }
+  return D[a.length][b.length];
+}
+function praTexteProche(s, ph){ const a=praNorm(s), b=praNorm(ph); return a===b || praLev(a, b)<=Math.min(4, b.length-1); }
 function praDiag50(src){
   src=String(src||'');
   const d0=praDebut(src); if(d0) return d0;
@@ -54474,6 +54528,14 @@ function praDiag50(src){
   if(!praAffiche(r, t.v)) return non('Ton programme doit afficher le nombre tiré : print(nombre1).');
   return {ok:true, vide:false, dits:[]};
 }
+/* La ligne affichée qui porte la phrase ph : rend son rang, et si elle montre la valeur v. */
+function praLigneDe(L, ph, v){
+  for(let k=0;k<L.length;k++){
+    const sans=L[k].t.replace(/nombre\s*\d/gi, ' ').replace(/-?\d+(?:\.\d+)?/g, ' ');
+    if(praTexteProche(sans, ph)) return {k:k, nb:L[k].nb.indexOf(String(v))>=0, mot:/nombre\s*\d/i.test(L[k].t)};
+  }
+  return null;
+}
 function praDiagN2(src, base){
   src=String(src||'');
   const d0=praDebut(src); if(d0) return d0;
@@ -54488,11 +54550,41 @@ function praDiagN2(src, base){
   const n1=r.env.nombre1, n2=r.env.nombre2;
   if(!n1 || n1.t!=='int' || n1.v!==t1[0].v) return non('Le nombre entre 50 et 59 doit rester rangé dans la variable nombre1.');
   if(!n2 || n2.t!=='int' || n2.v!==t2[0].v) return non('Le nombre entre 10 et 20 doit être rangé dans la variable nombre2.');
-  if(!praAffiche(r, t1[0].v)) return non('Ton programme doit toujours afficher nombre1.');
-  if(!praAffiche(r, t2[0].v)) return non('Ton programme doit aussi afficher nombre2 : print(nombre2).');
+  const L=pzLignes(r), p1=praLigneDe(L, PRA_PH1, t1[0].v), p2=praLigneDe(L, PRA_PH2, t2[0].v);
+  if(!p1) return non(praAffiche(r, t1[0].v)?'nombre1 doit s’afficher après le texte « '+PRA_PH1+' » : '+PRA_PRINT1+'.':'Ton programme doit afficher « '+PRA_PH1+' » suivi de nombre1.');
+  if(!p1.nb) return non(p1.mot?'La ligne « '+PRA_PH1+' » affiche le MOT nombre1 : la variable s’écrit après la virgule, sans guillemets.':'La ligne « '+PRA_PH1+' » doit aussi afficher nombre1 : '+PRA_PRINT1+'.');
+  if(!p2) return non(praAffiche(r, t2[0].v)?'nombre2 doit s’afficher après le texte « '+PRA_PH2+' » : '+PRA_PRINT2+'.':'Ton programme doit afficher « '+PRA_PH2+' » suivi de nombre2.');
+  if(!p2.nb) return non(p2.mot?'La ligne « '+PRA_PH2+' » affiche le MOT nombre2 : la variable s’écrit après la virgule, sans guillemets.':'La ligne « '+PRA_PH2+' » doit aussi afficher nombre2 : '+PRA_PRINT2+'.');
+  if(p2.k<p1.k) return non('Le premier nombre doit s’afficher avant le deuxième.');
+  if(L.length>2) return non('Ton programme affiche '+L.length+' lignes : il n’en faut que deux, « '+PRA_PH1+' … » puis « '+PRA_PH2+' … ». Efface l’ancien print(nombre1).');
   return {ok:true, vide:false, dits:[]};
 }
-function praDiag(q, src){ return q.e==='m50'?praDiag50(src):praDiagN2(src, q.base); }
+/* la boucle : N nombres tirés entre lo et hi, chacun affiché, par un for */
+function praDiagFor(src, e, base){
+  src=String(src||'');
+  const d0=praDebut(src); if(d0) return d0;
+  const c=PRA_FOR[e], non=function(d){ return {ok:false, vide:false, dits:[d]}; };
+  if(base && pzMemeProgramme(src, base)) return non('Tu n’as encore rien modifié.');
+  const hors=pzHorsTextes(src);
+  if(!/\bfor\b/.test(hors)) return non(/\bfor\b/i.test(hors)?'Python distingue les majuscules des minuscules : for s’écrit en minuscules.':'Garde la boucle for : c’est elle qui répète le tirage et l’affichage.');
+  if(/^\s*for\b[^\n]*[^:\s][ \t]*$/m.test(hors)) return non('Il manque les deux-points « : » au bout de la ligne for.');
+  const x=praEssai(src);
+  if(x.err) return non(x.err.attente?'Ton programme ne doit rien demander à l’utilisateur : pas de input().':pyiTraduire(src, x.err, {}));
+  const r=x.r, T=r.alea, L=pzLignes(r);
+  if(!T.length) return non('Ton programme ne tire plus de nombre au hasard : garde nombre1 = randint(…), décalé sous le for.');
+  const autre=T.find(function(t){ return t.a!==c.lo || t.b!==c.hi; });
+  if(autre) return non('Ton programme tire des nombres entre '+autre.a+' et '+autre.b+' : il faut des nombres entre '+c.lo+' et '+c.hi+'.');
+  if(T.length!==c.N) return non('Ton programme tire '+T.length+' nombre'+(T.length>1?'s':'')+' : il en faut '+c.N+'. Le nombre écrit dans range(…) est le nombre de répétitions.'+(T.length===1?' Et la ligne du randint doit être décalée sous le for.':''));
+  if(L.length<c.N) return non('Ton programme n’affiche que '+L.length+' nombre'+(L.length>1?'s':'')+' : print(nombre1) doit être décalé sous le for, pour être répété.');
+  if(L.length>c.N) return non('Ton programme affiche '+L.length+' lignes : il en faut '+c.N+', une par nombre tiré.');
+  if(T.some(function(t, k){ return L[k].nb.indexOf(String(t.v))<0; })) return non('Chaque ligne affichée doit être le nombre qui vient d’être tiré : print(nombre1), sous le randint.');
+  return {ok:true, vide:false, dits:[]};
+}
+function praDiag(q, src){
+  if(q.e==='m50') return praDiag50(src);
+  if(q.e==='n2') return praDiagN2(src, q.base);
+  return praDiagFor(src, q.e, q.base);
+}
 
 /* ---- 2. Ce qui est faux, en rouge : la copie comparée au programme attendu ---- */
 const PRA_JETON=/"[^"\n]*"?|'[^'\n]*'?|[A-Za-z_À-ÿ][A-Za-z0-9_À-ÿ]*|\d+(?:\.\d+)?|\S/g;
@@ -54524,10 +54616,13 @@ function praAligne(A, B, egal, cout){
   }
   return {cout:D[n][m], ops:ops.reverse()};
 }
-function praJetonsEgaux(a, b){ return a.v===b.v; }
+function praEstTexte(t){ return /^["']/.test(t.v); }
+/* deux textes entre guillemets se valent à 4 fautes près, comme le juge */
+function praJetonsEgaux(a, b){ return a.v===b.v || (praEstTexte(a) && praEstTexte(b) && praTexteProche(a.v, b.v)); }
+function praLignesEgales(a, b){ return a.length===b.length && a.every(function(t,i){ return praJetonsEgaux(t, b[i]); }); }
 function praCoutJeton(a, b){
   if(a.v.toLowerCase()===b.v.toLowerCase()) return 0.5;
-  const cl=function(t){ return t.ind?'i':(/^["']/.test(t.v)?'s':(/^\d/.test(t.v)?'n':(/^\w/.test(t.v)?'w':'p'))); };
+  const cl=function(t){ return t.ind?'i':(praEstTexte(t)?'s':(/^\d/.test(t.v)?'n':(/^\w/.test(t.v)?'w':'p'))); };
   return cl(a)===cl(b)?1:1.4;
 }
 function praDistance(A, B){ return praAligne(A, B, praJetonsEgaux, praCoutJeton).cout; }
@@ -54539,19 +54634,28 @@ function praCoutLigne(a, b){
 function praLignesDe(src){
   return String(src||'').replace(/\r/g,'').split('\n').map(function(l, i){ return {l:l.replace(/\s+$/,''), n:i+1}; }).filter(function(x){ return x.l.trim(); });
 }
-/* les programmes attendus : pour n2, la copie de départ (q.base) et ses deux lignes, dans les deux ordres */
+/* les programmes attendus : la copie de départ (q.base) et ce que la question y change */
 function praAttendus(q){
   if(q.e==='m50') return [PRA_MODELE_50];
-  const base=String(q.base||PRA_MODELE_50).replace(/\s+$/,''), L=base.split('\n');
+  if(PRA_FOR[q.e]){
+    const c=PRA_FOR[q.e], base=String(q.base||PRA_PROG_F).replace(/\s+$/,'');
+    if(!/range\s*\(\s*\d+\s*\)/.test(base)) return [praProgFor(c.N, c.lo, c.hi)];
+    return [base.replace(/range\s*\(\s*\d+\s*\)/, 'range('+c.N+')').replace(/randint\s*\(\s*-?\d+\s*,\s*-?\d+\s*\)/g, 'randint('+c.lo+', '+c.hi+')')];
+  }
+  /* n2 : le print de nombre1 prend sa phrase ; nombre2 et sa phrase s'ajoutent, dans les deux ordres */
+  const base=String(q.base||PRA_MODELE_50).replace(/\s+$/,'');
   const tire=/random\.randint/.test(base)?'nombre2 = random.randint(10, 20)':'nombre2 = randint(10, 20)';
-  const a=base+'\n'+tire+'\nprint(nombre2)';
-  const k=L.findIndex(function(l){ return /^\s*print\s*\(/.test(l); });
-  const b=k<0?a:L.slice(0,k).concat([tire], L.slice(k), ['print(nombre2)']).join('\n');
+  let L=base.split('\n');
+  const k=L.findIndex(function(l){ return /^\s*print\s*\(.*\bnombre1\b/.test(l); });
+  if(k>=0) L[k]=PRA_PRINT1; else L.push(PRA_PRINT1);
+  const kp=L.indexOf(PRA_PRINT1);
+  const a=L.concat([tire, PRA_PRINT2]).join('\n');
+  const b=L.slice(0,kp).concat([tire], L.slice(kp), [PRA_PRINT2]).join('\n');
   return a===b?[a]:[a,b];
 }
 /* L'indice d'un mot faux, en trop ou manquant. */
 function praConseil(o, A, ligneA){
-  const a=o.a!=null && A?A[o.a]:null, b=o.jb;
+  const a=o.a!=null && A?A[o.a]:null, b=o.jb, dans=function(m){ return ligneA.some(function(t){ return t.v===m; }); };
   if(o.op==='ins'){
     if(b.ind) return 'Cette ligne ne doit pas être décalée : en Python, on ne décale une ligne que sous un if, un else ou un for.';
     if(b.v===':') return 'Pas de « : » ici : les deux-points ne s’écrivent qu’au bout d’une ligne if, else ou for.';
@@ -54559,21 +54663,34 @@ function praConseil(o, A, ligneA){
     return 'Ce qui est en rouge est en trop : efface-le.';
   }
   const v=a.v;
+  if(a.ind) return 'Cette ligne doit être décalée de 4 espaces (touche Tab) sous le for : c’est le décalage qui dit à Python de la répéter.';
   if(o.op==='sub' && b && v.toLowerCase()===b.v.toLowerCase()) return 'Python distingue les majuscules des minuscules : '+v+' s’écrit en minuscules.';
+  if(praEstTexte(a)){
+    const nom=b && praEstTexte(b)?/nombre\s*\d/i.exec(b.v):null;
+    if(nom) return nom[0]+' est entre les guillemets : Python affiche alors le MOT « '+nom[0]+' ». Ferme les guillemets avant, puis écris une virgule et la variable.';
+    return 'Le texte entre guillemets doit être '+v.replace(/^'|'$/g,'"')+'.';
+  }
   if(/^\d+$/.test(v)){
+    if(dans('range')) return 'Le nombre écrit dans range(…) est le nombre de répétitions : ici, '+v+'.';
     const nb=ligneA.filter(function(t){ return /^\d+$/.test(t.v); }), petit=nb[0]===a, lo=nb[0]?nb[0].v:'', hi=nb[1]?nb[1].v:'';
     const s=o.op==='sub' && b && /^\d+$/.test(b.v)?+b.v:null;
     if(petit) return (s===+v-1?'Avec '+s+', randint pourrait tirer '+s+' : le premier nombre est compris. ':'')+'Le premier nombre de randint est le plus PETIT nombre qu’on peut obtenir : ici, '+lo+'.';
     return (s===+v+1?'Avec '+s+', randint pourrait tirer '+s+' : le second nombre est compris lui aussi. ':'')+'Le second nombre de randint est le plus GRAND nombre qu’on peut obtenir : ici, '+hi+'.';
   }
-  if(v===',') return b && b.v===';'?'En Python, les deux nombres de randint se séparent par une virgule « , », pas par un point-virgule.':'Entre les deux nombres de randint, il faut une virgule « , ».';
+  if(v===':' && dans('for')) return 'Il manque les deux-points « : » au bout de la ligne for.';
+  if(v===',') {
+    if(dans('print')) return 'Dans print, le texte entre guillemets et la variable se séparent par une virgule « , ».';
+    return b && b.v===';'?'En Python, les deux nombres de randint se séparent par une virgule « , », pas par un point-virgule.':'Entre les deux nombres de randint, il faut une virgule « , ».';
+  }
   if(v==='(' || v===')') return o.op==='del'?'Il manque une parenthèse « '+v+' » : chaque parenthèse ouverte se referme.':'Ici, il faut une parenthèse « '+v+' ».';
   if(v==='=') return 'Le signe = range le nombre tiré dans la variable : la variable à gauche, randint(…) à droite.';
   if(v==='randint') return 'La fonction qui tire un nombre entier au hasard s’écrit randint : en un seul mot, en minuscules (« rand » comme random, « int » comme entier).';
   if(v==='print') return 'Pour afficher, Python utilise print, en minuscules, suivi de parenthèses.';
+  if(v==='for' || v==='in' || v==='range' || v==='i') return 'La ligne de la boucle s’écrit for i in range(…): — en minuscules, le nombre de répétitions entre les parenthèses.';
   if(v==='from' || v==='import' || v==='random') return 'La première ligne doit rester from random import randint : sans elle, Python ne connaît pas randint.';
   if(/^nombre\d$/.test(v)){
-    if(b && /^["']/.test(b.v)) return 'Sans guillemets : print('+v+') affiche le nombre rangé dans la variable ; entre guillemets, Python afficherait le mot « '+v+' ».';
+    if(o.op==='del') return 'Il manque la variable '+v+(dans('print')?', après la virgule et sans guillemets : c’est elle qui donne le nombre tiré.':'.');
+    if(b && praEstTexte(b)) return 'Sans guillemets : '+v+' donne le nombre rangé dans la variable ; entre guillemets, Python afficherait le mot « '+v+' ».';
     if(b && /^nombre\d$/.test(b.v)) return 'Sur cette ligne, la variable est '+v+', pas '+b.v+'.';
     return 'La variable s’appelle '+v+' : en un seul mot, sans espace ni accent.';
   }
@@ -54582,8 +54699,13 @@ function praConseil(o, A, ligneA){
 function praConseilLigne(A){
   const v=A.map(function(t){ return t.v; });
   if(v[0]==='from' || v[0]==='import') return 'Il manque la première ligne, from random import randint : sans elle, Python ne connaît pas randint.';
-  if(v[1]==='=') return 'Il manque la ligne qui tire '+v[0]+' au hasard avec randint.';
-  if(v[0]==='print') return 'Il manque la ligne qui affiche '+(v[2]||'le nombre')+'.';
+  if(v[0]==='for') return 'Il manque la ligne for i in range(…): qui répète les lignes décalées en dessous.';
+  const w=v[0]==='⇥'?v.slice(1):v;
+  if(w[1]==='=') return 'Il manque la ligne qui tire '+w[0]+' au hasard avec randint.';
+  if(w[0]==='print'){
+    const txt=A.find(praEstTexte), nom=w.filter(function(x){ return /^nombre\d$/.test(x); })[0];
+    return 'Il manque la ligne qui affiche '+(txt?txt.v+' suivi de ':'')+(nom||'le nombre')+'.';
+  }
   return 'Il manque une ligne ici.';
 }
 /* Le relevé : [{n, l, jetons, faux:{indices}, manques:[positions], conseils:[…]}, {manque:true, conseil}] */
@@ -54592,7 +54714,7 @@ function praReleve(q, src){
   let best=null;
   praAttendus(q).forEach(function(att){
     const E=praLignesDe(att).map(function(x){ return praJetons(x.l); });
-    const al=praAligne(E, S.map(function(s){ return s.t; }), function(a,b){ return a.length===b.length && a.every(function(t,i){ return t.v===b[i].v; }); }, praCoutLigne);
+    const al=praAligne(E, S.map(function(s){ return s.t; }), praLignesEgales, praCoutLigne);
     if(!best || al.cout<best.al.cout) best={E:E, al:al};
   });
   const out=[];
@@ -54628,7 +54750,7 @@ function praReleveHTML(rel){
       x.t.forEach(function(t, i){
         if(x.manques[i]) l+='<span class="pra-manque bad" title="il manque quelque chose ici">?</span>';
         l+=esc(x.l.slice(pos, t.d));
-        const mot=t.ind?x.l.slice(t.d, t.f):x.l.slice(t.d, t.f);
+        const mot=x.l.slice(t.d, t.f);
         l+=x.faux[i]?'<span class="pra-faux bad'+(t.ind?' pra-blanc':'')+'">'+esc(mot)+'</span>':esc(mot);
         pos=t.f;
       });
@@ -54652,16 +54774,21 @@ function praMontrerReleve(q, src, titre){
 function praCacherReleve(){ const z=$('praRelu'); if(z){ z.hidden=true; z.innerHTML=''; } }
 
 /* ---- 3. L'écran ---- */
+function praPartie(q){ return PRA_FOR[q.e] || q.e==='rf'?'Des nombres au hasard, répétés : la boucle for':'Un nombre au hasard : randint'; }
 function praTitre(q){
   if(q.e==='x1') return 'Exécute ce programme <b>5 fois</b> et regarde le nombre affiché dans la console.';
-  if(q.e==='r') return PRA_LISTE.titre;
+  if(PRA_LISTES[q.e]) return PRA_LISTES[q.e].titre;
   if(q.e==='m50') return 'Modifie le programme pour qu’il affiche des nombres <b>entre 50 et 59</b>. Puis teste-le en l’exécutant <b>5 fois</b>, et vérifie.';
-  return 'Modifie le programme pour qu’il range aussi un <b>deuxième nombre, entre 10 et 20</b>, dans la variable <code class="inline">nombre2</code>, et qu’il affiche ce nombre. Exécute-le <b>au moins une fois</b>, puis vérifie.';
+  if(q.e==='n2') return 'Modifie le programme pour qu’il range aussi un <b>deuxième nombre, entre 10 et 20</b>, dans la variable <code class="inline">nombre2</code>, et qu’il affiche <b>« '+PRA_PH1+' … »</b> puis <b>« '+PRA_PH2+' … »</b>. Des lignes te sont proposées sous le programme : clique sur celles qui conviennent. Exécute-le <b>au moins une fois</b>, puis vérifie.';
+  if(q.e==='f5') return 'Ce programme utilise une <b>boucle for</b>. Exécute-le et compte les nombres affichés dans la console.';
+  const c=PRA_FOR[q.e];
+  return 'Modifie le programme pour qu’il affiche <b>'+c.N+' nombres au hasard entre '+c.lo+' et '+c.hi+'</b>. Exécute-le <b>au moins une fois</b>, puis vérifie.';
 }
+function praBase(q){ return q.e==='n2'?PRA_MODELE_50:(q.e==='m50'?PRA_PROG1:PRA_PROG_F); }
 function praProgDe(q){
   if(q.e==='x1' || q.e==='r') return PRA_PROG1;
-  if(q.e==='m50') return q.prog!=null?q.prog:PRA_PROG1;
-  return q.prog!=null?q.prog:(q.base||PRA_MODELE_50);
+  if(q.e==='f5' || q.e==='rf') return PRA_PROG_F;
+  return q.prog!=null?q.prog:(q.base||praBase(q));
 }
 function praCompteTexte(q){
   const k=PRA_EXEC[q.e]; if(!k) return '';
@@ -54669,32 +54796,50 @@ function praCompteTexte(q){
 }
 function praIndiceTexte(q){
   if(q.e==='x1') return 'Clique sur « ▶ Exécuter le programme » : le nombre tiré s’affiche dans la console. Recommence jusqu’à 5 exécutions, et regarde si le nombre change.';
-  if(q.e==='r') return PRA_LISTE.indice;
+  if(q.e==='f5') return 'Clique sur « ▶ Exécuter le programme » une fois, puis compte les nombres affichés : la ligne for les a fait tirer et afficher.';
+  if(PRA_LISTES[q.e]) return PRA_LISTES[q.e].indice;
   return '';
+}
+function praBanqueHTML(q){
+  return '<p class="py-label">Des lignes possibles — clique sur une ligne pour l’ajouter sous celle où est ton curseur</p><div class="pra-banque" id="praBanque">'
+    +q.banque.map(function(i){ return '<button type="button" class="pra-ligne-prop" data-i="'+i+'" onclick="praAjouterLigne('+i+')"><code>'+esc(PRA_BANQUE[i])+'</code></button>'; }).join('')+'</div>';
+}
+/* La ligne cliquée s'insère sous la ligne du curseur (en fin de programme si la case n'a jamais eu le curseur). */
+function praAjouterLigne(i){
+  if(test.locked) return;
+  const ta=$('pra-prog'), l=PRA_BANQUE[i]; if(!ta || l==null) return;
+  const v=ta.value, a=ta.selectionStart==null?v.length:ta.selectionStart, fin=v.indexOf('\n', a), p=fin<0?v.length:fin;
+  const avant=v.slice(0,p), ins=(avant && !/\n$/.test(avant)?'\n':'')+l;
+  ta.value=avant+ins+v.slice(p);
+  ta.selectionStart=ta.selectionEnd=p+ins.length;
+  try{ ta.focus(); }catch(e){}
+  praSaisie();
 }
 async function startPRA(){ const qs=praBuildQuestions(); if(!pzDemarrer('pra', qs, praCases)) return; show('pra'); renderPRA(); }
 let _praSaveTimer=null;
 function renderPRA(){
   const q=test.questions[test.idx]; test.locked=false;
   pzEntete('pra');
-  /* n2 part du programme du m50 : celui de l'élève s'il était juste, le modèle sinon */
-  if(q.e==='n2' && q.base==null){
-    const p=test.questions.find(function(x){ return x.e==='m50'; });
-    q.base=(p && p.ok && p.prog && praDiag50(p.prog).ok)?String(p.prog).replace(/\s+$/,''):PRA_MODELE_50;
+  /* un programme modifié part de celui de la question d'avant : celui de l'élève s'il était juste, le modèle sinon */
+  if(PRA_DEPUIS[q.e] && q.base==null){
+    const p=test.questions.find(function(x){ return x.e===PRA_DEPUIS[q.e]; });
+    q.base=(p && p.ok && p.prog && praDiag(p, p.prog).ok)?String(p.prog).replace(/\s+$/,''):(q.e==='n2'?PRA_MODELE_50:praAttendus(p||{e:PRA_DEPUIS[q.e]})[0]);
   }
-  const edit=praEditable(q), src=praProgDe(q);
-  $('praInstr').innerHTML='<b>Un nombre au hasard : randint</b>';
+  if(q.e==='f20' && q.base==null) q.base=PRA_PROG_F;
+  const edit=praEditable(q), src=praProgDe(q), LI=PRA_LISTES[q.e];
+  $('praInstr').innerHTML='<b>'+praPartie(q)+'</b>';
   let h='<div class="py-cell"><div class="pyn-etape" id="praEtape"><div class="pyn-titre">✏️ '+praTitre(q)+'</div>'
     +'<p class="py-label">'+(edit?'Ton programme':'Le programme')+'</p>';
-  if(q.e==='r') h+=pcmListeHTML(src, PRA_LISTE.lignes);
+  if(LI) h+=pcmListeHTML(src, LI.lignes);
   else h+='<textarea id="pra-prog" class="pyp-edit pts-case" rows="'+(q.e==='n2'?6:4)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="'+(edit?'ton programme Python':'le programme Python à exécuter')+'"'+(edit?'':' readonly')+'></textarea>';
+  if(q.e==='n2') h+=praBanqueHTML(q);
   h+='<div class="pra-relu" id="praRelu" hidden></div>'
     +'<div class="py-runrow"><button class="btn btn-ghost" id="praRun" type="button" onclick="praExecuter()">▶ Exécuter '+(edit?'mon programme':'le programme')+'</button>'
     +'<span class="pra-compte" id="praCompte">'+praCompteTexte(q)+'</span></div>'
     +'<p class="py-label">La console</p><pre class="py-console" id="praConsole"></pre>';
-  if(q.e==='r') h+='<p class="py-label">Ta réponse</p>'
-    +'<select class="py-sel pz-choix pts-case" id="pra-choix" aria-label="'+esc(PRA_LISTE.aria)+'"><option value="" selected disabled>Choisis la bonne phrase…</option>'
-    +q.perm.map(function(i){ return '<option value="'+i+'">'+esc(PRA_LISTE.choix[i])+'</option>'; }).join('')+'</select>';
+  if(LI) h+='<p class="py-label">Ta réponse</p>'
+    +'<select class="py-sel pz-choix pts-case" id="pra-choix" aria-label="'+esc(LI.aria)+'"><option value="" selected disabled>Choisis la bonne phrase…</option>'
+    +q.perm.map(function(i){ return '<option value="'+i+'">'+esc(LI.choix[i])+'</option>'; }).join('')+'</select>';
   h+='<div class="pcm-indice" id="praIndice" hidden></div>';
   h+='</div><div id="praModele"></div></div>';
   $('praHost').innerHTML=h;
@@ -54775,11 +54920,19 @@ function praExecuter(){
   if(!test.locked){ q.n=(q.n||0)+1; clearTimeout(_praSaveTimer); _praSaveTimer=setTimeout(autoSave,1000); }
   const k=$('praCompte'); if(k) k.innerHTML=praCompteTexte(q);
 }
+const PRA_BRAVO={x1:'Le nombre change à chaque exécution : c’est randint qui le tire au hasard.',
+  m50:'Ton programme affiche des nombres entre 50 et 59.', n2:'Ton programme tire et affiche deux nombres au hasard, chacun avec sa phrase.',
+  f5:'Une seule exécution a affiché 5 nombres au hasard : la boucle for a répété 5 fois le tirage et l’affichage.',
+  f20:'Ton programme affiche 20 nombres au hasard entre 1 et 9.', f100:'Ton programme affiche 100 nombres au hasard entre 1 et 9 : il suffit de changer un nombre pour en tirer autant qu’on veut.',
+  f10:'Ton programme affiche 10 nombres au hasard entre 20 et 30.'};
+const PRA_QUOI={x1:'exécuter 5 fois le programme qui tire nombre1 entre 1 et 9', r:'ce que fait randint(1, 9)', m50:'modifier le programme pour afficher des nombres entre 50 et 59',
+  n2:'ajouter nombre2, entre 10 et 20, et afficher « '+PRA_PH1+' » puis « '+PRA_PH2+' »', f5:'exécuter le programme de la boucle for', rf:'ce que fait la ligne for i in range(5):',
+  f20:'20 nombres au hasard entre 1 et 9', f100:'100 nombres au hasard entre 1 et 9', f10:'10 nombres au hasard entre 20 et 30'};
 function checkPRA(live){
   if(live) return;            /* pas de correction au fil de la frappe — déclaré dans tests/profils.js */
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
-  const fb=$('praFeedback'), L=q.e==='r', edit=praEditable(q), besoin=PRA_EXEC[q.e];
+  const fb=$('praFeedback'), LI=PRA_LISTES[q.e], L=!!LI, edit=praEditable(q), besoin=PRA_EXEC[q.e];
   const ec=L?$('pra-choix'):$('pra-prog'); if(!ec) return;
   ec.classList.remove('ok','bad','sol');
   praCacherIndice(); praCacherReleve();
@@ -54798,7 +54951,7 @@ function checkPRA(live){
     }
   } else {
     if(q.n>0 && q.n<besoin){ fb.textContent='Continue : exécute encore le programme '+(besoin-q.n)+' fois, puis vérifie.'; fb.className='mp-feedback'; return; }
-    d=q.n>=besoin?{ok:true, dits:[]}:{ok:false, vide:false, dits:['Exécute d’abord le programme 5 fois : clique 5 fois sur « ▶ Exécuter le programme ».']};
+    d=q.n>=besoin?{ok:true, dits:[]}:{ok:false, vide:false, dits:[besoin>1?'Exécute d’abord le programme '+besoin+' fois : clique '+besoin+' fois sur « ▶ Exécuter le programme ».':'Exécute d’abord le programme : clique sur « ▶ Exécuter le programme ».']};
   }
   if(!d.ok && isSoutien()){
     if(edit){ if(!d.vide) praMontrerReleve(q, ec.value); }
@@ -54811,17 +54964,18 @@ function checkPRA(live){
   }
   test.locked=true;
   if(L) ec.disabled=true; else ec.readOnly=true;
+  const bq=$('praBanque'); if(bq) bq.querySelectorAll('button').forEach(function(b){ b.disabled=true; });
   q.ok=d.ok;
+  const M=edit?praAttendus(q)[0]:'';
   if(d.ok){
     ec.classList.add('ok'); test.score+=1;
-    fb.textContent=pick(['Bravo !','Exact !','Parfait !'])+' '+(L?PRA_LISTE.bravo:(q.e==='x1'?'Le nombre change à chaque exécution : c’est randint qui le tire au hasard.':(q.e==='m50'?'Ton programme affiche des nombres entre 50 et 59.':'Ton programme tire et affiche deux nombres au hasard.')));
+    fb.textContent=pick(['Bravo !','Exact !','Parfait !'])+' '+(L?LI.bravo:PRA_BRAVO[q.e]);
     fb.className='mp-feedback good';
   } else if(L){
     ec.classList.add('bad');
-    ec.insertAdjacentHTML('afterend','<p class="mf-cor pz-cor">'+esc(PRA_LISTE.choix[0])+'</p>');
-    fb.textContent='Ce n’est pas la bonne phrase : elle est écrite en vert sous la liste. '+PRA_LISTE.bravo; fb.className='mp-feedback bad';
+    ec.insertAdjacentHTML('afterend','<p class="mf-cor pz-cor">'+esc(LI.choix[0])+'</p>');
+    fb.textContent='Ce n’est pas la bonne phrase : elle est écrite en vert sous la liste. '+LI.bravo; fb.className='mp-feedback bad';
   } else if(edit){
-    const M=q.e==='m50'?PRA_MODELE_50:praAttendus(q)[0];
     if(d.vide){ ec.value=M; ec.classList.add('sol'); fb.textContent='Tu n’avais rien écrit — la correction a écrit en vert un programme qui convient.'; }
     else {
       const rouge=praMontrerReleve(q, ec.value);
@@ -54831,13 +54985,12 @@ function checkPRA(live){
     fb.className='mp-feedback bad';
   } else {
     ec.classList.add('bad');
-    fb.textContent='Le programme n’a pas été exécuté 5 fois.'; fb.className='mp-feedback bad';
+    fb.textContent=besoin>1?'Le programme n’a pas été exécuté '+besoin+' fois.':'Le programme n’a pas été exécuté.'; fb.className='mp-feedback bad';
   }
   $('praLiveScore').textContent=test.score;
-  const quoi={x1:'exécuter 5 fois le programme qui tire nombre1 entre 1 et 9', m50:'modifier le programme pour afficher des nombres entre 50 et 59', n2:'ajouter nombre2, entre 10 et 20, et l’afficher', r:'ce que fait randint(1, 9)'}[q.e];
-  test.answers.push({...(ptsExo()||{}), correct:d.ok, q:quoi,
-    answer:L?PRA_LISTE.choix[0]:(edit?(q.e==='m50'?PRA_MODELE_50:praAttendus(q)[0]).replace(/\n+/g,' ⏎ '):'le programme exécuté 5 fois'),
-    given:L?(PRA_LISTE.choix[+q.choix]||'?'):(edit?(ec.value.trim()?ec.value.replace(/\n+/g,' ⏎ '):'(vide)'):('exécuté '+q.n+' fois'))});
+  test.answers.push({...(ptsExo()||{}), correct:d.ok, q:PRA_QUOI[q.e],
+    answer:L?LI.choix[0]:(edit?M.replace(/\n+/g,' ⏎ '):(besoin>1?'le programme exécuté '+besoin+' fois':'le programme exécuté')),
+    given:L?(LI.choix[+q.choix]||'?'):(edit?(ec.value.trim()?ec.value.replace(/\n+/g,' ⏎ '):'(vide)'):('exécuté '+q.n+' fois'))});
   const last=test.idx===test.questions.length-1;
   pzActions('pra', '<button class="btn btn-primary" id="praNext" type="button" onclick="nextPRA()">'+(last?'Voir mes résultats':'Question suivante')+'</button>');
   const nb=$('praNext'); if(nb) nb.focus();
@@ -54845,17 +54998,18 @@ function checkPRA(live){
 function nextPRA(){ pzSuivant(renderPRA); }
 function ctxPra(q){
   const ta=$('pra-prog');
-  let c='Exercice Python (Seconde, sous-thème if … else) sur randint, en quatre questions. Programme de départ :\n'+PRA_PROG1+'\n';
-  c+='1) l’exécuter 5 fois ; 2) dire ce que fait randint(1, 9) (une liste de phrases) ; 3) le modifier pour qu’il affiche des nombres entre 50 et 59, puis l’exécuter 5 fois ; 4) lui ajouter un deuxième nombre entre 10 et 20 dans la variable nombre2, l’afficher, et l’exécuter au moins une fois.\n';
+  let c='Exercice Python (Seconde, sous-thème if … else) sur randint puis la boucle for, en neuf questions. Programme de départ :\n'+PRA_PROG1+'\n';
+  c+='1) l’exécuter 5 fois ; 2) dire ce que fait randint(1, 9) (une liste de phrases) ; 3) le modifier pour qu’il affiche des nombres entre 50 et 59, puis l’exécuter 5 fois ; 4) lui ajouter un deuxième nombre entre 10 et 20 dans la variable nombre2, et afficher « '+PRA_PH1+' » suivi de nombre1 puis « '+PRA_PH2+' » suivi de nombre2 (des lignes, justes ou fausses, lui sont proposées à cliquer) ; ';
+  c+='5) exécuter ce programme à boucle :\n'+PRA_PROG_F+'\n6) dire ce que fait la ligne for (une liste de phrases) ; 7) le modifier pour 20 nombres entre 1 et 9 ; 8) pour 100 nombres entre 1 et 9 ; 9) pour 10 nombres entre 20 et 30 — toujours des nombres au hasard.\n';
   c+='Question en cours : '+String(praTitre(q)).replace(/<[^>]+>/g,'')+'\n';
-  if(q.e==='r') c+='Il choisit une phrase dans une liste. Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+PRA_LISTE.choix[0]+'\n';
+  if(PRA_LISTES[q.e]) c+='Il choisit une phrase dans une liste. Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+PRA_LISTES[q.e].choix[0]+'\n';
   if(praEditable(q)){
     const src=(ta&&ta.value)||q.prog||'';
     c+='Son programme :\n'+(src.trim()?src:'(vide)')+'\n';
     let d=null; try{ d=praDiag(q, src); }catch(e){}
     if(d) c+=d.ok?'Son programme convient. ':('Ce que la page a relevé : '+d.dits.join(' ')+' ');
   }
-  c+='Aide-le à trouver lui-même : randint(a, b) tire au hasard un entier de a à b, a et b compris (après from random import randint) ; nombre1 = randint(…) range ce nombre dans la variable nombre1 ; print(nombre1) l’affiche, sans guillemets. N’écris jamais le programme complet à sa place.';
+  c+='Aide-le à trouver lui-même : randint(a, b) tire au hasard un entier de a à b, a et b compris (après from random import randint) ; nombre1 = randint(…) range ce nombre dans la variable nombre1 ; print("texte", nombre1) affiche le texte puis le nombre ; for i in range(N): répète N fois les lignes décalées de 4 espaces en dessous. N’écris jamais le programme complet à sa place.';
   return {nombre:'', contexte:c};
 }
 
@@ -111192,10 +111346,10 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
 })();
 </script>
 <script id="joyeux-noel">
-/* « Joyeux Noël, <prénom> ! » (demande de Turquet, décembre 2026) : une fois
+/* « Bientôt les vacances, <prénom> ! » (demande de Turquet, décembre 2026 ; d’abord « Joyeux Noël ») : une fois
    l'élève entré avec son code (currentEleve), une bannière rouge traverse
-   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
-   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent — sauf
+   l'écran d'un exercice, où elle se cache —, et recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
    la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
    coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
 (function(){
@@ -111210,7 +111364,9 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
     +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
     +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
     +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
-    +'@media print{#joyeuxNoel{display:none}}';
+    +'@media print{#joyeuxNoel{display:none}}'
+    /* sur l'écran d'un exercice, rien ne défile : plein-ecran (Seconde, Première), ecran-exo (Terminale), posées par show() */
+    +'body.plein-ecran #joyeuxNoel,body.ecran-exo #joyeuxNoel{display:none}';
   document.head.appendChild(st);
   let prenomAffiche=null;
   function tenir(){
@@ -111220,7 +111376,7 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
     if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
     if(el&&prenomAffiche===prenom) return;
     if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
-    el.firstChild.textContent='🎄 Joyeux Noël, '+prenom+' ! 🎄';
+    el.firstChild.textContent='🎄 Bientôt les vacances, '+prenom+' ! 🎄';
     prenomAffiche=prenom;
   }
   setInterval(tenir,1000); tenir();

@@ -2205,6 +2205,12 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-page .dmcp-pnum{position:absolute;left:6px;top:6px;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 7px;font-weight:800;font-size:.85rem}
 .dmcp-marque{fill:none;stroke:#d0021b;stroke-width:3;vector-effect:non-scaling-stroke}
 .dmcp-marque.flash{stroke-width:6}
+.dmcp-suite{fill:none;stroke:#f08a00;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
+.dmcp-suite.flash{stroke-width:6}
+.dmcp-cite{font-weight:800;color:#d0021b;white-space:nowrap}
+.dmcp-csq{color:#b05f00;font-weight:700}
+.dmcp-legende{font-size:.85rem;margin:6px 0 0}
+.dmcp-legende .r{color:#d0021b;font-weight:800}.dmcp-legende .o{color:#c06a00;font-weight:800}
 .dmcp-num circle{fill:#d0021b}
 .dmcp-num text{fill:#fff;font-weight:800;font-family:'Nunito',sans-serif;text-anchor:middle;dominant-baseline:central}
 .dmcp-liste{list-style:none;margin:8px 0 0;padding:0}
@@ -5705,7 +5711,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=620;
+const APP_VERSION=625;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8350,7 +8356,8 @@ function dmcpResultatHTML(d, pages){
   const item=function(m){
     const n=num.get(m);
     return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
-      +(m.question?' — question '+esc(m.question):'')+'</span> : '+esc(m.commentaire)+'</span></li>';
+      +(m.question?' — question '+esc(m.question):'')+'</span>'+(m.cite?' <span class="dmcp-cite">« '+esc(m.cite)+' »</span>':'')+' : '+esc(m.commentaire)
+      +(m.page && m.suites && m.suites.length?' <span class="dmcp-csq">(entouré en orange : ce qui en découle sur les lignes suivantes)</span>':'')+'</span></li>';
   };
   pages.forEach(function(p, k){
     const M=R.filter(function(m){ return m.page===k+1; });
@@ -8362,11 +8369,16 @@ function dmcpResultatHTML(d, pages){
       svg+=m.forme==='souligner'
         ? '<path class="dmcp-marque" data-dmcp-n="'+n+'" d="M'+m.x+' '+(m.y+m.h)+' h'+m.l+'"/>'
         : '<rect class="dmcp-marque" data-dmcp-n="'+n+'" x="'+m.x+'" y="'+m.y+'" width="'+m.l+'" height="'+m.h+'" rx="'+ep+'"/>';
+      (m.suites||[]).forEach(function(t){
+        svg+='<rect class="dmcp-suite" data-dmcp-n="'+n+'" x="'+t.x+'" y="'+t.y+'" width="'+t.l+'" height="'+t.h+'" rx="'+ep+'"/>';
+      });
       const cx=Math.max(r, m.x-r-2), cy=Math.max(r, Math.min(p.h-r, m.y+Math.min(m.h, 2*r)/2));
       svg+='<g class="dmcp-num"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><text x="'+cx+'" y="'+cy+'" font-size="'+Math.round(r*1.2)+'">'+n+'</text></g>';
     });
     svg+='</svg>';
     h+='<div class="dmcp-page" id="dmcpPage'+(k+1)+'"><img src="'+p.url+'" alt="page '+(k+1)+' de ta copie, relue">'+svg+'<span class="dmcp-pnum">Page '+(k+1)+'</span></div>'
+      +(M.some(function(m){ return m.suites && m.suites.length; })
+        ? '<p class="dmcp-legende"><span class="r">En rouge</span> : l’erreur elle-même. <span class="o">En orange</span> : ce qu’elle a entraîné sur les lignes suivantes — faux seulement à cause d’elle.</p>' : '')
       +'<ol class="dmcp-liste">'+M.map(item).join('')+'</ol>';
   });
   const S=R.filter(function(m){ return !m.page; });
@@ -8379,7 +8391,9 @@ function dmcpResultatHTML(d, pages){
 function dmcpMontrer(n){
   const m=document.querySelector('#dmcpResultat .dmcp-marque[data-dmcp-n="'+n+'"]'); if(!m) return;
   const pg=m.closest('.dmcp-page'); if(pg && pg.scrollIntoView) pg.scrollIntoView({behavior:'smooth', block:'center'});
-  m.classList.add('flash'); setTimeout(function(){ m.classList.remove('flash'); }, 1400);
+  const T=document.querySelectorAll('#dmcpResultat [data-dmcp-n="'+n+'"].dmcp-marque, #dmcpResultat [data-dmcp-n="'+n+'"].dmcp-suite');
+  T.forEach(function(e){ e.classList.add('flash'); });
+  setTimeout(function(){ T.forEach(function(e){ e.classList.remove('flash'); }); }, 1400);
 }
 
 /* ---------- Le PDF de l'énoncé papier ----------
@@ -22359,7 +22373,13 @@ function lnfGraphSVG(q){
    Chaque case se juge SEULE et se peint seule : bleue si elle est juste,
    rouge sinon. Une fraction se juge d'abord en entier (1/(x − 3) comme
    −1/(−x + 3)), sinon numérateur et dénominateur chacun contre le sien. */
-const LNF_DER=['lnf-n1','lnf-dn1','lnf-c1','lnf-s1','lnf-s2','lnf-s3','lnf-s4','lnf-s5','lnf-s6','lnf-s7'];
+/* PUIS LA PRÉSENTATION DE LA FICHE « présentation f′(x) », comme le 9.1.5
+   (Turquet, décembre 2026 : « fais pareil pour le 9.1.1 ») : f(x) en tête,
+   une flèche de ln(ax + b) vers □/□ et de cx + d vers □ (c, avec son signe) ;
+   puis au même dénominateur, où la dérivée de ln se recopie toute seule
+   (lnf-s1, lnf-s2 : miroirs de lnf-n1, lnf-dn1, LNF_MIR). */
+const LNF_MIR={'lnf-s1':'lnf-n1','lnf-s2':'lnf-dn1'};
+const LNF_DER=['lnf-n1','lnf-dn1','lnf-c1','lnf-s1','lnf-s2','lnf-s4','lnf-s5','lnf-s6','lnf-s7'];
 /* le numérateur développé : a − x − ab ; réduit : −x + xs */
 function lnfDevPlain(A){ return numFmt(A.a)+' − x'+txB(-A.a*A.b); }
 /* une écriture sans parenthèse, sans produit : une somme de termes */
@@ -22379,15 +22399,14 @@ function lnfDerVerdicts(q){
     V[n]=eqF(fn,aa); V[d]=eqF(fd,u); };
   frac('lnf-n1','lnf-dn1');                     /* (ln(ax + b))′ = □/□ */
   V['lnf-c1']=eqF(C('lnf-c1'),cc);              /* (cx + d)′ = □ */
-  frac('lnf-s1','lnf-s2');                      /* f′(x) = □/□ □ */
-  V['lnf-s3']=eqF(C('lnf-s3'),cc);
   V['lnf-s4']=eqF(C('lnf-s4'),u);               /* c × (□) / 1 × (□) */
   V['lnf-s5']=eqF(C('lnf-s5'),u);
   V['lnf-s6']=eqF(C('lnf-s6'),nn) && lnfSansParenthese(R('lnf-s6'));   /* développé */
   V['lnf-s7']=eqF(C('lnf-s7'),nn) && lnfReduite(R('lnf-s7'));          /* réduit */
-  const U=lnfUPlain(A), as=numFmt(A.a), cs=(A.c>0?'+':'')+numFmt(A.c);
-  const sol={'lnf-n1':as,'lnf-dn1':U,'lnf-c1':numFmt(A.c),'lnf-s1':as,'lnf-s2':U,'lnf-s3':cs,
+  const U=lnfUPlain(A), as=numFmt(A.a);
+  const sol={'lnf-n1':as,'lnf-dn1':U,'lnf-c1':numFmt(A.c),
     'lnf-s4':U,'lnf-s5':U,'lnf-s6':lnfDevPlain(A),'lnf-s7':lnfNPlain(A)};
+  Object.keys(LNF_MIR).forEach(id=>{ V[id]=V[LNF_MIR[id]]; sol[id]=sol[LNF_MIR[id]]; });
   return {verdicts:V, groups:{}, sol:sol};
 }
 function lnfCases(q){
@@ -22408,18 +22427,28 @@ function lnfFormHTML(q){
   const cap=t=>'<span class="dexp-hint lnf-cap">← '+t+'</span>';
   let h='';
   /* ---- 1. la dérivée, comme la fiche « ln dérivée » ---- */
+  const mir=id=>'<math-field class="dexp-mf dq-mirror" id="'+id+'" read-only tabindex="-1" aria-label="recopié automatiquement"></math-field>';
+  const g=(c,cls,st)=>'<span class="lnf-gc'+(cls?' '+cls:'')+'"'+(st?' style="'+st+'"':'')+'>'+c+'</span>';
+  const lab=t=>g('<span class="eq">'+t+'</span>','lnf-lab');
+  const sO='<span class="op">'+(A.c>0?'+':'−')+'</span>', sp2='grid-column:3 / span 2';
   h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+fr(lnfNHtml(A),U)+' :</p>'
     +'<div class="dexp-formula">'+mlTex("\\left(\\ln u\\right)'=\\frac{u'}{u}", '(ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">(ln('+U+'))′ =</span>'+fr(bm('lnf-n1','','numérateur : la dérivée de '+lnfUPlain(A)),bm('lnf-dn1','','dénominateur'))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">('+lin+')′ =</span>'+bm('lnf-c1','dexp-mf-slim','dérivée de '+lin.replace(/<[^>]*>/g,''))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(bm('lnf-s1','','numérateur'),bm('lnf-s2','','dénominateur'))
-      +bm('lnf-s3','dexp-mf-slim','le nombre avec son signe')+'</div>'
-    +'<p class="tvi-instr lnf-instr">On met au <b>même dénominateur</b> :</p>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(numFmt(A.a),U)
-      +'<span class="op">'+(A.c>0?'+':'−')+'</span>'
-      +fr('<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s4','','facteur du numérateur')+PC(')')+'</span>','<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s5','','facteur du dénominateur')+PC(')')+'</span>')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s6','dexp-mf-wide','numérateur développé'),U)+cap('développe le numérateur')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s7','dexp-mf-wide','numérateur réduit'),U)+cap('réduis le numérateur')+'</div>';
+    +'<div class="lnf-sch lncd-sch" data-fl=\'[["lnf-fa","lnf-ga"],["lnf-fb","lnf-gb"]]\'>'
+    +'<svg class="lnf-svg" aria-hidden="true" focusable="false"></svg><div class="lncd-grille">'
+    /* f(x) = ln(ax + b)  cx + d */
+    +g('<span class="eq"><i>f</i>(<i>x</i>) =</span>','lnf-lab lncd-r0')+g('<span id="lnf-fa" class="lncd-cible">ln('+U+')</span>','lncd-r0')
+      +g('<span id="lnf-fb" class="lncd-cible">'+(A.c>0?'+ ':'')+lin+'</span>','lncd-r0',sp2)+g('','lncd-r0')
+    /* f′(x) = □/□  □ */
+    +lab(fp+' =')+g('<span id="lnf-ga" class="lncd-cible">'+fr(bm('lnf-n1','','numérateur : la dérivée de '+lnfUPlain(A)),bm('lnf-dn1','','dénominateur'))+'</span>')
+      +g('<span id="lnf-gb" class="lncd-cible">'+bm('lnf-c1','dexp-mf-slim','dérivée de '+lin.replace(/<[^>]*>/g,'')+', le nombre avec son signe')+'</span>','',sp2)+g('')
+    /* même dénominateur */
+    +lab(fp+' =')+g(fr(mir('lnf-s1'),mir('lnf-s2')))+g(sO)
+      +g(fr('<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s4','','facteur du numérateur')+PC(')')+'</span>','<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s5','','facteur du dénominateur')+PC(')')+'</span>'))
+      +g(cap('même dénominateur '+U))
+    /* développé, puis réduit */
+    +lab(fp+' =')+g(fr(bm('lnf-s6','dexp-mf-wide','numérateur développé'),U),'lncd-fin')+g(cap('développe le numérateur'))
+    +lab(fp+' =')+g(fr(bm('lnf-s7','dexp-mf-wide','numérateur réduit'),U),'lncd-fin')+g(cap('réduis le numérateur'))
+    +'</div></div>';
   /* ---- 2. le tableau (le 4.4.2) ---- */
   const T=lnfTab(q);
   h+='<p class="tx-part">2. Étudie les variations de <i>f</i> sur <i>I</i> = '+lnfDomHtml(A)+' — complète le tableau :</p>'
@@ -22525,9 +22554,10 @@ function renderLNF(){
   ['efTable','ecForm','afpHost','asgForm','sdqHost','ecvForm','lnqForm','lnpForm'].forEach(id=>{ const h=$(id); if(h) h.innerHTML=''; });
   $('lnfForm').innerHTML=LQ?lncFormHTML(q):lnfFormHTML(q);
   if(window.mlDexp) window.mlDexp.upgrade($('lnfForm'));
-  if(LQ){   /* la même case en dessous se remplit toute seule */
-    Object.keys(LNC_MIR).forEach(id=>{ const m=$(id); if(m) m.readOnly=true; });
-    ['lnc-n1','lnc-dn1','lnc-h1'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ lncMiroirs(); lnfTrace(); }); });
+  {   /* la même case en dessous se remplit toute seule (9.1.5, puis 9.1.1) */
+    const M=LQ?LNC_MIR:LNF_MIR;
+    Object.keys(M).forEach(id=>{ const m=$(id); if(m) m.readOnly=true; });
+    Array.from(new Set(Object.values(M))).forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ lncMiroirs(); lnfTrace(); }); });
   }
   setTimeout(efArrowChange,0);
   lnfSuivre();
@@ -22543,7 +22573,7 @@ function checkLNF(live){
   if(test.locked && !live) return;
   const LQ=(test.kind==='lnc');
   const q=test.questions[test.idx], cases=LQ?lncCases(q):lnfCases(q);
-  if(LQ) lncMiroirs();   /* les cases recopiées suivent leur source avant d'être jugées */
+  lncMiroirs();   /* les cases recopiées suivent leur source avant d'être jugées (9.1.1 et 9.1.5) */
   const derV=LQ?lncDerVerdicts(q):lnfDerVerdicts(q);
   const dis=(el,on)=>{ if(el.classList.contains('dq-mirror')){ el.readOnly=true; return; } if(el.tagName==='MATH-FIELD') el.readOnly=on; else el.disabled=on; };
   let allOk=true, vides=0, anyFilled=false;
@@ -23524,8 +23554,9 @@ function lncGraphSVG(q){
 const LNC_MIR={'lnc-m1':'lnc-n1','lnc-m2':'lnc-dn1','lnc-m3':'lnc-n1','lnc-m4':'lnc-dn1','lnc-m5':'lnc-h1'};
 const LNC_DER=['lnc-n1','lnc-dn1','lnc-c2','lnc-m1','lnc-m2','lnc-h1','lnc-m3','lnc-q1','lnc-m4','lnc-q2','lnc-m5','lnc-u1','lnc-u2','lnc-s8'];
 function lncMiroirs(){
-  Object.keys(LNC_MIR).forEach(function(id){
-    const m=$(id), src=$(LNC_MIR[id]); if(!m||!src||!m.getValue||!src.getValue) return;
+  const M=(test.kind==='lnf')?LNF_MIR:LNC_MIR;   /* le 9.1.1 et le 9.1.5, sur le même écran */
+  Object.keys(M).forEach(function(id){
+    const m=$(id), src=$(M[id]); if(!m||!src||!m.getValue||!src.getValue) return;
     let v=''; try{ v=String(src.getValue()); }catch(e){}
     let w=''; try{ w=String(m.getValue()); }catch(e){}
     if(w!==v){ try{ m.setValue(v); }catch(e){} }
@@ -23714,7 +23745,33 @@ function lnwAX(n){ if(!n) return false; if(n.t==='v' && n.n==='x') return true; 
 /* le début d'un membre, débarrassé de ce qui ne se lit pas : f′(x), f^{\prime}(x), f'(x) → f'(x) */
 function lnwTete(m){
   return saClean(String(m==null?'':m)).replace(/\\left|\\right/g,'').replace(/\\[,;:! ]|~/g,'').replace(/\s+/g,'')
-    .replace(/\^\{\\prime\}|\^\\prime|\\prime|\^\{'\}|\^'|[′’]/g,"'").replace(/\\mathrm\{([a-z])\}/g,'$1');
+    .replace(/\^\{\\prime\}|\^\\prime|\\prime|\^\{'\}|\^'|[′’]/g,"'").replace(/\\mathrm\{([a-z])\}/g,'$1')
+    .replace(/^([uv]'?)$/,'$1(x)');   /* « u′ = 3 », « v = (ln x)² » : la tête sans (x) annonce la même chose */
+}
+/* DEUX DÉCLARATIONS SUR UNE LIGNE (9.1.9, v621) : « u′ = 3   v′(x) = ln x/x » — une photo
+   recopiée, ou l'élève qui écrit comme sur sa feuille. Le membre « 3   v′(x) » finit par
+   une tête : la ligne se coupe là, et chaque morceau se juge seul. Sans cela le membre
+   illisible rendait la ligne entière NEUTRE, et un v′ faux n'était pas rougi.
+   Rend l'indice où la tête commence dans le membre m, ou −1 : la tête est reconnue par
+   lnwCible, ce qui la précède se lit seul et ne finit pas par un opérateur, et le membre
+   entier, lui, ne se lit pas (« u′v + uv′ » ne se coupe jamais). */
+function lnwSepTete(m, A){
+  m=String(m==null?'':m);
+  if(lndLire(saClean(m),'xe')) return -1;
+  for(let k=1;k<m.length;k++){
+    if(!/[uvf]/.test(m[k]) || /[a-zA-Z\\]/.test(m[k-1])) continue;
+    const c=lnwCible(m.slice(k),A); if(!c || c.k==='vide' || c.k==='nom') continue;
+    const av=lnwAvantTete(m.slice(0,k));
+    if(!av || /(\\times|\\cdot|[-+*\/(^_{\[])$/.test(av.replace(/\s+/g,''))) continue;
+    if(lndLire(saClean(av),'xe')) return k;
+  }
+  return -1;
+}
+/* ce qui précède une seconde tête, sans les blancs ni « et », « ; », « , » qui la séparent */
+function lnwAvantTete(t){
+  let p=String(t), prev;
+  do{ prev=p; p=p.replace(/(\\q?quad|\\[,;:! ]|~|\\text\{\s*et\s*\}|\\mathrm\{et\}|[;,]|\s)+$/,'').replace(/(^|[^a-zA-Z\\])et$/,'$1'); }while(p!==prev);
+  return p.trim();
 }
 /* ce qu'un membre de tête annonce : la fonction (sur I) que les autres membres doivent valoir */
 function lnwCible(m, A){
@@ -23742,6 +23799,28 @@ function lnwCible(m, A){
 /* une ligne : { etat:'vide'|'ok'|'bad'|'neutre', cible, dernier (arbre), raison } ;
    prec : la ligne d'avant ({cible, fnDernier, ok}), pour une ligne qui commence par « = » */
 function lnwJugerLigne(lx, prec, A){
+  const brut=saClean(String(lx==null?'':lx));
+  const G=brut.split('='), segs=[]; let cur=[G[0]], deb=0;
+  for(let g=1;g<G.length;g++){
+    const k=g<G.length-1 ? lnwSepTete(G[g],A) : -1;
+    if(k<0){ cur.push(G[g]); continue; }
+    cur.push(lnwAvantTete(G[g].slice(0,k))); segs.push({mem:cur, off:deb}); cur=[G[g].slice(k)]; deb=g;
+  }
+  segs.push({mem:cur, off:deb});
+  if(segs.length<2) return lnwJugerLigne1(lx, prec, A);
+  /* chaque morceau jugé seul ; le premier suit la ligne d'avant */
+  const R=segs.map((sg,j)=>{ const r=lnwJugerLigne1(sg.mem.join('='), j===0?prec:null, A); r.lxSeg=sg.mem.join('=');
+    if(r.marque) r.marque=r.marque.map(mq=>Object.assign({},mq,{m:sg.off+mq.m, coupe:j<segs.length-1 && mq.m===sg.mem.length-1}));
+    return r; });
+  const jug=R.filter(r=>r.etat==='ok'||r.etat==='bad'||r.etat==='suite');
+  if(!jug.length) return R.every(r=>r.etat==='vide')?{etat:'vide'}:{etat:'neutre'};
+  const etat=R.some(r=>r.etat==='bad')?'bad':(R.some(r=>r.etat==='suite')?'suite':'ok');
+  const fautifs=R.filter(r=>r.etat===etat && etat!=='ok'), der=jug[jug.length-1];
+  return {etat:etat, segs:jug, cible:der.cible, dernier:der.dernier, fnDernier:der.fnDernier, termesDernier:der.termesDernier, precOk:der.etat==='ok',
+    raison:fautifs.length?fautifs[0].raison:'', lxSeg:fautifs.length?fautifs[0].lxSeg:null,
+    marque:fautifs.length && fautifs.every(r=>r.marque) ? [].concat.apply([],fautifs.map(r=>r.marque)) : null};
+}
+function lnwJugerLigne1(lx, prec, A){
   const brut=saClean(String(lx==null?'':lx));
   if(!brut.replace(/\\[,;:! ]|[\s{}]/g,'')) return {etat:'vide'};
   const M=brut.split('=').map(s=>s.trim());
@@ -23865,11 +23944,12 @@ function lnwMarquer(r, A, couleur){
   const raw=lnwValSans(mf), membres=lnwCoupe(raw,'='), P=lnwPoints(A), nz=t=>String(t).replace(/\s+/g,'');
   const plages=[];
   for(const mq of r.marque){
-    const mb=membres[mq.m]; if(!mb) return false;
+    let mb=membres[mq.m]; if(!mb) return false;
     /* le début du membre dans la case : la plage qui va de là jusqu'au bout */
     const suf=nz(raw.slice(mb.deb)), n=mf.lastOffset; let s0=-1;
     for(let a=0;a<=n;a++){ if(nz(mf.getValue(a,n,'latex-unstyled'))===suf){ s0=a; break; } }
     if(s0<0) return false;
+    if(mq.coupe){ const k=lnwSepTete(mb.t,A); if(k<0) return false; mb={t:lnwAvantTete(mb.t.slice(0,k)), deb:mb.deb}; }   /* le membre finit par la tête suivante : ne colorer que ce qui la précède */
     const T=lnwTermes(mb.t);
     let aColorer=T;
     if(mq.ref && T.length>1){
@@ -23880,10 +23960,12 @@ function lnwMarquer(r, A, couleur){
       if(!aColorer.length || aColorer.length===T.length) aColorer=[{t:mb.t, deb:0, tout:true}];
     } else aColorer=[{t:mb.t, deb:0, tout:true}];
     let c=s0;
-    for(const x of aColorer){
-      let bout=x.t.trim(); if(!x.tout) bout=bout.replace(/^\+/,'').trim();
-      const pl=lnwPlage(mf, bout, c); if(!pl) return false;
-      plages.push(pl); c=pl[1];
+    if(aColorer.length===1 && aColorer[0].tout){ const pl=lnwPlage(mf, aColorer[0].t.trim(), c); if(!pl) return false; plages.push(pl); }
+    else for(const x of T){
+      /* chaque terme DANS L'ORDRE, colorié ou non : « ln 2 » se cherche après « ln 27 », jamais dedans */
+      const pl=lnwPlage(mf, x.t.trim().replace(/^\+/,'').trim(), c); if(!pl) return false;
+      if(aColorer.indexOf(x)>=0) plages.push(pl);
+      c=pl[1];
     }
   }
   plages.forEach(pl=>{ try{ mf.applyStyle({color:couleur},{range:pl, silenceNotifications:true}); }catch(e){} });
@@ -23896,8 +23978,8 @@ function lnwLignesDe(cle){
 function lnwJugerFeuille(cle, A){
   let prec=null;
   return lnwLignesDe(cle).map(function(x){
-    const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=x.lx;
-    if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN), termesDernier:r.termesDernier||null};
+    const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=r.lxSeg||x.lx;   /* lxSeg : le morceau fautif d'une ligne à deux déclarations */
+    if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.precOk!=null?r.precOk:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN), termesDernier:r.termesDernier||null};
     return r;
   });
 }
@@ -23980,14 +24062,14 @@ function lnwExacte(n){
 }
 function lnwJugerP1(A){
   const R=lnwJugerFeuille('p1',A), ecrites=R.filter(r=>r.etat!=='vide');
-  const fini=R.some(r=>r.etat==='ok' && r.dernier && (r.cible.k==='fp' || lnwPoints(A).every(x=>lnwEgal(r.cible.fn(x),A.fp(x)))) && (A.formeSimple||lnwFormeSimple)(r.dernier));
+  const fini=R.some(r=>r.etat==='ok' && (r.segs||[r]).some(r=>r.dernier && (r.cible.k==='fp' || lnwPoints(A).every(x=>lnwEgal(r.cible.fn(x),A.fp(x)))) && (A.formeSimple||lnwFormeSimple)(r.dernier)));
   const faux=R.filter(r=>r.etat==='bad').length;
   return {R:R, vide:!ecrites.length, ok:fini && !faux, fini:fini, faux:faux};
 }
 function lnwJugerP3(A){
   const R=lnwJugerFeuille('p3',A), ecrites=R.filter(r=>r.etat!=='vide');
   const trouves=A.ex.map(e=>{ const v=A.f(e.x);
-    return R.some(r=>r.etat==='ok' && r.dernier && !lnwAX(r.dernier) && lnwExacte(r.dernier) && lnwEgal(lndEval(r.dernier,{}),v,1e-9)); });
+    return R.some(r=>r.etat==='ok' && (r.segs||[r]).some(r=>r.dernier && !lnwAX(r.dernier) && lnwExacte(r.dernier) && lnwEgal(lndEval(r.dernier,{}),v,1e-9))); });
   const faux=R.filter(r=>r.etat==='bad').length;
   return {R:R, vide:!ecrites.length, ok:trouves.every(Boolean) && !faux, trouves:trouves, faux:faux};
 }
@@ -59211,6 +59293,298 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   document.addEventListener('click', function(){ setTimeout(decorer, 0); }, true);
 })();
 </script>
+<style>
+/* la faute en rouge, ce qui en découle en orange (#faute-orange) */
+.dexp2-sheet .dexp2-line.fo-suite{border-radius:8px;padding-left:8px;border-left:4px solid #ea580c;background-color:#fff7ed}
+.dexp2-sheet .dexp2-line.fo-suite,.dexp2-sheet .dexp2-line.fo-suite math-field{color:#c2410c}
+.dexp2-sheet .dexp2-line.fo-marque{border-radius:8px;padding-left:8px;border-left:4px solid #dc2626}
+.fo-mot{margin-top:4px;font-weight:600;color:#9a3412}
+</style>
+<script id="faute-orange">
+/* LA FAUTE EN ROUGE, CE QUI EN DÉCOULE EN ORANGE — DANS TOUTE FEUILLE DE CALCUL
+   DE LA TERMINALE (demande de Turquet, décembre 2026 : « si tu veux le rouge
+   précis et l'orange partout, il faut l'ajouter exercice par exercice : fais
+   le »). Les 9.1.7 à 9.1.9 (lnwJugerLigne) et les 6.4.2, 6.4.5, 6.4.6
+   (lbrFautes) le faisaient déjà avec leur propre juge ; ce module le fait pour
+   les autres feuilles où l'élève écrit un CALCUL, sans toucher à leur juge :
+   · une chaîne d'expressions (FO_KINDS[kind].eq faux : 9.2.1 sans étape,
+     dérivées 4.1.2 et 4.1.5, 4.4.2, 5.2.5, 5.4.3) : chaque membre doit valoir
+     la cible (calculée par la page : FO_KINDS[kind].cible), en dix points ;
+   · une chaîne d'équations (eq vrai : 9.3.1, 9.3.2, 9.3.3 sans étape) : la
+     ligne est jugée par la page (classe bad), et sa SUITE se reconnaît à ses
+     solutions, calculées par balayage.
+   Une ligne fausse : ses termes (+ et − hors parenthèses, lnwTermes) qui ne
+   se retrouvent pas, en valeur, parmi ceux du membre d'avant (ou de la ligne
+   d'avant, ou de l'énoncé : FO_KINDS[kind].depart) se peignent en ROUGE dans
+   la case (applyStyle) ; s'ils y sont tous, ou aucun, le membre entier. Une
+   ligne qui continue JUSTE le calcul faux — elle vaut la valeur fausse
+   d'avant, ou a les solutions de l'équation fausse d'avant — est ORANGE
+   (fo-suite) : une seule erreur, dite une fois. La couleur ne part jamais au
+   juge : elle s'efface à la première frappe, et avant
+   toute vérification (en capture sur le document). Le dessin se pose après
+   chaque vérification (« Vérifier », « Évaluer », « Revérifier », relecture
+   par l'IA comprise : on attend que « Vérification… » soit rendu). */
+(function(){
+  const ROUGE='#dc2626', ORANGE='#ea580c';
+  const XS=[-5.3,-2.7,-1.35,-0.55,0.37,0.81,1.3,2.15,2.9,3.7,4.6,6.2,7.1,9.4];
+  const ENVS=XS.map(function(x,i){ const L=(typeof LND_ENV!=='undefined'&&LND_ENV.length)?LND_ENV[i%LND_ENV.length]:{a:2.3,b:1.7}; return Object.assign({x:x}, L); });
+  function q(){ return (typeof test!=='undefined' && test && test.questions) ? test.questions[test.idx] : null; }
+  /* LES EXERCICES : ce que vaut chaque membre (cible), ce qui précède la feuille (depart) */
+  const FO_KINDS={
+    lnd:{ eq:false, cible:function(){ const A=lndAns(q()); return function(e){ return A.ref(e); }; }, depart:function(){ return lndAns(q()).depTex; } },
+    lnr:{ eq:true, depart:function(){ return lnrAns(q()).eqTex; } },
+    lne:{ eq:true, depart:function(){ return lneAns(q()).eqTex; } },
+    lnx:{ eq:true, depart:function(){ return lnxAns(q()).depTex; } },
+    dexp:{ eq:false, cible:function(){ const c=q(); return function(e){ return polyEval(c.dcoef,e.x)*Math.exp(c.k*e.x); }; } },
+    dexpq:{ eq:false, cible:function(){ const c=q(); return function(e){ const x=e.x, v=c.a*x+c.b; return (c.k*Math.exp(c.k*x)*v - c.a*Math.exp(c.k*x))/(v*v); }; } },
+    ec:{ eq:false, cible:function(){ const A=ecAns(q()); return function(e){ return (A.dp*e.x+A.dq)*Math.exp(-e.x); }; } },
+    svr:{ eq:false, cible:function(){ const f=svrDer(svrAns(q())); return function(e){ return f(e.x); }; } },
+    ssv:{ eq:false, cible:function(){ const f=ssvDer(ssvAns(q())); return function(e){ return f(e.x); }; } },
+    /* les rédactions de la récurrence (5.2.4) et de la suite auxiliaire (5.1.4) : leur juge
+       sait quelle COMPARAISON écrite est fausse (rrFausses, « 3 ≤ 2 ») — ce morceau de phrase rougit */
+    rr:{ texte:function(t){ return rrFausses(t); } },
+    sar:{ texte:function(t){ return rrFausses(t); } }
+  };
+  window.FO_KINDS=FO_KINDS;
+  function adapt(){
+    if(typeof test==='undefined' || !test || !FO_KINDS[test.kind] || !q()) return null;
+    return FO_KINDS[test.kind];
+  }
+  /* ---- lire et calculer ---- */
+  function sans(mf){ try{ return String(mf.getValue('latex-unstyled')||''); }catch(e){ try{ return String(mf.getValue()||''); }catch(e2){ return ''; } } }
+  function lire(tex){
+    let t=saClean(String(tex||'')).replace(/\\(?:Longleftrightarrow|Leftrightarrow|iff)/g,'').trim();
+    if(!t) return null;
+    try{ return lndLire(t)||null; }catch(e){ return null; }
+  }
+  function fn(n){ return function(env){ try{ const v=lndEval(n,env); return (typeof v==='number')?v:NaN; }catch(e){ return NaN; } }; }
+  function egal(f, g){
+    let n=0;
+    for(const e of ENVS){ const a=f(e), b=g(e); if(!isFinite(a)||!isFinite(b)) continue;
+      if(Math.abs(a-b)>1e-7*(1+Math.abs(b))) return false; n++; }
+    return n>=2;
+  }
+  function oppose(f){ return function(e){ return -f(e); }; }
+  /* un membre qui NOMME ce qu'on calcule (f′(x), u(x), (…)′, Δ, S) n'est pas une valeur */
+  function nom(t){
+    const s=lnwTete(t);
+    return !s || /^[A-Za-z](_?\{?\w+\}?)?'*\(x\)$/.test(s) || /'$/.test(s) || /^\\Delta$/.test(s) || /^(S|\\mathcal\{S\})$/.test(s);
+  }
+  function membres(raw){
+    return lnwCoupe(raw,'=').map(function(m){ const n=nom(m.t)?null:lire(m.t); return { t:m.t, deb:m.deb, n:n, f:n?fn(n):null }; });
+  }
+  function termes(tex){
+    return lnwTermes(tex).map(function(x){ const n=lire(x.t); return { t:x.t, deb:x.deb, f:n?fn(n):null }; });
+  }
+  /* les solutions d'une équation g = 0, par balayage de [−15 ; 15] ; null si identité */
+  function racines(g){
+    const R=[]; let px=null, pv=null, partout=true;
+    for(let i=0;i<=1500;i++){
+      const x=-15+i*0.020011, v=g(x);
+      if(!isFinite(v)){ pv=null; continue; }
+      if(Math.abs(v)>1e-7) partout=false;
+      if(Math.abs(v)<1e-11){ if(!R.some(function(r){ return Math.abs(r-x)<0.03; })) R.push(x); }
+      else if(pv!==null && pv!==0 && (pv<0)!==(v<0)){
+        let lo=px, hi=x, vlo=pv;
+        for(let j=0;j<70;j++){ const m=(lo+hi)/2, vm=g(m); if(!isFinite(vm)) break; if((vm<0)===(vlo<0)){ lo=m; vlo=vm; } else hi=m; }
+        const m=(lo+hi)/2, vm=g(m);
+        if(isFinite(vm) && Math.abs(vm)<1e-6 && !R.some(function(r){ return Math.abs(r-m)<1e-4; })) R.push(m);
+      }
+      px=x; pv=v;
+    }
+    return partout ? null : R.sort(function(a,b){ return a-b; });
+  }
+  function memesRacines(A, B){
+    if(A===null || B===null) return A===B;
+    return A.length===B.length && A.every(function(a,i){ return Math.abs(a-B[i])<1e-4*(1+Math.abs(a)); });
+  }
+  function equation(M){
+    const V=M.filter(function(m){ return m.f; });
+    if(V.length<2) return null;
+    const l=V[0].f, r=V[V.length-1].f;
+    return function(x){ const e=Object.assign({}, ENVS[0], {x:x}); return l(e)-r(e); };
+  }
+  /* ---- peindre dans la case ---- */
+  /* le début du membre dans la case, puis chaque terme DANS L'ORDRE : « ln 2 » se cherche
+     après « ln 27 », jamais dedans. choix : les rangs des termes à rendre (null : le membre entier) */
+  function plages(mf, raw, membre, choix){
+    const nz=function(t){ return String(t).replace(/\s+/g,''); };
+    const suf=nz(raw.slice(membre.deb)), n=mf.lastOffset; let s0=-1;
+    for(let a=0;a<=n;a++){ if(nz(mf.getValue(a,n,'latex-unstyled'))===suf){ s0=a; break; } }
+    if(s0<0) return null;
+    if(!choix){ const pl=lnwPlage(mf, membre.t.trim(), s0); return pl ? [pl] : null; }
+    const T=lnwTermes(membre.t), P=[]; let c=s0;
+    for(let i=0;i<T.length;i++){
+      const pl=lnwPlage(mf, T[i].t.trim().replace(/^\+/,'').trim(), c); if(!pl) return null;
+      if(choix.indexOf(i)>=0) P.push(pl);
+      c=pl[1];
+    }
+    return P;
+  }
+  function colorer(mf, P, couleur){ P.forEach(function(pl){ try{ mf.applyStyle({color:couleur},{range:pl, silenceNotifications:true}); }catch(e){} }); }
+  /* les rangs des termes d'un membre faux absents de la référence (null : le membre entier) */
+  function aColorer(t, refs, signe){
+    const T=termes(t);
+    if(T.length<2 || !refs || !refs.length) return null;
+    const libres=refs.slice(), out=[];
+    T.forEach(function(x, i){
+      if(!x.f){ out.push(i); return; }
+      const j=libres.findIndex(function(r){ return r.f && (egal(x.f, r.f) || (signe && egal(x.f, oppose(r.f)))); });
+      if(j>=0) libres.splice(j,1); else out.push(i);
+    });
+    return (!out.length || out.length===T.length) ? null : out;
+  }
+  function termesDe(tex){ return tex ? termes(tex) : []; }
+  /* ---- une feuille ---- */
+  function lignesDe(sh){
+    return [...sh.querySelectorAll('.dexp2-line')].map(function(line){
+      const mf=line.querySelector('math-field'); if(!mf) return null;
+      const raw=sans(mf); if(!saClean(raw).replace(/\\[,;:! ]|[\s{}]/g,'')) return null;
+      return { line:line, mf:mf, raw:raw, M:membres(raw) };
+    }).filter(Boolean);
+  }
+  function decolorer(sh){
+    sh.querySelectorAll('.dexp2-line').forEach(function(line){
+      line.classList.remove('fo-suite','fo-marque');
+      const mf=line.querySelector('math-field'); if(!mf) return;
+      try{ const u=sans(mf); if(u!==mf.getValue()){ const pos=mf.position; mf.setValue(u,{silenceNotifications:true}); try{ mf.position=pos; }catch(e){} } }catch(e){}
+    });
+  }
+  function peindreExpr(sh, K){
+    const cible=K.cible ? K.cible() : null; if(!cible) return 0;
+    const depart=K.depart ? K.depart() : null;
+    let faute=null, precT=depart?termesDe(depart):null, oranges=0;
+    lignesDe(sh).forEach(function(L){
+      const V=L.M.filter(function(m){ return m.f; });
+      if(!V.length) return;
+      const ok=V.map(function(m){ return egal(m.f, cible); });
+      if(ok.every(Boolean)){ faute=null; precT=termes(V[V.length-1].t); return; }
+      const k=ok.indexOf(false);
+      const P=[];
+      let suite=!!faute && V.every(function(m, i){ return ok[i] || egal(m.f, faute); });
+      if(suite){
+        L.line.classList.remove('bad','ok'); L.line.classList.add('fo-suite'); oranges++;
+        precT=termes(V[V.length-1].t); return;
+      }
+      /* la faute : le membre k, comparé au membre d'avant (ou à la ligne d'avant, à l'énoncé) */
+      const ref=k>0 ? termes(V[k-1].t) : precT;
+      const P1=plages(L.mf, L.raw, V[k], aColorer(V[k].t, ref, false));
+      if(P1) P.push({P:P1, c:ROUGE});
+      const fk=V[k].f;
+      for(let i=k+1;i<V.length;i++){
+        if(ok[i]) continue;
+        const Pi=plages(L.mf, L.raw, V[i], null);
+        if(Pi) P.push({P:Pi, c:egal(V[i].f, fk)?ORANGE:ROUGE});
+        if(egal(V[i].f, fk)) oranges++;
+      }
+      L.line.classList.remove('ok');
+      if(P1){ L.line.classList.remove('bad'); L.line.classList.add('fo-marque'); P.forEach(function(x){ colorer(L.mf, x.P, x.c); }); }
+      else L.line.classList.add('bad');
+      faute=V[V.length-1].f;
+      precT=termes(V[V.length-1].t);
+    });
+    return oranges;
+  }
+  function peindreEq(sh, K){
+    const depart=K.depart ? K.depart() : null;
+    function propre(tex){ return saClean(String(tex||'').replace(/\\(?:Longleftrightarrow|Leftrightarrow|iff)/g,'')); }
+    function termesEq(tex){ let out=[]; lnwCoupe(propre(tex),'=').forEach(function(m){ out=out.concat(termes(m.t)); }); return out; }
+    /* les solutions de l'énoncé : une ligne que la page n'a pas jugée (son juge s'arrête
+       à la première fausse) se juge sur elles */
+    const g0=depart ? equation(membres(propre(depart))) : null, R0=g0 ? racines(g0) : undefined;
+    let faute, precT=depart?termesEq(depart):null, oranges=0, enFaute=false;
+    lignesDe(sh).forEach(function(L){
+      const g=equation(L.M), R=g ? racines(g) : undefined;
+      const jugee=L.line.classList.contains('ok') || L.line.classList.contains('bad');
+      const bad=jugee ? L.line.classList.contains('bad') : (R!==undefined && R0!==undefined && !memesRacines(R, R0));
+      if(!bad){ enFaute=false; precT=termesEq(L.raw); return; }
+      if(enFaute && R!==undefined && memesRacines(R, faute)){
+        L.line.classList.remove('bad'); L.line.classList.add('fo-suite'); oranges++;
+        precT=termesEq(L.raw); return;
+      }
+      /* la faute : les termes de la ligne absents de la ligne d'avant, au signe près
+         (un terme passe de l'autre côté) ; aucun ou tous : la ligne entière */
+      const items=[];
+      L.M.forEach(function(m){ if(m.f) termes(m.t).forEach(function(x, i){ items.push({m:m, x:x, i:i}); }); });
+      const libres=(precT||[]).slice();
+      const rouges=items.filter(function(it){
+        if(!it.x.f) return true;
+        const j=libres.findIndex(function(r){ return r.f && (egal(it.x.f, r.f) || egal(it.x.f, oppose(r.f))); });
+        if(j>=0){ libres.splice(j,1); return false; }
+        return true;
+      });
+      let P=[];
+      if(rouges.length && rouges.length<items.length){
+        L.M.forEach(function(m){
+          const rangs=rouges.filter(function(it){ return it.m===m; }).map(function(it){ return it.i; });
+          if(!rangs.length || P===null) return;
+          const pl=plages(L.mf, L.raw, m, rangs); if(pl) P=P.concat(pl); else P=null;
+        });
+      } else P=null;
+      L.line.classList.remove('ok');
+      if(P && P.length){ L.line.classList.remove('bad'); L.line.classList.add('fo-marque'); colorer(L.mf, P, ROUGE); }
+      else L.line.classList.add('bad');
+      enFaute=R!==undefined; faute=R;
+      precT=termesEq(L.raw);
+    });
+    return oranges;
+  }
+  /* une rédaction : dans chaque ligne, le plus court morceau qui porte une comparaison fausse */
+  function clair(tex){ try{ return rrClair(window.mlDexp ? window.mlDexp.toPlain(saClean(tex)) : ''); }catch(e){ return ''; } }
+  function peindreTexte(sh, K){
+    lignesDe(sh).forEach(function(L){
+      if(!K.texte(clair(L.raw)).length) return;
+      const n=L.mf.lastOffset; let best=null;
+      for(let a=0;a<n;a++) for(let e=a+1;e<=n;e++){
+        if(best && e-a>=best[1]-best[0]) break;
+        let v=''; try{ v=L.mf.getValue(a,e,'latex-unstyled'); }catch(x){ continue; }
+        if(K.texte(clair(v)).length){ best=[a,e]; break; }
+      }
+      L.line.classList.remove('ok');
+      if(best){ L.line.classList.remove('bad'); L.line.classList.add('fo-marque'); colorer(L.mf, [best], ROUGE); }
+      else L.line.classList.add('bad');
+    });
+    return 0;
+  }
+  const MOT='Ce qui est en orange découle d’une faute : le calcul continue juste à partir de ce qui est en rouge — corrige ce qui est en rouge, c’est la seule faute.';
+  function peindre(){
+    const K=adapt(); if(!K) return;
+    const scr=document.querySelector('section.screen.on'); if(!scr) return;
+    let oranges=0;
+    scr.querySelectorAll('.dexp2-sheet').forEach(function(sh){
+      if(!sh.getClientRects().length || sh.closest('.dexp-facblock')) return;
+      decolorer(sh);
+      try{ oranges+=K.texte ? peindreTexte(sh, K) : (K.eq ? peindreEq(sh, K) : peindreExpr(sh, K)); }catch(e){ console.warn('faute-orange :', e); }
+    });
+    const fb=scr.querySelector('.mp-feedback');
+    if(fb){ fb.querySelectorAll('.fo-mot').forEach(function(x){ x.remove(); });
+      if(oranges && !fb.querySelector('.ve-bilan')){ const d=document.createElement('div'); d.className='fo-mot'; d.textContent=MOT; fb.appendChild(d); } }
+    window.fauteOrangeDernier={ oranges:oranges, kind:test.kind };
+  }
+  window.fauteOrangePeindre=peindre;
+  function estVerif(b){ return !!b && /^\s*((re)?(vérifier|valider)|évaluer|réessayer)\b/i.test(b.textContent||''); }
+  function enCours(scr){ return [...scr.querySelectorAll('.mp-actions button')].some(function(b){ return b.disabled && /rification|relecture|…/i.test(b.textContent||''); }); }
+  document.addEventListener('click', function(e){
+    const t=e.target; if(!t || !t.closest) return;
+    const b=t.closest('button'); if(!estVerif(b) || !adapt()) return;
+    const scr=b.closest('section.screen'); if(!scr || !scr.classList.contains('on')) return;
+    scr.querySelectorAll('.dexp2-sheet').forEach(decolorer);      /* avant le juge : il lit la case */
+    const t0=Date.now();
+    const attendre=function(){
+      if(!scr.classList.contains('on')) return;
+      if(enCours(scr) && Date.now()-t0<90000){ setTimeout(attendre, 150); return; }
+      peindre();
+    };
+    setTimeout(attendre, 0);
+  }, true);
+  /* la couleur s'efface à la première frappe, dans toute la feuille (comme au 9.1.7) —
+     jamais au focus : la page remet elle-même le curseur dans la feuille après la vérification */
+  document.addEventListener('input', function(e){
+    const t=e.target; if(!t || !t.closest || !adapt()) return;
+    const sh=t.closest('.dexp2-sheet'); if(sh) decolorer(sh);
+  }, true);
+})();
+</script>
 <script id="sortie-reprise">
 /* « SORTIE » ET « CONTINUER OU RECOMMENCER » (demande de Turquet, novembre
    2026 : « sur tous les exercices du site, supprimer les boutons abandonner et
@@ -59611,10 +59985,10 @@ function choisirReprise(mode){
 })();
 </script>
 <script id="joyeux-noel">
-/* « Joyeux Noël, <prénom> ! » (demande de Turquet, décembre 2026) : une fois
+/* « Bientôt les vacances, <prénom> ! » (demande de Turquet, décembre 2026 ; d’abord « Joyeux Noël ») : une fois
    l'élève entré avec son code (currentEleve), une bannière rouge traverse
-   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
-   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent — sauf
+   l'écran d'un exercice, où elle se cache —, et recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
    la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
    coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
 (function(){
@@ -59629,7 +60003,9 @@ function choisirReprise(mode){
     +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
     +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
     +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
-    +'@media print{#joyeuxNoel{display:none}}';
+    +'@media print{#joyeuxNoel{display:none}}'
+    /* sur l'écran d'un exercice, rien ne défile : plein-ecran (Seconde, Première), ecran-exo (Terminale), posées par show() */
+    +'body.plein-ecran #joyeuxNoel,body.ecran-exo #joyeuxNoel{display:none}';
   document.head.appendChild(st);
   let prenomAffiche=null;
   function tenir(){
@@ -59639,7 +60015,7 @@ function choisirReprise(mode){
     if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
     if(el&&prenomAffiche===prenom) return;
     if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
-    el.firstChild.textContent='🎄 Joyeux Noël, '+prenom+' ! 🎄';
+    el.firstChild.textContent='🎄 Bientôt les vacances, '+prenom+' ! 🎄';
     prenomAffiche=prenom;
   }
   setInterval(tenir,1000); tenir();
