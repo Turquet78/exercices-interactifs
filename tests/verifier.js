@@ -4984,6 +4984,7 @@ function exercices(suite){
     pythonQcm(w, P);
     pythonCalculMental(w, P);
     pythonRandint(w, P);
+    pythonCalculSuite(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -47542,6 +47543,273 @@ function pythonRandint(w, P){
   const ref = pythonExecuter(cmd, liste.map(([src, h]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n' + src));
   const ecarts = [];
   liste.forEach(([src, h, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
+/* La suite du calcul mental (Seconde, 6.7.16 à 6.7.19) : demande de Turquet
+   (décembre 2026) — « fais le 1 avec a ; b ; c et d » : {python-calcul-trous}
+   le programme à compléter par des listes (×, −, carré, moitié), exécuté
+   avant de se valider ; {python-calcul-boucle} la boucle for, les points,
+   10 questions, la note sur 20, un programme d'une question mis en boucle ;
+   {python-calcul-erreur} quatre erreurs à trouver puis corriger ;
+   {python-calcul-predire} ce qu'affiche la console, tirages et réponse
+   donnés. Les copies voyagent par window.__pkCas : aucun antislash dans le
+   code évalué. */
+function pythonCalculSuite(w, P){
+  const nom = 'la suite du calcul mental en Python (6.7.16 à 6.7.19)';
+  if(!P.pythonCalculSuite){ ignorer(nom, 'ce niveau n\'a pas ces exercices'); return; }
+  const EX = P.pythonCalculSuite.exercices;
+  const present = evaluer(w, "typeof startPKT==='function' && typeof startPKB==='function' && typeof startPKE==='function' && typeof startPKP==='function' && typeof pkJuge==='function'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPKT / startPKB / startPKE / startPKP / pkJuge introuvables alors que tests/profils.js déclare les exercices'); return;
+  }
+  verifierEval(w, nom + ' : numérotés ' + Object.values(EX).join(', ') + ', derrière {python-randint}, dans le sous-thème 6.7, et rien d’autre ne bouge ; chacun son rappel ; aucun str(), et reponse = int(input()) dans chaque programme', `(function(){
+    const EX=${JSON.stringify(EX)}, vus=[];
+    const th=THEMES.find(function(t){ return t.num===6; }), st=th&&th.sous&&th.sous.find(function(s){ return s.num===7; });
+    const ids=Object.keys(EX);
+    if(!st) vus.push("pas de sous-thème 6.7");
+    else if(st.ids.slice(st.ids.indexOf("python-randint")+1).join(",")!==ids.join(",")) vus.push("ordre : "+st.ids.join(","));
+    ids.forEach(function(id){ if(TEST_NUM[id]!==EX[id]) vus.push(id+" numéro "+TEST_NUM[id]); if(!TESTS[id]||typeof TESTS[id].start!=="function") vus.push(id+" sans entrée TESTS"); });
+    if(TEST_NUM["python-randint"]!=="6.7.15"||TEST_NUM["python-calcul-mental"]!=="6.7.14"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
+    ["pkt","pkb","pke","pkp"].forEach(function(k){ if(!RAPPELS[k]) vus.push("pas de rappel "+k); });
+    const progs=PKT_ORDRE.map(pktModele).concat([PKB_PROG,PKB_M10,PKB_NOTE,PKB_UNE,PKP_PTS], PKE_ORDRE.map(function(b){ return PKE[b].modele; }));
+    progs.forEach(function(p){ if(/str *[(]/.test(p)) vus.push("str() : "+p.slice(0,60)); if(p.indexOf("reponse = int(input())")<0) vus.push("pas de reponse = int(input()) : "+p.slice(0,60)); });
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  /* ---- a. {python-calcul-trous} ---- */
+  verifierEval(w, '{python-calcul-trous} : quatre questions (×, −, carré, moitié) ; chaque modèle exécuté dit « Bravo ! » à la bonne réponse et écrit le bon résultat à une mauvaise ; chaque piège de chaque liste a son indice, et exécuté il ne marche pas (ou, pour la borne de b, permet b > a) ; les options sont tirées dans un ordre rangé', `(function(){
+    const vus=[], qs=pktBuildQuestions();
+    if(qs.map(function(q){ return q.e; }).join(",")!=="mul,sub,car,moi") vus.push("ordre "+qs.map(function(q){ return q.e; }).join(","));
+    qs.forEach(function(q){ PKT[q.e].trous.forEach(function(t, i){ const o=q.opts.t[i]; if(!o||o.length!==t.o.length||new Set(o).size!==t.o.length) vus.push(q.e+" liste "+i+" : ordre "+o); }); });
+    const H={mul:[[3,4],[7,9],[2,2]], sub:[[12,5],[20,9],[10,1]], car:[[5],[12],[2]], moi:[[7],[25],[50]]};
+    /* le bon résultat se calcule sur la question AFFICHÉE : une moitié doit être entière */
+    const bon=function(e, t){
+      const m=/(-?[0-9.]+) × (-?[0-9.]+) [?]|(-?[0-9.]+) - (-?[0-9.]+) [?]|(-?[0-9.]+) au carré|moitié de (-?[0-9.]+) [?]/.exec(t); if(!m) return null;
+      const v=m[1]?(+m[1])*(+m[2]):m[3]?(+m[3])-(+m[4]):m[5]?(+m[5])*(+m[5]):(+m[6])/2;
+      return (v===Math.floor(v) && v>=0)?v:null;
+    };
+    const marche=function(e, src){
+      return H[e].every(function(h){
+        let ok=true, v=null;
+        try{ pyRun(src, [], h.slice()); }catch(x){ if(x.attente) v=bon(e, x.sortie); }
+        if(v===null) return false;
+        try{ const r=pyRun(src, [String(v)], h.slice()); if(!/Bravo !/.test(r.out)) ok=false; }catch(x){ ok=false; }
+        try{ const r=pyRun(src, [String(v+1)], h.slice()); if(/Bravo/.test(r.out)||r.out.indexOf("c'était "+v+String.fromCharCode(10))<0) ok=false; }catch(x){ ok=false; }
+        return ok;
+      });
+    };
+    PKT_ORDRE.forEach(function(e){
+      const T=PKT[e].trous;
+      if(!marche(e, pktModele(e))) vus.push(e+" : le modèle ne marche pas");
+      T.forEach(function(t, i){ t.o.slice(1).forEach(function(p){
+        if(!t.d[p]) vus.push(e+" : le piège « "+p+" » n’a pas d’indice");
+        const vals=T.map(function(x){ return x.o[0]; }); vals[i]=p;
+        const src=pktProgramme(e, vals);
+        if(e==="sub" && i===0){ if(+p<=9) vus.push("la borne "+p+" ne permet pas b > a"); return; }
+        if(marche(e, src)) vus.push(e+" : le piège « "+p+" » marche");
+      }); if(!t.aide) vus.push(e+" : la liste "+i+" sans aide"); });
+    });
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, '{python-calcul-trous}, joué : une liste fausse rougit seule avec son indice, rien de verrouillé ; juste mais non exécuté, rien de compté ; exécuté jusqu’au bout, compté juste ; changer une liste efface la console et redemande l’exécution ; « Voir la correction » compte faux et écrit la correction en vert ; le soutien ne verrouille pas', `(function(){
+    const vus=[], avant=currentMode;
+    const S=function(i, v){ const e=document.getElementById("pkt-t"+i); e.value=v; e.dispatchEvent(new Event("change")); };
+    const fb=function(){ return document.getElementById("pktFeedback").textContent; };
+    const exec=function(k){ pkExecuter(); const m=/(-?[0-9]+) (?:×|-) (-?[0-9]+) [?]|(-?[0-9]+) au carré|moitié de (-?[0-9]+)/.exec(document.getElementById(k+"Console").textContent); const r=document.getElementById(k+"-rep"); if(!m||!r) return false;
+      const v=m[3]?(+m[3])*(+m[3]):m[4]?(+m[4])/2:(/×/.test(m[0])?(+m[1])*(+m[2]):(+m[1])-(+m[2])); r.value=String(v); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return /Bravo/.test(document.getElementById(k+"Console").textContent); };
+    currentMode="train"; startPKT();
+    if(!document.getElementById("scr-pkt").classList.contains("on")) vus.push("l’écran ne s’ouvre pas");
+    if(test.maxScore!==4) vus.push("barème "+test.maxScore);
+    S(0,"int"); S(1,"="); S(2,"a * b"); checkPKT();
+    const rouges=[0,1,2].filter(function(i){ return document.getElementById("pkt-t"+i).classList.contains("bad"); }).join(",");
+    if(rouges!=="1"||test.locked||!/deux signes/.test(fb())) vus.push("liste fausse : rouges "+rouges+", verrou "+test.locked+", « "+fb()+" »");
+    if(!document.getElementById("pktRenonce")) vus.push("pas de « Voir la correction »");
+    S(1,"=="); checkPKT();
+    if(test.locked||test.score!==0||!/exécute-le/.test(fb())) vus.push("juste non exécuté : « "+fb()+" »");
+    if(!exec("pkt")) vus.push("l’exécution ne dit pas Bravo : "+document.getElementById("pktConsole").textContent);
+    S(2,"reponse"); if(document.getElementById("pktConsole").textContent) vus.push("la console ne s’efface pas quand une liste change");
+    S(2,"a * b"); checkPKT();
+    if(!test.locked||test.score!==1||test.questions[0].ok!==true) vus.push("exécuté : non compté ("+test.score+")");
+    pkNext(); S(0,"9"); S(1,"a - b"); S(2,"a - b"); checkPKT(false, true);
+    if(!test.locked||test.score!==1||test.questions[1].ok!==false) vus.push("« Voir la correction » ne compte pas faux");
+    pkNext(); S(0,"a * 2"); checkPKT();
+    const c0=document.getElementById("pkt-t0");
+    if(!c0.classList.contains("bad")||document.getElementById("pkt-t1").classList.contains("bad")) vus.push("carré : la liste vide rougit, ou la fausse non");
+    currentMode="soutien"; startPKT(); S(0,"print"); S(1,"=="); S(2,"a * b"); checkPKT();
+    if(test.locked||document.getElementById("pktRenonce")||!document.getElementById("pkt-t0").classList.contains("bad")) vus.push("soutien : verrouillé, ou « Voir la correction », ou pas de rouge");
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  /* ---- b et c : les juges des programmes écrits ---- */
+  const NL = '\n';
+  const bloc = (ind, opt) => {
+    opt = opt || {};
+    const i = ' '.repeat(ind), j = ' '.repeat(ind + 4);
+    return (opt.sansTirage ? '' : i + 'a = randint(1, 10)' + NL + i + 'b = randint(1, 10)' + NL)
+      + i + 'print("Combien font", a, "×", b, "?")' + NL + i + 'reponse = int(input())' + NL
+      + i + 'if reponse == a * b :' + NL + j + 'print("Bravo !")' + NL + (opt.point === undefined ? j + 'point = point + 1' + NL : opt.point)
+      + i + 'else :' + NL + j + 'print("Non, c\'était", a * b)' + NL
+      + (opt.pts === undefined ? i + 'print("Le nombre de points est de :", point)' + NL : opt.pts);
+  };
+  const boucle = (n, opt, fin, tete) => 'from random import randint' + NL + (tete === undefined ? 'point = 0' + NL : tete) + 'for i in range(' + n + '):' + NL + bloc(4, opt) + (fin || '');
+  w.__pkCas = {
+    justes: [
+      [boucle(10), {n:10, points:true}],
+      [boucle(10).replace('reponse == a * b', 'a * b == reponse'), {n:10, points:true}],
+      [boucle(10, {}, 'print("Ta note sur 20 :", point * 2)'), {n:10, points:true, note:true}],
+      [boucle(10, {}, 'note = 2 * point' + NL + 'print("Note :", note, "sur 20")'), {n:10, points:true, note:true}],
+      [boucle(5), {n:5, points:true, boucle:true}],
+      [boucle(5).replace('for i in range(5):', 'for numero in range(5):'), {n:5, points:true, boucle:true}],
+      [boucle(5, {}, '', 'point = 0' + NL + 'print("Calcul mental")' + NL), {n:5, points:true, boucle:true}],
+    ],
+    faux: [
+      ['', {n:5, points:true, boucle:true}, 'vide'],
+      [boucle(5), {n:10, points:true}, 'au lieu de 10'],
+      [boucle(5, {sansTirage:true}, '', 'point = 0' + NL + 'a = randint(1, 10)' + NL + 'b = randint(1, 10)' + NL), {n:5, points:true, boucle:true}, 'la même question'],
+      [boucle(5, {}, '', ''), {n:5, points:true, boucle:true}, "s’arrête sur une erreur"],
+      [boucle(5).replace('for i in range(5):' + NL, 'for i in range(5):' + NL + '    point = 0' + NL).replace('point = 0' + NL + 'for', 'for'), {n:5, points:true, boucle:true}, 'est dans la boucle'],
+      [boucle(5, {point:''}).replace('    print("Le nombre', '    point = point + 1' + NL + '    print("Le nombre'), {n:5, points:true, boucle:true}, 'décalée sous le if'],
+      [boucle(5, {pts:'        print("Le nombre de points est de :", point)' + NL}), {n:5, points:true, boucle:true}, 'Enlève 4 espaces'],
+      [boucle(5, {pts:''}), {n:5, points:true, boucle:true}, 'n’affiche pas le nombre de points'],
+      [boucle(5).replace('reponse = int(input())', 'reponse = input()'), {n:5, points:true, boucle:true}, 'int(input())'],
+      [boucle(5).replace('if reponse == a * b', 'if reponse != a * b'), {n:5, points:true, boucle:true}, 'condition du if'],
+      [boucle(5).replace('print("Non, c\'était", a * b)', 'print("Non")'), {n:5, points:true, boucle:true}, 'bon résultat'],
+      ['PKB_UNE', {n:5, points:true, boucle:true}, 'Utilise une boucle for'],
+      [boucle(10, {}, '    print("Ta note sur 20 :", point * 2)'), {n:10, points:true, note:true}, 'fois'],
+      [boucle(10, {}, 'print("Ta note sur 20 :", point)'), {n:10, points:true, note:true}, 'point * 2'],
+      [boucle(10), {n:10, points:true, note:true}, 'n’affiche pas la note'],
+      [boucle(10, {}, 'print("Ta note sur 20 :", str(point * 2))'), {n:10, points:true, note:true}, 'str'],
+    ]
+  };
+  verifierEval(w, 'les juges des programmes écrits (6.7.17 et 6.7.18) : les modèles et 7 copies justes passent, 16 copies fausses sont refusées chacune avec son mot ; une ligne en cause porte son numéro', `(function(){
+    const vus=[], C=window.__pkCas;
+    [[PKB_M10,PKB_SPEC.m10],[PKB_NOTE,PKB_SPEC.note],[PKB_BOUCLE,PKB_SPEC.boucle]].concat(C.justes).forEach(function(c){ const r=pkJuge(c[0], c[1]); if(!r.ok) vus.push("refusé : "+r.dits.join(" ")); });
+    C.faux.forEach(function(c){ const src=c[0]==="PKB_UNE"?PKB_UNE:c[0]; const r=pkJuge(src, c[1]); if(r.ok) vus.push("accepté : "+c[2]); else if(c[2]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[2])<0) vus.push(c[2]+" : « "+r.dits.join(" ")+" »"); });
+    const d=pkJuge(window.__pkCas.faux[6][0], {n:5, points:true, boucle:true});
+    if(String(d.lignes)!=="13") vus.push("le print décalé : lignes "+d.lignes);
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, '{python-calcul-erreur} : les quatre programmes ne marchent pas (la console figée le montre : SyntaxError, « Non » à la bonne réponse, « a * b » affiché, 3 points pour 1 bonne réponse) ; tels quels ou l’erreur laissée, ils sont refusés et la ligne de l’erreur rougit ; corrigés, ils passent ; chaque liste a sa bonne phrase et trois pièges', `(function(){
+    const vus=[], qs=pkeBuildQuestions();
+    if(qs.map(function(q){ return q.e+q.b; }).join(",")!=="vegal,cegal,vint,cint,vguil,cguil,vdec,cdec") vus.push("ordre "+qs.map(function(q){ return q.e+q.b; }).join(","));
+    qs.filter(function(q){ return q.e==="v"; }).forEach(function(q){
+      if(q.perm.length!==4||q.perm.indexOf(0)<0) vus.push(q.b+" : liste "+q.perm);
+      const t=pkeConsoleTexte(q);
+      const att={egal:/^Erreur : SyntaxError ligne 6$/, int:/Non, c'était/, guil:/Non, c'était a [*] b$/, dec:/points est de : 3$/}[q.b];
+      if(!att.test(t)) vus.push(q.b+" : console « "+t+" »");
+    });
+    const ligne={egal:6, int:5, guil:9, dec:12};
+    PKE_ORDRE.forEach(function(b){
+      const B=PKE[b];
+      if(pkeJuge({b:b}, B.src).ok) vus.push(b+" : le programme tel quel passe");
+      if(!pkJuge(B.modele, B.spec).ok) vus.push(b+" : le modèle est refusé");
+      const r=pkeJuge({b:b}, B.src+String.fromCharCode(10)+"print(\\"fin\\")");
+      if(r.ok||String(r.lignes)!==String(ligne[b])) vus.push(b+" : l’erreur laissée rougit les lignes "+r.lignes+" ("+r.dits.join(" ")+")");
+    });
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, '{python-calcul-predire} : six questions, les tirages et la réponse rangés ; les cases sont les lignes des print (l’écho de la réponse déjà écrit) ; le juge pardonne espaces, accents, majuscules et « x » pour « × », nomme les guillemets, Bravo et Non échangés, la réponse tapée recopiée après « Non, c’était »', `(function(){
+    const vus=[];
+    for(let s=0;s<40;s++){ const qs=pkpBuildQuestions(); if(qs.length!==6) vus.push("séance de "+qs.length);
+      qs.forEach(function(q){ const L=pkpLignes(q); if(L.filter(function(l){ return !l.p; }).map(function(l){ return l.t; }).join(",")!==q.rep.join(",")) vus.push(q.e+" : échos "+JSON.stringify(L)); }); if(vus.length) break; }
+    const q={e:"mf", p:"mul", h:[7,4], rep:["30"], r:[]};
+    const L=pkpLignes(q).map(function(l){ return l.t; }).join(" / ");
+    if(L!=="Combien font 7 × 4 ? / 30 / Non, c'était 28") vus.push("lignes "+L);
+    if(pkpCases(q)!==2) vus.push("cases "+pkpCases(q));
+    const D=function(a, v){ return pkpDiag(a, v, q); };
+    if(!D("Combien font 7 × 4 ?", "combien font 7x4?").ok) vus.push("x pour × refusé");
+    if(!D("Non, c'était 28", "Non, c’etait 28").ok) vus.push("apostrophe et accent refusés");
+    if(!/guillemets/.test(D("Non, c'était 28", '"Non, c’était 28"').dit||"")) vus.push("guillemets non nommés");
+    if(!/réponse tapée/.test(D("Non, c'était 28", "Non, c'était 30").dit||"")) vus.push("réponse recopiée non nommée");
+    if(!/if est fausse/.test(D("Non, c'était 28", "Bravo !").dit||"")) vus.push("Bravo à la place de Non non nommé");
+    if(!/VALEUR/.test(D("Combien font 7 × 4 ?", "Combien font a × b ?").dit||"")) vus.push("les lettres a et b non nommées");
+    const qp={e:"pt", p:"pts", h:[3,4,5,6], rep:["12","31"], r:[]};
+    const Lp=pkpLignes(qp).filter(function(l){ return l.p; }).map(function(l){ return l.t; }).join(" / ");
+    if(Lp!=="Combien font 3 × 4 ? / Bravo ! / Le nombre de points est de : 1 / Combien font 5 × 6 ? / Non, c'était 30 / Le nombre de points est de : 1") vus.push("points : "+Lp);
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'les écrans du 6.7.17, 6.7.18 et 6.7.19, joués : la boucle exécutée (5 questions), une liste juste en bleu ; 10 questions écrites fausses (la ligne for seule en rouge, rien de verrouillé), corrigées, validées une fois exécutées ; la note partie de la copie juste ; l’erreur choisie, le programme corrigé et exécuté ; la console prédite, une ligne juste bleue, une fausse rouge avec la bonne en vert, « ▶ Exécuter » après la vérification', `(function(){
+    const vus=[], avant=currentMode;
+    const repondre=function(k, juste){ for(let t=0;t<20;t++){ const r=document.getElementById(k+"-rep"); if(!r) return; const m=/Combien font (-?[0-9]+) × (-?[0-9]+) [?]\\s*$/.exec(document.getElementById(k+"Console").textContent); r.value=String((+m[1])*(+m[2])+(juste?0:1)); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } };
+    const fb=function(k){ return document.getElementById(k+"Feedback").textContent; };
+    currentMode="train"; startPKB();
+    if(test.questions.map(function(q){ return q.e; }).join(",")!=="x5,rf,ra,rp,m10,note,boucle") vus.push("6.7.17 : ordre");
+    checkPKB(); if(!test.locked||test.questions[0].ok!==false||test.score!==0) vus.push("x5 vérifié sans exécution : compté juste, ou non corrigé");
+    startPKB(); pkExecuter(); repondre("pkb", true);
+    const cons=document.getElementById("pkbConsole").textContent;
+    if((cons.match(/Bravo/g)||[]).length!==5||!/points est de : 5$/.test(cons)) vus.push("x5 : console « "+cons.slice(-80)+" »");
+    checkPKB(); if(test.score!==1) vus.push("x5 non compté");
+    pkNext(); const sel=document.getElementById("pkb-choix"); sel.value="0"; sel.dispatchEvent(new Event("change")); checkPKB();
+    if(!sel.classList.contains("ok")||document.getElementById("pkbRun")) vus.push("rf : pas bleu, ou une console");
+    test.idx=4; renderPKB(); let ta=document.getElementById("pkb-prog");
+    if(ta.value!==PKB_PROG) vus.push("m10 ne part pas du programme des 5 questions");
+    ta.value=PKB_PROG.replace("range(5)","range(8)"); ta.dispatchEvent(new Event("input")); checkPKB();
+    const fond=[].map.call(document.querySelectorAll("#pkbFond .pcm-rouge"), function(e){ return e.textContent; }).join("|");
+    if(test.locked||fond!=="for i in range(8):") vus.push("m10 faux : verrou "+test.locked+", rouge « "+fond+" »");
+    ta.value=PKB_M10; ta.dispatchEvent(new Event("input"));
+    if(document.querySelector("#pkbFond .pcm-rouge")) vus.push("le rouge reste à la frappe");
+    checkPKB(); if(test.locked) vus.push("m10 validé sans exécution");
+    pkExecuter(); repondre("pkb", false); checkPKB();
+    if(!test.locked||test.questions[4].ok!==true) vus.push("m10 exécuté non validé : « "+fb("pkb")+" »");
+    pkNext(); ta=document.getElementById("pkb-prog");
+    if(ta.value!==PKB_M10) vus.push("la note ne part pas de la copie juste du m10");
+    currentMode="train"; startPKE();
+    let s2=document.getElementById("pke-choix"); s2.value="0"; s2.dispatchEvent(new Event("change")); checkPKE();
+    if(!s2.classList.contains("ok")) vus.push("6.7.18 : la bonne erreur n’est pas bleue");
+    pkNext(); ta=document.getElementById("pke-prog");
+    if(ta.value!==PKE.egal.src) vus.push("6.7.18 : le programme à corriger n’est pas celui de l’erreur");
+    checkPKE(); if(test.locked||!document.querySelector("#pkeFond")) vus.push("6.7.18 : la copie inchangée se verrouille");
+    ta.value=PKE.egal.modele; ta.dispatchEvent(new Event("input")); pkExecuter(); repondre("pke", true); checkPKE();
+    if(!test.locked||test.questions[1].ok!==true) vus.push("6.7.18 : corrigé et exécuté, non validé : « "+fb("pke")+" »");
+    startPKP();
+    const q=test.questions[0], att=pkpLignes(q).filter(function(l){ return l.p; }).map(function(l){ return l.t; });
+    document.getElementById("pkp-0").value=att[0]; document.getElementById("pkp-1").value="Non, c'était 1";
+    if(document.getElementById("pkpRun")) vus.push("6.7.19 : « Exécuter » avant la vérification");
+    checkPKP();
+    if(!document.getElementById("pkp-0").classList.contains("ok")||!document.getElementById("pkp-1").classList.contains("bad")||!document.querySelector("#pkpHost .pkp-cor")) vus.push("6.7.19 : les couleurs");
+    if(!document.getElementById("pkpRun")) vus.push("6.7.19 : pas de « Exécuter » après");
+    if(test.score!==1||test.maxScore!==test.questions.reduce(function(s,x){ return s+pkpCases(x); },0)) vus.push("6.7.19 : score "+test.score+" / "+test.maxScore);
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'le bouton « 💡 Indice » est en bas de chaque question des quatre exercices, et dit la première chose qui ne va pas', `(function(){
+    const vus=[], avant=currentMode; currentMode="train";
+    [["pkt",startPKT],["pkb",startPKB],["pke",startPKE],["pkp",startPKP]].forEach(function(c){
+      c[1](); for(let i=0;i<test.questions.length;i++){ test.idx=i; PK[c[0]].render();
+        const b=document.querySelector("#"+c[0]+"Host .pcm-ind-btn"); if(!b){ vus.push(c[0]+" q"+(i+1)+" sans indice"); continue; }
+        b.click(); const z=document.getElementById(c[0]+"Indice"); if(!z||z.hidden||z.textContent.length<20) vus.push(c[0]+" q"+(i+1)+" : indice vide"); }
+    });
+    startPKT(); const e=document.getElementById("pkt-t1"); e.value="!="; e.dispatchEvent(new Event("change"));
+    document.querySelector("#pktHost .pcm-ind-btn").click();
+    if(!/différent/.test(document.getElementById("pktIndice").textContent)) vus.push("l’indice du 6.7.16 ne nomme pas le piège choisi");
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = 'ce qu’affichent les programmes de la suite du calcul mental (6.7.16 à 6.7.19) est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const c=[[pktModele("mul"),[3,4],["12"]],[pktModele("mul"),[6,7],["40"]],[pktModele("sub"),[15,8],["6"]],[pktModele("car"),[11],["121"]],[pktModele("moi"),[23],["20"]],
+      [PKB_NOTE,[3,4,7,2,5,9,6,8,2,6,9,3,4,7,8,5,10,6,7,9],["12","1","45","48","3","27","28","40","60","63"]],[PKP_PTS,[3,4,5,6],["12","31"]],[PKE.int.src,[6,7],["42"]],[PKE.guil.src,[4,8],["30"]],[PKE.dec.src,[2,3,4,5,6,7],["6","21","41"]]];
+    return c.map(function(x){ return [x[0], x[1], x[2], pyRun(x[0], x[2].slice(), x[1].slice()).prints.map(function(p){ return p.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]; });
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'un programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, h, rep]) => 'import random, builtins\n_h = ' + JSON.stringify(h) + '\n_r = ' + JSON.stringify(rep) + '\nrandom.randint = lambda a, b: _h.pop(0)\nbuiltins.input = lambda *a: _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, h, rep, mien], i) => { if(ref[i] !== mien) ecarts.push('(' + h.join(', ') + ') : page ' + JSON.stringify(mien) + ' / CPython ' + JSON.stringify(ref[i])); });
   verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
 }
 

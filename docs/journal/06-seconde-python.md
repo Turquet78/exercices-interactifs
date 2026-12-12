@@ -8306,3 +8306,94 @@ affichée retiré — deux contrôles rougissent (les leurres passaient, la copi
 * **Exécuté jusqu'au bout avant de valider** — `pcmPas()` range, à la fin d'une exécution complète (ni erreur, ni attente, ni « Arrêter »), le programme exécuté normalisé dans `q.exec` (du JSON : la pause le garde). Un programme jugé juste dont le texte n'est pas celui exécuté ne se valide pas : « Ton programme a l'air juste ! Avant de le valider, exécute-le une fois jusqu'au bout… », rien de compté, rien de rougi, « Revérifier ». Une modification après l'exécution redemande une exécution. Seule la question 10 est concernée ; l'addition (6) se valide sans exécution, comme avant.
 
 Sabotage : la garde d'exécution neutralisée (`if(false)`), le banc rougit « un programme juste non exécuté se valide » ; remise, il est vert.
+
+## La suite du calcul mental — 6.7.16 à 6.7.19 (Condition if else ; décembre 2026, v829)
+
+**La demande.** Turquet, décembre 2026 : « fais le 1 avec a ; b ; c et d »,
+d'après une liste d'idées proposée dans une autre session (« 1. Calcul mental
+(randint + if) » : a. une question de calcul mental à trous, puis la
+soustraction sans négatif, le carré, la moitié d'un nombre pair ; b. cinq
+questions et une note dans une boucle for ; c. trouver l'erreur — `=` au lieu
+de `==`, `int(…)` oublié, une indentation fausse ; d. prédire l'affichage).
+Quatre exercices derrière {python-randint}, rien n'est renuméroté. Ils
+reprennent les règles du 6.7.14 : jamais de `str()`, la réponse dans
+`reponse = int(input())`, le nombre de points affiché après CHAQUE question
+par `print("Le nombre de points est de :", point)` sans décalage après le
+if … else ; la consigne dans l'encadré « Énoncé » ; « 💡 Indice » en bas de
+chaque question ; les questions sur un programme posées sous lui, sans le
+réexécuter ; un programme écrit faux ne rougit que ses lignes fautives, sans
+verrou ni pénalité, « Voir la correction » pour abandonner ; un programme
+écrit ne se valide qu'exécuté jusqu'au bout dans son état actuel.
+
+**Un moteur, quatre identités** (`pk…`, kinds `pkt`, `pkb`, `pke`, `pkp`,
+quatre écrans) ; il emprunte au 6.7.14 son calque rouge, ses listes, sa
+console à tirages uniformes et `pcmJouer`.
+
+* **{python-calcul-trous} (6.7.16)** — quatre programmes (× de 2 à 9 ;
+  − avec a de 10 à 20 et b de 1 à 9 ; le carré de 2 à 12 ; la moitié de
+  `a = 2 * n`), leurs pointillés en LISTES (la décision de Turquet pour les
+  6.7.1 à 6.7.4), l'ordre des options tiré avec la question (`q.opts.t`). La
+  bonne option est la première de chaque liste (`PKT[e].trous[i].o[0]`),
+  chaque piège a son indice (`d`) : `print` ou `randint` au lieu de `int`,
+  `=` et `!=`, `"a * b"`, `reponse`, `b - a`, `a * 2` pour le carré,
+  `n / 2` ou `n + 2` pour le nombre pair, et `randint(1, 30)` pour b — qui
+  marche, mais laisse b dépasser a. Une liste fausse rougit seule ; juste,
+  le programme doit avoir été exécuté tel qu'il est (`q.exec`, la clé des
+  choix) ; « Voir la correction » compte faux, même une copie juste non
+  exécutée, et écrit les bonnes options en vert.
+* **{python-calcul-boucle} (6.7.17)** — sept questions : exécuter le
+  programme des cinq questions (`for i in range(5):`, `point = 0` avant,
+  les points après chaque question) ; trois listes (ce que fait la ligne
+  for, combien de fois s'affichent les points, pourquoi `point = 0` est
+  avant la boucle) ; le faire passer à 10 questions ; ajouter la note sur 20
+  (`point * 2`, une fois, à la fin — partie de la copie juste du 10, du
+  modèle sinon) ; puis transformer le programme d'UNE question (sans for) en
+  boucle de cinq.
+* **{python-calcul-erreur} (6.7.18)** — quatre programmes, deux questions
+  chacun : la console figée d'une exécution (tirages et réponses rangés avec
+  la question ; une SyntaxError n'affiche rien avant elle, comme CPython)
+  et « Quelle est l'erreur ? » (une liste), puis le programme à corriger.
+  Les erreurs : `if reponse = a * b :`, `reponse = input()` (la bonne
+  réponse donne « Non »), `"a * b"` affiché tel quel, `point = point + 1`
+  hors du if (3 points pour 1 bonne réponse). L'erreur restée en place se
+  nomme d'abord (`PKE[b].reste`), sa ligne en rouge.
+* **{python-calcul-predire} (6.7.19)** — six questions : les tirages et la
+  réponse tapée donnés dans l'énoncé, l'élève écrit chaque ligne d'un print
+  (une case par ligne, l'écho de la réponse déjà écrit en bleu clair, comme
+  dans la console). Le juge (`pkpDiag`) pardonne espaces, accents,
+  majuscules, « x » ou « * » pour « × », et nomme les guillemets, Bravo et
+  Non échangés, la réponse tapée recopiée après « Non, c'était », les
+  lettres a, b au lieu de leur valeur. « ▶ Exécuter » n'apparaît qu'après la
+  vérification. Une case par ligne compte (`pkpCases`).
+
+**Le juge des programmes écrits (`pkJuge`)** joue la copie sous des tirages
+connus (`PK_H`) en répondant juste ou faux selon `PK_R`, puis selon son
+contraire — une question seule passe ainsi par le if ET le else. La réponse
+se calcule sur la question AFFICHÉE (« Combien font 3 × 4 ? ») : un randint
+sorti de la boucle se voit (« la même question 5 fois »). Après chaque
+réponse il lit « Bravo » ou la correction, le nombre de points (le cumul),
+et, à la fin, la note. Nommés, chacun avec ses lignes : pas de for, le
+nombre de questions, `int` oublié, la condition du if, la correction
+absente, `point = 0` dans la boucle, `point = point + 1` hors du if, le
+print des points décalé sous le if ou le else (« Enlève 4 espaces ») ou
+absent, la note absente, affichée dans la boucle, ou fausse.
+
+**Déclarations** (`tests/profils.js`) : pas de définition avant l'énoncé
+(`pythonAvant.sans` — elle donnerait les réponses), pas de correction au fil
+de la frappe (`soutienEnDirect.sans`), pas de bouton des tables.
+
+**Contrôle** : `pythonCalculSuite` (banc principal) — la place et les
+numéros, aucun `str()`, `reponse = int(input())` partout ; au 6.7.16, chaque
+modèle exécuté marche et chaque piège exécuté ne marche pas (le bon résultat
+calculé sur la question affichée, une moitié entière), sauf la borne de b,
+qui doit permettre b > a ; l'écran joué (une liste fausse seule en rouge,
+juste non exécuté non compté, la console effacée quand une liste change,
+« Voir la correction » compté faux, le soutien) ; les juges (3 modèles,
+7 copies justes, 16 fausses avec leur mot, la ligne décalée à son numéro) ;
+les quatre programmes à erreur (leur console figée, refusés tels quels,
+l'erreur laissée à sa ligne, les modèles acceptés) ; le juge de la
+prédiction ; les écrans des 6.7.17 à 6.7.19 joués ; l'indice partout ; et
+dix exécutions comparées à un vrai CPython (`random.randint` et `input`
+remplacés). Sabotages : la garde d'exécution du 6.7.16 neutralisée — le
+contrôle de l'écran rougit ; le nom de `point = point + 1` hors du if
+retiré — deux contrôles rougissent.
