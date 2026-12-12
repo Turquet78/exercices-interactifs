@@ -8241,3 +8241,68 @@ copie juste qui attend ses 5 exécutions, `nombre2` ajouté au programme du
 3, la copie fausse verrouillée avec son modèle vert, le soutien) ; et les
 trois programmes comparés à un vrai CPython. Éprouvé par sabotage : un
 relevé qui rougit toute la ligne fautive fait rougir les deux contrôles.
+
+**Puis des lignes proposées, deux phrases, et la boucle for (v826).** Demande
+de Turquet, décembre 2026 : « dans la question 4 proposer des lignes
+possibles pour le programme. On affichera le premier nombre est, le deuxième
+nombre est. On continuera en proposant une boucle for qui affiche 5 nombres
+entre 1 et 9. L'élève exécutera le programme, et on lui demandera ce que fait
+la ligne for. Puis on lui demandera de modifier le programme pour avoir 20
+nombres entre 1 et 9, puis 100 nombres entre 1 et 9, puis 10 nombres entre
+20 et 30. » — et, pendant le travail : « ce sont toujours des nombres
+aléatoires ». L'exercice s'appelle désormais « Des nombres au hasard :
+randint et for » ; ses NEUF questions sont x1, r, m50, n2, puis f5
+(exécuter la boucle, une fois), rf (que fait `for i in range(5):`, une
+liste de quatre phrases sur six), f20, f100, f10 (modifier, une exécution
+au moins). Chaque programme modifié part de celui de la question d'avant
+(`PRA_DEPUIS`) — celui de l'élève s'il était juste, le modèle sinon ; le f20
+part de la boucle du f5.
+
+**Les lignes proposées (q.banque).** Huit lignes sous la case du n2
+(`PRA_BANQUE`) : les trois justes (`nombre2 = randint(10, 20)` et les deux
+`print` à phrase) et cinq leurres faits des erreurs attendues — le
+point-virgule, `randint(11, 19)`, la variable dans les guillemets, la phrase
+du premier nombre devant nombre2, le nombre avant la phrase. L'ordre est tiré
+à la génération et rangé dans la question (du JSON, comme le veut la
+reprise). Un clic insère la ligne SOUS celle du curseur (en fin de programme
+si la case n'a jamais eu le curseur) ; l'élève efface lui-même l'ancien
+`print(nombre1)`. Les boutons se désactivent à la correction.
+
+**Le juge du n2 lit les deux lignes affichées.** « le premier nombre est »
+suivi de nombre1, puis « le deuxième nombre est » suivi de nombre2, et rien
+d'autre : une troisième ligne (l'ancien `print(nombre1)` oublié) est
+refusée, nommée. La phrase se compare normalisée — accents, majuscules,
+ponctuation ôtés — à 4 fautes près (la tolérance que Turquet veut partout) ;
+`print("… " + str(nombre1))` passe. Le MOT nombre2 écrit dans les
+guillemets se nomme. Le relevé rouge suit la même tolérance : deux textes
+entre guillemets à 4 fautes près sont égaux (`praJetonsEgaux`), sans quoi une
+phrase sans accent rougissait sous un juge qui l'accepte.
+
+**Le juge de la boucle (praDiagFor)** exécute : N tirages, tous entre lo et
+hi, N lignes affichées, chacune le nombre qui vient d'être tiré ; un `for`
+dans le programme (sans quoi vingt lignes recopiées passeraient), en
+minuscules ; les deux-points au bout de la ligne `for` se nomment AVANT
+l'exécution — la traduction générique de l'erreur de syntaxe parlait de
+`print` et de guillemets. Les indices du relevé ont appris la boucle : le
+nombre de `range(…)` est le nombre de répétitions, le décalage qui manque
+(« touche Tab »), les deux-points, `for i in range(…):`.
+
+**Le banc** (`tests/verifier.js`, `pythonRandint`) : la place et l'ordre des
+neuf questions, les deux listes, les huit lignes proposées (les trois justes
+sont celles du modèle, chaque leurre ajouté au modèle est refusé) ; 3 + 3 + 4
+copies justes et 9 + 7 + 8 fausses, chacune avec ses seuls morceaux rouges ;
+l'écran joué jusqu'au bout — deux lignes cliquées, insérées sous le
+curseur, la copie fausse corrigée, les boutons désactivés, la boucle
+exécutée une fois (5 nombres), la ligne for, 20 puis 100 lignes en console,
+le 31 rouge du dernier et son modèle vert ; et CPython sur la boucle de 5 et
+celle de 10 entre 20 et 30. Sabotage : le refus de la troisième ligne
+affichée retiré — deux contrôles rougissent (les leurres passaient, la copie
+« Efface » aussi).
+
+**Puis le 6.7.14 a affiché les points après CHAQUE question, et ne s’est validé qu’exécuté (v825).** Demande de Turquet : « l'élève peut faire autant d'essais de programme qu'il veut sans être pénalisé. Dans la dernière question il faut que le nombre de points soit affiché à chaque essai. L'élève ne peut valider la question que s'il a aussi exécuté entière une fois le programme. » Trois choses :
+
+* **Les essais ne coûtent rien** — c'était déjà vrai depuis la v822 (une copie fausse rougit ses lignes et ne verrouille pas ; juste au cinquième essai, elle compte juste). Seul « Voir la correction », geste volontaire, compte la question fausse. Le banc le dit maintenant : le 10 juste après trois essais ratés vaut son point.
+* **Le nombre de points après chaque question** — « essai » lu comme chaque calcul posé par le programme. Le modèle (`PCM_MODELE_CINQ`) finit chaque bloc par `print("Nombre de points :", point)`, sans décalage (`PCM_BLOC_PT`). Le juge joue le programme avec bonne, mauvaise, bonne, bonne, mauvaise réponse et exige après la k-ième réponse (Bravo ou Non) une ligne de points qui vaut le cumul : 1, 1, 2, 3, 3. Un print de trop en tête (0) ou à la fin (3) passe ; un print absent rougit le `print("Non…")` du bloc en cause ; un print décalé (sous le if ou le else) rougit ses lignes avec « Enlève son décalage » ; une valeur fausse (`point + 1`) le dit « au lieu de ». L'ancien juge, qui exigeait le print UNE fois à la fin, est retiré. Le programme 2 (partie 2) ne change pas.
+* **Exécuté jusqu'au bout avant de valider** — `pcmPas()` range, à la fin d'une exécution complète (ni erreur, ni attente, ni « Arrêter »), le programme exécuté normalisé dans `q.exec` (du JSON : la pause le garde). Un programme jugé juste dont le texte n'est pas celui exécuté ne se valide pas : « Ton programme a l'air juste ! Avant de le valider, exécute-le une fois jusqu'au bout… », rien de compté, rien de rougi, « Revérifier ». Une modification après l'exécution redemande une exécution. Seule la question 10 est concernée ; l'addition (6) se valide sans exécution, comme avant.
+
+Sabotage : la garde d'exécution neutralisée (`if(false)`), le banc rougit « un programme juste non exécuté se valide » ; remise, il est vert.

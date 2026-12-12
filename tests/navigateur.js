@@ -154,7 +154,7 @@ async function ouvrir(chromium, ml, options){
      animations chargeaient la machine de l'action, et les contrôles qui
      TAPENT au clavier rougissaient en décembre seulement — un banc ne doit
      pas changer de verdict avec le mois (décembre 2026) */
-  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.decorSaisonnier = false; });
+  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.verifierEvaluerActif = false; window.decorSaisonnier = false; });
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message)));
   /* Les avertissements que la page ÉCRIT EN CONSOLE sont une promesse faite à
@@ -3860,7 +3860,7 @@ if(require.main === module) (async () => {
           if(o && o.body && o.body.action === 'copie'){
             window.__copieCorps = o.body;
             return Promise.resolve({ data: { bilan: 'Ta dérivée est juste. Deux points à revoir.', remarques: [
-              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de la dérivée est faux.' },
+              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', cite: '−10', suites: [{ x: 300, y: 1000, l: 150, h: 90 }], commentaire: 'Le signe de la dérivée est faux.' },
               { page: 1, x: 80, y: 690, l: 600, h: 60, forme: 'souligner', type: 'imprecision', question: '3', commentaire: 'Justifie la limite.' },
               { page: 0, x: 0, y: 0, l: 0, h: 0, forme: 'encadrer', type: 'oubli', question: '4', commentaire: 'La question 4 n’est pas traitée.' }] }, error: null });
           }
@@ -3875,12 +3875,16 @@ if(require.main === module) (async () => {
         const rect = pg && pg.querySelector('rect.dmcp-marque'), trait = pg && pg.querySelector('path.dmcp-marque');
         const R = im ? im.getBoundingClientRect() : null, e = R ? R.width / 1000 : 0;
         const rr = rect ? rect.getBoundingClientRect() : null, tr = trait ? trait.getBoundingClientRect() : null;
+        const su = pg && pg.querySelector('rect.dmcp-suite'), sr = su ? su.getBoundingClientRect() : null;
         return {
           parti: !!b, images: b ? b.images.map(x => ({ t: x.media_type, l: x.l, h: x.h, jpeg: /^\/9j\//.test(x.data) })) : [],
           question: b ? b.question : '', attendu: b ? b.attendu.length : 0, voile: !!document.getElementById('dmcVoile'),
           ecran: (document.querySelector('.screen.on') || {}).id,
           rect: rr && R ? [rr.left - R.left, rr.top - R.top, rr.width, rr.height].map(v => Math.round(v / e)) : null,
           trait: tr && R ? [tr.left - R.left, tr.bottom - R.top, tr.width].map(v => Math.round(v / e)) : null,
+          suite: sr && R ? [sr.left - R.left, sr.top - R.top, sr.width, sr.height].map(v => Math.round(v / e)) : null,
+          orange: su ? getComputedStyle(su).stroke : '', nSuites: pg ? pg.querySelectorAll('.dmcp-suite').length : 0,
+          legende: (pg && pg.parentNode.querySelector('.dmcp-legende') || {}).textContent || '',
           rouge: rect ? getComputedStyle(rect).stroke : '', traitRouge: trait ? getComputedStyle(trait).stroke : '',
           coms: [...document.querySelectorAll('#dmcpResultat .dmcp-liste li')].map(l => l.textContent),
           bilan: (document.querySelector('#dmcpResultat .dmcp-bilan') || {}).textContent || '',
@@ -3895,10 +3899,13 @@ if(require.main === module) (async () => {
       const pres = (a, b) => !!a && a.every((v, k) => Math.abs(v - b[k]) <= 6);
       verifier('l\'erreur à encadrer est encadrée EN ROUGE, à l\'endroit dit sur la page',
         pres(rel.rect, [100, 400, 500, 80]) && /rgb\(208, 2, 27\)/.test(rel.rouge), JSON.stringify({ rect: rel.rect, stroke: rel.rouge }));
+      verifier('ce que l\'erreur a entraîné sur les lignes suivantes est entouré EN ORANGE, à l\'endroit dit, et la légende le dit',
+        rel.nSuites === 1 && pres(rel.suite, [300, 1000, 150, 90]) && /rgb\(240, 138, 0\)/.test(rel.orange) && /En orange/.test(rel.legende),
+        JSON.stringify({ suite: rel.suite, stroke: rel.orange, n: rel.nSuites, legende: rel.legende }));
       verifier('l\'erreur à souligner est soulignée EN ROUGE, sous la ligne dite',
         pres(rel.trait, [80, 750, 600]) && /rgb\(208, 2, 27\)/.test(rel.traitRouge), JSON.stringify({ trait: rel.trait, stroke: rel.traitRouge }));
-      verifier('chaque problème a son commentaire numéroté, l\'oubli sans emplacement compris, et le bilan s\'affiche',
-        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
+      verifier('chaque problème a son commentaire numéroté, l\'écriture fautive citée, l\'oubli sans emplacement compris, et le bilan s\'affiche',
+        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /« −10 »/.test(rel.coms[0]) && /orange/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
         JSON.stringify({ coms: rel.coms, bilan: rel.bilan }));
       const quitte = await s.page.evaluate(() => { dmeRetour(); return !!document.getElementById('dmcp'); });
       verifier('quitter l\'écran papier retire la copie déposée', !quitte, '#dmcp est resté dans la page');
@@ -22759,6 +22766,83 @@ if(require.main === module) (async () => {
             JSON.stringify(V.vu) === '["12","+34","6"]' && JSON.stringify(V.garde) === '["12","+34","6"]', JSON.stringify(V));
         }
         verifier('la coupe d\'une ligne ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+    /* ---- 11 novemvicies. Terminale, exercice rédigé : « Vérifier » ne note pas, « Évaluer » note ----
+       Demande de Turquet (décembre 2026) : dans les exercices rédigés de la
+       Terminale, un bouton « Vérifier » qui montre les erreurs (rouge), ce qui
+       en découle (orange) et les oublis, sans rien noter, et un bouton
+       « Évaluer » qui donne la note et valide la question. Le script
+       #verifier-evaluer (fin de terminale.html) le fait sur tout écran qui
+       montre une feuille de rédaction, en entraînement, sans rien déclarer :
+       « Vérifier » rejoue la vérification de la page en mode soutien, puis
+       défait tout ce qui compterait. Le contrôle l'éprouve au 9.2.1 sans étape
+       (une copie juste : rien compté, la feuille rouverte, puis « Évaluer » la
+       note ; une copie fausse : rouge, rien compté, aucune correction), au
+       6.4.2 (plusieurs feuilles : aucune correction, les feuilles vides
+       entourées), et en soutien, où rien ne change. Éprouvé à l'envers en
+       retirant le script : aucun bouton « Évaluer ». */
+    titre('11 novemvicies. TERMINALE, EXERCICE RÉDIGÉ : « VÉRIFIER » MONTRE SANS NOTER, « ÉVALUER » NOTE');
+    {
+      s = await ouvrir(chromium, ml, {});
+      await connecter(s.page);
+      const p = s.page;
+      const lnd = await p.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['ln-demontrer-egalite'] && !!TESTS['loi-binomiale-redaction']);
+      if(!lnd) ignorer('« Vérifier » sans note et « Évaluer » dans les exercices rédigés', 'exercices de la Terminale');
+      else {
+        const lancer = async (id, mode) => {
+          await p.evaluate(m => { window.verifierEvaluerActif = true; mesDevoirs = [{ id: 'dm_ve', genre: 'dm', actif: true, num: 96, titre: 'Banc',
+            exercices: [{ id: 'ln-demontrer-egalite', nbQ: 2 }, { id: 'loi-binomiale-redaction', nbQ: 1 }] }]; }, mode);
+          await p.evaluate(a => lancerDevoirExo('dm_ve', a.id, a.mode), { id, mode });
+          await p.waitForTimeout(700);
+        };
+        const lire = () => p.evaluate(() => { const on = document.querySelector('section.screen.on'); const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          return { n: test.answers.length, score: test.score, locked: !!test.locked, issue: (window.verifierEvaluerDernier || {}).issue || '',
+            ro: [...on.querySelectorAll('.dexp2-sheet math-field')].some(m => m.readOnly),
+            bs: [...on.querySelectorAll('.mp-actions button')].filter(vis).map(b => b.textContent.trim()),
+            cor: [...on.querySelectorAll('.mf-cor,.sol')].filter(vis).length, bad: [...on.querySelectorAll('.bad')].filter(vis).length,
+            oublis: on.querySelectorAll('.case-oubliee').length, note: !!on.querySelector('.note-exo'),
+            fb: (on.querySelector('.mp-feedback') || {}).textContent || '' }; });
+        const clic = sel => p.evaluate(sel => { const b = document.querySelector('section.screen.on ' + sel); if(!b) return false; b.click(); return true; }, sel);
+        const ecrire = tex => p.evaluate(t => { const m = document.querySelector('#lndSheet math-field'); m.setValue(t === null ? lndAns(test.questions[test.idx]).cible.tex : t);
+          m.dispatchEvent(new Event('input', { bubbles: true })); }, tex);
+        await lancer('ln-demontrer-egalite', 'train');
+        await p.evaluate(() => lndChoisirMode('libre')); await p.waitForTimeout(500);
+        let E = await lire();
+        verifier('9.2.1 sans étape, en entraînement : « Vérifier » puis « Évaluer » à côté', JSON.stringify(E.bs.slice(-2)) === '["Vérifier","Évaluer"]', JSON.stringify(E.bs));
+        await ecrire(null); await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('une copie juste vérifiée : rien n\'est compté, la feuille reste ouverte, la page dit d\'évaluer',
+          E.issue === 'juste' && E.n === 0 && E.score === 0 && !E.locked && !E.ro && !E.note && /Évaluer/.test(E.fb) && JSON.stringify(E.bs.slice(-2)) === '["Vérifier","Évaluer"]', JSON.stringify(E));
+        await clic('[data-ve-eval]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('« Évaluer » valide la question et donne sa note', E.n === 1 && E.score === 1 && E.locked && E.note, JSON.stringify(E));
+        await p.evaluate(() => nextLND()); await p.waitForTimeout(600);
+        await ecrire('\\ln7'); await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('une copie fausse vérifiée : l\'erreur en rouge, rien compté, aucune correction montrée, on peut corriger',
+          E.issue === 'a-corriger' && E.bad > 0 && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+        await clic('[data-ve-eval]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('puis « Évaluer » la note fausse, correction verte comprise', E.n === 2 && E.score === 1 && E.locked && E.cor > 0, JSON.stringify(E));
+        /* le 6.4.2 : neuf feuilles, une seule écrite */
+        await lancer('loi-binomiale-redaction', 'train');
+        await p.evaluate(() => { const m = document.querySelector('#lbrSheet-b math-field'); m.setValue('P(X=2)=0{,}5'); m.dispatchEvent(new Event('input', { bubbles: true })); });
+        await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(800);
+        E = await lire();
+        verifier('6.4.2 vérifié : rien compté ni verrouillé, aucune correction, les feuilles vides entourées comme oubliées',
+          E.issue === 'a-corriger' && E.n === 0 && !E.locked && E.cor === 0 && E.oublis > 0 && E.bad > 0, JSON.stringify(Object.assign({}, E, { fb: E.fb.slice(0, 80) })));
+        /* en soutien, la page fait déjà « vérifier » : rien ne change */
+        await p.evaluate(() => { try{ show('space'); }catch(e){} });
+        await lancer('loi-binomiale-redaction', 'soutien');
+        E = await lire();
+        verifier('en soutien, ni « Évaluer » ni second « Vérifier »', !E.bs.some(t => /Évaluer/.test(t)) && E.bs.filter(t => /^Vérifier/.test(t)).length === 1, JSON.stringify(E.bs));
+        await p.evaluate(() => { window.verifierEvaluerActif = false; try{ show('space'); }catch(e){} });
+        verifier('« Vérifier » et « Évaluer » ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }

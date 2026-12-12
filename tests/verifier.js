@@ -47183,6 +47183,7 @@ function pythonCalculMental(w, P){
   const bloc = (avecTirage, pt) => (avecTirage === false ? '' : 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL) + 'print("Combien font", a, "×", b, "?")' + NL + 'reponse = int(input())' + NL
     + 'if reponse == a * b :' + NL + '    print("Bravo !")' + NL + (pt || '    point = point + 1') + NL + 'else :' + NL + '    print("Non, c\'était", a * b)' + NL;
   const prog = (blocs, fin) => 'from random import randint' + NL + 'point = 0' + NL + blocs.join('') + (fin === undefined ? 'print("Nombre de points :", point)' : fin);
+  const PT = 'print("Nombre de points :", point)' + NL;
   w.__pcmCas = {
     addJustes: [
       p1('+', 'reponse == b + a', 'a + b'),
@@ -47201,23 +47202,27 @@ function pythonCalculMental(w, P){
       [p1('+', 'reponse == a + b', 'a + b').replace('int(input())', 'input()'), 'Bravo'],
       [p1('+', 'reponse == a + b', 'a + b').replace('    print("Bravo !")', 'print("Bravo !")'), ''],
     ],
+    /* depuis la v824 : le nombre de points s'affiche après CHAQUE question (demande de Turquet) */
     cinqJustes: [
-      prog([bloc(), bloc(), bloc(), bloc(), bloc()]),
-      prog([bloc(), bloc(), bloc(), bloc(), bloc()], 'print("Tu as", point, "points sur", 5)').replace('point = 0', 'point = 0' + NL + 'print("Calcul mental : 5 questions")'),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT), ''),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT)),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + 'print("Tu as", point, "point(s)")' + NL), '').replace('point = 0', 'point = 0' + NL + 'print("Calcul mental : 5 questions")'),
     ],
     cinqFausses: [
       ['', 'vide'],
       [null, 'rien modifié'],
-      [prog([bloc(), bloc(), bloc()]), 'ne pose que 3 questions'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc(), bloc()]), 'exactement 5'],
-      [prog([bloc(), bloc(), bloc(false), bloc(false), bloc(false)]), 'deux nouveaux nombres'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc(true, '    print("Super")')]), 'compte 4 points'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc().replace('    print("Non, c\'était", a * b)', '    print("Non, c\'était", a * b)' + NL + 'point = point + 1')]), 'quand même'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc()], ''), 'à la fin'],
-      [prog([bloc() + 'print("Nombre de points :", point)' + NL, bloc(), bloc(), bloc(), bloc()]), 'qu’une fois'],
+      [prog([bloc(), bloc(), bloc()].map(b => b + PT), ''), 'ne pose que 3 questions'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT), ''), 'exactement 5'],
+      [prog([bloc(), bloc(), bloc(false), bloc(false), bloc(false)].map(b => b + PT), ''), 'deux nouveaux nombres'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(true, '    print("Super")')].map(b => b + PT), ''), 'compte 4 points'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc().replace('    print("Non, c\'était", a * b)', '    print("Non, c\'était", a * b)' + NL + 'point = point + 1')].map(b => b + PT), ''), 'quand même'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()]), 'il doit s’afficher après chaque question'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()], ''), 'n’affiche pas le nombre de points'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + '    ' + PT), ''), 'décalé'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + 'print("Nombre de points :", point + 1)' + NL), ''), 'au lieu de'],
     ]
   };
-  verifierEval(w, 'les juges : les modèles et 3 + 2 copies justes passent, 10 + 9 copies fausses sont refusées chacune avec son mot (la copie vide ne rougit pas : elle est « vide »)', `(function(){
+  verifierEval(w, 'les juges : les modèles et 3 + 3 copies justes passent, 10 + 11 copies fausses sont refusées chacune avec son mot (la copie vide ne rougit pas : elle est « vide »)', `(function(){
     const vus=[], C=window.__pcmCas;
     [PCM_MODELE_ADD].concat(C.addJustes).forEach(function(p){ const r=pcmDiagAdd(p); if(!r.ok) vus.push("addition refusée : "+p.slice(60,140)+" — "+r.dits.join(" ")); });
     [PCM_MODELE_CINQ].concat(C.cinqJustes).forEach(function(p){ const r=pcmDiagCinq(p); if(!r.ok) vus.push("cinq refusées : "+r.dits.join(" ")); });
@@ -47226,7 +47231,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47292,10 +47297,21 @@ function pythonCalculMental(w, P){
       ta.value=L.join("\\n"); ta.dispatchEvent(new Event("input")); checkPCM();
       const rg=[].map.call(document.querySelectorAll("#pcmFond .pcm-fl"), function(n,i){ return n.classList.contains("pcm-rouge")?(i+1)+":"+n.textContent.trim():null; }).filter(Boolean);
       if(test.locked||rg.join("|")!==(ip+3)+":point = point + 1") vus.push("le point sous le else : lignes rouges "+rg.join("|")+" au lieu de "+(ip+3)); }
-    checkPCM(false, true);
-    if(!test.locked||!document.querySelector("#pcmModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
-    if(test.score!==8) vus.push("score final "+test.score);
+    /* l'ancien programme, les points à la fin seulement : refusé, rien de verrouillé */
+    ta.value="from random import randint\\npoint = 0\\n"+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+"print(\\"Nombre de points :\\", point)"; ta.dispatchEvent(new Event("input")); checkPCM();
+    if(test.locked||!/après chaque question/.test(document.getElementById("pcmFeedback").textContent)) vus.push("les points à la fin seulement ne sont pas refusés : "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    /* un programme juste, jamais exécuté : il ne se valide pas, rien de compté */
+    ta.value=PCM_MODELE_CINQ; ta.dispatchEvent(new Event("input")); checkPCM();
+    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    /* exécuté jusqu'au bout : les points après chaque question, puis validé et compté — après tous ces essais */
+    pcmExecuter(); for(let n=0;n<5;n++) ent(n%2?"1000":repondre());
+    { const lp=document.getElementById("pcmConsole").textContent.match(/Nombre de points : \\d+/g)||[]; if(lp.join("|")!=="Nombre de points : 1|Nombre de points : 1|Nombre de points : 2|Nombre de points : 2|Nombre de points : 3") vus.push("les points après chaque question : "+lp.join("|")); }
+    checkPCM();
+    if(!test.locked||test.score!==9||!ta.classList.contains("ok")) vus.push("le programme exécuté puis vérifié n’est pas compté juste après plusieurs essais : "+test.locked+" "+test.score);
     if(!/résultats/.test(document.getElementById("pcmActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
+    /* « Voir la correction » : sur une nouvelle séance, le 10 abandonné verrouille et montre le modèle */
+    startPCM(); test.idx=9; renderPCM(); ta=document.getElementById("pcm-prog"); ta.value=PCM_PROG2+"\\n"; ta.dispatchEvent(new Event("input")); checkPCM(); checkPCM(false, true);
+    if(!test.locked||!document.querySelector("#pcmModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
     /* la synthèse */
     pcmSynOuvrir(); const ov=document.getElementById("pcmSyn");
     if(!ov||ov.hidden||ov.querySelectorAll(".pcm-syn-bloc").length!==5) vus.push("la synthèse ne s’ouvre pas sur ses cinq blocs");
@@ -47336,7 +47352,10 @@ function pythonCalculMental(w, P){
    un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et
    l'affiche, exécuté 5 fois ; ce que fait randint(1, 9) ; le modifier pour des
    nombres entre 50 et 59 (5 exécutions) ; lui ajouter nombre2, entre 10 et 20
-   (au moins une exécution). Quand un programme modifié est faux — à
+   (au moins une exécution) ; puis (v826) des lignes proposées à la question
+   4, qui affiche « le premier nombre est … » et « le deuxième nombre est … »,
+   et la boucle for : l'exécuter, ce que fait la ligne for, puis 20, 100
+   nombres entre 1 et 9, et 10 entre 20 et 30. Quand un programme modifié est faux — à
    « Vérifier » comme au bouton 💡 Indice, en bas de la page —, seul ce qui est
    faux est rouge, un indice dessous. Les copies voyagent par window.__praCas :
    aucun antislash dans le code évalué. */
@@ -47344,7 +47363,7 @@ function pythonRandint(w, P){
   const nom = '{python-randint} : un nombre au hasard, randint';
   if(!P.pythonRandint){ ignorer(nom, 'ce niveau n\'a pas l\'exercice de randint'); return; }
   const ID = P.pythonRandint.exercice, NUM = P.pythonRandint.numero;
-  const present = evaluer(w, "typeof startPRA==='function' && typeof praDiag50==='function' && typeof praDiagN2==='function' && typeof praReleve==='function' && typeof PRA_PROG1==='string'");
+  const present = evaluer(w, "typeof startPRA==='function' && typeof praDiag50==='function' && typeof praDiagN2==='function' && typeof praDiagFor==='function' && typeof praReleve==='function' && typeof PRA_PROG1==='string'");
   if(!present.ok || !present.valeur){
     verifier(nom, false, 'startPRA / praDiag50 / praDiagN2 / praReleve / PRA_PROG1 introuvables alors que tests/profils.js déclare l\'exercice'); return;
   }
@@ -47359,12 +47378,15 @@ function pythonRandint(w, P){
     if(!RAPPELS.pra) vus.push("pas de rappel");
     if(PRA_PROG1!=="from random import randint"+String.fromCharCode(10)+"nombre1 = randint(1, 9)"+String.fromCharCode(10)+"print(nombre1)") vus.push("le programme de départ : "+PRA_PROG1);
     const q=praBuildQuestions();
-    if(q.map(function(x){ return x.e; }).join(",")!=="x1,r,m50,n2") vus.push("ordre "+q.map(function(x){ return x.e; }).join(","));
-    if(q[1].perm.length!==4||q[1].perm.indexOf(0)<0||new Set(q[1].perm).size!==4) vus.push("la liste : "+q[1].perm.join(","));
+    if(q.map(function(x){ return x.e; }).join(",")!=="x1,r,m50,n2,f5,rf,f20,f100,f10") vus.push("ordre "+q.map(function(x){ return x.e; }).join(","));
+    [1,5].forEach(function(k){ if(q[k].perm.length!==4||q[k].perm.indexOf(0)<0||new Set(q[k].perm).size!==4) vus.push("la liste "+q[k].e+" : "+q[k].perm.join(",")); });
+    if(q[3].banque.slice().sort().join(",")!==PRA_BANQUE.map(function(x,i){ return i; }).join(",")) vus.push("les lignes proposées : "+q[3].banque.join(","));
+    [0,1,2].forEach(function(i){ if(PRA_MODELE_N2.split(String.fromCharCode(10)).indexOf(PRA_BANQUE[i])<0) vus.push("la ligne proposée juste "+PRA_BANQUE[i]+" n’est pas dans le modèle"); });
+    for(let i=3;i<PRA_BANQUE.length;i++){ const s=PRA_MODELE_N2+String.fromCharCode(10)+PRA_BANQUE[i]; if(praDiagN2(s, PRA_MODELE_50).ok) vus.push("le leurre "+PRA_BANQUE[i]+" ajouté au modèle passe"); }
     return vus.join(" | ");
   })()`, v => v === '');
 
-  const NL = '\n', T = 'from random import randint' + NL;
+  const NL = '\n', T = 'from random import randint' + NL, P1 = 'print("le premier nombre est", nombre1)', P2 = 'print("le deuxième nombre est", nombre2)';
   w.__praCas = {
     j50: [ T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)', T + 'nombre1=randint(50,59)' + NL + NL + 'print("Le nombre est", nombre1)',
            'import random' + NL + 'nombre1 = random.randint(50, 59)' + NL + 'print(nombre1)' ],
@@ -47376,16 +47398,28 @@ function pythonRandint(w, P){
            [T + 'nombre1 = randint(50, 59)', 'afficher', '?'],
            ['nombre1 = randint(50, 59)' + NL + 'print(nombre1)', '', '?'],
            [T + 'nombre1 = randint(50, 59)' + NL + '    print(nombre1)', '', '    '] ],
-    jN2: [ T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre2)',
-           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1)' + NL + 'print(nombre2)',
-           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1, nombre2)' ],
-    fN2: [ [null, 'rien ajouté', '?|?'],
-           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 21)' + NL + 'print(nombre2)', 'entre 10 et 20', '21'],
-           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre1)', 'afficher nombre2', 'nombre1'],
-           [T + 'nombre1 = randint(1, 9)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre2)', 'entre 50 et 59', '1|9'],
-           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre1 = randint(10, 20)' + NL + 'print(nombre1)', 'nombre', 'nombre1|nombre1'] ]
+    jN2: [ T + 'nombre1 = randint(50, 59)' + NL + P1 + NL + 'nombre2 = randint(10, 20)' + NL + P2,
+           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print("Le premier nombre est :", nombre1)' + NL + 'print("le deuxieme nombre est", nombre2)',
+           T + 'nombre1 = randint(50, 59)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print("le premier nombre est " + str(nombre1))' + NL + 'print("le deuxième nombre est", nombre2)' ],
+    fN2: [ [null, 'rien ajouté', '?|?|?'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + 'nombre2 = randint(10, 20)' + NL + 'print(nombre2)', 'après le texte', '?|?'],
+           [T + 'nombre1 = randint(50, 59)' + NL + P1 + NL + 'nombre2 = randint(10, 20)' + NL + 'print("le deuxième nombre est nombre2")', 'MOT nombre2', '"le deuxième nombre est nombre2"|?'],
+           [T + 'nombre1 = randint(50, 59)' + NL + P1 + NL + 'nombre2 = randint(10, 21)' + NL + P2, 'entre 10 et 20', '21'],
+           [T + 'nombre1 = randint(50, 59)' + NL + 'print(nombre1)' + NL + P1 + NL + 'nombre2 = randint(10, 20)' + NL + P2, 'Efface', 'print|(|nombre1|)'],
+           [T + 'nombre1 = randint(50, 59)' + NL + P1 + NL + 'nombre2 = randint(10, 20)' + NL + 'print("le premier nombre est", nombre2)', 'le deuxième nombre est', '"le premier nombre est"'],
+           [T + 'nombre1 = randint(1, 9)' + NL + P1 + NL + 'nombre2 = randint(10, 20)' + NL + P2, 'entre 50 et 59', '1|9'] ],
+    jF: [ ['f20', 20, 1, 9, null], ['f20', 20, 1, 9, T + 'for k in range(20):' + NL + '    n = randint(1, 9)' + NL + '    print(n)'],
+          ['f100', 100, 1, 9, null], ['f10', 10, 20, 30, null] ],
+    fF: [ ['f20', T + 'for i in range(21):' + NL + '    nombre1 = randint(1, 9)' + NL + '    print(nombre1)', 'il en faut 20', '21'],
+          ['f20', T + 'for i in range(20):' + NL + '    nombre1 = randint(1, 9)' + NL + 'print(nombre1)', 'décalé', '?'],
+          ['f20', T + 'for i in range(20)' + NL + '    nombre1 = randint(1, 9)' + NL + '    print(nombre1)', 'deux-points', '?'],
+          ['f20', T + 'For i in range(20):' + NL + '    nombre1 = randint(1, 9)' + NL + '    print(nombre1)', 'minuscules', 'For'],
+          ['f20', T + 'nombre1 = randint(1, 9)' + NL + 'print(nombre1)', 'Garde la boucle for', '?|?|?'],
+          ['f20', null, 'rien modifié', '5'],
+          ['f10', T + 'for i in range(10):' + NL + '    nombre1 = randint(1, 9)' + NL + '    print(nombre1)', 'entre 20 et 30', '1|9'],
+          ['f10', T + 'for i in range(10):' + NL + '    nombre1 = randint(20, 31)' + NL + '    print(nombre1)', 'entre 20 et 30', '31'] ]
   };
-  verifierEval(w, 'les juges exécutent : 3 + 3 copies justes passent (écrites autrement, ou dans l’autre ordre), 9 + 5 fausses sont refusées chacune avec son mot ; et le relevé ne met en rouge QUE ce qui est faux — le mot, le signe, la ligne qui manque —, un indice sous chaque ligne fautive', `(function(){
+  verifierEval(w, 'les juges exécutent : 3 + 3 + 4 copies justes passent (écrites autrement, dans l’autre ordre, sans accent), 9 + 7 + 8 fausses sont refusées chacune avec son mot ; et le relevé ne met en rouge QUE ce qui est faux — le mot, le signe, la ligne qui manque —, un indice sous chaque ligne fautive', `(function(){
     const vus=[], C=window.__praCas, qN={e:"n2", base:PRA_MODELE_50}, q5={e:"m50"};
     C.j50.forEach(function(p){ const r=praDiag50(p); if(!r.ok) vus.push("50 refusée : "+r.dits.join(" ")); });
     C.jN2.forEach(function(p){ const r=praDiagN2(p, PRA_MODELE_50); if(!r.ok) vus.push("n2 refusée : "+r.dits.join(" ")); });
@@ -47404,7 +47438,10 @@ function pythonRandint(w, P){
     };
     C.f50.forEach(function(c){ essai(q5, praDiag50, c, PRA_PROG1); });
     C.fN2.forEach(function(c){ essai(qN, function(s){ return praDiagN2(s, PRA_MODELE_50); }, c, PRA_MODELE_50); });
-    const nonAjout=rouges(qN, PRA_MODELE_50); if(nonAjout.r.length!==2) vus.push("n2 intact : deux lignes qui manquent attendues, lu "+nonAjout.r.join(","));
+    const nonAjout=rouges(qN, PRA_MODELE_50); if(nonAjout.r.length!==3) vus.push("n2 intact : une phrase et deux lignes qui manquent attendues, lu "+nonAjout.r.join(","));
+    const baseF={f20:PRA_PROG_F, f100:praProgFor(20,1,9), f10:praProgFor(100,1,9)};
+    C.jF.forEach(function(c){ const s=c[4]||praProgFor(c[1],c[2],c[3]), r=praDiagFor(s, c[0], baseF[c[0]]); if(!r.ok) vus.push(c[0]+" refusée : "+r.dits.join(" ")); });
+    C.fF.forEach(function(c){ essai({e:c[0], base:baseF[c[0]]}, function(s){ return praDiagFor(s, c[0], baseF[c[0]]); }, c.slice(1), baseF[c[0]]); });
     return vus.slice(0,6).join(" | ");
   })()`, v => v === '');
 
@@ -47412,7 +47449,7 @@ function pythonRandint(w, P){
     const vus=[], avant=currentMode, fb=function(){ return document.getElementById("praFeedback").textContent; };
     currentMode="train"; startPRA();
     if(!document.getElementById("scr-pra").classList.contains("on")) vus.push("l’écran ne s’ouvre pas");
-    if(test.questions.length!==4||test.maxScore!==4) vus.push("barème "+test.maxScore);
+    if(test.questions.length!==9||test.maxScore!==9) vus.push("barème "+test.maxScore);
     const bi=document.getElementById("praIndBtn");
     if(!bi||!document.getElementById("praActions").contains(bi)) vus.push("le bouton 💡 Indice n’est pas en bas, à côté de « Vérifier »");
     /* 1 : cinq exécutions */
@@ -47440,11 +47477,45 @@ function pythonRandint(w, P){
     for(let i=0;i<5;i++) praExecuter();
     if(document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).some(function(x){ return +x<50||+x>59; })) vus.push("la console ne montre pas des nombres de 50 à 59");
     checkPRA(); if(test.score!==3) vus.push("la copie juste exécutée 5 fois n’est pas comptée");
-    /* 4 : nombre2, sur le programme de l'élève ; une copie fausse en entraînement */
+    /* 4 : nombre2, sur le programme de l'élève, par les lignes proposées ; une copie fausse en entraînement */
     nextPRA(); ta=document.getElementById("pra-prog");
     if(ta.value!==PRA_MODELE_50) vus.push("le 4 ne part pas du programme du 3 : "+JSON.stringify(ta.value));
-    ta.value=PRA_MODELE_N2.replace("print(nombre2)","print(nombre1)"); ta.dispatchEvent(new Event("input")); checkPRA();
-    if(!test.locked||rouge()!=="nombre1"||ta.classList.contains("bad")||!document.querySelector("#praModele .sol")) vus.push("la copie fausse : rouge « "+rouge()+" », modèle vert "+!!document.querySelector("#praModele .sol"));
+    const props=document.querySelectorAll("#praBanque button"), prop=function(s){ return [].find.call(props, function(b){ return b.textContent===s; }); };
+    if(props.length!==8||!prop(PRA_PRINT1)||!prop("nombre2 = randint(10, 20)")) vus.push("pas de huit lignes proposées");
+    else {
+      ta.selectionStart=ta.selectionEnd=ta.value.indexOf("print"); prop("nombre2 = randint(10, 20)").click();
+      if(ta.value!==PRA_MODELE_50.replace("print(nombre1)", "print(nombre1)"+String.fromCharCode(10)+"nombre2 = randint(10, 20)")) vus.push("la ligne cliquée ne s’insère pas sous celle du curseur : "+JSON.stringify(ta.value));
+      ta.selectionStart=ta.selectionEnd=ta.value.length; prop(PRA_BANQUE[6]).click();
+      praExecuter();
+      if(document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).length!==2) vus.push("la console après les clics : "+document.getElementById("praConsole").textContent);
+    }
+    /* print(nombre1) sans sa phrase, et la phrase du premier nombre sous nombre2 */
+    const ROUGE4="?|"+String.fromCharCode(34)+"le premier nombre est"+String.fromCharCode(34);
+    checkPRA();
+    if(!test.locked||rouge()!==ROUGE4||ta.classList.contains("bad")||!document.querySelector("#praModele .sol")) vus.push("la copie fausse : rouge « "+rouge()+" », modèle vert "+!!document.querySelector("#praModele .sol"));
+    if(![].every.call(document.querySelectorAll("#praBanque button"), function(b){ return b.disabled; })) vus.push("les lignes proposées restent actives après la correction");
+    /* 5 : la boucle, exécutée une fois ; 6 : la ligne for */
+    nextPRA(); ta=document.getElementById("pra-prog");
+    if(!ta||!ta.readOnly||ta.value!==PRA_PROG_F) vus.push("le 5 ne montre pas la boucle");
+    praExecuter();
+    if(!/^[1-9]{5}$/.test(document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).join("")) || document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).length!==5) vus.push("une exécution de la boucle n’affiche pas 5 nombres : "+JSON.stringify(document.getElementById("praConsole").textContent));
+    checkPRA(); if(test.score!==4) vus.push("la boucle exécutée n’est pas comptée ("+test.score+")");
+    nextPRA(); sel=document.getElementById("pra-choix");
+    if(!sel||sel.getAttribute("aria-label")!=="ce que fait la ligne for i in range(5):") vus.push("le 6 ne demande pas ce que fait la ligne for");
+    else { sel.value="0"; sel.dispatchEvent(new Event("change")); checkPRA(); if(test.score!==5) vus.push("la bonne phrase du for n’est pas comptée"); }
+    /* 7, 8, 9 : 20, 100, puis 10 nombres entre 20 et 30, chacun sur le programme d'avant */
+    [[20,1,9],[100,1,9]].forEach(function(c, k){
+      nextPRA(); ta=document.getElementById("pra-prog");
+      const att=k?praProgFor(20,1,9):PRA_PROG_F;
+      if(ta.value!==att) vus.push("le "+(7+k)+" ne part pas du programme d’avant : "+JSON.stringify(ta.value));
+      ta.value=praProgFor(c[0],c[1],c[2]); ta.dispatchEvent(new Event("input")); praExecuter();
+      if(document.getElementById("praConsole").textContent.split(String.fromCharCode(10)).length!==c[0]) vus.push("la console du "+(7+k)+" n’a pas "+c[0]+" lignes");
+      checkPRA(); if(test.score!==6+k) vus.push("le "+(7+k)+" juste n’est pas compté");
+    });
+    nextPRA(); ta=document.getElementById("pra-prog");
+    if(ta.value!==praProgFor(100,1,9)) vus.push("le 9 ne part pas du programme du 8");
+    ta.value=praProgFor(10,20,31); ta.dispatchEvent(new Event("input")); praExecuter(); checkPRA();
+    if(!test.locked||rouge()!=="31"||!document.querySelector("#praModele .sol")||document.querySelector("#praModele .sol").textContent!==praProgFor(10,20,30)) vus.push("le 9 faux : rouge « "+rouge()+" »");
     if(!/résultats/.test(document.getElementById("praActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
     /* le soutien : rien ne se verrouille, rien n'est révélé */
     currentMode="soutien"; startPRA(); test.idx=2; renderPRA(); ta=document.getElementById("pra-prog");
@@ -47462,7 +47533,7 @@ function pythonRandint(w, P){
     return;
   }
   const paires = evaluer(w, `JSON.stringify((function(){
-    return [[PRA_PROG1,[7]],[PRA_MODELE_50,[53]],[PRA_MODELE_N2,[59,10]]].map(function(c){
+    return [[PRA_PROG1,[7]],[PRA_MODELE_50,[53]],[PRA_MODELE_N2,[59,10]],[PRA_PROG_F,[3,1,9,9,4]],[praProgFor(10,20,30),[20,30,25,21,29,22,28,23,27,26]]].map(function(c){
       return [c[0], c[1], pyRun(c[0], [], c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")];
     });
   })())`);
