@@ -47170,7 +47170,7 @@ function pythonCalculMental(w, P){
     const sort=function(src, H, rep){ return pyRun(src, rep, H).prints.map(function(x){ return x.vals.map(pyRep).join(" "); }).join(" / "); };
     let t=sort(PCM_PROG1, [3,-4], ["-12"]); if(t!=="Combien font 3 × -4 ? / Bravo !") vus.push("programme 1, réponse juste : "+t);
     t=sort(PCM_PROG1, [3,-4], ["5"]); if(t!=="Combien font 3 × -4 ? / Non, c’était -12".replace("’","'")) vus.push("programme 1, réponse fausse : "+t);
-    t=sort(PCM_PROG2, [2,5,-1,-1], ["10","0"]); if(!/Bravo ! .*Non, c'était 1 \\/ Nombre de points : 1$/.test(t)) vus.push("programme 2 : "+t);
+    t=sort(PCM_PROG2, [2,5,-1,-1], ["10","0"]); if(!/Bravo ! \\/ Le nombre de points est de : 1 \\/ .*Non, c'était 1 \\/ Le nombre de points est de : 1$/.test(t)) vus.push("programme 2 (les points après chaque question) : "+t);
     /* les tirages uniformes : la console rejoue le programme, a et b ne changent pas */
     const U=[0.99,0.0,0.5]; const r1=pyRun(PCM_PROG1, ["0"], {unif:U.slice()}), r2=pyRun(PCM_PROG1, ["0"], {unif:U.slice()});
     if(r1.alea.map(function(x){ return x.v; }).join(",")!=="5,-5"||r2.alea.map(function(x){ return x.v; }).join(",")!=="5,-5") vus.push("tirages uniformes : "+r1.alea.map(function(x){ return x.v; }).join(","));
@@ -47182,8 +47182,8 @@ function pythonCalculMental(w, P){
     + 'reponse = int(input())' + NL + 'if ' + cond + ' :' + NL + '    print("Bravo !")' + NL + 'else :' + NL + '    print("Non, c\'était", ' + cor + ')';
   const bloc = (avecTirage, pt) => (avecTirage === false ? '' : 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL) + 'print("Combien font", a, "×", b, "?")' + NL + 'reponse = int(input())' + NL
     + 'if reponse == a * b :' + NL + '    print("Bravo !")' + NL + (pt || '    point = point + 1') + NL + 'else :' + NL + '    print("Non, c\'était", a * b)' + NL;
-  const prog = (blocs, fin) => 'from random import randint' + NL + 'point = 0' + NL + blocs.join('') + (fin === undefined ? 'print("Nombre de points :", point)' : fin);
-  const PT = 'print("Nombre de points :", point)' + NL;
+  const prog = (blocs, fin) => 'from random import randint' + NL + 'point = 0' + NL + blocs.join('') + (fin === undefined ? 'print("Le nombre de points est de :", point)' : fin);
+  const PT = 'print("Le nombre de points est de :", point)' + NL;
   w.__pcmCas = {
     addJustes: [
       p1('+', 'reponse == b + a', 'a + b'),
@@ -47231,7 +47231,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée ; juste mais non testée par l’élève : refusée, la console d’avant effacée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47269,12 +47269,19 @@ function pythonCalculMental(w, P){
       if(test.locked||!ta.classList.contains("bad")||rg.join("|")!=="if reponse == a * b :"||!document.getElementById("pcmRenonce")||!/Corrige la ligne en rouge/.test(document.getElementById("pcmFeedback").textContent)) vus.push("6 faux : verrou "+test.locked+", lignes rouges "+rg.join("|")+", "+document.getElementById("pcmFeedback").textContent.slice(0,90)); }
     ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
     if(document.querySelector("#pcmFond .pcm-rouge")) vus.push("les lignes rouges restent pendant que l’élève corrige");
+    /* le cas de la capture de Turquet : le programme d'origine testé, puis l'addition écrite et vérifiée sans être exécutée */
+    ta.value=PCM_PROG1; ta.dispatchEvent(new Event("input")); pcmExecuter(); ent(repondre());
+    if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme d’origine ne s’exécute pas");
+    ta.value=PCM_MODELE_ADD; ta.dispatchEvent(new Event("input"));
+    if(document.getElementById("pcmConsole").textContent) vus.push("la sortie du programme d’avant reste dans la console après une modification");
+    checkPCM();
+    if(test.locked||test.score!==4||ta.classList.contains("bad")||!/teste-le toi-même/.test(document.getElementById("pcmFeedback").textContent)) vus.push("l’addition juste, non exécutée, se valide : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,80));
     pcmExecuter(); const ma=/Combien font (-?\\d+) \\+ (-?\\d+)/.exec(document.getElementById("pcmConsole").textContent); if(!ma) vus.push("l’addition ne s’exécute pas"); else { ent(String((+ma[1])+(+ma[2]))); if(!/Bravo/.test(document.getElementById("pcmConsole").textContent)) vus.push("l’addition exécutée ne dit pas Bravo"); }
     checkPCM(); if(test.score!==5||!ta.classList.contains("ok")) vus.push("l’addition juste n’est pas comptée");
     /* 7 : deux questions */
     nextPCM(); if(test.questions[test.idx].e!=="x2") vus.push("le 7 n’est pas le programme des points");
     pcmExecuter(); ent(repondre()); ent("1000");
-    if(!/Nombre de points : 1$/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme 2 n’affiche pas les points : "+document.getElementById("pcmConsole").textContent.slice(-60));
+    if(!/Bravo ![\\s\\S]*nombre de points est de : 1[\\s\\S]*Non, c'était[\\s\\S]*nombre de points est de : 1$/.test(document.getElementById("pcmConsole").textContent)) vus.push("le programme 2 n’affiche pas les points : "+document.getElementById("pcmConsole").textContent.slice(-60));
     checkPCM(); if(test.score!==6) vus.push("le 7 n’est pas compté");
     ["p","q"].forEach(function(e, k){
       nextPCM(); if(test.questions[test.idx].e!==e){ vus.push("écran "+test.questions[test.idx].e+" au lieu de "+e); return; }
@@ -47302,10 +47309,10 @@ function pythonCalculMental(w, P){
     if(test.locked||!/après chaque question/.test(document.getElementById("pcmFeedback").textContent)) vus.push("les points à la fin seulement ne sont pas refusés : "+document.getElementById("pcmFeedback").textContent.slice(0,90));
     /* un programme juste, jamais exécuté : il ne se valide pas, rien de compté */
     ta.value=PCM_MODELE_CINQ; ta.dispatchEvent(new Event("input")); checkPCM();
-    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/teste-le toi-même une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
     /* exécuté jusqu'au bout : les points après chaque question, puis validé et compté — après tous ces essais */
     pcmExecuter(); for(let n=0;n<5;n++) ent(n%2?"1000":repondre());
-    { const lp=document.getElementById("pcmConsole").textContent.match(/Nombre de points : \\d+/g)||[]; if(lp.join("|")!=="Nombre de points : 1|Nombre de points : 1|Nombre de points : 2|Nombre de points : 2|Nombre de points : 3") vus.push("les points après chaque question : "+lp.join("|")); }
+    { const lp=document.getElementById("pcmConsole").textContent.match(/nombre de points est de : \\d+/g)||[]; if(lp.join("|")!=="nombre de points est de : 1|nombre de points est de : 1|nombre de points est de : 2|nombre de points est de : 2|nombre de points est de : 3") vus.push("les points après chaque question : "+lp.join("|")); }
     checkPCM();
     if(!test.locked||test.score!==9||!ta.classList.contains("ok")) vus.push("le programme exécuté puis vérifié n’est pas compté juste après plusieurs essais : "+test.locked+" "+test.score);
     if(!/résultats/.test(document.getElementById("pcmActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
