@@ -47183,6 +47183,7 @@ function pythonCalculMental(w, P){
   const bloc = (avecTirage, pt) => (avecTirage === false ? '' : 'a = randint(-5, 5)' + NL + 'b = randint(-5, 5)' + NL) + 'print("Combien font", a, "×", b, "?")' + NL + 'reponse = int(input())' + NL
     + 'if reponse == a * b :' + NL + '    print("Bravo !")' + NL + (pt || '    point = point + 1') + NL + 'else :' + NL + '    print("Non, c\'était", a * b)' + NL;
   const prog = (blocs, fin) => 'from random import randint' + NL + 'point = 0' + NL + blocs.join('') + (fin === undefined ? 'print("Nombre de points :", point)' : fin);
+  const PT = 'print("Nombre de points :", point)' + NL;
   w.__pcmCas = {
     addJustes: [
       p1('+', 'reponse == b + a', 'a + b'),
@@ -47201,23 +47202,27 @@ function pythonCalculMental(w, P){
       [p1('+', 'reponse == a + b', 'a + b').replace('int(input())', 'input()'), 'Bravo'],
       [p1('+', 'reponse == a + b', 'a + b').replace('    print("Bravo !")', 'print("Bravo !")'), ''],
     ],
+    /* depuis la v824 : le nombre de points s'affiche après CHAQUE question (demande de Turquet) */
     cinqJustes: [
-      prog([bloc(), bloc(), bloc(), bloc(), bloc()]),
-      prog([bloc(), bloc(), bloc(), bloc(), bloc()], 'print("Tu as", point, "points sur", 5)').replace('point = 0', 'point = 0' + NL + 'print("Calcul mental : 5 questions")'),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT), ''),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT)),
+      prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + 'print("Tu as", point, "point(s)")' + NL), '').replace('point = 0', 'point = 0' + NL + 'print("Calcul mental : 5 questions")'),
     ],
     cinqFausses: [
       ['', 'vide'],
       [null, 'rien modifié'],
-      [prog([bloc(), bloc(), bloc()]), 'ne pose que 3 questions'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc(), bloc()]), 'exactement 5'],
-      [prog([bloc(), bloc(), bloc(false), bloc(false), bloc(false)]), 'deux nouveaux nombres'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc(true, '    print("Super")')]), 'compte 4 points'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc().replace('    print("Non, c\'était", a * b)', '    print("Non, c\'était", a * b)' + NL + 'point = point + 1')]), 'quand même'],
-      [prog([bloc(), bloc(), bloc(), bloc(), bloc()], ''), 'à la fin'],
-      [prog([bloc() + 'print("Nombre de points :", point)' + NL, bloc(), bloc(), bloc(), bloc()]), 'qu’une fois'],
+      [prog([bloc(), bloc(), bloc()].map(b => b + PT), ''), 'ne pose que 3 questions'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + PT), ''), 'exactement 5'],
+      [prog([bloc(), bloc(), bloc(false), bloc(false), bloc(false)].map(b => b + PT), ''), 'deux nouveaux nombres'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc(true, '    print("Super")')].map(b => b + PT), ''), 'compte 4 points'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc().replace('    print("Non, c\'était", a * b)', '    print("Non, c\'était", a * b)' + NL + 'point = point + 1')].map(b => b + PT), ''), 'quand même'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()]), 'il doit s’afficher après chaque question'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()], ''), 'n’affiche pas le nombre de points'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + '    ' + PT), ''), 'décalé'],
+      [prog([bloc(), bloc(), bloc(), bloc(), bloc()].map(b => b + 'print("Nombre de points :", point + 1)' + NL), ''), 'au lieu de'],
     ]
   };
-  verifierEval(w, 'les juges : les modèles et 3 + 2 copies justes passent, 10 + 9 copies fausses sont refusées chacune avec son mot (la copie vide ne rougit pas : elle est « vide »)', `(function(){
+  verifierEval(w, 'les juges : les modèles et 3 + 3 copies justes passent, 10 + 11 copies fausses sont refusées chacune avec son mot (la copie vide ne rougit pas : elle est « vide »)', `(function(){
     const vus=[], C=window.__pcmCas;
     [PCM_MODELE_ADD].concat(C.addJustes).forEach(function(p){ const r=pcmDiagAdd(p); if(!r.ok) vus.push("addition refusée : "+p.slice(60,140)+" — "+r.dits.join(" ")); });
     [PCM_MODELE_CINQ].concat(C.cinqJustes).forEach(function(p){ const r=pcmDiagCinq(p); if(!r.ok) vus.push("cinq refusées : "+r.dits.join(" ")); });
@@ -47226,7 +47231,7 @@ function pythonCalculMental(w, P){
     return vus.slice(0,5).join(" | ");
   })()`, v => v === '');
 
-  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions ; l’indice, la synthèse, le soutien', `(function(){
+  verifierEval(w, 'l’écran, joué de bout en bout : exécuter et répondre dans la console (Bravo, compté), chaque liste (les lignes surlignées, sans exécuter, la question et ses réponses sous le programme, la bonne phrase bleue, une fausse rouge et la bonne en vert), l’addition (une copie fausse : sa ligne seule en rouge, rien de verrouillé, puis corrigée), les deux questions comptées, les cinq questions (les points après chaque question, validées seulement une fois exécutées jusqu’au bout, sans pénalité pour les essais) ; l’indice, la synthèse, le soutien', `(function(){
     const vus=[], avant=currentMode, ent=function(v){ const r=document.getElementById("pcm-rep"); if(!r) return false; r.value=v; r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
     const repondre=function(){ const m=/Combien font (-?\\d+) × (-?\\d+) \\?\\s*$/.exec(document.getElementById("pcmConsole").textContent); return m?String((+m[1])*(+m[2])):null; };
     currentMode="train"; startPCM();
@@ -47292,10 +47297,21 @@ function pythonCalculMental(w, P){
       ta.value=L.join("\\n"); ta.dispatchEvent(new Event("input")); checkPCM();
       const rg=[].map.call(document.querySelectorAll("#pcmFond .pcm-fl"), function(n,i){ return n.classList.contains("pcm-rouge")?(i+1)+":"+n.textContent.trim():null; }).filter(Boolean);
       if(test.locked||rg.join("|")!==(ip+3)+":point = point + 1") vus.push("le point sous le else : lignes rouges "+rg.join("|")+" au lieu de "+(ip+3)); }
-    checkPCM(false, true);
-    if(!test.locked||!document.querySelector("#pcmModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
-    if(test.score!==8) vus.push("score final "+test.score);
+    /* l'ancien programme, les points à la fin seulement : refusé, rien de verrouillé */
+    ta.value="from random import randint\\npoint = 0\\n"+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+"print(\\"Nombre de points :\\", point)"; ta.dispatchEvent(new Event("input")); checkPCM();
+    if(test.locked||!/après chaque question/.test(document.getElementById("pcmFeedback").textContent)) vus.push("les points à la fin seulement ne sont pas refusés : "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    /* un programme juste, jamais exécuté : il ne se valide pas, rien de compté */
+    ta.value=PCM_MODELE_CINQ; ta.dispatchEvent(new Event("input")); checkPCM();
+    if(test.locked||test.score!==8||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test(document.getElementById("pcmFeedback").textContent)) vus.push("un programme juste non exécuté se valide, ou rougit : "+test.locked+" "+test.score+" "+document.getElementById("pcmFeedback").textContent.slice(0,90));
+    /* exécuté jusqu'au bout : les points après chaque question, puis validé et compté — après tous ces essais */
+    pcmExecuter(); for(let n=0;n<5;n++) ent(n%2?"1000":repondre());
+    { const lp=document.getElementById("pcmConsole").textContent.match(/Nombre de points : \\d+/g)||[]; if(lp.join("|")!=="Nombre de points : 1|Nombre de points : 1|Nombre de points : 2|Nombre de points : 2|Nombre de points : 3") vus.push("les points après chaque question : "+lp.join("|")); }
+    checkPCM();
+    if(!test.locked||test.score!==9||!ta.classList.contains("ok")) vus.push("le programme exécuté puis vérifié n’est pas compté juste après plusieurs essais : "+test.locked+" "+test.score);
     if(!/résultats/.test(document.getElementById("pcmActions").textContent)) vus.push("pas de « Voir mes résultats » au bout");
+    /* « Voir la correction » : sur une nouvelle séance, le 10 abandonné verrouille et montre le modèle */
+    startPCM(); test.idx=9; renderPCM(); ta=document.getElementById("pcm-prog"); ta.value=PCM_PROG2+"\\n"; ta.dispatchEvent(new Event("input")); checkPCM(); checkPCM(false, true);
+    if(!test.locked||!document.querySelector("#pcmModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
     /* la synthèse */
     pcmSynOuvrir(); const ov=document.getElementById("pcmSyn");
     if(!ov||ov.hidden||ov.querySelectorAll(".pcm-syn-bloc").length!==5) vus.push("la synthèse ne s’ouvre pas sur ses cinq blocs");

@@ -11485,7 +11485,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=825;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=826;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -53899,7 +53899,9 @@ const PCM_BLOC='a = randint(-5, 5)\n'
 const PCM_PROG2='from random import randint\npoint = 0\n'+PCM_BLOC+PCM_BLOC+'print("Nombre de points :", point)';
 /* un programme qui convient — pour la correction en vert, jamais pour juger */
 const PCM_MODELE_ADD=PCM_PROG1.replace('"×"','"+"').replace(/a \* b/g,'a + b');
-const PCM_MODELE_CINQ='from random import randint\npoint = 0\n'+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+PCM_BLOC+'print("Nombre de points :", point)';
+/* Partie 3 : le nombre de points s'affiche après CHAQUE question (demande de Turquet, décembre 2026). */
+const PCM_BLOC_PT=PCM_BLOC+'print("Nombre de points :", point)\n';
+const PCM_MODELE_CINQ=('from random import randint\npoint = 0\n'+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT).replace(/\n$/,'');
 /* Les questions sur les lignes : la bonne phrase d'abord (indice 0), puis les pièges. */
 const PCM_LIGNES={
   r:{ lignes:[2], titre:'Que fait la ligne 2 : <code class="inline">a = randint(-5, 5)</code> ?', aria:'ce que fait la ligne a = randint(-5, 5)',
@@ -54079,9 +54081,26 @@ function pcmDiagCinq(src){
   if(pcmBravo(r)!==5) return non('Avec 5 bonnes réponses, ton programme affiche « Bravo ! » '+pcmBravo(r)+' fois au lieu de 5 : chaque question compare la réponse à a * b.', pcmOu(src,/^\s*if\b(?!.*==\s*a\s*\*\s*b\s*:)/));
   if(pt(faux.r)!==0) return non('Avec 5 mauvaises réponses, ton programme compte quand même '+pt(faux.r)+' point'+(Math.abs(pt(faux.r))>1?'s':'')+' : la ligne point = point + 1 doit être décalée sous le if, pas sous le else ni après.', pcmPointMal(src));
   if(pt(r)!==5) return non('Avec 5 bonnes réponses, ton programme compte '+pt(r)+' point'+(Math.abs(pt(r))>1?'s':'')+' au lieu de 5 : chaque bloc a besoin de point = point + 1, décalé sous son if.', pcmIfSansPoint(src));
-  const L=pzLignes(r), der=L[L.length-1];
-  if(!der || der.nb[der.nb.length-1]!=='5' || pcmBravo({prints:[r.prints[r.prints.length-1]]})) return non('Le nombre de points doit s’afficher à la fin, une seule fois : print("Nombre de points :", point), sans décalage, sous la dernière question.', pcmOu(src,/print\s*\(.*point\s*\)/));
-  if(L.filter(function(l){ return /point/.test(pcmSansAccent(l.t)); }).length>1) return non('Le nombre de points ne doit s’afficher qu’une fois, à la fin : une seule ligne print("Nombre de points :", point), tout en bas.', pcmOu(src,/print\s*\(.*point\s*\)/));
+  /* le nombre de points après chaque question : bonne, mauvaise, bonne, bonne, mauvaise → 1, 1, 2, 3, 3 */
+  const BON=[1,0,1,1,0];
+  const mix=pcmJouer(src, H, function(i){ return BON[i]?H[2*i]*H[2*i+1]:1000; });
+  if(mix.err) return non(pyiTraduire(src, mix.err, {}), pcmErrLigne(mix.err));
+  const nonL=pcmOu(src,/^\s*print\s*\(\s*["']non/i);
+  const vu=[false,false,false,false,false,false];
+  let k=0, cumul=0;
+  const Lm=pzLignes(mix.r);
+  for(let n=0; n<Lm.length; n++){
+    const t=pcmSansAccent(Lm[n].t);
+    if(/bravo|non\b/.test(t)){ if(k<5){ cumul+=BON[k]; k++; } continue; }
+    if(/point/.test(t)){
+      const v=Lm[n].nb.length?+Lm[n].nb[Lm[n].nb.length-1]:NaN;
+      if(v!==cumul) return non('Après la question '+k+', ton programme affiche '+(isNaN(v)?'le nombre de points sans sa valeur':v+' point'+(Math.abs(v)>1?'s':''))+' au lieu de '+cumul+' : le print("Nombre de points :", point) se place après le if … else, sans décalage, une fois point = point + 1 fait.', pcmOu(src,/print\s*\(.*point\s*\)/));
+      vu[k]=true;
+    }
+  }
+  const decale=pcmOu(src,/^\s+print\s*\(.*point\s*\)/);
+  for(let q=1; q<=5; q++) if(!vu[q] && decale.length) return non('Après la question '+q+', le nombre de points ne s’affiche pas : un print("Nombre de points :", point) décalé ne s’exécute que dans le if ou dans le else. Enlève son décalage, pour qu’il s’affiche après chaque question.', decale);
+  for(let q=1; q<=5; q++) if(!vu[q]) return non('Après la question '+q+', ton programme n’affiche pas le nombre de points : il doit s’afficher après chaque question. Ajoute print("Nombre de points :", point) à la fin de chaque bloc, sans décalage, juste sous le print du else.', nonL[q-1]?[nonL[q-1]]:[]);
   return {ok:true, vide:false, dits:[]};
 }
 
@@ -54091,7 +54110,7 @@ function pcmTitre(q){
   if(q.e==='x1') return 'Exécute le programme pour le tester : réponds à la question de calcul mental dans la console. Tu peux l’exécuter plusieurs fois.';
   if(q.e==='add') return 'Modifie le programme pour qu’il pose une <b>addition</b> au lieu d’une multiplication. Exécute-le pour le tester, puis vérifie.';
   if(q.e==='x2') return 'Ce programme pose deux multiplications et compte les points. Exécute-le pour le tester, et réponds aux deux questions dans la console.';
-  return 'Complète le programme pour qu’il pose <b>5 questions</b> de calcul mental, puis affiche le nombre de points à la fin.';
+  return 'Complète le programme pour qu’il pose <b>5 questions</b> de calcul mental, et affiche le <b>nombre de points après chaque question</b>. Exécute-le une fois jusqu’au bout avant de vérifier.';
 }
 const PCM_INDICES={
   x1:'Clique sur « ▶ Exécuter le programme ». La console affiche une question, par exemple « Combien font 3 × -4 ? » : tape le résultat dans la case (ici -12), puis appuie sur Entrée.',
@@ -54104,9 +54123,9 @@ function pcmIndiceTexte(q){
   const base=q.e==='add'?PCM_PROG1:PCM_PROG2;
   if(pcmNorm(src)===pcmNorm(base)) return q.e==='add'
     ?'Trois choses à changer : dans la question affichée, le signe × devient + ; dans la condition du if, a * b devient a + b ; et sous le else, la correction a * b devient a + b.'
-    :'Sélectionne le bloc d’une question, de la ligne a = randint(-5, 5) jusqu’au print("Non, c’était", a * b), copie-le (Ctrl + C), puis colle-le (Ctrl + V) trois fois, juste au-dessus du print("Nombre de points :", point).';
+    :'Il faut 5 questions, et le nombre de points après chacune. Ajoute print("Nombre de points :", point), sans décalage, juste sous le print("Non, c’était", a * b) de chaque bloc. Puis sélectionne un bloc entier, de a = randint(-5, 5) jusqu’à ce nouveau print, copie-le (Ctrl + C) et colle-le (Ctrl + V) jusqu’à avoir 5 questions. Le print du bas, devenu inutile, peut s’effacer.';
   const d=q.e==='add'?pcmDiagAdd(src):pcmDiagCinq(src);
-  if(d.ok) return 'Ton programme convient : exécute-le pour le tester, puis clique sur « Vérifier ».';
+  if(d.ok) return (q.e==='cinq' && q.exec!==pcmNorm(src))?'Ton programme convient : exécute-le une fois jusqu’au bout (« ▶ Exécuter le programme », puis réponds aux 5 questions), puis clique sur « Vérifier ».':'Ton programme convient : exécute-le pour le tester, puis clique sur « Vérifier ».';
   return d.dits.join(' ');
 }
 function pcmIndice(btn){
@@ -54238,6 +54257,8 @@ function pcmPas(){
   if(err){ c.textContent=(err.sortie||'')+'Erreur : '+(err.message||err)+(/ValueError|ne sait pas lire/.test(String(err.message||''))?'\n(Tape un nombre entier, par exemple -12.)':''); c.classList.add('py-err'); return; }
   c.textContent=r.out?r.out.replace(/\n$/,''):'(le programme n’affiche rien)';
   if(q && (q.e==='x1'||q.e==='x2') && !test.locked){ q.fin=true; clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000); }
+  /* la partie 3 ne se valide qu'après une exécution complète du programme tel qu'il est écrit */
+  if(q && q.e==='cinq' && !test.locked){ q.exec=pcmNorm(src); clearTimeout(_pcmSaveTimer); _pcmSaveTimer=setTimeout(autoSave,1000); }
 }
 function pcmExecuter(){
   const q=test.questions[test.idx], ta=$('pcm-prog'); if(!q) return;
@@ -54262,6 +54283,17 @@ function checkPCM(live, renonce){
     d=q.e==='add'?pcmDiagAdd(ec.value):pcmDiagCinq(ec.value);
   } else d=q.fin?{ok:true, dits:[]}:{ok:false, vide:false, dits:['Exécute d’abord le programme jusqu’au bout : clique sur « ▶ Exécuter le programme », puis tape ta réponse dans la console et appuie sur Entrée.']};
   const z=$('pcmIndice'); if(z) z.hidden=true;
+  /* Partie 3 : un programme juste ne se valide qu'exécuté une fois jusqu'au bout
+     (demande de Turquet) — rien de compté, rien de rougi, l'élève l'exécute. */
+  if(edit && d.ok && q.e==='cinq' && !renonce && q.exec!==pcmNorm(ec.value)){
+    pcmFond([]);
+    fb.textContent='Ton programme a l’air juste ! Avant de le valider, exécute-le une fois jusqu’au bout : clique sur « ▶ Exécuter le programme » et réponds aux 5 questions dans la console, puis revérifie.';
+    fb.className='mp-feedback';
+    pzActions('pcm', '<button class="btn btn-primary" id="pcmValidate" type="button" onclick="checkPCM()">Revérifier</button>'
+      +(isSoutien()?'':'<button class="btn btn-ghost" id="pcmRenonce" type="button" onclick="checkPCM(false,true)">Voir la correction</button>'));
+    const rb=$('pcmRun'); if(rb) try{ rb.focus(); }catch(e){}
+    return;
+  }
   /* Un programme à écrire qui ne va pas : seules les lignes en cause rougissent,
      avec l'indice, et l'élève se corrige ; « Voir la correction » abandonne. */
   if(edit && !d.ok && !d.vide && !renonce){
@@ -54318,7 +54350,7 @@ function nextPCM(){ pzSuivant(renderPCM); }
 function ctxPcm(q){
   const L=PCM_LIGNES[q.e], ta=$('pcm-prog');
   let c='Exercice Python (Seconde, condition if … else) sur un programme de calcul mental, en dix questions et trois parties. Programme 1 :\n'+PCM_PROG1+'\n';
-  c+='Partie 1 : l’exécuter, dire ce que font la ligne randint, la ligne input, les lignes if, les lignes else, puis le modifier pour qu’il pose une addition. Partie 2 : un programme qui pose deux multiplications et compte les points (point = 0, point = point + 1 sous chaque if, print("Nombre de points :", point) à la fin) ; l’exécuter, dire ce que fait point = point + 1 et quand elle s’exécute. Partie 3 : le compléter pour qu’il pose 5 questions.\n';
+  c+='Partie 1 : l’exécuter, dire ce que font la ligne randint, la ligne input, les lignes if, les lignes else, puis le modifier pour qu’il pose une addition. Partie 2 : un programme qui pose deux multiplications et compte les points (point = 0, point = point + 1 sous chaque if, print("Nombre de points :", point) à la fin) ; l’exécuter, dire ce que fait point = point + 1 et quand elle s’exécute. Partie 3 : le compléter pour qu’il pose 5 questions et affiche le nombre de points après chaque question (print("Nombre de points :", point) sans décalage à la fin de chaque bloc) ; il doit l’exécuter une fois jusqu’au bout avant de valider.\n';
   c+='Question en cours : '+String(pcmTitre(q)).replace(/<[^>]+>/g,'')+'\n';
   if(L) c+='Il choisit une phrase dans une liste. Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+L.choix[0]+'\n';
   if(pcmEditable(q)){
@@ -54399,7 +54431,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') pcmSynFer
    demande est « uniquement ce qui est faux ». Le même relevé s'ouvre au
    bouton 💡 Indice, en bas de la page à côté de « Vérifier ».
 
-   PUIS (Turquet, décembre 2026, v825) : « dans la question 4 proposer des
+   PUIS (Turquet, décembre 2026, v826) : « dans la question 4 proposer des
    lignes possibles pour le programme. On affichera le premier nombre est, le
    deuxième nombre est. On continuera en proposant une boucle for qui affiche
    5 nombres entre 1 et 9. L'élève exécutera le programme, et on lui demandera
