@@ -22942,7 +22942,10 @@ if(require.main === module) (async () => {
        note ; une copie fausse : rouge, rien compté, aucune correction), au
        6.4.2 (plusieurs feuilles : aucune correction, les feuilles vides
        entourées), et en soutien, où rien ne change. Éprouvé à l'envers en
-       retirant le script : aucun bouton « Évaluer ». */
+       retirant le script : aucun bouton « Évaluer ». Puis #faute-orange (même
+       demande, « le rouge précis et l'orange partout ») : au 9.2.1, le seul
+       terme faux rougit dans la case, la ligne qui en découle est orange, et
+       la couleur s'efface à la première frappe. */
     titre('11 novemvicies. TERMINALE, EXERCICE RÉDIGÉ : « VÉRIFIER » MONTRE SANS NOTER, « ÉVALUER » NOTE');
     {
       s = await ouvrir(chromium, ml, {});
@@ -22980,11 +22983,22 @@ if(require.main === module) (async () => {
         E = await lire();
         verifier('« Évaluer » valide la question et donne sa note', E.n === 1 && E.score === 1 && E.locked && E.note, JSON.stringify(E));
         await p.evaluate(() => nextLND()); await p.waitForTimeout(600);
-        await ecrire('\\ln7'); await p.waitForTimeout(200);
-        await clic('[data-ve]'); await p.waitForTimeout(700);
+        /* une faute (« + ln 2 » ajouté au départ), puis la même ligne recopiée : la suite juste de la faute */
+        await p.evaluate(() => { const dep = lndAns(test.questions[test.idx]).depTex + '+\\ln2';
+          [0, 1].forEach(i => { const L = lndFeuille.lignes[i] || lndFeuille.ajouterLigne(i - 1); L.mf.setValue(dep); L.mf.dispatchEvent(new Event('input', { bubbles: true })); }); });
+        await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(900);
         E = await lire();
         verifier('une copie fausse vérifiée : l\'erreur en rouge, rien compté, aucune correction montrée, on peut corriger',
-          E.issue === 'a-corriger' && E.bad > 0 && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+          E.issue === 'a-corriger' && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+        const FO = await p.evaluate(() => [...document.querySelectorAll('#lndSheet .dexp2-line')].map(l => ({ c: l.className, v: l.querySelector('math-field').getValue() })));
+        verifier('#faute-orange : seul le terme faux (« ln 2 ») est en rouge dans la case, la ligne qui en découle est orange',
+          FO.length === 2 && /fo-marque/.test(FO[0].c) && /\\textcolor\{#dc2626\}\{\\ln ?2\}$/.test(FO[0].v) && (FO[0].v.match(/textcolor/g) || []).length === 1
+            && /fo-suite/.test(FO[1].c) && !/textcolor/.test(FO[1].v), JSON.stringify(FO));
+        await p.evaluate(() => { const m = lndFeuille.lignes[0].mf; m.setValue(m.getValue() + '1'); m.dispatchEvent(new Event('input', { bubbles: true, composed: true })); });
+        await p.waitForTimeout(200);
+        const FO2 = await p.evaluate(() => [...document.querySelectorAll('#lndSheet .dexp2-line')].map(l => l.className + ' ' + l.querySelector('math-field').getValue()));
+        verifier('#faute-orange : la couleur s\'efface à la première frappe, et ne part jamais au juge', FO2.every(t => !/textcolor|fo-suite|fo-marque/.test(t)), JSON.stringify(FO2));
         await clic('[data-ve-eval]'); await p.waitForTimeout(700);
         E = await lire();
         verifier('puis « Évaluer » la note fausse, correction verte comprise', E.n === 2 && E.score === 1 && E.locked && E.cor > 0, JSON.stringify(E));
