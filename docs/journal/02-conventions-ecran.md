@@ -1262,3 +1262,58 @@ l'envers en coupant la porte : six contrôles rougissent. Essayé aussi à la
 main, par script, sur les seize exercices rédigés du menu : « Vérifier » ne
 compte rien, ne verrouille rien, ne montre aucune correction ; « Évaluer »
 note ensuite.
+
+**Puis la faute en rouge et sa suite en orange sont venues dans TOUTE feuille de calcul de la Terminale — `#faute-orange`.**
+Demande de Turquet (décembre 2026), sur le paragraphe précédent qui nommait
+ce qui manquait : « si tu veux le rouge précis et l'orange partout, il faut
+l'ajouter exercice par exercice : fais-le ». Les 9.1.7 à 9.1.9 et les 6.4.2,
+6.4.5, 6.4.6 avaient leur propre juge des fautes ; les autres feuilles ne
+rougissaient que la ligne entière, sans orange.
+**Un module, une table d'exercices, aucun juge touché** (fin de
+`terminale.html`, après `#verifier-evaluer`). `FO_KINDS` dit, par famille,
+ce que vaut chaque membre — la CIBLE que la page sait déjà calculer (`A.ref`
+au 9.2.1, la dérivée des 4.1.2, 4.1.5, 4.4.2, 5.2.5, 5.4.3) — ou que la
+feuille est une chaîne d'ÉQUATIONS (9.3.1, 9.3.2, 9.3.3 sans étape : la
+page juge la ligne, classe `bad`), et ce qui précède la feuille (l'énoncé :
+`depTex`, `eqTex`). Après chaque vérification (« Vérifier », « Évaluer »,
+« Revérifier » ; une relecture par l'IA attendue jusqu'à ce que
+« Vérification… » soit rendu), le module relit chaque ligne (`lndLire`,
+`lndEval`, en quatorze points) :
+· une ligne FAUSSE : ses termes (+ et − hors parenthèses, `lnwTermes`)
+  absents, en valeur, du membre d'avant — ou de la ligne d'avant, ou de
+  l'énoncé ; au signe près pour une équation, un terme passe de l'autre côté
+  — se peignent en rouge DANS la case (`applyStyle`) ; aucun ou tous : le
+  membre entier. La ligne prend `fo-marque` (un filet rouge à gauche) ;
+· une ligne qui CONTINUE JUSTE la faute — elle vaut la valeur fausse
+  d'avant, ou a les solutions de l'équation fausse d'avant (balayage de
+  [−15 ; 15], dichotomie) — prend `fo-suite`, orange : une seule erreur,
+  dite une fois. Le juge des équations s'arrête à la première ligne fausse :
+  une ligne qu'il n'a pas jugée se juge sur les solutions de l'énoncé.
+Les rédactions de la récurrence (5.2.4) et de la suite auxiliaire (5.1.4) :
+leur juge sait quelle COMPARAISON écrite est fausse (`rrFausses`, « 3 ≤ 2 ») ;
+le plus court morceau de la ligne qui la porte rougit — une partie de phrase.
+La couleur ne part jamais au juge : elle s'efface avant chaque vérification
+(en capture sur le document) et à la première frappe dans la feuille —
+jamais au focus, car la page remet elle-même le curseur dans la feuille
+après la vérification, ce qui effaçait le rouge à peine posé (vu par trace
+d'événements, premier essai sur le 9.3.1).
+**Un défaut trouvé en chemin, et corrigé aux deux endroits** : la plage d'un
+terme se cherchait à partir du début du membre, et « ln 2 » se trouvait au
+début de « ln 27 » — le mauvais morceau rougissait. Chaque terme se cherche
+désormais DANS L'ORDRE, colorié ou non ; `lnwMarquer` (9.1.7 à 9.1.9) avait
+le même défaut, il est corrigé aussi. C'est le banc qui l'a attrapé, sur un
+tirage « ln 81 + ln 27 − ln(3⁴) ».
+**Ce qui n'est toujours pas couvert, et c'est nommé** : les rédactions jugées
+sur leurs idées (TVI 3.2 et 3.3, limites 2.5) n'ont pas de faute localisable
+— leur juge dit l'idée qui manque, pas un morceau faux ; la récurrence et la
+suite auxiliaire ne rougissent que les comparaisons entre nombres que leur
+juge lit (un nombre collé à un mot, « Initialisation : 3 ≤ 2 », n'en est pas
+une pour lui) ; une ligne d'équation écrite avec « ou », Δ, x₁ ou S (9.3.2)
+garde le rouge de la ligne, sans orange.
+Banc navigateur, « 11 novemvicies » : au 9.2.1, « ln 2 » ajouté au départ
+puis la ligne recopiée — le seul « ln 2 » en rouge, la seconde ligne orange,
+la couleur effacée à la première frappe. Éprouvé à l'envers en coupant le
+module : le contrôle rougit. Essayé aussi, par script, sur les onze familles (dont la récurrence)
+(9.2.1, 9.3.1, 9.3.2, 9.3.3, 4.1.2, 4.1.5, 4.4.2, 5.2.5, 5.4.3, 5.1.4) : rouge
+puis orange, aucune erreur JavaScript ; au 9.3.1, « 3x = −11 » sous
+« 3x + 13 = 1 » : le seul « −11 » rougit, « x = −11/3 » est orange.
