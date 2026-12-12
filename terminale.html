@@ -2217,6 +2217,17 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-liste li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:6px 8px;border-left:4px solid #d0021b;background:#fff5f5;border-radius:4px;cursor:pointer}
 .dmcp-liste li .dmcp-n{flex:none;width:24px;height:24px;border-radius:50%;background:#d0021b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
 .dmcp-type{font-weight:800;color:#b0001a}
+.dmcp-hist{margin:4px 0;font-size:.9rem;color:var(--ink-soft)}
+.dmcp-note{margin:12px 0 6px;padding:10px 14px;border:2px solid #2E5BBA;border-radius:12px;background:#f3f7ff}
+.dmcp-note-v{font-size:1.15rem}.dmcp-note-v b{font-size:1.35rem;color:#1F3864}
+.dmcp-note ul{margin:6px 0 0;padding-left:20px}
+.dmt-carte{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 16px;border:2px dashed #2E5BBA;border-radius:14px;background:#f7f9ff;text-align:left}
+.dmt-carte-t{flex:1 1 280px;display:flex;flex-direction:column;gap:3px}
+.dmt-carte-t span{font-size:.92rem;color:var(--ink-soft)}
+.dmt-titre{margin:22px 0 6px;padding-bottom:4px;border-bottom:2.5px solid #1F3864;font-size:1.2rem;font-weight:800;color:#1F3864;text-align:left}
+.dmt-titre:first-child{margin-top:4px}
+.dmt-liste{text-align:left;margin:8px 0}
+.dmt-manque{flex:1 1 100%;margin-top:14px;padding:8px 12px;border-left:4px solid #c06a00;background:#fff8ef;text-align:left}
 .papier-seul{display:none}
 .dme-corps .papier-seul,.dme-pdf .papier-seul{display:revert}
 /* LE PAPIER EST SOBRE ET DENSE (Turquet, octobre 2026 : « est-il possible que
@@ -5711,7 +5722,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=626;
+const APP_VERSION=627;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -7762,12 +7773,7 @@ async function dmePapier(){
   dmeOngletPret=dmeOuvrirOnglet();
   const bp=$('dmePapierBtn');
   if(bp) bp.disabled=true;
-  const dev=(mesDevoirs||[]).find(function(d){ return d.id===c.devoirId; });
-  const payload=signalementPayload('DM sur papier — '+((currentEleve&&currentEleve.prenom)||'élève')
-    +(dev&&dev.num!=null?' — '+GENRE_DEVOIRS[dev.genre||'dm'].badge+' n°'+dev.num:'')+' — '+testLabel(c.testId), null);
-  payload.mode=null;                            /* un devoir sur papier n'a pas de mode */
-  payload.contexte=payload.contexte||{};
-  payload.contexte.dmPapier=true; payload.contexte.dm=c.devoirId;
+  const payload=dmePayloadPapier(c.devoirId, c.testId);
   try{
     /* insert SEC, et l'échec se DIT : annoncer un envoi qui n'a pas eu lieu
        laisserait l'élève rendre une feuille dont le professeur n'a pas
@@ -7788,6 +7794,18 @@ async function dmePapier(){
        l'élève lit la confirmation, et son échec se dit par lui-même */
     dmePdf();
   }catch(e){ dmeFermerOnglet(dmeOngletPret); dmeOngletPret=null; toast('Énoncé non envoyé (connexion) — réessaie.','err'); if(bp) bp.disabled=false; }
+}
+/* La ligne qui porte au professeur l'énoncé papier d'UN exercice — le tirage
+   en cours (test) : l'exercice seul et le devoir entier l'écrivent pareil, et
+   le professeur les lit par le même chemin (voirEnonceDM). */
+function dmePayloadPapier(devoirId, testId){
+  const dev=(mesDevoirs||[]).find(function(d){ return d.id===devoirId; });
+  const payload=signalementPayload('DM sur papier — '+((currentEleve&&currentEleve.prenom)||'élève')
+    +(dev&&dev.num!=null?' — '+GENRE_DEVOIRS[dev.genre||'dm'].badge+' n°'+dev.num:'')+' — '+testLabel(testId), null);
+  payload.mode=null;                            /* un devoir sur papier n'a pas de mode */
+  payload.contexte=payload.contexte||{};
+  payload.contexte.dmPapier=true; payload.contexte.dm=devoirId;
+  return payload;
 }
 /* UN REFUS DE LA BASE DEVANT UN ÉLÈVE SE NOMME. « new row violates
    row-level security policy for table "signalements" », lu tel quel, ne dit
@@ -8159,7 +8177,7 @@ async function dmcPdf(){
   const bt=$('dmcPdfBtn'), lib=bt?bt.textContent:'';
   i.corEnCours=true; if(bt){ bt.disabled=true; bt.textContent='⏳ Préparation de la correction…'; }
   try{
-    const corps=await dmCorrigeHTML();
+    const corps=await dmeCorrigeCourant();
     if(dmePdfInfo!==i) return;
     if(!corps){ dmeFermerOnglet(onglet); toast('La correction de cet exercice ne peut pas s’écrire automatiquement : elle se fait avec ton professeur.','err'); return; }
     const blob=await dmePdfFabriquer('<div class="dmc">'+corps+'</div>', 'Correction — '+(i.titre||''));
@@ -8199,15 +8217,20 @@ async function dmcPdf(){
    RIEN N'EST RANGÉ ni NOTÉ : ni la copie, ni la relecture ne partent en base
    (la fonction ne journalise que le nombre de pages) ; la note du devoir sur
    papier reste celle du professeur. */
-const DMCP_PX=1600, DMCP_PAGES=8;
+const DMCP_PX=1600, DMCP_PAGES=8, DMCP_PAGES_DEVOIR=16;
+/* LE DEVOIR ENTIER prend deux fois plus de pages (la borne de la fonction) */
+function dmcpMax(){ return (dmeCtx&&dmeCtx.devoir)?DMCP_PAGES_DEVOIR:DMCP_PAGES; }
 const DMCP_PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const DMCP_PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 let dmcpPages=[], dmcpOccupe=false;
 function dmcpHTML(){
+  const dv=!!(dmeCtx&&dmeCtx.devoir);
   return '<div class="dmcp" id="dmcp">'
-    +'<h4>📝 Ma copie : me montrer mes erreurs ou oublis</h4>'
-    +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+DMCP_PAGES+' pages au plus. '
-    +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs ou oublis : soulignés ou encadrés en <b style="color:#d0021b">rouge</b> sur ta copie, avec un commentaire. Ta copie n’est pas envoyée à ton professeur et rien n’est noté.</p>'
+    +'<h4>📝 Ma copie : me montrer mes erreurs ou oublis'+(dv?', et une note sur 20':'')+'</h4>'
+    +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+dmcpMax()+' pages au plus. '
+    +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs ou oublis : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire'
+    +(dv?' ; elle te propose aussi une <b>note sur 20</b>.':'.')
+    +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
     +'<div class="dmcp-boutons">'
     +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
     +'<button type="button" class="btn btn-ghost" id="dmcpChoisir" onclick="dmcpChoisir()">📎 Ajouter une photo, une image ou un PDF</button>'
@@ -8215,12 +8238,81 @@ function dmcpHTML(){
     +'<div class="dmcp-vignettes" id="dmcpVignettes"></div>'
     +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
     +'<button type="button" class="btn btn-primary" id="dmcpRelire" onclick="dmcpRelire()" hidden>🔍 Me montrer mes erreurs ou oublis</button>'
+    +'<p class="dmcp-hist" id="dmcpHist"></p>'
     +'<div id="dmcpResultat"></div>'
     +'</div>';
 }
+/* LA COPIE RESTE SUR L'APPAREIL (demande de Turquet, décembre 2026 : « il
+   pourra soit rajouter des photos au fur et à mesure, ou effacer certaines
+   photos déjà envoyées, pour améliorer ses résultats »). Les pages, la
+   dernière relecture et les notes proposées se rangent dans l'IndexedDB du
+   navigateur, sous l'élève, le devoir et l'exercice (« * » : le devoir
+   entier) — jamais en base : la copie n'est pas envoyée au professeur, et
+   aucune migration n'est à jouer. L'élève qui revient retrouve ses pages ; la
+   dernière relecture se remontre tant que les pages n'ont pas changé. Sur un
+   autre appareil, la copie n'y est pas : le dire vaut mieux que le taire. Un
+   navigateur sans IndexedDB (navigation privée) garde la copie le temps de
+   l'écran, comme avant. */
+let dmcpCle=null, dmcpRes=null, dmcpNotes=[], dmcpCharge=Promise.resolve(), dmcpIdbP=null;
+function dmcpIdb(){
+  if(!dmcpIdbP) dmcpIdbP=new Promise(function(ok, ko){
+    try{
+      const r=indexedDB.open('copies-papier', 1);
+      r.onupgradeneeded=function(){ r.result.createObjectStore('copies'); };
+      r.onsuccess=function(){ ok(r.result); }; r.onerror=function(){ ko(r.error); };
+    }catch(e){ ko(e); }
+  }).catch(function(){ return null; });
+  return dmcpIdbP;
+}
+async function dmcpLire(cle){
+  const db=await dmcpIdb(); if(!db) return null;
+  return new Promise(function(ok){
+    try{ const q=db.transaction('copies').objectStore('copies').get(cle); q.onsuccess=function(){ ok(q.result||null); }; q.onerror=function(){ ok(null); }; }
+    catch(e){ ok(null); }
+  });
+}
+async function dmcpEcrire(cle, v){
+  const db=await dmcpIdb(); if(!db) return false;
+  return new Promise(function(ok){
+    try{ const t=db.transaction('copies','readwrite'); t.objectStore('copies').put(v, cle); t.oncomplete=function(){ ok(true); }; t.onerror=function(){ ok(false); }; t.onabort=function(){ ok(false); }; }
+    catch(e){ ok(false); }
+  });
+}
+function dmcpCleDe(c){ return (c && currentEleve && currentEleve.id) ? currentEleve.id+'|'+c.devoirId+'|'+(c.devoir?'*':c.testId) : null; }
+function dmcpSauver(){
+  const cle=dmcpCle; if(!cle) return Promise.resolve(false);
+  return dmcpEcrire(cle, { pages:dmcpPages.map(function(p){ return {id:p.id, url:p.url, l:p.l, h:p.h, nom:p.nom}; }),
+                           res:dmcpRes, notes:dmcpNotes.slice(-12) });
+}
+function dmcpIds(pages){ return (pages||dmcpPages).map(function(p){ return p.id; }).join(','); }
 /* posé sous les boutons de l'élève, jamais dans la vue du professeur */
-function dmcpPoser(){ dmcpPages=[]; const z=$('dmeCopie'); if(z) z.innerHTML=dmcpHTML(); }
-function dmcpRetirerBloc(){ dmcpPages=[]; const z=$('dmeCopie'); if(z) z.innerHTML=''; }
+function dmcpPoser(){
+  dmcpPages=[]; dmcpRes=null; dmcpNotes=[];
+  const z=$('dmeCopie'); if(z) z.innerHTML=dmcpHTML();
+  const cle=dmcpCleDe(dmeCtx); dmcpCle=cle;
+  dmcpCharge=!cle ? Promise.resolve() : dmcpLire(cle).then(function(v){
+    if(dmcpCle!==cle || !v) return;
+    const lues=(Array.isArray(v.pages)?v.pages:[]).filter(function(p){ return p && typeof p.url==='string' && p.l>0 && p.h>0; })
+      .map(function(p){ return {id:p.id||dmcpId(), url:p.url, data:p.url.split(',')[1]||'', l:p.l, h:p.h, nom:p.nom||'page'}; });
+    dmcpPages=lues.concat(dmcpPages).slice(0, dmcpMax());
+    dmcpRes=v.res||null; dmcpNotes=Array.isArray(v.notes)?v.notes:[];
+    dmcpVignettes(); dmcpHistoire();
+    if(dmcpPages.length) dmcpDire('Ta copie de la dernière fois : '+dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+'. Ajoute ou retire des pages, puis redemande la relecture.','');
+    if(dmcpRes && dmcpRes.d && dmcpRes.ids===dmcpIds()){
+      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, dmcpPages);
+    }
+  }).catch(function(){});
+}
+function dmcpRetirerBloc(){ dmcpPages=[]; dmcpCle=null; dmcpRes=null; dmcpNotes=[]; const z=$('dmeCopie'); if(z) z.innerHTML=''; }
+function dmcpId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+/* les notes proposées des relectures précédentes : l'élève voit s'il progresse */
+function dmcpHistoire(){
+  const z=$('dmcpHist'); if(!z) return;
+  const N=dmcpNotes.filter(function(n){ return n && typeof n.note==='number'; });
+  z.textContent=N.length ? 'Notes proposées à tes relectures : '+N.map(function(n){
+    let q=''; try{ const t=new Date(n.quand); if(!isNaN(t.getTime())) q=' ('+t.toLocaleDateString('fr-FR')+')'; }catch(e){}
+    return fmtNote(n.note)+' / 20'+q; }).join(' → ') : '';
+}
 function dmcpDire(t, c){ const p=$('dmcpEtat'); if(p){ p.textContent=t; p.className='dmcp-etat '+(c||''); } }
 function dmcpChoisir(){ const f=$('dmcpFichier'); if(f){ f.value=''; f.click(); } }
 /* une image (fichier ou canevas) réduite à DMCP_PX de côté, sur fond blanc, en JPEG */
@@ -8232,7 +8324,7 @@ function dmcpCanevasEnPage(c, nom){
     const g=k.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,k.width,k.height); g.drawImage(c,0,0,k.width,k.height);
   }
   const url=k.toDataURL('image/jpeg',0.85);
-  return {url:url, data:url.split(',')[1]||'', l:k.width, h:k.height, nom:nom};
+  return {id:dmcpId(), url:url, data:url.split(',')[1]||'', l:k.width, h:k.height, nom:nom};
 }
 function dmcpImage(fichier){
   return new Promise(function(ok, ko){
@@ -8275,16 +8367,18 @@ async function dmcpAjouter(inp){
   if(!fichiers.length || dmcpOccupe) return;
   dmcpOccupe=true;
   let refus=[];
+  const MAX=dmcpMax();
   try{
+    await dmcpCharge;       /* la copie de la dernière fois d'abord : les pages nouvelles viennent après */
     for(const f of fichiers){
-      const place=DMCP_PAGES-dmcpPages.length;
-      if(place<=0){ refus.push('« '+(f.name||'fichier')+' » : '+DMCP_PAGES+' pages au plus'); continue; }
+      const place=MAX-dmcpPages.length;
+      if(place<=0){ refus.push('« '+(f.name||'fichier')+' » : '+MAX+' pages au plus'); continue; }
       if(dmcpEstPdf(f)){
         dmcpDire('Je découpe ton PDF en pages…','');
         try{
           const r=await dmcpPdf(f, place);
           r.pages.forEach(function(p){ dmcpPages.push(p); });
-          if(r.total>r.pages.length) refus.push('seules les '+r.pages.length+' premières pages de « '+(f.name||'PDF')+' » sont gardées ('+DMCP_PAGES+' pages au plus)');
+          if(r.total>r.pages.length) refus.push('seules les '+r.pages.length+' premières pages de « '+(f.name||'PDF')+' » sont gardées ('+MAX+' pages au plus)');
         }catch(e){ refus.push('« '+(f.name||'PDF')+' » ne s’ouvre pas ('+((e&&e.message)||'PDF illisible')+')'); }
       } else if(!f.type || /^image\//.test(f.type)){
         try{ dmcpPages.push(await dmcpImage(f)); }
@@ -8293,6 +8387,7 @@ async function dmcpAjouter(inp){
     }
   } finally { dmcpOccupe=false; }
   dmcpVignettes();
+  dmcpSauver();
   if(refus.length) dmcpDire(refus.join(' ; ')+'.','bad');
   else dmcpDire(dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+' prête'+(dmcpPages.length>1?'s':'')+'. Ajoute les suivantes, ou demande la relecture.','');
 }
@@ -8304,13 +8399,28 @@ function dmcpVignettes(){
   }).join('');
   const b=$('dmcpRelire'); if(b) b.hidden=!dmcpPages.length;
 }
-function dmcpRetirer(k){ dmcpPages.splice(k,1); dmcpVignettes(); const r=$('dmcpResultat'); if(r) r.innerHTML=''; dmcpDire(dmcpPages.length?'':'Ta copie est vide : ajoute une page.',''); }
+function dmcpRetirer(k){
+  if(dmcpOccupe) return;
+  dmcpPages.splice(k,1); dmcpVignettes(); const r=$('dmcpResultat'); if(r) r.innerHTML='';
+  dmcpDire(dmcpPages.length?'Page retirée. Redemande la relecture quand ta copie est prête.':'Ta copie est vide : ajoute une page.','');
+  dmcpSauver();
+}
+/* Des blocs d'énoncé ou de correction en texte : « EXERCICE k — … » pour
+   chaque titre d'exercice (le devoir entier), puis ses questions, numérotées
+   dans leur exercice. */
+function dmeBlocsTexte(racine){
+  const B=Array.prototype.filter.call(racine.children, function(e){ return e.classList.contains('dme-q') || e.classList.contains('dmt-titre'); });
+  if(!B.length) return lnPhotoTexte(racine.innerHTML);
+  let k=0;
+  return B.map(function(b){
+    if(b.classList.contains('dmt-titre')){ k=0; return '\n'+lnPhotoTexte(b.innerHTML).replace(/\s+/g,' ').trim().replace(/^Exercice/,'EXERCICE'); }
+    k++; return 'Question '+k+' : '+lnPhotoTexte(b.innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,''));
+  }).join('\n').trim();
+}
 /* l'énoncé du devoir en texte, question par question, tel que l'élève l'a reçu */
 function dmcpEnonceTexte(){
   const c=$('dmeCorps'); if(!c) return '';
-  const qs=c.querySelectorAll('.dme-q');
-  if(!qs.length) return lnPhotoTexte(c.innerHTML);
-  return Array.prototype.map.call(qs, function(q, i){ return 'Question '+(i+1)+' : '+lnPhotoTexte(q.innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,'')); }).join('\n');
+  return dmeBlocsTexte(c);
 }
 /* la correction de référence : écrite une fois par écran (dmePdfInfo), comme le PDF de la correction */
 async function dmcpCorrectionTexte(){
@@ -8318,11 +8428,50 @@ async function dmcpCorrectionTexte(){
   if(i && typeof i.corTexte==='string') return i.corTexte;
   let t='';
   try{
-    const h=await dmCorrigeHTML('⏳ Je prépare la lecture de ta copie…');
-    if(h){ const d=document.createElement('div'); d.innerHTML=h;
-      t=Array.prototype.map.call(d.querySelectorAll('.dme-q'), function(q, k){ return 'Question '+(k+1)+' : '+lnPhotoTexte(q.innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,'')); }).join('\n'); }
+    const h=await dmeCorrigeCourant('⏳ Je prépare la lecture de ta copie…');
+    if(h){ const d=document.createElement('div'); d.innerHTML=h; t=dmeBlocsTexte(d); }
   }catch(e){ t=''; }
   if(i && dmePdfInfo===i) i.corTexte=t;
+  return t;
+}
+/* LES MODÈLES DU SITE (demande de Turquet, décembre 2026 : « la correction se
+   basera sur les modèles en ligne des exercices, avec les étapes s'il y en a ;
+   les indices que l'on mettra sur les photos des copies se baseront aussi sur
+   les modèles du site qui traitent des mêmes exercices »). La correction de
+   référence est déjà l'écran en ligne corrigé, à ses étapes (dmCorrigeHTML).
+   S'y ajoute ce que l'écran en ligne MONTRE et que le papier tait : les aides
+   de chaque question (DME_AIDES — l'exemple de rédaction, l'indice, l'astuce,
+   le rappel de formule), et le modèle rédigé de l'exercice quand le site en
+   écrit un (QIA_MODELES, d'autres valeurs). Chaque question est rejouée
+   (afficherEcranDe), sans attente : rien ne se peint. */
+function dmeAidesExercice(){
+  const n=(test.questions||[]).length, out=[];
+  for(let i=0;i<n;i++){
+    test.idx=i;
+    if(!afficherEcranDe(test.kind)) break;
+    const scr=document.querySelector('.screen.on'); if(!scr) break;
+    const vus=[];
+    scr.querySelectorAll(DME_AIDES).forEach(function(e){
+      if(e.parentElement && e.parentElement.closest(DME_AIDES)) return;     /* une aide dans une aide : une fois */
+      if(e.closest(DMC_HORS)) return;
+      const t=lnPhotoTexte(e.innerHTML).replace(/\s+/g,' ').trim();
+      if(t.length>=8 && vus.indexOf(t)<0) vus.push(t);
+    });
+    if(vus.length) out.push('Question '+(i+1)+' : '+vus.join(' | '));
+  }
+  test.idx=0; afficherEcranDe(test.kind);
+  let m='';
+  const f=QIA_MODELES[test.kind];
+  if(f){ try{ m=String(f()||''); }catch(e){ m=''; } }
+  return ((m?'Modèle de rédaction du site (avec d’autres valeurs) :\n'+m+'\n':'')+(out.length?'Aides de l’écran en ligne :\n'+out.join('\n'):'')).trim();
+}
+function dmcpModelesTexte(){
+  const i=dmePdfInfo;
+  if(i && typeof i.modTexte==='string') return i.modTexte;
+  let t='';
+  try{ t=(dmeCtx&&dmeCtx.devoir) ? dmtModelesTexte() : dmeAidesExercice(); }catch(e){ t=''; }
+  show('dmenonce');
+  if(i && dmePdfInfo===i) i.modTexte=t;
   return t;
 }
 async function dmcpRelire(){
@@ -8333,16 +8482,26 @@ async function dmcpRelire(){
   const pages=dmcpPages.slice();
   try{
     dmcpDire('⏳ Je prépare la correction de référence…','');
-    const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte();
+    const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte(), mod=dmcpModelesTexte();
+    const bareme=dmtBareme();
     dmcpDire('⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
-    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id:currentEleve.id, action:'copie', balises:true,
-      question:enonce, attendu:cor+PHOTO_SANS_PHRASE, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) } });
+    const corps={ eleve_id:currentEleve.id, action:'copie', balises:true,
+      question:enonce, attendu:cor+PHOTO_SANS_PHRASE, modeles:mod, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) };
+    if(bareme) corps.bareme=bareme;
+    const r=await sb.functions.invoke('corriger-definition', { body:corps });
     if(r.error) throw r.error;
     const d=r.data;
     /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
     if(d && /définition/.test(String(d.error||''))){ dmcpDire('La relecture des copies n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
     dmcpDire('','');
+    if(bareme){
+      const n=dmtNoteSur20(d.notes);
+      d.noteSur20=n?n.note:null; d.detail=n?n.detail:null;
+      if(n){ dmcpNotes.push({note:n.note, quand:new Date().toISOString()}); dmcpHistoire(); }
+    }
+    dmcpRes={d:d, ids:dmcpIds(pages)};
+    dmcpSauver();
     if(res) res.innerHTML=dmcpResultatHTML(d, pages);
   }catch(e){ dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
   finally{ dmcpOccupe=false; const b2=$('dmcpRelire'); if(b2) b2.disabled=false; }
@@ -8352,7 +8511,17 @@ const DMCP_TYPES={erreur:'Erreur', oubli:'Oubli', imprecision:'Imprécision'};
 function dmcpResultatHTML(d, pages){
   const R=d.remarques.filter(function(m){ return m && m.commentaire; });
   const num=new Map(); R.forEach(function(m, k){ num.set(m, k+1); });
-  let h='<div class="dmcp-bilan mp-feedback conseil">'+esc(d.bilan).replace(/\n/g,'<br>')+'</div>';
+  let h='';
+  /* LA NOTE PROPOSÉE (le devoir entier) : les points de chaque exercice, puis
+     le total sur 20 que la page calcule comme celui du devoir (dmTotal) */
+  if(d.noteSur20!=null && Array.isArray(d.detail)){
+    h+='<div class="dmcp-note"><div class="dmcp-note-v">Note proposée : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
+      +'<ul>'+d.detail.map(function(x){ return '<li>Exercice '+esc(String(x.num))+' — '+esc(x.titre)+(x.bonus?' (bonus)':'')+' : '+fmtNote(x.points)+' / '+fmtNote(x.sur)+'</li>'; }).join('')+'</ul>'
+      +'<p class="note" style="margin:4px 0 0">Une estimation de l’IA d’après ta copie, pas la note de ton professeur : elle n’est pas enregistrée.</p></div>';
+  } else if(dmeCtx && dmeCtx.devoir && d.noteSur20===null){
+    h+='<p class="note">La note sur 20 n’a pas pu être proposée cette fois'+(Array.isArray(d.notes)?'':' (le serveur ne la calcule pas encore : préviens ton professeur)')+'.</p>';
+  }
+  h+='<div class="dmcp-bilan mp-feedback conseil">'+esc(d.bilan).replace(/\n/g,'<br>')+'</div>';
   const item=function(m){
     const n=num.get(m);
     return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
@@ -8394,6 +8563,216 @@ function dmcpMontrer(n){
   const T=document.querySelectorAll('#dmcpResultat [data-dmcp-n="'+n+'"].dmcp-marque, #dmcpResultat [data-dmcp-n="'+n+'"].dmcp-suite');
   T.forEach(function(e){ e.classList.add('flash'); });
   setTimeout(function(){ T.forEach(function(e){ e.classList.remove('flash'); }); }, 1400);
+}
+
+/* ---------- LE DEVOIR ENTIER SUR PAPIER ----------
+   Demande de Turquet (décembre 2026) : « en Terminale, pour les devoirs
+   maison, proposer pour l'ensemble des exercices du devoir maison un mode
+   papier, dès le début, avec l'énoncé de tous les exercices sur un PDF ;
+   l'élève pourra déposer sa copie sous la forme de plusieurs photos ; il aura
+   la possibilité d'avoir une vérification comme cela existe déjà, avec les
+   erreurs en rouge de façon précise et les conséquences en orange ; on lui
+   proposera une note sur 20 ; il pourra rajouter des photos au fur et à mesure
+   ou effacer certaines photos déjà envoyées, pour améliorer ses résultats ».
+   RIEN DE NEUF SOUS LE PAPIER : le devoir entier est la SOMME des papiers de
+   ses exercices. Chaque exercice est tiré et envoyé au professeur exactement
+   comme par sa carte (dmePayloadPapier : une ligne par exercice, que le
+   professeur lit et dont il refait le PDF comme avant), et un exercice déjà
+   demandé sur papier garde son tirage (dmePapierRetrouver) — l'élève qui
+   ouvre ensuite un exercice par sa carte retrouve le même énoncé, et
+   inversement. L'écran rassemble les énoncés, un titre « Exercice k — … »
+   devant chacun : le PDF, la correction et la relecture lisent ces blocs.
+   Un exercice qui ne sait pas s'énoncer (un choix à faire d'abord, le 6.1.5)
+   n'est pas mis sur le papier : l'écran le nomme, sa carte reste là.
+   LA NOTE SUR 20 : le modèle rend les points de chaque exercice sur 10 (le
+   barème du devoir : chaque exercice vaut 10, un bonus ajoute sans faire
+   dépasser) ; le total se calcule ICI par dmTotal(), comme la note du
+   devoir. Elle est PROPOSÉE, jamais enregistrée. */
+function dmtExos(dev){ return ((dev&&dev.exercices)||[]).filter(function(e){ return e && TESTS[e.id]; }); }
+function dmtPropose(dev){ return !!dev && (dev.genre||'dm')==='dm' && dmtExos(dev).length>0; }
+function dmtNom(dev){ return dev&&dev.num!=null?GENRE_DEVOIRS[dev.genre||'dm'].badge+' n°'+dev.num:'Devoir'; }
+/* la carte « dès le début », en tête de la page du devoir */
+function dmtCarteHTML(dev){
+  if(!dmtPropose(dev)) return '';
+  return '<div class="dmt-carte"><div class="dmt-carte-t"><b>📄 Faire tout le devoir sur papier</b>'
+    +'<span>L’énoncé de tous les exercices dans un seul PDF, à imprimer. Tu rédiges sur ta feuille, puis tu déposes ta copie en photos : l’IA te montre tes erreurs et te propose une note sur 20.</span></div>'
+    +'<button class="btn btn-primary" id="dmtOuvrirBtn" onclick="dmtOuvrir(\''+escJS(dev.id)+'\')">Tout le devoir sur papier</button></div>';
+}
+async function dmtOuvrir(devoirId){
+  const dev=(mesDevoirs||[]).find(function(d){ return d.id===devoirId; });
+  if(!dmtPropose(dev)){ toast('Ce devoir ne se fait pas sur papier','err'); return; }
+  const c={devoirId:devoirId, devoir:true, envoye:false, exos:[]};
+  dmeCtx=c; currentDM=devoirId;
+  dmcpRetirerBloc();
+  $('dmeTitre').textContent='📄 '+dmtNom(dev)+' — tout le devoir sur papier';
+  $('dmeIntro').textContent='Chargement…';
+  $('dmeCorps').innerHTML='';
+  $('dmeActions').innerHTML='<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
+  show('dmenonce');
+  const exos=dmtExos(dev);
+  const rows=await Promise.all(exos.map(function(e){ return dmePapierRetrouver(devoirId, e.id); }));
+  if(dmeCtx!==c) return;
+  c.exos=exos.map(function(e, k){ return {id:e.id, bonus:dmEstBonus(e), contexte:rows[k]?rows[k].contexte:null}; });
+  if(c.exos.some(function(x){ return x.contexte; })){ c.envoye=true; dmtMontrer(); return; }
+  /* rien encore sur papier : la liste, et le bouton qui prépare tout */
+  $('dmeIntro').textContent='Tu vas faire tout ce devoir sur ta feuille : l’énoncé de ses '+c.exos.length+' exercice'+(c.exos.length>1?'s':'')
+    +' s’ouvre dans un seul PDF, à imprimer. Ton professeur en reçoit le même exemplaire, avec ton prénom : c’est cette version-là qu’il corrigera.'
+    +(dmAvecCorrection(devoirId)?' La correction du devoir te sera aussi proposée en PDF.':'');
+  $('dmeCorps').innerHTML='<ol class="dmt-liste">'+c.exos.map(function(x){ return '<li>'+esc(testLabel(x.id))+(x.bonus?' '+dmBonusBadge():'')+'</li>'; }).join('')+'</ol>';
+  $('dmeActions').innerHTML='<button class="btn btn-primary" id="dmePapierBtn" onclick="dmtPreparer()">📄 Préparer et ouvrir l’énoncé du devoir en PDF</button>'
+    +'<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
+}
+/* Tire et envoie les exercices qui n'ont pas encore d'énoncé papier. */
+async function dmtPreparer(){
+  const c=dmeCtx; if(!c || !c.devoir || c.enCours) return;
+  const manque=c.exos.filter(function(x){ return !x.contexte && !x.hors; });
+  if(!manque.length) return;
+  if(!confirm('Ouvrir l’énoncé du devoir en PDF ?\n\nTon professeur en recevra le même exemplaire, exercice par exercice, avec ton prénom : c’est cette version-là qu’il corrigera.')) return;
+  dmeOngletPret=dmeOuvrirOnglet();       /* au clic : l'onglet recevra le PDF */
+  c.enCours=true;
+  const bp=$('dmePapierBtn'); if(bp) bp.disabled=true;
+  let echec=null;
+  dmcVoiler(true, '⏳ Je prépare l’énoncé de tout ton devoir…');
+  try{
+    for(const x of manque){
+      const t=TESTS[x.id];
+      currentThemeNum=themeOfTest(x.id)||currentThemeNum;
+      currentTestId=x.id; currentMode='train'; currentDM=c.devoirId;
+      const avant=test.questions;
+      try{ await Promise.resolve(t.start()); }catch(e){ x.hors=true; continue; }
+      clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+      if(test.questions===avant){ x.hors=true; continue; }   /* il ne tire qu'après un choix : sa carte */
+      dmAppliquerNbQ();
+      if(dmEnonceHTML()==null){ x.hors=true; continue; }
+      const payload=dmePayloadPapier(c.devoirId, x.id);
+      payload.contexte.devoirEntier=true;
+      let r=null;
+      try{ r=await sb.from(TABLE_SIG).insert(payload); }catch(e){ echec='connexion'; break; }
+      if(r && r.error){ echec=await raisonRefusEleve(r.error); break; }
+      x.contexte=payload.contexte;
+    }
+  } finally { c.enCours=false; }
+  if(dmeCtx!==c){ dmcVoiler(false); dmeFermerOnglet(dmeOngletPret); dmeOngletPret=null; return; }
+  const envoyes=c.exos.some(function(x){ return x.contexte; });
+  if(echec || !envoyes){
+    dmcVoiler(false); dmeFermerOnglet(dmeOngletPret); dmeOngletPret=null;
+    show('dmenonce');
+    const b2=$('dmePapierBtn'); if(b2) b2.disabled=false;
+    toast(echec ? 'Énoncé non envoyé : '+(echec==='connexion'?'problème de connexion — réessaie.':echec)
+                : 'Aucun exercice de ce devoir ne sait s’énoncer sur papier : fais-les sur l’ordinateur.','err');
+    if(!envoyes) return;
+  }
+  c.envoye=true;
+  dmtMontrer();
+  dmcVoiler(false);
+  if(!echec){
+    toast('Énoncé du devoir envoyé au professeur','ok');
+    /* PAS d'await : le PDF se prépare pendant que l'élève lit l'écran */
+    dmePdf();
+  }
+}
+/* L'écran du devoir entier : les énoncés rassemblés, le PDF, la correction,
+   la copie. Chaque énoncé est REFAIT depuis son envoi (dmeRestaurer) : c'est
+   le chemin du professeur, donc la version qu'il corrigera. */
+function dmtMontrer(){
+  const c=dmeCtx; if(!c || !c.devoir) return;
+  const dev=(mesDevoirs||[]).find(function(d){ return d.id===c.devoirId; });
+  let corps='', k=0;
+  c.exos.forEach(function(x){
+    x.num=0;
+    if(!x.contexte) return;
+    currentThemeNum=themeOfTest(x.id)||currentThemeNum;
+    const h=dmeRestaurer(x.contexte, x.id);
+    if(h==null){ x.hors=true; return; }
+    x.num=++k;
+    corps+='<div class="dmt-titre">Exercice '+k+' — '+esc(testLabel(x.id))+(x.bonus?' '+dmBonusBadge():'')+'</div>'+h;
+  });
+  currentDM=c.devoirId;
+  const manque=c.exos.filter(function(x){ return !x.num; });
+  const aTirer=manque.filter(function(x){ return !x.contexte && !x.hors; });
+  dmePdfPoser(dmtNom(dev)+' — tout le devoir', (currentEleve&&currentEleve.prenom)||'');
+  const corr=dmAvecCorrection(c.devoirId);
+  $('dmeTitre').textContent='📄 '+dmtNom(dev)+' — tout le devoir sur papier';
+  $('dmeIntro').textContent='Voici l’énoncé de tout ton devoir ('+k+' exercice'+(k>1?'s':'')+') : ton professeur a reçu le même exemplaire, avec ton prénom, et c’est cette version-là qu’il corrigera. '
+    +'Imprime le PDF, rédige sur ta feuille, puis dépose ta copie plus bas pour voir tes erreurs et une note proposée sur 20.'
+    +(corr?' La correction du devoir s’ouvre aussi en PDF.':'');
+  $('dmeCorps').innerHTML=(k?corps:'');
+  const manqueHTML=(manque.length?'<div class="dmt-manque"><b>Pas sur ce papier :</b> '+manque.map(function(x){ return esc(testLabel(x.id)); }).join(', ')
+      +(aTirer.length?' — pas encore préparé'+(aTirer.length>1?'s':'')+' : le bouton « Ajouter… » les met sur le papier.':' — '+(manque.length>1?'ces exercices se font':'cet exercice se fait')+' depuis '+(manque.length>1?'leur':'sa')+' carte, sur la page du devoir.')+'</div>':'');
+  $('dmeActions').innerHTML=manqueHTML+'<span class="dme-ok">✓ Énoncé envoyé au professeur</span>'
+    +dmePdfBouton('📄 Ouvrir l’énoncé du devoir en PDF')
+    +(corr?dmcPdfBouton('📄 Ouvrir la correction du devoir en PDF'):'')
+    +(aTirer.length?'<button class="btn btn-ghost" id="dmePapierBtn" onclick="dmtPreparer()">➕ Ajouter au papier : '+aTirer.length+' exercice'+(aTirer.length>1?'s':'')+'</button>':'')
+    +'<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
+  if(k) dmcpPoser(); else dmcpRetirerBloc();
+  show('dmenonce');
+}
+/* La correction du devoir entier : celle de chaque exercice, écrite par la
+   page à ses étapes (dmCorrigeHTML), un titre devant chacune. */
+async function dmtCorrigeHTML(texteVoile){
+  const c=dmeCtx; if(!c || !c.devoir) return null;
+  let out='', faites=0;
+  for(const x of c.exos){
+    if(!x.num) continue;
+    dmcVoiler(true, texteVoile||'⏳ Préparation de la correction…');
+    let h=null;
+    try{
+      if(dmeRestaurer(x.contexte, x.id)!=null) h=await dmCorrigeHTML(texteVoile);
+    }catch(e){ console.warn('correction du devoir, exercice '+x.num, e); h=null; }
+    if(h) faites++;
+    out+='<div class="dmt-titre">Exercice '+x.num+' — '+esc(testLabel(x.id))+'</div>'
+      +(h||'<div class="dme-q dmc-q"><p class="muted">La correction de cet exercice n’a pas pu s’écrire automatiquement : elle se fait avec ton professeur.</p></div>');
+  }
+  dmcVoiler(false);
+  show('dmenonce');
+  return faites ? out : null;
+}
+/* la correction de l'écran ouvert : le devoir entier, ou l'exercice */
+function dmeCorrigeCourant(texteVoile){
+  /* écrite UNE fois par écran : le PDF de la correction et la relecture de la
+     copie la partagent (le devoir entier rejoue chaque question de chaque
+     exercice — une minute, parfois) */
+  const i=dmePdfInfo;
+  if(i && i.corHTMLP) return i.corHTMLP;
+  const p=Promise.resolve((dmeCtx && dmeCtx.devoir) ? dmtCorrigeHTML(texteVoile) : dmCorrigeHTML(texteVoile))
+    .catch(function(e){ if(i && i.corHTMLP===p) i.corHTMLP=null; throw e; });
+  if(i) i.corHTMLP=p;
+  return p;
+}
+/* les modèles du site, exercice par exercice */
+function dmtModelesTexte(){
+  const c=dmeCtx; if(!c || !c.devoir) return '';
+  const out=[];
+  c.exos.forEach(function(x){
+    if(!x.num) return;
+    if(dmeRestaurer(x.contexte, x.id)==null) return;
+    const t=dmeAidesExercice();
+    if(t) out.push('EXERCICE '+x.num+' — '+testLabel(x.id)+'\n'+t);
+  });
+  return out.join('\n\n');
+}
+/* le barème envoyé : chaque exercice du papier, sur 10 */
+function dmtBareme(){
+  const c=dmeCtx; if(!c || !c.devoir) return null;
+  const B=c.exos.filter(function(x){ return x.num; }).map(function(x){ return {exercice:String(x.num), titre:testLabel(x.id)+(x.bonus?' (bonus)':''), sur:10}; });
+  return B.length ? B : null;
+}
+/* les points rendus → la note sur 20, comme la note du devoir : un exercice
+   sans points, et la note ne se propose pas (jamais un 0 inventé) */
+function dmtNoteSur20(notes){
+  const c=dmeCtx; if(!c || !c.devoir || !Array.isArray(notes)) return null;
+  const parts=[], detail=[];
+  for(const x of c.exos){
+    if(!x.num) continue;
+    const n=notes.find(function(m){ return m && String(m.exercice)===String(x.num); });
+    if(!n || typeof n.points!=='number' || !isFinite(n.points)) return null;
+    const sur=(typeof n.sur==='number' && n.sur>0)?n.sur:10;
+    const pts=Math.max(0, Math.min(sur, n.points));
+    parts.push({note:pts/sur*10, fait:true, bonus:x.bonus});
+    detail.push({num:x.num, titre:testLabel(x.id), bonus:x.bonus, points:pts, sur:sur});
+  }
+  const t=dmTotal(parts); if(!t.totMax) return null;
+  return {note:Math.round(t.somme/t.totMax*20*2)/2, detail:detail};
 }
 
 /* ---------- Le PDF de l'énoncé papier ----------
@@ -8610,9 +8989,20 @@ async function dmePdfFabriquer(corps, titre){
        se tranche. */
     const R=0.85, poser=function(cv,y0,k){ doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y0,cv.width*mmPx*k,cv.height*mmPx*k); };
     let y=M, vide=true, seul=false, premier=true;
-    for(const b of Array.prototype.slice.call(hote.children)){
-      const cv=await window.html2canvas(b,{scale:E, backgroundColor:'#ffffff', logging:false, useCORS:true});
-      const w=cv.width*mmPx, h=cv.height*mmPx, reste=M+H-y;
+    const blocs=Array.prototype.slice.call(hote.children), rendus=new Map();
+    const rendre=async function(b){ if(!rendus.has(b)) rendus.set(b, await window.html2canvas(b,{scale:E, backgroundColor:'#ffffff', logging:false, useCORS:true})); return rendus.get(b); };
+    for(let ib=0; ib<blocs.length; ib++){
+      const b=blocs[ib];
+      const cv=await rendre(b); rendus.delete(b);
+      const w=cv.width*mmPx, h=cv.height*mmPx;
+      /* LE TITRE D'UN EXERCICE (le devoir entier) ne reste pas seul en bas de
+         page : s'il ne tient pas avec la question qui le suit, il part avec
+         elle sur la page suivante */
+      if(b.classList.contains('dmt-titre') && !vide && blocs[ib+1]){
+        const hs=(await rendre(blocs[ib+1])).height*mmPx;
+        if(h+1+Math.min(hs, H*0.35)>M+H-y){ doc.addPage(); y=M; vide=true; seul=false; }
+      }
+      const reste=M+H-y;
       if(h<=reste){ poser(cv,y,1); y+=h+1; vide=false; seul=premier; premier=false; continue; }
       if(seul&&h*R<=reste){ poser(cv,y,reste/h); y=M+H; vide=false; seul=false; continue; }
       if(!seul&&(h<=H||h*R<=H)){
@@ -10957,6 +11347,7 @@ function renderDevoirDetail(devoirId){
     <div class="dl-prog" style="margin:6px 0 2px;display:inline-block">${totLbl}</div>
     ${poseeTxt}
     ${cours}
+    ${dmtCarteHTML(dev)}
     <p class="lead" style="margin-top:14px">Choisis un exercice pour le faire ou le refaire : <b>tu peux refaire chaque exercice autant de fois que tu veux, seule ta meilleure note compte</b>. En soutien tu peux obtenir jusqu'à 5/10 (parfois plus : c'est écrit sur l'exercice) ; pour tout obtenir, fais l'entraînement.</p>
     <div class="choices">${cards}</div>`;
 }
