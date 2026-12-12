@@ -5705,7 +5705,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=620;
+const APP_VERSION=621;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8330,7 +8330,7 @@ async function dmcpRelire(){
     const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte();
     dmcpDire('⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
     const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id:currentEleve.id, action:'copie', balises:true,
-      question:enonce, attendu:cor, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) } });
+      question:enonce, attendu:cor+PHOTO_SANS_PHRASE, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) } });
     if(r.error) throw r.error;
     const d=r.data;
     /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
@@ -27407,6 +27407,13 @@ function lnPhotoChaine(lignes, tete){
    conclusion « x = … » suffit. Écrit dans la référence, cette règle vaut dès la
    publication de la page, sans attendre le redéploiement de la fonction Edge. */
 const LN_PHOTO_SANS_S='\nCONCLUSION : une phrase ou une ligne « x = … » (ou « x = … ou x = … », « pas de solution ») SUFFIT. L’écriture de l’ensemble des solutions « S = {…} » est FACULTATIVE : ne la réclame JAMAIS, ne la signale pas comme manquante.';
+/* Aucune PHRASE DE CONCLUSION n'est exigée (décision de Turquet, décembre
+   2026 : « ne pas demander de phrase de conclusion dans les exercices », devant
+   un « Il manque une phrase de conclusion, par exemple : « Pour tout x de I,
+   f′(x) = … » » sur une photo juste du 9.1.9). La règle part avec CHAQUE
+   relecture d'une photo ou d'une copie, et vaut donc dès la publication de la
+   page, sans attendre le redéploiement de la fonction Edge. */
+const PHOTO_SANS_PHRASE='\nPHRASE DE CONCLUSION : n’en réclame JAMAIS. Quand la rédaction aboutit au résultat demandé (l’égalité à démontrer, la valeur, « x = … », l’encadrement…), elle est complète : ne signale jamais l’absence d’une phrase qui conclut (« Donc, pour tout x de I, … », « la propriété est vraie… »), ni comme oubli, ni comme remarque, ni comme conseil.';
 /* Au 6.4.2 (loi binomiale rédigée), une photo PAR QUESTION (demande de Turquet,
    décembre 2026 : « ajouter pour chaque question la possibilité de déposer une
    photo sur le même mode qu'avec les logarithmes ») : la référence est la
@@ -27614,7 +27621,7 @@ async function lnPhotoEnvoyer(inp){
     let data='', red=null;
     try{ red=await lnPhotoReduire(fichier); data=red.data; }catch(e){ dire('Je n’arrive pas à ouvrir cette photo. Essaie une photo JPEG ou PNG.','bad'); return; }
     lnPhotoVignette(inp.parentNode.querySelector('.lnph-v'), red.url);
-    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref+lnPhotoConsigneLignes(test.kind, cle), image:data, media_type:'image/jpeg', balises:true } });
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id: currentEleve.id, action:'photo', question:ref.enonce, attendu:ref.ref+PHOTO_SANS_PHRASE+lnPhotoConsigneLignes(test.kind, cle), image:data, media_type:'image/jpeg', balises:true } });
     if(r.error) throw r.error;
     const d=r.data;
     if(d && d.feedback){ const T=lnPhotoSeparer(d.feedback);

@@ -1617,3 +1617,15 @@ PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme cel
 la loi binomiale : un fichier `synthese-logarithme-neperien.pdf` de deux pages
 A4. Le récit, le choix de la bibliothèque et l'essai :
 `20-terminale-probabilites.md`, « La synthèse se télécharge en PDF ».
+
+**Aucune phrase de conclusion n'est exigée par la relecture d'une photo ou d'une copie (décembre 2026).**
+Sur une photo juste du 9.1.9 (f′(x) = 3 ln x (ln x + 2) démontrée), le modèle
+écrivait en rouge « Il manque une phrase de conclusion, par exemple : « Pour
+tout x de I, f′(x) = … » ». Décision de Turquet : « ne pas demander de phrase
+de conclusion dans les exercices ». La règle `PHOTO_SANS_PHRASE` part avec
+CHAQUE relecture (`action:'photo'`, `action:'copie'`), dans la référence : elle
+vaut dès la publication de la page. `PHOTO_SYS` et `COPIE_SYS` de la fonction
+Edge disent la même chose (« résultat manquant ou faux » au lieu de
+« conclusion manquante ») — effectif au prochain redéploiement. Le résultat
+demandé, lui, reste exigé : le seuil « au moins N » du 6.4.2 est la réponse,
+pas une phrase qui la redit.
