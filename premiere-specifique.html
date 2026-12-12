@@ -1772,6 +1772,8 @@ i.pb-P{margin-right:.14em}
   .faf-ind-zone[hidden],.faf-ind[hidden]{display:none}   /* le verrou cache l’indice : display:flex l’emportait sur [hidden] */
   .faf-ind{flex:1 1 260px;background:#FFFBEB;border:1.6px solid #F59E0B;border-radius:10px;padding:6px 10px;color:#78350F;font-size:1rem;line-height:1.45}
   #fafHost .faf-ind-cible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
+  /* le bouton « 💡 Indice » des autres exercices du thème 9 (#indice-affines, fin de fichier) */
+  :is(#afvHost,#eagHost,#ftaHost,#afdHost,#afhHost,#qcdHost) .faf-ind-cible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
   .faf-tab{border-collapse:collapse;font-family:"Fredoka";font-weight:600;font-size:1.1rem;color:var(--blue-dark);margin:0 auto}
   .faf-tab th,.faf-tab td{border:1.6px solid var(--ink);padding:6px 6px;text-align:center;white-space:nowrap}
   .faf-tab th{background:var(--paper);color:var(--ink);font-family:"Nunito",sans-serif;font-weight:700}
@@ -48504,6 +48506,340 @@ function choisirReprise(mode){
     if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
   }
   window.photoTelephoneFermer=fermer;
+})();
+</script>
+<script id="indice-affines">
+/* ============ Le bouton « 💡 Indice » de TOUT le thème 9 « Fonctions affines » ============
+   Demande de Turquet (décembre 2026) : « mettre un bouton indice pour tous les
+   exercices sur les fonctions affines si le bouton indice n'y est pas ». Le 9.3
+   ({fonction-affine-exemple}, fafIndice) et le 9.13 ({equation-deux-offres},
+   eqoIndice) l'avaient : ce bloc le donne aux quatorze autres, avec LEUR geste —
+   la PREMIÈRE case vide ou fausse (ou le groupe de cartes, ou le dessin à
+   l'étape d'un tracé) s'entoure d'ambre, l'indice dit quoi y faire ; un second
+   clic sans rien changer donne « Indice 2 », plus précis. L'indice NE JUGE RIEN :
+   aucune case ne rougit, rien n'est compté, la note ne bouge pas.
+   UN MOTEUR = une ligne de AF_IND : son écran (host), ses fonctions de rendu et
+   de vérification (enveloppées ici, la zone s'y pose et s'y cache au verrou),
+   et sa fonction « cible » qui rend {cle, val, el, vide, rep, texte(niv)} ou null.
+   Les apparences sont celles du 9.3 (.faf-ind-zone, .faf-ind-btn, .faf-ind). */
+(function(){
+  const xi='<i>x</i>';
+  const nb=function(v){ return fafNb(v); };
+  const arg=function(v){ return v<0 ? '('+nb(v)+')' : nb(v); };
+  const carr=function(n){ n=Math.abs(n); return nb(n)+' carreau'+(n>1?'x':''); };
+  const vide=function(el){ return !el || String(el.value==null?'':el.value).trim()===''; };
+  const actif=function(el){ return !!el && !el.disabled && !el.readOnly; };
+
+  /* ---- 9.1 {sens-variation-affine} ---- */
+  function afvCible(q){
+    for(let i=0;i<q.L.length;i++){
+      const l=q.L[i], A=afvAttendu(l), fx='<i>f</i>('+xi+') = '+afvExpr(l);
+      const items=[
+        {id:'afvS'+i, ok:function(v){ return v===A.s; }, t:function(niv){ return niv<2
+          ? 'Le sens de variation d’une fonction affine se lit sur le signe de son coefficient directeur <i>a</i>, le nombre qui multiplie '+xi+'.'
+          : 'Dans '+fx+', regarde le nombre écrit devant '+xi+', avec le signe qui le précède : positif, la fonction est croissante ; négatif, décroissante.'; }},
+        {id:'afvA'+i, ok:function(v){ return afvVaut(v,l.a); }, t:function(niv){ return niv<2
+          ? 'Le coefficient directeur <i>a</i> est le nombre qui <b>multiplie</b> '+xi+', avec son signe — même quand il est écrit en second.'
+          : 'Dans '+fx+', repère le terme qui contient '+xi+' : recopie le nombre devant '+xi+', avec le signe « + » ou « − » écrit juste avant lui.'; }},
+        {id:'afvC'+i, ok:function(v){ return v===A.c; }, t:function(niv){ return niv<2
+          ? 'Compare <i>a</i> à 0 : est-il positif ou négatif ?'
+          : 'Un « − » devant le nombre qui multiplie '+xi+' veut dire que <i>a</i> est négatif (&lt; 0) ; sinon il est positif (&gt; 0).'; }}];
+      for(const it of items){
+        const el=$(it.id); if(!el || el.disabled) continue;
+        const v=afvVal(it.id);
+        if(v==='') return {cle:it.id, val:'', el:el, vide:true, texte:it.t};
+        if(!it.ok(v)) return {cle:it.id, val:v, el:el, vide:false, texte:it.t};
+      }
+    }
+    return null;
+  }
+
+  /* ---- 9.2, 9.4, 9.5, 9.7, 9.8 (kind 'eag') ---- */
+  function eagTexteCase(q, id, niv){
+    const m=eagMarche(q), mon=m.h>0, lu=eagLu();
+    switch(id){
+      case 'eag-L': return niv<2 ? '<i>l</i> est la largeur de la marche : le nombre de carreaux vers la droite.'
+        : 'Compte les carreaux de la flèche horizontale, du départ à sa pointe.';
+      case 'eag-h': return niv<2 ? '<i>h</i> est la hauteur : le nombre de carreaux pour retrouver la droite, <b>négatif</b> si on descend.'
+        : 'Compte les carreaux de la flèche verticale : elle '+(mon?'monte, <i>h</i> est positif':'descend, <i>h</i> est négatif')+'.';
+      case 'eag-n': case 'eag-cn': return niv<2 ? 'Le coefficient directeur est hauteur / largeur : au <b>numérateur</b>, la hauteur'+(lu?' de A à B':' <i>h</i>')+', avec son signe.'
+        : (lu ? 'De A à B, compte les carreaux verticaux : la droite '+(mon?'monte, le nombre est positif':'descend, le nombre est négatif')+'.'
+              : 'Mets au numérateur le nombre de <i>h</i> ; la droite '+(mon?'monte, il est positif':'descend, il est négatif')+'.');
+      case 'eag-d': case 'eag-cd': return niv<2 ? 'Au <b>dénominateur</b>, la largeur'+(lu?' de A à B':' <i>l</i>')+'.'
+        : 'Mets au dénominateur le nombre de carreaux de la flèche horizontale'+(lu?' qui va de A jusqu’à la verticale de B':'')+'.';
+      case 'eag-b': { const el=$('eag-b'), v=el?String(el.value||'').trim():'';
+        if(eagVal('eag-b')===q.b && q.b>0 && !/^\+/.test(v)) return 'Après le '+xi+', le nombre s’écrit <b>avec son signe</b> : écris « + » devant lui.';
+        return niv<2 ? 'Le nombre ajouté est l’<b>ordonnée à l’origine</b> : la hauteur où la droite coupe l’axe des ordonnées (en rouge).'
+          : 'Lis la hauteur du point où la droite traverse l’axe rouge, et écris ce nombre avec son signe, « + » ou « − ».'; }
+      case 'eag-o': return niv<2 ? 'L’ordonnée à l’origine se lit là où la droite coupe l’axe des ordonnées (en rouge).'
+        : 'C’est aussi le nombre ajouté dans <i>f</i> ('+xi+') : lis la hauteur du point où la droite traverse l’axe rouge.';
+    }
+    return '';
+  }
+  function eagCibleDessin(st, textes){
+    const el=$('eagDessin'); if(!el) return null;
+    return {cle:'dessin'+st.etape, val:JSON.stringify(st.faux||null), el:el, vide:true, texte:textes};
+  }
+  function eagCible(q){
+    const st=eagEtat();
+    if(eagTr()){
+      const et=st.etape, a=q.h, b=q.b, mon=a>0;
+      if(et===0){
+        const el=$('eagt-d'); if(!actif(el)) return null;
+        const v=vide(el); if(!v && eagVal('eagt-d')===1) return null;
+        return {cle:'eagt-d', val:String(el.value), el:el, vide:v, texte:function(niv){ return niv<2
+          ? 'Un nombre entier s’écrit comme une fraction : quel dénominateur garde la même valeur ?'
+          : 'Pense à 6/2 = 3 et 6/3 = 2 : par quel nombre faut-il diviser '+nb(a)+' pour qu’il reste '+nb(a)+' ?'; }};
+      }
+      const T=[null,
+        function(niv){ return niv<2 ? 'Le point de l’ordonnée à l’origine est sur l’axe des ordonnées (en rouge), là où '+xi+' = 0, à la hauteur <i>b</i>, le nombre ajouté dans <i>f</i> ('+xi+').'
+          : 'Ici <i>b</i> = '+nb(b)+' : touche le croisement de l’axe rouge situé '+(b>0?'au-dessus':'au-dessous')+' de l’origine, à '+carr(b)+'.'; },
+        function(niv){ return niv<2 ? 'La largeur est le <b>dénominateur</b> de la fraction : depuis le point de l’axe rouge, combien de carreaux vers la droite ?'
+          : 'Le dénominateur est 1 : la flèche part du point de l’axe rouge et avance d’un seul carreau vers la droite, à l’horizontale.'; },
+        function(niv){ return niv<2 ? 'La hauteur est le <b>numérateur</b>, <i>h</i> = '+nb(a)+' : positif, la flèche monte ; négatif, elle descend.'
+          : 'Depuis la pointe de la largeur, '+(mon?'monte':'descends')+' tout droit de '+carr(a)+'.'; },
+        function(niv){ return niv<2 ? 'La droite passe par deux points que tu as déjà sur le dessin.'
+          : 'Glisse du point de l’axe rouge jusqu’à la pointe de la flèche de la hauteur.'; }];
+      return et>=1 && et<=4 ? eagCibleDessin(st, T[et]) : null;
+    }
+    if(eagFl() && st.etape<2){
+      const mon=q.h>0;
+      if(eagMa()){
+        if(st.etape===0){ const p=eagDepartPossible(q);
+          return eagCibleDessin(st, function(niv){ return niv<2
+            ? 'Choisis un point de la droite qui tombe <b>exactement</b> sur un croisement du quadrillage, puis avance vers la droite jusqu’à la verticale d’un autre croisement de la droite.'
+            : 'Par exemple, pars du point ('+nb(p.x)+' ; '+nb(p.y)+') et avance de '+carr(q.L)+' vers la droite.'; }); }
+        const hv=st.m ? st.m.L*eagA(q) : q.h;
+        return eagCibleDessin(st, function(niv){ return niv<2
+          ? 'La hauteur part de la pointe de ta largeur et va tout droit jusqu’à la droite.'
+          : 'La droite est '+(hv>0?'au-dessus':'au-dessous')+' de la pointe de ta largeur : la flèche '+(hv>0?'monte':'descend')+' de '+carr(hv)+'.'; });
+      }
+      if(st.etape===0) return eagCibleDessin(st, function(niv){ return niv<2
+        ? 'La largeur part du point A, sur l’axe rouge, et va vers la droite à l’horizontale, jusqu’à la verticale du point B.'
+        : 'Compte les carreaux entre A et la verticale de B : la flèche fait '+carr(q.L)+'.'; });
+      return eagCibleDessin(st, function(niv){ return niv<2
+        ? 'La hauteur part de la pointe de la largeur et va tout droit jusqu’au point B.'
+        : 'B est '+(mon?'au-dessus':'au-dessous')+' de la pointe de la largeur : la flèche '+(mon?'monte':'descend')+' de '+carr(q.h)+'.'; });
+    }
+    if(eagLu() && eagluEtape()<1){
+      const at=eagluAttendu(q), v=EAGL_COORD.map(eagVal);
+      for(let k=0;k<4;k++){
+        const el=$(EAGL_COORD[k]); if(!actif(el)) continue;
+        const P=k<2?'A':'B', abs=k%2===0, vi=vide(el);
+        if(!vi && v[k]===at[k]) continue;
+        return {cle:EAGL_COORD[k], val:String(el.value), el:el, vide:vi, texte:function(niv){
+          if(!vi && niv>=2){ const w=at.slice(); w[k]=v[k]; const ind=eagluIndice(q, w); if(ind) return ind; }
+          if(abs) return niv<2 ? (P==='A' ? 'A est sur l’axe des ordonnées (en rouge) : quelle est son abscisse ?' : 'L’abscisse de B se lit sur l’axe horizontal : depuis B, va tout droit jusqu’à l’axe des abscisses.')
+            : 'On écrit d’abord l’<b>abscisse</b> : le nombre de l’axe horizontal sous (ou au-dessus de) '+P+'.';
+          return niv<2 ? 'L’ordonnée de '+P+' se lit sur l’axe vertical (en rouge) : depuis '+P+', va à l’horizontale jusqu’à l’axe rouge.'
+            : 'Lis le nombre de l’axe rouge à la hauteur de '+P+' : au-dessus de l’axe des abscisses il est positif, au-dessous négatif.'; }};
+      }
+      return null;
+    }
+    const res=eagCheck(q);
+    for(const s of res.subs){
+      if(!actif(s.el) || s.sansUn || (s.fac && s.vide) || s.ok) continue;
+      const id=s.id;
+      return {cle:id, val:String(s.el.value), el:s.el, vide:s.vide, texte:function(niv){ return eagTexteCase(q, id, niv); }};
+    }
+    return null;
+  }
+
+  /* ---- 9.6 {fonction-affine-taux} ---- */
+  function ftaCible(q){
+    const cs=ftaCases(q), xs=ftaXs(q);
+    for(const c of cs){
+      const el=$(c.id); if(!actif(el)) continue;
+      const vi=fafVide(el); if(!vi && ftaJuste(q,c,el)) continue;
+      return {cle:c.id, val:String(el.value), el:el, vide:vi, texte:function(niv){
+        const cp=c.k!=null?ftaCouple(q,c.k):null;
+        switch(c.role){
+          case 'y': return niv<2 ? 'Pars de '+xi+' = '+nb(c.x)+' sur l’axe horizontal, va tout droit jusqu’à la droite, puis lis l’ordonnée de ce point.'
+            : 'Depuis le point de la droite d’abscisse '+nb(c.x)+', va à l’horizontale jusqu’à l’axe vertical et lis le nombre à cette hauteur.';
+          case 'h': return niv<2 ? 'Dans la ligne des '+xi+', de combien augmente-t-on d’une colonne à la suivante ?'
+            : 'Calcule '+nb(xs[c.i+1])+' − '+arg(xs[c.i])+'.';
+          case 'b': return niv<2 ? 'Dans la ligne des <i>f</i>('+xi+'), de combien augmente-t-on d’une colonne à la suivante ? S’il diminue, l’écart est <b>négatif</b>.'
+            : 'Calcule la seconde image moins la première, avec les deux nombres de la ligne du dessous, et écris le résultat avec son signe.';
+          case 'fb': case 'fa': return niv<2 ? 'Au numérateur, on écrit les deux images, lues dans le tableau : <i>f</i>(<i>b</i>) puis <i>f</i>(<i>a</i>).'
+            : 'Ici <i>b</i> = '+nb(cp[0])+' et <i>a</i> = '+nb(cp[1])+' : recopie <i>f</i>('+nb(cp[0])+') puis <i>f</i>('+nb(cp[1])+'), dans cet ordre.';
+          case 'xb': case 'xa': return niv<2 ? 'Au dénominateur, on écrit les deux valeurs de '+xi+' : <i>b</i> puis <i>a</i>, dans le même ordre qu’au numérateur.'
+            : 'Ici <i>b</i> = '+nb(cp[0])+' et <i>a</i> = '+nb(cp[1])+'.';
+          case 'N': return niv<2 ? 'Calcule la soustraction du numérateur.'
+            : nb(ftaF(q,cp[0]))+' − '+arg(ftaF(q,cp[1]))+' : soustraire un nombre négatif revient à ajouter son opposé.';
+          case 'D': return niv<2 ? 'Calcule la soustraction du dénominateur.'
+            : nb(cp[0])+' − '+arg(cp[1])+' = ?';
+          case 'r': return niv<2 ? 'Divise le numérateur par le dénominateur.'
+            : 'Attention aux signes : deux nombres de même signe donnent un quotient positif, de signes contraires un quotient négatif.';
+        }
+        return ''; }};
+    }
+    return null;
+  }
+
+  /* ---- 9.9 {droite-choisir-dessin} et 9.10 {expression-choisir-dessin} ---- */
+  function afdCible(q){
+    const c0=$('afdC0'); if(!c0 || c0.disabled) return null;
+    const el=c0.parentNode, s=test.afdSel, i=(s && s.idx===test.idx) ? s.i : -1, ex=afdExprMode();
+    const mon=q.n>0, aTxt=q.d===1 ? nb(q.n) : (q.n<0?'−':'')+'1/'+q.d;
+    if(i>=0 && afdMeme(q.opts[i], q)) return null;
+    const o=i>=0 ? q.opts[i] : null;
+    return {cle:'afd', val:String(i), el:el, vide:i<0, rep:true, texte:function(niv){
+      if(o && o.b!==q.b) return niv<2
+        ? (ex ? 'Cette expression n’a pas le bon nombre ajouté : regarde où la droite coupe l’axe des ordonnées.' : 'Ce dessin ne coupe pas l’axe des ordonnées au bon endroit : regarde le nombre ajouté dans <i>f</i>('+xi+').')
+        : 'L’ordonnée à l’origine est '+nb(q.b)+' : '+(ex?'garde les expressions qui finissent par ce nombre.':'garde les dessins dont la droite passe par le point (0 ; '+nb(q.b)+').');
+      if(o && (o.n>0)!==mon) return niv<2
+        ? (ex ? 'Le signe du coefficient directeur ne va pas : la droite '+(mon?'monte':'descend')+' de gauche à droite.' : 'Cette droite '+(mon?'descend':'monte')+', alors que le coefficient directeur est '+(mon?'positif':'négatif')+'.')
+        : 'Coefficient directeur positif : la droite monte ; négatif : elle descend.';
+      if(o) return niv<2
+        ? 'Le point de l’axe et le sens sont bons, mais pas la pente : de combien la droite '+(mon?'monte':'descend')+'-t-elle quand on avance vers la droite ?'
+        : 'Le coefficient directeur est '+aTxt+' : '+(q.d===1?'pour 1 carreau vers la droite, la droite '+(mon?'monte':'descend')+' de '+carr(q.n):'il faut avancer de '+carr(q.d)+' vers la droite pour qu’elle '+(mon?'monte':'descende')+' d’un seul')+'.';
+      return niv<2
+        ? (ex ? 'Lis d’abord où la droite coupe l’axe des ordonnées : c’est le nombre ajouté. Élimine les expressions qui n’ont pas ce nombre.'
+              : 'Le nombre ajouté dans <i>f</i>('+xi+') dit où la droite coupe l’axe des ordonnées : élimine les dessins qui ne passent pas par ce point.')
+        : 'Puis regarde si la droite monte ou descend (le signe de <i>a</i>), et de combien quand on avance vers la droite : 2'+xi+' monte de 2 pour 1 carreau, 1/2 '+xi+' monte de 1 pour 2 carreaux.'; }};
+  }
+
+  /* ---- 9.11 {coefficient-hauteur-largeur} ---- */
+  function afhCible(q){
+    const res=afhJuger(q), mon=q.H>0, P=afhPart(q);
+    const subs=res.subs.slice(), ch=subs.findIndex(function(s){ return s.choix; });
+    if(ch>=0){ const c=subs.splice(ch,1)[0], ih=subs.findIndex(function(s){ return s.c && s.c.role==='h'; }); subs.splice(ih>=0?ih+1:subs.length, 0, c); }
+    for(const s of subs){
+      if(s.choix){
+        const b=$('afh-md-monte'); if(!b || b.disabled || s.ok) continue;
+        return {cle:'afh-md', val:s.v||'', el:b.parentNode, vide:s.vide, rep:true, texte:function(niv){ return niv<2
+          ? 'Regarde la flèche verticale de la marche, de A à B.' : 'Si elle va vers le haut, la droite monte ; vers le bas, elle descend.'; }};
+      }
+      if(!actif(s.el) || s.ok || s.sansUn || (s.fac && s.vide)) continue;
+      const c=s.c;
+      return {cle:c.id, val:String(s.el.value), el:s.el, vide:s.vide, texte:function(niv){
+        if(c.pr==='u') return niv<2 ? 'Le coefficient directeur est hauteur / largeur, <b>en unités</b> : la hauteur, avec son signe, au numérateur ; la largeur au dénominateur.'
+          : 'Reprends la largeur et la hauteur trouvées juste au-dessus ; la droite '+(mon?'monte, le numérateur est positif':'descend, le numérateur est négatif')+'.';
+        if(c.pr==='c') return niv<2 ? 'Le même quotient, compté <b>en carreaux</b> : une unité vaut deux carreaux.'
+          : 'Compte les carreaux de la flèche verticale (avec son signe) et ceux de la flèche horizontale.';
+        if(c.pr==='f') return niv<2 ? 'Dans <i>f</i>('+xi+') = …/… '+xi+' …, la fraction devant '+xi+' est le coefficient directeur.'
+          : 'Recopie le coefficient directeur trouvé plus haut, simplifié si tu peux.';
+        if(c.pr==='b') return niv<2 ? 'Le coefficient directeur est hauteur / largeur : la bulle du bas sur la bulle du haut.'
+          : 'Au numérateur, de combien <i>y</i> augmente ; au dénominateur, de combien '+xi+' augmente.';
+        const pt=/A$/.test(c.role||'')?'A':'B';
+        switch(c.role){
+          case 'o': return niv<2 ? 'L’ordonnée à l’origine se lit là où la droite coupe l’axe des ordonnées (là où '+xi+' = 0).'
+            : 'Suis l’axe vertical jusqu’au point de la droite et lis sa hauteur : un carreau vaut 0,5.';
+          case 'l': return niv<2 ? 'La largeur : de combien avance-t-on vers la droite, de A à B ? En unités : un carreau vaut 0,5.'
+            : 'Lis l’abscisse de A et celle de B, puis calcule l’écart.';
+          case 'h': return niv<2 ? 'La hauteur : de combien monte-t-on ou descend-on, de A à B ? En unités : un carreau vaut 0,5.'
+            : 'Lis l’ordonnée de A et celle de B, puis calcule l’écart.';
+          case 'fb': return niv<2 ? 'Le nombre ajouté dans <i>f</i>('+xi+') est l’ordonnée à l’origine.'
+            : 'Recopie l’ordonnée à l’origine trouvée plus haut, avec son signe « + » ou « − ».';
+          case 'xA': case 'xB': case 'cxA': case 'cxB': return niv<2 ? 'L’abscisse de '+pt+' : suis le pointillé vertical de '+pt+' jusqu’à l’axe des abscisses.'
+            : 'On écrit d’abord l’abscisse'+(/^c/.test(c.role)?', entre les parenthèses de <i>f</i>(…)':'')+'. Un carreau vaut 0,5.';
+          case 'yA': case 'yB': case 'cyA': case 'cyB': return niv<2 ? 'L’ordonnée de '+pt+' : suis le pointillé horizontal de '+pt+' jusqu’à l’axe des ordonnées.'
+            : 'L’ordonnée s’écrit en second'+(/^c/.test(c.role)?' : c’est l’image, après le « = »':'')+'. Un carreau vaut 0,5 ; au-dessous de l’axe des abscisses, elle est négative.';
+          case 'dx': return niv<2 ? 'De combien '+xi+' augmente-t-il de A à B ?' : 'Calcule l’abscisse de B moins celle de A.';
+          case 'dy': return niv<2 ? 'De combien <i>y</i> augmente-t-il de A à B ? S’il diminue, écris le nombre avec le signe −.' : 'Calcule l’ordonnée de B moins celle de A.';
+        }
+        return ''; }};
+    }
+    return null;
+  }
+
+  /* ---- 9.12, 9.14, 9.15, 9.16 (kind 'qcd') ---- */
+  function qcdCible(q){
+    if(q.t==='p'){
+      const lab=q.f?'<i>f</i>('+xi+')':'<i>y</i>';
+      for(const s of qcdJugeCases(q).subs){
+        if(!actif(s.el) || s.ok) continue;
+        const id=s.id;
+        return {cle:id, val:String(s.el.value), el:s.el, vide:s.vide, texte:function(niv){
+          switch(id){
+            case 'qcd-l': return niv<2 ? 'La largeur, c’est de combien '+xi+' augmente : du premier '+xi+' au second (les nombres entourés de pointillés).'
+              : 'Calcule le second '+xi+' moins le premier : '+nb(q.x2)+' − '+arg(q.x1)+'.';
+            case 'qcd-h': return niv<2 ? 'La hauteur, c’est de combien '+lab+' augmente : du premier nombre entouré de tirets au second. S’il diminue, le nombre est <b>négatif</b>.'
+              : 'Calcule le second moins le premier : '+nb(q.y2)+' − '+arg(q.y1)+'.';
+            case 'qcd-n': return niv<2 ? 'Au numérateur, la <b>hauteur</b>.' : 'Recopie le nombre de la bulle du bas, avec son signe.';
+            case 'qcd-d': return niv<2 ? 'Au dénominateur, la <b>largeur</b>.' : 'Recopie le nombre de la bulle du haut.';
+          }
+          return ''; }};
+      }
+      return null;
+    }
+    const sel=qcdSel(), Gs=qcdGroupes(q);
+    for(let g=0; g<Gs.length; g++){
+      const c0=$('qcdC'+g+'_0'); if(!c0 || c0.disabled) continue;
+      const i=sel.c[g]; if(i===Gs[g].bon) continue;
+      const role=q.t==='c' ? 'cd' : ['o','cd','eq'][g];
+      return {cle:'qcd-g'+g, val:String(i), el:c0.parentNode, vide:i<0, rep:true, texte:function(niv){
+        switch(role){
+          case 'o': return niv<2 ? 'L’ordonnée à l’origine se lit là où la droite coupe l’axe des ordonnées (l’axe vertical).'
+            : 'Suis l’axe vertical jusqu’à la droite et lis la hauteur de ce point : un demi-carreau pâle vaut 0,5.';
+          case 'eq': return niv<2 ? 'L’équation s’écrit <i>y</i> = <i>a</i>'+xi+' + <i>b</i> : <i>a</i> est le coefficient directeur, <i>b</i> l’ordonnée à l’origine.'
+            : 'Garde l’équation dont le nombre devant '+xi+' est ta réponse à la question 2, et le nombre ajouté ta réponse à la question 1.';
+        }
+        if(q.t==='c') return niv<2 ? 'Le coefficient directeur est hauteur / largeur : la hauteur de combien '+(q.f?'<i>f</i>('+xi+')':'<i>y</i>')+' augmente, la largeur de combien '+xi+' augmente.'
+          : 'Hauteur : '+nb(q.y2)+' − '+arg(q.y1)+' ; largeur : '+nb(q.x2)+' − '+arg(q.x1)+'. Attention aux signes.';
+        return niv<2 ? 'Le coefficient directeur est hauteur / largeur : depuis un point de la droite, avance vers la droite jusqu’à un autre croisement de la droite, et compte de combien elle monte ou descend.'
+          : 'Si la droite descend, le coefficient directeur est négatif ; s’il faut avancer de plusieurs carreaux pour monter d’un seul, c’est une fraction comme 1/2.'; }};
+    }
+    return null;
+  }
+
+  const AF_IND={
+    afv:{host:'afvHost', render:['renderAfv'], check:['checkAfvAnswer'], cible:afvCible},
+    eag:{host:'eagHost', render:['renderEag','renderEagTr'], check:['submitEag','eagluValider','eagtDenominateur','eagtPoser','eagPoser'], cible:eagCible},
+    fta:{host:'ftaHost', render:['renderFtaTest'], check:['checkFtaAnswer'], cible:ftaCible},
+    afd:{host:'afdHost', render:['renderAfd'], check:['checkAfdAnswer'], cible:afdCible},
+    afh:{host:'afhHost', render:['renderAfh'], check:['checkAfhAnswer'], cible:afhCible},
+    qcd:{host:'qcdHost', render:['renderQcd'], check:['checkQcdAnswer'], cible:qcdCible}
+  };
+  window.AF_IND=AF_IND;
+
+  function zone(k){
+    return '<div class="faf-ind-zone af-ind-zone" id="'+k+'IndZone"><button type="button" class="btn faf-ind-btn" id="'+k+'IndBtn" onclick="afIndice(\''+k+'\')">💡 Indice</button>'
+      +'<div class="faf-ind" id="'+k+'Ind" aria-live="polite" hidden></div></div>';
+  }
+  function efface(k, el){
+    const h=$(AF_IND[k].host); if(!h) return;
+    h.querySelectorAll('.faf-ind-cible').forEach(function(e){ if(!el || e===el || e.contains(el)) e.classList.remove('faf-ind-cible'); });
+  }
+  /* la zone se pose en tête de l'écran tant que la question est ouverte, et se cache au verrou */
+  function assure(k){
+    if(!test || test.kind!==k) return;
+    const h=$(AF_IND[k].host); if(!h) return;
+    let z=$(k+'IndZone');
+    if(!z && !test.locked){ h.insertAdjacentHTML('afterbegin', zone(k)); z=$(k+'IndZone'); }
+    if(z && test.locked){ z.hidden=true; efface(k, null); }
+  }
+  window.afIndice=function(k){
+    const P=AF_IND[k]; if(!P || !test || test.kind!==k || test.locked) return;
+    const q=test.questions && test.questions[test.idx]; if(!q) return;
+    const box=$(k+'Ind'); if(!box) return;
+    efface(k, null);
+    let t=null; try{ t=P.cible(q); }catch(e){ t=null; }
+    if(!t){ box.hidden=false; box.innerHTML='Tout ce que tu as écrit semble juste : clique sur « Vérifier ».'; test.afInd=null; return; }
+    const niv=(test.afInd && test.afInd.k===k && test.afInd.idx===test.idx && test.afInd.cle===t.cle && test.afInd.val===t.val) ? 2 : 1;
+    test.afInd={k:k, idx:test.idx, cle:t.cle, val:t.val};
+    const qui=t.rep ? 'Cette réponse' : 'Cette case';
+    box.hidden=false;
+    box.innerHTML=(niv>1?'<b>Indice 2.</b> ':'')+(t.vide?'':'<b>'+qui+' est à revoir.</b> ')+t.texte(niv);
+    if(window.italiquerX) try{ italiquerX(box); }catch(e){}
+    if(t.el){ t.el.classList.add('faf-ind-cible');
+      if(/^(INPUT|SELECT|MATH-FIELD)$/.test(t.el.tagName)) try{ t.el.focus({preventScroll:false}); }catch(e){}
+      else try{ t.el.scrollIntoView({block:'nearest'}); }catch(e){} }
+  };
+  /* un geste dans la case (ou le groupe) entourée lève l'ambre */
+  ['input','change','pointerdown'].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if(!test || !AF_IND[test.kind]) return;
+      const c=e.target && e.target.closest ? e.target.closest('.faf-ind-cible') : null;
+      if(c) c.classList.remove('faf-ind-cible');
+    }, true);
+  });
+  Object.keys(AF_IND).forEach(function(k){
+    AF_IND[k].render.concat(AF_IND[k].check).forEach(function(n){
+      const f=window[n]; if(typeof f!=='function') return;
+      window[n]=function(){ const r=f.apply(this, arguments); try{ assure(k); }catch(e){} return r; };
+    });
+  });
 })();
 </script>
 <script id="joyeux-noel">
