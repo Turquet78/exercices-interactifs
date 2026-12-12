@@ -1771,7 +1771,7 @@ l'arbre attendu en vert. **Ce qu'aucun banc ne voit** : la construction de
 l'arbre au doigt sur une vraie tablette (la liste des noms est celle du système),
 et une rédaction d'élève réelle de la partie A.
 
-### Puis l'arbre en PHOTO, comme au 6.4.5 (v617, décembre 2026)
+### Puis l'arbre en PHOTO, comme au 6.4.5 (v618, décembre 2026)
 
 Demande de Turquet : « fais pareil pour l'arbre du 6.4.6 ». Le bouton
 (`lnPhotoHTML('arbre','mon arbre')`) se pose au-dessus de la consigne de la
