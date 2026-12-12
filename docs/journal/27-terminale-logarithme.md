@@ -1423,6 +1423,42 @@ sur une ligne fausse (v′ sans le 1/x) — la formule est sous l'indice à chaq
 fois ; sur une dérivée juste, l'indice dit seulement « ✓ » ; la remarque de la
 ligne fausse et l'indice de la question 3 ne la portent pas.
 
+### Puis deux déclarations sur une même ligne se jugent chacune (9.1.7, 9.1.8, 9.1.9, v621)
+
+Signalé par Turquet (12 décembre 2026), copie d'écran du 9.1.9 : une rédaction
+recopiée depuis une photo portait « u′ = 3   v′(x) = ln x/x » sur UNE ligne —
+v′ faux (le 2 oublié), et rien en rouge. Le juge (`lnwJugerLigne`) coupait la
+ligne aux « = » : le membre du milieu, « 3   v′(x) », ne se lisait pas, et un
+membre illisible qui contient u ou v rend la ligne NEUTRE (ni bleue ni rouge)
+— la règle qui laisse passer « f′(x) = u′v + uv′ ». La faute disparaissait.
+Même défaut sur « u(x) = 3x  v(x) = (ln x)² », et sur « f(1) = 0  f(e⁻²) = … »
+à la question 3. Et « u′ = 3 » seul, sans (x), restait neutre lui aussi.
+
+* `lnwTete` lit u, u′, v, v′ sans « (x) » comme avec ;
+* `lnwSepTete(m, A)` trouve, dans un membre illisible, une tête reconnue par
+  `lnwCible` (u, v, u′, v′, f′(x), f(x), f(c)) précédée de ce qui se lit seul
+  et ne finit pas par un opérateur ; `lnwAvantTete` retire ce qui sépare
+  (blancs, `\quad`, « et », « ; », « , »). « u′v + uv′ » ne se coupe jamais :
+  le membre entier ne se lit pas, mais « u′v + u » non plus ;
+* `lnwJugerLigne` coupe la ligne là et juge chaque morceau (`lnwJugerLigne1`,
+  l'ancien juge) ; la ligne est rouge si un morceau l'est, la faute marquée
+  dans SON morceau (un membre coupé, `coupe`, ne colore que ce qui précède la
+  tête suivante) ; `r.lx` devient le morceau fautif, si bien que le pourquoi
+  (`lnzPourquoiP1`…) parle de v′ ; la ligne suivante enchaîne sur le dernier
+  morceau ; la dérivée finale et les valeurs des extremums se cherchent dans
+  chaque morceau (`segs`).
+
+Le moteur est commun aux trois exercices rédigés (9.1.7, 9.1.8, 9.1.9) : les
+trois sont corrigés. Les autres feuilles rédigées de la Terminale (9.2.x,
+9.3.x, 6.4.2) enchaînent des lignes « = … » ou « ⟺ … » sans têtes nommées ;
+aucun autre juge ne lit u(x), v(x) (grep sur les trois pages).
+
+Exécuté dans Chromium, 9.1.9 en entraînement, « Vérifier » : « u(x) = ax
+v(x) = (ln x)² » bleue ; « u′ = a   v′(x) = ln x/x » avec ln x/x en rouge ;
+« u′ = a + 1   v′(x) = 2 ln x/x » avec a + 1 en rouge. Le juge seul : les deux
+déclarations justes, « … et … », « f(1) = 0   f(e⁻²) = … » justes ;
+« f′(x) = u′v + uv′ » toujours neutre.
+
 ## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
 Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
