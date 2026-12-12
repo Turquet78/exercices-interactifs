@@ -55270,7 +55270,7 @@ function pieJuger(src, cas, att, lit, dits){
   for(const c of cas){
     let r=null, err=null;
     try{ r=pyRun(src, c.rep.map(String)); }catch(e){ err=e; }
-    if(err && err.attente) return non('Ton programme demande plus de '+c.rep.length+' réponse'+(c.rep.length>1?'s':'')+' : il ne faut qu’un input par nombre demandé.', pcmOu(src,/input\s*\(/));
+    if(err && err.attente) return non('Ton programme demande plus de '+c.rep.length+' réponse'+(c.rep.length>1?'s':'')+' : il ne faut qu’un input par nombre demandé.', pcmOu(src,/input\s*\(/).slice(c.rep.length));
     if(err) return non(pyiTraduire(src, err, {}), pcmErrLigne(err));
     const L=pzLignes(r).filter(function(l){ return l.t.trim(); });
     if(r.entrees && r.entrees.length<c.rep.length) return non('Ton programme ne demande pas assez de nombres : garde les lignes avec input de l’énoncé.');
@@ -55278,7 +55278,8 @@ function pieJuger(src, cas, att, lit, dits){
     if(L.length>1){
       /* les conditions des print exécutés en trop : un « if » qui devrait être un « elif » d'abord */
       const SL=String(src).split('\n'), k=L.slice(1).map(function(l){ return pieEntete(src, pieLignePrint(src, l.t)); }).filter(Boolean);
-      const kif=k.filter(function(n){ return /^\s*if\b/.test(SL[n-1]); });
+      /* des if séparés : chaque if après le premier devrait être un elif */
+      const ifs=pcmOu(src,/^\s*if\b/), kif=k.filter(function(n){ return /^\s*if\b/.test(SL[n-1]); }).length||k.some(function(n){ return /^\s*else\b/.test(SL[n-1]); })?ifs.slice(1):[];
       return non(dits.deux(c, L.map(function(l){ return l.t; })), kif.length?kif:k);
     }
     const t=L[0].t, k=lit(t), a=att(c), n=pieLignePrint(src, t);
@@ -55330,7 +55331,8 @@ function pieDiagTarif(src){
   if(!pcmOu(src,/^\s*elif\b/).length) return {ok:false, vide:false, dits:['Ton programme fonctionne, mais l’exercice demande d’utiliser elif (« sinon si ») : écris elif age >= 65 : sous le if.'], lignes:pcmOu(src,/^\s*if\b/).slice(1)};
   return {ok:true, vide:false, dits:[]};
 }
-const PIE_POINTS_DR=[[2,5],[2,7],[2,3],[0,1],[-3,0],[-1,-4],[4,9],[1,10],[3,2],[-2,-3]];
+/* y = 2x (3 ; 6), (−1 ; −2) : en dessous, d'une unité — ils démasquent une condition y < 2 * x */
+const PIE_POINTS_DR=[[2,5],[2,7],[2,3],[0,1],[-3,0],[-1,-4],[4,9],[1,10],[3,2],[-2,-3],[3,6],[-1,-2]];
 function pieDiagDroite(src){
   src=String(src||'');
   const d0=pieDebut(src, PIE_DROITE, 'Tu n’as encore rien ajouté : ton programme ne dit rien d’un point en dessous de la droite, ni d’un point sur la droite. Ajoute un elif et un else.'); if(d0) return d0;

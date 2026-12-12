@@ -47432,7 +47432,7 @@ function pythonIfElif(w, P){
       [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|if age >= 65 :|    print("Tarif senior : 7 €")|else :|    print("Tarif adulte : 9 €")'), 'Écris elif', ['if age >= 65 :']],
       [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age >= 65 :|    print("Tarif senior : 7 €")'), 'il faut un else', []],
       [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|elif age >= 65 :|    print("Tarif senior : 9 €")|else :|    print("Tarif adulte : 9 €")'), 'coûte 7 €', ['    print("Tarif senior : 9 €")']],
-      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|else :|    if age >= 65 :|        print("Tarif senior : 7 €")|    else :|        print("Tarif adulte : 9 €")'), 'utiliser elif', []],
+      [C('age = int(input("Quel est ton âge ? "))|if age < 12 :|    print("Tarif enfant : 5 €")|else :|    if age >= 65 :|        print("Tarif senior : 7 €")|    else :|        print("Tarif adulte : 9 €")'), 'utiliser elif', ['    if age >= 65 :']],
     ],
     drJustes: [
       C('x = int(input("Abscisse x du point : "))|y = int(input("Ordonnée y du point : "))|if y > 2 * x + 1 :|    print("Le point est au-dessus de la droite.")|elif y < 2 * x + 1 :|    print("Le point est en dessous de la droite.")|else :|    print("Le point est sur la droite.")'),

@@ -8404,3 +8404,10 @@ thème 6 — la garantie qu'un exercice ajouté « en dernier » ne renumérote 
 Le 6.8 venu derrière ne renumérote rien non plus : la condition dit désormais
 que seul le 6.8 « Condition if elif else » vient après le 6.7, et un autre
 sous-thème glissé là rougirait toujours.
+Le même banc a attrapé trois défauts de la page, avant toute fusion : des
+`if` séparés dont le print en trop venait d'un `else` ne rougissaient que ce
+`else` (désormais : chaque `if` après le premier) ; un `input` de trop
+rougissait tous les `input` (désormais : ceux qui dépassent) ; et la droite
+acceptait `elif y < 2 * x :` — aucun point du juge n'avait y = 2x, le seul cas
+où les deux conditions diffèrent sur des entiers. (3 ; 6) et (−1 ; −2) s'y
+ajoutent. C'était le sabotage dont le contrôle avait besoin : il l'a vu.
