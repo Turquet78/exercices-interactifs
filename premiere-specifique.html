@@ -5206,7 +5206,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=549;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=550;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -25281,7 +25281,7 @@ function isdlMoins(el){
 function isdlLargeur(el){ if(el) el.style.width=Math.max(13, String(el.value||'').length*0.62+1.6)+'em'; }
 function isdlRang(el){ const m=/^isdl-l(\d*)-(\d+)$/.exec(el && el.id || ''); return m ? {b:m[1]?+m[1]:0, r:+m[2]} : null; }
 function isdlLire(el){ const p=isdlRang(el), E=isdlEtat(); if(p && E.blocs[p.b] && p.r<E.blocs[p.b].length) E.blocs[p.b][p.r]=el.value; }
-function isdlRedessiner(b, focusR){
+function isdlRedessiner(b, focusR, auDebut){
   const q=test.questions[test.idx], bl=$(isdlBlocId(b)); if(!bl) return;
   bl.innerHTML=isdlLignesHTML(q, b);
   isdlBrancher(b);
@@ -25289,7 +25289,7 @@ function isdlRedessiner(b, focusR){
   /* le curseur va À L'INSTANT dans la ligne : une frappe rapide après Entrée
      ne se perd pas pendant le redessin */
   const f=$(isdlId(b, focusR));
-  if(f){ try{ f.focus(); const n=f.value.length; f.setSelectionRange(n,n); }catch(e){} }
+  if(f){ try{ f.focus(); const n=auDebut ? 0 : f.value.length; f.setSelectionRange(n,n); }catch(e){} }
   clearTimeout(test.isdlSave); test.isdlSave=setTimeout(autoSave,800);
 }
 function isdlTouche(el, e){
@@ -25299,6 +25299,15 @@ function isdlTouche(el, e){
   if(e.key==='Enter'){
     e.preventDefault(); e.stopImmediatePropagation();
     if(test.locked) return;
+    /* Entrée au milieu d'une ligne la coupe en deux (demande de Turquet,
+       décembre 2026, la règle #entree-coupe-ligne des feuilles MathLive) :
+       la partie à droite du curseur descend sur une ligne insérée juste
+       dessous, les lignes suivantes se décalent, le curseur va devant elle */
+    const pc=el.selectionStart, pf=el.selectionEnd, txt=String(el.value);
+    if(pc===pf && pc>0 && pc<txt.length && txt.slice(0,pc).trim()!=='' && txt.slice(pc).trim()!==''){
+      L[r]=txt.slice(0,pc).replace(/\s+$/,''); L.splice(r+1, 0, txt.slice(pc).replace(/^\s+/,''));
+      isdlRedessiner(p.b, r+1, true); return;
+    }
     const plein=String(L[r]).trim()!=='';
     if(plein && r<L.length-1){ const n=$(isdlId(p.b, r+1)); if(n) n.focus(); return; }
     if(plein){ L.push(''); isdlRedessiner(p.b, r+1); return; }
