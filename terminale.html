@@ -59453,5 +59453,40 @@ function choisirReprise(mode){
   window.photoTelephoneFermer=fermer;
 })();
 </script>
+<script id="joyeux-noel">
+/* « Joyeux Noël, <prénom> ! » (demande de Turquet, décembre 2026) : une fois
+   l'élève entré avec son code (currentEleve), une bannière rouge traverse
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
+   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
+   coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
+(function(){
+  function saison(){ const d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6); }
+  function coupe(){
+    if(window.joyeuxNoel===true) return false;
+    return window.joyeuxNoel===false||navigator.webdriver||/jsdom/i.test(navigator.userAgent||'');
+  }
+  const st=document.createElement('style');
+  st.textContent='#joyeuxNoel{position:fixed;left:50%;top:50%;width:0;height:0;z-index:2147483000;pointer-events:none;transform:rotate(-18deg)}'
+    +'#joyeuxNoel span{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(calc(-75vmax - 100%),-50%);'
+    +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
+    +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
+    +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
+    +'@media print{#joyeuxNoel{display:none}}';
+  document.head.appendChild(st);
+  let prenomAffiche=null;
+  function tenir(){
+    let el=document.getElementById('joyeuxNoel');
+    let eleve=null; try{ eleve=(typeof currentEleve!=='undefined')?currentEleve:null; }catch(e){}
+    const prenom=eleve&&eleve.prenom?String(eleve.prenom).trim():'';
+    if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
+    if(el&&prenomAffiche===prenom) return;
+    if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
+    el.firstChild.textContent='🎄 Joyeux Noël, '+prenom+' ! 🎄';
+    prenomAffiche=prenom;
+  }
+  setInterval(tenir,1000); tenir();
+})();
+</script>
 </body>
 </html>
