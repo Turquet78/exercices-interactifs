@@ -8242,7 +8242,7 @@ copie juste qui attend ses 5 exécutions, `nombre2` ajouté au programme du
 trois programmes comparés à un vrai CPython. Éprouvé par sabotage : un
 relevé qui rougit toute la ligne fautive fait rougir les deux contrôles.
 
-**Puis des lignes proposées, deux phrases, et la boucle for (v824).** Demande
+**Puis des lignes proposées, deux phrases, et la boucle for (v825).** Demande
 de Turquet, décembre 2026 : « dans la question 4 proposer des lignes
 possibles pour le programme. On affichera le premier nombre est, le deuxième
 nombre est. On continuera en proposant une boucle for qui affiche 5 nombres
