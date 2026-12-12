@@ -984,7 +984,7 @@ thème 9 : rien ne se renumérote.
 à 9.16 ; chaque exercice mené à sa fin avec une question fausse → 7 / 8,
 9 / 10, 7 / 8, la note enregistrée sous l'identité de l'exercice.
 
-## Le bouton « 💡 Indice » dans tout le thème 9 (Première v546, décembre 2026)
+## Le bouton « 💡 Indice » dans tout le thème 9 (Première v547, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « mettre un bouton indice pour tous
 les exercices sur les fonctions affines si le bouton indice n'y est pas ». Le
