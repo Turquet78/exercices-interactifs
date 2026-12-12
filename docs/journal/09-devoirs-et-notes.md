@@ -2585,7 +2585,7 @@ l'élève que l'IA peut mal lire), et la fonction redéployée
 (`supabase/LISEZMOI.md`).
 
 **Puis l'erreur s'est désignée À L'ÉCRITURE PRÈS, et ses conséquences en
-ORANGE (Terminale v618, décembre 2026).** Sur la première vraie copie, le
+ORANGE (Terminale v619, décembre 2026).** Sur la première vraie copie, le
 cadre rouge prenait les trois lignes de « 4x − 10 = 1 ; 4x = +11 ;
 x = 11/4 » : l'élève voyait qu'il y avait un problème, pas OÙ. Turquet :
 « c'est −10 qui est faux, il faudrait le mettre en rouge, et les conséquences
