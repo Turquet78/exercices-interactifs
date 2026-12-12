@@ -1741,3 +1741,6 @@ celui des exercices, et le contrôle des dessins y voudrait un dossier par
 niveau —, jamais une image en base64 (le contrôle universel l'interdit). Les
 trois boîtes passent à 70 × 96, 61 × 84, 66 × 90, le rapport de l'image.
 Seconde v810, Première v536, Terminale v594.
+
+**« Joyeux Noël, <prénom> ! » traverse l'écran après la connexion (décembre 2026, Seconde v824, Première v547, Terminale v617).**
+Demande de Turquet : quand l'élève a mis son code, un « 🎄 Joyeux Noël, Léa ! 🎄 » rouge défile de gauche à droite, en biais (−18°), sur toutes les pages qui suivent, en boucle de 14 s. Bloc `#joyeux-noel` en fin de chacun des trois fichiers : il relit `currentEleve` chaque seconde, pose la bannière (`pointer-events:none`, `aria-hidden`, absente à l'impression) et la retire à la déconnexion. Du 1er décembre au 6 janvier seulement : rien à retirer en janvier. Les bancs la coupent (`navigator.webdriver`, jsdom) ; `window.joyeuxNoel=true` la force pour la regarder sous Playwright, `false` la coupe.
