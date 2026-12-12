@@ -2617,7 +2617,7 @@ réponse qui aboutit au résultat demandé est complète) : `COPIE_SYS` juge
 résultat ; `tests/fonction-ia.js` le relit dans la consigne.
 
 **Puis TOUT LE DEVOIR s'est fait sur papier, et la copie a reçu une NOTE
-PROPOSÉE SUR 20** (Terminale v626, demande de Turquet, décembre 2026 : « pour
+PROPOSÉE SUR 20** (Terminale v627, demande de Turquet, décembre 2026 : « pour
 les devoirs maison, proposer pour l'ensemble des exercices du devoir maison un
 mode papier, dès le début, avec l'énoncé de tous les exercices sur un PDF ;
 l'élève pourra déposer sa copie sous la forme de plusieurs photos ; il aura la
