@@ -47352,7 +47352,7 @@ function pythonCalculMental(w, P){
    un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et
    l'affiche, exécuté 5 fois ; ce que fait randint(1, 9) ; le modifier pour des
    nombres entre 50 et 59 (5 exécutions) ; lui ajouter nombre2, entre 10 et 20
-   (au moins une exécution) ; puis (v825) des lignes proposées à la question
+   (au moins une exécution) ; puis (v826) des lignes proposées à la question
    4, qui affiche « le premier nombre est … » et « le deuxième nombre est … »,
    et la boucle for : l'exécuter, ce que fait la ligne for, puis 20, 100
    nombres entre 1 et 9, et 10 entre 20 et 30. Quand un programme modifié est faux — à
