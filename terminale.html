@@ -5705,7 +5705,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=616;
+const APP_VERSION=617;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -22359,7 +22359,13 @@ function lnfGraphSVG(q){
    Chaque case se juge SEULE et se peint seule : bleue si elle est juste,
    rouge sinon. Une fraction se juge d'abord en entier (1/(x − 3) comme
    −1/(−x + 3)), sinon numérateur et dénominateur chacun contre le sien. */
-const LNF_DER=['lnf-n1','lnf-dn1','lnf-c1','lnf-s1','lnf-s2','lnf-s3','lnf-s4','lnf-s5','lnf-s6','lnf-s7'];
+/* PUIS LA PRÉSENTATION DE LA FICHE « présentation f′(x) », comme le 9.1.5
+   (Turquet, décembre 2026 : « fais pareil pour le 9.1.1 ») : f(x) en tête,
+   une flèche de ln(ax + b) vers □/□ et de cx + d vers □ (c, avec son signe) ;
+   puis au même dénominateur, où la dérivée de ln se recopie toute seule
+   (lnf-s1, lnf-s2 : miroirs de lnf-n1, lnf-dn1, LNF_MIR). */
+const LNF_MIR={'lnf-s1':'lnf-n1','lnf-s2':'lnf-dn1'};
+const LNF_DER=['lnf-n1','lnf-dn1','lnf-c1','lnf-s1','lnf-s2','lnf-s4','lnf-s5','lnf-s6','lnf-s7'];
 /* le numérateur développé : a − x − ab ; réduit : −x + xs */
 function lnfDevPlain(A){ return numFmt(A.a)+' − x'+txB(-A.a*A.b); }
 /* une écriture sans parenthèse, sans produit : une somme de termes */
@@ -22379,15 +22385,14 @@ function lnfDerVerdicts(q){
     V[n]=eqF(fn,aa); V[d]=eqF(fd,u); };
   frac('lnf-n1','lnf-dn1');                     /* (ln(ax + b))′ = □/□ */
   V['lnf-c1']=eqF(C('lnf-c1'),cc);              /* (cx + d)′ = □ */
-  frac('lnf-s1','lnf-s2');                      /* f′(x) = □/□ □ */
-  V['lnf-s3']=eqF(C('lnf-s3'),cc);
   V['lnf-s4']=eqF(C('lnf-s4'),u);               /* c × (□) / 1 × (□) */
   V['lnf-s5']=eqF(C('lnf-s5'),u);
   V['lnf-s6']=eqF(C('lnf-s6'),nn) && lnfSansParenthese(R('lnf-s6'));   /* développé */
   V['lnf-s7']=eqF(C('lnf-s7'),nn) && lnfReduite(R('lnf-s7'));          /* réduit */
-  const U=lnfUPlain(A), as=numFmt(A.a), cs=(A.c>0?'+':'')+numFmt(A.c);
-  const sol={'lnf-n1':as,'lnf-dn1':U,'lnf-c1':numFmt(A.c),'lnf-s1':as,'lnf-s2':U,'lnf-s3':cs,
+  const U=lnfUPlain(A), as=numFmt(A.a);
+  const sol={'lnf-n1':as,'lnf-dn1':U,'lnf-c1':numFmt(A.c),
     'lnf-s4':U,'lnf-s5':U,'lnf-s6':lnfDevPlain(A),'lnf-s7':lnfNPlain(A)};
+  Object.keys(LNF_MIR).forEach(id=>{ V[id]=V[LNF_MIR[id]]; sol[id]=sol[LNF_MIR[id]]; });
   return {verdicts:V, groups:{}, sol:sol};
 }
 function lnfCases(q){
@@ -22408,18 +22413,28 @@ function lnfFormHTML(q){
   const cap=t=>'<span class="dexp-hint lnf-cap">← '+t+'</span>';
   let h='';
   /* ---- 1. la dérivée, comme la fiche « ln dérivée » ---- */
+  const mir=id=>'<math-field class="dexp-mf dq-mirror" id="'+id+'" read-only tabindex="-1" aria-label="recopié automatiquement"></math-field>';
+  const g=(c,cls,st)=>'<span class="lnf-gc'+(cls?' '+cls:'')+'"'+(st?' style="'+st+'"':'')+'>'+c+'</span>';
+  const lab=t=>g('<span class="eq">'+t+'</span>','lnf-lab');
+  const sO='<span class="op">'+(A.c>0?'+':'−')+'</span>', sp2='grid-column:3 / span 2';
   h+='<p class="tx-part">1. Démontre que, pour tout <i>x</i> de <i>I</i>, '+fp+' = '+fr(lnfNHtml(A),U)+' :</p>'
     +'<div class="dexp-formula">'+mlTex("\\left(\\ln u\\right)'=\\frac{u'}{u}", '(ln <i>u</i>)′ = <i>u′</i>/<i>u</i>')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">(ln('+U+'))′ =</span>'+fr(bm('lnf-n1','','numérateur : la dérivée de '+lnfUPlain(A)),bm('lnf-dn1','','dénominateur'))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">('+lin+')′ =</span>'+bm('lnf-c1','dexp-mf-slim','dérivée de '+lin.replace(/<[^>]*>/g,''))+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(bm('lnf-s1','','numérateur'),bm('lnf-s2','','dénominateur'))
-      +bm('lnf-s3','dexp-mf-slim','le nombre avec son signe')+'</div>'
-    +'<p class="tvi-instr lnf-instr">On met au <b>même dénominateur</b> :</p>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">'+fp+' =</span>'+fr(numFmt(A.a),U)
-      +'<span class="op">'+(A.c>0?'+':'−')+'</span>'
-      +fr('<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s4','','facteur du numérateur')+PC(')')+'</span>','<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s5','','facteur du dénominateur')+PC(')')+'</span>')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s6','dexp-mf-wide','numérateur développé'),U)+cap('développe le numérateur')+'</div>'
-    +'<div class="dexp-steprow lnf-row"><span class="eq">=</span>'+fr(bm('lnf-s7','dexp-mf-wide','numérateur réduit'),U)+cap('réduis le numérateur')+'</div>';
+    +'<div class="lnf-sch lncd-sch" data-fl=\'[["lnf-fa","lnf-ga"],["lnf-fb","lnf-gb"]]\'>'
+    +'<svg class="lnf-svg" aria-hidden="true" focusable="false"></svg><div class="lncd-grille">'
+    /* f(x) = ln(ax + b)  cx + d */
+    +g('<span class="eq"><i>f</i>(<i>x</i>) =</span>','lnf-lab lncd-r0')+g('<span id="lnf-fa" class="lncd-cible">ln('+U+')</span>','lncd-r0')
+      +g('<span id="lnf-fb" class="lncd-cible">'+(A.c>0?'+ ':'')+lin+'</span>','lncd-r0',sp2)+g('','lncd-r0')
+    /* f′(x) = □/□  □ */
+    +lab(fp+' =')+g('<span id="lnf-ga" class="lncd-cible">'+fr(bm('lnf-n1','','numérateur : la dérivée de '+lnfUPlain(A)),bm('lnf-dn1','','dénominateur'))+'</span>')
+      +g('<span id="lnf-gb" class="lncd-cible">'+bm('lnf-c1','dexp-mf-slim','dérivée de '+lin.replace(/<[^>]*>/g,'')+', le nombre avec son signe')+'</span>','',sp2)+g('')
+    /* même dénominateur */
+    +lab(fp+' =')+g(fr(mir('lnf-s1'),mir('lnf-s2')))+g(sO)
+      +g(fr('<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s4','','facteur du numérateur')+PC(')')+'</span>','<span class="lnf-numrow">1 × '+PC('(')+bm('lnf-s5','','facteur du dénominateur')+PC(')')+'</span>'))
+      +g(cap('même dénominateur '+U))
+    /* développé, puis réduit */
+    +lab(fp+' =')+g(fr(bm('lnf-s6','dexp-mf-wide','numérateur développé'),U),'lncd-fin')+g(cap('développe le numérateur'))
+    +lab(fp+' =')+g(fr(bm('lnf-s7','dexp-mf-wide','numérateur réduit'),U),'lncd-fin')+g(cap('réduis le numérateur'))
+    +'</div></div>';
   /* ---- 2. le tableau (le 4.4.2) ---- */
   const T=lnfTab(q);
   h+='<p class="tx-part">2. Étudie les variations de <i>f</i> sur <i>I</i> = '+lnfDomHtml(A)+' — complète le tableau :</p>'
@@ -22525,9 +22540,10 @@ function renderLNF(){
   ['efTable','ecForm','afpHost','asgForm','sdqHost','ecvForm','lnqForm','lnpForm'].forEach(id=>{ const h=$(id); if(h) h.innerHTML=''; });
   $('lnfForm').innerHTML=LQ?lncFormHTML(q):lnfFormHTML(q);
   if(window.mlDexp) window.mlDexp.upgrade($('lnfForm'));
-  if(LQ){   /* la même case en dessous se remplit toute seule */
-    Object.keys(LNC_MIR).forEach(id=>{ const m=$(id); if(m) m.readOnly=true; });
-    ['lnc-n1','lnc-dn1','lnc-h1'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ lncMiroirs(); lnfTrace(); }); });
+  {   /* la même case en dessous se remplit toute seule (9.1.5, puis 9.1.1) */
+    const M=LQ?LNC_MIR:LNF_MIR;
+    Object.keys(M).forEach(id=>{ const m=$(id); if(m) m.readOnly=true; });
+    Array.from(new Set(Object.values(M))).forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ lncMiroirs(); lnfTrace(); }); });
   }
   setTimeout(efArrowChange,0);
   lnfSuivre();
@@ -22543,7 +22559,7 @@ function checkLNF(live){
   if(test.locked && !live) return;
   const LQ=(test.kind==='lnc');
   const q=test.questions[test.idx], cases=LQ?lncCases(q):lnfCases(q);
-  if(LQ) lncMiroirs();   /* les cases recopiées suivent leur source avant d'être jugées */
+  lncMiroirs();   /* les cases recopiées suivent leur source avant d'être jugées (9.1.1 et 9.1.5) */
   const derV=LQ?lncDerVerdicts(q):lnfDerVerdicts(q);
   const dis=(el,on)=>{ if(el.classList.contains('dq-mirror')){ el.readOnly=true; return; } if(el.tagName==='MATH-FIELD') el.readOnly=on; else el.disabled=on; };
   let allOk=true, vides=0, anyFilled=false;
@@ -23524,8 +23540,9 @@ function lncGraphSVG(q){
 const LNC_MIR={'lnc-m1':'lnc-n1','lnc-m2':'lnc-dn1','lnc-m3':'lnc-n1','lnc-m4':'lnc-dn1','lnc-m5':'lnc-h1'};
 const LNC_DER=['lnc-n1','lnc-dn1','lnc-c2','lnc-m1','lnc-m2','lnc-h1','lnc-m3','lnc-q1','lnc-m4','lnc-q2','lnc-m5','lnc-u1','lnc-u2','lnc-s8'];
 function lncMiroirs(){
-  Object.keys(LNC_MIR).forEach(function(id){
-    const m=$(id), src=$(LNC_MIR[id]); if(!m||!src||!m.getValue||!src.getValue) return;
+  const M=(test.kind==='lnf')?LNF_MIR:LNC_MIR;   /* le 9.1.1 et le 9.1.5, sur le même écran */
+  Object.keys(M).forEach(function(id){
+    const m=$(id), src=$(M[id]); if(!m||!src||!m.getValue||!src.getValue) return;
     let v=''; try{ v=String(src.getValue()); }catch(e){}
     let w=''; try{ w=String(m.getValue()); }catch(e){}
     if(w!==v){ try{ m.setValue(v); }catch(e){} }
