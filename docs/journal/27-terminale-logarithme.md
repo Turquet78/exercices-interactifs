@@ -1406,6 +1406,23 @@ juste ; −ln x à la place de ln x : refusé. Les indices relus à chaque étap
 **Ce qu'aucun banc ne voit** : la lecture d'une photo manuscrite par le
 modèle, comme au 9.1.7.
 
+### Puis l'indice de la dérivée donne la formule de ((ln x)²)′ (9.1.9, v616)
+
+Demande de Turquet (12 décembre 2026) : « dans le bouton indice de la dérivée,
+donner la formule de la dérivée de (ln x)² ». L'indice de la question 1
+(`lnzAnalyse`, champ `formule`) finit toujours, tant que la dérivée n'est pas
+démontrée, par « 📐 Formule : ((ln x)²)′ = 2 × (ln x)′ × ln x = 2 × 1/x × ln x
+= 2 ln x/x ». `lnwIndice` l'ajoute sous le texte de l'indice ; la remarque
+écrite à la sortie du champ ne la porte pas — c'est une aide qu'on demande.
+C'est une exception nommée à la règle « la méthode, jamais le résultat »
+(v600) : la formule est un résultat de cours, pas une étape du calcul de
+l'élève.
+
+Exécuté dans Chromium : le bouton cliqué sur une feuille vide, après u et v,
+sur une ligne fausse (v′ sans le 1/x) — la formule est sous l'indice à chaque
+fois ; sur une dérivée juste, l'indice dit seulement « ✓ » ; la remarque de la
+ligne fausse et l'indice de la question 3 ne la portent pas.
+
 ## La photo d'une rédaction vient du téléphone, au-dessus du champ (v591, décembre 2026)
 
 Demande de Turquet : « quand on peut déposer une photo pour une rédaction,
