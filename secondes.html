@@ -11480,7 +11480,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=826;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=827;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -53889,11 +53889,13 @@ const PCM_BLOC='a = randint(-5, 5)\n'
   +'    point = point + 1\n'
   +'else :\n'
   +'    print("Non, c\'était", a * b)\n';
-const PCM_PROG2='from random import randint\npoint = 0\n'+PCM_BLOC+PCM_BLOC+'print("Nombre de points :", point)';
+/* Depuis la question 7, le nombre de points s'affiche après CHAQUE question,
+   une fois la réponse évaluée (demandes de Turquet, décembre 2026). */
+const PCM_PT='print("Le nombre de points est de :", point)';
+const PCM_BLOC_PT=PCM_BLOC+PCM_PT+'\n';
+const PCM_PROG2=('from random import randint\npoint = 0\n'+PCM_BLOC_PT+PCM_BLOC_PT).replace(/\n$/,'');
 /* un programme qui convient — pour la correction en vert, jamais pour juger */
 const PCM_MODELE_ADD=PCM_PROG1.replace('"×"','"+"').replace(/a \* b/g,'a + b');
-/* Partie 3 : le nombre de points s'affiche après CHAQUE question (demande de Turquet, décembre 2026). */
-const PCM_BLOC_PT=PCM_BLOC+'print("Nombre de points :", point)\n';
 const PCM_MODELE_CINQ=('from random import randint\npoint = 0\n'+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT+PCM_BLOC_PT).replace(/\n$/,'');
 /* Les questions sur les lignes : la bonne phrase d'abord (indice 0), puis les pièges. */
 const PCM_LIGNES={
@@ -53930,7 +53932,7 @@ const PCM_LIGNES={
         'Si la réponse est juste, le programme affiche le bon résultat.'],
       bravo:'else veut dire « sinon » : quand la condition du if est fausse, Python exécute les lignes décalées sous le else — ici la correction, a * b calculé.',
       indice:'else veut dire « sinon ». Que se passe-t-il quand la réponse tapée n’est pas égale à a * b ? Les lignes décalées sous le else ne s’exécutent que dans ce cas.' },
-  p:{ lignes:[9,18], titre:'Que fait la ligne <code class="inline">point = point + 1</code> ?', aria:'ce que fait la ligne point = point + 1',
+  p:{ lignes:[9,19], titre:'Que fait la ligne <code class="inline">point = point + 1</code> ?', aria:'ce que fait la ligne point = point + 1',
       choix:['Elle ajoute 1 à la valeur de la variable point : le nombre de points augmente de 1.',
         'Elle met la variable point à 1, quelle que soit sa valeur avant.',
         'Elle affiche point + 1 dans la console.',
@@ -53938,7 +53940,7 @@ const PCM_LIGNES={
         'Elle demande à l’utilisateur combien il a de points.'],
       bravo:'Python calcule d’abord point + 1, à droite du signe =, avec la valeur de point, puis range le résultat dans point : la variable augmente de 1.',
       indice:'Suis la valeur de point : elle vaut 0 au départ (ligne 2). Python calcule d’abord ce qui est à droite du signe =, point + 1, puis range le résultat dans la variable de gauche.' },
-  q:{ lignes:[9,18], titre:'Quand la ligne <code class="inline">point = point + 1</code> est-elle exécutée ?', aria:'quand la ligne point = point + 1 est exécutée',
+  q:{ lignes:[9,19], titre:'Quand la ligne <code class="inline">point = point + 1</code> est-elle exécutée ?', aria:'quand la ligne point = point + 1 est exécutée',
       choix:['Seulement quand la réponse est juste : elle est décalée sous le if, comme print("Bravo !").',
         'À chaque question, que la réponse soit juste ou fausse.',
         'Seulement quand la réponse est fausse.',
@@ -54087,13 +54089,13 @@ function pcmDiagCinq(src){
     if(/bravo|non\b/.test(t)){ if(k<5){ cumul+=BON[k]; k++; } continue; }
     if(/point/.test(t)){
       const v=Lm[n].nb.length?+Lm[n].nb[Lm[n].nb.length-1]:NaN;
-      if(v!==cumul) return non('Après la question '+k+', ton programme affiche '+(isNaN(v)?'le nombre de points sans sa valeur':v+' point'+(Math.abs(v)>1?'s':''))+' au lieu de '+cumul+' : le print("Nombre de points :", point) se place après le if … else, sans décalage, une fois point = point + 1 fait.', pcmOu(src,/print\s*\(.*point\s*\)/));
+      if(v!==cumul) return non('Après la question '+k+', ton programme affiche '+(isNaN(v)?'le nombre de points sans sa valeur':v+' point'+(Math.abs(v)>1?'s':''))+' au lieu de '+cumul+' : le print("Le nombre de points est de :", point) se place après le if … else, sans décalage, une fois point = point + 1 fait.', pcmOu(src,/print\s*\(.*point\s*\)/));
       vu[k]=true;
     }
   }
   const decale=pcmOu(src,/^\s+print\s*\(.*point\s*\)/);
-  for(let q=1; q<=5; q++) if(!vu[q] && decale.length) return non('Après la question '+q+', le nombre de points ne s’affiche pas : un print("Nombre de points :", point) décalé ne s’exécute que dans le if ou dans le else. Enlève son décalage, pour qu’il s’affiche après chaque question.', decale);
-  for(let q=1; q<=5; q++) if(!vu[q]) return non('Après la question '+q+', ton programme n’affiche pas le nombre de points : il doit s’afficher après chaque question. Ajoute print("Nombre de points :", point) à la fin de chaque bloc, sans décalage, juste sous le print du else.', nonL[q-1]?[nonL[q-1]]:[]);
+  for(let q=1; q<=5; q++) if(!vu[q] && decale.length) return non('Après la question '+q+', le nombre de points ne s’affiche pas : un print("Le nombre de points est de :", point) décalé ne s’exécute que dans le if ou dans le else. Enlève son décalage, pour qu’il s’affiche après chaque question.', decale);
+  for(let q=1; q<=5; q++) if(!vu[q]) return non('Après la question '+q+', ton programme n’affiche pas le nombre de points : il doit s’afficher après chaque question. Ajoute print("Le nombre de points est de :", point) à la fin de chaque bloc, sans décalage, juste sous le print du else.', nonL[q-1]?[nonL[q-1]]:[]);
   return {ok:true, vide:false, dits:[]};
 }
 
@@ -54107,7 +54109,7 @@ function pcmTitre(q){
 }
 const PCM_INDICES={
   x1:'Clique sur « ▶ Exécuter le programme ». La console affiche une question, par exemple « Combien font 3 × -4 ? » : tape le résultat dans la case (ici -12), puis appuie sur Entrée.',
-  x2:'Clique sur « ▶ Exécuter le programme », puis réponds aux deux questions, chacune dans sa case suivie d’Entrée. Le nombre de points s’affiche à la fin.'
+  x2:'Clique sur « ▶ Exécuter le programme », puis réponds aux deux questions, chacune dans sa case suivie d’Entrée. Après chaque réponse, le programme affiche le nombre de points.'
 };
 /* L'indice d'un programme à écrire : la première chose qui ne va pas, lue par le juge. */
 function pcmIndiceTexte(q){
@@ -54116,7 +54118,7 @@ function pcmIndiceTexte(q){
   const base=q.e==='add'?PCM_PROG1:PCM_PROG2;
   if(pcmNorm(src)===pcmNorm(base)) return q.e==='add'
     ?'Trois choses à changer : dans la question affichée, le signe × devient + ; dans la condition du if, a * b devient a + b ; et sous le else, la correction a * b devient a + b.'
-    :'Il faut 5 questions, et le nombre de points après chacune. Ajoute print("Nombre de points :", point), sans décalage, juste sous le print("Non, c’était", a * b) de chaque bloc. Puis sélectionne un bloc entier, de a = randint(-5, 5) jusqu’à ce nouveau print, copie-le (Ctrl + C) et colle-le (Ctrl + V) jusqu’à avoir 5 questions. Le print du bas, devenu inutile, peut s’effacer.';
+    :'Il faut 5 questions. Sélectionne le bloc d’une question, de la ligne a = randint(-5, 5) jusqu’au print("Le nombre de points est de :", point) qui le suit, copie-le (Ctrl + C), puis colle-le (Ctrl + V) trois fois, à la fin du programme. Chaque question affiche ainsi le nombre de points, une fois sa réponse évaluée.';
   const d=q.e==='add'?pcmDiagAdd(src):pcmDiagCinq(src);
   if(d.ok) return (q.exec!==pcmNorm(src))?'Ton programme convient : teste-le toi-même, une fois jusqu’au bout (« ▶ Exécuter mon programme », puis réponds '+(q.e==='cinq'?'aux 5 questions':'à la question')+' dans la console), puis clique sur « Vérifier ».':'Ton programme convient : exécute-le pour le tester, puis clique sur « Vérifier ».';
   return d.dits.join(' ');
@@ -54344,7 +54346,7 @@ function nextPCM(){ pzSuivant(renderPCM); }
 function ctxPcm(q){
   const L=PCM_LIGNES[q.e], ta=$('pcm-prog');
   let c='Exercice Python (Seconde, condition if … else) sur un programme de calcul mental, en dix questions et trois parties. Programme 1 :\n'+PCM_PROG1+'\n';
-  c+='Partie 1 : l’exécuter, dire ce que font la ligne randint, la ligne input, les lignes if, les lignes else, puis le modifier pour qu’il pose une addition. Partie 2 : un programme qui pose deux multiplications et compte les points (point = 0, point = point + 1 sous chaque if, print("Nombre de points :", point) à la fin) ; l’exécuter, dire ce que fait point = point + 1 et quand elle s’exécute. Partie 3 : le compléter pour qu’il pose 5 questions et affiche le nombre de points après chaque question (print("Nombre de points :", point) sans décalage à la fin de chaque bloc) ; il doit l’exécuter une fois jusqu’au bout avant de valider.\n';
+  c+='Partie 1 : l’exécuter, dire ce que font la ligne randint, la ligne input, les lignes if, les lignes else, puis le modifier pour qu’il pose une addition. Partie 2 : un programme qui pose deux multiplications et compte les points (point = 0, point = point + 1 sous chaque if, print("Le nombre de points est de :", point) sans décalage après chaque question, une fois la réponse évaluée) ; l’exécuter, dire ce que fait point = point + 1 et quand elle s’exécute. Partie 3 : le compléter pour qu’il pose 5 questions et affiche le nombre de points après chaque question (print("Le nombre de points est de :", point) sans décalage à la fin de chaque bloc) ; il doit l’exécuter une fois jusqu’au bout avant de valider.\n';
   c+='Question en cours : '+String(pcmTitre(q)).replace(/<[^>]+>/g,'')+'\n';
   if(L) c+='Il choisit une phrase dans une liste. Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+L.choix[0]+'\n';
   if(pcmEditable(q)){
@@ -54374,10 +54376,10 @@ function pcmSynHTML(){
     +'<p><b>if</b> = « si », <b>else</b> = « sinon ». Les lignes <b>décalées de 4 espaces</b> sous le <code>if</code> ne s’exécutent que si la condition est vraie ; celles sous le <code>else</code>, que si elle est fausse. N’oublie pas les <b>deux-points</b> « : ».</p>'
     +'<p class="pcm-syn-att">⚠️ <code>==</code> (deux « = ») <b>compare</b> deux valeurs ; <code>=</code> (un seul) <b>range</b> une valeur dans une variable.</p></div>'
     +'<div class="pcm-syn-bloc pcm-c4"><h3>④ Compter les points</h3>'
-    +pcmSynCode('point = 0\n…\nif reponse == a * b :\n    print("Bravo !")\n    point = point + 1\n…\nprint("Nombre de points :", point)')
-    +'<p><code>point = 0</code> au début : aucun point. <code>point = point + 1</code> : Python calcule <code>point + 1</code>, puis range le résultat dans <code>point</code> — la variable <b>augmente de 1</b>. Décalée sous le <code>if</code>, elle ne compte que les bonnes réponses. Le <code>print</code> du nombre de points, <b>sans décalage</b>, se place tout en bas.</p></div>'
+    +pcmSynCode('point = 0\n…\nif reponse == a * b :\n    print("Bravo !")\n    point = point + 1\nelse :\n    print("Non, c’était", a * b)\nprint("Le nombre de points est de :", point)')
+    +'<p><code>point = 0</code> au début : aucun point. <code>point = point + 1</code> : Python calcule <code>point + 1</code>, puis range le résultat dans <code>point</code> — la variable <b>augmente de 1</b>. Décalée sous le <code>if</code>, elle ne compte que les bonnes réponses. Le <code>print</code> du nombre de points, <b>sans décalage</b>, se place après le <code>if … else</code> de chaque question : la réponse est évaluée, puis le nombre de points s’affiche.</p></div>'
     +'<div class="pcm-syn-bloc pcm-c5"><h3>⑤ Les opérations et les copier-coller</h3>'
-    +'<p>En Python : <code>a + b</code> addition, <code>a - b</code> soustraction, <code>a * b</code> multiplication (le signe × s’écrit <code>*</code>). Pour poser une question de plus, copie le bloc d’une question (des lignes <code>randint</code> jusqu’au <code>print</code> du <code>else</code>) et colle-le en dessous.</p></div>'
+    +'<p>En Python : <code>a + b</code> addition, <code>a - b</code> soustraction, <code>a * b</code> multiplication (le signe × s’écrit <code>*</code>). Pour poser une question de plus, copie le bloc d’une question (des lignes <code>randint</code> jusqu’au <code>print</code> du nombre de points) et colle-le en dessous.</p></div>'
     +'</div>';
 }
 function pcmSynOuvrir(){
