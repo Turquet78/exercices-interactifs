@@ -154,7 +154,7 @@ async function ouvrir(chromium, ml, options){
      animations chargeaient la machine de l'action, et les contrôles qui
      TAPENT au clavier rougissaient en décembre seulement — un banc ne doit
      pas changer de verdict avec le mois (décembre 2026) */
-  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.decorSaisonnier = false; });
+  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.verifierEvaluerActif = false; window.decorSaisonnier = false; });
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message)));
   /* Les avertissements que la page ÉCRIT EN CONSOLE sont une promesse faite à
@@ -22766,6 +22766,83 @@ if(require.main === module) (async () => {
             JSON.stringify(V.vu) === '["12","+34","6"]' && JSON.stringify(V.garde) === '["12","+34","6"]', JSON.stringify(V));
         }
         verifier('la coupe d\'une ligne ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+    /* ---- 11 novemvicies. Terminale, exercice rédigé : « Vérifier » ne note pas, « Évaluer » note ----
+       Demande de Turquet (décembre 2026) : dans les exercices rédigés de la
+       Terminale, un bouton « Vérifier » qui montre les erreurs (rouge), ce qui
+       en découle (orange) et les oublis, sans rien noter, et un bouton
+       « Évaluer » qui donne la note et valide la question. Le script
+       #verifier-evaluer (fin de terminale.html) le fait sur tout écran qui
+       montre une feuille de rédaction, en entraînement, sans rien déclarer :
+       « Vérifier » rejoue la vérification de la page en mode soutien, puis
+       défait tout ce qui compterait. Le contrôle l'éprouve au 9.2.1 sans étape
+       (une copie juste : rien compté, la feuille rouverte, puis « Évaluer » la
+       note ; une copie fausse : rouge, rien compté, aucune correction), au
+       6.4.2 (plusieurs feuilles : aucune correction, les feuilles vides
+       entourées), et en soutien, où rien ne change. Éprouvé à l'envers en
+       retirant le script : aucun bouton « Évaluer ». */
+    titre('11 novemvicies. TERMINALE, EXERCICE RÉDIGÉ : « VÉRIFIER » MONTRE SANS NOTER, « ÉVALUER » NOTE');
+    {
+      s = await ouvrir(chromium, ml, {});
+      await connecter(s.page);
+      const p = s.page;
+      const lnd = await p.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['ln-demontrer-egalite'] && !!TESTS['loi-binomiale-redaction']);
+      if(!lnd) ignorer('« Vérifier » sans note et « Évaluer » dans les exercices rédigés', 'exercices de la Terminale');
+      else {
+        const lancer = async (id, mode) => {
+          await p.evaluate(m => { window.verifierEvaluerActif = true; mesDevoirs = [{ id: 'dm_ve', genre: 'dm', actif: true, num: 96, titre: 'Banc',
+            exercices: [{ id: 'ln-demontrer-egalite', nbQ: 2 }, { id: 'loi-binomiale-redaction', nbQ: 1 }] }]; }, mode);
+          await p.evaluate(a => lancerDevoirExo('dm_ve', a.id, a.mode), { id, mode });
+          await p.waitForTimeout(700);
+        };
+        const lire = () => p.evaluate(() => { const on = document.querySelector('section.screen.on'); const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+          return { n: test.answers.length, score: test.score, locked: !!test.locked, issue: (window.verifierEvaluerDernier || {}).issue || '',
+            ro: [...on.querySelectorAll('.dexp2-sheet math-field')].some(m => m.readOnly),
+            bs: [...on.querySelectorAll('.mp-actions button')].filter(vis).map(b => b.textContent.trim()),
+            cor: [...on.querySelectorAll('.mf-cor,.sol')].filter(vis).length, bad: [...on.querySelectorAll('.bad')].filter(vis).length,
+            oublis: on.querySelectorAll('.case-oubliee').length, note: !!on.querySelector('.note-exo'),
+            fb: (on.querySelector('.mp-feedback') || {}).textContent || '' }; });
+        const clic = sel => p.evaluate(sel => { const b = document.querySelector('section.screen.on ' + sel); if(!b) return false; b.click(); return true; }, sel);
+        const ecrire = tex => p.evaluate(t => { const m = document.querySelector('#lndSheet math-field'); m.setValue(t === null ? lndAns(test.questions[test.idx]).cible.tex : t);
+          m.dispatchEvent(new Event('input', { bubbles: true })); }, tex);
+        await lancer('ln-demontrer-egalite', 'train');
+        await p.evaluate(() => lndChoisirMode('libre')); await p.waitForTimeout(500);
+        let E = await lire();
+        verifier('9.2.1 sans étape, en entraînement : « Vérifier » puis « Évaluer » à côté', JSON.stringify(E.bs.slice(-2)) === '["Vérifier","Évaluer"]', JSON.stringify(E.bs));
+        await ecrire(null); await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('une copie juste vérifiée : rien n\'est compté, la feuille reste ouverte, la page dit d\'évaluer',
+          E.issue === 'juste' && E.n === 0 && E.score === 0 && !E.locked && !E.ro && !E.note && /Évaluer/.test(E.fb) && JSON.stringify(E.bs.slice(-2)) === '["Vérifier","Évaluer"]', JSON.stringify(E));
+        await clic('[data-ve-eval]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('« Évaluer » valide la question et donne sa note', E.n === 1 && E.score === 1 && E.locked && E.note, JSON.stringify(E));
+        await p.evaluate(() => nextLND()); await p.waitForTimeout(600);
+        await ecrire('\\ln7'); await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('une copie fausse vérifiée : l\'erreur en rouge, rien compté, aucune correction montrée, on peut corriger',
+          E.issue === 'a-corriger' && E.bad > 0 && E.n === 1 && E.score === 1 && !E.locked && !E.ro && E.cor === 0 && /rien n’est noté/.test(E.fb), JSON.stringify(E));
+        await clic('[data-ve-eval]'); await p.waitForTimeout(700);
+        E = await lire();
+        verifier('puis « Évaluer » la note fausse, correction verte comprise', E.n === 2 && E.score === 1 && E.locked && E.cor > 0, JSON.stringify(E));
+        /* le 6.4.2 : neuf feuilles, une seule écrite */
+        await lancer('loi-binomiale-redaction', 'train');
+        await p.evaluate(() => { const m = document.querySelector('#lbrSheet-b math-field'); m.setValue('P(X=2)=0{,}5'); m.dispatchEvent(new Event('input', { bubbles: true })); });
+        await p.waitForTimeout(200);
+        await clic('[data-ve]'); await p.waitForTimeout(800);
+        E = await lire();
+        verifier('6.4.2 vérifié : rien compté ni verrouillé, aucune correction, les feuilles vides entourées comme oubliées',
+          E.issue === 'a-corriger' && E.n === 0 && !E.locked && E.cor === 0 && E.oublis > 0 && E.bad > 0, JSON.stringify(Object.assign({}, E, { fb: E.fb.slice(0, 80) })));
+        /* en soutien, la page fait déjà « vérifier » : rien ne change */
+        await p.evaluate(() => { try{ show('space'); }catch(e){} });
+        await lancer('loi-binomiale-redaction', 'soutien');
+        E = await lire();
+        verifier('en soutien, ni « Évaluer » ni second « Vérifier »', !E.bs.some(t => /Évaluer/.test(t)) && E.bs.filter(t => /^Vérifier/.test(t)).length === 1, JSON.stringify(E.bs));
+        await p.evaluate(() => { window.verifierEvaluerActif = false; try{ show('space'); }catch(e){} });
+        verifier('« Vérifier » et « Évaluer » ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }

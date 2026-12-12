@@ -22,6 +22,7 @@ const SUBSTITUT = `<script>
    incomplètes exprès. Le banc navigateur la rallume là où il l'éprouve. */
 window.confirmerCasesVides=false;
 window.indiceSigneActif=false;   /* #signe-indice : rallumé par tests/signe.js */
+window.verifierEvaluerActif=false;   /* #verifier-evaluer (Terminale) : rallumé par le banc navigateur là où il l'éprouve */
 /* LES RELEVÉS DES OBSERVATEURS DE MUTATIONS SE DÉLIVRENT À LA FIN DE CHAQUE
    CONTRÔLE (octobre 2026). Un MutationObserver ne reçoit ses relevés qu'au
    retour de la main (une microtâche), et chaque relevé garde en vie les nœuds
