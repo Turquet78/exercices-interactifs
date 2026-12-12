@@ -2615,3 +2615,78 @@ CONCLUSION (règle de Turquet pour toute relecture, décembre 2026 : une
 réponse qui aboutit au résultat demandé est complète) : `COPIE_SYS` juge
 « résultat faux ou absent », et un oubli n'est jamais une phrase qui redit le
 résultat ; `tests/fonction-ia.js` le relit dans la consigne.
+
+**Puis TOUT LE DEVOIR s'est fait sur papier, et la copie a reçu une NOTE
+PROPOSÉE SUR 20** (Terminale v623, demande de Turquet, décembre 2026 : « pour
+les devoirs maison, proposer pour l'ensemble des exercices du devoir maison un
+mode papier, dès le début, avec l'énoncé de tous les exercices sur un PDF ;
+l'élève pourra déposer sa copie sous la forme de plusieurs photos ; il aura la
+possibilité d'avoir une vérification comme cela existe déjà, avec les erreurs
+en rouge de façon précise et les conséquences en orange ; on lui proposera une
+note sur 20 ; il pourra rajouter des photos au fur et à mesure ou effacer
+certaines photos déjà envoyées, pour améliorer ses résultats » ; puis, le même
+jour : « la correction se basera sur les modèles en ligne des exercices, avec
+les étapes s'il y en a ; les indices que l'on mettra sur les photos des copies
+se baseront aussi sur les modèles du site qui traitent des mêmes exercices »).
+*La porte* : en tête de la page d'un devoir maison (jamais d'une fiche),
+avant les cartes des exercices, « 📄 Faire tout le devoir sur papier »
+(`dmtCarteHTML`). L'écran liste les exercices ; rien ne part avant le bouton
+et sa confirmation (l'onglet du PDF s'ouvre au clic, comme pour un exercice).
+*Rien de neuf sous le papier* : le devoir entier est la somme des papiers de
+ses exercices. Chacun est tiré et envoyé au professeur exactement comme par
+sa carte (`dmePayloadPapier`, mis en commun avec `dmePapier` ; une ligne par
+exercice, `contexte.devoirEntier`), et un exercice déjà demandé sur papier
+garde son tirage : l'exercice rouvert par sa carte retrouve le même énoncé,
+sans nouvelle ligne. L'écran (`dmtMontrer`) refait chaque énoncé depuis son
+envoi (`dmeRestaurer`, le chemin du professeur), un titre « Exercice k — … »
+(`.dmt-titre`) devant chacun ; le PDF les lit dans l'ordre, et un titre ne
+reste plus seul en bas d'une page (`dmePdfFabriquer` : il part avec la
+question qui le suit). Un exercice qui ne tire qu'après un choix (le 6.1.5)
+n'est pas mis sur le papier : l'écran le nomme, sa carte reste là. La
+correction du devoir (option « Avec correction ») est celle de chaque exercice,
+à ses étapes (`dmtCorrigeHTML`), écrite une fois par écran pour le PDF et la
+relecture (`dmeCorrigeCourant`).
+*La copie reste sur l'appareil* : les pages, la dernière relecture et les
+notes proposées se rangent dans l'IndexedDB du navigateur (`copies-papier`,
+clé élève|devoir|exercice, « * » pour le devoir entier) — jamais en base,
+aucune migration. L'élève qui revient retrouve ses pages, en ajoute, en retire
+(✕) ; la dernière relecture se remontre tant que les pages n'ont pas changé ;
+l'historique des notes proposées dit s'il progresse. L'exercice seul en
+profite aussi. Sur un autre appareil, la copie n'y est pas.
+*Seize pages* pour un devoir entier (`DMCP_PAGES_DEVOIR`, la borne
+`COPIE_PAGES_MAX` de la fonction), huit pour un exercice ; l'énoncé, la
+correction et les modèles jusqu'à 30 000 caractères chacun (`COPIE_TXT_MAX`).
+*Les modèles du site* : la correction de référence était déjà l'écran en
+ligne corrigé, à ses étapes. S'y ajoute ce que l'écran en ligne MONTRE et que
+le papier tait — les aides de chaque question (`DME_AIDES` : exemple de
+rédaction, indice, astuce, rappel) et le modèle rédigé de l'exercice quand le
+site en écrit un (`QIA_MODELES`) — : `dmeAidesExercice`, envoyé en
+`modeles`, pour l'exercice seul comme pour le devoir entier. `COPIE_SYS`
+demande que chaque indice nomme l'étape du modèle à revoir, sans la valeur
+attendue, et n'invente pas d'autre méthode.
+*La note sur 20* : la page envoie un barème (`dmtBareme` : chaque exercice sur
+10) ; la fonction (`COPIE_NOTE_SYS`) demande les points de chaque exercice —
+une erreur ne coûte que son étape, ses conséquences justes à partir d'elle ne
+sont pas pénalisées deux fois, aucune phrase de conclusion — et les BORNE au
+demi-point et à leur maximum ; un exercice sans points n'en reçoit pas. Le
+total se calcule DANS LA PAGE (`dmtNoteSur20`), par `dmTotal()`, comme la note
+du devoir : un bonus ajoute sans faire dépasser — un verdict arithmétique ne
+se confie pas à un modèle. Un exercice sans points, et la note ne se propose
+pas. Elle est affichée « proposée », détaillée par exercice, et n'est PAS
+enregistrée : la note du devoir reste celle du professeur.
+*Bancs* : `tests/fonction-ia.js` (barème et modèles dans la requête et la
+consigne, points bornés — 7,3 → 7,5, 14 → 10, un exercice inconnu écarté —,
+pas de note sans barème, une page de trop lue dans `COPIE_PAGES_MAX`) ; banc
+navigateur, « 6 sexies ter ter » (profil `devoirEntierPapier`) : la carte en
+tête du devoir et absente d'une fiche, rien d'envoyé avant la confirmation,
+les énoncés sous leurs titres, une ligne par exercice, l'exercice à choix
+nommé, la carte d'un exercice qui retrouve son énoncé, ce qui part à la
+relecture (énoncé, correction et modèles de chaque exercice, barème), la note
+calculée par la page, rouge et orange, rien d'enregistré, la copie retrouvée
+puis une page retirée — la note éprouvée par sabotage (une somme brute des
+points : 11,5 au lieu de 15, deux rouges ; le second exercice du banc est un
+bonus exprès, sans quoi les deux calculs tombaient d'accord).
+Ce qu'aucun banc ne voit : la justesse des points rendus par le vrai modèle sur
+une vraie copie, et la fonction redéployée (`supabase/LISEZMOI.md`) — avant le
+redéploiement, la relecture d'un devoir entier de plus de huit pages est
+refusée, et la note dit qu'elle n'est pas encore installée.

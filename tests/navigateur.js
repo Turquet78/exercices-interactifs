@@ -3912,6 +3912,166 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ===== 6 sexies ter ter. LE DEVOIR ENTIER SUR PAPIER, SA COPIE ET SA NOTE SUR 20 =====
+       Demande de Turquet (décembre 2026, Terminale) : pour un devoir maison,
+       DÈS LE DÉBUT, tout le devoir sur papier — l'énoncé de tous les
+       exercices dans un seul PDF —, la copie déposée en plusieurs photos,
+       ajoutées au fur et à mesure ou retirées, la relecture rouge et orange
+       comme pour un exercice, et une note proposée sur 20 ; la correction de
+       référence et les indices s'appuient sur les modèles du site (Turquet, le
+       même jour). Le modèle n'est pas joint : le double répond, et le banc
+       tient ce qui part (les exercices, le barème, les modèles), ce que la
+       page en fait (la note CALCULÉE par la page, les marques), et ce qui
+       reste sur l'appareil quand l'élève revient. */
+    titre('6 sexies ter ter. LE DEVOIR ENTIER SUR PAPIER, SA COPIE ET SA NOTE SUR 20');
+    if(!P.devoirEntierPapier){
+      ignorer('tout un devoir maison se fait sur papier, sa copie se relit et reçoit une note proposée sur 20',
+        'la demande ne porte que la Terminale (décembre 2026)');
+    } else {
+      const DE = P.devoirEntierPapier;
+      const src = fs.readFileSync(path.join(RACINE, CIBLE), 'utf8');
+      s = await ouvrir(chromium, ml, {});
+      const mJs = src.match(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf\/[0-9.]+\/jspdf\.umd\.min\.js/);
+      if(mJs) await s.page.route(mJs[0], r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
+        body: fs.readFileSync(path.join(RACINE, 'node_modules/jspdf/dist/jspdf.umd.min.js'), 'utf8') }));
+      await connecter(s.page);
+      const carte = await s.page.evaluate(ex => {
+        window.confirm = () => true;
+        window.__pdf = 0; window.dmePdf = function(){ window.__pdf++; }; window.dmeOuvrirOnglet = function(){ return null; };
+        /* le second exercice est un BONUS : la note sur 20 le compte comme le
+           devoir (il ajoute, sans faire dépasser) — une somme brute des points
+           ne tomberait pas juste */
+        const dm = { id:'dm-tout', num:9, actif:true, titre:'Devoir du banc', exercices: ex.map((id, k) => ({ id, modes:['train'], bonus: k === 1 })) };
+        const fi = { id:'fi-tout', num:2, actif:true, titre:'Fiche du banc', exercices: ex.map(id => ({ id, modes:['train'] })) };
+        mesDevoirs = [Object.assign({ genre:'dm' }, dm), Object.assign({ genre:'fiche' }, fi)];
+        /* « Retour au devoir » relit la configuration : elle sert ces deux-là */
+        const lire = loadConfig;
+        window.loadConfig = async function(){ const c = await lire(); c.devoirs = [dm]; c.fiches = [fi]; return c; };
+        show('devoirs'); renderDevoirDetail('dm-tout');
+        const b = document.getElementById('dmtOuvrirBtn'), ch = document.querySelector('#devoirsBody .choices');
+        const avant = !!b && !!ch && !!(b.compareDocumentPosition(ch) & Node.DOCUMENT_POSITION_FOLLOWING);
+        renderDevoirDetail('fi-tout');
+        return { la: !!b, avant, fiche: !!document.getElementById('dmtOuvrirBtn') };
+      }, DE.exercices);
+      verifier('la page d\'un devoir maison propose, en tête, avant les exercices, de faire tout le devoir sur papier — et une fiche de travail ne le propose pas',
+        carte.la && carte.avant && !carte.fiche, JSON.stringify(carte));
+      const sigs = () => s.page.evaluate(async () => {
+        const { data } = await sb.from(TABLE_SIG).select('*').eq('eleve_id', currentEleve.id);
+        return (data || []).filter(r => r.contexte && r.contexte.dmPapier && r.contexte.dm === 'dm-tout').map(r => r.exercice);
+      });
+      await s.page.evaluate(() => dmtOuvrir('dm-tout'));
+      await s.page.waitForFunction(() => !!document.getElementById('dmePapierBtn') || !!document.getElementById('dmcp'), null, { timeout: 10000 }).catch(() => {});
+      const debut = await s.page.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id, bouton: !!document.getElementById('dmePapierBtn'),
+        liste: document.querySelectorAll('#dmeCorps .dmt-liste li').length }));
+      const avantEnvoi = await sigs();
+      verifier('rien ne part au professeur avant la confirmation : l\'écran liste les exercices et offre de préparer le PDF',
+        debut.ecran === 'scr-dmenonce' && debut.bouton && debut.liste === DE.exercices.length && avantEnvoi.length === 0, JSON.stringify({ ...debut, avantEnvoi }));
+      await s.page.evaluate(() => dmtPreparer());
+      const env = await s.page.evaluate(() => ({
+        ecran: (document.querySelector('.screen.on') || {}).id,
+        titres: [...document.querySelectorAll('#dmeCorps > .dmt-titre')].map(t => t.textContent),
+        texte: document.getElementById('dmeCorps').textContent,
+        manque: (document.querySelector('.dmt-manque') || {}).textContent || '', pdf: window.__pdf,
+        copie: !!document.getElementById('dmcp'), note: (document.querySelector('#dmcp .note') || {}).textContent || '',
+        voile: !!document.getElementById('dmcVoile') }));
+      const apres = await sigs();
+      verifier('le devoir entier : un énoncé par exercice qui sait s\'énoncer, chacun sous son titre « Exercice k », envoyé au professeur exercice par exercice, et le PDF s\'ouvre',
+        env.ecran === 'scr-dmenonce' && env.titres.length === DE.papier.length && /^Exercice 1 — /.test(env.titres[0]) && /^Exercice 2 — /.test(env.titres[1])
+          && env.texte.indexOf(DE.question) >= 0 && apres.length === DE.papier.length && DE.papier.every(id => apres.includes(id)) && env.pdf === 1 && !env.voile,
+        JSON.stringify({ ...env, texte: env.texte.slice(0, 120), apres }));
+      verifier('un exercice qui ne sait pas s\'énoncer sans choix n\'est pas mis sur le papier, et l\'écran le nomme',
+        !!DE.horsPapier && /Pas sur ce papier/.test(env.manque) && apres.indexOf(DE.horsPapier) < 0, JSON.stringify({ manque: env.manque }));
+      verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, et la note sur 20 annoncée',
+        env.copie && /16 pages au plus/.test(env.note) && /note sur 20/.test(env.note), env.note.slice(0, 300));
+      /* l'exercice ouvert par sa carte retrouve le MÊME énoncé, sans nouvel envoi */
+      const carteEx = await s.page.evaluate(async ex => {
+        const bloc = [...document.querySelectorAll('#dmeCorps > *')];
+        const i = bloc.findIndex(e => e.classList.contains('dmt-titre')), j = bloc.findIndex((e, k) => k > i && e.classList.contains('dmt-titre'));
+        const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => e.textContent).join('');
+        dmeRetour();
+        await dmePapierOuvrir('dm-tout', ex);
+        const r = { ok: (document.querySelector('#dmeActions .dme-ok') || {}).textContent || '', meme: document.getElementById('dmeCorps').textContent === texteTout };
+        dmeRetour();
+        return r;
+      }, DE.papier[0]);
+      const apres2 = await sigs();
+      verifier('ouvert par sa carte, un exercice du devoir entier retrouve le même énoncé, déjà envoyé, sans nouvelle ligne au professeur',
+        /déjà envoyé/.test(carteEx.ok) && carteEx.meme && apres2.length === DE.papier.length, JSON.stringify({ ...carteEx, apres2 }));
+      /* la copie : deux photos */
+      await s.page.evaluate(() => dmtOuvrir('dm-tout'));
+      await s.page.waitForFunction(() => !!document.getElementById('dmcpFichier'), null, { timeout: 10000 }).catch(() => {});
+      const pngs = await s.page.evaluate(() => [1, 2].map(k => {
+        const c = document.createElement('canvas'); c.width = 1000; c.height = 1400;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1400); g.fillStyle = '#123';
+        g.font = '40px serif'; g.fillText('Exercice ' + k + ' : 4x − 10 = 1', 80, 200);
+        return c.toDataURL('image/png').split(',')[1];
+      }));
+      await s.page.setInputFiles('#dmcpFichier', pngs.map((b, k) => ({ name: 'page-' + (k + 1) + '.png', mimeType: 'image/png', buffer: Buffer.from(b, 'base64') })));
+      await s.page.waitForFunction(() => document.querySelectorAll('#dmcpVignettes .dmcp-vig').length >= 2, null, { timeout: 10000 }).catch(() => {});
+      const resultatsAvant = await s.page.evaluate(async () => { const { data } = await sb.from('resultats').select('*').eq('eleve_id', currentEleve.id); return (data || []).length; });
+      await s.page.evaluate(() => {
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom, o){
+          if(o && o.body && o.body.action === 'copie'){
+            window.__copieCorps = o.body;
+            return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }], remarques: [
+              { page: 2, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: 'Ex. 2 — 1', cite: '−10', suites: [{ x: 400, y: 600, l: 100, h: 60 }], commentaire: 'Revois l’étape où l’on change de membre.' }] }, error: null });
+          }
+          return inv.apply(this, arguments);
+        };
+      });
+      await s.page.click('#dmcpRelire');
+      await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-note') || /indisponible|n’a pas/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 180000 }).catch(() => {});
+      const rel = await s.page.evaluate(() => {
+        const b = window.__copieCorps || {};
+        const pg = document.querySelector('#dmcpResultat .dmcp-page');
+        return { parti: !!window.__copieCorps, pages: (b.images || []).length, bareme: b.bareme || null,
+          ex: (String(b.question || '').match(/EXERCICE \d/g) || []), cor: (String(b.attendu || '').match(/EXERCICE \d/g) || []),
+          modeles: String(b.modeles || ''), note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '',
+          detail: [...document.querySelectorAll('#dmcpResultat .dmcp-note li')].map(l => l.textContent),
+          pnum: pg ? pg.id : '', rouge: !!(pg && pg.querySelector('.dmcp-marque')), orange: !!(pg && pg.querySelector('.dmcp-suite')),
+          hist: (document.getElementById('dmcpHist') || {}).textContent || '', etat: (document.getElementById('dmcpEtat') || {}).textContent || '',
+          ecran: (document.querySelector('.screen.on') || {}).id, voile: !!document.getElementById('dmcVoile') };
+      });
+      verifier('la relecture du devoir entier part avec ses pages, l\'énoncé et la correction de CHAQUE exercice, et le barème (chaque exercice sur 10)',
+        rel.parti && rel.pages === 2 && rel.ex.join() === 'EXERCICE 1,EXERCICE 2' && rel.cor.join() === 'EXERCICE 1,EXERCICE 2'
+          && Array.isArray(rel.bareme) && rel.bareme.length === 2 && rel.bareme.every(x => x.sur === 10),
+        JSON.stringify({ ...rel, modeles: rel.modeles.slice(0, 80) }));
+      verifier('les modèles du site partent avec la copie : les aides de l\'écran en ligne (« ' + DE.aide + ' »), exercice par exercice',
+        /EXERCICE 1/.test(rel.modeles) && rel.modeles.indexOf(DE.aide) >= 0, rel.modeles.slice(0, 300));
+      verifier('la note sur 20 est CALCULÉE par la page comme celle du devoir (7/10, et un bonus à 4,5/10 qui ajoute 0,45 → 7,45/10 → 15/20), détaillée, et notée dans l\'historique',
+        /\b15 \/ 20/.test(rel.note) && rel.detail.length === 2 && /7 \/ 10/.test(rel.detail[0]) && /bonus/.test(rel.detail[1]) && /4,5 \/ 10/.test(rel.detail[1]) && /\b15 \/ 20/.test(rel.hist),
+        JSON.stringify({ note: rel.note, detail: rel.detail, hist: rel.hist, etat: rel.etat }));
+      verifier('l\'erreur est marquée en rouge et ses conséquences en orange, sur la page dite, et l\'élève reste sur son écran, sans voile',
+        rel.pnum === 'dmcpPage2' && rel.rouge && rel.orange && rel.ecran === 'scr-dmenonce' && !rel.voile, JSON.stringify(rel));
+      const resultatsApres = await s.page.evaluate(async () => { const { data } = await sb.from('resultats').select('*').eq('eleve_id', currentEleve.id); return (data || []).length; });
+      verifier('la note proposée n\'est pas enregistrée', resultatsApres === resultatsAvant, resultatsAvant + ' → ' + resultatsApres + ' ligne(s) de résultats');
+      /* l'élève revient : sa copie et sa relecture l'attendent ; il retire une page */
+      const retour = await s.page.evaluate(async () => {
+        dmeRetour(); await dmtOuvrir('dm-tout');
+        const t0 = Date.now(); while(Date.now() - t0 < 5000 && !document.querySelector('#dmcpResultat .dmcp-note')) await new Promise(r => setTimeout(r, 100));
+        const r = { n: document.querySelectorAll('#dmcpVignettes .dmcp-vig').length, note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '' };
+        document.querySelectorAll('#dmcpVignettes .dmcp-vig button')[1].click();
+        await new Promise(r => setTimeout(r, 300));
+        r.apresRetrait = document.querySelectorAll('#dmcpVignettes .dmcp-vig').length;
+        r.resultat = !!document.querySelector('#dmcpResultat .dmcp-page');
+        dmeRetour(); await dmtOuvrir('dm-tout');
+        const t1 = Date.now(); while(Date.now() - t1 < 5000 && !document.querySelector('#dmcpVignettes .dmcp-vig')) await new Promise(r => setTimeout(r, 100));
+        await new Promise(r => setTimeout(r, 300));
+        r.revenu = document.querySelectorAll('#dmcpVignettes .dmcp-vig').length;
+        r.resultatRevenu = !!document.querySelector('#dmcpResultat .dmcp-page');
+        r.hist = (document.getElementById('dmcpHist') || {}).textContent || '';
+        dmeRetour();
+        return r;
+      });
+      verifier('revenu sur le devoir, l\'élève retrouve ses pages et sa dernière relecture ; une page retirée le reste, la relecture d\'une autre copie ne se remontre pas, l\'historique des notes reste',
+        retour.n === 2 && /\b15 \/ 20/.test(retour.note) && retour.apresRetrait === 1 && !retour.resultat && retour.revenu === 1 && !retour.resultatRevenu && /\b15 \/ 20/.test(retour.hist),
+        JSON.stringify(retour));
+      const sigFin = await sigs();
+      verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
+      await s.nav.close(); s = null;
+    }
+
     /* ===== 6 sexies quater. L'ÉVALUATION : À L'AVEUGLE, PUIS LA COPIE CORRIGÉE =====
        Demande de Turquet (novembre 2026, Première) : une troisième famille de
        devoirs, les évaluations — l'entraînement seul, une tentative, un bouton

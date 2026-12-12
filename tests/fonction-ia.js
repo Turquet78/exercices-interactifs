@@ -73,6 +73,7 @@ function lireBorne(nom){
 const DAILY_LIMIT_PER_ELEVE = lireBorne('DAILY_LIMIT_PER_ELEVE');
 const HOURLY_GLOBAL_LIMIT   = lireBorne('HOURLY_GLOBAL_LIMIT');
 const MAX_CTX               = lireBorne('MAX_CTX');
+const COPIE_PAGES_MAX       = lireBorne('COPIE_PAGES_MAX');
 const ORIGINE = (SRC.match(/ALLOWED_ORIGINS\s*=\s*\[\s*"([^"]+)"/) || [])[1] || null;
 
 /* ---------------------------------------------------------------------------
@@ -548,13 +549,42 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
       r.json && typeof r.json.error === 'string' && /illisible/.test(r.json.error) && !('remarques' in r.json) && e.journal.length === n + 1,
       r.texte.slice(0, 200));
   }
+  /* LE DEVOIR ENTIER SUR PAPIER (décembre 2026) : un barème part avec la
+     copie, et les MODÈLES DU SITE ; le modèle rend les points de chaque
+     exercice, BORNÉS ici au demi-point et à leur maximum — un exercice sans
+     points n'en reçoit pas d'inventés. Et sans barème, aucune note ne
+     revient : la copie d'un exercice seul ne se note pas. */
+  {
+    const avant = e.requetes.length;
+    const reponse = TEXTES.copie.replace(/\]\}$/, '], "notes": [{"exercice": "1", "points": 7.3}, {"exercice": "2", "points": 14}, {"exercice": "9", "points": 5}]}');
+    e.scenario = () => ({ reponse: reponseModele(reponse) });
+    const r = await appel(h, e, Object.assign({}, DEMANDES.copie, {
+      modeles: 'Modèle de rédaction du site : 4x − 10 = 1 ⟺ 4x = 11 ⟺ x = 11/4',
+      bareme: [{ exercice: '1', titre: 'Dérivée', sur: 10 }, { exercice: '2', titre: 'Signe', sur: 10 }, { exercice: '3', titre: 'Limite', sur: 10 }] }));
+    const q = e.requetes.length > avant ? e.requetes[e.requetes.length - 1] : null;
+    const c = q && q.corps.messages[0].content, txt = Array.isArray(c) ? c[c.length - 1].text : '';
+    const sys = q ? String(q.corps.system || '') : '';
+    verifier('copie du devoir entier : le barème et les modèles du site partent avec l\'énoncé, la consigne demande les points de chaque exercice et des indices pris aux modèles',
+      /BARÈME :\nExercice 1 \(Dérivée\) : sur 10 points\nExercice 2 \(Signe\) : sur 10 points\nExercice 3/.test(txt) && /MODÈLES DU SITE/.test(txt) && /4x = 11/.test(txt)
+        && /"notes"/.test(sys) && /Ex\. 2 — 1\.a/.test(sys) && /MODÈLES DU SITE/.test(sys) && /Nomme l'étape du modèle/.test(sys),
+      txt.slice(-400) + ' || ' + sys.slice(-300));
+    const N = (r.json || {}).notes;
+    verifier('copie du devoir entier : les points rendus sont bornés au demi-point et à leur maximum, un exercice sans points n\'en reçoit pas',
+      JSON.stringify(N) === JSON.stringify([{ exercice: '1', points: 7.5, sur: 10 }, { exercice: '2', points: 10, sur: 10 }]) && Array.isArray(r.json.remarques),
+      r.texte.slice(0, 300));
+    e.scenario = () => ({ reponse: reponseModele(reponse) });
+    const r2 = await appel(h, e, DEMANDES.copie);
+    const q2 = e.requetes[e.requetes.length - 1];
+    verifier('copie d\'un exercice seul : ni barème ni note',
+      r2.json && !('notes' in r2.json) && !/NOTE PROPOSÉE/.test(String(q2.corps.system || '')), r2.texte.slice(0, 200));
+  }
   {
     const fautes = [];
-    const neuf = Array.from({ length: 9 }, () => ({ data: PIXEL, media_type: 'image/png', l: 10, h: 10 }));
+    const neuf = Array.from({ length: (COPIE_PAGES_MAX || 16) + 1 }, () => ({ data: PIXEL, media_type: 'image/png', l: 10, h: 10 }));
     const lourd = Array.from({ length: 5 }, () => ({ data: 'A'.repeat(3999996), media_type: 'image/png', l: 10, h: 10 }));
     const mauvais = [
       ['aucune page', { images: [] }],
-      ['neuf pages', { images: neuf }],
+      ['une page de trop (' + ((COPIE_PAGES_MAX || 16) + 1) + ')', { images: neuf }],
       ['une page en PDF', { images: [{ data: PIXEL, media_type: 'application/pdf', l: 10, h: 10 }] }],
       ['une page qui n\'est pas du base64', { images: [{ data: 'pas <du> base64 !', media_type: 'image/png' }] }],
       ['une copie trop lourde en tout', { images: lourd }],

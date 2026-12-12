@@ -90,13 +90,22 @@ const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
    en rouge, et un commentaire ; la page dessine. Les images ne sont JAMAIS
    rangées : le journal ne garde que le nombre de pages et l'énoncé.
    Une relecture de huit pages coûte bien plus qu'un indice : un quota du jour
-   à part (COPIE_DAILY_LIMIT), en plus du quota commun. */
-const COPIE_PAGES_MAX = 8;
+   à part (COPIE_DAILY_LIMIT), en plus du quota commun.
+   LE DEVOIR ENTIER SUR PAPIER (décembre 2026) : tous les exercices d'un
+   devoir maison dans une seule copie — jusqu'à seize pages, l'énoncé et la
+   correction de tous les exercices (COPIE_TXT_MAX), et un BARÈME (« bareme » :
+   un exercice, sa note maximale) : le modèle rend les points de chaque
+   exercice, bornés ici au demi-point ; le total sur 20 se calcule DANS LA PAGE
+   (un verdict arithmétique ne se confie pas à un modèle). Les MODÈLES DU SITE
+   (« modeles » : les aides et exemples de rédaction des exercices en ligne)
+   accompagnent la correction de référence : les indices s'y adossent. */
+const COPIE_PAGES_MAX = 16;
 const COPIE_TOTAL_MAX = 16_000_000;   // somme des chaînes base64 reçues
-const COPIE_TXT_MAX = 14000;          // énoncé et correction de référence, chacun
+const COPIE_TXT_MAX = 30000;          // énoncé, correction de référence et modèles, chacun
 const COPIE_DAILY_LIMIT = 10;
 const COPIE_REMARQUES_MAX = 30;
 const COPIE_SUITES_MAX = 6;
+const COPIE_BAREME_MAX = 12;           // exercices d'un devoir entier
 const EFFORT_QUESTION = "medium";
 const QUESTION_ELEVE = /^MISSION « r[ée]ponse [àa] une question d/;
 // ----------------------------------------------------------------------------
@@ -172,7 +181,8 @@ Au plus 10 lignes en tout.
 Écris CHAQUE écriture mathématique en LaTeX entre \\( et \\) — par exemple \\(\\ln(e^{x}) = x\\), \\(\\frac{\\ln 3}{2}\\) — avec un seul antislash par commande.`;
 
 const COPIE_SYS = `Tu es un professeur de mathématiques de Terminale (France), bienveillant. Un élève a fait un DEVOIR MAISON SUR PAPIER et t'envoie sa COPIE : une ou plusieurs PAGES en images, chacune annoncée par « Page k (L × H pixels) ». Il te demande de lui MONTRER ses éventuelles erreurs ou oublis, pour qu'il les corrige lui-même avant de rendre sa copie.
-Tu reçois après les images : l'ÉNONCÉ exact du devoir (toutes ses questions), puis une CORRECTION DE RÉFÉRENCE écrite par l'application (elle peut manquer ou être incomplète pour certaines questions : juge alors par toi-même).
+Tu reçois après les images : l'ÉNONCÉ exact du devoir (toutes ses questions), puis une CORRECTION DE RÉFÉRENCE écrite par l'application — les étapes mêmes de l'exercice en ligne (elle peut manquer ou être incomplète pour certaines questions : juge alors par toi-même) —, et parfois les MODÈLES DU SITE pour ces mêmes exercices (exemples de rédaction, aides et indices de l'écran en ligne, souvent avec d'autres valeurs).
+INDICES : tes commentaires s'appuient sur la correction de référence et sur les modèles du site — même méthode, mêmes étapes, mêmes mots. Nomme l'étape du modèle à revoir (par exemple « revois l'étape où l'on passe −10 de l'autre côté du = : son signe change »), sans donner la valeur attendue. N'invente pas une autre méthode que celle du site.
 RÈGLES DE JUGEMENT :
 - Juge le FOND mathématique : calculs, signes, propriétés mal appliquées, équivalences ou implications fausses, résultat faux ou absent, justification exigée par la question et absente, question non traitée. Jamais l'écriture, l'orthographe ni la présentation.
 - Ne réclame JAMAIS de phrase de conclusion qui redit le résultat (« Donc, pour tout x de I, f′(x) = … ») : une réponse qui aboutit au résultat demandé (la valeur, x = …, le tableau, le seuil) est complète.
@@ -194,6 +204,16 @@ FORME DE TA RÉPONSE : UNIQUEMENT un objet JSON valide, sans aucun texte ni bali
 - "question" : le numéro de la question de l'énoncé concernée, tel que l'énoncé l'écrit.
 - "commentaire" : 1 à 2 phrases courtes, tu tutoies.
 - N'utilise PAS LaTeX ni d'antislash : écris les maths en texte simple (x², e^(2x), ln(x), (a + b)/(c), √, ≤, ≥, ⟺, ∈).`;
+
+/* le devoir ENTIER : plusieurs exercices, et un barème à remplir */
+const COPIE_NOTE_SYS = `
+DEVOIR ENTIER — ce devoir compte plusieurs exercices, numérotés « EXERCICE 1 », « EXERCICE 2 »… dans l'énoncé et dans la correction. Dans chaque remarque, "question" s'écrit « Ex. 2 — 1.a » (le numéro de l'exercice, puis celui de la question).
+NOTE PROPOSÉE — un BARÈME suit l'énoncé : chaque exercice est noté sur le nombre de points indiqué. Pour CHAQUE exercice du barème, attribue des points au demi-point près :
+- répartis ses points entre ses questions selon leur longueur ; une question juste — même par un autre chemin juste, même avec des étapes sautées — a tous ses points ;
+- une question non traitée vaut 0 ;
+- une erreur ne fait perdre que les points de l'étape fautive : ses conséquences (les écritures "suites"), quand la suite est logiquement juste à partir de l'erreur, ne sont pas pénalisées une seconde fois ;
+- aucune phrase de conclusion n'est exigée.
+Ajoute au JSON le champ "notes" : [{"exercice": "1", "points": 7.5}], un objet par exercice du barème, "exercice" écrit comme dans le barème. Ne calcule aucun total et n'écris aucune note dans le bilan : l'application fait le total.`;
 
 const BALISE_INSTR = `
 BALISAGE COULEUR — OBLIGATOIRE pour cette demande, même si elle exige du « texte brut » (ces balises ne sont pas du markdown, elles servent à colorer l'affichage) : encadre chaque phrase qui CONFIRME quelque chose de juste que l'élève a déjà écrit entre [OK] et [/OK], et chaque phrase qui signale une erreur, un oubli ou une correction à faire entre [KO] et [/KO]. Les phrases neutres (méthode générale, encouragement, prochaine étape) restent SANS balise. Écris les balises exactement ainsi, sans les imbriquer, et n'en invente aucune autre.`;
@@ -279,7 +299,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Lecture du corps
-  let payload: { eleve_id?: string; ensemble?: string; texte?: string; action?: string; nombre?: string; contexte?: string; question?: string; attendu?: string; reponse?: string; balises?: boolean; image?: string; media_type?: string; images?: unknown };
+  let payload: { eleve_id?: string; ensemble?: string; texte?: string; action?: string; nombre?: string; contexte?: string; question?: string; attendu?: string; reponse?: string; balises?: boolean; image?: string; media_type?: string; images?: unknown; modeles?: string; bareme?: unknown };
   try { payload = await req.json(); } catch { return reply({ error: "Requête invalide." }, 200, headers); }
   const eleve_id = (payload.eleve_id || "").toString();
   const action = payload.action === "conseil" ? "conseil" : payload.action === "verif" ? "verif" : payload.action === "redaction" ? "redaction" : payload.action === "photo" ? "photo" : payload.action === "copie" ? "copie" : "definition";
@@ -306,6 +326,13 @@ Deno.serve(async (req: Request) => {
   });
   const enonceCopie = String(payload.question ?? "").slice(0, COPIE_TXT_MAX);
   const correctionCopie = String(payload.attendu ?? "").slice(0, COPIE_TXT_MAX);
+  const modelesCopie = String(payload.modeles ?? "").slice(0, COPIE_TXT_MAX);
+  /* le barème d'un devoir entier : [{ exercice, titre, sur }] — sur entre 1 et 20 */
+  const bareme = (Array.isArray(payload.bareme) ? payload.bareme : []).slice(0, COPIE_BAREME_MAX).map((x: unknown) => {
+    const o = (x && typeof x === "object") ? x as Record<string, unknown> : {};
+    const sur = Math.round(Number(o.sur) || 10);
+    return { exercice: String(o.exercice ?? "").trim().slice(0, 8), titre: String(o.titre ?? "").trim().slice(0, 160), sur: Math.max(1, Math.min(20, sur)) };
+  }).filter((b) => b.exercice);
 
   if (!eleve_id) return reply({ error: "Élève non identifié." }, 200, headers);
   if (action === "definition") {
@@ -389,11 +416,14 @@ Deno.serve(async (req: Request) => {
   const legacyDexp = isVerif && /ÉGALEMENT CORRECT dans l[’']autre ordre/.test(attendu);
   const questionEleve = isConseil && QUESTION_ELEVE.test(contexte);
   const effort = questionEleve ? EFFORT_QUESTION : EFFORT[action];
-  const sys = (isConseil ? CONSEIL_SYS + (balises ? NOTATION_LATEX : NOTATION_PLAIN) : isVerif ? (legacyDexp ? VERIF_DEXP_SYS : VERIF_GEN_SYS) : isRedac ? REDAC_SYS : isPhoto ? PHOTO_SYS : isCopie ? COPIE_SYS : systeme(ensemble))
+  const noter = isCopie && bareme.length > 0;
+  const sys = (isConseil ? CONSEIL_SYS + (balises ? NOTATION_LATEX : NOTATION_PLAIN) : isVerif ? (legacyDexp ? VERIF_DEXP_SYS : VERIF_GEN_SYS) : isRedac ? REDAC_SYS : isPhoto ? PHOTO_SYS : isCopie ? COPIE_SYS + (noter ? COPIE_NOTE_SYS : "") : systeme(ensemble))
     + (balises && (isConseil || isVerif || isRedac || isPhoto) ? BALISE_INSTR : "");
   const userMsg = isCopie
     ? ("ÉNONCÉ DU DEVOIR :\n" + enonceCopie + "\n\nCORRECTION DE RÉFÉRENCE (pour juger ; l'élève peut suivre un autre chemin juste, et ne doit pas la recevoir) :\n"
        + (correctionCopie.trim() || "(aucune : juge par toi-même)")
+       + (modelesCopie.trim() ? "\n\nMODÈLES DU SITE POUR CES MÊMES EXERCICES (exemples de rédaction, aides et indices de l'écran en ligne — tes indices s'y appuient ; ils ne se donnent pas tels quels) :\n" + modelesCopie : "")
+       + (noter ? "\n\nBARÈME :\n" + bareme.map((b) => "Exercice " + b.exercice + (b.titre ? " (" + b.titre + ")" : "") + " : sur " + b.sur + " points").join("\n") : "")
        + "\n\nLes " + pages.length + " page(s) ci-dessus sont la copie de l'élève : relis-la et réponds par le JSON demandé.")
     : isPhoto
     ? ("ÉNONCÉ DE LA QUESTION :\n" + question + "\n\nCHAÎNE D'ÉTAPES CORRIGÉE ET SOLUTION (référence pour juger, l'élève peut sauter des étapes) :\n" + attendu
@@ -413,6 +443,7 @@ Deno.serve(async (req: Request) => {
   let criteres: { variation: boolean; continuite: boolean; monotonie: boolean; unicite: boolean } | null = null;
   let bilan = "";
   let remarques: { page: number; x: number; y: number; l: number; h: number; forme: string; type: string; question: string; commentaire: string }[] = [];
+  let notes: { exercice: string; points: number; sur: number }[] = [];
   /* La ligne du journal (étape 4) a UNE forme, qu'elle note une réponse, un
      refus, une coupure ou une réponse illisible : la même fonction la fabrique
      dans tous les cas. */
@@ -566,7 +597,17 @@ Deno.serve(async (req: Request) => {
           commentaire: String(o.commentaire ?? "").trim().slice(0, 600),
         };
       }).filter((m) => m.commentaire);
-      feedback = bilan + (remarques.length ? "\n" + remarques.map((m) => "- [" + m.type + (m.question ? ", " + m.question : "") + "] " + (m.cite ? "« " + m.cite + " » " : "") + m.commentaire + (m.suites.length ? " (" + m.suites.length + " conséquence(s))" : "")).join("\n") : "");
+      /* les points de chaque exercice du barème : un nombre, au demi-point,
+         borné à 0..sur ; un exercice sans points valides n'en a pas */
+      if (noter && Array.isArray(parsed.notes)) {
+        const lus = parsed.notes as unknown[];
+        notes = bareme.map((b) => {
+          const o = lus.find((y) => y && typeof y === "object" && String((y as Record<string, unknown>).exercice ?? "").trim() === b.exercice) as Record<string, unknown> | undefined;
+          const v = o ? Number(o.points) : NaN;
+          return Number.isFinite(v) ? { exercice: b.exercice, points: Math.max(0, Math.min(b.sur, Math.round(v * 2) / 2)), sur: b.sur } : null;
+        }).filter((n): n is { exercice: string; points: number; sur: number } => n !== null);
+      }
+      feedback = bilan + (notes.length ? "\n[barème] " + notes.map((n) => "Ex. " + n.exercice + " : " + n.points + "/" + n.sur).join(" ; ") : "") + (remarques.length ? "\n" + remarques.map((m) => "- [" + m.type + (m.question ? ", " + m.question : "") + "] " + (m.cite ? "« " + m.cite + " » " : "") + m.commentaire + (m.suites.length ? " (" + m.suites.length + " conséquence(s))" : "")).join("\n") : "");
     } else {
       if (!raw) return await illisible("aucun texte");
       let lisible = false;
@@ -606,5 +647,5 @@ Deno.serve(async (req: Request) => {
   // 4) Journalisation (pour toi + quotas)
   await admin.from("corrections_ia").insert(ligneJournal(feedback));
 
-  return reply(isCopie ? { bilan, remarques } : isConseil || isPhoto ? { feedback } : isRedac ? { correct, feedback, criteres } : { correct, feedback }, 200, headers);
+  return reply(isCopie ? (noter ? { bilan, remarques, notes } : { bilan, remarques }) : isConseil || isPhoto ? { feedback } : isRedac ? { correct, feedback, criteres } : { correct, feedback }, 200, headers);
 });

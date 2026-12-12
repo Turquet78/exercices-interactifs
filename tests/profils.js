@@ -2812,6 +2812,11 @@ module.exports = {
     /* La copie d'un DM sur papier, déposée et relue par l'IA, ses erreurs
        marquées en rouge (décembre 2026) : la Terminale seule. */
     copiePapier: { exercice: 'tangente-exp', question: 'Démontre que' },
+    /* LE DEVOIR ENTIER SUR PAPIER (Turquet, décembre 2026) : deux exercices
+       qui s'énoncent, et un troisième qui ne tire qu'après un choix (le 6.1.5) */
+    devoirEntierPapier: { exercices: ['tangente-exp', 'suite-limite-puissance', 'arbre-probabilites-bac-types'],
+                          papier: ['tangente-exp', 'suite-limite-puissance'], horsPapier: 'arbre-probabilites-bac-types',
+                          question: 'Démontre que', aide: 'Rappel' },
     dmPdf: { exercice: 'tangente-exp', aide: 'Rappel', question: 'Démontre que',
              onglet: true,      /* le PDF s'ouvre dans un seul onglet (Turquet, novembre 2026) */
              /* et le GUIDAGE de la résolution (Turquet, octobre 2026, devant le
