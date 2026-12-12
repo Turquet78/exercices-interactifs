@@ -48836,8 +48836,8 @@ function choisirReprise(mode){
 <script id="joyeux-noel">
 /* « Bientôt les vacances, <prénom> ! » (demande de Turquet, décembre 2026 ; d’abord « Joyeux Noël ») : une fois
    l'élève entré avec son code (currentEleve), une bannière rouge traverse
-   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
-   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent — sauf
+   l'écran d'un exercice, où elle se cache —, et recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
    la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
    coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
 (function(){
@@ -48852,7 +48852,9 @@ function choisirReprise(mode){
     +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
     +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
     +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
-    +'@media print{#joyeuxNoel{display:none}}';
+    +'@media print{#joyeuxNoel{display:none}}'
+    /* sur l'écran d'un exercice, rien ne défile : plein-ecran (Seconde, Première), ecran-exo (Terminale), posées par show() */
+    +'body.plein-ecran #joyeuxNoel,body.ecran-exo #joyeuxNoel{display:none}';
   document.head.appendChild(st);
   let prenomAffiche=null;
   function tenir(){
