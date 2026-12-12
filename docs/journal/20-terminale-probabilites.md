@@ -1771,7 +1771,7 @@ l'arbre attendu en vert. **Ce qu'aucun banc ne voit** : la construction de
 l'arbre au doigt sur une vraie tablette (la liste des noms est celle du système),
 et une rédaction d'élève réelle de la partie A.
 
-**Puis la feuille des événements contraires est retirée (v616, décembre 2026).**
+**Puis la feuille des événements contraires est retirée (v617, décembre 2026).**
 Demande de Turquet : « supprimer le premier champ de saisie qui demande
 d'exprimer les événements contraires ; l'exercice commencera avec la question 1 ».
 `LBU_QA` perd sa clé `ev` (plus de feuille, de juge, de note ni d'indice pour
