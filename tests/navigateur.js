@@ -22758,6 +22758,41 @@ if(require.main === module) (async () => {
           verifier('au 6.4.2, Entrée au milieu d\'une ligne la coupe, les lignes du dessous se décalent, et le brouillon le garde',
             JSON.stringify(V.vu) === '["12","+34","6"]' && JSON.stringify(V.garde) === '["12","+34","6"]', JSON.stringify(V));
         }
+        /* la feuille en cases de TEXTE de l'image par une fonction du second
+           degré rédigée (12.8 de la Seconde, 6.8 de la Première, kind isdl) :
+           elle se reconstruit à chaque Entrée, et coupe la ligne elle-même
+           (isdlTouche) — demande de Turquet, décembre 2026 */
+        const isdl = await p.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['image-second-degre-libre']);
+        if(!isdl) ignorer('dans la feuille en cases de texte de l\'image rédigée, Entrée au milieu d\'une ligne la coupe', 'exercice de la Seconde et de la Première');
+        else {
+          await p.evaluate(() => openTest('image-second-degre-libre')); await p.waitForTimeout(300);
+          await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+          await p.waitForTimeout(700);
+          const focusLigne = async r => {
+            await p.evaluate(r => { const c = document.getElementById('isdl-l-' + r); c.focus(); }, r);
+            await p.waitForFunction(r => document.activeElement === document.getElementById('isdl-l-' + r), r, { timeout: 3000 }).catch(() => {});
+          };
+          await focusLigne(0);
+          await p.keyboard.type('12+34', { delay: 30 });
+          await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+          await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'isdl-l-1', null, { timeout: 3000 }).catch(() => {});
+          await p.keyboard.type('6', { delay: 30 });
+          await focusLigne(0);
+          await p.evaluate(() => { const c = document.getElementById('isdl-l-0'); c.setSelectionRange(2, 2); });
+          await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+          const W = await p.evaluate(() => { const a = document.activeElement;
+            return { vu: [...document.querySelectorAll('#isdlBloc .isdl-lin')].map(c => c.value),
+              garde: test.isdlE && test.isdlE.blocs[0], focus: a && a.id, curseur: a && a.selectionStart }; });
+          verifier('dans la feuille en cases de texte de l\'image rédigée, Entrée au milieu d\'une ligne la coupe, le curseur devant la partie descendue',
+            JSON.stringify(W.vu) === '["12","+34","6"]' && JSON.stringify(W.garde) === '["12","+34","6"]' && W.focus === 'isdl-l-1' && W.curseur === 0, JSON.stringify(W));
+          /* Entrée en fin de ligne ouvre toujours la suivante, sans rien couper */
+          await focusLigne(2);
+          await p.evaluate(() => { const c = document.getElementById('isdl-l-2'); c.setSelectionRange(1, 1); });
+          await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+          const W2 = await p.evaluate(() => test.isdlE && test.isdlE.blocs[0]);
+          verifier('dans la même feuille, Entrée en fin de ligne ouvre une ligne vide, rien ne descend',
+            JSON.stringify(W2) === '["12","+34","6",""]', JSON.stringify(W2));
+        }
         verifier('la coupe d\'une ligne ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;

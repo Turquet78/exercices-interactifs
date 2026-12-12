@@ -1184,3 +1184,20 @@ fraction ; Entrée en fin de ligne ; deux cases hors feuille ; en Terminale, le
 6.4.2 lui-même, brouillon compris. Éprouvé à l'envers en retirant la porte
 `focusin` : trois contrôles rougissent. Vérifié aussi à la main sur la feuille
 de la dérivée (`derivee-exp-2`, `dexp2AddLine`).
+
+**Puis l'image rédigée a suivi — sa feuille en cases de texte coupe elle-même (décembre 2026).**
+« Oui, fais pareil pour le 12.8 et le 6.8 » (Turquet). La feuille de `isdl`
+se reconstruit à chaque Entrée : la porte `#entree-coupe-ligne`, qui attend le
+focus d'une ligne nouvelle, n'y peut rien. La coupe se fait donc DANS son
+gestionnaire, `isdlTouche`, avant le rendu : curseur sans sélection,
+strictement entre le début et la fin, du texte des deux côtés → la ligne garde
+la gauche (espaces de fin retirés), une ligne s'insère juste dessous avec la
+droite (espaces de tête retirés), l'état (`test.isdlE`) et le brouillon
+suivent, et `isdlRedessiner(b, r+1, true)` pose le curseur DEVANT la partie
+descendue. Sinon, Entrée garde ses gestes d'avant : aller à la ligne suivante,
+en ouvrir une, finir le bloc. Le code est le même aux deux niveaux.
+Banc navigateur, « 11 octovicies », en Seconde et en Première : « 12+34 »,
+Entrée, « 6 », puis le curseur après « 12 » et Entrée → « 12 », « +34 »,
+« 6 », le curseur au début de « +34 » ; et Entrée en fin de « 6 » ouvre une
+ligne vide sans rien couper. Éprouvé à l'envers : la coupe neutralisée, la
+ligne garde « 12+34 » et le contrôle rougit.
