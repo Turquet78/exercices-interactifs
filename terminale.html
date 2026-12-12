@@ -24567,6 +24567,8 @@ function lnwIndice(cle){
   if(r.etat==='ok') t=r.txt+' Passe à la question suivante, ou clique sur « Vérifier ».';
   else if(r.etat==='bad') t=r.pourquoi.replace(/^La ligne (\d+) est fausse/,'La ligne $1 (entourée) est fausse')+(r.suite && (cle==='p2' || /ne vaut pas|remplace chaque/.test(r.pourquoi))?' '+r.suite:'');
   else t=r.suite||r.manque||'';
+  /* la formule rappelée par l'indice seul, jamais par la remarque (9.1.9 : la dérivée de (ln x)²) */
+  if(r.formule && r.etat!=='ok') t+='<br>'+r.formule;
   if(r.vise && r.etat!=='ok') r.vise.classList.add('ise-vise');
   const el=$('lnwIseTxt-'+cle); if(el){ el.innerHTML='💡 '+t; el.hidden=false; }
 }
@@ -25049,6 +25051,16 @@ function lnzAnalyse(cle, A){
   const fr=lnfFracH, fx='<i>f</i>(<i>x</i>)', fpx='<i>f</i> ′(<i>x</i>)', ax=numFmt(A.a)+'<i>x</i>';
   const regle='(<i>uv</i>)′ = <i>u</i> ′<i>v</i> + <i>uv</i> ′ et (<i>w</i>²)′ = 2 × <i>w</i> ′ × <i>w</i>, avec (ln <i>x</i>)′ = '+fr('1','<i>x</i>');
   if(cle==='p1'){
+    const r=lnzAnalyseP1(A, fr, fx, fpx, ax, regle);
+    /* demande de Turquet (12 décembre 2026) : « dans le bouton indice de la dérivée,
+       donner la formule de la dérivée de (ln x)² » — l'indice seul l'écrit (lnwIndice) */
+    if(r.etat!=='ok') r.formule='📐 Formule : ((ln <i>x</i>)²)′ = 2 × (ln <i>x</i>)′ × ln <i>x</i> = 2 × '+fr('1','<i>x</i>')+' × ln <i>x</i> = '+fr('2 ln <i>x</i>','<i>x</i>')+'.';
+    return r;
+  }
+  return lnzAnalyseP3(A, fr, fx, fpx);
+}
+function lnzAnalyseP1(A, fr, fx, fpx, ax, regle){
+  {
     const J=lnwJugerP1(A);
     const i=J.R.findIndex(r=>r.etat==='bad');
     if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnzPourquoiP1(J.R[i],A)+'.'+lnwSuiteMot(J),
@@ -25066,7 +25078,8 @@ function lnzAnalyse(cle, A){
     return {etat:'manque', manque:'Ta dérivée est juste, mais pas encore <b>simplifiée</b> : plus aucun <i>x</i> hors des ln, et au plus un terme en '+LNZ_L2+' et un terme en ln <i>x</i> — ou la forme factorisée de l’énoncé.',
       suite:'Étape suivante : simplifie par <i>x</i> le produit qui contient une fraction, puis mets en facteur ce qui est commun aux deux termes. Commence la ligne par « = ».'};
   }
-  /* p3 */
+}
+function lnzAnalyseP3(A, fr, fx, fpx){
   const J=lnwJugerP3(A);
   const i=J.R.findIndex(r=>r.etat==='bad');
   if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnzPourquoiP3(J.R[i],A)+'.'+lnwSuiteMot(J),

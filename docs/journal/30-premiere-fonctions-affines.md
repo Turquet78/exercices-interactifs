@@ -788,6 +788,23 @@ rangé, la question non verrouillée ; puis tout juste : 1 / 1, « 1 essai faux
 sur les coordonnées » dans la réponse rangée ; partie 1 : aucun pointillé ;
 partie 3 : quatre.
 
+**Puis, le lendemain (v546)** : « quand une coordonnée est fausse mettre la case
+en rouge, sans enlever de point. Mettre les nombres sur l'axe des abscisses ou
+des ordonnées représentant les coordonnées des deux points s'ils ne sont pas
+encore écrits sur les axes. » Une coordonnée se juge désormais dès qu'elle est
+VALIDÉE (événement `change` : la case quittée, ou Entrée) — `afhCoordFausses(q,
+res, true)` : fausse, elle rougit et l'écran le dit (« … aucun point n'est
+enlevé », et l'indice) ; juste, elle passe en bleu et se fige ; le message
+s'efface quand plus aucune n'est fausse. Le bouton reste « Vérifier ». Sur le
+dessin (questions 2 et 3), chaque abscisse ou ordonnée de A ou B que l'axe
+n'écrit pas (les demi-unités) s'écrit au pied de son pointillé (`.afh-ax-co`,
+gris, 11 px) : sur l'axe des abscisses du côté opposé au point — le pointillé
+ne le traverse pas —, sur l'axe des ordonnées à gauche, comme les autres
+graduations. Exécuté dans Chromium : 3,5 tapé pour 2,5 puis Entrée — rouge,
+message, aucun point ; corrigé — bleu, message effacé ; A(1,5 ; −0,5),
+B(2,5 ; −1,5) : 1,5 et 2,5 au-dessus de l'axe, −0,5 et −1,5 à gauche ; la
+question 1 n'écrit rien de plus.
+
 ## Les essais faux sur le dessin ne comptent pas (9.8 de la Première v535, 11.8 de la Seconde v809, décembre 2026)
 
 **La demande** (Turquet) : « dans tous les exercices ne pas compter les essais
