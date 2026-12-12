@@ -1195,7 +1195,7 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > le fichier déployé porte `const COPIE_SYS`. Puis une copie relue laisse une
 > ligne `copie` dans `corrections_ia`.
 >
-> **v616 (12 décembre 2026) : redéployez encore.** L'erreur s'entoure à
+> **v617 (12 décembre 2026) : redéployez encore.** L'erreur s'entoure à
 > l'écriture près, ses conséquences en orange : le fichier déployé porte
 > `COPIE_SUITES_MAX`. Avant le redéploiement, la page marche avec l'ancienne
 > fonction (cadres larges, sans orange).
