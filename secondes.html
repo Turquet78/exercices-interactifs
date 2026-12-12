@@ -11485,7 +11485,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=826;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=827;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -111343,10 +111343,10 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
 })();
 </script>
 <script id="joyeux-noel">
-/* « Joyeux Noël, <prénom> ! » (demande de Turquet, décembre 2026) : une fois
+/* « Bientôt les vacances, <prénom> ! » (demande de Turquet, décembre 2026 ; d’abord « Joyeux Noël ») : une fois
    l'élève entré avec son code (currentEleve), une bannière rouge traverse
-   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent, et
-   recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
+   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent — sauf
+   l'écran d'un exercice, où elle se cache —, et recommence. Elle ne prend aucun clic (pointer-events:none) et disparaît à
    la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
    coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
 (function(){
@@ -111361,7 +111361,9 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
     +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
     +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse 14s linear infinite}'
     +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-75vmax - 100%),-50%)}to{transform:translate(75vmax,-50%)}}'
-    +'@media print{#joyeuxNoel{display:none}}';
+    +'@media print{#joyeuxNoel{display:none}}'
+    /* sur l'écran d'un exercice, rien ne défile : plein-ecran (Seconde, Première), ecran-exo (Terminale), posées par show() */
+    +'body.plein-ecran #joyeuxNoel,body.ecran-exo #joyeuxNoel{display:none}';
   document.head.appendChild(st);
   let prenomAffiche=null;
   function tenir(){
@@ -111371,7 +111373,7 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
     if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
     if(el&&prenomAffiche===prenom) return;
     if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
-    el.firstChild.textContent='🎄 Joyeux Noël, '+prenom+' ! 🎄';
+    el.firstChild.textContent='🎄 Bientôt les vacances, '+prenom+' ! 🎄';
     prenomAffiche=prenom;
   }
   setInterval(tenir,1000); tenir();
