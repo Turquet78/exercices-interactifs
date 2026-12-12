@@ -2205,6 +2205,12 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-page .dmcp-pnum{position:absolute;left:6px;top:6px;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 7px;font-weight:800;font-size:.85rem}
 .dmcp-marque{fill:none;stroke:#d0021b;stroke-width:3;vector-effect:non-scaling-stroke}
 .dmcp-marque.flash{stroke-width:6}
+.dmcp-suite{fill:none;stroke:#f08a00;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
+.dmcp-suite.flash{stroke-width:6}
+.dmcp-cite{font-weight:800;color:#d0021b;white-space:nowrap}
+.dmcp-csq{color:#b05f00;font-weight:700}
+.dmcp-legende{font-size:.85rem;margin:6px 0 0}
+.dmcp-legende .r{color:#d0021b;font-weight:800}.dmcp-legende .o{color:#c06a00;font-weight:800}
 .dmcp-num circle{fill:#d0021b}
 .dmcp-num text{fill:#fff;font-weight:800;font-family:'Nunito',sans-serif;text-anchor:middle;dominant-baseline:central}
 .dmcp-liste{list-style:none;margin:8px 0 0;padding:0}
@@ -8350,7 +8356,8 @@ function dmcpResultatHTML(d, pages){
   const item=function(m){
     const n=num.get(m);
     return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
-      +(m.question?' — question '+esc(m.question):'')+'</span> : '+esc(m.commentaire)+'</span></li>';
+      +(m.question?' — question '+esc(m.question):'')+'</span>'+(m.cite?' <span class="dmcp-cite">« '+esc(m.cite)+' »</span>':'')+' : '+esc(m.commentaire)
+      +(m.page && m.suites && m.suites.length?' <span class="dmcp-csq">(entouré en orange : ce qui en découle sur les lignes suivantes)</span>':'')+'</span></li>';
   };
   pages.forEach(function(p, k){
     const M=R.filter(function(m){ return m.page===k+1; });
@@ -8362,11 +8369,16 @@ function dmcpResultatHTML(d, pages){
       svg+=m.forme==='souligner'
         ? '<path class="dmcp-marque" data-dmcp-n="'+n+'" d="M'+m.x+' '+(m.y+m.h)+' h'+m.l+'"/>'
         : '<rect class="dmcp-marque" data-dmcp-n="'+n+'" x="'+m.x+'" y="'+m.y+'" width="'+m.l+'" height="'+m.h+'" rx="'+ep+'"/>';
+      (m.suites||[]).forEach(function(t){
+        svg+='<rect class="dmcp-suite" data-dmcp-n="'+n+'" x="'+t.x+'" y="'+t.y+'" width="'+t.l+'" height="'+t.h+'" rx="'+ep+'"/>';
+      });
       const cx=Math.max(r, m.x-r-2), cy=Math.max(r, Math.min(p.h-r, m.y+Math.min(m.h, 2*r)/2));
       svg+='<g class="dmcp-num"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><text x="'+cx+'" y="'+cy+'" font-size="'+Math.round(r*1.2)+'">'+n+'</text></g>';
     });
     svg+='</svg>';
     h+='<div class="dmcp-page" id="dmcpPage'+(k+1)+'"><img src="'+p.url+'" alt="page '+(k+1)+' de ta copie, relue">'+svg+'<span class="dmcp-pnum">Page '+(k+1)+'</span></div>'
+      +(M.some(function(m){ return m.suites && m.suites.length; })
+        ? '<p class="dmcp-legende"><span class="r">En rouge</span> : l’erreur elle-même. <span class="o">En orange</span> : ce qu’elle a entraîné sur les lignes suivantes — faux seulement à cause d’elle.</p>' : '')
       +'<ol class="dmcp-liste">'+M.map(item).join('')+'</ol>';
   });
   const S=R.filter(function(m){ return !m.page; });
@@ -8379,7 +8391,9 @@ function dmcpResultatHTML(d, pages){
 function dmcpMontrer(n){
   const m=document.querySelector('#dmcpResultat .dmcp-marque[data-dmcp-n="'+n+'"]'); if(!m) return;
   const pg=m.closest('.dmcp-page'); if(pg && pg.scrollIntoView) pg.scrollIntoView({behavior:'smooth', block:'center'});
-  m.classList.add('flash'); setTimeout(function(){ m.classList.remove('flash'); }, 1400);
+  const T=document.querySelectorAll('#dmcpResultat [data-dmcp-n="'+n+'"].dmcp-marque, #dmcpResultat [data-dmcp-n="'+n+'"].dmcp-suite');
+  T.forEach(function(e){ e.classList.add('flash'); });
+  setTimeout(function(){ T.forEach(function(e){ e.classList.remove('flash'); }); }, 1400);
 }
 
 /* ---------- Le PDF de l'énoncé papier ----------
