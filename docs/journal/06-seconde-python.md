@@ -8396,3 +8396,11 @@ sans verrou puis remis aux flèches, la mention corrigée après des essais, non
 validée avant d'être exécutée, la console effacée à la frappe, le tarif, la
 droite abandonnée par « Voir la correction », le soutien) ; et CPython sur
 les programmes et les modèles (61 exécutions).
+
+**Ce que le premier banc a rougi.** Sept contrôles des exercices du 6.7
+({python-if-else}, {python-samoussa}, {python-if-plus-grand-trois},
+{python-pile-face}…) exigeaient que le 6.7 soit le DERNIER sous-thème du
+thème 6 — la garantie qu'un exercice ajouté « en dernier » ne renumérote rien.
+Le 6.8 venu derrière ne renumérote rien non plus : la condition dit désormais
+que seul le 6.8 « Condition if elif else » vient après le 6.7, et un autre
+sous-thème glissé là rougirait toujours.
