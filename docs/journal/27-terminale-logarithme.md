@@ -1687,7 +1687,7 @@ Edge disent la même chose (« résultat manquant ou faux » au lieu de
 demandé, lui, reste exigé : le seuil « au moins N » du 6.4.2 est la réponse,
 pas une phrase qui la redit.
 
-### La photo ne commente plus (Terminale v627, décembre 2026)
+### La photo ne commente plus (Terminale v628, décembre 2026)
 
 Demande de Turquet, devant le 9.1.9 : « dans tous les exercices de Terminale où
 l'on peut prendre en photo la réponse à une question, ne pas mettre de
