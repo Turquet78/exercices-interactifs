@@ -5711,7 +5711,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=625;
+const APP_VERSION=626;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -24267,9 +24267,9 @@ function lnwPhotoTableau(box, lignes){
     }
   }catch(e){ T=null; }
   if(!T || test.locked || !lnwKind()){ if(!T){ note.textContent='Je n’ai pas pu recopier ton tableau : construis-le à l’écran.'; box.appendChild(note); } return; }
-  const poser=function(){ test.lnwTab=T; lnwPoserTab(); autoSave(); note.textContent='✍️ Ton tableau a été recopié à l’écran. Relis-le (la photo peut être mal lue), puis clique sur « Vérifier ».'; };
+  const poser=function(){ test.lnwTab=T; lnwPoserTab(); autoSave(); note.textContent=''; lnPhotoRecopiee(box); };
   const ecrit=test.lnwTab && (test.lnwTab.x.some(v=>String(v).trim()) || test.lnwTab.lab.some(v=>String(v).trim()) || test.lnwTab.s.some(r=>r.some(Boolean)));
-  if(!ecrit) poser();
+  if(!ecrit){ poser(); return; }
   else {
     note.textContent='Ton tableau est déjà commencé. ';
     const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
@@ -27603,15 +27603,36 @@ function lnPhotoRecopier(box, lignes, cle){
   const ecrit=F.lignes.some(function(L){ try{ return String(L.mf.getValue()).trim()!==''; }catch(e){ return false; } });
   const note=document.createElement('p'); note.className='lnph-n';
   if(!ecrit){
-    if(lnPhotoPoser(lignes, cle)) note.textContent='✍️ Ta rédaction a été recopiée dans les lignes de saisie, une ligne par étape. Relis-la (la photo peut être mal lue), puis clique sur « Vérifier ».';
-  } else {
-    note.textContent='Tes lignes de saisie sont déjà remplies. ';
-    const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
-    b.textContent='✍️ Les remplacer par ce qui est écrit sur la photo';
-    b.onclick=function(){ if(lnPhotoPoser(lignes, cle)){ note.textContent='✍️ Ta rédaction a été recopiée dans les lignes de saisie, une ligne par étape. Relis-la, puis clique sur « Vérifier ».'; } };
-    note.appendChild(b);
+    if(lnPhotoPoser(lignes, cle)) lnPhotoRecopiee(box);
+    return;
   }
+  note.textContent='Tes lignes de saisie sont déjà remplies. ';
+  const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
+  b.textContent='✍️ Les remplacer par ce qui est écrit sur la photo';
+  b.onclick=function(){ if(lnPhotoPoser(lignes, cle)){ note.textContent=''; lnPhotoRecopiee(box); } };
+  note.appendChild(b);
   box.appendChild(note);
+}
+/* LA PHOTO NE COMMENTE PLUS (demande de Turquet, décembre 2026 : « ne pas mettre
+   de commentaire, c'est-à-dire supprimer le cadre jaune, et laisser la traduction
+   de la photo dans le champ de saisie avec les éléments en rouge et en orange
+   s'il y en a »). Les remarques du modèle ne s'affichent plus, nulle part : seule
+   sa transcription sert. Une fois recopiée, la réponse est vérifiée SANS NOTE —
+   le bouton « Vérifier » de #verifier-evaluer, en entraînement : la faute en
+   rouge, ce qui en découle en orange, rien de compté. En soutien, la correction
+   en direct s'en charge déjà ; ailleurs (évaluation, devoir sans « Vérifier »),
+   rien n'est jugé avant le geste de l'élève. */
+function lnPhotoRecopiee(box){
+  if(box){ box.querySelectorAll('.lnph-n').forEach(function(n){ if(!n.textContent.trim()) n.remove(); });
+    if(!box.children.length){ box.textContent=''; box.className='lnph-r'; } }
+  setTimeout(function(){
+    if(typeof test==='undefined' || !test || test.locked) return;
+    const scr=box&&box.closest?box.closest('section.screen'):null;
+    if(!scr || !scr.classList.contains('on')) return;
+    try{ if(typeof window.verifierEvaluerDecorer==='function') window.verifierEvaluerDecorer(); }catch(e){}
+    const v=[...scr.querySelectorAll('button[data-ve="verifier"]')].find(function(b){ return !b.disabled && b.getClientRects().length; });
+    if(v) v.click();
+  }, 80);
 }
 /* La photo de la rédaction (décembre 2026, demande de Turquet) : plus de cadre
    sous la feuille, plus de dépôt d'un fichier de l'ordinateur. Le bloc se pose
@@ -27626,7 +27647,7 @@ function lnPhotoHTML(cle, quoi){
   quoi=quoi||'ma rédaction';   /* « mon arbre » : l'arbre du 6.4.5 */
   return '<div class="dexp-hint lnph"'+(cle?' data-cle="'+cle+'"':'')+'>'
     +'<input type="file" class="lnph-f" accept="image/*" hidden tabindex="-1" aria-label="photo de '+quoi+'" onchange="lnPhotoEnvoyer(this)">'
-    +'<button type="button" class="btn lnph-b lnph-tact" onclick="lnPhotoChoisir(this)" title="Tu as '+(quoi==='mon arbre'?'dessiné ton arbre':'rédigé')+' sur ta feuille ? Prends-la en photo : l’IA te dira ce qui ne va pas ou ce qui manque'+(quoi==='mon arbre'?', et ton arbre sera recopié à l’écran.':'. Tu as le droit de sauter des étapes.')+'">📷 Prendre la photo de '+quoi+'</button>'
+    +'<button type="button" class="btn lnph-b lnph-tact" onclick="lnPhotoChoisir(this)" title="Tu as '+(quoi==='mon arbre'?'dessiné ton arbre':'rédigé')+' sur ta feuille ? Prends-la en photo : '+(quoi==='mon arbre'?'ton arbre':'ta rédaction')+' sera recopié'+(quoi==='mon arbre'?'':'e')+' à l’écran, les erreurs en rouge, ce qui en découle en orange. Tu as le droit de sauter des étapes.'+'">📷 Prendre la photo de '+quoi+'</button>'
     +'<div class="lnph-v"></div>'
     +'<div class="lnph-r" aria-live="polite"></div></div>';
 }
@@ -27700,8 +27721,10 @@ async function lnPhotoEnvoyer(inp){
     if(r.error) throw r.error;
     const d=r.data;
     if(d && d.feedback){ const T=lnPhotoSeparer(d.feedback);
-      box.innerHTML='📷 '+conseilHTML(T.texte); box.className='lnph-r mp-feedback conseil';
-      lnPhotoRecopier(box, T.lignes, cle); }
+      /* aucune remarque affichée : la transcription seule (lnPhotoRecopiee) */
+      box.textContent=''; box.className='lnph-r';
+      if(T.lignes.length) lnPhotoRecopier(box, T.lignes, cle);
+      else dire('Je n’arrive pas à lire ta photo. Reprends-la bien éclairée, la feuille à plat, puis renvoie-la.','bad'); }
     else dire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad');
   }catch(e){ dire('La relecture de ta photo est indisponible pour le moment. Réessaie.','bad'); }
   finally{ lnPhotoBusy=false; try{ inp.value=''; }catch(e){} }
@@ -43618,10 +43641,10 @@ function abrPhotoArbre(box, lignes){
     if(test.locked) return;
     test.abrArbre=S; abrMenuFermer(); abrIseEffacer('arbre'); abrDecolorerArbre(); lbiMontrerRem('abrZone', '');
     abrDessiner(); autoSave();
-    note.textContent='✍️ Ton arbre a été recopié à l’écran. Relis-le (la photo peut être mal lue), corrige-le avec « ＋ », « ✕ » et ses cases, puis clique sur « Vérifier ».';
+    note.textContent=''; lnPhotoRecopiee(box);
     if(isSoutien()) checkABR(true);
   };
-  if(!abrEtat().k.length) poser();
+  if(!abrEtat().k.length){ poser(); return; }
   else {
     note.textContent='Ton arbre est déjà commencé. ';
     const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';
@@ -44214,7 +44237,7 @@ function lbuPhotoArbre(box, lignes){
   const poser=function(){
     if(test.locked || test.kind!=='lbu') return;
     if(z.querySelector('select:disabled, math-field[disabled]') || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.disabled; })){
-      note.textContent='Une partie de ton arbre est déjà corrigée : complète-le à l’écran.'; return; }
+      note.textContent='Une partie de ton arbre est déjà corrigée : complète-le à l’écran.'; if(!note.isConnected) box.appendChild(note); return; }
     const B=S.k.slice(0,2), ouv=['r'];
     B.forEach(function(n, i){ if(n.k.length) ouv.push('r'+i); });
     test.lbuArbre=ouv;
@@ -44229,11 +44252,11 @@ function lbuPhotoArbre(box, lignes){
     lbuIseArbreEffacer(); lbiMontrerRem('lbuArbre', '');
     requestAnimationFrame(function(){ lbuTraits('lbu'); });
     autoSave();
-    note.textContent='✍️ Ton arbre a été recopié à l’écran. Relis-le (la photo peut être mal lue), corrige-le avec « ➕ », « ✕ », ses listes et ses cases, puis clique sur « Vérifier ».';
+    note.textContent=''; lnPhotoRecopiee(box);
     if(isSoutien()) checkLBU(true);
   };
   const commence=lbuOuverts().length || [].some.call(z.querySelectorAll('select,math-field'), function(el){ return el.tagName==='SELECT' ? el.value : lbiLu(el.id); });
-  if(!commence) poser();
+  if(!commence){ poser(); return; }
   else {
     note.textContent='Ton arbre est déjà commencé. ';
     const b=document.createElement('button'); b.type='button'; b.className='btn lnph-c';

@@ -1674,3 +1674,19 @@ PDF » à côté de « ✕ Fermer » (`synPdfTelecharger(this,'ln')`), comme cel
 la loi binomiale : un fichier `synthese-logarithme-neperien.pdf` de deux pages
 A4. Le récit, le choix de la bibliothèque et l'essai :
 `20-terminale-probabilites.md`, « La synthèse se télécharge en PDF ».
+
+### La photo ne commente plus (Terminale v626, décembre 2026)
+
+Demande de Turquet, devant le 9.1.9 : « dans tous les exercices de Terminale où
+l'on peut prendre en photo la réponse à une question, ne pas mettre de
+commentaire, c'est-à-dire supprimer le cadre jaune, et laisser la traduction de
+la photo dans le champ de saisie avec les éléments en rouge et en orange s'il y
+en a ». Toutes les photos de la Terminale passent par `lnPhotoEnvoyer` (9.1.7 à
+9.1.9, 9.2.1, 9.3.x, 6.4.2, 6.4.5, 6.4.6, l'arbre compris) : les remarques du
+modèle (`T.texte`) ne s'affichent plus, le cadre `mp-feedback conseil` n'est
+plus posé. Seule la transcription sert (`lnPhotoRecopier`, `lnwPhotoTableau`,
+`abrPhotoArbre`, `lbuPhotoArbre`) ; une fois posée, `lnPhotoRecopiee()` clique
+le « Vérifier » sans note de `#verifier-evaluer` (entraînement) : la faute en
+rouge, ce qui en découle en orange, rien de compté. En soutien la correction en
+direct s'en charge ; une feuille déjà écrite garde son bouton « remplacer ».
+Une photo sans transcription dit seulement qu'elle n'a pas pu être lue.
