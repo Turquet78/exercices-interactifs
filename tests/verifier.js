@@ -44012,7 +44012,7 @@ function pythonIfCinema(w, P){
     if(!st||st.nom!=="Condition if else") vus.push("pas de sous-thème 6.7 Condition if else");
     else if(st.ids.indexOf("${ID}")!==st.ids.indexOf("python-if-plus-grand")+1) vus.push("il ne suit pas {python-if-plus-grand} : "+st.ids.join(","));
     if(th&&th.sous&&th.sous.slice(th.sous.indexOf(st)+1).some(function(s){ return s.nom!=="Condition if elif else"; })  /* seul le 6.8 « Condition if elif else » vient après lui */) vus.push("le sous-thème n’est pas le dernier du thème");
-    if(th&&th.sous&&(th.sous.length!==7||th.sous[5].num!==6||th.sous[5].nom!=="Boucle for in range")) vus.push("les sous-thèmes d’avant ont bougé");
+    if(th&&th.sous&&(th.sous.length!==8||th.sous[5].num!==6||th.sous[5].nom!=="Boucle for in range")) vus.push("les sous-thèmes d’avant ont bougé");
     if(TEST_NUM["${ID}"]!=="${NUM}") vus.push("numéro "+TEST_NUM["${ID}"]);
     if(TEST_NUM["python-for-images"]!=="6.6.11"||TEST_NUM["python-if-else"]!=="6.7.1"||TEST_NUM["python-samoussa"]!=="6.7.2"||TEST_NUM["python-if-plus-grand"]!=="6.7.3"||TEST_NUM["python-input-prix"]!=="6.3.11"||TEST_NUM["python-moyenne-notes"]!=="6.5.4"||TEST_NUM["additionner-relatifs"]!=="7.1") vus.push("l’exercice ajouté a renuméroté les autres");
     if(!TESTS["${ID}"]||typeof TESTS["${ID}"].start!=="function") vus.push("pas d’entrée TESTS");
