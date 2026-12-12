@@ -4984,6 +4984,7 @@ function exercices(suite){
     pythonQcm(w, P);
     pythonCalculMental(w, P);
     pythonRandint(w, P);
+    pythonJeux(w, P);
     pythonQcmErreur(w, P);
     pythonIfQcmOrdre(w, P);
     pythonForNom(w, P);
@@ -37044,6 +37045,207 @@ function pythonExecuter(cmd, progs){
   return JSON.parse(execFileSync(cmd, ['-c', script],
     { input: JSON.stringify(progs), encoding:'utf8', timeout: 120000, maxBuffer: 1 << 26 }));
 }
+/* {python-jeux} (Seconde, sous-thème 6.8 « Jeux ») : demande de Turquet
+   (décembre 2026, « fais le 3 avec les jeux ») — six jeux en Python, un
+   exercice chacun, sur un seul moteur (renderPJ, checkPJ) : le nombre
+   mystère (for, elif, while), pierre-feuille-ciseaux (and, or), le dé
+   (600 lancers, la fréquence, le dé truqué), le jeu de Nim (while, or, la
+   stratégie gagnante avec %), la course au 20 (deux joueurs), l'année
+   bissextile (%, and, or, !=). Trois sortes de questions : exécuter, choisir
+   une réponse SOUS le programme, écrire — le juge exécute la copie avec des
+   tirages et des réponses connus ; faux, seules les lignes en cause
+   rougissent, rien n'est verrouillé ; juste, il ne se valide qu'exécuté
+   jusqu'au bout. Les copies voyagent par window.__pjCas : aucun antislash
+   dans le code évalué. */
+function pythonJeux(w, P){
+  const nom = '{python-jeux} : six jeux en Python (6.8)';
+  if(!P.pythonJeux){ ignorer(nom, 'ce niveau n\'a pas les jeux en Python'); return; }
+  const R = P.pythonJeux, KINDS = Object.keys(R.exercices);
+  const present = evaluer(w, "typeof startPJ==='function' && typeof checkPJ==='function' && typeof PJ==='object'");
+  if(!present.ok || !present.valeur){
+    verifier(nom, false, 'startPJ / checkPJ / PJ introuvables alors que tests/profils.js déclare les exercices'); return;
+  }
+  verifierEval(w, nom + ' : un sous-thème 6.' + R.sousTheme + ' « Jeux » ajouté en dernier, les six exercices dans l’ordre (6.' + R.sousTheme + '.1 à 6.' + R.sousTheme + '.6), chacun branché (TESTS, écran, rappel, aide, rendu) ; le 6.7 n’a pas bougé ; aucun str() dans les programmes', `(function(){
+    const th=THEMES.find(function(t){ return t.num===6; }), vus=[], E=${JSON.stringify(R.exercices)};
+    const st=th&&th.sous&&th.sous.find(function(s){ return s.num===${R.sousTheme}; });
+    if(!st||st.nom!=="Jeux") vus.push("pas de sous-thème « Jeux »");
+    else if(th.sous[th.sous.length-1]!==st) vus.push("le sous-thème Jeux n’est pas le dernier");
+    else if(st.ids.join(",")!==Object.keys(E).map(function(k){ return E[k]; }).join(",")) vus.push("ordre "+st.ids.join(","));
+    Object.keys(E).forEach(function(k, i){
+      const id=E[k];
+      if(TEST_NUM[id]!=="6.${R.sousTheme}."+(i+1)) vus.push(id+" : numéro "+TEST_NUM[id]);
+      if(!TESTS[id]||typeof TESTS[id].start!=="function") vus.push(id+" : pas d’entrée TESTS");
+      if(!PJ[k]||PJ[k].id!==id) vus.push(k+" : PJ ne le relie pas à "+id);
+      if(!document.getElementById("scr-"+k)) vus.push(k+" : pas d’écran");
+      if(!RAPPELS[k]) vus.push(k+" : pas de rappel");
+      if(!QIA_SUGG[k]) vus.push(k+" : pas de questions d’aide");
+      if(PJ_KINDS.indexOf(k)<0) vus.push(k+" : absent de PJ_KINDS");
+      PJ[k].Q.forEach(function(d, j){
+        [d.prog, d.base, d.modele].forEach(function(src){ if(src && /str *\\(/.test(src)) vus.push(k+" "+(j+1)+" : un str()"); });
+        if(d.t==="L" && (d.choix.length<4 || !d.titre || !d.indice || !d.bravo)) vus.push(k+" "+(j+1)+" : une liste incomplète");
+        if(d.t==="w" && (typeof window[d.juge]!=="function" || !d.indice0 || !d.modele)) vus.push(k+" "+(j+1)+" : un programme à écrire sans juge, indice ou modèle");
+      });
+    });
+    if(TEST_NUM["python-randint"]!=="6.7.15"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("le 6.7 a bougé");
+    return vus.join(" | ");
+  })()`, v => v === '');
+
+  const NL = '\n';
+  const L = (a) => a.join(NL);
+  w.__pjCas = {
+    justes: [
+      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'nombre != proposition']],
+      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'not proposition == nombre']],
+      ['pjmDiagEssais', 'PJM_MODELE3', ['essais = essais + 1', 'essais += 1']],
+      ['pjfDiagOr', 'PJF_MODELE2', ['(joueur == 1 and ordi == 3) or (joueur == 2 and ordi == 1) or (joueur == 3 and ordi == 2)', 'joueur == 1 and ordi == 3 or joueur == 2 and ordi == 1 or joueur == 3 and ordi == 2']],
+      ['pjdDiagPair', 'PJD_MODELE', ['de % 2 == 0', 'de == 2 or de == 4 or de == 6']],
+      ['pjdDiagPair', 'PJD_PROG1', ['de == 6', 'de % 2 == 0']],
+      ['pjnDiagInterdit', 'PJN_MODELE1', ['prise < 1 or prise > 3', 'prise != 1 and prise != 2 and prise != 3']],
+      ['pjcDiagInterdit', 'PJC_PROG', ['    total = total + ajout' + NL + '    if total >= 20 :' + NL + '        print("Le joueur", joueur, "a gagné !")' + NL + '    if joueur == 1 :' + NL + '        joueur = 2' + NL + '    else :' + NL + '        joueur = 1',
+        '    if ajout == 1 or ajout == 2 :' + NL + '        total = total + ajout' + NL + '        if total >= 20 :' + NL + '            print("Le joueur", joueur, "a gagné !")' + NL + '        if joueur == 1 :' + NL + '            joueur = 2' + NL + '        else :' + NL + '            joueur = 1' + NL + '    else :' + NL + '        print("Interdit")']],
+      ['pjbDiagRegle', 'PJB_PROG', ['if annee % 4 == 0 :' + NL + '    print(annee, "est bissextile")', 'if annee % 400 == 0 :' + NL + '    print(annee, "est bissextile")' + NL + 'elif annee % 100 == 0 :' + NL + '    print(annee, "n\'est pas bissextile")' + NL + 'elif annee % 4 == 0 :' + NL + '    print(annee, "est bissextile")']]
+    ],
+    /* [juge, programme de départ, [remplacé, remplaçant], le mot attendu dans l'indice, les lignes rouges attendues] */
+    fausses: [
+      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition == nombre'], 'aucun nombre', [5]],
+      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition < 100'], 'même quand on a trouvé', [5]],
+      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition = nombre'], 'deux « = »', [5]],
+      ['pjmDiagWhile', 'PJM_MODELE2', ['randint(1, 100)', 'randint(1, 10)'], 'entre 1 et 100', [2]],
+      ['pjmDiagEssais', 'PJM_MODELE3', ['essais = 0', 'essais = 1'], 'un de trop', [5]],
+      ['pjmDiagEssais', 'PJM_MODELE3', ['print("Tu as trouvé en", essais, "essais")', ''], 'ne l’affiche pas', []],
+      ['pjmDiagEssais', 'PJM_MODELE2', ['proposition = 0', 'proposition = 0' + NL + 'essais = 0' + NL + 'print("Tu as trouvé en", essais, "essais")'], 'n’affiche pas 3 essais', [6]],
+      ['pjfDiagCas', 'PJF_MODELE1', ['ordi == 2 :', 'ordi == 1 :'], 'au lieu de « Perdu »', [12]],
+      ['pjfDiagCas', 'PJF_PROG', ['print("Perdu")', 'print("Perdu")' + NL + 'print("Gagné")'], 'un seul', [6, 8, 10, 12]],
+      ['pjfDiagOr', 'PJF_MODELE2', [' or (joueur == 3 and ordi == 2)', ''], 'les ciseaux coupent la feuille', [10]],
+      ['pjfDiagOr', 'PJF_MODELE1', ['elif joueur == 3 and ordi == 2 :', 'elif joueur == 3 and ordi == 2 or joueur == 2 and ordi == 1 :'], 'encore 3 elif', [8, 10, 12]],
+      ['pjdDiagPair', 'PJD_MODELE', ['de % 2 == 0', 'de % 2 == 1'], 'résultats pairs', [5]],
+      ['pjdDiagPair', 'PJD_MODELE', ['print("Fréquence des résultats pairs :", pair / 600)', ''], 'fréquence', []],
+      ['pjdDiagPair', 'PJD_PROG1', ['print("Nombre de 6 :", six)', 'print("Nombre de 6 :", six, "!")'], 'compte encore les 6', [5]],
+      ['pjdDiagPair', 'PJD_MODELE', ['range(600)', 'range(60)'], '60 fois', [3, 4]],
+      ['pjnDiagInterdit', 'PJN_MODELE1', ['print("Interdit : prends 1, 2 ou 3 allumettes.")' + NL, ''], 'il doit le dire', [6]],
+      ['pjnDiagInterdit', 'PJN_MODELE1', ['prise > 3', 'prise > 4'], 'retire encore 4', [6]],
+      ['pjnDiagInterdit', 'PJN_PROG', ['prise = int(input())', 'prise = int(input())' + NL + '    print("Interdit")'], 'retire encore 5', [5]],
+      ['pjnDiagStrategie', 'PJN_MODELE2', ['% 4', '% 3'], '1, 5, 9, 13 ou 17', [13]],
+      ['pjcDiagInterdit', 'PJC_MODELE', ['ajout != 2', 'ajout != 3'], 'l’ajoute encore', [7]],
+      ['pjcDiagInterdit', 'PJC_PROG', ['    total = total + ajout', '    if ajout == 1 or ajout == 2 :' + NL + '        total = total + ajout' + NL + '    else :' + NL + '        print("Interdit")'], 'MÊME joueur', [13]],
+      ['pjcDiagInterdit', 'PJC_MODELE', ['        print("Interdit : on ajoute 1 ou 2.")' + NL, ''], 'il doit le dire', [7]],
+      ['pjbDiagRegle', 'PJB_MODELE', [' or annee % 400 == 0', ''], '2000 est divisible par 400', [2]],
+      ['pjbDiagRegle', 'PJB_MODELE', ['and annee % 100 != 0', ''], '1900 est divisible par 100', [2]],
+      ['pjbDiagRegle', 'PJB_MODELE', ['annee % 4 == 0 and ', 'annee % 4 != 0 and '], '2024 est divisible par 4', [2]]
+    ]
+  };
+  verifierEval(w, 'les juges des programmes à écrire : chaque modèle passe, chaque programme de départ est refusé (« rien modifié »), une copie vide est « vide » ; 9 autres façons justes passent, 25 copies fausses sont refusées chacune avec son indice et ses seules lignes en rouge', `(function(){
+    const vus=[], C=window.__pjCas;
+    PJ_KINDS.forEach(function(k){ PJ[k].Q.forEach(function(d, j){ if(d.t!=="w") return;
+      const f=window[d.juge], a=f(d.modele), b=f(d.base), c=f("");
+      if(!a.ok) vus.push(k+" "+(j+1)+" : le modèle refusé — "+a.dits.join(" "));
+      if(b.ok||b.dits.join(" ").indexOf("rien modifié")<0) vus.push(k+" "+(j+1)+" : le départ — "+b.dits.join(" "));
+      if(c.ok||!c.vide) vus.push(k+" "+(j+1)+" : la copie vide n’est pas « vide »");
+    }); });
+    C.justes.forEach(function(c){ const src=eval(c[1]); c[2].slice(1).forEach(function(nv){ const p=src.split(c[2][0]).join(nv), r=window[c[0]](p); if(!r.ok) vus.push(c[0]+" refuse « "+nv.slice(0,50)+" » : "+r.dits.join(" ")); }); });
+    C.fausses.forEach(function(c){ const p=eval(c[1]).split(c[2][0]).join(c[2][1]), r=window[c[0]](p);
+      if(r.ok) vus.push(c[0]+" accepte « "+c[2][1].slice(0,40)+" »");
+      else if(r.dits.join(" ").indexOf(c[3])<0) vus.push(c[0]+" / "+c[3]+" : « "+r.dits.join(" ")+" »");
+      else if((r.lignes||[]).join(",")!==c[4].join(",")) vus.push(c[0]+" / "+c[3]+" : lignes rouges "+(r.lignes||[]).join(",")+" au lieu de "+c[4].join(","));
+    });
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  verifierEval(w, 'les six écrans, joués de bout en bout en entraînement : chaque exécution répond dans la console jusqu’au bout et compte, chaque question sur le programme le montre d’abord (lignes surlignées, sans console), puis la question et ses quatre réponses dessous, l’indice en bas ; chaque programme à écrire : le départ rougit sans se verrouiller, le modèle non exécuté ne se valide pas, exécuté il est compté ; les points au bout', `(function(){
+    const vus=[], avant=currentMode;
+    const nombre=function(){ return 1+Math.floor(_pjU[0]*100); };
+    const REP={ pjm:function(){ return nombre(); }, pjf:function(){ return 1; }, pjd:function(){ return 1; }, pjn:function(){ return 3; }, pjc:function(){ return 2; }, pjb:function(){ return 2024; } };
+    const jouer=function(k){ for(let t=0;t<60;t++){ const r=document.getElementById(k+"-rep"); if(!r) return t; r.value=String(REP[k]()); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } return -1; };
+    currentMode="train";
+    PJ_KINDS.forEach(function(k){
+      startPJ(k); const J=PJ[k];
+      if(!document.getElementById("scr-"+k).classList.contains("on")){ vus.push(k+" : l’écran ne s’ouvre pas"); return; }
+      if(test.questions.length!==J.Q.length||test.maxScore!==J.Q.length) vus.push(k+" : barème "+test.maxScore);
+      let score=0;
+      J.Q.forEach(function(d, j){
+        if(j) nextPJ();
+        const q=test.questions[test.idx], tag=k+" "+(j+1);
+        if(q.i!==j){ vus.push(tag+" : question "+q.i); return; }
+        const ind=document.querySelector("#scr-"+k+" .pcm-ind-btn");
+        if(!ind){ vus.push(tag+" : pas de bouton Indice"); return; }
+        if(d.t==="x"){
+          if(!/xécute/.test(document.getElementById(k+"Instr").textContent)) vus.push(tag+" : la consigne n’est pas dans l’Énoncé");
+          checkPJ(); if(test.locked) vus.push(tag+" : le programme non exécuté se valide");
+          for(let n=0;n<(d.n||1);n++){ pjExecuter(); if(jouer(k)<0) vus.push(tag+" : la console ne s’arrête pas"); }
+          if(/Erreur/.test(document.getElementById(k+"Console").textContent)) vus.push(tag+" : erreur à l’exécution — "+document.getElementById(k+"Console").textContent.slice(-80));
+          checkPJ(); score++;
+        } else if(d.t==="L"){
+          const pr=document.querySelector("#scr-"+k+" .pyx-ligne"), qu=document.querySelector("#scr-"+k+" .pcm-question"), se=document.getElementById(k+"-choix");
+          if(!pr||!qu||!se||!(pr.compareDocumentPosition(qu)&Node.DOCUMENT_POSITION_FOLLOWING)||!(qu.compareDocumentPosition(se)&Node.DOCUMENT_POSITION_FOLLOWING)||!(se.compareDocumentPosition(ind)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(tag+" : le programme, la question, ses réponses puis l’indice ne se suivent pas");
+          if(document.getElementById(k+"Run")||document.getElementById(k+"Console")) vus.push(tag+" : une question sur le programme demande d’exécuter");
+          const hl=[].map.call(document.querySelectorAll("#scr-"+k+" .pcm-hl .pyx-num"), function(n){ return +n.textContent; }).join(",");
+          if(hl!==d.lignes.join(",")) vus.push(tag+" : lignes surlignées "+hl);
+          if(se.options.length!==5||[].filter.call(se.options,function(o){ return o.value==="0"; }).length!==1) vus.push(tag+" : pas quatre réponses dont la bonne");
+          ind.click(); if(document.getElementById(k+"Indice").hidden) vus.push(tag+" : l’indice ne s’ouvre pas");
+          const faux=j===1;
+          se.value=faux?String(q.perm.find(function(i){ return i!==0; })):"0"; se.dispatchEvent(new Event("change")); checkPJ();
+          if(faux){ if(!se.classList.contains("bad")||!document.querySelector("#scr-"+k+" .mf-cor")) vus.push(tag+" : la fausse réponse ne rougit pas, ou la bonne n’est pas écrite en vert"); }
+          else { score++; if(!se.classList.contains("ok")) vus.push(tag+" : la bonne réponse n’est pas bleue"); }
+        } else {
+          const ta=document.getElementById(k+"-prog");
+          if(!ta||ta.readOnly||ta.value!==d.base){ vus.push(tag+" : le programme de départ n’est pas modifiable"); return; }
+          ind.click(); if(document.getElementById(k+"Indice").textContent.indexOf(d.indice0.slice(0,30))<0) vus.push(tag+" : l’indice du départ");
+          checkPJ();
+          if(test.locked||!ta.classList.contains("bad")||!document.getElementById(k+"Renonce")||!/rien modifié/.test(document.getElementById(k+"Feedback").textContent)) vus.push(tag+" : le départ se verrouille, ou n’est pas refusé");
+          ta.value=d.modele; ta.dispatchEvent(new Event("input")); checkPJ();
+          if(test.locked||ta.classList.contains("bad")||!/exécute-le une fois jusqu’au bout/.test(document.getElementById(k+"Feedback").textContent)) vus.push(tag+" : le modèle non exécuté se valide ou rougit");
+          pjExecuter(); if(jouer(k)<0) vus.push(tag+" : la console ne s’arrête pas");
+          if(/Erreur/.test(document.getElementById(k+"Console").textContent)) vus.push(tag+" : erreur à l’exécution du modèle — "+document.getElementById(k+"Console").textContent.slice(-80));
+          ta.value=d.modele+String.fromCharCode(10)+'print("Fin")'; ta.dispatchEvent(new Event("input"));
+          if(document.getElementById(k+"Console").textContent) vus.push(tag+" : la console ne s’efface pas quand le programme change");
+          checkPJ();
+          if(test.locked) vus.push(tag+" : validé sans être exécuté dans son état actuel");
+          pjExecuter(); jouer(k); checkPJ(); score++;
+          if(!test.locked||!ta.classList.contains("ok")) vus.push(tag+" : le modèle exécuté n’est pas compté juste");
+        }
+        if(test.score!==score) vus.push(tag+" : score "+test.score+" au lieu de "+score);
+      });
+      if(!/résultats/.test(document.getElementById(k+"Actions").textContent)) vus.push(k+" : pas de « Voir mes résultats » au bout");
+    });
+    /* « Voir la correction » : verrouille et montre le modèle en vert */
+    startPJ("pjb"); test.idx=4; renderPJ(); checkPJ(); checkPJ(false, true);
+    if(!test.locked||!document.querySelector("#pjbModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
+    /* le soutien : rien ne se verrouille, rien n'est révélé */
+    currentMode="soutien"; startPJ("pjf"); checkPJ();
+    if(test.locked||!/Exécute d’abord/.test(document.getElementById("pjfFeedback").textContent)) vus.push("soutien : le 1 non exécuté verrouille, ou ne demande pas de l’exécuter");
+    nextPJ(); const sel=document.getElementById("pjf-choix"); sel.value=String(test.questions[1].perm.find(function(i){ return i!==0; })); checkPJ();
+    if(test.locked||document.querySelector("#scr-pjf .mf-cor")) vus.push("soutien : la fausse réponse verrouille ou révèle la bonne");
+    currentMode=avant;
+    return vus.slice(0,6).join(" | ");
+  })()`, v => v === '');
+
+  const nomPy = 'ce qu’affichent les programmes des jeux en Python (départs et modèles) est ce qu’affiche un vrai CPython';
+  const cmd = pythonDisponible();
+  if(!cmd){
+    if(process.env.CI) verifier(nomPy, false, 'python3 introuvable sur l\'intégration continue : la sortie n\'a été comparée à RIEN');
+    else ignorer(nomPy, 'python3 introuvable sur cette machine — l\'intégration continue, elle, l\'a');
+    return;
+  }
+  const paires = evaluer(w, `JSON.stringify((function(){
+    const res=[], un=Array(40).fill(1), deux=Array(40).fill(2);
+    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE2,[37],["50","20","37"]],[PJM_MODELE3,[5],["50","25","12","6","3","4","5"]],
+     [PJF_PROG,[2],["3"]],[PJF_MODELE1,[2],["3"]],[PJF_MODELE2,[1],["2"]],[PJF_MODELE2,[3],["3"]],
+     [PJD_PROG1,PJD_H,[]],[PJD_MODELE,PJD_H,[]],[PJD_PROG2,PJD_H.map(function(v,i){ return 1+(v+i)%8; }),[]],
+     [PJN_PROG,un,["3","3","3","3","3","3"]],[PJN_MODELE1,un,["5","0","2","3","3","3","3","3"]],[PJN_MODELE2,deux,["1","1","1","1","1","1"]],
+     [PJC_PROG,[],["2","2","2","2","2","2","2","2","2","2"]],[PJC_MODELE,[],["5","2","3","0","2","2","2","2","2","2","2","2","2","2"]],
+     [PJB_PROG,[],["1900"]],[PJB_MODELE,[],["1900"]],[PJB_MODELE,[],["2000"]],[PJB_MODELE,[],["2023"]]].forEach(function(c){
+      res.push([c[0], c[1], c[2], pyRun(c[0], c[2].slice(), c[1].slice()).prints.map(function(x){ return x.vals.map(pyRep).join(" ")+String.fromCharCode(10); }).join("")]);
+    });
+    return res;
+  })())`);
+  if(!paires.ok){ verifier(nomPy, false, 'le programme ne s\'exécute pas : ' + paires.erreur); return; }
+  const liste = JSON.parse(paires.valeur);
+  const ref = pythonExecuter(cmd, liste.map(([src, h, p]) => 'import random\n_h = ' + JSON.stringify(h) + '\nrandom.randint = lambda a, b: _h.pop(0)\n_r = ' + JSON.stringify(p) + '\ndef input(q=""):\n    return _r.pop(0)\n' + src));
+  const ecarts = [];
+  liste.forEach(([src, h, p, mien], i) => { if(ref[i] !== mien) ecarts.push(src.split('\n')[1] + ' (' + p.join(', ') + ') : page ' + JSON.stringify(mien.slice(0, 200)) + ' / CPython ' + JSON.stringify(String(ref[i]).slice(0, 200))); });
+  verifier(nomPy + ' (' + liste.length + ' exécutions)', ecarts.length === 0, ecarts.slice(0, 3).join(' | '));
+}
+
 function pythonAffichage(w, P){
   const nom = '{python-affichage} : le programme se lit, se prédit, puis s’exécute';
   if(!P.pythonAffichage){ ignorer(nom, 'ce niveau n\'a pas l\'exercice Python'); return; }

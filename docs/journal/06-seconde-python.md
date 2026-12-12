@@ -8306,3 +8306,107 @@ affichée retiré — deux contrôles rougissent (les leurres passaient, la copi
 * **Exécuté jusqu'au bout avant de valider** — `pcmPas()` range, à la fin d'une exécution complète (ni erreur, ni attente, ni « Arrêter »), le programme exécuté normalisé dans `q.exec` (du JSON : la pause le garde). Un programme jugé juste dont le texte n'est pas celui exécuté ne se valide pas : « Ton programme a l'air juste ! Avant de le valider, exécute-le une fois jusqu'au bout… », rien de compté, rien de rougi, « Revérifier ». Une modification après l'exécution redemande une exécution. Seule la question 10 est concernée ; l'addition (6) se valide sans exécution, comme avant.
 
 Sabotage : la garde d'exécution neutralisée (`if(false)`), le banc rougit « un programme juste non exécuté se valide » ; remise, il est vert.
+
+## {python-jeux} — six jeux en Python (sous-thème 6.8 « Jeux » ; décembre 2026, v829)
+
+**La demande.** Turquet : « fais le 3 avec les jeux » — la troisième famille
+d'une liste d'idées proposée dans une autre session : le nombre mystère,
+pierre-feuille-ciseaux, le dé (truqué ?), le jeu de Nim (21 allumettes), la
+course au 20, l'année bissextile. Un exercice par jeu, six identifiants :
+`python-nombre-mystere` (pjm), `python-pierre-feuille-ciseaux` (pjf),
+`python-de-frequence` (pjd), `python-jeu-nim` (pjn), `python-course-vingt`
+(pjc), `python-annee-bissextile` (pjb).
+
+**Un sous-thème neuf, 6.8 « Jeux », ajouté EN DERNIER** : il ne renumérote
+rien — le 6.7 « Condition if else » garde ses quinze exercices et ses numéros
+(trois autres sessions y travaillent). Les jeux demandent `while`, `elif`,
+`and`, `or`, `%` : ils débordent la seule condition, d'où un sous-thème à eux.
+
+**Un seul moteur pour les six (`renderPJ`, `checkPJ`, `PJ[k].Q`)**, celui du
+6.7.14 {python-calcul-mental} généralisé : chaque jeu est une liste de
+questions de trois sortes — `x` exécuter (n fois au besoin : trois pour le
+dé), `L` une question SOUS le programme, ses lignes surlignées, quatre
+réponses (la bonne et trois pièges tirés parmi quatre ou cinq), sans le
+réexécuter, `w` écrire ou compléter le programme. Les préférences de Turquet
+sur le 6.7.14 valent ici : jamais de `str()`, `int(input())` pour lire un
+nombre, la consigne dans l'encadré « Énoncé », le bouton 💡 Indice en bas de
+chaque question ; un programme faux ne rougit que ses lignes en cause, un
+indice dessous, rien n'est verrouillé, essais illimités et sans pénalité,
+« Voir la correction » pour abandonner ; un programme juste ne se valide
+qu'exécuté par l'élève jusqu'au bout DANS SON ÉTAT ACTUEL (`q.exec`), la
+console s'efface quand il change. Les gestes du 6.7.14 sont repris tels quels
+(`pcmJouer`, `pcmOu`, `pcmNorm`, le calque rouge `.pcm-fond`, Tab et Entrée
+qui décalent) ; une question `x` non exécutée ne se verrouille plus et ne
+compte rien — elle demande d'exécuter (au 6.7.14, elle était comptée fausse en
+entraînement). La question se range en JSON : l'indice `i` dans `PJ[k].Q`,
+jamais l'objet.
+
+**L'interpréteur n'a rien eu à apprendre** : `pyRun` savait déjà `elif`,
+`while`, `and`, `or`, `not`, `!=` et `%` ({python-chaine-tirets},
+{python-pile-face}). La console rejoue le programme depuis le début à chaque
+Entrée avec les MÊMES tirages (`{unif:[…]}`, 2 000 tirages : le dé en lance
+600 ; une partie de Nim tire à chaque tour).
+
+**Les six jeux, question par question :**
+
+* **Le nombre mystère (6 questions).** Le programme à trois essais (`for`,
+  `if`/`elif`/`else`) exécuté ; ce que fait `for essai in range(3):`, les
+  lignes du `elif`, quand « Gagné ! » s'affiche ; puis la suite naturelle,
+  `while` : compléter `while ... :` (le juge joue trois parties connues — 37
+  trouvé en 3, 64 du premier coup, 5 en 7 —, compte les propositions, nomme
+  la boucle qui ne s'arrête pas, celle qui ne démarre pas, le `=` seul) ;
+  enfin compter les essais (« un de trop » si le compteur part de 1, « il en
+  manque un » s'il est hors de la boucle, ce qui est affiché APRÈS la
+  dernière réponse lu dans la sortie — l'écho de `input()` y est seul sur sa
+  ligne).
+* **Pierre-feuille-ciseaux (6).** Le programme donné OUBLIE un cas (les
+  ciseaux contre la feuille disent « Perdu ») : exécuter, `randint(1, 3)`,
+  `and`, ce qu'affiche 3 contre 2 ; puis ajouter le cas (le juge joue les
+  NEUF coups), puis réunir les trois cas gagnants en un seul `elif … or …`.
+* **Le dé (7).** 600 lancers, les 6 comptés par un `if` dans un `for`,
+  exécuté trois fois ; combien de fois la ligne du lancer s'exécute, ce que
+  fait le `if`, la fréquence proche de 1/6 ; compter les résultats pairs
+  (`de % 2 == 0`, ou `de == 2 or …`) — le juge rejoue 600 lancers FIXES
+  (`PJD_H`, un générateur congruentiel), lit le nombre et la fréquence
+  affichés ; puis un dé truqué (`randint(1, 8)`, 7 et 8 devenus 6), exécuté
+  trois fois, et pourquoi il l'est (3/8).
+* **Le jeu des 21 allumettes (6).** Une partie jouée ; `while allumettes > 0
+  :` ; la garde `if ordi > allumettes` ; refuser une prise interdite (« tant
+  que » : `while prise < 1 or prise > 3 :`, ou un `if`/`else` qui ne retire
+  rien — le juge suit les « Il reste … » de deux parties, sans les doublons
+  qu'un `if` réaffiche) ; pourquoi laisser 1, 5, 9, 13, 17 ; puis la
+  stratégie gagnante, `ordi = (allumettes - 1) % 4`, que le juge reconnaît à
+  ce qu'il reste TOUJOURS un multiple de 4 plus 1 au tour du joueur, dans
+  trois parties. Partant de 21, le joueur qui commence est perdant : le
+  coup nul n'arrive jamais, et l'élève perd sa partie d'essai — c'est voulu.
+* **La course au 20 (5).** Deux joueurs au même clavier ; le changement de
+  joueur ; quand le gagnant s'annonce ; refuser un ajout qui n'est ni 1 ni 2,
+  le MÊME joueur rejouant (le juge relit les paires total/joueur ; un
+  programme qui change de joueur après un refus se nomme) ; la stratégie
+  (2, 5, 8, …, 17, 20).
+* **L'année bissextile (5).** `annee % 4` (le reste, pas « pour cent »), la
+  condition `== 0`, ce que le programme dit de 1900 ; puis la vraie règle
+  avec `and`, `or`, `!=` — le juge essaie 2024, 2023, 1900, 2000, 2100, 2400,
+  1996, 2026, et nomme la règle manquée (« 2000 est divisible par 400 »,
+  « 1900 est divisible par 100 sans l'être par 400 ») ; une suite de
+  `if`/`elif`/`else` passe aussi.
+
+**Les branchements** : `TESTS`, `THEMES` (sous-thème 8), six écrans
+`#scr-pj?`, `testScreens`, la réserve du bas, `DISPATCH` (reprise, rejeu),
+la liste des rendus enveloppés (`renderPJ`), `RAPPELS` (six), `QIA_SUGG`,
+`conseilCtxCourant` (`ctxPj`, la réponse d'une liste STRICTEMENT SECRÈTE),
+`TABLES_SANS` ; `details.test` vient de `currentTestId`. Pas de correction en
+direct (`soutienEnDirect.sans`), pas de définition avant l'énoncé
+(`pythonAvant.sans`, raison nommée pour chacun : ce sont des jeux à
+découvrir), pas de bouton des tables.
+
+**Le banc** (`tests/verifier.js`, `pythonJeux`, profil `pythonJeux`) : la
+place (6.8.1 à 6.8.6, dernier sous-thème, le 6.7 immobile) et chaque
+branchement ; chaque modèle passe, chaque départ est « rien modifié », la
+copie vide est « vide » ; 9 autres façons justes passent, 25 copies fausses
+sont refusées, chacune avec son indice ET ses seules lignes rouges ; les six
+écrans joués de bout en bout en entraînement (la console répond jusqu'au bout,
+chaque liste sous son programme, l'indice en bas, le départ rouge et non
+verrouillé, le modèle non exécuté refusé, exécuté compté, « Voir mes
+résultats ») ; « Voir la correction » ; le soutien ; et CPython sur dix-neuf
+exécutions (départs et modèles, tirages et réponses fixés).
