@@ -528,7 +528,7 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
         && /Étudie le signe/.test(c[4].text) && /\(x \+ 1\)e\^x/.test(c[4].text), forme);
     const sys = q && q.corps ? String(q.corps.system || '') : '';
     verifier('copie : la consigne demande le JSON des remarques placées au plus serré, avec leurs conséquences, et de ne pas donner la solution',
-      /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys), sys.slice(0, 200));
+      /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys) && /Ne réclame JAMAIS de phrase de conclusion/.test(sys) && !/conclusion fausse ou absente/.test(sys), sys.slice(0, 200));
     const R = j.remarques || [];
     verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type)',
       j.bilan === 'Ta dérivée est juste. Un point à revoir.' && R.length === 3

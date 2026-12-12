@@ -2610,3 +2610,8 @@ banc ne voit : la PRÉCISION réelle du modèle sur une écriture manuscrite —
 un rectangle serré autour de trois caractères demande plus que l'ancien
 cadre de trois lignes, et seule une vraie copie le dira. Il faut redéployer
 la fonction (`supabase/LISEZMOI.md`).
+Le même jour, la relecture de la copie a cessé de réclamer une PHRASE DE
+CONCLUSION (règle de Turquet pour toute relecture, décembre 2026 : une
+réponse qui aboutit au résultat demandé est complète) : `COPIE_SYS` juge
+« résultat faux ou absent », et un oubli n'est jamais une phrase qui redit le
+résultat ; `tests/fonction-ia.js` le relit dans la consigne.
