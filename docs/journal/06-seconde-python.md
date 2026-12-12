@@ -8311,7 +8311,112 @@ Sabotage : la garde d'exécution neutralisée (`if(false)`), le banc rougit « u
 
 **Puis le programme 2 lui-même a affiché les points après chaque question (v828).** Capture de Turquet sur la question 7 : « à partir de la question 7, il faut que le nombre de points s'affiche après que la réponse a été évaluée dans le programme : rajouter print("le nombre de points est de :", point) avant de passer à la question suivante ». `PCM_PROG2` est maintenant deux blocs `PCM_BLOC_PT` — le bloc d'une question suivi, sans décalage, de `print("Le nombre de points est de :", point)` (`PCM_PT`) — et n'a plus de print final, devenu redondant. La même phrase sert au modèle de la question 10, à ses messages et à la synthèse. Conséquences : les questions 8 et 9 surlignent les lignes 9 et 19 (le second `point = point + 1` a descendu d'une ligne ; le banc relit le TEXTE surligné, pas les numéros) ; à la question 10, l'élève part d'un programme qui affiche déjà les points après chaque question, et l'indice dit de copier le bloc jusqu'au print des points, trois fois, à la fin. La sortie connue du programme 2 dans le banc devient « Bravo ! / Le nombre de points est de : 1 / … Non, c'était 1 / Le nombre de points est de : 1 ».
 
-## La suite du calcul mental — 6.7.16 à 6.7.19 (Condition if else ; décembre 2026, v830)
+## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
+
+**La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
+liste d'idées proposée dans une autre session — la mention au bac (le cas
+d'école de l'ordre des conditions : « ce programme donne la mauvaise mention,
+pourquoi ? »), le signe d'un nombre, un tarif par tranche d'âge, remettre des
+lignes dans l'ordre avec un elif sur le modèle de {python-if-qcm-ordre}, et un
+point au-dessus, en dessous ou sur la droite y = 2x + 1, pont avec les
+fonctions affines. Avec les préférences déjà exprimées au 6.7.14 : jamais de
+`str()`, `int(input())` pour lire un nombre ; les questions sur un programme
+sous le programme, sans le réexécuter ; la consigne dans l'encadré Énoncé ;
+« 💡 Indice » en bas de chaque question ; un programme faux n'a que ses lignes
+fautives en rouge, rien n'est verrouillé, essais illimités, « Voir la
+correction » pour abandonner ; un programme à écrire ne se valide qu'exécuté
+jusqu'au bout dans son état actuel, la console s'efface quand il change.
+
+**Un sous-thème neuf, 6.8 « Condition if elif else ».** Ajouté EN DERNIER au
+thème 6, il ne renumérote rien — et il laisse le 6.7 aux deux sessions qui y
+construisaient en même temps (la #1399 sur le 6.7.14, et les exercices de
+calcul mental 1a à 1d).
+
+**Un exercice, dix questions, quatre parties** — le moteur du 6.7.14 recopié
+sous le préfixe `pie` (kind `pie`), une question par écran (`q.e`,
+`PIE_ORDRE`) :
+
+1. *Le signe d'un nombre* — `x1` exécuter `PIE_SIGNE` avec un nombre positif,
+   un négatif et 0 : les réponses déjà vues se cochent sous la console
+   (`q.vus`, du JSON : la pause le garde) ; une ou deux vues à « Vérifier » :
+   un message, rien de compté ; aucune : faux en entraînement, comme le 1 du
+   6.7.14 (sans quoi un banc qui vérifie sans exécuter tournerait en rond) ;
+   `el`, `es` : que fait `elif nombre < 0 :`, quand s'exécute `print("nul")` ;
+   `ord` : les sept lignes mélangées (jamais `input` en tête), ▲ ▼, chaque
+   ligne garde son décalage.
+2. *La mention au bac* — `lire` : ce qu'affiche `PIE_MENTION` pour une note
+   tirée (les bords 10, 12, 14, 16 souvent : `12 < 12` est faux) ; `bug` :
+   `PIE_BUG` teste `note >= 10` en premier et affiche « Passable » pour 17 —
+   pourquoi ? (la demande disait « TB pour 9/20 » : avec `note >= 10` en tête,
+   c'est 17 qui sort « Passable », c'est ce que l'écran montre) ; `corr` : le
+   corriger.
+3. *Le tarif selon l'âge* — `tarif` : compléter `if age < 12 :` avec elif et
+   else (senior à 7 € dès 65 ans, adulte à 9 €).
+4. *Au-dessus ou en dessous de la droite y = 2x + 1* — `dr` : compléter
+   `if y > 2 * x + 1 :` avec elif et else ; `dl` : ce qu'affiche le programme
+   pour un point tiré (au-dessus, en dessous, sur la droite, ou « rien »).
+
+**Les juges exécutent** (`pieJuger`) : la mention sur toutes les notes de 0 à
+20 (17 et 12 d'abord : la faute de l'énoncé se nomme sur la note de la
+question), le tarif sur 65, 12, 64, 66, 11… ans, la droite sur dix points dont
+trois SUR la droite. Chaque cas doit afficher UNE ligne, lue par mots sans
+accent ni majuscule (« TB », « Mention : très bien », « refuse » passent ;
+« Bien » se cherche après « Assez bien » et « Très bien »). Nommés : rien
+modifié, la copie vide (« vide » : elle ne rougit pas, la correction l'écrit
+en vert), les guillemets « », un seul « = », les deux-points, `Elif`/`else if`,
+plusieurs lignes affichées (des `if` séparés : « Écris elif »), rien
+d'affiché (il manque le else), une mention inconnue, le mauvais prix, un
+`input` de trop. Un programme du tarif ou de la droite qui marche SANS elif
+(un `if` imbriqué dans le else) est refusé : l'exercice porte sur elif.
+
+**Ce qui rougit.** La ligne de la condition qui a mené au mauvais print (pas
+un `else`, qui n'en a pas), ET celle du print attendu, restée fausse
+(`piePrintsDe`) : pour la mention à `elif note >= 15`, les deux lignes
+`elif note >= 15 :` et `elif note >= 12 :` (14 tombe dans la seconde) ; pour
+le tarif à `elif age > 65`, cette ligne seule. Un print se retrouve par ses
+textes entre guillemets, le plus long l'emporte — la première version rougit
+`print("Bien")` pour « Assez bien », vu en jouant l'écran. Plusieurs prints
+affichés : les `if` qui devraient être des `elif`. Le calque rouge est celui du
+6.7.14 (`.pcm-fond` derrière la zone de saisie) ; le bouton Indice rougit
+aussi. L'ordre des lignes se juge sur l'unique ordre juste : les lignes mal
+placées rougissent (`.pie-mal`), avec l'indice de la première faute (input
+d'abord, if avant elif et else, else en dernier, chaque print sous sa
+condition), rien de verrouillé.
+
+**Déclarations** (`tests/profils.js`) : pas de définition avant l'énoncé
+(`pythonAvant.sans` — elle donnerait les réponses), pas de correction au fil
+de la frappe (`soutienEnDirect.sans`), pas de bouton des tables.
+
+**Contrôle** : `pythonIfElif` (banc principal) — la place (seul exercice du
+6.8, dernier sous-thème, le 6.7 inchangé), aucun `str(`, chaque `input` dans
+un `int(…)` ; la séance (l'ordre, les listes, l'ordre de départ jamais juste),
+ce qu'affichent les programmes sur toutes les notes, les bonnes réponses de
+`lire` et `dl` comparées à ce qu'affiche le programme ; les juges (les modèles
+et 4 + 3 + 2 copies justes, 10 + 7 + 6 fausses, chacune avec son mot ET ses
+lignes rouges exactes) et l'ordre (juste, non touché, trois fautes avec leurs
+lignes) ; l'écran joué de bout en bout (le signe exécuté trois fois, deux
+réponses vues sans rien compter, les listes sous le programme, l'ordre faux
+sans verrou puis remis aux flèches, la mention corrigée après des essais, non
+validée avant d'être exécutée, la console effacée à la frappe, le tarif, la
+droite abandonnée par « Voir la correction », le soutien) ; et CPython sur
+les programmes et les modèles (61 exécutions).
+
+**Ce que le premier banc a rougi.** Sept contrôles des exercices du 6.7
+({python-if-else}, {python-samoussa}, {python-if-plus-grand-trois},
+{python-pile-face}…) exigeaient que le 6.7 soit le DERNIER sous-thème du
+thème 6 — la garantie qu'un exercice ajouté « en dernier » ne renumérote rien.
+Le 6.8 venu derrière ne renumérote rien non plus : la condition dit désormais
+que seul le 6.8 « Condition if elif else » vient après le 6.7, et un autre
+sous-thème glissé là rougirait toujours.
+Le même banc a attrapé trois défauts de la page, avant toute fusion : des
+`if` séparés dont le print en trop venait d'un `else` ne rougissaient que ce
+`else` (désormais : chaque `if` après le premier) ; un `input` de trop
+rougissait tous les `input` (désormais : ceux qui dépassent) ; et la droite
+acceptait `elif y < 2 * x :` — aucun point du juge n'avait y = 2x, le seul cas
+où les deux conditions diffèrent sur des entiers. (3 ; 6) et (−1 ; −2) s'y
+ajoutent. C'était le sabotage dont le contrôle avait besoin : il l'a vu.
+
+## La suite du calcul mental — 6.7.16 à 6.7.19 (Condition if else ; décembre 2026, v831)
 
 **La demande.** Turquet, décembre 2026 : « fais le 1 avec a ; b ; c et d »,
 d'après une liste d'idées proposée dans une autre session (« 1. Calcul mental
