@@ -983,3 +983,32 @@ thème 9 : rien ne se renumérote.
 **Exécuté dans Chromium** (1 280 et 390 px) : les trois écrans, numéros 9.14
 à 9.16 ; chaque exercice mené à sa fin avec une question fausse → 7 / 8,
 9 / 10, 7 / 8, la note enregistrée sous l'identité de l'exercice.
+
+## Le bouton « 💡 Indice » dans tout le thème 9 (Première v548, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « mettre un bouton indice pour tous
+les exercices sur les fonctions affines si le bouton indice n'y est pas ». Le
+9.3 (`fafIndice`) et le 9.13 (`eqoIndice`) l'avaient ; les quatorze autres
+l'ont reçu d'un seul bloc, `#indice-affines`, en fin de fichier.
+
+**Le même geste que le 9.3** : la première case vide ou fausse — ou le groupe
+de cartes d'un QCM, ou le dessin à l'étape d'un tracé — s'entoure d'ambre,
+l'indice dit quoi y faire ; un second clic sans rien changer donne
+« Indice 2 », plus précis. L'indice ne juge rien : aucune case ne rougit,
+rien n'est compté, la note ne bouge pas ; tout juste, il le dit (« clique
+sur « Vérifier » »). Les coordonnées (9.7, 9.11) suivent la règle des
+coordonnées : l'indice guide sans donner la valeur.
+
+**Une ligne par moteur** (`AF_IND`) : son écran, ses fonctions de rendu et de
+vérification — enveloppées par le bloc, la zone s'y pose tant que la question
+est ouverte et se cache au verrou —, et sa fonction « cible », branchée sur le
+juge du moteur (`afvVaut`, `eagCheck`, `ftaJuste`, `afdMeme`, `afhJuger`,
+`qcdJugeCases`) : l'indice et la vérification ne peuvent pas se contredire.
+Les étapes d'un tracé (9.4, 9.5, 9.8) et les coordonnées du 9.7 ont leurs
+indices d'étape. Un exercice ajouté au thème avec un moteur neuf demande une
+ligne de plus dans `AF_IND`.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : les seize exercices du thème ont
+un bouton (et un seul) ; deux clics → « Indice 2 » ; une réponse fausse →
+« Cette case est à revoir. » et l'indice de la case, aucune case rouge ; après
+« Vérifier », la zone se cache.
