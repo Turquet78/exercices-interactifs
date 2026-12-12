@@ -2583,3 +2583,35 @@ donc déclaré. Ce qu'aucun banc ne voit : la justesse des rectangles rendus par
 le vrai modèle sur une vraie écriture manuscrite (le message final dit à
 l'élève que l'IA peut mal lire), et la fonction redéployée
 (`supabase/LISEZMOI.md`).
+
+**Puis l'erreur s'est désignée À L'ÉCRITURE PRÈS, et ses conséquences en
+ORANGE (Terminale v622, décembre 2026).** Sur la première vraie copie, le
+cadre rouge prenait les trois lignes de « 4x − 10 = 1 ; 4x = +11 ;
+x = 11/4 » : l'élève voyait qu'il y avait un problème, pas OÙ. Turquet :
+« c'est −10 qui est faux, il faudrait le mettre en rouge, et les conséquences
+en orange, c'est-à-dire +11 et 11 sur les lignes suivantes ». La consigne
+`COPIE_SYS` exige désormais le rectangle le plus serré autour de l'écriture
+fautive seule (le terme, le nombre, le signe), jamais la ligne entière ; elle
+la fait recopier dans `cite` (affichée « −10 » en rouge devant le
+commentaire, ce qui désigne l'endroit même quand le rectangle est un peu
+décalé) ; et elle demande dans `suites` les écritures qui ne sont fausses
+QUE parce qu'elles en découlent, une par rectangle, sur la même page — ce ne
+sont pas des remarques à part. La fonction valide `suites` comme les
+rectangles : page de l'erreur seulement, bornées à l'image, les minuscules
+écartées, six au plus (`COPIE_SUITES_MAX`). La page les entoure en orange
+pointillé (`.dmcp-suite`, #f08a00), avec une légende sous la page (« En
+rouge : l'erreur elle-même. En orange : ce qu'elle a entraîné… ») ; toucher
+le commentaire fait clignoter l'erreur ET ses conséquences. Bancs :
+`tests/fonction-ia.js` (une conséquence débordante bornée, une minuscule
+écartée, celles d'une remarque sans page retirées — sabotage du filtre :
+rouge ciblé) ; `tests/navigateur.js`, 6 sexies ter bis (le cadre orange
+mesuré à l'endroit dit, sa couleur, la légende, « −10 » cité). Ce qu'aucun
+banc ne voit : la PRÉCISION réelle du modèle sur une écriture manuscrite —
+un rectangle serré autour de trois caractères demande plus que l'ancien
+cadre de trois lignes, et seule une vraie copie le dira. Il faut redéployer
+la fonction (`supabase/LISEZMOI.md`).
+Le même jour, la relecture de la copie a cessé de réclamer une PHRASE DE
+CONCLUSION (règle de Turquet pour toute relecture, décembre 2026 : une
+réponse qui aboutit au résultat demandé est complète) : `COPIE_SYS` juge
+« résultat faux ou absent », et un oubli n'est jamais une phrase qui redit le
+résultat ; `tests/fonction-ia.js` le relit dans la consigne.
