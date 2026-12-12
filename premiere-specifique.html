@@ -1841,6 +1841,7 @@ i.pb-P{margin-right:.14em}
   .afh-et{margin:0 .6em;font-family:"Nunito",sans-serif}
   .afh-manque{outline:2.5px solid var(--red);outline-offset:2px}
   #afhFeedback{white-space:pre-line}
+  .afh-ax-co{fill:#64748B;font-size:11px}
   .afh-proj{stroke:#94A3B8;stroke-width:1.3;stroke-dasharray:3 3;opacity:.85;fill:none}
   @media(max-width:560px){ .afh-li{font-size:.98rem} .afh-calc{font-size:.98rem} .afh-in.faf-in.rel-in{width:42px} .afh-mirs{font-size:1rem} }
   /* ===== 9.6 — Fonctions affines : la fiche 1, tableau lu et quotients (fta), porté du 11.2 de la Seconde ===== */
@@ -42485,6 +42486,19 @@ function afhSVG(q){
     s+='<line class="afh-proj" x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+afhSy(0)+'"/>'
       +'<line class="afh-proj" x1="'+px+'" y1="'+py+'" x2="'+afhSx(0)+'" y2="'+py+'"/>';
   });
+  /* … et au pied de chaque pointillé, le nombre que l'axe n'écrit pas encore
+     (les demi-unités : 0,5, 1,5…) — sur l'axe des abscisses, du côté opposé au
+     point pour que le pointillé ne le traverse pas ; sur l'axe des ordonnées, à
+     gauche, comme les autres graduations */
+  if(afhPart(q)!=='marche'){
+    const vusX={}, vusY={};
+    [[m.xA,m.yA],[m.xB,m.yB]].forEach(function(P){
+      if(!afhEntier(P[0]) && !vusX[P[0]]){ vusX[P[0]]=1;
+        s+='<text class="afd-ax afh-ax-co" x="'+afhSx(P[0])+'" y="'+(P[1]<0?afhSy(0)-6:afhSy(0)+15)+'" text-anchor="middle">'+afhNb(P[0])+'</text>'; }
+      if(!afhEntier(P[1]) && !vusY[P[1]]){ vusY[P[1]]=1;
+        s+='<text class="afd-ax afh-ax-co" x="'+(afhSx(0)-6)+'" y="'+(afhSy(P[1])+4)+'" text-anchor="end">'+afhNb(P[1])+'</text>'; }
+    });
+  }
   /* la droite, coupée au cadre */
   const xs=[(G.y0-b)/a, (G.y1-b)/a], lo=Math.max(G.x0, Math.min(xs[0],xs[1])), hi=Math.min(G.x1, Math.max(xs[0],xs[1]));
   s+='<line class="faf-droite" x1="'+afhSx(lo).toFixed(1)+'" y1="'+afhSy(a*lo+b).toFixed(1)+'" x2="'+afhSx(hi).toFixed(1)+'" y2="'+afhSy(a*hi+b).toFixed(1)+'"/>';
@@ -42565,6 +42579,12 @@ function renderAfh(){
       if(e.key!=='Enter') return; e.preventDefault();
       const suiv=cs.slice(i+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
       if(suiv) suiv.focus(); else checkAfhAnswer();
+    });
+    /* une coordonnée se juge dès qu'elle est validée (quittée, ou Entrée) :
+       fausse, elle rougit tout de suite — sans rien compter */
+    if(/^c?[xy][AB]$/.test(c.role || '')) el.addEventListener('change', function(){
+      if(test.locked || test.kind!=='afh') return;
+      afhCoordFausses(q, afhJuger(q), true);
     });
   });
   const relire=function(){ cs.forEach(function(c){ fafGrandir($(c.id)); }); afhMiroirs(); };
@@ -42755,10 +42775,15 @@ function checkAfhAnswer(live){
    décembre 2026, « à retenir pour tous les exercices qui demandent les
    coordonnées »). Une case vide ne rougit pas. Rend vrai si la vérification
    s'arrête là. */
-function afhCoordFausses(q, res){
+function afhCoordFausses(q, res, direct){
   if(afhPart(q)==='marche') return false;
   const coord=res.subs.filter(function(s){ return s.c && /^c?[xy][AB]$/.test(s.c.role); });
   const fausses=coord.filter(function(s){ return !s.ok && !s.vide; });
+  if(direct){   /* à la validation d'une case : les justes en bleu, figées ; le message s'efface quand plus rien n'est faux */
+    coord.forEach(function(s){ const el=s.el; if(!el || el.disabled) return;
+      if(s.ok){ el.classList.remove('bad','afh-manque'); el.classList.add('ok'); el.disabled=true; } });
+    if(!fausses.length){ if(/coordonnée/.test($('afhFeedback').textContent)){ $('afhFeedback').textContent=''; $('afhFeedback').className='mp-feedback'; } return false; }
+  }
   if(!fausses.length) return false;
   coord.forEach(function(s){ const el=s.el; if(!el) return;
     el.classList.remove('ok','bad','sol','afh-manque');
@@ -42769,8 +42794,9 @@ function afhCoordFausses(q, res){
   test.afhEss.n++;
   const pq=afhIndices(q, {subs:fausses, pj:res.pj});
   $('afhFeedback').textContent=(fausses.length>1?'Des coordonnées sont fausses (en rouge) : change-les':'Une coordonnée est fausse (en rouge) : change-la')
-    +', puis revérifie. Ces essais ne comptent pas comme une erreur.'+(pq?'\n'+pq:'');
+    +(direct?'. ':', puis revérifie. ')+'Ces essais ne comptent pas comme une erreur, et aucun point n’est enlevé.'+(pq?'\n'+pq:'');
   $('afhFeedback').className='mp-feedback bad';
+  if(direct) return true;
   $('afhActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkAfhAnswer()">Revérifier</button>';
   const f=fausses[0].el; if(f) setTimeout(function(){ f.focus(); }, 40);
   afhTracer();
