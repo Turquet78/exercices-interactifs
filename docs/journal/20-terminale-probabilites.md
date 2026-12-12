@@ -1771,6 +1771,28 @@ l'arbre attendu en vert. **Ce qu'aucun banc ne voit** : la construction de
 l'arbre au doigt sur une vraie tablette (la liste des noms est celle du système),
 et une rédaction d'élève réelle de la partie A.
 
+### Puis l'arbre en PHOTO, comme au 6.4.5 (v616, décembre 2026)
+
+Demande de Turquet : « fais pareil pour l'arbre du 6.4.6 ». Le bouton
+(`lnPhotoHTML('arbre','mon arbre')`) se pose au-dessus de la consigne de la
+question 2). La LECTURE est celle du 6.4.5 — `abrPhotoConsigne` et
+`abrPhotoLire`, le JSON après la balise ; `abrLettresPhoto` donne, pour le
+kind `lbu`, les deux lettres de la situation et leurs contraires (`A`, `nA`,
+`B`, `nB`). La référence (`lbuPhotoRef`) est l'arbre attendu de
+`lbuAttendu`. La POSE (`lbuPhotoArbre`) est celle de ce moteur : au plus deux
+branches par nœud ; Ω et chaque nœud du premier niveau qui porte des branches
+s'ouvrent dans `test.lbuArbre` ; chaque nom va dans sa liste, chaque
+probabilité dans sa case, puis `lbuRedessiner` et les traits. C'est
+`lbuJugeArbre` qui note. Un arbre déjà commencé ne s'écrase que sur le
+bouton « ✍️ Le remplacer par l'arbre de la photo » ; en soutien, un arbre
+dont une case est déjà corrigée (verrouillée) ne se remplace pas — l'élève le
+termine à l'écran. Exécuté dans Chromium, la réponse du modèle simulée : un
+arbre juste (contraire lu en `\overline{…}` et en apostrophe, branches du bas
+dans l'ordre inverse) se pose et ses douze cases se jugent justes ; un second
+envoi au premier niveau faux remplace sur clic et rougit cette seule branche ;
+une transcription illisible le dit. **Ce qu'aucun banc ne voit** : la lecture
+par le modèle d'une vraie photo d'arbre.
+
 ## 6.4.2 et cie — « E = np = 0,1 × 120 = 12 » refusé (v609, décembre 2026)
 
 **La capture de Turquet** : au 6.4.2, question e), la ligne « E = np = 0.1 × 120 =
