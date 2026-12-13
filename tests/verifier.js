@@ -37240,7 +37240,7 @@ function pythonJeux(w, P){
   const paires = evaluer(w, `JSON.stringify((function(){
     const res=[], un=Array(40).fill(1), deux=Array(40).fill(2);
     [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE_BREAK,[250],["500","250"]],[PJM_MODELE_ESSAIS,[700],["500","750","625","687","718","703","695","699","701","700"]],[PJM_MODELE_ESSAIS,[637],["500","750","625","637"]],
-     ["k = 0\nwhile True :\n    k = k + 1\n    for j in range(5):\n        if j == k :\n            break\n        print(k, j)\n    if k >= 3 :\n        break\nprint(\"fin\", k)",[],[]],
+     ["k = 0\\nwhile True :\\n    k = k + 1\\n    for j in range(5):\\n        if j == k :\\n            break\\n        print(k, j)\\n    if k >= 3 :\\n        break\\nprint('fin', k)",[],[]],
      [PJF_PROG,[2],["3"]],[PJF_MODELE1,[2],["3"]],[PJF_MODELE2,[1],["2"]],[PJF_MODELE2,[3],["3"]],
      [PJD_PROG1,PJD_H,[]],[PJD_MODELE,PJD_H,[]],[PJD_PROG2,PJD_H.map(function(v,i){ return 1+(v+i)%8; }),[]],
      [PJN_PROG,un,["3","3","3","3","3","3"]],[PJN_MODELE1,un,["5","0","2","3","3","3","3","3"]],[PJN_MODELE2,deux,["1","1","1","1","1","1"]],
