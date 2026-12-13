@@ -3904,8 +3904,10 @@ if(require.main === module) (async () => {
         JSON.stringify({ suite: rel.suite, stroke: rel.orange, n: rel.nSuites, legende: rel.legende }));
       verifier('l\'erreur à souligner est soulignée EN ROUGE, sous la ligne dite',
         pres(rel.trait, [80, 750, 600]) && /rgb\(208, 2, 27\)/.test(rel.traitRouge), JSON.stringify({ trait: rel.trait, stroke: rel.traitRouge }));
-      verifier('chaque problème a son commentaire numéroté, l\'écriture fautive citée, l\'oubli sans emplacement compris, et le bilan s\'affiche',
-        rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /« −10 »/.test(rel.coms[0]) && /orange/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
+      /* AUCUN OUBLI NE SE COMMENTE (Turquet, décembre 2026) : la remarque
+         « oubli » que rendrait une fonction plus ancienne ne s'affiche pas */
+      verifier('chaque erreur a son commentaire numéroté, l\'écriture fautive citée, le bilan s\'affiche — et l\'oubli n\'est pas commenté',
+        rel.coms.length === 2 && /signe de la dérivée/.test(rel.coms[0]) && /« −10 »/.test(rel.coms[0]) && /orange/.test(rel.coms[0]) && !rel.coms.some(c => /Oubli|question 4/.test(c)) && /Deux points/.test(rel.bilan),
         JSON.stringify({ coms: rel.coms, bilan: rel.bilan }));
       const quitte = await s.page.evaluate(() => { dmeRetour(); return !!document.getElementById('dmcp'); });
       verifier('quitter l\'écran papier retire la copie déposée', !quitte, '#dmcp est resté dans la page');
@@ -3981,8 +3983,8 @@ if(require.main === module) (async () => {
         JSON.stringify({ ...env, texte: env.texte.slice(0, 120), apres }));
       verifier('un exercice qui ne sait pas s\'énoncer sans choix n\'est pas mis sur le papier, et l\'écran le nomme',
         !!DE.horsPapier && /Pas sur ce papier/.test(env.manque) && apres.indexOf(DE.horsPapier) < 0, JSON.stringify({ manque: env.manque }));
-      verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, et la note sur 20 annoncée',
-        env.copie && /16 pages au plus/.test(env.note) && /note sur 20/.test(env.note), env.note.slice(0, 300));
+      verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, les points de chaque photo et la note globale sur 20 annoncés',
+        env.copie && /16 pages au plus/.test(env.note) && /points de chaque photo/.test(env.note) && /note globale sur 20/.test(env.note), env.note.slice(0, 400));
       /* l'exercice ouvert par sa carte retrouve le MÊME énoncé, sans nouvel envoi */
       const carteEx = await s.page.evaluate(async ex => {
         const bloc = [...document.querySelectorAll('#dmeCorps > *')];
@@ -4014,7 +4016,9 @@ if(require.main === module) (async () => {
         sb.functions.invoke = function(nom, o){
           if(o && o.body && o.body.action === 'copie'){
             window.__copieCorps = o.body;
-            return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }], remarques: [
+            /* les points PAGE PAR PAGE : l'exercice 1 sur la photo 1, le bonus sur la photo 2 */
+            return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }],
+              points: [{ page: 1, exercice: '1', points: 7 }, { page: 2, exercice: '2', points: 4.5 }], remarques: [
               { page: 2, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: 'Ex. 2 — 1', cite: '−10', suites: [{ x: 400, y: 600, l: 100, h: 60 }], commentaire: 'Revois l’étape où l’on change de membre.' }] }, error: null });
           }
           return inv.apply(this, arguments);
@@ -4039,8 +4043,8 @@ if(require.main === module) (async () => {
         JSON.stringify({ ...rel, modeles: rel.modeles.slice(0, 80) }));
       verifier('les modèles du site partent avec la copie : les aides de l\'écran en ligne (« ' + DE.aide + ' »), exercice par exercice',
         /EXERCICE 1/.test(rel.modeles) && rel.modeles.indexOf(DE.aide) >= 0, rel.modeles.slice(0, 300));
-      verifier('la note sur 20 est CALCULÉE par la page comme celle du devoir (7/10, et un bonus à 4,5/10 qui ajoute 0,45 → 7,45/10 → 15/20), détaillée, et notée dans l\'historique',
-        /\b15 \/ 20/.test(rel.note) && rel.detail.length === 2 && /7 \/ 10/.test(rel.detail[0]) && /bonus/.test(rel.detail[1]) && /4,5 \/ 10/.test(rel.detail[1]) && /\b15 \/ 20/.test(rel.hist),
+      verifier('les points de chaque PHOTO puis la note GLOBALE, CALCULÉS par la page comme la note du devoir (photo 1 : 7/10 → 14 points ; photo 2 : un bonus à 4,5/10 → 0,9 point ; 7,45/10 → 15/20), et l\'historique',
+        /Note globale : 15 \/ 20/.test(rel.note) && rel.detail.length === 2 && /Photo 1 : 14 points/.test(rel.detail[0]) && /Photo 2 : 0,9 point\b/.test(rel.detail[1]) && /\b15 \/ 20/.test(rel.hist),
         JSON.stringify({ note: rel.note, detail: rel.detail, hist: rel.hist, etat: rel.etat }));
       verifier('l\'erreur est marquée en rouge et ses conséquences en orange, sur la page dite, et l\'élève reste sur son écran, sans voile',
         rel.pnum === 'dmcpPage2' && rel.rouge && rel.orange && rel.ecran === 'scr-dmenonce' && !rel.voile, JSON.stringify(rel));

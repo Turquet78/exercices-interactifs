@@ -2690,3 +2690,33 @@ Ce qu'aucun banc ne voit : la justesse des points rendus par le vrai modèle sur
 une vraie copie, et la fonction redéployée (`supabase/LISEZMOI.md`) — avant le
 redéploiement, la relecture d'un devoir entier de plus de huit pages est
 refusée, et la note dit qu'elle n'est pas encore installée.
+
+**Puis la relecture a cessé de commenter les OUBLIS et les lignes qui ne
+servent pas, et la note s'est donnée PHOTO PAR PHOTO** (Terminale v629,
+Turquet, décembre 2026, après le premier essai réel : « ne pas mettre les
+oublis dans les commentaires, donner le nombre de points de la photo et la
+note globale pour l'instant ; ne pas faire de commentaire sur une ligne qui
+n'est pas indispensable à la résolution de l'exercice »).
+*La consigne* (`COPIE_SYS`) : « Ne signale JAMAIS un oubli » — une question
+non traitée, une justification ou un résultat qui manque ne reçoivent aucune
+remarque, ils ne rapportent simplement pas de points ; « Ne commente QUE les
+lignes INDISPENSABLES à la résolution » — une remarque à côté, une
+vérification en plus, un essai abandonné ne sont jamais commentés, même faux,
+et ne coûtent aucun point. Le type « oubli » sort du format ; une remarque
+« oubli » rendue malgré tout est retirée par la fonction, et la page ne
+l'affiche pas davantage (une fonction pas encore redéployée en rend encore).
+Les libellés disent « mes erreurs », plus « erreurs ou oublis ».
+*Les points* (`COPIE_NOTE_SYS`) se donnent page par page : `"points": [{page,
+exercice, points}]`. La fonction les valide (page et exercice connus, demi-
+point, chaque exercice borné à son barème, pages servies dans l'ordre) et en
+déduit les points de chaque exercice (`notes`, 0 pour un exercice absent).
+La page (`dmtNoteSur20`) affiche les points de chaque PHOTO, puis la NOTE
+GLOBALE sur 20, comme la note du devoir (un bonus pèse le dixième et ne fait
+pas dépasser 20) ; le détail par exercice n'est plus montré.
+*Bancs* : `tests/fonction-ia.js` (les deux règles dans la consigne, l'oubli
+retiré — sabotage du filtre : rouge —, les points par page bornés, les points
+par exercice qui en découlent) ; banc navigateur, 6 sexies ter bis (l'oubli
+d'une ancienne fonction non affiché — sabotage du filtre de la page : rouge)
+et ter ter (photo 1 : 14 points, photo 2 : 0,9 point, 15/20). Il faut
+redéployer la fonction : avant, la note dit qu'elle n'est pas encore calculée
+par le serveur.
