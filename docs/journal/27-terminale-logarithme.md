@@ -1773,3 +1773,47 @@ ln x/(2x), « convexe sur [e ; +∞[ ») a chaque faute en rouge avec sa raison,
 la correction en vert sous chaque question, 0 / 6. Les indices relus : la
 méthode, jamais le résultat. **Ce qu'aucun banc ne voit** : la lecture d'une
 photo manuscrite en mots par le modèle (consigne `lnbConsigne`).
+
+### Puis la partie A, d'après un PDF (9.1.10, v630)
+
+Demande de Turquet (13 décembre 2026), un PDF « Partie A » : « rajoute une
+partie A à l'aide du pdf ». La courbe de f et sa tangente en A(1 ; 0)
+(pointillés, passant par (0 ; −1)) sont dessinées (`lnbGraphSVG`) ; cinq
+questions avant celles de la v629, qui deviennent la partie B :
+
+1. lire f(1) et f′(1) sur le graphique ;
+2. avec f(1), déterminer b, pour f(x) = (a ln x + b)/x ;
+3. démontrer f′(x) = (a − b − a ln x)/x² ;
+4. avec f′(1), déterminer a ;
+5. une équation de la tangente en 1 : y = x − 1.
+
+**Le PDF écrivait « f′(x) = a + b + a ln x »** : c'est faux pour
+(a ln x + b)/x ; l'exercice demande (a − b − a ln x)/x², et Turquet en a été
+prévenu.
+
+Cinq feuilles de calcul (a1 à a5), jugées par `lnbJugerABX` : une égalité par
+ligne, la tête (f(1), f′(1), f(x), f′(x), u, v, u′, v′, a, b, y) annonce une
+fonction de (x, a, b) ; chaque membre se lit avec les lettres a et b
+(`lndLire(…,'abex')`) et se calcule en cinq triplets (x, a, b). Un membre qui
+porte a ou b doit valoir la tête pour TOUT a et b — f(1) = (a ln 1 + b)/1 = b ;
+un membre sans lettre la vaut aux valeurs vraies a = 1, b = 0 — f(1) = 0,
+f′(1) = 1, b = 0. Aux questions 4 et 5, b = 0 est connu : « f′(1) = a − b = a »
+est juste (mode `b0`) ; à la question 3, non — (a − a ln x)/x² y est faux. La
+tangente (« y = f′(1)(x − 1) + f(1) = x − 1 ») se juge aux valeurs vraies,
+f′(1) et f(1) remplacés dans les membres par leur expression (`lnbSubst`), la
+dernière écriture développée. Chaque question demande sa conclusion
+(f(1) = 0 et f′(1) = 1 ; une étape avec la lettre puis b = … ; f′(x) en une
+fraction sur x² au numérateur développé, `lnbForme3`, après au moins une étape ;
+a = … ; y = … développé). Indices (la méthode), remarques, corrections vertes
+et photo, comme les autres parties ; l'exercice compte onze parties.
+
+Piège rencontré : la condition « la tangente est développée » appelait
+`lnwDeg` sur la somme x − 1, qui ne lit que les monômes et rendait null — la
+tangente juste n'était jamais finie. `lnwPolyDev` seul suffit.
+
+**Exécuté dans Chromium** : une copie juste de la partie A (f(1) = 0,
+f′(1) = (0 − (−1))/(1 − 0) = 1, f(1) = (a ln 1 + b)/1 = b, b = 0, u, u′ et
+f′(x) en deux membres, f′(1) = a − b = a = 1, y = f′(1)(x − 1) + f(1) = x − 1)
+a ses cinq questions justes ; une copie fausse partout (f(1) = 1, f′(1) = 2,
+f(1) = a + b, b = 1, le numérateur a + b − a ln x, a = 0, y = x + 1) a chaque
+ligne en rouge, sa remarque et sa correction en vert.
