@@ -8479,7 +8479,7 @@ les programmes plats. La liste en lecture colore `break` en mot-clé. Le banc
 compare à CPython les deux modèles et un programme où un `break` sort d'un
 `for` imbriqué dans un `while True`.
 
-### Puis le break est venu dès le programme de départ (décembre 2026, v837)
+### Puis le break est venu dès le programme de départ (décembre 2026, v838)
 
 **La demande.** Turquet : « en seconde dans le 6.9.1 rajouter un break quand
 on gagne », précisé « dès le programme de départ ». `PJM_PROG1` porte
@@ -8496,7 +8496,7 @@ trouvé » ne part plus que si un `break` est décalé comme le premier `if`, ou
 moins (`brkHaut`) : avec `arret`, `range(9)` ou `range(3)` le déclenchaient à
 tort. La liste « Que fait la ligne for essai in range(3): ? » perd le piège
 « jusqu'à ce que l'on trouve le nombre », devenu à moitié vrai, pour « 4 fois,
-de 0 à 3 ». Un brouillon de pause d'avant v837 rangé sur la question 7 ou 8
+de 0 à 3 ». Un brouillon de pause d'avant v838 rangé sur la question 7 ou 8
 tombe une question plus loin — accepté, comme en v835.
 
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
