@@ -2136,6 +2136,24 @@ function branchements(w){
       return vus.join(' | ');
     })()`, v => v === '', undefined);
   }
+  /* LE PREMIER MEMBRE RÉPÉTÉ À CHAQUE LIGNE (6.4.7, captures de Turquet, décembre 2026) :
+     « P(E) = P(M ∩ T̄) + P(M̄ ∩ T) », « P(E) = 0,15 × 0,15 + … », « P(E) = 0,1925 » — E ôté,
+     chaque ligne n'était plus une égalité, et la copie juste recevait « écris ces deux
+     intersections » ; « E(X) = n × p », « E(X) = 30 × 0,15 », « E (X) = 4,5 » : seule la
+     première ligne se jugeait, « écris au moins une étape ». Le nom répété continue la chaîne. */
+  if(typeof w.lbeJugeEr === 'function' && typeof w.lbrJugeCalcul === 'function'){
+    verifierEval(w, 'loi binomiale rédigée : « P(E) = … » ou « E(X) = … » répété à chaque ligne continue la chaîne, une faute reste rouge', `(function(){
+      const q={lbe:true,t:0,ci:0,n:30,pc:15,pb:85,pnb:20,k:3,k1:3,k2:3,k3:3,s:999,M:30}, vus=[];
+      const ER=function(a){ return lbeJugeEr(a.map(function(l){ return lbeSansInconnu(l,q); }), q); };
+      const ph='Sur un groupe de 30 personnes on peut espérer avoir en moyenne 4,5 personnes malades.';
+      if(!ER(["P(E)=P(M∩T')+P(M'∩T)","P(E)=0.15*0.15+0.85*0.20","P(E)=0.0225+0.17","P(E)=0.1925"]).ok) vus.push('P(E) répété refusé');
+      if(ER(["P(E)=P(M∩T')+P(M'∩T)","P(E)=0.15*0.15+0.85*0.30","P(E)=0.2775"]).ok) vus.push('P(E) faux accepté');
+      if(!lbrJugeCalcul(['E(X)=n*p','E(X)=30*0.15','E (X)=4.5',ph], q, 'E', 4.5, true).ok) vus.push('E(X) répété refusé');
+      if(lbrJugeCalcul(['E(X)=n*p','E(X)=30*0.85','E(X)=25.5',ph], q, 'E', 4.5, true).ok) vus.push('E(X) faux accepté');
+      if(lbrJugeCalcul(['E(X)=4.5',ph], q, 'E', 4.5, true).ok) vus.push('E(X) sans étape accepté');
+      return vus.join(' | ');
+    })()`, v => v === '', undefined);
+  }
   /* LOI BINOMIALE, PARTIE B (6.4.1, capture de Turquet, décembre 2026) : « (1 − p)ⁿ = 0,94ⁿ »
      et « 1 − P(X = 0) = 1 − 0,94ⁿ » étaient rouges — p et P(X = 0) ne se lisaient pas, et le
      « = » de P(X = 0) coupait la chaîne. Ils sont des maillons justes ; le dernier s'écrit en n. */

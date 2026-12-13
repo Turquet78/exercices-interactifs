@@ -5765,7 +5765,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=639;
+const APP_VERSION=640;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43450,11 +43450,13 @@ function lbrJugeProba(lignes, q, cib){
 function lbrJugeCalcul(lignes, q, nom, val, interp){
   if(!lignes.length) return {vide:true};
   const rem=[], re=new RegExp('^'+nom+'(\\(X\\))?$','i');
+  /* « E(X) = n × p », puis « E(X) = 30 × 0,15 », puis « E(X) = 4,5 » : le nom répété à chaque
+     ligne (ou une ligne qui commence par « = ») continue la même chaîne */
   let chaine=null;
   lignes.forEach(function(l){ lbrProps(l).forEach(function(p){
-    if(chaine!==null) return;
-    const C=p.split(/=|≈/), g=C[0].trim().split(/\s+/).pop();
-    if(C.length>=2 && re.test(g)) chaine=C.slice(1).join('=').replace(/\s+/g,'');
+    const C=p.split(/=|≈/), g=C[0].replace(/\s+\(/g,'(').trim().split(/\s+/).pop();
+    const suite=C.length>=2 && (re.test(g) || (chaine!==null && !C[0].trim()));
+    if(suite){ const r=C.slice(1).join('=').replace(/\s+/g,''); chaine=chaine===null ? r : chaine+'='+r; }
   }); });
   if(chaine===null) lignes.forEach(function(l){ if(chaine===null && !lbrPhrase(l) && /=/.test(l) && /\d/.test(l)) chaine=l.replace(/\s+/g,''); });
   let calcOk=false;
@@ -45961,7 +45963,9 @@ const LBE_SIG=/sigma|σ|[ée]cart/i;
    E le résultat erroné) ne se juge pas : il est ôté, la suite de la chaîne se juge ---- */
 function lbeSansInconnu(t, q){
   const L=lbtCtx(q).L;
-  return String(t||'').replace(/P\s*\(\s*([A-Za-z])\s*\)\s*=/g, function(z, l){ return L.indexOf(l.toUpperCase())>=0 ? z : ''; }).trim();
+  /* en tête de ligne, il devient « = » : « P(E) = … » répété à chaque ligne continue la chaîne
+     de la ligne d'avant (sans quoi chaque ligne, seule, n'était plus une égalité) */
+  return String(t||'').trim().replace(/P\s*\(\s*([A-Za-z])\s*\)\s*=/g, function(z, l, i){ return L.indexOf(l.toUpperCase())>=0 ? z : (i===0 ? '=' : ''); }).trim();
 }
 function lbeLignesA(key){ return lbuLignes(key).map(function(x){ return {L:x.L, lx:x.lx, t:x.t ? lbeSansInconnu(x.t, test.questions[test.idx]) : ''}; }); }
 function lbeTexteA(key){ return lbeLignesA(key).map(function(x){ return x.t; }).filter(Boolean); }
