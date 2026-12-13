@@ -1911,7 +1911,7 @@ seul (« (1 − p)ⁿ » seul n'est pas la réponse, et la page le dit sous la c
 **Contrôle** (banc principal) : « loi binomiale, partie B : … » — éprouvé sur
 l'ancien juge : il y rougit (les cinq chaînes de la capture refusées).
 
-## 6.4.7 — le premier membre répété à chaque ligne (v637, décembre 2026)
+## 6.4.7 — le premier membre répété à chaque ligne (v638, décembre 2026)
 
 **Les captures de Turquet** : deux copies justes refusées. A 2. b) : « P(E) =
 P(M ∩ T̄) + P(M̄ ∩ T) », « P(E) = 0,15 × 0,15 + 0,85 × 0,20 », « P(E) = 0,0225 +
