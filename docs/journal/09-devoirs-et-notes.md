@@ -2690,3 +2690,33 @@ Ce qu'aucun banc ne voit : la justesse des points rendus par le vrai modèle sur
 une vraie copie, et la fonction redéployée (`supabase/LISEZMOI.md`) — avant le
 redéploiement, la relecture d'un devoir entier de plus de huit pages est
 refusée, et la note dit qu'elle n'est pas encore installée.
+
+**Puis la relecture d'une copie a donné des INDICES — pour corriger une
+erreur, et pour finir une question.** Demande de Turquet (décembre 2026,
+Terminale v631) : « dans les devoirs maison papier, quand un élève rend une
+photo ou un fichier qui est évalué, donner des indices s'il y a des erreurs
+ou si l'exercice n'est pas fini ». Deux champs nouveaux dans le JSON de
+`COPIE_SYS` :
+* `indice` sur chaque remarque — ce qu'il faut faire pour corriger : l'étape
+  du modèle du site ou de la correction de référence à reprendre, la règle à
+  appliquer, la vérification à faire ; jamais la valeur attendue ni la ligne
+  corrigée. La page l'écrit sous le commentaire, sur fond ambre
+  (`.dmcp-indice`, « 💡 Indice : »).
+* `a_finir` — chaque question NON TRAITÉE ou INACHEVÉE (le résultat demandé
+  pas atteint, une partie demandée absente ; jamais une phrase de conclusion
+  manquante), avec un indice pour la commencer ou la continuer à partir de ce
+  que l'élève a écrit, selon la méthode du modèle. La page les range dans un
+  encadré à part, « 💡 Pour finir ton devoir » (`.dmcp-finir`).
+Les oublis ne sont donc plus des remarques rouges (le 13 décembre, Turquet
+avait demandé de ne plus « mettre les oublis dans les commentaires ») : la
+consigne les envoie dans `a_finir`. La fonction accepte encore le type
+« oubli » (une relecture rangée dans l'IndexedDB avant ce jour se remontre
+telle quelle) ; une entrée de `a_finir` sans indice tombe, vingt au plus
+(`COPIE_A_FINIR_MAX`). Le journal de la fonction garde les indices.
+*Bancs* : `tests/fonction-ia.js` (la consigne demande `indice` et `a_finir`,
+l'indice de chaque remarque rendu, une entrée vide ou qui n'est pas un objet
+écartée) ; banc navigateur, « 6 sexies ter bis » (l'indice sous la remarque,
+la question à finir avec le sien, un indice vide jamais affiché).
+Ce qu'aucun banc ne voit : la qualité des indices du vrai modèle, et la
+fonction redéployée — avant, la relecture marche comme avant, sans indice ni
+« Pour finir ».
