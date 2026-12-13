@@ -8414,7 +8414,7 @@ chaque liste sous son programme, l'indice en bas, le départ rouge et non
 verrouillé, le modèle non exécuté refusé, exécuté compté, « Voir mes
 résultats ») ; « Voir la correction » ; le soutien ; et CPython sur dix-neuf
 exécutions (départs et modèles, tirages et réponses fixés).
-### Puis le 6.9.1 a gagné deux questions à écrire : 10 essais, puis entre 1 et 1000 (décembre 2026, v833)
+### Puis le 6.9.1 a gagné deux questions à écrire : 10 essais, puis entre 1 et 1000 (décembre 2026, v835)
 
 **La demande.** Turquet : « dans le 6.9.1, comme deuxième question,
 demander à l'élève de modifier le programme pour pouvoir avoir 10 chances de
@@ -8442,7 +8442,7 @@ l'intervalle en deux : 2¹⁰ = 1024).
 son mot et sa ligne rouge), les deux modèles comparés à CPython. Le parcours
 de bout en bout testait la mauvaise réponse sur la question d'indice 1, qui
 était une liste ; c'est maintenant la première liste de chaque jeu, quel que
-soit son rang. Un brouillon de pause d'avant v833 range ses questions par
+soit son rang. Un brouillon de pause d’avant v835 range ses questions par
 indice : repris, il tomberait une ou deux questions plus loin — accepté, la
 pause d'un jeu en cours est rare et l'élève peut recommencer.
 
