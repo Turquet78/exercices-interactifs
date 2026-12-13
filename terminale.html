@@ -17454,7 +17454,7 @@ function afqGen(){
   }
   return {ptsp:[-1,-2,-3,0,1,2,3], perm:AFQ_KINDS.slice(), gard:0, dec:1};
 }
-function afqBuildQuestions(){ const qs=[]; for(let i=0;i<4;i++) qs.push(afqGen()); return qs; }
+function afqBuildQuestions(){ return distinctes(4, afqGen); }   /* distinctes : deux fois la même courbe de f′ dans une séance (contrôle universel, décembre 2026) */
 /* Un tableau de variations STATIQUE, dessiné comme celui du 5.2 (mêmes
    classes vt-*), en plus petit : c'est une proposition à lire, pas à remplir. */
 function afqTableHTML(t){
