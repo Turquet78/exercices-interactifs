@@ -2757,7 +2757,7 @@ l'indice qui la commence. Le bilan n'en parle pas.
 
 
 **Puis un bouton « Indice » à côté de chaque question de l'énoncé complet —
-et aucun dans le PDF** (Terminale v635, décembre 2026). Turquet : « quand on
+et aucun dans le PDF** (Terminale v636, décembre 2026). Turquet : « quand on
 affiche l'énoncé complet du devoir maison au début, mettre un bouton indice à
 côté de chaque question pour aider l'élève à démarrer ; quand on donne le PDF,
 on ne mettra pas ces boutons ». `dmtPoserIndices()` pose, sous le numéro de
