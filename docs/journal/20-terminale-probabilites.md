@@ -1898,3 +1898,22 @@ reconnaît « E » comme dernier mot du premier membre (« donc E = … »).
 suivi de sa phrase est juste, la formule fausse ne l'est pas » — éprouvé sur
 l'ancienne page : il y rougit (quatre formules refusées, la ligne de la capture
 aussi).
+
+**La remarque d'une feuille se tait à la première frappe (décembre 2026).**
+Signalé par Turquet au 6.4.2, question e : « E = 120 × 0,05 = 6 » écrit, juste,
+et dessous « Il manque une précision — une étape de ton calcul ne donne pas
+E ». Plus tard, la même ligne est passée. Aucun caractère caché : la remarque
+se pose quand l'élève QUITTE la feuille (`lbrRemarquer`, au `focusout`) ou
+vérifie, et rien ne l'effaçait quand il revenait corriger. Elle jugeait donc
+la ligne d'AVANT. La preuve se lisait sur la capture : la feuille n'avait pas
+de phrase, et le juge de la feuille telle quelle aurait ajouté « interprète le
+résultat par une phrase ». Le message ne pouvait pas venir de ce qui était
+écrit. Désormais, `input` sur la feuille vide sa remarque (`lbrCreerFeuilles`,
+donc 6.4.2, 6.4.6, 6.4.7, et les feuilles de l'arbre, `abrSheet-…`) ; elle
+revient, juste, au départ de la feuille ou à la vérification. Même principe
+que la case rouge qui perd son rouge à la première frappe. Éprouvé dans
+Chromium : « E = 100 × 0,5 = 50 », remarque posée, l'élève corrige sans
+quitter la feuille : la remarque est vide (avant : la même, sous la ligne
+corrigée). Les juges eux-mêmes ont été essayés sur les écritures possibles de
+la ligne (`0{,}05`, `\,`, `\placeholder{}`, `\mathrm{6}`, espaces, phrase à la
+suite) : tous disent juste.
