@@ -4031,11 +4031,41 @@ if(require.main === module) (async () => {
         !!DE.horsPapier && /Pas sur ce papier/.test(env.manque) && apres.indexOf(DE.horsPapier) < 0, JSON.stringify({ manque: env.manque }));
       verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, les points de chaque photo et la note globale sur 20 annoncés',
         env.copie && /16 pages au plus/.test(env.note) && /points de chaque photo/.test(env.note) && /note globale sur 20/.test(env.note), env.note.slice(0, 400));
+      /* UN BOUTON « INDICE » À CÔTÉ DE CHAQUE QUESTION de l'énoncé complet — et
+         aucun dans le PDF, ni dans l'énoncé que relit l'IA */
+      const ind = await s.page.evaluate(async () => {
+        const qs = [...document.querySelectorAll('#dmeCorps > .dme-q')];
+        const r = { q: qs.length, avec: qs.filter(q => q.querySelector(':scope > .dmt-ind .dmt-ind-btn')).length,
+          pdf: dmePdfCorpsEcran(), enonce: dmcpEnonceTexte(), ecranGarde: document.querySelectorAll('#dmeCorps .dmt-ind').length };
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom, o){
+          if(o && o.body && o.body.action === 'conseil' && /indice pour démarrer/.test(o.body.contexte || '')){ window.__indiceCorps = o.body; return Promise.resolve({ data: { feedback: 'Commence par isoler \\(x\\).' }, error: null }); }
+          return inv.apply(this, arguments);
+        };
+        const b = qs[0].querySelector('.dmt-ind-btn');
+        b.click();
+        const t0 = Date.now(); while(Date.now() - t0 < 8000 && !qs[0].querySelector('.dmt-ind-r[data-fait]')) await new Promise(z => setTimeout(z, 100));
+        const z = qs[0].querySelector('.dmt-ind-r');
+        r.repondu = !!(z && z.dataset.fait) && !z.hidden && /isoler/.test(z.textContent);
+        r.mission = String((window.__indiceCorps || {}).contexte || '');
+        r.ecran = (document.querySelector('.screen.on') || {}).id;
+        b.click(); r.masque = z.hidden;
+        sb.functions.invoke = inv;
+        return r;
+      });
+      verifier('l\'énoncé complet du devoir porte un bouton « Indice » à côté de chaque question',
+        ind.q > 1 && ind.avec === ind.q, JSON.stringify({ q: ind.q, avec: ind.avec }));
+      verifier('le PDF de l\'énoncé et l\'énoncé relu par l\'IA n\'ont aucun bouton « Indice », l\'écran les garde',
+        ind.pdf.indexOf('dmt-ind') < 0 && !/Indice/.test(ind.pdf) && !/Indice/.test(ind.enonce) && ind.ecranGarde === ind.q && /EXERCICE 1/.test(ind.enonce),
+        JSON.stringify({ pdf: ind.pdf.length, enonce: ind.enonce.slice(0, 120), ecranGarde: ind.ecranGarde }));
+      verifier('un clic sur « Indice » demande à l\'IA comment démarrer CETTE question, avec les aides du site, sans le résultat — l\'indice s\'affiche sous le bouton, puis se masque, l\'élève reste sur l\'énoncé',
+        ind.repondu && ind.masque && ind.ecran === 'scr-dmenonce' && /l’exercice 1 .*la question 1\b/.test(ind.mission) && /Énoncé de cette question : « .{10,}/.test(ind.mission) && ind.mission.indexOf(DE.aide) >= 0 && /JAMAIS le résultat/.test(ind.mission),
+        JSON.stringify({ repondu: ind.repondu, masque: ind.masque, ecran: ind.ecran, mission: ind.mission.slice(0, 300) }));
       /* l'exercice ouvert par sa carte retrouve le MÊME énoncé, sans nouvel envoi */
       const carteEx = await s.page.evaluate(async ex => {
         const bloc = [...document.querySelectorAll('#dmeCorps > *')];
         const i = bloc.findIndex(e => e.classList.contains('dmt-titre')), j = bloc.findIndex((e, k) => k > i && e.classList.contains('dmt-titre'));
-        const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => e.textContent).join('');
+        const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => { const c = e.cloneNode(true); c.querySelectorAll('.dmt-ind').forEach(x => x.remove()); return c.textContent; }).join('');
         dmeRetour();
         await dmePapierOuvrir('dm-tout', ex);
         const r = { ok: (document.querySelector('#dmeActions .dme-ok') || {}).textContent || '', meme: document.getElementById('dmeCorps').textContent === texteTout };
@@ -4065,7 +4095,9 @@ if(require.main === module) (async () => {
             /* les points PAGE PAR PAGE : l'exercice 1 sur la photo 1, le bonus sur la photo 2 */
             return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }],
               points: [{ page: 1, exercice: '1', points: 7 }, { page: 2, exercice: '2', points: 4.5 }], remarques: [
-              { page: 2, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: 'Ex. 2 — 1', cite: '−10', suites: [{ x: 400, y: 600, l: 100, h: 60 }], commentaire: 'Revois l’étape où l’on change de membre.' }] }, error: null });
+              { page: 2, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: 'Ex. 2 — 1', cite: '−10', suites: [{ x: 400, y: 600, l: 100, h: 60 }], commentaire: 'Revois l’étape où l’on change de membre.' }],
+              copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = [[R1]]−9[[/R1]]', 'x = [[O1]]−9/4[[/O1]]'] },
+                      { exercice: '2', question: '1.a', lignes: ['u<sub>0</sub> = 3 [[R7]]sans fin'] }] }, error: null });
           }
           return inv.apply(this, arguments);
         };
@@ -4092,6 +4124,32 @@ if(require.main === module) (async () => {
       verifier('les points de chaque PHOTO puis la note GLOBALE, CALCULÉS par la page comme la note du devoir (photo 1 : 7/10 → 14 points ; photo 2 : un bonus à 4,5/10 → 0,9 point ; 7,45/10 → 15/20), et l\'historique',
         /Note globale : 15 \/ 20/.test(rel.note) && rel.detail.length === 2 && /Photo 1 : 14 points/.test(rel.detail[0]) && /Photo 2 : 0,9 point\b/.test(rel.detail[1]) && /\b15 \/ 20/.test(rel.hist),
         JSON.stringify({ note: rel.note, detail: rel.detail, hist: rel.hist, etat: rel.etat }));
+      /* LES RÉPONSES RECOPIÉES EN UN SEUL DOCUMENT : exercice et question en
+         tête de chaque réponse, l'erreur en rouge avec son numéro et son
+         commentaire, la conséquence en orange ; le texte de l'élève échappé ;
+         le document s'ouvre en PDF, sans son bouton */
+      const doc = await s.page.evaluate(async () => {
+        const D = document.getElementById('dmcpDoc'); if(!D) return { la: false };
+        const r = { la: true, tetes: [...D.querySelectorAll('.dmcp-doc-qn')].map(e => e.textContent),
+          rouge: [...D.querySelectorAll('.dmcp-t-r')].map(e => [e.textContent, getComputedStyle(e).color]),
+          orange: [...D.querySelectorAll('.dmcp-t-o')].map(e => [e.textContent, getComputedStyle(e).color]),
+          com: [...D.querySelectorAll('.dmcp-doc-com')].map(e => e.textContent), balise: /\[\[/.test(D.textContent),
+          brut: /<sub>/.test(D.textContent) && !D.querySelector('.dmcp-doc-l sub') };
+        const f = window.dmePdfFabriquer, t = window.dmeTelecharger, o = window.dmeOuvrirOnglet;
+        window.dmePdfFabriquer = async (corps, titre) => { window.__docPdf = { corps, titre }; return new Blob(['%PDF']); };
+        window.dmeTelecharger = () => { window.__docTele = true; }; window.dmeOuvrirOnglet = () => null;
+        await dmcpDocPdf();
+        window.dmePdfFabriquer = f; window.dmeTelecharger = t; window.dmeOuvrirOnglet = o;
+        const P = window.__docPdf || {};
+        r.pdf = !!window.__docTele && /dmcp-t-r/.test(P.corps || '') && /dmcp-t-o/.test(P.corps || '') && !/dmcpDocPdfBtn/.test(P.corps || '') && /Mes réponses relues/.test(P.titre || '');
+        return r;
+      });
+      verifier('les réponses de l\'élève sont recopiées en un seul document : « Exercice k — Question n » en tête de chacune, l\'erreur en rouge avec son numéro et son commentaire, la conséquence en orange, son écriture affichée telle quelle — et le document s\'ouvre en PDF',
+        doc.la && doc.tetes.join('|') === 'Exercice 1 — Question 1|Exercice 2 — Question 1.a'
+          && doc.rouge.length === 1 && doc.rouge[0][0] === '−91' && /rgb\(208, 2, 27\)/.test(doc.rouge[0][1])
+          && doc.orange.length === 1 && doc.orange[0][0] === '−9/4' && /rgb\(194, 94, 0\)/.test(doc.orange[0][1])
+          && doc.com.length === 1 && /change de membre/.test(doc.com[0]) && !doc.balise && doc.brut && doc.pdf,
+        JSON.stringify(doc));
       verifier('l\'erreur est marquée en rouge et ses conséquences en orange, sur la page dite, et l\'élève reste sur son écran, sans voile',
         rel.pnum === 'dmcpPage2' && rel.rouge && rel.orange && rel.ecran === 'scr-dmenonce' && !rel.voile, JSON.stringify(rel));
       const resultatsApres = await s.page.evaluate(async () => { const { data } = await sb.from('resultats').select('*').eq('eleve_id', currentEleve.id); return (data || []).length; });
