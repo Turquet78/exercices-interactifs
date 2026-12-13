@@ -8479,6 +8479,26 @@ les programmes plats. La liste en lecture colore `break` en mot-clé. Le banc
 compare à CPython les deux modèles et un programme où un `break` sort d'un
 `for` imbriqué dans un `while True`.
 
+### Puis le break est venu dès le programme de départ (décembre 2026, v838)
+
+**La demande.** Turquet : « en seconde dans le 6.9.1 rajouter un break quand
+on gagne », précisé « dès le programme de départ ». `PJM_PROG1` porte
+`break` sous `print("Gagné !")` ; les modèles des questions 2 et 3 en
+découlent (`.replace`) et l'ont aussi. La question 7 (« ajouter break »,
+`PJM_MODELE_BREAK`, `pjmDiagBreak`) n'avait plus d'objet : retirée.
+L'exercice a sept questions ; la partie 2 devient « Compter les essais »
+(`essai + 1`, sur `PJM_MODELE_MILLE`).
+
+**Le juge** : `pjmDiagDix` et `pjmDiagMille` passent `arret` à `pjmFor` — une
+partie trouvée doit s'arrêter à la proposition qui trouve (un break retiré se
+nomme : « garde la ligne break »). Le message « s'arrête … avant qu'on ait
+trouvé » ne part plus que si un `break` est décalé comme le premier `if`, ou
+moins (`brkHaut`) : avec `arret`, `range(9)` ou `range(3)` le déclenchaient à
+tort. La liste « Que fait la ligne for essai in range(3): ? » perd le piège
+« jusqu'à ce que l'on trouve le nombre », devenu à moitié vrai, pour « 4 fois,
+de 0 à 3 ». Un brouillon de pause d'avant v838 rangé sur la question 7 ou 8
+tombe une question plus loin — accepté, comme en v835.
+
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 
 **La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une

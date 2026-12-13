@@ -37111,7 +37111,7 @@ function pythonJeux(w, P){
     justes: [
       ['pjmDiagDix', 'PJM_MODELE_DIX', ['Tu as 10 essais.', 'Tu as dix essais, 10 en tout.', 'Devine-le.']],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['nombre = randint(1, 1000)', 'nombre=randint(1,1000)']],
-      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        print("Gagné !")' + NL + '        break', '        print("Gagné !")' + NL + '        break' + NL + '        print("Jamais affiché")']],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['        break', '        break' + NL + '        print("Jamais affiché")']],
       ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['print("Gagné ! Tu as trouvé en", essai + 1, "essais")', 'print("Gagné !")' + NL + '        print("Tu as trouvé en", essai + 1, "essais")']],
       ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['print("Gagné ! Tu as trouvé en", essai + 1, "essais")', 'essais = essai + 1' + NL + '        print("Gagné en", essais, "essais")']],
       ['pjfDiagOr', 'PJF_MODELE2', ['(joueur == 1 and ordi == 3) or (joueur == 2 and ordi == 1) or (joueur == 3 and ordi == 2)', 'joueur == 1 and ordi == 3 or joueur == 2 and ordi == 1 or joueur == 3 and ordi == 2']],
@@ -37132,9 +37132,9 @@ function pythonJeux(w, P){
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['entre 1 et 1000.', 'entre 1 et 100.'], 'un nombre entre 1 et 100', [3]],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['randint(1, 1000)', 'randint(0, 1000)'], 'entre 1 et 1000', [2]],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['range(10)', 'range(3)'], 'que 3 essais', [4]],
-      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        break', '    break'], 'avant qu’on ait trouvé', [12]],
-      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        print("Gagné !")' + NL + '        break', '        break' + NL + '        print("Gagné !")'], 'afficher « Gagné ! »', [10]],
-      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['randint(1, 1000)', 'randint(1, 100)'], 'remplace randint(1, 100)', [2]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['        break', '    break'], 'avant qu’on ait trouvé', [12]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['        print("Gagné !")' + NL + '        break', '        break' + NL + '        print("Gagné !")'], 'afficher « Gagné ! »', [10]],
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['        break' + NL, ''], 'continue à poser des questions', [10, 11]],
       ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['essai + 1', 'essai'], 'il en manque un', [11]],
       ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['essai + 1', 'essai + 2'], 'un de trop', [11]],
       ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['        break', '    break'], 'avant qu’on ait trouvé', [12]],
@@ -37252,7 +37252,7 @@ function pythonJeux(w, P){
   }
   const paires = evaluer(w, `JSON.stringify((function(){
     const res=[], un=Array(40).fill(1), deux=Array(40).fill(2);
-    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE_BREAK,[250],["500","250"]],[PJM_MODELE_ESSAIS,[700],["500","750","625","687","718","703","695","699","701","700"]],[PJM_MODELE_ESSAIS,[637],["500","750","625","637"]],
+    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE_MILLE,[250],["500","250"]],[PJM_MODELE_ESSAIS,[700],["500","750","625","687","718","703","695","699","701","700"]],[PJM_MODELE_ESSAIS,[637],["500","750","625","637"]],
      ["k = 0\\nwhile True :\\n    k = k + 1\\n    for j in range(5):\\n        if j == k :\\n            break\\n        print(k, j)\\n    if k >= 3 :\\n        break\\nprint('fin', k)",[],[]],
      [PJF_PROG,[2],["3"]],[PJF_MODELE1,[2],["3"]],[PJF_MODELE2,[1],["2"]],[PJF_MODELE2,[3],["3"]],
      [PJD_PROG1,PJD_H,[]],[PJD_MODELE,PJD_H,[]],[PJD_PROG2,PJD_H.map(function(v,i){ return 1+(v+i)%8; }),[]],
