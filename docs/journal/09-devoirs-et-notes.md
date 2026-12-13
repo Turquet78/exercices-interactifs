@@ -2755,3 +2755,15 @@ son indice ; les questions non traitées ou inachevées ne sont jamais des
 remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
+
+**Puis « ?devoir=15 » dans l'adresse a mené tout droit au devoir à la maison
+n°15 (Terminale v636, demande de Turquet, décembre 2026 : « un code flash pour
+arriver directement dans le devoir maison n°15 »).** Comme « ?page=themes » :
+l'élève choisit son prénom et tape son code, puis `ouvrirEspaceSuite()` ouvre
+le devoir (`devoirDuLien()`, `ouvrirDevoirDuLien()`), UNE fois par ouverture
+(`pageDuLienFaite`). Seul un devoir de la famille « dm », actif, non archivé et
+à exercices s'ouvre ; un numéro masqué, archivé ou inconnu mène à la liste des
+devoirs — jamais à un devoir que la liste ne montrerait pas. Banc navigateur :
+« « ?devoir=15 » dans l'adresse mène… » (le n°15 actif s'ouvre, masqué → la
+liste), sur une liste de devoirs posée par le banc. La Seconde et la Première
+ne l'ont pas.
