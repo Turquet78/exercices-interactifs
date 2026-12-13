@@ -5751,7 +5751,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=634;
+const APP_VERSION=635;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38754,7 +38754,7 @@ function aplJuger(q){
     else if(c.t==='calc') r=lbiJugeCalc(raw, c.v, c.nom, {n:V.N, p:V.p});
     else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
     else if(c.t==='compte') r=lbiJugeCompte(raw, {stem:c.stem});
-    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
+    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f, V.p);
     else if(c.t==='choix') r=raw ? {ok:raw===c.v} : {vide:true};
     else if(c.t==='rel'){ const s=lbiNorm(raw); r=s ? {ok:lbiRel(raw)===c.v} : {vide:true}; }
     else r={vide:true};
@@ -42320,11 +42320,21 @@ function lbiRel(raw){
 }
 function lbiEvt(rel, k){ return function(x){ return rel==='=' ? x===k : rel==='≤' ? x<=k : rel==='<' ? x<k : rel==='≥' ? x>=k : x>k; }; }
 function lbiMemeEvt(r1, k1, r2, k2, N){ const a=lbiEvt(r1,k1), b=lbiEvt(r2,k2); for(let x=0;x<=N;x++) if(a(x)!==b(x)) return false; return true; }
-/* une expression en n : juste si elle vaut f(n) pour plusieurs n (chaque membre d'une chaîne) */
-function lbiJugeExpr(raw, f){
-  if(!lbiNorm(raw)) return {vide:true};
-  const M=lbiMembres(raw);
-  return {ok:M.every(function(m){ return [1,2,3,7,12].every(function(n){ const v=lbiEval(m,{n:n}); return !isNaN(v) && lbiEgal(v,f(n)); }); })};
+/* une expression en n : juste si elle vaut f(n) pour plusieurs n (chaque membre d'une chaîne).
+   p (facultatif) : la chaîne peut passer par la formule (« (1 − p)ⁿ = 0,94ⁿ », q = 1 − p) et
+   par les probabilités qu'elle réécrit (« 1 − P(X = 0) = 1 − 0,94ⁿ » ; P(X = 0), P(X ≤ 0),
+   P(X < 1) valent (1 − p)ⁿ, P(X ≥ 1), P(X > 0) leur contraire) — capture de Turquet,
+   décembre 2026, 6.4.1 : ces chaînes justes étaient rouges. Le dernier maillon s'écrit
+   en n seul : c'est la réponse demandée. */
+function lbiJugeExpr(raw, f, p){
+  let s=lbiNorm(raw); if(!s) return {vide:true};
+  if(p!=null) s=s.replace(/P\(X(=0|≤0|<=0|<1)\)/g,'A').replace(/P\(X(≥1|>=1|>0)\)/g,'B');
+  const M=s.replace(/^[=≈]+/,'').split(/=|≈/);
+  const W=n=>p==null ? {n:n} : {n:n, p:p, q:1-p, A:Math.pow(1-p,n), B:1-Math.pow(1-p,n)};
+  const juste=M.length>0 && M.every(function(m){ return m!=='' && [1,2,3,7,12].every(function(n){ const v=lbiEval(m,W(n)); return !isNaN(v) && lbiEgal(v,f(n)); }); });
+  if(!juste) return {ok:false};
+  if(/[pqAB]/.test(M[M.length-1])) return {ok:false, rem:'Termine par l’expression en fonction de n seul : remplace '+(/[AB]/.test(M[M.length-1])?'la probabilité':'p')+' par sa valeur.'};
+  return {ok:true};
 }
 /* ---- les cases : {id, t (le juge), v, …, tex (correction MathLive), txt (correction en clair)} ---- */
 function lbiTex(x){ return mlTexN(lbiNb(x)); }
@@ -42383,7 +42393,7 @@ function lbiJuger(q, pre){
     else if(c.t==='mot') r=lbiJugeMot(raw, c.re, c.mots);
     else if(c.t==='compte') r=lbiJugeCompte(raw, C);
     else if(c.t==='interp') r=lbiJugeInterp(raw, q);
-    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f);
+    else if(c.t==='expr') r=lbiJugeExpr(raw, c.f, q.pc/100);
     else if(c.t==='choix'){ r=raw ? {ok:raw===c.v} : {vide:true}; }
     else if(c.t==='rel'){ const s=lbiNorm(raw); r=s ? {ok:lbiRel(raw)===c.v} : {vide:true}; }
     else r={vide:true};
