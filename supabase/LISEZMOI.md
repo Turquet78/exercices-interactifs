@@ -1204,7 +1204,7 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > papier : seize pages, les modèles du site et un barème ; le fichier déployé
 > porte `COPIE_NOTE_SYS` et `const COPIE_PAGES_MAX = 16`.
 >
-> **v629 (13 décembre 2026) : redéployez encore.** Plus aucun oubli commenté,
+> **v630 (13 décembre 2026) : redéployez encore.** Plus aucun oubli commenté,
 > rien sur une ligne qui ne sert pas à la résolution, les points photo par
 > photo et la note globale : le fichier déployé porte `pointsPages`. Avant le
 > redéploiement, la page dit que la note n'est pas encore calculée par le

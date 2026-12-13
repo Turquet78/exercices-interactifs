@@ -2692,7 +2692,7 @@ redéploiement, la relecture d'un devoir entier de plus de huit pages est
 refusée, et la note dit qu'elle n'est pas encore installée.
 
 **Puis la relecture a cessé de commenter les OUBLIS et les lignes qui ne
-servent pas, et la note s'est donnée PHOTO PAR PHOTO** (Terminale v629,
+servent pas, et la note s'est donnée PHOTO PAR PHOTO** (Terminale v630,
 Turquet, décembre 2026, après le premier essai réel : « ne pas mettre les
 oublis dans les commentaires, donner le nombre de points de la photo et la
 note globale pour l'instant ; ne pas faire de commentaire sur une ligne qui
