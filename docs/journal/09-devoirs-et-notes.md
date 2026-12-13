@@ -2755,3 +2755,60 @@ son indice ; les questions non traitées ou inachevées ne sont jamais des
 remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
+
+**Puis le PDF du DM n°15 n'a montré que la phrase d'accroche de ses deux
+exercices — et ce n'étaient pas ces exercices qui étaient en cause, mais la
+photo** (v635, signalé par Turquet, décembre 2026 : « quand tu affiches au
+début il n'y a que les titres des deux exercices, puis le PDF n'a qu'une toute
+petite partie des énoncés, avec des commentaires du site »). Le DM portait le
+9.1.10 (bac, ln x / x, rédigé) et le 6.4.7 (le devoir « loi conditionnelle et
+binomiale », rédigé) : deux exercices d'UN écran, toutes leurs questions dans
+un seul formulaire, une feuille de rédaction après chacune. Mesuré sur la
+photo (`dmEnonceHTML`) : 371 caractères sur 4 872 pour le 9.1.10, 935 sur
+4 912 pour le 6.4.7. Quatre causes, toutes dans la photo, aucune dans les
+exercices :
+
+1. **Une feuille posée directement dans le formulaire remontait jusqu'à lui.**
+   `dmeLigneDe` cherche la « ligne » d'une case — le premier bloc au-dessus
+   d'elle — et la retire. La feuille `.dexp2-sheet` étant l'enfant direct du
+   `.tg-form`, sa ligne était le formulaire ENTIER : toutes les questions
+   partaient avec lui. Règle désormais : un bloc qui contient, hors de toute
+   case, une ligne qui pose une question (`DME_QUESTION`) n'est pas la ligne
+   de cette case — la case part seule. Et une feuille restée seule part sans
+   pointillé (un pointillé de sa taille imprimait une grande boîte blanche).
+2. **Les données d'un énoncé de probabilités ne posent pas de question**, et
+   `dmeResteDe` les prenait pour du guidage : « On note : M l'événement… »,
+   la liste des données, « Dans cette partie… On note X la variable
+   aléatoire… » disparaissaient — le papier demandait « Justifier que X suit
+   une loi binomiale » sans dire ce qu'est X. `.lbi-cons`, `.lbu-donnees`,
+   `.lbt-evts` sont gardés (toute la famille des probabilités rédigées : le
+   6.4.1, le 6.4.4 à 6.4.7 y gagnent leurs « Partie B » et leurs données) ; et
+   « Partie A » SEUL compte comme une question (le titre `<h3>` d'une partie
+   tombait, `DME_QUESTION` exigeant du texte après lui).
+3. **Les consignes de l'écran passaient sur le papier** : « Rédige chaque
+   réponse ; au-dessus de chaque champ, le bouton 📱… » (dans l'énoncé du 9.1.7
+   au 9.1.10, désormais en `.aide-ecran`), « Construis l'arbre… Entrée ajoute
+   une ligne… » (`.lbi-mode`), « Le bouton ➕ sous un nœud… » (`.lbr-cons`),
+   « Construis ton tableau : … touche une case… » (`.lnw-instr`) rejoignent
+   `DME_AIDES`. Deux `.lnw-instr` du 9.1.10 sont des DONNÉES (« On admet que
+   f(x) = (a ln x + b)/x », « Dans toute la suite, f est définie sur
+   [1 ; +∞[… ») : ils portent `dme-garde`.
+4. **Le calque vide de l'arbre à construire** (410 px, aucune branche au
+   départ) s'imprimait comme une figure : un grand blanc sous « Représenter
+   les données à l'aide d'un arbre pondéré ». Un SVG sans tracé, dans un cadre
+   sans texte, part ; un arbre de fiche a ses étiquettes et reste.
+
+Et la PAGINATION du devoir entier laissait « Exercice 1 » seul sous l'en-tête
+(page 1 blanche), puis « Exercice 2 » seul en haut de page : le titre ne
+suivait sa question que si un tiers de page restait. Il part désormais avec
+une question qui irait entière à la page suivante, et, posé sous l'en-tête
+seul ou en haut d'une page neuve, il garde « seul » — la question qui le suit
+se réduit (jusqu'à 85 %) pour tenir avec lui. Le DM n°15 tient en deux pages,
+un exercice par page.
+
+Comparé, au même tirage (`Math.random` figé), sur dix exercices dont la
+photo avait bougé de plus de 5 % : sept identiques, trois qui gagnent leurs
+titres de parties et leurs données et perdent les consignes d'écran (6.4.1,
+6.4.2). Le PDF du DM n°15 a été fabriqué par `dmePdfFabriquer` et ses pages
+relues en image. Le tableau à compléter du programme Python (6.4.7, partie C)
+reste hors du papier, comme tout tableau à compléter (l'élève le dresse).
