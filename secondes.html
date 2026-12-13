@@ -1781,11 +1781,6 @@
   .pra-manque.bad{display:inline-block;color:#C62828;border:2px dashed #E53935;border-radius:4px;padding:0 4px;margin:0 2px;font-weight:700;line-height:1.2}
   .pra-conseil{margin:0 0 6px 1.9em;padding:4px 10px;background:#FFFBEA;border:1.5px solid #F0D98A;border-radius:8px;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;line-height:1.45;white-space:normal}
   .pra-compte{margin-left:12px;color:var(--ink-soft);font-size:.95rem}
-  .pra-banque{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
-  .pra-ligne-prop{font:inherit;cursor:pointer;background:#F4F7FF;border:1.5px solid #B9C8EE;border-radius:8px;padding:4px 10px;text-align:left}
-  .pra-ligne-prop:hover:not(:disabled){background:#E6EDFF;border-color:#7C96D8}
-  .pra-ligne-prop:disabled{cursor:default;opacity:.6}
-  .pra-ligne-prop code{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:1.05rem;white-space:pre}
   /* {python-calcul-mental} (6.7.14) : l'indice, les lignes de la question surlignées, la fiche de synthèse */
   .pcm-ind-row{display:flex;justify-content:flex-start;margin:10px 0 4px}
   .pyn-titre.pcm-question{margin-top:14px}
@@ -11706,7 +11701,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=835;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=836;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -55675,7 +55670,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') pcmSynFer
    Le compte des exécutions (q.n) est rangé dans la question : il survit à la
    pause, et il repart de 0 dès que le programme change.
 
-   LES JUGES EXÉCUTENT la copie (praDiag50, praDiagN2) et lisent les tirages
+   LES JUGES EXÉCUTENT la copie (praDiag50, praDiagFor) et lisent les tirages
    (r.alea : leurs bornes) et ce qui s'affiche — une copie écrite autrement
    (des espaces en moins, un texte dans le print) passe.
 
@@ -55704,16 +55699,57 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') pcmSynFer
    affichées, « le premier nombre est … » puis « le deuxième nombre est … »
    (accents, majuscules et 4 fautes permis). Chaque programme modifié part de
    celui de la question d'avant (PRA_DEPUIS), celui de l'élève s'il était
-   juste. */
+   juste.
+
+   PUIS (Turquet, décembre 2026, v836) : « dans la question 4 donner le
+   programme entier avec des cases à compléter comme dans 6.7.16 ». Les
+   lignes proposées et la copie libre du n2 (PRA_BANQUE, praDiagN2) sont
+   parties : le programme entier est donné (PRA_N2), ses cinq trous en
+   LISTES, le geste et la correction de {python-calcul-trous} — une liste
+   fausse rougit seule avec son indice, rien n'est verrouillé ; juste, il
+   doit avoir été exécuté une fois tel qu'il est ; « Voir la correction »
+   abandonne, compté faux. */
 const PRA_PROG1='from random import randint\nnombre1 = randint(1, 9)\nprint(nombre1)';
 const PRA_MODELE_50=PRA_PROG1.replace('randint(1, 9)', 'randint(50, 59)');
 /* les deux phrases que le programme de la question 4 affiche (demande de Turquet) */
 const PRA_PH1='le premier nombre est', PRA_PH2='le deuxième nombre est';
 const PRA_PRINT1='print("'+PRA_PH1+'", nombre1)', PRA_PRINT2='print("'+PRA_PH2+'", nombre2)';
 const PRA_MODELE_N2='from random import randint\nnombre1 = randint(50, 59)\n'+PRA_PRINT1+'\nnombre2 = randint(10, 20)\n'+PRA_PRINT2;
-/* les lignes proposées à la question 4 : trois justes, cinq leurres faits des erreurs attendues */
-const PRA_BANQUE=['nombre2 = randint(10, 20)', PRA_PRINT1, PRA_PRINT2,
-  'nombre2 = randint(10 ; 20)', 'nombre2 = randint(11, 19)', 'print("'+PRA_PH2+' nombre2")', 'print("'+PRA_PH1+'", nombre2)', 'print(nombre2, "'+PRA_PH2+'")'];
+/* (le modèle de la question 4 : celui que donnent les bonnes options de PRA_N2 — le banc le vérifie) */
+/* La question 4 : le programme ENTIER, ses trous en listes, comme au 6.7.16
+   {python-calcul-trous} (demande de Turquet, décembre 2026, v836). La bonne
+   option est la première de chaque liste (o[0]), l'ordre est tiré avec la
+   question (q.opts.t) ; chaque piège a son indice (d). */
+const PRA_N2={
+  lignes:['from random import randint','nombre1 = randint(50, 59)',['print("'+PRA_PH1+'", ',0,')'],['nombre2 = ',1,'(',2,')'],['print(',3,', ',4,')']],
+  trous:[
+    {quoi:'ce que la ligne 3 affiche après la phrase', o:['nombre1','"nombre1"','nombre2'],
+     d:{'"nombre1"':'Ligne 3 : entre guillemets, nombre1 est un texte — le programme afficherait le MOT « nombre1 », pas le nombre tiré.', 'nombre2':'Ligne 3 : c’est la phrase du PREMIER nombre ; et nombre2 n’existe pas encore à la ligne 3.'},
+     aide:'Ligne 3 : après la phrase « '+PRA_PH1+' », le programme affiche le nombre rangé dans nombre1 — sans guillemets, pour afficher sa valeur.'},
+    {quoi:'la fonction qui tire nombre2 au hasard', o:['randint','input','print'],
+     d:{'input':'Ligne 4 : input demande à l’utilisateur de taper quelque chose ; pour tirer un nombre au hasard, c’est randint.', 'print':'Ligne 4 : print affiche, il ne tire rien au hasard — c’est randint.'},
+     aide:'Ligne 4 : regarde la ligne 2 : quelle fonction tire nombre1 au hasard ?'},
+    {quoi:'les deux bornes du tirage de nombre2', o:['10, 20','10 ; 20','11, 19','10, 21'],
+     d:{'10 ; 20':'Ligne 4 : en Python, les deux nombres de randint se séparent par une virgule, pas par un point-virgule.', '11, 19':'Ligne 4 : randint(11, 19) ne tire jamais 10 ni 20 ; les deux bornes de randint sont comprises, il faut randint(10, 20).', '10, 21':'Ligne 4 : avec 21, randint pourrait tirer 21 — les deux bornes sont comprises, il faut randint(10, 20).'},
+     aide:'Ligne 4 : nombre2 est un nombre entre 10 et 20. randint(a, b) tire un entier de a à b, a et b compris, séparés par une virgule.'},
+    {quoi:'le texte affiché par la ligne 5', o:['"'+PRA_PH2+'"','"'+PRA_PH1+'"',PRA_PH2],
+     d:{['"'+PRA_PH1+'"']:'Ligne 5 : cette ligne affiche le DEUXIÈME nombre : sa phrase est « '+PRA_PH2+' ».', [PRA_PH2]:'Ligne 5 : un texte à afficher s’écrit entre guillemets ; sans eux, Python cherche des variables et s’arrête sur une erreur.'},
+     aide:'Ligne 5 : la phrase du deuxième nombre, écrite comme celle de la ligne 3 — entre guillemets.'},
+    {quoi:'ce que la ligne 5 affiche après la phrase', o:['nombre2','"nombre2"','nombre1'],
+     d:{'"nombre2"':'Ligne 5 : entre guillemets, nombre2 est un texte — le programme afficherait le MOT « nombre2 », pas le nombre tiré.', 'nombre1':'Ligne 5 : nombre1 est le premier nombre, déjà affiché ligne 3 ; ici, c’est le deuxième.'},
+     aide:'Ligne 5 : après la phrase « '+PRA_PH2+' », le programme affiche le nombre rangé dans nombre2 — sans guillemets.'}
+  ]};
+/* Le programme de la copie : chaque liste remplacée par l'option choisie ; une liste vide le rend inexécutable (null). */
+function praN2Prog(vals){
+  let vide=false;
+  const src=PRA_N2.lignes.map(function(L){ return typeof L==='string'?L:L.map(function(p){ if(typeof p!=='number') return p; if(!vals[p]) vide=true; return vals[p]||''; }).join(''); }).join('\n');
+  return vide?null:src;
+}
+function praN2Lire(q){ q.tr=PRA_N2.trous.map(function(t, i){ const el=$('pra-t'+i); return el?el.value:((q.tr||[])[i]||''); }); return q.tr; }
+function praN2Diag(q){
+  const j=PRA_N2.trous.map(function(t, i){ const v=(q.tr||[])[i]||''; return !v?{vide:true}:(v===t.o[0]?{ok:true}:{ok:false, dit:t.d[v]||('Ligne '+t.quoi+' : ce n’est pas le bon choix.')}); });
+  return {j:j, ok:j.every(function(x){ return x.ok; }), vide:j.every(function(x){ return x.vide; }), faux:j.filter(function(x){ return !x.ok && !x.vide; }).length};
+}
 /* la boucle for : toujours des nombres tirés au hasard (Turquet) */
 function praProgFor(N, lo, hi){ return 'from random import randint\nfor i in range('+N+'):\n    nombre1 = randint('+lo+', '+hi+')\n    print(nombre1)'; }
 const PRA_FOR={f5:{N:5, lo:1, hi:9}, f20:{N:20, lo:1, hi:9}, f100:{N:100, lo:1, hi:9}, f10:{N:10, lo:20, hi:30}};
@@ -55722,7 +55758,7 @@ const PRA_ORDRE=['x1','r','m50','n2','f5','rf','f20','f100','f10'];
 /* le nombre d'exécutions demandé avant « Vérifier » */
 const PRA_EXEC={x1:5, r:0, m50:5, n2:1, f5:1, rf:0, f20:1, f100:1, f10:1};
 /* chaque programme modifié part de celui de la question d'avant : celui de l'élève s'il était juste */
-const PRA_DEPUIS={n2:'m50', f100:'f20', f10:'f100'};
+const PRA_DEPUIS={f100:'f20', f10:'f100'};
 const PRA_LISTE={ lignes:[2], titre:'Que fait <code class="inline">randint(1, 9)</code> ?', aria:'ce que fait randint(1, 9)',
   choix:['Elle tire au hasard un nombre entier entre 1 et 9, 1 et 9 compris.',
     'Elle donne toujours le même nombre entre 1 et 9.',
@@ -55745,12 +55781,14 @@ const PRA_LISTES={r:PRA_LISTE, rf:PRA_LISTE_F};
 function praBuildQuestions(){
   return PRA_ORDRE.map(function(e){
     if(PRA_LISTES[e]){ const pieges=pcmMelange([1,2,3,4,5]).slice(0,3); return {e:e, perm:pcmMelange([0].concat(pieges)), choix:'', n:0, ok:null}; }
-    if(e==='n2') return {e:e, banque:pcmMelange(PRA_BANQUE.map(function(x,i){ return i; })), n:0, ok:null};
+    if(e==='n2') return {e:e, tr:PRA_N2.trous.map(function(){ return ''; }), opts:{t:PRA_N2.trous.map(function(t){ return pcmMelange(t.o.map(function(_, i){ return i; })); })}, n:0, ok:null};
     return {e:e, n:0, ok:null};
   });
 }
 function praCases(q){ return 1; }
-function praEditable(q){ return q.e==='m50' || q.e==='n2' || q.e==='f20' || q.e==='f100' || q.e==='f10'; }
+function praEditable(q){ return q.e==='m50' || q.e==='f20' || q.e==='f100' || q.e==='f10'; }
+/* la question 4 : le programme entier, ses trous en listes */
+function praTrous(q){ return q.e==='n2'; }
 
 /* ---- 1. Les juges : ils exécutent ---- */
 function praTirages(r, lo, hi){ return r.alea.filter(function(t){ return t.a===lo && t.b===hi; }); }
@@ -55783,37 +55821,6 @@ function praDiag50(src){
   if(!praAffiche(r, t.v)) return non('Ton programme doit afficher le nombre tiré : print(nombre1).');
   return {ok:true, vide:false, dits:[]};
 }
-/* La ligne affichée qui porte la phrase ph : rend son rang, et si elle montre la valeur v. */
-function praLigneDe(L, ph, v){
-  for(let k=0;k<L.length;k++){
-    const sans=L[k].t.replace(/nombre\s*\d/gi, ' ').replace(/-?\d+(?:\.\d+)?/g, ' ');
-    if(praTexteProche(sans, ph)) return {k:k, nb:L[k].nb.indexOf(String(v))>=0, mot:/nombre\s*\d/i.test(L[k].t)};
-  }
-  return null;
-}
-function praDiagN2(src, base){
-  src=String(src||'');
-  const d0=praDebut(src); if(d0) return d0;
-  const non=function(d){ return {ok:false, vide:false, dits:[d]}; };
-  if(base && pzMemeProgramme(src, base)) return non('Tu n’as encore rien ajouté : ton programme ne tire qu’un nombre.');
-  const x=praEssai(src);
-  if(x.err) return non(x.err.attente?'Ton programme ne doit rien demander à l’utilisateur : pas de input().':pyiTraduire(src, x.err, {}));
-  const r=x.r, t1=praTirages(r, 50, 59), t2=praTirages(r, 10, 20);
-  if(t1.length!==1) return non(t1.length?'Ton programme tire plusieurs nombres entre 50 et 59 : un seul, nombre1.':'nombre1 doit rester un nombre entre 50 et 59 : garde nombre1 = randint(50, 59).');
-  if(t2.length!==1) return non(t2.length?'Ton programme tire plusieurs nombres entre 10 et 20 : un seul, nombre2.':'Ton programme doit tirer un deuxième nombre, entre 10 et 20, avec randint.');
-  if(r.alea.length!==2) return non('Ton programme tire '+r.alea.length+' nombres au hasard : il en faut deux, nombre1 et nombre2.');
-  const n1=r.env.nombre1, n2=r.env.nombre2;
-  if(!n1 || n1.t!=='int' || n1.v!==t1[0].v) return non('Le nombre entre 50 et 59 doit rester rangé dans la variable nombre1.');
-  if(!n2 || n2.t!=='int' || n2.v!==t2[0].v) return non('Le nombre entre 10 et 20 doit être rangé dans la variable nombre2.');
-  const L=pzLignes(r), p1=praLigneDe(L, PRA_PH1, t1[0].v), p2=praLigneDe(L, PRA_PH2, t2[0].v);
-  if(!p1) return non(praAffiche(r, t1[0].v)?'nombre1 doit s’afficher après le texte « '+PRA_PH1+' » : '+PRA_PRINT1+'.':'Ton programme doit afficher « '+PRA_PH1+' » suivi de nombre1.');
-  if(!p1.nb) return non(p1.mot?'La ligne « '+PRA_PH1+' » affiche le MOT nombre1 : la variable s’écrit après la virgule, sans guillemets.':'La ligne « '+PRA_PH1+' » doit aussi afficher nombre1 : '+PRA_PRINT1+'.');
-  if(!p2) return non(praAffiche(r, t2[0].v)?'nombre2 doit s’afficher après le texte « '+PRA_PH2+' » : '+PRA_PRINT2+'.':'Ton programme doit afficher « '+PRA_PH2+' » suivi de nombre2.');
-  if(!p2.nb) return non(p2.mot?'La ligne « '+PRA_PH2+' » affiche le MOT nombre2 : la variable s’écrit après la virgule, sans guillemets.':'La ligne « '+PRA_PH2+' » doit aussi afficher nombre2 : '+PRA_PRINT2+'.');
-  if(p2.k<p1.k) return non('Le premier nombre doit s’afficher avant le deuxième.');
-  if(L.length>2) return non('Ton programme affiche '+L.length+' lignes : il n’en faut que deux, « '+PRA_PH1+' … » puis « '+PRA_PH2+' … ». Efface l’ancien print(nombre1).');
-  return {ok:true, vide:false, dits:[]};
-}
 /* la boucle : N nombres tirés entre lo et hi, chacun affiché, par un for */
 function praDiagFor(src, e, base){
   src=String(src||'');
@@ -55837,7 +55844,6 @@ function praDiagFor(src, e, base){
 }
 function praDiag(q, src){
   if(q.e==='m50') return praDiag50(src);
-  if(q.e==='n2') return praDiagN2(src, q.base);
   return praDiagFor(src, q.e, q.base);
 }
 
@@ -55897,16 +55903,7 @@ function praAttendus(q){
     if(!/range\s*\(\s*\d+\s*\)/.test(base)) return [praProgFor(c.N, c.lo, c.hi)];
     return [base.replace(/range\s*\(\s*\d+\s*\)/, 'range('+c.N+')').replace(/randint\s*\(\s*-?\d+\s*,\s*-?\d+\s*\)/g, 'randint('+c.lo+', '+c.hi+')')];
   }
-  /* n2 : le print de nombre1 prend sa phrase ; nombre2 et sa phrase s'ajoutent, dans les deux ordres */
-  const base=String(q.base||PRA_MODELE_50).replace(/\s+$/,'');
-  const tire=/random\.randint/.test(base)?'nombre2 = random.randint(10, 20)':'nombre2 = randint(10, 20)';
-  let L=base.split('\n');
-  const k=L.findIndex(function(l){ return /^\s*print\s*\(.*\bnombre1\b/.test(l); });
-  if(k>=0) L[k]=PRA_PRINT1; else L.push(PRA_PRINT1);
-  const kp=L.indexOf(PRA_PRINT1);
-  const a=L.concat([tire, PRA_PRINT2]).join('\n');
-  const b=L.slice(0,kp).concat([tire], L.slice(kp), [PRA_PRINT2]).join('\n');
-  return a===b?[a]:[a,b];
+  return [PRA_MODELE_50];
 }
 /* L'indice d'un mot faux, en trop ou manquant. */
 function praConseil(o, A, ligneA){
@@ -56034,12 +56031,12 @@ function praTitre(q){
   if(q.e==='x1') return 'Exécute ce programme <b>5 fois</b> et regarde le nombre affiché dans la console.';
   if(PRA_LISTES[q.e]) return PRA_LISTES[q.e].titre;
   if(q.e==='m50') return 'Modifie le programme pour qu’il affiche des nombres <b>entre 50 et 59</b>. Puis teste-le en l’exécutant <b>5 fois</b>, et vérifie.';
-  if(q.e==='n2') return 'Modifie le programme pour qu’il range aussi un <b>deuxième nombre, entre 10 et 20</b>, dans la variable <code class="inline">nombre2</code>, et qu’il affiche <b>« '+PRA_PH1+' … »</b> puis <b>« '+PRA_PH2+' … »</b>. Des lignes te sont proposées sous le programme : clique sur celles qui conviennent. Exécute-le <b>au moins une fois</b>, puis vérifie.';
+  if(q.e==='n2') return 'Complète le programme pour qu’il range aussi un <b>deuxième nombre, entre 10 et 20</b>, dans la variable <code class="inline">nombre2</code>, et qu’il affiche <b>« '+PRA_PH1+' … »</b> puis <b>« '+PRA_PH2+' … »</b> : choisis dans chaque liste. Exécute-le <b>au moins une fois</b>, puis vérifie.';
   if(q.e==='f5') return 'Ce programme utilise une <b>boucle for</b>. Exécute-le et compte les nombres affichés dans la console.';
   const c=PRA_FOR[q.e];
   return 'Modifie le programme pour qu’il affiche <b>'+c.N+' nombres au hasard entre '+c.lo+' et '+c.hi+'</b>. Exécute-le <b>au moins une fois</b>, puis vérifie.';
 }
-function praBase(q){ return q.e==='n2'?PRA_MODELE_50:(q.e==='m50'?PRA_PROG1:PRA_PROG_F); }
+function praBase(q){ return q.e==='m50'?PRA_PROG1:PRA_PROG_F; }
 function praProgDe(q){
   if(q.e==='x1' || q.e==='r') return PRA_PROG1;
   if(q.e==='f5' || q.e==='rf') return PRA_PROG_F;
@@ -56055,20 +56052,17 @@ function praIndiceTexte(q){
   if(PRA_LISTES[q.e]) return PRA_LISTES[q.e].indice;
   return '';
 }
-function praBanqueHTML(q){
-  return '<p class="py-label">Des lignes possibles — clique sur une ligne pour l’ajouter sous celle où est ton curseur</p><div class="pra-banque" id="praBanque">'
-    +q.banque.map(function(i){ return '<button type="button" class="pra-ligne-prop" data-i="'+i+'" onclick="praAjouterLigne('+i+')"><code>'+esc(PRA_BANQUE[i])+'</code></button>'; }).join('')+'</div>';
-}
-/* La ligne cliquée s'insère sous la ligne du curseur (en fin de programme si la case n'a jamais eu le curseur). */
-function praAjouterLigne(i){
-  if(test.locked) return;
-  const ta=$('pra-prog'), l=PRA_BANQUE[i]; if(!ta || l==null) return;
-  const v=ta.value, a=ta.selectionStart==null?v.length:ta.selectionStart, fin=v.indexOf('\n', a), p=fin<0?v.length:fin;
-  const avant=v.slice(0,p), ins=(avant && !/\n$/.test(avant)?'\n':'')+l;
-  ta.value=avant+ins+v.slice(p);
-  ta.selectionStart=ta.selectionEnd=p+ins.length;
-  try{ ta.focus(); }catch(e){}
-  praSaisie();
+/* le programme de la question 4, ses trous en listes (le dessin du 6.7.16) */
+function praN2HTML(q){
+  return '<div class="pyx-prog pch-prog" id="praProgN2">'+PRA_N2.lignes.map(function(L, n){
+    const h=typeof L==='string'?pkColorie(L):L.map(function(p){
+      if(typeof p!=='number') return pkColorie(p);
+      const t=PRA_N2.trous[p], ordre=(q.opts&&q.opts.t&&q.opts.t[p])||t.o.map(function(_, i){ return i; });
+      return '<select class="py-sel pyt-sel pk-sel" id="pra-t'+p+'" aria-label="'+esc(t.quoi)+'"><option value="">▾ choisir</option>'
+        +ordre.map(function(i){ return '<option value="'+esc(t.o[i])+'">'+esc(t.o[i])+'</option>'; }).join('')+'</select>';
+    }).join('');
+    return pytLigne(n+1, h);
+  }).join('')+'</div>';
 }
 async function startPRA(){ const qs=praBuildQuestions(); if(!pzDemarrer('pra', qs, praCases)) return; show('pra'); renderPRA(); }
 let _praSaveTimer=null;
@@ -56078,18 +56072,22 @@ function renderPRA(){
   /* un programme modifié part de celui de la question d'avant : celui de l'élève s'il était juste, le modèle sinon */
   if(PRA_DEPUIS[q.e] && q.base==null){
     const p=test.questions.find(function(x){ return x.e===PRA_DEPUIS[q.e]; });
-    q.base=(p && p.ok && p.prog && praDiag(p, p.prog).ok)?String(p.prog).replace(/\s+$/,''):(q.e==='n2'?PRA_MODELE_50:praAttendus(p||{e:PRA_DEPUIS[q.e]})[0]);
+    q.base=(p && p.ok && p.prog && praDiag(p, p.prog).ok)?String(p.prog).replace(/\s+$/,''):praAttendus(p||{e:PRA_DEPUIS[q.e]})[0];
   }
   if(q.e==='f20' && q.base==null) q.base=PRA_PROG_F;
+  if(praTrous(q)){
+    if(!Array.isArray(q.tr)) q.tr=PRA_N2.trous.map(function(){ return ''; });
+    if(!q.opts) q.opts={t:PRA_N2.trous.map(function(t){ return pcmMelange(t.o.map(function(_, i){ return i; })); })};
+  }
   const edit=praEditable(q), src=praProgDe(q), LI=PRA_LISTES[q.e];
   $('praInstr').innerHTML='<b>'+praPartie(q)+'</b>';
   let h='<div class="py-cell"><div class="pyn-etape" id="praEtape"><div class="pyn-titre">✏️ '+praTitre(q)+'</div>'
-    +'<p class="py-label">'+(edit?'Ton programme':'Le programme')+'</p>';
+    +'<p class="py-label">'+(praTrous(q)?'Le programme à compléter':(edit?'Ton programme':'Le programme'))+'</p>';
   if(LI) h+=pcmListeHTML(src, LI.lignes);
+  else if(praTrous(q)) h+=praN2HTML(q);
   else h+='<textarea id="pra-prog" class="pyp-edit pts-case" rows="'+(q.e==='n2'?6:4)+'" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="'+(edit?'ton programme Python':'le programme Python à exécuter')+'"'+(edit?'':' readonly')+'></textarea>';
-  if(q.e==='n2') h+=praBanqueHTML(q);
   h+='<div class="pra-relu" id="praRelu" hidden></div>'
-    +'<div class="py-runrow"><button class="btn btn-ghost" id="praRun" type="button" onclick="praExecuter()">▶ Exécuter '+(edit?'mon programme':'le programme')+'</button>'
+    +'<div class="py-runrow"><button class="btn btn-ghost" id="praRun" type="button" onclick="praExecuter()">▶ Exécuter '+(edit||praTrous(q)?'mon programme':'le programme')+'</button>'
     +'<span class="pra-compte" id="praCompte">'+praCompteTexte(q)+'</span></div>'
     +'<p class="py-label">La console</p><pre class="py-console" id="praConsole"></pre>';
   if(LI) h+='<p class="py-label">Ta réponse</p>'
@@ -56103,6 +56101,20 @@ function renderPRA(){
     ta.value=src;
     if(edit){ ta.addEventListener('input', praSaisie); ta.addEventListener('keydown', praTouche); }
   }
+  if(praTrous(q)) PRA_N2.trous.forEach(function(t, i){
+    const el=$('pra-t'+i); if(!el) return;
+    el.value=q.tr[i]||'';
+    el.addEventListener('change', function(){
+      if(test.locked) return;
+      praN2Lire(q); el.classList.remove('bad');
+      const c=el.parentNode.querySelector('.pyt-cor[data-pour="'+el.id+'"]'); if(c) c.remove();
+      /* le programme change : le compte des exécutions repart de 0 */
+      q.n=0; const co=$('praConsole'); if(co){ co.textContent=''; co.classList.remove('py-exec','py-err'); }
+      const k=$('praCompte'); if(k) k.innerHTML=praCompteTexte(q);
+      praCacherIndice();
+      clearTimeout(_praSaveTimer); _praSaveTimer=setTimeout(autoSave,1000);
+    });
+  });
   const sel=$('pra-choix');
   if(sel){
     sel.value=q.choix||'';
@@ -56111,13 +56123,21 @@ function renderPRA(){
   praBoutons('Vérifier');
 }
 /* « 💡 Indice » en bas de la page, à côté de « Vérifier » (demande de Turquet) */
-function praBoutons(verif){
+function praBoutons(verif, renonce){
   pzActions('pra', '<button type="button" class="btn btn-ghost pra-ind-btn" id="praIndBtn" aria-controls="praIndice" onclick="praIndice()">💡 Indice</button>'
-    +'<button class="btn btn-primary" id="praValidate" type="button" onclick="checkPRA()">'+verif+'</button>');
+    +'<button class="btn btn-primary" id="praValidate" type="button" onclick="checkPRA()">'+verif+'</button>'
+    +(renonce && !isSoutien()?'<button class="btn btn-ghost" id="praRenonce" type="button" onclick="checkPRA(false,true)">Voir la correction</button>':''));
 }
 function praCacherIndice(){ const z=$('praIndice'); if(z){ z.hidden=true; z.innerHTML=''; } }
 function praIndice(){
   const q=test.questions[test.idx], z=$('praIndice'); if(!q || !z) return;
+  if(praTrous(q)){
+    praN2Lire(q);
+    const D=praN2Diag(q), i=D.j.findIndex(function(x){ return !x.ok && !x.vide; }), v=D.j.findIndex(function(x){ return x.vide; });
+    const t=i>=0?D.j[i].dit:(v>=0?PRA_N2.trous[v].aide:(q.n<1?'Ton programme est complet : exécute-le une fois (« ▶ Exécuter mon programme »), puis clique sur « Vérifier ».':'Ton programme convient : clique sur « Vérifier ».'));
+    z.innerHTML='<p>💡 '+esc(t)+'</p>'; z.hidden=false;
+    return;
+  }
   if(praEditable(q)){
     const ta=$('pra-prog'), src=ta?ta.value:praProgDe(q), d=praDiag(q, src);
     let t;
@@ -56159,7 +56179,11 @@ function praSaisie(){
 /* Chaque exécution s'AJOUTE à la console : les nombres tirés restent sous les yeux. */
 function praExecuter(){
   const q=test.questions[test.idx], c=$('praConsole'); if(!q || !c) return;
-  const ta=$('pra-prog'), src=(ta && praEditable(q))?ta.value:praProgDe(q);
+  if(praTrous(q)){
+    const p=praN2Prog(praN2Lire(q));
+    if(p==null){ c.classList.remove('py-exec'); c.textContent='(choisis d’abord dans chaque liste du programme, puis exécute-le)'; return; }
+  }
+  const ta=$('pra-prog'), src=praTrous(q)?praN2Prog(q.tr):((ta && praEditable(q))?ta.value:praProgDe(q));
   if(ta && praEditable(q) && !test.locked && q.prog!==ta.value){ q.prog=ta.value; q.n=0; c.textContent=''; }
   c.classList.remove('py-err'); c.classList.add('py-exec');
   const avant=c.textContent?c.textContent+'\n':'';
@@ -56183,10 +56207,11 @@ const PRA_BRAVO={x1:'Le nombre change à chaque exécution : c’est randint qui
 const PRA_QUOI={x1:'exécuter 5 fois le programme qui tire nombre1 entre 1 et 9', r:'ce que fait randint(1, 9)', m50:'modifier le programme pour afficher des nombres entre 50 et 59',
   n2:'ajouter nombre2, entre 10 et 20, et afficher « '+PRA_PH1+' » puis « '+PRA_PH2+' »', f5:'exécuter le programme de la boucle for', rf:'ce que fait la ligne for i in range(5):',
   f20:'20 nombres au hasard entre 1 et 9', f100:'100 nombres au hasard entre 1 et 9', f10:'10 nombres au hasard entre 20 et 30'};
-function checkPRA(live){
+function checkPRA(live, renonce){
   if(live) return;            /* pas de correction au fil de la frappe — déclaré dans tests/profils.js */
   if(test.locked) return;
   const q=test.questions[test.idx]; if(!q) return;
+  if(praTrous(q)) return praCheckN2(q, renonce);
   const fb=$('praFeedback'), LI=PRA_LISTES[q.e], L=!!LI, edit=praEditable(q), besoin=PRA_EXEC[q.e];
   const ec=L?$('pra-choix'):$('pra-prog'); if(!ec) return;
   ec.classList.remove('ok','bad','sol');
@@ -56219,7 +56244,6 @@ function checkPRA(live){
   }
   test.locked=true;
   if(L) ec.disabled=true; else ec.readOnly=true;
-  const bq=$('praBanque'); if(bq) bq.querySelectorAll('button').forEach(function(b){ b.disabled=true; });
   q.ok=d.ok;
   const M=edit?praAttendus(q)[0]:'';
   if(d.ok){
@@ -56250,14 +56274,68 @@ function checkPRA(live){
   pzActions('pra', '<button class="btn btn-primary" id="praNext" type="button" onclick="nextPRA()">'+(last?'Voir mes résultats':'Question suivante')+'</button>');
   const nb=$('praNext'); if(nb) nb.focus();
 }
+/* La question 4, comme au 6.7.16 : une liste fausse rougit seule, avec son
+   indice, rien n'est verrouillé ; juste, le programme doit avoir été exécuté
+   tel qu'il est ; « Voir la correction » abandonne (compté faux). */
+function praCheckN2(q, renonce){
+  const fb=$('praFeedback'), T=PRA_N2.trous;
+  praN2Lire(q); praCacherIndice();
+  const D=praN2Diag(q);
+  if(renonce && D.ok) D.ok=false;
+  const els=T.map(function(t, i){ return $('pra-t'+i); });
+  els.forEach(function(el){ if(el) el.classList.remove('ok','bad','sol'); });
+  if(D.ok && !renonce && q.n<1){
+    fb.textContent='Ton programme a l’air juste ! Avant de le valider, exécute-le une fois : clique sur « ▶ Exécuter mon programme », puis revérifie.';
+    fb.className='mp-feedback';
+    praBoutons('Revérifier', true);
+    return;
+  }
+  if(!D.ok && !D.vide && !renonce){
+    q.essais=(q.essais||0)+1;
+    els.forEach(function(el, i){ if(el && !D.j[i].ok && !D.j[i].vide) el.classList.add('bad'); });
+    const dits=D.j.filter(function(x){ return x.dit; }).map(function(x){ return x.dit; });
+    const vides=D.j.filter(function(x){ return x.vide; }).length;
+    fb.textContent=(D.faux?'Pas encore. '+dits.join(' ')+' '+(D.faux>1?'Change les listes en rouge':'Change la liste en rouge'):'')
+      +(vides?(D.faux?' ; il reste aussi ':'Il reste ')+vides+' liste'+(vides>1?'s':'')+' à choisir':'')+', puis revérifie.';
+    fb.className='mp-feedback'+(D.faux?' bad':'');
+    praBoutons('Revérifier', true);
+    return;
+  }
+  if(!D.ok && isSoutien()){
+    fb.textContent='Choisis dans chaque liste du programme, puis vérifie.'; fb.className='mp-feedback';
+    praBoutons('Revérifier');
+    return;
+  }
+  test.locked=true;
+  els.forEach(function(el){ if(el) pytFermer(el); });
+  q.ok=D.ok;
+  if(D.ok){
+    els.forEach(function(el){ if(el) el.classList.add('ok'); });
+    test.score+=1;
+    fb.textContent=pick(['Bravo !','Exact !','Parfait !'])+' '+PRA_BRAVO.n2; fb.className='mp-feedback good';
+  } else {
+    els.forEach(function(el, i){ if(el) pytMarque(el, D.j[i].ok?true:false, T[i].o[0]); });
+    fb.textContent=D.j.every(function(x){ return x.ok; })?'Ton programme n’a pas été exécuté : la question compte fausse.':(D.vide?'Tu n’avais rien choisi — ':'')+'La correction est écrite en vert dans le programme.'; fb.className='mp-feedback bad';
+  }
+  $('praLiveScore').textContent=test.score;
+  test.answers.push({...(ptsExo()||{}), correct:D.ok, q:PRA_QUOI.n2, answer:T.map(function(t){ return t.o[0]; }).join(' ; '), given:q.tr.map(function(v){ return v||'?'; }).join(' ; ')});
+  const last=test.idx===test.questions.length-1;
+  pzActions('pra', '<button class="btn btn-primary" id="praNext" type="button" onclick="nextPRA()">'+(last?'Voir mes résultats':'Question suivante')+'</button>');
+  const nb=$('praNext'); if(nb) nb.focus();
+}
 function nextPRA(){ pzSuivant(renderPRA); }
 function ctxPra(q){
   const ta=$('pra-prog');
   let c='Exercice Python (Seconde, sous-thème if … else) sur randint puis la boucle for, en neuf questions. Programme de départ :\n'+PRA_PROG1+'\n';
-  c+='1) l’exécuter 5 fois ; 2) dire ce que fait randint(1, 9) (une liste de phrases) ; 3) le modifier pour qu’il affiche des nombres entre 50 et 59, puis l’exécuter 5 fois ; 4) lui ajouter un deuxième nombre entre 10 et 20 dans la variable nombre2, et afficher « '+PRA_PH1+' » suivi de nombre1 puis « '+PRA_PH2+' » suivi de nombre2 (des lignes, justes ou fausses, lui sont proposées à cliquer) ; ';
+  c+='1) l’exécuter 5 fois ; 2) dire ce que fait randint(1, 9) (une liste de phrases) ; 3) le modifier pour qu’il affiche des nombres entre 50 et 59, puis l’exécuter 5 fois ; 4) lui ajouter un deuxième nombre entre 10 et 20 dans la variable nombre2, et afficher « '+PRA_PH1+' » suivi de nombre1 puis « '+PRA_PH2+' » suivi de nombre2 (le programme entier lui est donné, ses trous en listes à choisir) ; ';
   c+='5) exécuter ce programme à boucle :\n'+PRA_PROG_F+'\n6) dire ce que fait la ligne for (une liste de phrases) ; 7) le modifier pour 20 nombres entre 1 et 9 ; 8) pour 100 nombres entre 1 et 9 ; 9) pour 10 nombres entre 20 et 30 — toujours des nombres au hasard.\n';
   c+='Question en cours : '+String(praTitre(q)).replace(/<[^>]+>/g,'')+'\n';
   if(PRA_LISTES[q.e]) c+='Il choisit une phrase dans une liste. Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+PRA_LISTES[q.e].choix[0]+'\n';
+  if(praTrous(q)){
+    c+='Le programme, les listes notées […] :\n'+PRA_N2.lignes.map(function(L){ return typeof L==='string'?L:L.map(function(p){ return typeof p==='number'?'[…]':p; }).join(''); }).join('\n')+'\n';
+    c+='Ce que l’élève a choisi : '+(q.tr||[]).map(function(v){ return v||'(rien)'; }).join(' ; ')+'.\n';
+    c+='Réponse attendue (STRICTEMENT SECRÈTE, ne jamais l’écrire ni la dicter, même en partie) : '+PRA_N2.trous.map(function(t){ return t.o[0]; }).join(' ; ')+'.\n';
+  }
   if(praEditable(q)){
     const src=(ta&&ta.value)||q.prog||'';
     c+='Son programme :\n'+(src.trim()?src:'(vide)')+'\n';
