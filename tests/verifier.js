@@ -37098,9 +37098,9 @@ function pythonJeux(w, P){
     justes: [
       ['pjmDiagDix', 'PJM_MODELE_DIX', ['Tu as 10 essais.', 'Tu as dix essais, 10 en tout.', 'Devine-le.']],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['nombre = randint(1, 1000)', 'nombre=randint(1,1000)']],
-      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'nombre != proposition']],
-      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'not proposition == nombre']],
-      ['pjmDiagEssais', 'PJM_MODELE3', ['essais = essais + 1', 'essais += 1']],
+      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        print("Gagné !")' + NL + '        break', '        print("Gagné !")' + NL + '        break' + NL + '        print("Jamais affiché")']],
+      ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['print("Gagné ! Tu as trouvé en", essai + 1, "essais")', 'print("Gagné !")' + NL + '        print("Tu as trouvé en", essai + 1, "essais")']],
+      ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['print("Gagné ! Tu as trouvé en", essai + 1, "essais")', 'essais = essai + 1' + NL + '        print("Gagné en", essais, "essais")']],
       ['pjfDiagOr', 'PJF_MODELE2', ['(joueur == 1 and ordi == 3) or (joueur == 2 and ordi == 1) or (joueur == 3 and ordi == 2)', 'joueur == 1 and ordi == 3 or joueur == 2 and ordi == 1 or joueur == 3 and ordi == 2']],
       ['pjdDiagPair', 'PJD_MODELE', ['de % 2 == 0', 'de == 2 or de == 4 or de == 6']],
       ['pjdDiagPair', 'PJD_PROG1', ['de == 6', 'de % 2 == 0']],
@@ -37119,13 +37119,12 @@ function pythonJeux(w, P){
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['entre 1 et 1000.', 'entre 1 et 100.'], 'un nombre entre 1 et 100', [3]],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['randint(1, 1000)', 'randint(0, 1000)'], 'entre 1 et 1000', [2]],
       ['pjmDiagMille', 'PJM_MODELE_MILLE', ['range(10)', 'range(3)'], 'que 3 essais', [4]],
-      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition == nombre'], 'aucun nombre', [5]],
-      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition < 100'], 'même quand on a trouvé', [5]],
-      ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition = nombre'], 'deux « = »', [5]],
-      ['pjmDiagWhile', 'PJM_MODELE2', ['randint(1, 100)', 'randint(1, 10)'], 'entre 1 et 100', [2]],
-      ['pjmDiagEssais', 'PJM_MODELE3', ['essais = 0', 'essais = 1'], 'un de trop', [5]],
-      ['pjmDiagEssais', 'PJM_MODELE3', ['print("Tu as trouvé en", essais, "essais")', ''], 'ne l’affiche pas', []],
-      ['pjmDiagEssais', 'PJM_MODELE2', ['proposition = 0', 'proposition = 0' + NL + 'essais = 0' + NL + 'print("Tu as trouvé en", essais, "essais")'], 'n’affiche pas 3 essais', [6]],
+      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        break', '    break'], 'avant qu’on ait trouvé', [12]],
+      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['        print("Gagné !")' + NL + '        break', '        break' + NL + '        print("Gagné !")'], 'afficher « Gagné ! »', [10]],
+      ['pjmDiagBreak', 'PJM_MODELE_BREAK', ['randint(1, 1000)', 'randint(1, 100)'], 'remplace randint(1, 100)', [2]],
+      ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['essai + 1', 'essai'], 'il en manque un', [11]],
+      ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['essai + 1', 'essai + 2'], 'un de trop', [11]],
+      ['pjmDiagEssaisFor', 'PJM_MODELE_ESSAIS', ['        break', '    break'], 'avant qu’on ait trouvé', [12]],
       ['pjfDiagCas', 'PJF_MODELE1', ['ordi == 2 :', 'ordi == 1 :'], 'au lieu de « Perdu »', [12]],
       ['pjfDiagCas', 'PJF_PROG', ['print("Perdu")', 'print("Perdu")' + NL + 'print("Gagné")'], 'un seul', [6, 8, 10, 12]],
       ['pjfDiagOr', 'PJF_MODELE2', [' or (joueur == 3 and ordi == 2)', ''], 'les ciseaux coupent la feuille', [10]],
@@ -37146,7 +37145,7 @@ function pythonJeux(w, P){
       ['pjbDiagRegle', 'PJB_MODELE', ['annee % 4 == 0 and ', 'annee % 4 != 0 and '], '2024 est divisible par 4', [2]]
     ]
   };
-  verifierEval(w, 'les juges des programmes à écrire : chaque modèle passe, chaque programme de départ est refusé (« rien modifié »), une copie vide est « vide » ; 12 autres façons justes passent, 33 copies fausses sont refusées chacune avec son indice et ses seules lignes en rouge', `(function(){
+  verifierEval(w, 'les juges des programmes à écrire : chaque modèle passe, chaque programme de départ est refusé (« rien modifié »), une copie vide est « vide » ; 13 autres façons justes passent, 32 copies fausses sont refusées chacune avec son indice et ses seules lignes en rouge', `(function(){
     const vus=[], C=window.__pjCas;
     PJ_KINDS.forEach(function(k){ PJ[k].Q.forEach(function(d, j){ if(d.t!=="w") return;
       const f=window[d.juge], a=f(d.modele), b=f(d.base), c=f("");
@@ -37240,7 +37239,8 @@ function pythonJeux(w, P){
   }
   const paires = evaluer(w, `JSON.stringify((function(){
     const res=[], un=Array(40).fill(1), deux=Array(40).fill(2);
-    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE2,[37],["50","20","37"]],[PJM_MODELE3,[5],["50","25","12","6","3","4","5"]],
+    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE_BREAK,[250],["500","250"]],[PJM_MODELE_ESSAIS,[700],["500","750","625","687","718","703","695","699","701","700"]],[PJM_MODELE_ESSAIS,[637],["500","750","625","637"]],
+     ["k = 0\nwhile True :\n    k = k + 1\n    for j in range(5):\n        if j == k :\n            break\n        print(k, j)\n    if k >= 3 :\n        break\nprint(\"fin\", k)",[],[]],
      [PJF_PROG,[2],["3"]],[PJF_MODELE1,[2],["3"]],[PJF_MODELE2,[1],["2"]],[PJF_MODELE2,[3],["3"]],
      [PJD_PROG1,PJD_H,[]],[PJD_MODELE,PJD_H,[]],[PJD_PROG2,PJD_H.map(function(v,i){ return 1+(v+i)%8; }),[]],
      [PJN_PROG,un,["3","3","3","3","3","3"]],[PJN_MODELE1,un,["5","0","2","3","3","3","3","3"]],[PJN_MODELE2,deux,["1","1","1","1","1","1"]],
