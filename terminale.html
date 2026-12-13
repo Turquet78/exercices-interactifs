@@ -2964,6 +2964,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnx .tg-in{field-sizing:content;width:auto;min-width:2.6em;max-width:none}
 /* 9.1.7 {ln-etude-fonction-carre-redigee} : les feuilles et le tableau construit */
 #scr-lnw .lnw-instr{margin:8px 0 4px}
+#scr-lnw .lnb-outils{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 #scr-lnw .dexp2-sheet.lnw-sheet{margin:4px 0 6px;min-height:2.6em}
 #scr-lnw .lnw-sheet.ok,#scr-lnw .lnw-tabnote.ok{border-color:var(--blue)}
 #scr-lnw .lnw-sheet.bad,#scr-lnw .lnw-tabnote.bad{border-color:var(--red)}
@@ -4582,8 +4583,8 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <!-- 9.1.7 LOGARITHME NÉPÉRIEN — étude de ln(ax + b) + cx², RÉDIGÉE : la dérivée
        dans une feuille, le tableau construit par l'élève, la valeur exacte des
        extremums dans une feuille ; une photo par question. Le 9.1.8, (a ln x + b)/x
-       rédigée (kind 'lnv'), et le 9.1.9, ax(ln x)² rédigée (kind 'lnz'), roulent sur le
-       même écran et le même moteur. -->
+       rédigée (kind 'lnv'), le 9.1.9, ax(ln x)² rédigée (kind 'lnz'), et le 9.1.10,
+       l'exercice de bac sur ln x / x (kind 'lnb'), roulent sur le même écran et le même moteur. -->
   <section class="screen" id="scr-lnw">
     <div class="test-top">
       <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="lnwModeTag"></span><span class="q-idx" id="lnwQIdx">Question 1 / 2</span></span>
@@ -5984,6 +5985,7 @@ const TESTS={
   'ln-etude-fonction-carre-redigee': { name:'Étude de ln(ax + b) + cx², rédigée', icon:'\u270d\ufe0f', desc:'La même étude que le {ln-etude-fonction-carre}, mais RÉDIGÉE\u00a0: la dérivée écrite ligne par ligne, le tableau de signes et de variations construit soi-même avec les facteurs de f\u2032(x), la valeur exacte de chaque extremum\u00a0; une photo de la rédaction sur papier pour chaque question.', start:()=>startLNW() },
   'ln-etude-quotient-redigee': { name:'Étude de (a ln x + b)/x, rédigée', icon:'\u270d\ufe0f', desc:'La même étude que le {ln-etude-quotient}, présentée comme le {ln-etude-fonction-carre-redigee}\u00a0: la dérivée du quotient écrite ligne par ligne, le tableau de signes et de variations construit soi-même avec les facteurs de f\u2032(x), la valeur exacte de l\u2019extremum\u00a0; un indice et une photo de la rédaction sur papier pour chaque question.', start:()=>startLNV() },
   'ln-etude-carre-redigee': { name:'Étude de ax(ln x)², rédigée', icon:'\u270d\ufe0f', desc:'La même étude que le {ln-etude-carre}, présentée comme le {ln-etude-fonction-carre-redigee}\u00a0: la dérivée du produit écrite ligne par ligne, le tableau de signes et de variations construit soi-même avec les facteurs de f\u2032(x), la valeur exacte des deux extremums\u00a0; un indice et une photo de la rédaction sur papier pour chaque question.', start:()=>startLNZ() },
+  'ln-bac-ln-x-sur-x': { name:'Exercice de bac\u00a0: ln x / x, rédigé', icon:'\u270d\ufe0f', desc:'Un exercice de bac sur f(x) = ln x / x, entièrement rédigé\u00a0: la limite conjecturée en +\u221e et l\u2019asymptote, la dérivée démontrée, les variations dans un tableau construit soi-même, une solution unique α de f(x) = 0,01 par le théorème des valeurs intermédiaires et sa valeur approchée, une primitive F démontrée et la convexité de F\u00a0; un indice et une photo de la rédaction sur papier pour chaque question.', start:()=>startLNB() },
   'ln-etude-carre': { name:'Étude de ax(ln x)²', icon:'\ud83d\udcc8', desc:'Sur la courbe de f(x) = ax(ln x)²\u00a0: la dérivée d’un produit démontrée avec toutes les étapes comme au {derivee-exp} \u2014 u′, v′ par (w²)′ = 2w′w, simplifiée puis factorisée \u2014, le tableau de signes et de variations comme au {etude-exponentielle}, extremums en e\u207b\u00b2 et en 1, et leurs valeurs exactes.', start:()=>startLNQ() },
   'ln-signe-derivee': { name:'Signe de f′ avec ln ou exp', icon:'\ud83d\udcc9', desc:'On donne f′(x) avec un ln, puis avec une exponentielle, en alternance\u00a0: résoudre f′(x) ≥ 0 étape par étape comme sur la fiche (e^(ln x) = x, ln(e^x) = x), avec ou sans la courbe de f′, puis le tableau de signes de f′ et le tableau de variations de f.', start:()=>startLNS() },
   'ln-etude-produit': { name:'Étude de m(ax + b) ln(ax + b) + px + k', icon:'\ud83d\udcc9', desc:'Comme au {ln-etude-fonction}, sur la courbe de f(x) = (c/a)(ax + b) ln(ax + b) \u2212 (c + d)x + k\u00a0: la dérivée d\u2019un produit, (uv)\u2032 = u\u2032v + uv\u2032 et (ln u)\u2032 = u\u2032/u, case par case, jusqu\u2019à f\u2032(x) = c ln(ax + b) \u2212 d\u00a0; le signe de f\u2032 résolu comme au {ln-signe-derivee}, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum.', start:()=>startLNP() },
@@ -6183,7 +6185,11 @@ const THEMES=[
         'ln-etude-quotient-redigee',
         /* « faire un exercice comme le 9.1.2 mais en mode rédigé comme le 9.1.7 »
            (décembre 2026), 9.1.9 */
-        'ln-etude-carre-redigee'] },
+        'ln-etude-carre-redigee',
+        /* « fais-moi un exercice sur ln, étude de fonction, en mode rédigé » d'après un
+           exercice de bac (décembre 2026) : f(x) = ln x / x, limite, dérivée, variations,
+           TVI, primitive et convexité, 9.1.10 */
+        'ln-bac-ln-x-sur-x'] },
       /* « Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2 » (novembre 2026) :
          les propriétés algébriques, avec ou sans les étapes, 9.2.1 */
       { num:2, nom:'Propriétés algébriques', ids:['ln-demontrer-egalite'] },
@@ -6905,7 +6911,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='lnf' && test.questions && test.questions[test.idx]){ c=lnfConseilCtx(); }
   else if(test && test.kind==='lnq' && test.questions && test.questions[test.idx]){ c=lnqConseilCtx(); }
   else if(test && test.kind==='lnc' && test.questions && test.questions[test.idx]){ c=lncConseilCtx(); }
-  else if(test && (test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') && test.questions && test.questions[test.idx]){ c=lnwConseilCtx(); }
+  else if(test && lnwKind() && test.questions && test.questions[test.idx]){ c=lnwConseilCtx(); }
   else if(test && (test.kind==='lnp' || test.kind==='lnk') && test.questions && test.questions[test.idx]){ c=lnpConseilCtx(); }
   else if(test && test.kind==='lnd' && test.questions && test.questions[test.idx]){ c=lndConseilCtx(); }
   else if(test && test.kind==='lns' && test.questions && test.questions[test.idx]){ c=lnsConseilCtx(); }
@@ -9478,7 +9484,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], lnb:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -24136,12 +24142,13 @@ function lncConseilCtx(){
    modèle se pose dans la feuille (p1, p3) ou dans le tableau (p2, une ligne
    JSON après la balise, lnwPhotoTableau). Rien n'est jugé avant « Vérifier ».
    La question ne porte que (a, r1, r2) : lncAns() recalcule tout. */
-const LNW_P=['p1','p2','p3'];
+const LNW_P=['p1','p2','p3'];   /* le 9.1.10 (kind 'lnb') a les siennes : LNB_FEUILLES et le tableau p2 */
 /* le 9.1.8 {ln-etude-quotient-redigee} (kind 'lnv') et le 9.1.9 {ln-etude-carre-redigee}
    (kind 'lnz') roulent sur ce moteur et cet écran */
-function lnwKind(){ return !!test && (test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz'); }
-function lnwA(q){ return (q && q.fam==='k') ? lnvAns(q) : ((q && q.fam==='q') ? lnzAns(q) : lncAns(q)); }
-const lnwFeuilles={p1:null, p3:null};
+function lnwKind(){ return !!test && (test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz' || test.kind==='lnb'); }
+function lnwA(q){ return (q && q.fam==='k') ? lnvAns(q) : ((q && q.fam==='q') ? lnzAns(q) : ((q && q.fam==='b') ? lnbAns(q) : lncAns(q))); }
+/* les feuilles de l'écran, par partie : p1, p3 (9.1.7 à 9.1.9) ; p0, p1, p4, p5, p6 (9.1.10) */
+const lnwFeuilles={};
 /* cinq points de I, loin des racines (entières) et du bord */
 function lnwPoints(A){ if(A.pts) return A.pts; return [0.37,1.3,2.9,4.6,7.1].map(t=>A.a>0?A.x0+t:A.x0-t); }
 function lnwEgal(v,t,tol){ return typeof v==='number' && isFinite(v) && isFinite(t) && Math.abs(v-t)<=(tol||1e-7)*(1+Math.abs(t)); }
@@ -24150,7 +24157,7 @@ function lnwAX(n){ if(!n) return false; if(n.t==='v' && n.n==='x') return true; 
 /* le début d'un membre, débarrassé de ce qui ne se lit pas : f′(x), f^{\prime}(x), f'(x) → f'(x) */
 function lnwTete(m){
   return saClean(String(m==null?'':m)).replace(/\\left|\\right/g,'').replace(/\\[,;:! ]|~/g,'').replace(/\s+/g,'')
-    .replace(/\^\{\\prime\}|\^\\prime|\\prime|\^\{'\}|\^'|[′’]/g,"'").replace(/\\mathrm\{([a-z])\}/g,'$1')
+    .replace(/\\doubleprime|″/g,"''").replace(/\^\{\\prime\}|\^\\prime|\\prime|\^\{'\}|\^'|[′’]/g,"'").replace(/\^\{('+)\}/g,'$1').replace(/\\mathrm\{([a-zA-Z])\}/g,'$1')
     .replace(/^([uv]'?)$/,'$1(x)');   /* « u′ = 3 », « v = (ln x)² » : la tête sans (x) annonce la même chose */
 }
 /* DEUX DÉCLARATIONS SUR UNE LIGNE (9.1.9, v621) : « u′ = 3   v′(x) = ln x/x » — une photo
@@ -24164,7 +24171,7 @@ function lnwSepTete(m, A){
   m=String(m==null?'':m);
   if(lndLire(saClean(m),'xe')) return -1;
   for(let k=1;k<m.length;k++){
-    if(!/[uvf]/.test(m[k]) || /[a-zA-Z\\]/.test(m[k-1])) continue;
+    if(!/[uvfF]/.test(m[k]) || /[a-zA-Z\\]/.test(m[k-1])) continue;
     const c=lnwCible(m.slice(k),A); if(!c || c.k==='vide' || c.k==='nom') continue;
     const av=lnwAvantTete(m.slice(0,k));
     if(!av || /(\\times|\\cdot|[-+*\/(^_{\[])$/.test(av.replace(/\s+/g,''))) continue;
@@ -24183,6 +24190,8 @@ function lnwCible(m, A){
   const t=lnwTete(m);
   if(t==='') return {k:'vide'};
   if(/^[Mm](_?\{?\d\}?)?$/.test(t)) return {k:'nom'};
+  /* les têtes propres à un exercice : F′(x), F″(x), F(x) au 9.1.10 */
+  if(A.cibles){ for(const c of A.cibles){ if(c.re.test(t)) return {k:c.k, fn:c.fn}; } }
   if(/^f'\(x\)$/.test(t)) return {k:'fp', fn:A.fp, termes:A.termesFp||[x=>A.a/(A.a*x+A.b), x=>A.sg*x/A.Q]};
   if(/^f\(x\)$/.test(t)) return {k:'f', fn:A.f};
   if(A.aux){
@@ -24383,7 +24392,7 @@ function lnwLignesDe(cle){
 function lnwJugerFeuille(cle, A){
   let prec=null;
   return lnwLignesDe(cle).map(function(x){
-    const r=lnwJugerLigne(x.lx, prec, A); r.L=x.L; r.lx=r.lxSeg||x.lx;   /* lxSeg : le morceau fautif d'une ligne à deux déclarations */
+    const r=lnwJugerLigne(A.prepLigne?A.prepLigne(x.lx,A):x.lx, prec, A); r.L=x.L; r.lx=r.lxSeg||x.lx;   /* lxSeg : le morceau fautif d'une ligne à deux déclarations */
     if(r.etat==='ok'||r.etat==='bad'||r.etat==='suite') prec={ok:r.precOk!=null?r.precOk:r.etat==='ok', cible:r.cible, fnDernier:r.fnDernier||(()=>NaN), termesDernier:r.termesDernier||null};
     return r;
   });
@@ -24686,6 +24695,7 @@ function lnwPhotoTableau(box, lignes){
 function lnwPhotoRef(cle){
   if(test.kind==='lnv') return lnvPhotoRef(cle);
   if(test.kind==='lnz') return lnzPhotoRef(cle);
+  if(test.kind==='lnb') return lnbPhotoRef(cle);
   const q=test.questions[test.idx], A=lncAns(q), U=lncUPlain(A), D=lncDenPlain(A), I=lnPhotoTexte(lncDomHtml(A));
   const tete='Étude de f(x) = '+lncFxPlain(A)+' sur I = '+I+'. ';
   const sgn=(A.sg>0?'+':'−');
@@ -24703,6 +24713,7 @@ function lnwPhotoRef(cle){
       +'\nRÈGLES : valeur exacte (ln et fractions), ln 1 = 0 ; l’élève peut sauter des étapes.'};
 }
 function lnwConsigne(cle){
+  if(test.kind==='lnb' && LNB_MOTS[cle]) return lnbConsigne(cle);   /* 9.1.10 : une rédaction en mots */
   if(cle==='p2') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis UNE SEULE ligne JSON qui recopie FIDÈLEMENT le tableau dessiné par l’élève (erreurs comprises, sans rien corriger ni ajouter), de la forme '
     +'{"x":["2","3","+\\\\infty"],"lignes":[{"f":"-x^2+x+6","s":["+","-"],"z":["0"]},{"f":"2(x-2)","s":["+","+"],"z":[""]}],"fp":{"s":["+","-"],"z":["0"]},"var":["up","down"]} : '
@@ -24714,8 +24725,8 @@ function lnwConsigne(cle){
     +'Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO], sans phrase : les fractions en \\frac{…}{…}, ln en \\ln, le prime en \'. Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
 }
 /* ---------------- l'écran ---------------- */
-function lnwFeuilleHTML(cle, nom){
-  return '<div class="dexp2-sheet pts-case lnw-sheet" id="lnwSheet-'+cle+'" aria-label="'+esc(nom)+'"></div>'
+function lnwFeuilleHTML(cle, nom, mode){
+  return '<div class="dexp2-sheet pts-case lnw-sheet" id="lnwSheet-'+cle+'" aria-label="'+esc(nom)+'"'+(mode?' data-mode="'+mode+'"':'')+'></div>'
     +'<div class="lnw-rem" id="lnwRem-'+cle+'" hidden></div>';
 }
 function lnwFormHTML(q){
@@ -24733,9 +24744,14 @@ function lnwFormHTML(q){
   return '<div class="tg-form lnw-form">'+h+'</div>';
 }
 function lnwCreerFeuilles(){
-  ['p1','p3'].forEach(function(cle){
-    const el=$('lnwSheet-'+cle); lnwFeuilles[cle]=null; if(!el) return;
-    const F=mlFeuille({ conteneur:el, mode:'calcul', prefixes:{premiere:'',suite:''}, prefixesTexte:{premiere:'',suite:''}, focusInitial:false });
+  Object.keys(lnwFeuilles).forEach(function(c){ delete lnwFeuilles[c]; });
+  /* chaque feuille posée par le formulaire : p1 et p3 (9.1.7 à 9.1.9), p0 à p6 (9.1.10) ;
+     data-mode="redaction" : une rédaction en mots (le clavier des lettres, la barre d'espace) */
+  document.querySelectorAll('#lnwForm .lnw-sheet[id^="lnwSheet-"]').forEach(function(el){
+    const cle=el.id.slice('lnwSheet-'.length);
+    const F=el.getAttribute('data-mode')==='redaction'
+      ? mlFeuille({ conteneur:el, mode:'redaction', focusInitial:false })
+      : mlFeuille({ conteneur:el, mode:'calcul', prefixes:{premiere:'',suite:''}, prefixesTexte:{premiere:'',suite:''}, focusInitial:false });
     lnwFeuilles[cle]=F;
     /* la couleur de la faute (lnwMarquer) ne part jamais au modèle : F.lire lit le LaTeX stylé */
     const lire0=F.lire; F.lire=function(){ return String(lire0.apply(F,arguments)||'').replace(/\\textcolor\{?#?[0-9a-zA-Z]+\}?/g,''); };
@@ -24768,12 +24784,21 @@ async function startLNW(){
   show('lnw'); renderLNW();
 }
 function renderLNW(){
-  const q=test.questions[test.idx], A=lnwA(q), K=(A.fam==='k'), Z=(A.fam==='q'); test.locked=false;
+  const q=test.questions[test.idx], A=lnwA(q), K=(A.fam==='k'), Z=(A.fam==='q'), Bac=(A.fam==='b'); test.locked=false;
   $('lnwQIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('lnwModeTag').innerHTML=modeTagHTML();
   $('lnwLiveScore').textContent=test.score;
   $('lnwFeedback').textContent=''; $('lnwFeedback').className='mp-feedback';
   $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Vérifier</button>';
+  if(Bac){
+    $('lnwPrompt').innerHTML='<b>Exercice de bac.</b> On considère la fonction <i>f</i> définie sur l’intervalle <i>I</i> = [1 ; +∞[ par <b><i>f</i>(<i>x</i>) = '+LNB_FH+'</b>, où ln désigne la fonction logarithme népérien. '
+      +'On admet que <i>f</i> est dérivable sur [1 ; +∞[ ; on note <i>f</i> ′ sa fonction dérivée. Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.';
+    $('lnwGraph').innerHTML='';
+    $('lnwForm').innerHTML=lnbFormHTML(q);
+    lnwCreerFeuilles();
+    lnwPoserTab();
+    return;
+  }
   $('lnwPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = '+(K?A.B.domH:(Z?A.domH:lncDomHtml(A)))+' par <b><i>f</i>(<i>x</i>) = '+(K?A.B.fH:(Z?lnqFx(A):lncFx(A)))
     +'</b>. On note C sa courbe représentative, tracée ci-dessous. Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.';
   $('lnwGraph').innerHTML=K?lnpGraphSVG(A.B):(Z?lnqGraphSVG(q):lncGraphSVG(q));
@@ -24936,6 +24961,8 @@ function lnwPourquoiP3(r, A){
 function lnwAnalyse(cle){
   const q=test.questions[test.idx], A=lnwA(q), UH=lncUHtml(A), sO=(A.sg>0?'+':'−'), fr=lnfFracH;
   if(A.fam==='k' && cle!=='p2') return lnvAnalyse(cle, A);
+  if(A.fam==='b' && cle==='p1') return lnvAnalyse(cle, A);   /* 9.1.10 : la dérivée de ln x / x, celle du 9.1.8 */
+  if(A.fam==='b' && cle!=='p2') return lnbAnalyse(cle, A);
   if(A.fam==='q' && cle!=='p2') return lnzAnalyse(cle, A);
   const fx='<i>f</i>(<i>x</i>)', fpx='<i>f</i> ′(<i>x</i>)';
   if(cle==='p1'){
@@ -24977,7 +25004,7 @@ function lnwAnalyse(cle){
   }
   /* p2 : le tableau */
   const T=test.lnwTab, J=lnwJugerTab(A), att=lnwXAttendus(A), xs=A.xsTxt?A.xsTxt.slice():att.map(v=>v===Infinity?'+∞':(v===-Infinity?'−∞':numFmt(v)));
-  const K=(A.fam==='k'||A.fam==='q'), N=K?A.NH:lncNHtml(A), D=K?A.DH:lncDenHtml(A), dom=K?(A.domH||A.B.domH):lncDomHtml(A);
+  const K=(A.fam==='k'||A.fam==='q'||A.fam==='b'), N=K?A.NH:lncNHtml(A), D=K?A.DH:lncDenHtml(A), dom=K?(A.domH||A.B.domH):lncDomHtml(A);
   const fac=r=>'(<i>x</i> '+(r<0?'+ '+numFmt(-r):'− '+numFmt(r))+')', k=A.sg*A.a;
   const racines=K?(A.racinesTxt||lnvRacinesTxt)(A)
     :'le signe de '+fpx+' = '+fr(N,D)+' dépend du signe de son numérateur et de celui de son dénominateur. Cherche les racines du trinôme '+N+' (Δ, ou la calculatrice) ; garde celles qui sont dans <i>I</i> = '+dom+'.';
@@ -25030,7 +25057,7 @@ function lnwIseEffacer(cle){
   const z=cle==='p2'?$('lnwTabZone'):$('lnwSheet-'+cle);
   if(z) z.querySelectorAll('.ise-vise').forEach(x=>x.classList.remove('ise-vise'));
 }
-function lnwIseFermer(){ ['p1','p2','p3'].forEach(function(c){ lnwIseEffacer(c); const z=$('lnwIse-'+c), b=z&&z.querySelector('.lnw-ise-b'); if(b) b.hidden=true; }); }
+function lnwIseFermer(){ document.querySelectorAll('#scr-lnw .lnw-aide[id^="lnwIse-"]').forEach(function(z){ lnwIseEffacer(z.id.slice(7)); const b=z.querySelector('.lnw-ise-b'); if(b) b.hidden=true; }); }
 function lnwIndice(cle){
   if(test.locked || !lnwKind() || !test.questions || !test.questions[test.idx]) return;
   lnwIseEffacer(cle);
@@ -25055,10 +25082,11 @@ function lnwIndice(cle){
    celle qu'on écrit n'est pas validée ») ; une frappe efface tout (lnwDecolorer).
    Pas en évaluation : elle reste à l'aveugle. */
 function lnwMarquerFautes(cle){
-  if(currentMode==='eval' || test.locked || !lnwKind() || (cle!=='p1' && cle!=='p3') || !test.questions || !test.questions[test.idx]) return;
+  if(currentMode==='eval' || test.locked || !lnwKind() || cle==='p2' || !test.questions || !test.questions[test.idx]) return;
   const el=$('lnwSheet-'+cle); if(!el) return;
   const A=lnwA(test.questions[test.idx]);
-  let J; try{ J=cle==='p1'?lnwJugerP1(A):lnwJugerP3(A); }catch(e){ return; }
+  if(A.fam!=='b' && cle!=='p1' && cle!=='p3') return;
+  let J; try{ J=A.fam==='b'?lnbJuger(cle,A):(cle==='p1'?lnwJugerP1(A):lnwJugerP3(A)); }catch(e){ return; }
   const actif=document.activeElement;
   lnwDecolorer(cle);
   J.R.forEach(function(r){
@@ -25080,6 +25108,7 @@ function lnwRemarquer(cle){
   if(r.etat==='manque') el.classList.add('lnw-rem-info'); else if(r.etat==='ok') el.classList.add('lnw-rem-ok');
 }
 function checkLNW(live){
+  if(test.kind==='lnb') return checkLNB(live);   /* le 9.1.10 : six parties, son propre bilan */
   if(test.locked && !live) return;
   if(!lnwKind()) return;
   const q=test.questions[test.idx], A=lnwA(q), fb=$('lnwFeedback');
@@ -25128,6 +25157,7 @@ function nextLNW(){ if(test.idx<test.questions.length-1){ test.idx++; test.lnwLi
 function lnwConseilCtx(){
   if(test.kind==='lnv') return lnvConseilCtx();
   if(test.kind==='lnz') return lnzConseilCtx();
+  if(test.kind==='lnb') return lnbConseilCtx();
   const q=test.questions[test.idx], A=lncAns(q);
   const lig=c=>lnwLignesDe(c).map(x=>x.lx).filter(Boolean).map(x=>'« '+(window.mlDexp?window.mlDexp.toPlain(x):x)+' »').join(' ; ')||'(vide)';
   const T=test.lnwTab;
@@ -25602,6 +25632,553 @@ async function startLNZ(){
   currentTestId='ln-etude-carre-redigee'; test.kind='lnz';
   /* le tirage du 9.1.2 (a > 0 puis a < 0, deux familles), marqué de la famille du moteur */
   test.questions=lnqGen(); test.questions.forEach(q=>{ q.fam='q'; });
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.lnwLignes=null; test.lnwTab=null;
+  test.maxScore=test.questions.length;
+  show('lnw'); renderLNW();
+}
+
+/* ====================== TEST : Exercice de bac, ln x / x, RÉDIGÉ (kind 'lnb', 9.1.10) ======================
+   Demande de Turquet (décembre 2026), sur la partie A d'un exercice de bac
+   (« fonctions logarithme et exponentielle, suites ») : « faire un exercice en
+   mode rédigé ; la 1re question sur la limite sera une conjecture de limite et
+   donner l'asymptote éventuelle avec son équation ; les questions 2 b et c
+   deviendront étudier les variations de f ; les questions 3 a et b deviendront
+   démontrer que f(x) = 0,01 admet une unique solution α sur [e ; +∞[, donner une
+   valeur approchée de α à 10⁻² près ; créer une question 4 : a) démontrer que
+   F(x) = ½(ln x)² est une primitive de f, b) étudier la convexité de F ».
+   f(x) = ln x / x sur I = [1 ; +∞[ — l'exercice du bac, sans tirage : UNE
+   question par séance, notée par parties (crédit partiel de la Terminale, une
+   .pts-case par partie). Six parties, sur l'écran et le moteur du 9.1.7
+   (scr-lnw, lnw*) :
+     p0  1.   la limite conjecturée et l'asymptote (rédaction en mots) ;
+     p1  2.a  f′(x) = (1 − ln x)/x² : le juge du 9.1.8 (lnvAns, son visage a = 1,
+              t = 1), ses indices et sa correction ;
+     p2  2.b  les variations : le tableau construit du 9.1.7, ligne de x 1 | e | +∞ ;
+     p4  3.   le théorème des valeurs intermédiaires et α à 10⁻² près (en mots) ;
+     p5  4.a  F′(x) = f(x), une égalité par ligne (lnwJugerLigne ; les têtes F′(x),
+              F″(x), F(x) ajoutées par A.cibles) ;
+     p6  4.b  la convexité de F : F″(x) = f′(x) calculé, puis « convexe sur … »,
+              « concave sur … » (en mots).
+   Les parties en mots (p0, p4, p6) se jugent LIGNE PAR LIGNE, sans IA (un verdict
+   arithmétique ne se confie pas à un modèle) : chaque ligne qui affirme quelque
+   chose de vérifiable (une limite, y = …, f(e) = …, un encadrement de 0,01, α ≈ …,
+   un intervalle de convexité, F″(x) = …) est bleue ou rouge ; une ligne de phrase
+   sans rien de vérifiable reste neutre. Les mots attendus (continue, strictement
+   décroissante) sont reconnus malgré les fautes de frappe (lbiLev). Aucune phrase
+   de conclusion n'est exigée (« l'équation admet une unique solution »). */
+const LNB_K=0.01;
+const LNB_ALPHA=(function(){ let lo=Math.E, hi=1e4; for(let i=0;i<200;i++){ const m=(lo+hi)/2; if(Math.log(m)/m>LNB_K) lo=m; else hi=m; } return (lo+hi)/2; })();
+const LNB_FEUILLES=['p0','p1','p4','p5','p6'];
+const LNB_MOTS={p0:1, p4:1, p6:1};   /* les parties rédigées en mots (mode 'redaction') */
+function lnbAns(q){
+  const A=lnvAns({a:1, t:1}), L=Math.log;
+  A.fam='b'; A.q=q;
+  A.f=x=>x>0?L(x)/x:NaN;
+  A.F=x=>x>0?L(x)*L(x)/2:NaN;
+  A.pts=[1.3,1.9,2.9,4.6,7.1];
+  A.xAtt=[1,Math.E,Infinity]; A.xsTxt=['1','<i>e</i>','+∞'];
+  A.domH='[1 ; +∞[';
+  A.cibles=[{re:/^F''\(x\)$/, k:'Fpp', fn:A.fp}, {re:/^F'\(x\)$/, k:'Fp', fn:A.f}, {re:/^F\(x\)$/, k:'F', fn:A.F}];
+  A.prepLigne=lnbPrep;
+  A.racinesTxt=()=>'sur <i>I</i> = [1 ; +∞[, <i>x</i>² &gt; 0 : <i>f</i> ′(<i>x</i>) = '+lnfFracH(A.NH,'<i>x</i>²')+' a le signe de son numérateur. Résous '+A.NH+' = 0 : isole ln <i>x</i>, puis passe à l’exponentielle (ln et exp sont réciproques).';
+  return A;
+}
+/* « … = f(x) », « … = f′(x) » : le membre qui NOMME la fonction vaut son expression ;
+   et des mots avant la tête (« On a F′(x) = … ») ne se lisent pas : la ligne part de la tête */
+function lnbPrep(lx, A0){
+  let s=String(lx==null?'':lx).replace(/\\q?quad|\\[,;:! ]|~/g,' ').trim();
+  if(A0 && s && s[0]!=='='){
+    const m0=s.split('=')[0];
+    const c0=lnwCible(m0,A0);
+    if(!c0 || c0.k==='vide'){
+      for(let k=1;k<m0.length;k++){
+        if(!/[uvfF(]/.test(m0[k]) || /[a-zA-Z\\]/.test(m0[k-1]) && !/\s/.test(m0[k-1])) continue;
+        const c=lnwCible(m0.slice(k),A0); if(!c || c.k==='vide' || c.k==='nom') continue;
+        if(/[a-zA-Z]{2,}/.test(m0.slice(0,k).replace(/\\[a-zA-Z]+/g,''))){ s=s.slice(k); break; }
+      }
+    }
+  }
+  const M=s.split('=');
+  if(M.length<2) return s;
+  for(let k=1;k<M.length;k++){
+    const t=lnwTete(M[k].trim());
+    if(t==='f(x)') M[k]='\\frac{\\ln(x)}{x}';
+    else if(t==="f'(x)") M[k]='\\frac{1-\\ln(x)}{x^{2}}';
+  }
+  return M.join('=');
+}
+/* une ligne en mots coupée en ses propositions (donc, et, or, alors, car, ainsi, soit) */
+function lnbClauses(lx){
+  return String(lx==null?'':lx).split(/(?:\\[;:,! ]|\\q?quad|~|\s)*(?:\\text\{[^{}]*\}|\b(?:donc|et|or|alors|car|ainsi|soit)\b)(?:\\[;:,! ]|\\q?quad|~|\s)*/).filter(x=>x && x.trim());
+}
+/* ---- lire une ligne en mots : le texte, sans accents, les symboles ramenés à un caractère ---- */
+function lnbTexte(lx){
+  let s=String(lx==null?'':lx)
+    .replace(/\\lbrack|\\left\s*\[|\\lbrace/g,'[').replace(/\\rbrack|\\right\s*\]|\\rbrace/g,']')
+    .replace(/\\left|\\right/g,'')
+    .replace(/\\infty|\\infin/g,'∞').replace(/\\(?:long)?rightarrow|\\to\b|\\mapsto|\\longmapsto/g,'→')
+    .replace(/\\alpha/g,'α').replace(/\\in\b/g,'∈').replace(/\\acute\{?([a-z])\}?|\\grave\{?([a-z])\}?|\\hat\{?([a-z])\}?/g,'$1$2$3');
+  s=lbrPlain(s);
+  return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/[−–]/g,'-').replace(/->|-->|⟶/g,'→').replace(/\+?\s*infini/g,'+∞').replace(/ℯ/g,'e');
+}
+function lnbMots(t){ return String(t).split(/[^a-z]+/).filter(Boolean); }
+/* un mot de la ligne est-il l'un des mots cherchés, à tol fautes près ? */
+function lnbMot(mots, cibles, tol){
+  return mots.some(w=>cibles.some(c=>w===c || (w.length>=4 && lbiLev(w,c)<=Math.min(tol, c.length-3))));
+}
+/* une valeur : un nombre, une expression en e et ln, ou ±∞ ; NaN si illisible */
+function lnbNombre(t){
+  let s=String(t==null?'':t).replace(/\s+/g,'').replace(/[.,;:!]+$/,'');
+  if(!s) return NaN;
+  if(/^\+?∞$/.test(s)) return Infinity;
+  if(/^-∞$/.test(s)) return -Infinity;
+  s=s.replace(/f\(e\)/g,'('+(1/Math.E)+')').replace(/α/g,'('+LNB_ALPHA+')');
+  return lbrEval(s,{e:Math.E});
+}
+/* la valeur écrite au début d'un morceau de texte : « 0 donc y = 0 est… » → 0 */
+function lnbValeurDebut(t){
+  const s=String(t==null?'':t).trim(), mot=s.split(/\s+/)[0]||'';
+  let v=lnbNombre(mot);
+  if(!isNaN(v)) return v;
+  for(let k=mot.length-1;k>0;k--){ v=lnbNombre(mot.slice(0,k)); if(!isNaN(v)) return v; }
+  return NaN;
+}
+/* une limite en +∞ écrite dans la ligne : {v, cote} ou null.
+   « lim_{x→+∞} f(x) = 0 », « quand x → +∞, f(x) → 0 », « f(x) tend vers 0 » */
+function lnbLimite(t){
+  const c=String(t).replace(/\s+/g,' ');
+  let cote=null;
+  if(/-\s*∞/.test(c.split(/=|f\(x\)\s*→|tend vers/)[0]||'')) cote='-';
+  else if(/∞/.test(c)) cote='+';
+  if(/lim/.test(c)){
+    const i=c.lastIndexOf('=');
+    if(i<0) return {v:NaN, cote:cote};
+    return {v:lnbValeurDebut(c.slice(i+1)), cote:cote};
+  }
+  const m=/f\s*\(\s*x\s*\)\s*(?:→|tend\s*vers|se\s*rapproche\s*de)\s*(.*)$/.exec(c);
+  if(m) return {v:lnbValeurDebut(m[1]), cote:cote};
+  return null;
+}
+/* y = … : l'équation d'une asymptote horizontale écrite dans la ligne */
+function lnbAsymptote(t){
+  const m=/(?:^|[^a-z])y\s*=\s*(.*)$/.exec(t); if(!m) return null;
+  return {v:lnbValeurDebut(m[1])};
+}
+/* une chaîne d'inégalités ou d'égalités : ses membres (nombres) et ses signes */
+function lnbChaine(t){
+  const P=String(t).split(/(≤|≥|<|>|=|≈|≠)/), M=[], O=[];
+  for(let k=0;k<P.length;k++){ if(k%2) O.push(P[k]); else M.push(P[k].trim()); }
+  return {M:M, O:O};
+}
+function lnbRel(a, o, b){
+  const tol=1e-9;
+  if(o==='<') return a<b; if(o==='>') return a>b;
+  if(o==='≤') return a<=b+tol; if(o==='≥') return a>=b-tol;
+  if(o==='=') return Math.abs(a-b)<=tol*(1+Math.abs(b)); if(o==='≈') return Math.abs(a-b)<=0.0051*(1+Math.abs(b)) || Math.abs(a-b)<=0.01;
+  return false;
+}
+/* un intervalle écrit [a ; b], ]a ; b[… : {a, b} ou null */
+function lnbIntervalle(t){
+  const m=/[\[\]]\s*([^;\[\]]+?)\s*;\s*([^;\[\]]+?)\s*[\[\]]/.exec(String(t)); if(!m) return null;
+  const a=lnbNombre(m[1]), b=lnbNombre(m[2]);
+  return (isNaN(a)||isNaN(b))?{a:NaN,b:NaN,txt:m[0]}:{a:a, b:b, txt:m[0]};
+}
+const lnbProche=(v,c)=>v===c || (isFinite(v) && isFinite(c) && Math.abs(v-c)<=1e-6*(1+Math.abs(c)));
+/* ---------------- les juges des parties ---------------- */
+function lnbLignes(cle){ return lnwLignesDe(cle).map(x=>({L:x.L, lx:x.lx, t:lnbTexte(x.lx)})); }
+/* p0 — la limite conjecturée et l'asymptote */
+function lnbJugerP0(A){
+  const R=[]; let lim=false, asy=false, axe=false;
+  lnbLignes('p0').forEach(function(x){
+    const r={L:x.L, lx:x.lx, etat:'vide'};
+    if(!x.t.replace(/\s/g,'')){ R.push(r); return; }
+    r.etat='neutre';
+    const iy=x.t.search(/(?:^|[^a-z])y\s*=/), av=iy>=0?x.t.slice(0,iy):x.t;
+    const l=lnbLimite(av), y=lnbAsymptote(x.t), mots=lnbMots(x.t);
+    if(l && !isNaN(l.v)){
+      if(l.cote==='-'){ r.etat='bad'; r.raison='<i>f</i> est définie sur [1 ; +∞[ : la limite demandée est en <b>+∞</b>'; }
+      else if(lnbProche(l.v,0)){ r.etat='ok'; lim=true; }
+      else { r.etat='bad'; r.raison=isFinite(l.v)?'ce n’est pas la limite de <i>f</i> en +∞ : calcule <i>f</i>(<i>x</i>) pour de très grandes valeurs de <i>x</i>':'<i>f</i>(<i>x</i>) ne grandit pas sans fin : calcule <i>f</i>(<i>x</i>) pour de très grandes valeurs de <i>x</i>'; r.quoi='lim'; }
+    }
+    if(y && r.etat!=='bad'){
+      if(isNaN(y.v)){ /* y = … illisible : neutre */ }
+      else if(lnbMot(mots,['verticale'],2)){ r.etat='bad'; r.raison='une droite d’équation <i>y</i> = … est <b>horizontale</b>'; }
+      else if(lnbProche(y.v,0)){ r.etat='ok'; asy=true; }
+      else { r.etat='bad'; r.raison='l’asymptote horizontale a pour équation <i>y</i> = la limite de <i>f</i> en +∞'; r.quoi='asy'; }
+    }
+    if(r.etat!=='bad' && /(?:^|[^a-z])x\s*=\s*[-0-9]/.test(x.t) && lnbMot(mots,['asymptote'],2)){ r.etat='bad'; r.raison='<i>f</i> n’a pas d’asymptote verticale : elle est définie en tout point de [1 ; +∞['; }
+    if(r.etat!=='bad' && lnbMot(mots,['axe'],0) && mots.some(w=>/^absciss/.test(w))) axe=true;
+    R.push(r);
+  });
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:R.every(r=>r.etat==='vide'), ok:lim && asy && !faux, lim:lim, asy:asy, axe:axe, faux:faux};
+}
+/* p4 — le TVI sur [e ; +∞[, et α à 10⁻² près */
+/* la valeur d'un membre d'une chaîne, débarrassé des mots qui l'entourent :
+   à gauche, le dernier mot (« on trouve α ») ; à droite, le premier (« 0 donc ») */
+function lnbMembre(m, pos){
+  const T=String(m||'').trim().split(/\s+/).filter(Boolean); if(!T.length) return NaN;
+  const tok=pos==='g'?T[T.length-1]:(pos==='d'?T[0]:T.join(''));
+  if(/^(α|x)[.,;:]?$/.test(tok)) return 'X';
+  return pos==='d'?lnbValeurDebut(tok):lnbNombre(tok);
+}
+function lnbChaineVal(s){
+  const C=lnbChaine(String(s).replace(/lim\S*?f\s*\(\s*x\s*\)/g,' 0 '));
+  return {V:C.M.map((m,k)=>lnbMembre(m, k===0?'g':(k===C.M.length-1?'d':'m'))), O:C.O};
+}
+/* une ligne coupée en ses propositions, les intervalles mis à l'abri (leur « ; ») */
+function lnbMorceaux(t){
+  const I=[], s=String(t).replace(/[\[\]][^\[\]]*?;[^\[\]]*?[\[\]]/g, m=>{ I.push(m); return '\u0001'+(I.length-1)+'\u0002'; });
+  return s.split(/,(?!\d)|;|\bet\b|\bdonc\b|\bor\b|\balors\b|\bcar\b|\bpuis\b/).map(m=>m.replace(/\u0001(\d+)\u0002/g,(x,i)=>I[+i]).trim()).filter(Boolean);
+}
+function lnbJugerP4(A){
+  const R=[]; const E={cont:false, decr:false, fe:false, lim:false, incl:false, alpha:false};
+  const fe=1/Math.E;
+  lnbLignes('p4').forEach(function(x){
+    const r={L:x.L, lx:x.lx, etat:'vide'};
+    if(!x.t.replace(/\s/g,'')){ R.push(r); return; }
+    r.etat='neutre';
+    const mots=lnbMots(x.t), ok=[], bad=[];
+    if(lnbMot(mots,['continue','continu','continuite'],2)){ E.cont=true; ok.push('cont'); }
+    if(lnbMot(mots,['strictement'],2) && (lnbMot(mots,['decroissante','decroissant'],1) || lnbMot(mots,['monotone'],2))){ E.decr=true; ok.push('decr'); }
+    /* « croissante » sur [e ; +∞[ est faux ; sur [1 ; e], c'est vrai et sans rapport avec la question */
+    if(mots.some(w=>/^croissant/.test(w)) && !mots.some(w=>/^decroissant/.test(w))){ const I=lnbIntervalle(x.t); if(!(I && lnbProche(I.a,1) && lnbProche(I.b,Math.E))) bad.push('sur [<i>e</i> ; +∞[, <i>f</i> n’est pas croissante : relis ton tableau de la question 2 b'); }
+    lnbMorceaux(x.t).forEach(function(s){
+      /* la limite en +∞ */
+      if(/lim|f\s*\(\s*x\s*\)\s*(→|tend)/.test(s) && !/0\.01/.test(s)){
+        const l=lnbLimite(s);
+        if(l && !isNaN(l.v)){ if(l.cote!=='-' && lnbProche(l.v,0)){ E.lim=true; ok.push('lim'); } else bad.push('la limite de <i>f</i> en +∞ est celle que tu as conjecturée à la question 1'); }
+      }
+      /* f(e) = … (≈ …) */
+      const ie=s.search(/f\s*\(\s*e\s*\)\s*[=≈]/);
+      if(ie>=0){
+        const C=lnbChaine(s.slice(ie)); let vus=0, juste=true;
+        for(let k=0;k<C.O.length;k++){
+          if(C.O[k]!=='=' && C.O[k]!=='≈') break;
+          const v=lnbMembre(C.M[k+1], k+1===C.M.length-1?'d':'m'); if(v==='X' || isNaN(v)) break;
+          vus++; if(!lnbRel(v, C.O[k], fe)) juste=false;
+        }
+        if(vus){ if(juste){ E.fe=true; ok.push('fe'); } else bad.push('<i>f</i>(<i>e</i>) = '+lnfFracH('ln <i>e</i>','<i>e</i>')+' : calcule ln <i>e</i>'); }
+      }
+      /* α ≈ …, ou un encadrement de α */
+      const aAlpha=/α/.test(s) || /(?:^|[^a-z])x\s*≈/.test(s) || /(?:^|[^a-z])x\s*[<≤]|[<≤]\s*x(?![a-z])/.test(s);
+      if(aAlpha && !/f\s*\(/.test(s) && /[≈=<>≤≥]/.test(s)){
+        const C=lnbChaineVal(s), V=C.V, ix=V.indexOf('X');
+        const nums=V.filter(v=>v!=='X');
+        if(ix>=0 && nums.length && nums.every(v=>!isNaN(v)) && (/α|≈/.test(s) || nums.every(v=>v>10))){
+          let juste=true; const bornes=[];
+          for(let k=0;k<C.O.length;k++){
+            const o=C.O[k], g=V[k], d=V[k+1];
+            if(g!=='X' && d!=='X') { if(!lnbRel(g,o,d)) juste=false; continue; }
+            const v=g==='X'?d:g;
+            if(o==='≈'||o==='='){ if(Math.abs(v-LNB_ALPHA)>0.0101) juste=false; else bornes.push(v,v); }
+            else { if(!(g==='X'?lnbRel(LNB_ALPHA,o,d):lnbRel(g,o,LNB_ALPHA))) juste=false; bornes.push(v); }
+          }
+          const large=bornes.length>=2 ? Math.max.apply(null,bornes)-Math.min.apply(null,bornes) : Infinity;
+          if(juste && large<=0.0201){ E.alpha=true; ok.push('alpha'); }
+          else if(juste) bad.push('un encadrement de α à 10<sup>−2</sup> près a une amplitude de 0,01 : resserre-le');
+          else if(nums.every(v=>Math.abs(v-LNB_ALPHA)<=1)) bad.push('pas assez précis : à 10<sup>−2</sup> près, α s’écrit avec deux chiffres après la virgule (réduis le pas du tableau de valeurs jusqu’à 0,01)');
+          else bad.push('α est la valeur de <i>x</i> de [<i>e</i> ; +∞[ où <i>f</i>(<i>x</i>) = 0,01 : cherche-la à la calculatrice (tableau de valeurs, puis un pas de 0,01)');
+        }
+      }
+      /* 0,01 entre la limite et f(e) */
+      if(/0\.01/.test(s) && /[<>≤≥∈]/.test(s) && !/α/.test(s)){
+        let juste=null, avecFe=false;
+        const iin=s.indexOf('∈');
+        if(iin>=0){ const I=lnbIntervalle(s.slice(iin)); if(I && !isNaN(I.a)){ juste=I.a<LNB_K && LNB_K<=I.b+1e-12; avecFe=lnbProche(I.b,fe); } }
+        else {
+          const C=lnbChaineVal(s);
+          if(C.V.length>=2 && C.V.every(v=>v!=='X' && !isNaN(v))){ juste=C.O.every((o,k)=>lnbRel(C.V[k],o,C.V[k+1])); avecFe=C.V.some(v=>lnbProche(v,fe)); }
+        }
+        if(juste===true && avecFe){ E.incl=true; ok.push('incl'); }
+        else if(juste===false) bad.push('0,01 se compare à la limite de <i>f</i> en +∞ et à <i>f</i>(<i>e</i>) : vérifie l’ordre de tes nombres');
+      }
+    });
+    if(bad.length){ r.etat='bad'; r.raison=bad[0]; }
+    else if(ok.length) r.etat='ok';
+    R.push(r);
+  });
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:R.every(r=>r.etat==='vide'), ok:Object.keys(E).every(k=>E[k]) && !faux, E:E, faux:faux};
+}
+/* p5 — F′(x) = f(x) ; la dernière écriture, simplifiée : ln x / x */
+function lnbFormeF(n){
+  const isX=m=>!!m && m.t==='v' && m.n==='x', isLn=m=>!!m && m.t==='ln' && isX(m.a), inv=m=>!!m && m.t==='/' && m.a && m.a.t==='n' && m.a.v===1 && isX(m.b);
+  if(!n) return false;
+  if(n.t==='/') return isLn(n.a) && isX(n.b);
+  if(n.t==='*') return (inv(n.a) && isLn(n.b)) || (isLn(n.a) && inv(n.b));
+  return false;
+}
+function lnbJugerP5(A){
+  const R=lnwJugerFeuille('p5',A), P=lnwPoints(A);
+  const surF=s=>!!s.cible && P.every(x=>lnwEgal(s.cible.fn(x),A.f(x)));
+  const okL=R.filter(r=>r.etat==='ok'), segs=[].concat.apply([],okL.map(r=>r.segs||[r]));
+  const fini=segs.some(s=>s.dernier && surF(s) && lnbFormeF(s.dernier));
+  /* au moins une étape : la dérivée d'un morceau, u(x), u′(x), ou un membre égal à f(x) pas encore simplifié */
+  const etape=segs.some(s=>s.cible && (s.cible.k==='der' || s.cible.k==='aux'))
+    || okL.some(r=>lnbPrep(r.lx,A).split('=').slice(1).some(m=>{ const n=lndLire(saClean(m),'xe'); return !!n && !lnbFormeF(n) && P.every(x=>lnwEgal(lnwFn(n)(x),A.f(x))); }));
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:!R.some(r=>r.etat!=='vide'), ok:fini && etape && !faux, fini:fini, etape:etape, faux:faux};
+}
+/* p6 — la convexité de F : F″(x) calculé, puis convexe sur [1 ; e], concave sur [e ; +∞[ */
+function lnbJugerP6(A){
+  const R=[]; let fpp=false, convexe=false, concave=false, prec=null;
+  lnbLignes('p6').forEach(function(x){
+    const r={L:x.L, lx:x.lx, etat:'vide'};
+    if(!x.t.replace(/\s/g,'')){ R.push(r); return; }
+    r.etat='neutre';
+    const bad=[], ok=[];
+    /* les égalités (F″(x) = f′(x) = …), proposition par proposition : le juge des feuilles de calcul */
+    lnbClauses(x.lx).forEach(function(cl){
+      if(!/=/.test(cl) || /\\(?:le|leq|ge|geq|lt|gt|iff|Leftrightarrow|neq)(?![a-zA-Z])|[<>≤≥]|convex|concav/.test(cl)) return;
+      const j=lnwJugerLigne(lnbPrep(cl,A), /^\s*=/.test(cl)?prec:null, A);
+      if(j.etat==='ok'||j.etat==='bad'||j.etat==='suite') prec={ok:j.precOk!=null?j.precOk:j.etat==='ok', cible:j.cible, fnDernier:j.fnDernier||(()=>NaN), termesDernier:j.termesDernier||null};
+      if(j.etat==='bad'){ bad.push(lnbPourquoiP5(Object.assign({},j,{lx:cl}),A)); return; }
+      if(j.etat==='ok'){ ok.push('eg'); if((j.segs||[j]).some(sg=>sg.cible && sg.cible.k==='Fpp')) fpp=true; }
+    });
+    /* les mots : chaque « convexe » ou « concave » suivi de son intervalle */
+    const re=/(convex|concav)[a-z]*/g; let m; const occ=[];
+    while((m=re.exec(x.t))) occ.push({k:m[1], i:m.index});
+    occ.forEach(function(o,j){
+      const seg=x.t.slice(o.i, j+1<occ.length?occ[j+1].i:x.t.length), I=lnbIntervalle(seg);
+      if(!I) return;
+      if(isNaN(I.a)){ bad.push('je n’arrive pas à lire l’intervalle '+esc(I.txt)); return; }
+      const att=o.k==='convex'?[1,Math.E]:[Math.E,Infinity];
+      if(lnbProche(I.a,att[0]) && lnbProche(I.b,att[1])){ ok.push(o.k); if(o.k==='convex') convexe=true; else concave=true; }
+      else bad.push('<i>F</i> est '+(o.k==='convex'?'convexe':'concave')+' là où <i>F</i> ″(<i>x</i>) est '+(o.k==='convex'?'positive':'négative')+' : relis le signe de <i>f</i> ′(<i>x</i>) dans ton tableau de la question 2 b');
+    });
+    if(bad.length){ r.etat='bad'; r.raison=bad[0]; } else if(ok.length) r.etat='ok';
+    R.push(r);
+  });
+  const faux=R.filter(r=>r.etat==='bad').length;
+  return {R:R, vide:R.every(r=>r.etat==='vide'), ok:fpp && convexe && concave && !faux, fpp:fpp, convexe:convexe, concave:concave, faux:faux};
+}
+function lnbJuger(cle, A){
+  if(cle==='p0') return lnbJugerP0(A);
+  if(cle==='p1') return lnwJugerP1(A);
+  if(cle==='p4') return lnbJugerP4(A);
+  if(cle==='p5') return lnbJugerP5(A);
+  if(cle==='p6') return lnbJugerP6(A);
+  return lnwJugerTab(A);
+}
+/* ---------------- l'écran ---------------- */
+const LNB_SYM=[['lim','\\lim_{x\\to+\\infty}','limite en +∞'],['∞','\\infty','infini'],['→','\\to','tend vers'],['α','\\alpha','alpha'],['≈','\\approx','environ égal'],
+  ['∈','\\in','appartient à'],['≤','\\le','inférieur ou égal'],['≥','\\ge','supérieur ou égal'],['[','\\lbrack','crochet ouvrant'],[']','\\rbrack','crochet fermant']];
+function lnbOutilsHTML(cle, L){
+  return '<div class="lnb-outils">'+L.map(i=>'<button type="button" class="btn btn-ghost tvi-inf" onmousedown="event.preventDefault()" onclick="lnbSymbole(\''+cle+'\','+i+')" title="Insérer '+esc(LNB_SYM[i][2])+'" aria-label="Insérer '+esc(LNB_SYM[i][2])+'">'+LNB_SYM[i][0]+'</button>').join('')+'</div>';
+}
+function lnbSymbole(cle, i){
+  const F=lnwFeuilles[cle]; if(!F || !F.lignes.length || test.locked) return;
+  const L=F.lignes.find(x=>x.mf===F.derniere) || F.lignes[F.lignes.length-1];
+  if(L.mf.readOnly) return;
+  try{ L.mf.focus(); L.mf.executeCommand(['insert', LNB_SYM[i][1], {selectionMode:'placeholder'}]); }catch(e){ try{ L.mf.insert(LNB_SYM[i][1]); }catch(_){} }
+}
+const LNB_FH=lnfFracH('ln <i>x</i>','<i>x</i>');
+function lnbFormHTML(q){
+  const fp='<i>f</i> ′(<i>x</i>)', fr=lnfFracH, mots='<p class="dexp-hint">Écris tes phrases dans les lignes : la barre d’espace sépare les mots, <b>Entrée</b> ajoute une ligne ; les boutons ci-dessus écrivent les symboles.</p>';
+  let h='<p class="tx-part">1. Conjecture la limite de la fonction <i>f</i> en +∞, et donne l’asymptote éventuelle à la courbe de <i>f</i>, avec son équation.</p>'
+    +'<p class="tvi-instr lnw-instr">À la calculatrice, regarde <i>f</i>(<i>x</i>) pour de très grandes valeurs de <i>x</i>. Rédige, par exemple : lim<sub><i>x</i>→+∞</sub> <i>f</i>(<i>x</i>) = … ; puis l’asymptote et son équation.</p>'
+    +lnwAideHTML('p0')+lnbOutilsHTML('p0',[0,1,2])+lnwFeuilleHTML('p0','ta rédaction de la question 1','redaction')+mots;
+  h+='<p class="tx-part">2. a) Démontre que, pour tout <i>x</i> ≥ 1, '+fp+' = '+fr('1 − ln <i>x</i>','<i>x</i>²')+'.</p>'
+    +'<p class="tvi-instr lnw-instr">Rédige ton calcul, <b>une égalité par ligne</b> : commence chaque ligne par ce que tu calcules — <i>u</i>(<i>x</i>) =, <i>v</i>(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, <i>v</i> ′(<i>x</i>) =, '+fp+' = … — ou par « = » pour continuer la ligne d’avant. Tu peux sauter des étapes.</p>'
+    +lnwAideHTML('p1')+lnwFeuilleHTML('p1','ta rédaction de la dérivée')
+    +'<p class="dexp-hint"><b>Entrée</b> ajoute une ligne. Au clavier : <b>ln</b> s’écrit l, n ; <b>′</b> avec la touche apostrophe ; <b>/</b> fraction ; <b>^</b> exposant.</p>';
+  h+='<p class="tx-part">2. b) Étudie les variations de <i>f</i> sur <i>I</i> = [1 ; +∞[.</p>'
+    +'<p class="tvi-instr lnw-instr">Construis ton tableau : choisis le nombre de valeurs de <i>x</i> et le nombre de <b>facteurs</b> de '+fp+', puis écris les valeurs de <i>x</i> et chaque facteur au début de sa ligne. Touche une case pour écrire un signe (+, −), un 0 ou une flèche. Une valeur de <i>x</i> s’écrit exactement (<i>e</i>…).</p>'
+    +lnwAideHTML('p2')+'<div id="lnwTabZone"></div><div class="lnw-rem" id="lnwTabRem" hidden></div>';
+  h+='<p class="tx-part">3. Démontre que l’équation <i>f</i>(<i>x</i>) = 0,01 admet une unique solution sur [<i>e</i> ; +∞[, qu’on appellera α. Donne une valeur approchée de α à 10<sup>−2</sup> près.</p>'
+    +'<p class="tvi-instr lnw-instr">Rédige ta démonstration (le théorème des valeurs intermédiaires) : ce que tu sais de <i>f</i> sur [<i>e</i> ; +∞[, <i>f</i>(<i>e</i>), la limite en +∞, où se place 0,01 ; puis α ≈ … (ou un encadrement d’amplitude 0,01).</p>'
+    +lnwAideHTML('p4')+lnbOutilsHTML('p4',[0,1,3,4,5,6,8,9])+lnwFeuilleHTML('p4','ta rédaction de la question 3','redaction')+mots;
+  h+='<p class="tx-part">4. a) Démontre que la fonction <i>F</i> définie sur [1 ; +∞[ par <i>F</i>(<i>x</i>) = '+fr('1','2')+'(ln <i>x</i>)² est une primitive de <i>f</i>.</p>'
+    +'<p class="tvi-instr lnw-instr">Une égalité par ligne : <i>F</i> ′(<i>x</i>) = … = … ; tu peux poser <i>u</i>(<i>x</i>) = ln <i>x</i> et écrire <i>u</i> ′(<i>x</i>) = …. Termine par une écriture simplifiée, ou par = <i>f</i>(<i>x</i>).</p>'
+    +lnwAideHTML('p5')+lnwFeuilleHTML('p5','ta rédaction de la question 4 a')
+    +'<p class="dexp-hint">(ln <i>x</i>)² s’écrit (ln x)^2 ; <i>F</i> ′ s’écrit F puis la touche apostrophe.</p>';
+  h+='<p class="tx-part">4. b) Étudie la convexité de la fonction <i>F</i> sur [1 ; +∞[.</p>'
+    +'<p class="tvi-instr lnw-instr">Calcule <i>F</i> ″(<i>x</i>) (une égalité par ligne, <i>F</i> ″ s’écrit F et deux apostrophes), puis conclus en mots : <i>F</i> est convexe sur [… ; …], concave sur [… ; …[.</p>'
+    +lnwAideHTML('p6')+lnbOutilsHTML('p6',[1,6,7,8,9])+lnwFeuilleHTML('p6','ta rédaction de la question 4 b','redaction')+mots;
+  return '<div class="tg-form lnw-form">'+h+'</div>';
+}
+/* ---------------- l'indice et la remarque (la méthode, jamais le résultat) ---------------- */
+function lnbPremierFaux(J){ const i=J.R.findIndex(r=>r.etat==='bad'); return i; }
+function lnbAnalyse(cle, A){
+  const fx='<i>f</i>(<i>x</i>)', fpx='<i>f</i> ′(<i>x</i>)', fr=lnfFracH;
+  if(cle==='p0'){
+    const J=lnbJugerP0(A), i=lnbPremierFaux(J);
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+(J.R[i].raison||'relis-la')+'.',
+      suite:'Une limite finie <i>L</i> de <i>f</i> en +∞ donne une asymptote <b>horizontale</b> à la courbe, d’équation <i>y</i> = <i>L</i>.'};
+    if(J.ok) return {etat:'ok', txt:'✓ La limite et l’asymptote sont écrites.'};
+    if(!J.lim) return {etat:J.vide?'vide':'manque', manque:'Il manque la limite de <i>f</i> en +∞ : écris lim<sub><i>x</i>→+∞</sub> '+fx+' = ….',
+      suite:(J.vide?'Pour commencer : ':'Étape suivante : ')+'à la calculatrice, calcule '+fx+' pour <i>x</i> = 100, 1 000, 1 000 000… : de quel nombre ces valeurs se rapprochent-elles ? Écris-le avec le bouton « lim ».'};
+    return {etat:'manque', manque:J.axe?'Écris aussi l’<b>équation</b> de l’asymptote : <i>y</i> = ….':'Il manque l’asymptote et son équation.',
+      suite:'Étape suivante : une limite finie <i>L</i> en +∞ donne une asymptote horizontale d’équation <i>y</i> = <i>L</i> ; écris cette équation.'};
+  }
+  if(cle==='p4'){
+    const J=lnbJugerP4(A), i=lnbPremierFaux(J), E=J.E;
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+(J.R[i].raison||'relis-la')+'.',
+      suite:'Rappel : si <i>f</i> est continue et strictement monotone sur [<i>a</i> ; <i>b</i>[ et si <i>k</i> est entre <i>f</i>(<i>a</i>) et la limite en <i>b</i>, l’équation <i>f</i>(<i>x</i>) = <i>k</i> a une unique solution.'};
+    if(J.ok) return {etat:'ok', txt:'✓ Ta démonstration est complète, et α est encadré.'};
+    const pre=J.vide?'Pour commencer : ':'Étape suivante : ';
+    const M=[
+      [E.cont, 'Il manque la continuité de <i>f</i> sur [<i>e</i> ; +∞[.', pre+'le théorème demande que <i>f</i> soit <b>continue</b> sur [<i>e</i> ; +∞[ : dis pourquoi (<i>f</i> est dérivable, question 2).'],
+      [E.decr, 'Il manque le sens de variation de <i>f</i> sur [<i>e</i> ; +∞[.', pre+'lis dans ton tableau de la question 2 b le sens de variation de <i>f</i> sur [<i>e</i> ; +∞[, et écris-le avec le mot « strictement ».'],
+      [E.fe, 'Il manque la valeur de <i>f</i>(<i>e</i>).', pre+'calcule <i>f</i>(<i>e</i>) en remplaçant <i>x</i> par <i>e</i> dans '+fx+', avec ln <i>e</i> = 1 : écris <i>f</i>(<i>e</i>) = ….'],
+      [E.lim, 'Il manque la limite de <i>f</i> en +∞.', pre+'rappelle la limite de <i>f</i> en +∞, celle de la question 1, avec le bouton « lim ».'],
+      [E.incl, 'Il manque la place de 0,01 entre la limite et <i>f</i>(<i>e</i>).', pre+'compare 0,01 à la limite de <i>f</i> en +∞ et à <i>f</i>(<i>e</i>) : écris un encadrement … &lt; 0,01 ≤ …, ou 0,01 ∈ ] … ; … ].'],
+      [E.alpha, 'Il manque la valeur approchée de α.', pre+'à la calculatrice, cherche dans le tableau de valeurs de <i>f</i> (sur [<i>e</i> ; +∞[) où <i>f</i>(<i>x</i>) passe sous 0,01, puis affine le pas jusqu’à 0,01 ; écris α ≈ … ou un encadrement d’amplitude 0,01.']];
+    const k=M.findIndex(m=>!m[0]);
+    return {etat:J.vide?'vide':'manque', manque:M[k][1], suite:M[k][2]};
+  }
+  if(cle==='p5'){
+    const J=lnbJugerP5(A), i=lnbPremierFaux(J);
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+lnbPourquoiP5(J.R[i],A)+'.'+lnwSuiteMot(J),
+      suite:'Rappel : <i>F</i>(<i>x</i>) = '+fr('1','2')+'<i>u</i>(<i>x</i>)² avec <i>u</i>(<i>x</i>) = ln <i>x</i> ; (<i>u</i>²)′ = 2 × <i>u</i> ′ × <i>u</i> et (ln <i>x</i>)′ = '+fr('1','<i>x</i>')+'.'};
+    if(J.ok) return {etat:'ok', txt:'✓ <i>F</i> ′ = <i>f</i> : <i>F</i> est une primitive de <i>f</i>.'};
+    if(J.vide) return {etat:'vide', suite:'Pour commencer : <i>F</i> est une primitive de <i>f</i> si <i>F</i> ′(<i>x</i>) = '+fx+'. Écris <i>F</i> ′(<i>x</i>) = … : dérive '+fr('1','2')+'(ln <i>x</i>)² avec (<i>u</i>²)′ = 2<i>u</i> ′<i>u</i>.'};
+    if(!J.fini) return {etat:'manque', manque:'Il manque la fin : <i>F</i> ′(<i>x</i>) doit s’écrire '+fx+'.',
+      suite:'Étape suivante : simplifie ton calcul de <i>F</i> ′(<i>x</i>) (le '+fr('1','2')+' et le 2 se simplifient) jusqu’à retrouver l’expression de '+fx+', ou termine par « = '+fx+' ».'};
+    return {etat:'manque', manque:'Écris au moins une étape du calcul de <i>F</i> ′(<i>x</i>) : la dérivée de (ln <i>x</i>)².',
+      suite:'Étape suivante : écris <i>F</i> ′(<i>x</i>) = '+fr('1','2')+' × … en dérivant (ln <i>x</i>)² avec (<i>u</i>²)′ = 2<i>u</i> ′<i>u</i>, puis simplifie.'};
+  }
+  if(cle==='p6'){
+    const J=lnbJugerP6(A), i=lnbPremierFaux(J);
+    if(i>=0) return {etat:'bad', vise:J.R[i].L&&J.R[i].L.line, ligne:i, pourquoi:'La ligne '+(i+1)+' est fausse : '+(J.R[i].raison||'relis-la')+'.'+lnwSuiteMot(J),
+      suite:'Rappel : <i>F</i> est convexe là où <i>F</i> ″(<i>x</i>) ≥ 0, concave là où <i>F</i> ″(<i>x</i>) ≤ 0 ; ici <i>F</i> ″ = (<i>F</i> ′)′ = <i>f</i> ′.'};
+    if(J.ok) return {etat:'ok', txt:'✓ La convexité de <i>F</i> est étudiée.'};
+    const pre=J.vide?'Pour commencer : ':'Étape suivante : ';
+    if(!J.fpp) return {etat:J.vide?'vide':'manque', manque:'Il manque le calcul de <i>F</i> ″(<i>x</i>).',
+      suite:pre+'la convexité se lit sur le signe de <i>F</i> ″. Comme <i>F</i> ′ = <i>f</i> (question 4 a), <i>F</i> ″ = <i>f</i> ′ : écris <i>F</i> ″(<i>x</i>) = … avec la dérivée de la question 2 a.'};
+    return {etat:'manque', manque:'Il manque '+(!J.convexe&&!J.concave?'la conclusion : où <i>F</i> est convexe, où elle est concave':(!J.convexe?'l’intervalle où <i>F</i> est convexe':'l’intervalle où <i>F</i> est concave'))+'.',
+      suite:'Étape suivante : le signe de <i>F</i> ″(<i>x</i>) = '+fpx+' est dans ton tableau de la question 2 b ; écris « <i>F</i> est convexe sur [… ; …] » là où il est positif, « concave sur [… ; …[ » là où il est négatif.'};
+  }
+  return null;
+}
+function lnbPourquoiP5(r, A){
+  if(r.raison && /lire|vide|sans ligne/.test(r.raison)) return r.raison;
+  const t=lnwTeteDe(r);
+  if(/^F'\(x\)$/.test(t)){
+    const mem=lnwMembresFaux(r,A), L=Math.log;
+    for(const m of mem){
+      if(lnwMeme(m.f, x=>L(x)*L(x)/x, A)) return 'le '+lnfFracH('1','2')+' de <i>F</i>(<i>x</i>) est oublié : il multiplie toute la dérivée';
+      if(lnwMeme(m.f, x=>L(x)/(2*x), A)) return '(<i>u</i>²)′ = <b>2</b> × <i>u</i> ′ × <i>u</i> : le 2 est oublié';
+      if(lnwMeme(m.f, x=>L(x), A) || lnwMeme(m.f, x=>L(x)/2, A)) return '(<i>u</i>²)′ = 2 × <i>u</i> ′ × <i>u</i> : la dérivée <i>u</i> ′ = '+lnfFracH('1','<i>x</i>')+' est oubliée';
+      if(lnwMeme(m.f, x=>1/(2*x*x), A) || lnwMeme(m.f, x=>1/(x*x), A)) return '(<i>u</i>²)′ n’est pas (<i>u</i> ′)² : c’est 2 × <i>u</i> ′ × <i>u</i>';
+    }
+    return 'ce membre ne vaut pas la dérivée de <i>F</i>(<i>x</i>) = '+lnfFracH('1','2')+'(ln <i>x</i>)²';
+  }
+  if(/^F''\(x\)$/.test(t)) return '<i>F</i> ″(<i>x</i>) est la dérivée de <i>F</i> ′(<i>x</i>) = <i>f</i>(<i>x</i>) : c’est '+'<i>f</i> ′(<i>x</i>), calculée à la question 2 a';
+  if(/^u'\(x\)$/.test(t)) return '<i>u</i> ′(<i>x</i>) est la dérivée de ln <i>x</i>';
+  if(/^u\(x\)$/.test(t)) return 'pose <i>u</i>(<i>x</i>) = ln <i>x</i>';
+  return r.raison||'un membre ne vaut pas ce que la ligne annonce';
+}
+/* ---------------- les corrections (après « Vérifier ») ---------------- */
+function lnbCorr(cle, A){
+  const fr=lnfFracH, F1=fr('1','2');
+  if(cle==='p0') return 'À la calculatrice : <i>f</i>(100) ≈ 0,046, <i>f</i>(10 000) ≈ 0,000 92, <i>f</i>(10<sup>6</sup>) ≈ 0,000 014 : on conjecture lim<sub><i>x</i>→+∞</sub> <i>f</i>(<i>x</i>) = 0.<br>'
+    +'La droite d’équation <i>y</i> = 0 (l’axe des abscisses) est asymptote horizontale à la courbe de <i>f</i> en +∞.';
+  if(cle==='p1') return lnvCorrP1(A);
+  if(cle==='p2') return lnvCorrTab(A);
+  if(cle==='p4') return '<i>f</i> est dérivable, donc continue, sur [<i>e</i> ; +∞[, et strictement décroissante sur [<i>e</i> ; +∞[ (question 2 b).<br>'
+    +'<i>f</i>(<i>e</i>) = '+fr('ln <i>e</i>','<i>e</i>')+' = '+fr('1','<i>e</i>')+' ≈ 0,37 et lim<sub><i>x</i>→+∞</sub> <i>f</i>(<i>x</i>) = 0 ; or 0 &lt; 0,01 ≤ '+fr('1','<i>e</i>')+'.<br>'
+    +'D’après le corollaire du théorème des valeurs intermédiaires, l’équation <i>f</i>(<i>x</i>) = 0,01 admet une unique solution α sur [<i>e</i> ; +∞[.<br>'
+    +'À la calculatrice : <i>f</i>(647,27) ≈ 0,010 000 1 &gt; 0,01 et <i>f</i>(647,28) ≈ 0,009 999 97 &lt; 0,01, donc 647,27 &lt; α &lt; 647,28 : α ≈ 647,28.';
+  if(cle==='p5') return '<i>u</i>(<i>x</i>) = ln <i>x</i>, <i>u</i> ′(<i>x</i>) = '+fr('1','<i>x</i>')+' ; <i>F</i>(<i>x</i>) = '+F1+'<i>u</i>(<i>x</i>)² et (<i>u</i>²)′ = 2<i>u</i> ′<i>u</i><br>'
+    +'<i>F</i> ′(<i>x</i>) = '+F1+' × 2 × '+fr('1','<i>x</i>')+' × ln <i>x</i> = '+LNB_FH+' = <i>f</i>(<i>x</i>) : <i>F</i> est une primitive de <i>f</i> sur [1 ; +∞[.';
+  if(cle==='p6') return '<i>F</i> ″(<i>x</i>) = (<i>F</i> ′)′(<i>x</i>) = <i>f</i> ′(<i>x</i>) = '+fr('1 − ln <i>x</i>','<i>x</i>²')+'.<br>'
+    +'D’après le tableau de la question 2 b, <i>F</i> ″(<i>x</i>) ≥ 0 sur [1 ; <i>e</i>] et <i>F</i> ″(<i>x</i>) ≤ 0 sur [<i>e</i> ; +∞[ :<br>'
+    +'<i>F</i> est convexe sur [1 ; <i>e</i>] et concave sur [<i>e</i> ; +∞[ (point d’inflexion d’abscisse <i>e</i>).';
+  return '';
+}
+/* ---------------- vérifier ---------------- */
+function checkLNB(live){
+  if(test.locked && !live) return;
+  const q=test.questions[test.idx], A=lnbAns(q), fb=$('lnwFeedback');
+  const J={}; LNB_FEUILLES.forEach(c=>{ J[c]=lnbJuger(c,A); });
+  const JT=lnwJugerTab(A);
+  LNB_FEUILLES.forEach(c=>lnwPeindreFeuille(c,J[c],false));
+  lnwPeindreTab(JT,false);
+  const nt=$('lnwTabNote'); if(nt){ nt.classList.remove('ok','bad','sol'); if(!JT.vide) nt.classList.add(JT.ok?'ok':'bad'); }
+  if(live) return;
+  const parts=LNB_FEUILLES.map(c=>J[c]).concat([JT]);
+  if(parts.every(j=>j.vide)){ fb.textContent='Rédige au moins une réponse avant de vérifier.'; fb.className='mp-feedback'; return; }
+  const allOk=parts.every(j=>j.ok);
+  const rem=c=>{ if(J[c].vide||J[c].ok) return ''; if(c==='p1') return lnwRemP1(J[c]); let r=null; try{ r=lnbAnalyse(c,A); }catch(e){} return !r?'':(r.etat==='bad'?r.pourquoi:(r.etat==='manque'?r.manque:'')); };
+  LNB_FEUILLES.forEach(c=>lnwMontrerRem('lnwRem-'+c, rem(c)));
+  lnwMontrerRem('lnwTabRem', (JT.vide||JT.ok)?'':'À revoir : '+(JT.raisons[0]||'un élément du tableau')+'.');
+  if(!allOk && isSoutien()){
+    fb.textContent='Presque ! Corrige ce qui est en rouge (lis la remarque sous chaque question), puis revérifie.'; fb.className='mp-feedback bad';
+    $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Revérifier</button>';
+    return;
+  }
+  test.locked=true; lnwIseFermer();
+  LNB_FEUILLES.forEach(c=>{ if(lnwFeuilles[c]) lnwFeuilles[c].verrouiller(); });
+  document.querySelectorAll('#scr-lnw .lnb-outils button').forEach(b=>{ b.disabled=true; });
+  const z=$('lnwTabZone'); if(z){ z.querySelectorAll('math-field').forEach(m=>{ m.readOnly=true; }); z.querySelectorAll('button,select').forEach(b=>{ b.disabled=true; }); }
+  LNB_FEUILLES.forEach(c=>lnwPeindreFeuille(c,J[c],true)); lnwPeindreTab(JT,true);
+  if(nt){ nt.classList.remove('ok','bad','sol'); nt.classList.add(JT.vide?'sol':(JT.ok?'ok':'bad')); }
+  if(allOk){
+    test.score++; $('lnwLiveScore').textContent=test.score;
+    fb.textContent=pick(['Parfait, l’exercice est entièrement réussi !','Très bien rédigé !','Excellent !','Bravo !']); fb.className='mp-feedback good';
+  } else {
+    fb.innerHTML=msgCorrCouleurs(parts.some(j=>j.vide))+'<br>La correction est écrite en <b>vert</b> sous chaque question à revoir.'; fb.className='mp-feedback bad';
+    const cor=(apres,html)=>{ const el=$(apres); if(el && !(el.nextElementSibling && el.nextElementSibling.classList.contains('lnw-cor'))) el.insertAdjacentHTML('afterend','<div class="mf-cor lnw-cor">'+html+'</div>'); };
+    LNB_FEUILLES.forEach(c=>{ if(!J[c].ok) cor('lnwRem-'+c, lnbCorr(c,A)); });
+    if(!JT.ok) cor('lnwTabRem', lnbCorr('p2',A));
+  }
+  const nom={p0:'limite et asymptote', p1:'dérivée', p2:'variations', p4:'TVI et α', p5:'primitive', p6:'convexité'};
+  test.answers.push(Object.assign({}, ptsExo()||{}, {
+    q:'Exercice de bac rédigé : f(x) = ln(x)/x sur [1 ; +∞[',
+    answer:'lim f = 0 en +∞, asymptote y = 0 ; f′(x) = (1 − ln x)/x² ; f croissante sur [1 ; e], décroissante sur [e ; +∞[ ; α ≈ 647,28 ; F′ = f ; F convexe sur [1 ; e], concave sur [e ; +∞[',
+    given:LNB_FEUILLES.concat(['p2']).sort().map(c=>nom[c]+' '+((c==='p2'?JT:J[c]).ok?'✓':'à revoir')).join(' ; '),
+    correct:allOk, type:'tvi'}));
+  const last=test.idx===test.questions.length-1;
+  $('lnwActions').innerHTML='<button class="btn btn-primary" onclick="nextLNW()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+}
+/* ---------------- la photo ---------------- */
+function lnbPhotoRef(cle){
+  const tete='Exercice de bac. f(x) = ln(x)/x sur I = [1 ; +∞[. ';
+  const R={
+    p0:['Question 1 : conjecturer la limite de f en +∞ et donner l’asymptote éventuelle, avec son équation.',
+        'lim (x → +∞) f(x) = 0 (conjecture, à la calculatrice) ; asymptote horizontale d’équation y = 0.\nRÈGLES : une conjecture suffit, aucune justification n’est demandée ; l’équation y = 0 est exigée, le mot « horizontale » est facultatif.'],
+    p1:['Question 2 a : démontrer que, pour tout x ≥ 1, f′(x) = (1 − ln x)/x².',
+        'u(x) = ln(x), v(x) = x ; u′(x) = 1/x, v′(x) = 1\nf′(x) = (u′v − uv′)/v² = (1/x × x − ln(x) × 1)/x² = (1 − ln x)/x²\nRÈGLES : l’élève peut sauter des étapes ; toute écriture égale est juste.'],
+    p2:['Question 2 b : étudier les variations de f sur I, dans un tableau de signes de f′(x) et de variations de f, les facteurs de f′(x) placés dans le tableau.',
+        'Tableau attendu — ligne de x : 1 | e | +∞ ; signe de 1 − ln x : + 0 − ; signe de x² : + | + ; signe de f′(x) : + 0 − ; variations de f : croissante puis décroissante.\nRÈGLES : x² > 0, la ligne de x² peut être omise ; 1 − ln x = 0 ⟺ x = e.'],
+    p4:['Question 3 : démontrer que l’équation f(x) = 0,01 admet une unique solution α sur [e ; +∞[, puis donner une valeur approchée de α à 10⁻² près.',
+        'f est continue et strictement décroissante sur [e ; +∞[ ; f(e) = 1/e ≈ 0,37 ; lim (x → +∞) f(x) = 0 ; 0 < 0,01 ≤ 1/e ; d’après le corollaire du TVI, une unique solution α ; α ≈ 647,28 (647,27 < α < 647,28).\nRÈGLES : aucune phrase de conclusion n’est exigée ; α par la calculatrice suffit.'],
+    p5:['Question 4 a : démontrer que F(x) = (1/2)(ln x)² est une primitive de f sur [1 ; +∞[.',
+        'F′(x) = 1/2 × 2 × (1/x) × ln x = ln(x)/x = f(x).\nRÈGLES : au moins une étape de calcul ; l’élève peut finir par = f(x).'],
+    p6:['Question 4 b : étudier la convexité de F sur [1 ; +∞[.',
+        'F″(x) = f′(x) = (1 − ln x)/x² ; F″ ≥ 0 sur [1 ; e], F″ ≤ 0 sur [e ; +∞[ : F convexe sur [1 ; e], concave sur [e ; +∞[.\nRÈGLES : le point d’inflexion n’est pas demandé.']
+  }[cle];
+  return R?{enonce:tete+R[0], ref:R[1]}:null;
+}
+function lnbConsigne(cle){
+  return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
+    +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
+    +'UNE LIGNE DE SORTIE PAR LIGNE ÉCRITE (phrase ou calcul). Chaque ligne en LaTeX brut, SANS \\( \\), sans balise [OK]/[KO] : les mots dans \\text{…}, une limite en \\lim_{x\\to+\\infty} f(x) = …, ∞ en \\infty, α en \\alpha, ≈ en \\approx, ∈ en \\in, ≤ et ≥ en \\le et \\ge, les crochets d’un intervalle tels quels, une fraction en \\frac{…}{…}, le prime en \', une virgule décimale telle quelle. '
+    +'Cette transcription ne compte pas dans tes 10 lignes. Si tu ne lis pas la photo, n’écris pas la balise.';
+}
+function lnbConseilCtx(){
+  const lig=c=>lnwLignesDe(c).map(x=>x.lx).filter(Boolean).map(x=>'« '+(window.mlDexp?window.mlDexp.toPlain(x):x)+' »').join(' ; ')||'(vide)';
+  const T=test.lnwTab;
+  return 'Exercice LOGARITHME NÉPÉRIEN, exercice de bac RÉDIGÉ — f(x) = ln(x)/x sur I = [1 ; +∞[. '
+   +'1) Conjecturer la limite de f en +∞ (à la calculatrice) et donner l’asymptote éventuelle avec son équation. '
+   +'2 a) Démontrer f′(x) = (1 − ln x)/x² (dérivée d’un quotient). 2 b) Étudier les variations de f : l’élève construit le tableau de signes de f′(x) et de variations de f. '
+   +'3) Démontrer que f(x) = 0,01 admet une unique solution α sur [e ; +∞[ (corollaire du théorème des valeurs intermédiaires : continuité, stricte monotonie, f(e), limite en +∞, place de 0,01), puis α à 10⁻² près à la calculatrice. '
+   +'4 a) Démontrer que F(x) = (1/2)(ln x)² est une primitive de f ((u²)′ = 2u′u). 4 b) Étudier la convexité de F (F″ = f′, signe lu dans le tableau de 2 b). '
+   +'Rédaction de l’élève — question 1 : '+lig('p0')+' ; 2 a : '+lig('p1')+' ; tableau : '+(T?('valeurs de x '+T.x.map(v=>v||'(vide)').join(' | ')+', facteurs '+T.lab.map(v=>v||'(vide)').join(' ; ')):'(pas encore construit)')
+   +' ; 3 : '+lig('p4')+' ; 4 a : '+lig('p5')+' ; 4 b : '+lig('p6')+'. '
+   +'Aucune phrase de conclusion n’est exigée. Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE réponse fausse ou incomplète.';
+}
+async function startLNB(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='ln-bac-ln-x-sur-x'; test.kind='lnb';
+  /* l'exercice du bac, sans tirage : une seule question, notée par parties */
+  test.questions=[{fam:'b', k:LNB_K}];
   test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
   test.lnwLignes=null; test.lnwTab=null;
   test.maxScore=test.questions.length;
@@ -27910,7 +28487,7 @@ const LBR_PHOTO_REGLES='\nRÈGLES DE CET EXERCICE : la formule de P(X = k) n’e
 const ABR_PHOTO_REGLES='\nRÈGLES DE CET EXERCICE : une probabilité s’écrit avec les lettres de l’énoncé (P(A ∩ B), P_A(B)) ; un calcul avec les nombres et son résultat, arrondi à 10⁻³ si nécessaire ; la formule de P(X = k) n’est PAS exigée (binomFdp, binomFRép suffisent) ; l’interprétation de P(X = k) dit « exactement » ; l’espérance demande une étape ; pour le seuil, la méthode est au choix (calculatrice ou ln — diviser par ln(1 − p) < 0 change le sens) et une conclusion « au moins N » est attendue. L’élève peut sauter des étapes. Ne juge QUE cette question, pas les autres.';
 function lnPhotoRef(cle){
   const q=test&&test.questions?test.questions[test.idx]:null; if(!q) return null;
-  if(test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') return lnwPhotoRef(cle);
+  if(lnwKind()) return lnwPhotoRef(cle);
   if(test.kind==='lbu' && cle==='arbre') return lbuPhotoRef(q);
   if(test.kind==='lbu' && LBU_QA.indexOf(cle)>=0){   /* la partie A du 6.4.6 */
     const T=lbuTextes(q)[cle], X=lbtCtx(q), barre=h=>String(h).replace(/<i class="apb-ev apb-nb">([A-Z])<\/i>/g,'$1\u0304');
@@ -27961,7 +28538,7 @@ function lnPhotoRef(cle){
    n'est jamais écrasée sans un clic. Rien n'est jugé : « Vérifier » reste à l'élève. */
 const LN_PHOTO_BALISE='@@LIGNES@@';
 function lnPhotoConsigneLignes(kind, cle){
-  if(kind==='lnw' || kind==='lnv' || kind==='lnz') return lnwConsigne(cle);
+  if(kind==='lnw' || kind==='lnv' || kind==='lnz' || kind==='lnb') return lnwConsigne(cle);
   if((kind==='abr' || kind==='lbu') && cle==='arbre') return abrPhotoConsigne();
   if(kind==='lbr' || kind==='lbu' || kind==='abr') return '\n\nTRANSCRIPTION (obligatoire, sauf photo illisible) : tout à la fin de ta réponse, après tes remarques, écris seule sur une ligne la balise '+LN_PHOTO_BALISE
     +' puis recopie FIDÈLEMENT les lignes de l’élève lues sur la photo pour CETTE question, telles qu’il les a écrites — erreurs comprises, sans rien corriger, compléter ni ajouter. '
@@ -27985,7 +28562,7 @@ function lnPhotoSeparer(t){
   return {texte:t.slice(0,i).trim(), lignes:lignes};
 }
 function lnPhotoFeuille(cle){
-  if(test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') return (cle && lnwFeuilles[cle]) || null;
+  if(lnwKind()) return (cle && lnwFeuilles[cle]) || null;
   if(lbrKind()) return (cle && lbrFeuilles[cle]) || null;
   if(test.kind==='abr') return (cle && abrFeuilles[cle]) || null;
   return {lnd:lndFeuille, lnr:lnrFeuille, lne:lneFeuille, lnx:lnxFeuille}[test.kind]||null;
@@ -28007,7 +28584,7 @@ function lnPhotoPoser(lignes, cle){
   return true;
 }
 function lnPhotoRecopier(box, lignes, cle){
-  if((test.kind==='lnw' || test.kind==='lnv' || test.kind==='lnz') && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
+  if(lnwKind() && cle==='p2'){ lnwPhotoTableau(box, lignes); return; }
   if(test.kind==='abr' && cle==='arbre'){ abrPhotoArbre(box, lignes); return; }
   if(test.kind==='lbu' && cle==='arbre'){ lbuPhotoArbre(box, lignes); return; }
   if(!box || !lignes || !lignes.length) return;
@@ -31065,6 +31642,13 @@ const RAP_LNV=`<b>Étudier (<i>a</i> ln <i>x</i> + <i>b</i>)/<i>x</i>, en rédig
 • <b>Exemple</b> : <i>f</i>(<i>x</i>) = \\(\\frac{2\\ln x+1}{x}\\) : <i>u</i>(<i>x</i>) = 2 ln <i>x</i> + 1, <i>v</i>(<i>x</i>) = <i>x</i>, <i>u</i> ′(<i>x</i>) = \\(\\frac{2}{x}\\), <i>v</i> ′(<i>x</i>) = 1, donc <i>f</i> ′(<i>x</i>) = \\(\\frac{\\frac{2}{x}\\times x-(2\\ln x+1)\\times 1}{x^2}=\\frac{1-2\\ln x}{x^2}\\).<br>
 • <b>Le tableau</b> : une ligne par <b>facteur</b> de <i>f</i> ′(<i>x</i>) — le numérateur, puis <i>x</i>² —, la ligne de <i>f</i> ′(<i>x</i>) (règle des signes) et les flèches de <i>f</i>. Sur ]0 ; +∞[, <i>x</i>² &gt; 0 : <i>f</i> ′(<i>x</i>) a le signe de son numérateur. Dans l’exemple, 1 − 2 ln <i>x</i> = 0 ⟺ ln <i>x</i> = \\(\\frac{1}{2}\\) ⟺ <i>x</i> = \\(e^{\\frac{1}{2}}\\).<br>
 • <b>La valeur exacte de l’extremum</b> : on calcule <i>f</i> en son abscisse avec <b>ln(<i>e</i><sup><i>k</i></sup>) = <i>k</i></b> : ln 1 = 0, ln <i>e</i> = 1, ln(1/<i>e</i>) = −1, ln(<i>e</i>²) = 2. Par exemple, <i>f</i>(<i>e</i>) = \\(\\frac{2\\ln e+1}{e}=\\frac{3}{e}\\).`;
+const RAP_LNB=`<b>Un exercice de bac sur ln <i>x</i> / <i>x</i>, en rédigeant</b><br>
+• <b>Conjecturer une limite</b> : à la calculatrice, <i>f</i>(<i>x</i>) pour de très grandes valeurs de <i>x</i>. Une limite finie <i>L</i> en +∞ donne une <b>asymptote horizontale</b> d’équation <i>y</i> = <i>L</i>.<br>
+• <b>La dérivée d’un quotient</b> : (<i>u</i>/<i>v</i>)′ = \\(\\frac{u'v-uv'}{v^2}\\), avec (ln <i>x</i>)′ = \\(\\frac{1}{x}\\). Une égalité par ligne : <i>u</i>(<i>x</i>) = …, <i>u</i> ′(<i>x</i>) = …, puis <i>f</i> ′(<i>x</i>) = … = ….<br>
+• <b>Le tableau</b> : une ligne par facteur de <i>f</i> ′(<i>x</i>), la ligne de <i>f</i> ′(<i>x</i>) et les flèches de <i>f</i>. Exemple : 2 − ln <i>x</i> = 0 ⟺ ln <i>x</i> = 2 ⟺ <i>x</i> = <i>e</i>².<br>
+• <b>Le corollaire du théorème des valeurs intermédiaires</b> : si <i>f</i> est <b>continue</b> et <b>strictement monotone</b> sur [<i>a</i> ; +∞[, et si <i>k</i> est entre <i>f</i>(<i>a</i>) et la limite de <i>f</i> en +∞, alors l’équation <i>f</i>(<i>x</i>) = <i>k</i> admet une <b>unique</b> solution sur [<i>a</i> ; +∞[. Sa valeur approchée se cherche à la calculatrice (tableau de valeurs, en réduisant le pas).<br>
+• <b>Une primitive</b> : <i>F</i> est une primitive de <i>f</i> si <i>F</i> ′(<i>x</i>) = <i>f</i>(<i>x</i>). Exemple : (<i>u</i>²)′ = 2<i>u</i> ′<i>u</i>, donc ((ln <i>x</i>)³)′ = 3 × \\(\\frac{1}{x}\\) × (ln <i>x</i>)².<br>
+• <b>La convexité</b> : <i>F</i> est convexe là où <i>F</i> ″ ≥ 0, concave là où <i>F</i> ″ ≤ 0 ; si <i>F</i> ′ = <i>f</i>, alors <i>F</i> ″ = <i>f</i> ′.`;
 const RAP_LNZ=`<b>Étudier <i>ax</i>(ln <i>x</i>)², en rédigeant</b><br>
 • <b>La dérivée d’un produit</b> : (<i>uv</i>)′ = <i>u</i> ′<i>v</i> + <i>uv</i> ′, avec (<i>w</i>²)′ = 2 × <i>w</i> ′ × <i>w</i> et (ln <i>x</i>)′ = \\(\\frac{1}{x}\\). Écris une égalité par ligne : <i>u</i>(<i>x</i>) = …, <i>v</i>(<i>x</i>) = …, <i>u</i> ′(<i>x</i>) = …, <i>v</i> ′(<i>x</i>) = …, puis <i>f</i> ′(<i>x</i>) = … = … ; une ligne qui commence par « = » continue la précédente.<br>
 • <b>Exemple</b> : <i>f</i>(<i>x</i>) = <i>x</i>(ln <i>x</i>)² : <i>u</i>(<i>x</i>) = <i>x</i>, <i>v</i>(<i>x</i>) = (ln <i>x</i>)², <i>u</i> ′(<i>x</i>) = 1, <i>v</i> ′(<i>x</i>) = 2 × \\(\\frac{1}{x}\\) × ln <i>x</i> = \\(\\frac{2\\ln x}{x}\\), donc <i>f</i> ′(<i>x</i>) = 1 × (ln <i>x</i>)² + <i>x</i> × \\(\\frac{2\\ln x}{x}\\) = (ln <i>x</i>)² + 2 ln <i>x</i> = ln(<i>x</i>)(ln(<i>x</i>) + 2).<br>
@@ -31176,7 +31760,7 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
-const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -56275,6 +56859,7 @@ const QIA_SUGG={
   lnp:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Quelle est la dérivée de ln(ax + b) ?","Comment résoudre c ln(ax + b) − d > 0 ?","Pourquoi le sens change-t-il quand on divise par un nombre négatif ?","Que vaut ln(e) ?"],
   lnk:["Faire un rappel de cours pour cet exercice.","Comment dériver un quotient ?","Quelle est la dérivée de ln x ?","Pourquoi f′(x) a-t-il le signe de son numérateur ?","Comment résoudre ln x < k ?","Que vaut ln(e²) ?"],
   lnc:["Faire un rappel de cours pour cet exercice.","Comment dériver cx² ?","Comment mettre au même dénominateur ?","Comment trouver les racines du numérateur ?","Pourquoi une racine n’apparaît-elle pas dans le tableau ?","Comment calculer la valeur exacte d’un extremum ?"],
+  lnb:["Faire un rappel de cours pour cet exercice.","Comment conjecturer une limite à la calculatrice ?","Comment rédiger le théorème des valeurs intermédiaires ?","Comment trouver une valeur approchée de α ?","Comment montrer qu’une fonction est une primitive ?","Comment étudier la convexité ?"],
   lnz:["Faire un rappel de cours pour cet exercice.","Comment rédiger la dérivée d’un produit ?","Quelle est la dérivée de (ln x)² ?","Quels facteurs mettre dans le tableau ?","Comment résoudre ln x + 2 = 0 ?","Que vaut ln(e⁻²) ?"],
   lnv:["Faire un rappel de cours pour cet exercice.","Comment rédiger la dérivée d’un quotient ?","Quelle est la dérivée de ln x ?","Quels facteurs mettre dans le tableau ?","Comment résoudre ln x = k ?","Que vaut ln(e²) ?"],
   lnw:["Faire un rappel de cours pour cet exercice.","Comment rédiger la dérivée de ln(u) ?","Comment mettre au même dénominateur ?","Quels facteurs mettre dans le tableau ?","Pourquoi une racine n’apparaît-elle pas dans le tableau ?","Comment calculer la valeur exacte d’un extremum ?"],
