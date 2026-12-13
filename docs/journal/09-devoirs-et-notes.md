@@ -2722,7 +2722,7 @@ fonction redéployée — avant, la relecture marche comme avant, sans indice ni
 « Pour finir ».
 
 **Puis la relecture a cessé de commenter les OUBLIS et les lignes qui ne
-servent pas, et la note s'est donnée PHOTO PAR PHOTO** (Terminale v632,
+servent pas, et la note s'est donnée PHOTO PAR PHOTO** (Terminale v634,
 Turquet, décembre 2026, après le premier essai réel : « ne pas mettre les
 oublis dans les commentaires, donner le nombre de points de la photo et la
 note globale pour l'instant ; ne pas faire de commentaire sur une ligne qui

@@ -1800,6 +1800,79 @@ d'exprimer les événements contraires ; l'exercice commencera avec la question 
 elle) ; `lbuJugeEv` reste dans la page, sans appelant. Le contraire s'écrit
 encore, à la question 1, dans P_M̄(V).
 
+## 6.4.7 — Le devoir « loi conditionnelle et binomiale », rédigé (`loi-binomiale-devoir-redaction`, kind `lbe`, v633, décembre 2026)
+
+Demande de Turquet, avec le PDF « Prépa devoir — loi conditionnelle et
+binomiale (niveau bac) » : « fais un exercice en mode rédigé dans loi binomiale
+comme le pdf, en prenant comme modèle les autres exercices sur la loi binomiale
+en mode rédigé ».
+
+**Le sujet, dans l'ordre du PDF.** A : un test de dépistage — 1. l'arbre
+pondéré, CONSTRUIT (le moteur du 6.4.6 : `lbuArbreHTML`, `lbuJugeArbre`, la photo
+de l'arbre) ; 2. a) démontrer P(T) = … (la valeur est donnée, comme au PDF),
+b) la probabilité d'un résultat erroné, c) P_T(M) au centième. B : X ~ B(n ; p),
+p = P(M) — 1. justifier (le modèle à trous du PDF écrit en gris sous la
+question), 2. E et son interprétation, 3. l'écart type et son interprétation,
+4. à 10. P(X = k), au plus k, au moins k, au moins 1, P(X < k + 1),
+P(X > k − 1), P(k − 1 ≤ X ≤ k + 2), au millième. C : n inconnu — 1. P(X ≥ 1) en
+fonction de n ; 2. le premier n pour lequel elle dépasse 0,999 (à la
+calculatrice) ; 3. la table du programme `seuil(M)` et ce qu'il retourne ;
+4. le même seuil par une inéquation. Le PDF place E « sur le graphique » (un
+diagramme en barres) : le diagramme n'est pas repris.
+
+**Quatre situations** (`LBE_CTX`) : l'épidémie du PDF, toujours la première
+d'une séance (une situation par séance, `dmNbQuestions(1)`), puis l'allergie,
+les ampoules, les spams. Leurs lettres (M et T…) passent par `lbtCtx`, qui lit
+`LBE_CTX` quand la question porte `lbe` ; les valeurs de l'arbre sont celles de
+`lbtVals` (`pnb` = 100 − la spécificité donnée par l'énoncé). La loi binomiale
+lit `LBI_CTX` par `q.ci` : l'épidémie y a gagné une entrée (`seul:true`),
+écartée du tirage du 6.4.1 et du 6.4.2 (`lbiGenSession`). Tirage (`lbeGen`,
+`lbeOk`) : n ∈ {20, …, 50}, E entre 1,5 et 8, k près de E ; aucun arrondi
+demandé à 0,02 près d'un « 5 » ; P_T(M) lisible au centième ; le seuil réel
+loin d'un entier ; la table de 3 à 7 lignes, aucune valeur à 0,003 de M. Le
+seuil 0,999 du PDF reste. Repli : les nombres du PDF (20, 10 %, 0,9, 0,8, k = 3,
+`seuil(0.3)`).
+
+**La rédaction est celle du 6.4.2 et du 6.4.6** : mêmes feuilles et mêmes
+identifiants (`lbrSheet-…` ; chaque rendu vide les conteneurs des deux autres
+écrans, et `renderLBE` remet `lbrFeuilles` à zéro), mêmes juges — `lbrJugeA`,
+`lbrJugeCalcul` (E), `lbrJugeProba` (B 4 à 9 ; `remComp` lui donne le
+contraire de « X > k − 1 »), `lbrJugeN`, `lbrJugeGC` — et, pour la partie A,
+le juge de VÉRITÉ du 6.4.6 (`lbuVerite`, `lbuJugeCalc`, qui sait désormais
+dire « au centième »). `lbrKind`, `lbrCles`, `lbrJugerTout`, `lbrCheck`,
+`lbrFautes`, `lbrIndiceTexteQ` aiguillent le kind `lbe` ; l'arbre, ouvert par
+`lbuArbreKind()`. À lui :
+- **le résultat erroné** (`lbeJugeEr`) : chaque égalité vraie, une étape, la
+  valeur exacte ; « P(E) = … », E une lettre étrangère à l'énoncé, est ôté
+  avant le juge (`lbeSansInconnu`) ; la probabilité que le test soit JUSTE
+  est nommée ;
+- **l'écart type** (`lbeJugeSigma`) : la chaîne « σ = √(np(1 − p)) = √(…) ≈ … »
+  (`lbeChaines` : une chaîne qui commence par σ se juge contre σ ; les lettres
+  n, p, q, V, E se calculent), une étape en nombres, au centième au moins ; la
+  variance prise pour σ est nommée ; la phrase dit un ÉCART, la moyenne et la
+  valeur ;
+- **P(a ≤ X ≤ b)** (`lbeJugeEntre`) : chaque P(…) écrit avec X, simple ou à
+  deux bornes, prend sa vraie valeur ; « P(X ≤ b) − P(X ≤ a) » rougit ;
+- **la table** (`lbeTabJuger`, une réponse `.pts-case` sur un `.hors-note`) et
+  **ce que retourne le programme** (`lbeJugeRet` : le nombre, « le plus
+  petit », le seuil M) ;
+- **C 2** à la calculatrice : « pour n = 65, 1 − 0,9⁶⁵ ≈ … » se lisait
+  « n = 65 », une conclusion fausse — le « n = K » suivi d'autres relations
+  est une étiquette, ôtée avant le juge (`lbeGsLignes`) ; **C 4** exige ln
+  (`lbeJugeGcLn`).
+
+Trente cases : dix-sept feuilles, la table, les douze cases de l'arbre.
+
+Exécuté dans Chromium (1 280 et 390 px) : une copie juste reconnue 30/30 dans
+les quatre situations ; une copie fautive (V au premier niveau de l'arbre,
+P_M̄(T) pris pour la spécificité, la probabilité d'un résultat juste, P_T(M) au
+millième, σ sans racine, un mauvais contraire, P(X ≤ 4) pour X < 4,
+P(X ≤ 5) − P(X ≤ 2), l'inéquation sans ln, le nombre retourné sans phrase) : la
+faute en rouge, sa suite en orange, la remarque, l'indice, la correction verte
+et l'arbre attendu ; aucun défilement horizontal à 390 px. **Ce qu'aucun banc
+ne voit** : une rédaction d'élève réelle sur chaque question, la lecture d'une
+vraie photo par le modèle.
+
 ## 6.4.2 et cie — « E = np = 0,1 × 120 = 12 » refusé (v609, décembre 2026)
 
 **La capture de Turquet** : au 6.4.2, question e), la ligne « E = np = 0.1 × 120 =
