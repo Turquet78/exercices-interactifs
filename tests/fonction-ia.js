@@ -558,6 +558,31 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
       r.json && typeof r.json.error === 'string' && /illisible/.test(r.json.error) && !('remarques' in r.json) && e.journal.length === n + 1,
       r.texte.slice(0, 200));
   }
+  /* LA COPIE RECOPIÉE EN UN SEUL DOCUMENT (Turquet, décembre 2026) : chaque
+     réponse sous son exercice et sa question, l'erreur en [[Rk]], ses
+     conséquences en [[Ok]] — k suit la remarque dans la liste RENDUE ; la
+     balise d'une remarque écartée tombe, le texte reste. Une réponse coupée
+     dans la copie recopiée garde ses remarques. */
+  {
+    const copie = ', "copie": [{"exercice": "", "question": "2", "lignes": ["f\u2032(x) = [[R1]]\u221210[[/R1]]x", "f\u2032(x) < 0 donc [[O1]]f d\u00e9croissante[[/O1]]", 42, ""]},'
+      + ' {"exercice": "", "question": "4", "lignes": ["[[R3]]x = 2[[/R3]] et [[R4]]y = 1[[/R4]] [[B1]]rien[[/B1]]"]},'
+      + ' {"exercice": "", "question": "5", "lignes": []}, "rien"]}';
+    e.scenario = () => ({ reponse: reponseModele(TEXTES.copie.replace(/\}$/, copie)) });
+    const r = await appel(h, e, DEMANDES.copie);
+    const C = (r.json || {}).copie;
+    const q = e.requetes[e.requetes.length - 1], sys = q ? String(q.corps.system || '') : '';
+    verifier('copie : la consigne demande la copie recopiée question par question, fidèlement, l\'erreur en [[Rk]] et ses conséquences en [[Ok]]',
+      /"copie"/.test(sys) && /\[\[Rk\]\]/.test(sys) && /\[\[Ok\]\]/.test(sys) && /FIDÈLEMENT/.test(sys) && /EN DERNIER/.test(sys), sys.slice(-600));
+    verifier('copie : la copie recopiée revient validée — les lignes vides ou non textuelles écartées, une entrée sans ligne écartée, les marques renumérotées comme les remarques rendues (l\'« oubli » écarté), toute autre balise retirée',
+      JSON.stringify(C) === JSON.stringify([{ exercice: '', question: '2', lignes: ['f\u2032(x) = [[R1]]\u221210[[/R1]]x', 'f\u2032(x) < 0 donc [[O1]]f d\u00e9croissante[[/O1]]', '42'] },
+        { exercice: '', question: '4', lignes: ['x = 2 et [[R3]]y = 1[[/R3]] rien'] }]) && (r.json.remarques || []).length === 3,
+      JSON.stringify(C));
+    const coupe = TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "2", "lignes": ["f\u2032(x) = [[R1]]\u22121');
+    e.scenario = () => ({ reponse: reponseModele(coupe) });
+    const r2 = await appel(h, e, DEMANDES.copie);
+    verifier('copie : une réponse coupée dans la copie recopiée garde son bilan et ses remarques, sans copie recopiée',
+      r2.json && r2.json.bilan === 'Ta dérivée est juste. Un point à revoir.' && (r2.json.remarques || []).length === 3 && JSON.stringify(r2.json.copie) === '[]', r2.texte.slice(0, 300));
+  }
   /* LE DEVOIR ENTIER SUR PAPIER (décembre 2026) : un barème part avec la
      copie, et les MODÈLES DU SITE ; le modèle rend les points de chaque
      exercice, BORNÉS ici au demi-point et à leur maximum — un exercice sans
