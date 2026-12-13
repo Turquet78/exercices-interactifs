@@ -1,0 +1,68 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}\textbf{\large Exercice}\end{center}
+
+On a tracé ci-dessous la courbe d'une fonction $f$ définie et dérivable sur $]0\,;+\infty[$, et sa tangente (en pointillés) au point $A$ d'abscisse $1$ ; on note $f'$ la fonction dérivée de $f$ et $\ln$ la fonction logarithme népérien.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.4]
+  \draw[gray!40] (-0.4,-2.3) grid (3.4,2.3);
+  \draw[thick] (-0.4,0) -- (3.4,0);
+  \draw[thick] (0,-2.3) -- (0,2.3);
+  \node[below left] at (0,0) {$0$};
+  \foreach \x in {1,2,3} \node[below right] at (\x,0) {$\x$};
+  \foreach \y in {-2,-1,1,2} \node[left] at (0,\y) {$\y$};
+  \draw[dashed,thick] (-1.3,-2.3) -- (3.3,2.3);
+  \clip (-0.4,-2.3) rectangle (3.4,2.3);
+  \draw[blue,thick,domain=0.4:3.4,samples=200] plot (\x,{ln(\x)/\x});
+  \draw[thick] (0.93,-0.07) -- (1.07,0.07) (0.93,0.07) -- (1.07,-0.07);
+  \node[above left] at (1,0.05) {$A$};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Partie A}
+
+\begin{enumerate}
+  \item Déterminer graphiquement $f(1)$ et $f'(1)$.
+\end{enumerate}
+
+On admet que $f(x)=\dfrac{a\ln x+b}{x}$, avec $a$ et $b$ deux nombres réels.
+
+\begin{enumerate}\setcounter{enumi}{1}
+  \item Avec $f(1)$, déterminer le réel $b$.
+  \item Démontrer que, pour tout $x>0$, $f'(x)=\dfrac{a-b-a\ln x}{x^2}$.
+  \item Avec $f'(1)$, déterminer le réel $a$.
+  \item Donner une équation de la tangente à la courbe au point d'abscisse $1$.
+\end{enumerate}
+
+\subsection*{Partie B}
+
+Dans toute la suite, $f$ est définie sur l'intervalle $I=[1\,;+\infty[$ par $f(x)=\dfrac{\ln x}{x}$. On admet que $f$ est dérivable sur $[1\,;+\infty[$.
+
+\begin{enumerate}
+  \item Conjecturer la limite de la fonction $f$ en $+\infty$, et donner l'asymptote éventuelle à la courbe de $f$, avec son équation.
+  \item
+  \begin{enumerate}\renewcommand{\labelenumii}{\alph{enumii})}
+    \item Démontrer que, pour tout $x\geqslant 1$, $f'(x)=\dfrac{1-\ln x}{x^2}$.
+    \item Étudier les variations de $f$ sur $I=[1\,;+\infty[$.
+  \end{enumerate}
+  \item Démontrer que l'équation $f(x)=0{,}01$ admet une unique solution sur $[\mathrm{e}\,;+\infty[$, qu'on appellera $\alpha$. Donner une valeur approchée de $\alpha$ à $10^{-2}$ près.
+  \item
+  \begin{enumerate}\renewcommand{\labelenumii}{\alph{enumii})}
+    \item Démontrer que la fonction $F$ définie sur $[1\,;+\infty[$ par $F(x)=\dfrac{1}{2}(\ln x)^2$ est une primitive de $f$.
+    \item Étudier la convexité de la fonction $F$ sur $[1\,;+\infty[$.
+  \end{enumerate}
+\end{enumerate}
+
+\end{document}
