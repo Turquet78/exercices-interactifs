@@ -7558,7 +7558,7 @@ function dmEnonceMontrer(devoirId, testId){
    de la vue du professeur, qui lisent tous ce capteur. Une aide écrite AU
    MILIEU d'une phrase d'énoncé se marque d'un <span class="aide-ecran"> : la
    page la montre, le papier la tait. */
-const DME_AIDES='.apc-pourquoi,.ecb-aide,.sp-tbl,.tx-avec,.dexp-formula,.sa-lnote,.rfr-legende,.aide-ecran,[class*="hint"],.lr-exemple,.rr-attendu,.eav-note,.rfr-note,.apf-astuce,.apf-mode,.apf-jetons,.expr-help,.tvi-tools';
+const DME_AIDES='.apc-pourquoi,.ecb-aide,.sp-tbl,.tx-avec,.dexp-formula,.sa-lnote,.rfr-legende,.aide-ecran,[class*="hint"],.lr-exemple,.rr-attendu,.eav-note,.rfr-note,.apf-astuce,.apf-mode,.apf-jetons,.expr-help,.tvi-tools,.lbi-mode,.lbr-cons,.lnw-instr:not(.dme-garde)';
 /* LE PAPIER NE GARDE QUE L'ÉNONCÉ (Turquet, octobre 2026, devant le PDF du
    5.6.1 : « il y a encore l'aide à la résolution de l'énoncé, je ne veux que
    les énoncés »). Sur l'écran, l'exercice GUIDE : « lim Uₙ = … car … », la
@@ -7616,6 +7616,16 @@ function dmeLigneDe(v, section){
     e=e.parentElement;
   }
   if(!e||e===section||dmeFigure(e)||e.querySelector('.enonce,[class*="prompt"],input[type="checkbox"],input[type="radio"],.dme-garde')) return v;
+  /* UNE LIGNE NE PORTE PAS LES QUESTIONS DES AUTRES. Une feuille de rédaction
+     posée DIRECTEMENT dans le formulaire de tout l'exercice (le 9.1.10, le
+     6.4.6 : « 1. Conjecture… », sa feuille, « 2. a) Démontre… », sa
+     feuille…) remontait jusqu'au formulaire, qui partait ENTIER : le papier
+     du DM n°15 ne gardait que la phrase d'accroche (signalé par Turquet,
+     décembre 2026). Un bloc qui contient, hors de toute case, une ligne qui
+     pose une question n'est pas la ligne de cette case : la case part seule. */
+  if(Array.prototype.some.call(e.querySelectorAll('p,div,li,h3,h4'), function(f){
+    return !f.querySelector('input,select,math-field,.dexp2-sheet') && !f.closest('.dexp2-sheet')
+      && DME_QUESTION.test((f.textContent||'').replace(/\s+/g,' ').trim()); })) return v;
   return e;
 }
 /* LE RESTE DU GUIDAGE. Une chaîne à compléter ne se compose pas que de cases :
@@ -7626,7 +7636,7 @@ function dmeLigneDe(v, section){
    chose : une question (un verbe à l'impératif ou à l'infinitif, après une
    éventuelle lettre « a) », « 2. », « Partie B — »), une donnée (« Soit… »,
    « On donne… »), ou une proposition à cocher. */
-const DME_QUESTION=/^\s*(?:(?:[a-z]\)|[a-j1-9]\.|\(\d+\)|Partie\s+[A-Z]\b|Exercice\s*\d+|Exemple\s*\d+)\s*\S|●?\s*(?:☐|D[ée]montr|Montr(?!ons)|Calcul|D[ée]termin|[ÉE]tudi|Justifi|Donn|D[ée]dui|En d[ée]dui|Conjectur|Exprim|R[ée]sou|Trac|R[ée]dig|Interpr[ée]t|Que |Quel|Associ|Dire|Repr[ée]sent|Cliqu|[ÉE]cri|Lis|Lire|Compl[ée]t|Choisi|Indiqu|V[ée]rifi|Pr[ée]cis|Dress|Trouv|Expliqu|Coch|Plac|Avec la calculatrice|[ÀA] l.aide|Pour chaque|Voici|Soit|On (?:donne|consid|sait|admet|note|prend|choisit|s.int[ée]resse|veut)|Les contre-exemples|Le programme|La suite \(.{1,6}\) semble|[ÉE]tude|Sachant|Parmi))/i;
+const DME_QUESTION=/^\s*(?:(?:[a-z]\)|[a-j1-9]\.|\(\d+\)|Partie\s+[A-Z]\b|Exercice\s*\d+|Exemple\s*\d+)\s*\S|Partie\s+[A-Z]\b|●?\s*(?:☐|D[ée]montr|Montr(?!ons)|Calcul|D[ée]termin|[ÉE]tudi|Justifi|Donn|D[ée]dui|En d[ée]dui|Conjectur|Exprim|R[ée]sou|Trac|R[ée]dig|Interpr[ée]t|Que |Quel|Associ|Dire|Repr[ée]sent|Cliqu|[ÉE]cri|Lis|Lire|Compl[ée]t|Choisi|Indiqu|V[ée]rifi|Pr[ée]cis|Dress|Trouv|Expliqu|Coch|Plac|Avec la calculatrice|[ÀA] l.aide|Pour chaque|Voici|Soit|On (?:donne|consid|sait|admet|note|prend|choisit|s.int[ée]resse|veut)|Les contre-exemples|Le programme|La suite \(.{1,6}\) semble|[ÉE]tude|Sachant|Parmi))/i;
 /* Une ligne qui ne porte presque aucune lettre (« = × + × », « ⟺ y = »,
    « ; ; », « ou ») est un reste de chaîne, quelle que soit sa forme. */
 /* Ce que seul le PAPIER dit : la consigne qui remplace, sur la feuille, une
@@ -7638,7 +7648,11 @@ function dmeLettres(t){ return (t.match(/[A-Za-zÀ-ÿ]/g)||[]).length; }
 function dmeResteDe(section){
   const vus=[];
   section.querySelectorAll('div,p,li,h3,h4').forEach(function(e){
-    if(e.closest('.enonce,[class*="prompt"],table,pre,code,svg,[class*="ML__"],.dme-garde,.papier-seul,[data-dme-ligne]')) return;
+    /* LES DONNÉES D'UN ÉNONCÉ DE PROBABILITÉS (« On note : », « M l'événement… »,
+       « Dans cette partie… On note X… », la liste des données) ne posent pas
+       de question, et ne sont pas un guidage : sans elles, le papier du DM n°15
+       demandait « Justifier que X suit une loi binomiale » sans dire ce qu'est X */
+    if(e.closest('.enonce,[class*="prompt"],table,pre,code,svg,[class*="ML__"],.dme-garde,.papier-seul,[data-dme-ligne],.lbi-cons,.lbu-donnees,.lbt-evts')) return;
     if(dmeFigure(e)||e.querySelector('table,pre,code,.enonce,[class*="prompt"]')) return;
     const d=getComputedStyle(e).display;
     /* un conteneur qui mêle texte FIXE et cases : on ne peut le juger
@@ -7662,7 +7676,12 @@ function dmeResteDe(section){
 function dmEnonceQ(section){
   const marques=[];
   section.querySelectorAll('input,select,math-field,.dexp2-sheet').forEach(function(v){
-    const l=dmeLigneDe(v, section); if(l===v||l.hasAttribute('data-dme-ligne')) return;
+    const l=dmeLigneDe(v, section);
+    /* une FEUILLE de rédaction restée seule part sans pointillé : sur le
+       papier, l'élève rédige sur sa copie (un pointillé de sa taille
+       imprimait une grande boîte vide) */
+    if(l===v && v.matches('.dexp2-sheet') && !v.hasAttribute('data-dme-ligne')){ v.setAttribute('data-dme-ligne',''); marques.push(v); return; }
+    if(l===v||l.hasAttribute('data-dme-ligne')) return;
     l.setAttribute('data-dme-ligne',''); marques.push(l); });
   /* les blocs d'aide de l'écran (formule rappelée, pistes en italique) ne
      comptent pas comme lignes : DME_AIDES les retire de toute façon */
@@ -7700,6 +7719,14 @@ function dmEnonceQ(section){
     if(h>0) b.style.height=h+'px';
     e.replaceWith(b); });
   dmeNettoyerClone(c);
+  /* UN DESSIN VIDE n'est pas une figure : l'arbre que l'élève CONSTRUIT (le
+     6.4.7) n'a, au départ, que son calque de branches, vide, de 410 px de
+     haut — le papier du DM n°15 imprimait ce blanc sous « Représenter les
+     données à l'aide d'un arbre pondéré ». Un calque sans tracé, dans un
+     cadre sans texte, part ; un arbre de la fiche, dont les branches se
+     retracent sur ses étiquettes (dmePdfRetracer), a du texte et reste. */
+  c.querySelectorAll('svg').forEach(function(g){
+    if(!g.querySelector('*') && g.parentElement && !(g.parentElement.textContent||'').trim()) g.remove(); });
   /* ce que le ménage a vidé (un cadre qui ne portait que des lignes à
      compléter) part aussi : un cadre vide imprime une boîte blanche —
      sauf une CELLULE de grille (dmeViderCadres) */
@@ -9191,12 +9218,20 @@ async function dmePdfFabriquer(corps, titre){
       /* LE TITRE D'UN EXERCICE (le devoir entier) ne reste pas seul en bas de
          page : s'il ne tient pas avec la question qui le suit, il part avec
          elle sur la page suivante */
-      if(b.classList.contains('dmt-titre') && !vide && blocs[ib+1]){
-        const hs=(await rendre(blocs[ib+1])).height*mmPx;
-        if(h+1+Math.min(hs, H*0.35)>M+H-y){ doc.addPage(); y=M; vide=true; seul=false; }
+      /* … et ne reste pas seul en HAUT de page non plus : la question qui le
+         suit, si elle part entière à la page suivante, l'emmène (le DM n°15 :
+         « Exercice 1 » seul sous l'en-tête, page 1 blanche, signalé par
+         Turquet, décembre 2026). Sous l'en-tête seul, ou en haut d'une
+         page neuve, le titre garde « seul » : la question qui suit se réduit
+         pour tenir avec lui. */
+      const titre=b.classList.contains('dmt-titre');
+      if(titre && !vide && !seul && blocs[ib+1]){
+        const hs=(await rendre(blocs[ib+1])).height*mmPx, apres=M+H-y-h-1;
+        const tranchee=hs>H && hs*R>H;
+        if(tranchee ? h+1+H*0.15>M+H-y : hs>apres){ doc.addPage(); y=M; vide=true; seul=false; }
       }
       const reste=M+H-y;
-      if(h<=reste){ poser(cv,y,1); y+=h+1; vide=false; seul=premier; premier=false; continue; }
+      if(h<=reste){ poser(cv,y,1); y+=h+1; seul=titre?(seul||vide):premier; vide=false; premier=false; continue; }
       if(seul&&h*R<=reste){ poser(cv,y,reste/h); y=M+H; vide=false; seul=false; continue; }
       if(!seul&&(h<=H||h*R<=H)){
         if(!vide){ doc.addPage(); y=M; }
@@ -24979,7 +25014,7 @@ function renderLNW(){
   $('lnwActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkLNW()">Vérifier</button>';
   if(Bac){
     $('lnwPrompt').innerHTML='<b>Exercice de bac.</b> On a tracé ci-dessous la courbe d’une fonction <i>f</i> définie et dérivable sur ]0 ; +∞[, et sa tangente (en pointillés) au point <i>A</i> d’abscisse 1 ; on note <i>f</i> ′ la fonction dérivée de <i>f</i> et ln la fonction logarithme népérien. '
-      +'Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.';
+      +'<span class="aide-ecran">Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.</span>';
     $('lnwGraph').innerHTML=lnbGraphSVG();
     $('lnwForm').innerHTML=lnbFormHTML(q);
     lnwCreerFeuilles();
@@ -24987,7 +25022,7 @@ function renderLNW(){
     return;
   }
   $('lnwPrompt').innerHTML='On considère la fonction <i>f</i> définie sur <i>I</i> = '+(K?A.B.domH:(Z?A.domH:lncDomHtml(A)))+' par <b><i>f</i>(<i>x</i>) = '+(K?A.B.fH:(Z?lnqFx(A):lncFx(A)))
-    +'</b>. On note C sa courbe représentative, tracée ci-dessous. Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.';
+    +'</b>. On note C sa courbe représentative, tracée ci-dessous.<span class="aide-ecran"> Rédige chaque réponse ; au-dessus de chaque champ, le bouton 📱 t’envoie la photo de ta rédaction sur papier, prise avec ton téléphone.</span>';
   $('lnwGraph').innerHTML=K?lnpGraphSVG(A.B):(Z?lnqGraphSVG(q):lncGraphSVG(q));
   $('lnwForm').innerHTML=K?lnvFormHTML(q):(Z?lnzFormHTML(q):lnwFormHTML(q));
   lnwCreerFeuilles();
@@ -26312,13 +26347,13 @@ function lnbFormAHTML(){
   const q=(cle,n,txt,consigne,nom)=>'<p class="tx-part">'+n+'. '+txt+'</p>'+(consigne?'<p class="tvi-instr lnw-instr">'+consigne+'</p>':'')+lnwAideHTML(cle)+lnwFeuilleHTML(cle,nom)+calc;
   return '<h3 class="lnb-partie">Partie A</h3>'
     +q('a1','1','Détermine graphiquement <i>f</i>(1) et <i>f</i> ′(1).','Écris <i>f</i>(1) = … sur une ligne et <i>f</i> ′(1) = … sur une autre.','ta réponse à la question A 1')
-    +'<p class="tvi-instr lnw-instr">On admet que <i>f</i>(<i>x</i>) = '+fr('<i>a</i> ln <i>x</i> + <i>b</i>','<i>x</i>')+', avec <i>a</i> et <i>b</i> deux nombres réels.</p>'
+    +'<p class="tvi-instr lnw-instr dme-garde">On admet que <i>f</i>(<i>x</i>) = '+fr('<i>a</i> ln <i>x</i> + <i>b</i>','<i>x</i>')+', avec <i>a</i> et <i>b</i> deux nombres réels.</p>'
     +q('a2','2','Avec <i>f</i>(1), détermine le réel <i>b</i>.','Calcule <i>f</i>(1) avec <i>a</i> et <i>b</i> : <i>f</i>(1) = … ; puis conclus : <i>b</i> = ….','ta rédaction de la question A 2')
     +q('a3','3','Démontre que, pour tout <i>x</i> &gt; 0, '+fpx+' = '+fr('<i>a</i> − <i>b</i> − <i>a</i> ln <i>x</i>','<i>x</i>²')+'.','Commence chaque ligne par ce que tu calcules — <i>u</i>(<i>x</i>) =, <i>u</i> ′(<i>x</i>) =, '+fpx+' = … — ou par « = ». Tu peux sauter des étapes.','ta rédaction de la question A 3')
     +q('a4','4','Avec <i>f</i> ′(1), détermine le réel <i>a</i>.','Calcule <i>f</i> ′(1) avec <i>a</i> et <i>b</i> : <i>f</i> ′(1) = … ; puis conclus : <i>a</i> = ….','ta rédaction de la question A 4')
     +q('a5','5','Donne une équation de la tangente à la courbe au point d’abscisse 1.','Écris <i>y</i> = … et développe.','ta rédaction de la question A 5')
     +'<h3 class="lnb-partie">Partie B</h3>'
-    +'<p class="tvi-instr lnw-instr">Dans toute la suite, <i>f</i> est définie sur l’intervalle <i>I</i> = [1 ; +∞[ par <b><i>f</i>(<i>x</i>) = '+LNB_FH+'</b> (les valeurs de <i>a</i> et <i>b</i> trouvées à la partie A). On admet que <i>f</i> est dérivable sur [1 ; +∞[.</p>';
+    +'<p class="tvi-instr lnw-instr dme-garde">Dans toute la suite, <i>f</i> est définie sur l’intervalle <i>I</i> = [1 ; +∞[ par <b><i>f</i>(<i>x</i>) = '+LNB_FH+'</b> (les valeurs de <i>a</i> et <i>b</i> trouvées à la partie A). On admet que <i>f</i> est dérivable sur [1 ; +∞[.</p>';
 }
 /* ---------------- l'écran ---------------- */
 const LNB_SYM=[['lim','\\lim_{x\\to+\\infty}','limite en +∞'],['∞','\\infty','infini'],['→','\\to','tend vers'],['α','\\alpha','alpha'],['≈','\\approx','environ égal'],
