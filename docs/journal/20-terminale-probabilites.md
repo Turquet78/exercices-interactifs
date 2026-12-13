@@ -1910,3 +1910,26 @@ Chaque maillon doit valoir la réponse pour plusieurs n ; le dernier s'écrit en
 seul (« (1 − p)ⁿ » seul n'est pas la réponse, et la page le dit sous la case).
 **Contrôle** (banc principal) : « loi binomiale, partie B : … » — éprouvé sur
 l'ancien juge : il y rougit (les cinq chaînes de la capture refusées).
+
+## 6.4.7 — le premier membre répété à chaque ligne (v637, décembre 2026)
+
+**Les captures de Turquet** : deux copies justes refusées. A 2. b) : « P(E) =
+P(M ∩ T̄) + P(M̄ ∩ T) », « P(E) = 0,15 × 0,15 + 0,85 × 0,20 », « P(E) = 0,0225 +
+0,17 », « P(E) = 0,1925 », une ligne chacune — « écris ces deux intersections
+avec les lettres ». B 2. : « E(X) = n × p », « E(X) = 30 × 0,15 », « E (X) = 4,5 »
+— « écris au moins une étape de calcul ».
+
+**Une seule cause** : l'élève répète le premier membre au lieu d'ouvrir la ligne
+par « = ». `lbeSansInconnu` ôtait « P(E) = » (E étranger à l'énoncé) : il ne
+restait sur chaque ligne qu'un membre, aucune égalité, rien à juger. En tête de
+ligne il devient maintenant « = », et la ligne continue la chaîne d'avant
+(`lbuVerite`). `lbrJugeCalcul` ne prenait que la PREMIÈRE ligne qui commence par
+le nom (« E(X) = n × p », sans nombre) : il met maintenant bout à bout toutes
+celles qui le répètent, et celles qui commencent par « = » ; « E (X) », avec une
+espace, se reconnaît. Le juge est partagé avec le 6.4.2 (E et V).
+
+**Contrôle** (banc principal) : « loi binomiale rédigée : « P(E) = … » ou
+« E(X) = … » répété à chaque ligne continue la chaîne, une faute reste rouge » —
+les deux copies des captures justes, une intersection fausse, 30 × 0,85 et
+« E(X) = 4,5 » sans étape refusés. Sur l'ancienne page, les deux copies justes
+étaient refusées (exécuté dans Chromium avant le correctif).
