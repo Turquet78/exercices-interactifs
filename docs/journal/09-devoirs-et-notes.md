@@ -2756,8 +2756,20 @@ remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
 
+**Puis « ?devoir=15 » dans l'adresse a mené tout droit au devoir à la maison
+n°15 (Terminale v636, demande de Turquet, décembre 2026 : « un code flash pour
+arriver directement dans le devoir maison n°15 »).** Comme « ?page=themes » :
+l'élève choisit son prénom et tape son code, puis `ouvrirEspaceSuite()` ouvre
+le devoir (`devoirDuLien()`, `ouvrirDevoirDuLien()`), UNE fois par ouverture
+(`pageDuLienFaite`). Seul un devoir de la famille « dm », actif, non archivé et
+à exercices s'ouvre ; un numéro masqué, archivé ou inconnu mène à la liste des
+devoirs — jamais à un devoir que la liste ne montrerait pas. Banc navigateur :
+« « ?devoir=15 » dans l'adresse mène… » (le n°15 actif s'ouvre, masqué → la
+liste), sur une liste de devoirs posée par le banc. La Seconde et la Première
+ne l'ont pas.
+
 **Puis un bouton « Indice » à côté de chaque question de l'énoncé complet —
-et aucun dans le PDF** (Terminale v636, décembre 2026). Turquet : « quand on
+et aucun dans le PDF** (Terminale v637, décembre 2026). Turquet : « quand on
 affiche l'énoncé complet du devoir maison au début, mettre un bouton indice à
 côté de chaque question pour aider l'élève à démarrer ; quand on donne le PDF,
 on ne mettra pas ces boutons ». `dmtPoserIndices()` pose, sous le numéro de
@@ -2776,7 +2788,7 @@ part avec sa question et les aides du site, puis se masque. Le contrôle « mêm
 énoncé par sa carte » compare désormais le texte sans les boutons.
 
 **Puis les réponses de l'élève RECOPIÉES EN UN SEUL DOCUMENT, l'erreur en
-rouge et ses conséquences en orange** (Terminale v636, décembre 2026).
+rouge et ses conséquences en orange** (Terminale v637, décembre 2026).
 Turquet : « présenter les réponses de l'élève dans un seul document, au format
 le plus rapide et le plus facile à traiter pour toi, où tu pourras mettre les
 erreurs en rouge précisément ainsi que les conséquences en orange ; chaque
