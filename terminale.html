@@ -2217,6 +2217,12 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-liste li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:6px 8px;border-left:4px solid #d0021b;background:#fff5f5;border-radius:4px;cursor:pointer}
 .dmcp-liste li .dmcp-n{flex:none;width:24px;height:24px;border-radius:50%;background:#d0021b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
 .dmcp-type{font-weight:800;color:#b0001a}
+.dmcp-indice{display:block;margin-top:4px;color:#5a3d00;background:#fff8e1;border-radius:4px;padding:3px 7px}
+.dmcp-indice b{color:#8a5a00}
+.dmcp-finir{margin:14px 0 0;padding:8px 12px;border:2px solid #e0a800;background:#fffbea;border-radius:8px}
+.dmcp-finir h5{margin:0 0 6px;font-size:1rem;color:#6b4a00}
+.dmcp-finir ul{margin:0;padding-left:20px}
+.dmcp-finir li{margin:5px 0}
 .dmcp-hist{margin:4px 0;font-size:.9rem;color:var(--ink-soft)}
 .dmcp-note{margin:12px 0 6px;padding:10px 14px;border:2px solid #2E5BBA;border-radius:12px;background:#f3f7ff}
 .dmcp-note-v{font-size:1.15rem}.dmcp-note-v b{font-size:1.35rem;color:#1F3864}
@@ -8235,7 +8241,7 @@ function dmcpHTML(){
   return '<div class="dmcp" id="dmcp">'
     +'<h4>📝 Ma copie : me montrer mes erreurs ou oublis'+(dv?', et une note sur 20':'')+'</h4>'
     +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+dmcpMax()+' pages au plus. '
-    +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs ou oublis : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire'
+    +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire et un <b>indice</b> pour la corriger ; si une question n’est pas finie, un indice pour la continuer'
     +(dv?' ; elle te propose aussi une <b>note sur 20</b>.':'.')
     +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
     +'<div class="dmcp-boutons">'
@@ -8533,6 +8539,7 @@ function dmcpResultatHTML(d, pages){
     const n=num.get(m);
     return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
       +(m.question?' — question '+esc(m.question):'')+'</span>'+(m.cite?' <span class="dmcp-cite">« '+esc(m.cite)+' »</span>':'')+' : '+esc(m.commentaire)
+      +(m.indice?'<span class="dmcp-indice"><b>💡 Indice :</b> '+esc(m.indice)+'</span>':'')
       +(m.page && m.suites && m.suites.length?' <span class="dmcp-csq">(entouré en orange : ce qui en découle sur les lignes suivantes)</span>':'')+'</span></li>';
   };
   pages.forEach(function(p, k){
@@ -8559,7 +8566,13 @@ function dmcpResultatHTML(d, pages){
   });
   const S=R.filter(function(m){ return !m.page; });
   if(S.length) h+='<p style="margin:14px 0 0;font-weight:800">Sans emplacement sur ta copie :</p><ol class="dmcp-liste">'+S.map(item).join('')+'</ol>';
-  if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur ni aucun oubli relevé sur ta copie.</p>';
+  /* LES QUESTIONS À FINIR (décembre 2026) : non traitées ou inachevées, un
+     indice pour la commencer ou la terminer — jamais une marque rouge */
+  const F=(Array.isArray(d.a_finir)?d.a_finir:[]).filter(function(a){ return a && a.indice; });
+  if(F.length) h+='<div class="dmcp-finir"><h5>💡 Pour finir ton devoir</h5><ul>'+F.map(function(a){
+    return '<li>'+(a.question?'<b>Question '+esc(a.question)+'</b> : ':'')+esc(a.indice)+'</li>'; }).join('')+'</ul></div>';
+  if(!R.length && !F.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée, et tout est traité.</p>';
+  else if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée sur ce que tu as écrit.</p>';
   h+='<p class="note" style="margin-top:10px">L’IA peut se tromper ou mal lire ton écriture : relis chaque remarque avant de corriger ta copie.</p>';
   return h;
 }
