@@ -2693,7 +2693,7 @@ refusée, et la note dit qu'elle n'est pas encore installée.
 
 **Puis la relecture d'une copie a donné des INDICES — pour corriger une
 erreur, et pour finir une question.** Demande de Turquet (décembre 2026,
-Terminale v630) : « dans les devoirs maison papier, quand un élève rend une
+Terminale v631) : « dans les devoirs maison papier, quand un élève rend une
 photo ou un fichier qui est évalué, donner des indices s'il y a des erreurs
 ou si l'exercice n'est pas fini ». Deux champs nouveaux dans le JSON de
 `COPIE_SYS` :
