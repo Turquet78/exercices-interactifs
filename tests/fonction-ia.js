@@ -272,11 +272,12 @@ const TEXTES = {
   definition: '{"correct": true, "feedback": "Ta définition est juste."}',
   photo:      'Il y a quelque chose à revoir. [KO]Ta ligne 2 oublie le ln.[/KO]',
   copie:      '{"bilan": "Ta dérivée est juste. Un point à revoir.", "remarques": ['
-            + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "cite": "−10", "suites": [{"x": 300, "y": 600, "l": 120, "h": 70}, {"x": 900, "y": 1300, "l": 400, "h": 400}, {"x": 5, "y": 5, "l": 2, "h": 2}], "commentaire": "Le signe de x + 1 est faux pour x < −1."},'
+            + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "cite": "−10", "suites": [{"x": 300, "y": 600, "l": 120, "h": 70}, {"x": 900, "y": 1300, "l": 400, "h": 400}, {"x": 5, "y": 5, "l": 2, "h": 2}], "commentaire": "Le signe de x + 1 est faux pour x < −1.", "indice": "Fais le tableau de signes de x + 1."},'
             + '{"page": 2, "x": 700, "y": 1000, "l": 900, "h": 900, "forme": "souligner", "type": "imprecision", "question": "3", "commentaire": "Précise la limite."},'
             + '{"page": 0, "x": 0, "y": 0, "l": 0, "h": 0, "forme": "encadrer", "type": "oubli", "question": "5", "commentaire": "Tu n’as pas traité la question 5."},'
             + '{"page": 5, "x": 1, "y": 1, "l": 50, "h": 50, "forme": "vague", "type": "autre", "question": "4", "suites": [{"x": 10, "y": 10, "l": 50, "h": 50}], "commentaire": "La question 4 manque."},'
-            + '{"page": 1, "x": 10, "y": 10, "l": 50, "h": 50, "commentaire": ""}]}',
+            + '{"page": 1, "x": 10, "y": 10, "l": 50, "h": 50, "commentaire": ""}],'
+            + ' "a_finir": [{"question": "3", "indice": "Commence par calculer f(0)."}, {"question": "4", "indice": ""}, "rien", {"indice": "Reprends la dérivée du produit."}]}',
 };
 
 /* Et dès le départ, avant le moindre chargement : le fetch natif n'est
@@ -534,10 +535,13 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
     /* AUCUN OUBLI, ET RIEN SUR UNE LIGNE QUI NE SERT PAS (Turquet, décembre 2026) */
     verifier('copie : la consigne interdit de signaler un oubli et de commenter une ligne qui n\'est pas indispensable à la résolution',
       /Ne signale JAMAIS un oubli/.test(sys) && /Ne commente QUE les lignes INDISPENSABLES à la résolution/.test(sys) && !/"oubli"/.test(sys) && !/Pour un OUBLI/.test(sys), sys.slice(0, 200));
+    verifier('copie : la consigne demande un indice par remarque, et range les questions à finir dans "a_finir", jamais dans les remarques',
+      /"indice"/.test(sys) && /"a_finir"/.test(sys) && /Jamais la valeur attendue/.test(sys) && /ne sont PAS des remarques/.test(sys), sys.slice(0, 200));
     const R = j.remarques || [];
-    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type) — et la remarque « oubli » est retirée',
+    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type) — et la remarque « oubli » est retirée ; les questions à finir arrivent avec leur indice',
       j.bilan === 'Ta dérivée est juste. Un point à revoir.' && R.length === 3
-        && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, suites: [{ x: 300, y: 600, l: 120, h: 70 }, { x: 900, y: 1300, l: 100, h: 100 }], cite: '−10', forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.' })
+        && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, suites: [{ x: 300, y: 600, l: 120, h: 70 }, { x: 900, y: 1300, l: 100, h: 100 }], cite: '−10', forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.', indice: 'Fais le tableau de signes de x + 1.' })
+        && R[1].indice === '' && JSON.stringify(j.a_finir) === JSON.stringify([{ question: '3', indice: 'Commence par calculer f(0).' }, { question: '', indice: 'Reprends la dérivée du produit.' }])
         && JSON.stringify(R[1].suites) === '[]' && R[1].cite === '' && JSON.stringify(R[2].suites) === '[]'
         && R[1].page === 2 && R[1].x + R[1].l <= 800 && R[1].y + R[1].h <= 1100 && R[1].forme === 'souligner' && R[1].type === 'imprecision'
         && !R.some(m => /question 5/.test(m.commentaire))
