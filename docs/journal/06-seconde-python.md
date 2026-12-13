@@ -8446,6 +8446,39 @@ soit son rang. Un brouillon de pause d’avant v835 range ses questions par
 indice : repris, il tomberait une ou deux questions plus loin — accepté, la
 pause d'un jeu en cours est rare et l'élève peut recommencer.
 
+### Puis tout le 6.9.1 s'est fait avec for : break, et essai + 1 (décembre 2026, v836)
+
+**La demande.** Turquet : « y a-t-il un moyen d'arrêter la boucle avec un for
+quand on a trouvé le nombre ? », puis « il faudrait faire tout l'exercice avec
+un for ». La partie 2 (`while proposition != nombre :`, puis un compteur
+`essais`) disparaît ; elle devient « S'arrêter quand on a trouvé », sur le
+programme de la question 3 (10 essais, entre 1 et 1000) :
+
+* **question 7** : ajouter `break` sous `print("Gagné !")`, dans le else
+  (`PJM_MODELE_BREAK`, juge `pjmDiagBreak`) ;
+* **question 8** : afficher « Gagné ! Tu as trouvé en … essais » avec
+  `essai + 1` — la variable de la boucle vaut 0 au premier essai
+  (`PJM_MODELE_ESSAIS`, juge `pjmDiagEssaisFor`). Un compteur à soi passe
+  aussi : le juge lit le nombre affiché après la proposition qui trouve.
+
+L'exercice garde huit questions. `pjmFor` prend un cinquième argument,
+`arret` : avec lui, une partie trouvée doit s'arrêter à la proposition qui
+trouve, sans lui la boucle pose toujours ses 10 questions. Les parties de
+`PJM_FOR_CAS[1000]` sont trois : jamais trouvé, trouvé au 2ᵉ essai, trouvé au
+10ᵉ (le bord : `essai + 1` vaut 10). Un `break` au niveau de la boucle
+(« s'arrête après 1 proposition, avant qu'on ait trouvé ») et un `break`
+placé avant le `print` (« Gagné ! » ne s'affiche plus) se nomment, chacun sa
+ligne rouge ; `essai` seul se nomme « il en manque un ».
+
+**L'interpréteur a appris `break`** (`pyBlocs`) : une ligne `break` seule, ou
+derrière les deux-points d'un `if` sur la même ligne, dans une boucle `for` ou
+`while` ; `exec` rend alors une sortie que la boucle la plus proche attrape,
+au travers des `if`. Hors de toute boucle, c'est la SyntaxError de CPython
+(« break en dehors d'une boucle »), dans les programmes à blocs comme dans
+les programmes plats. La liste en lecture colore `break` en mot-clé. Le banc
+compare à CPython les deux modèles et un programme où un `break` sort d'un
+`for` imbriqué dans un `while True`.
+
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 
 **La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
