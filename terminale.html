@@ -43974,7 +43974,11 @@ function lbrCreerFeuilles(cles){
     if(br && br.length){ F._sansFocus=true; br.forEach(function(v, i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
     const noter=function(){ try{ test.lbrLignes=test.lbrLignes||{}; test.lbrLignes[key]=F.lignes.map(function(L){ return lnwValSans(L.mf); }); }catch(e){} };
     el.addEventListener('input', noter);
-    el.addEventListener('input', function(){ lbrIseEffacer(key); lbrDecolorer(key); });
+    /* la remarque se tait à la première frappe (Turquet, décembre 2026, 6.4.2) : posée quand
+       l'élève a quitté la feuille, elle jugeait la ligne d'AVANT, et restait sous la ligne
+       corrigée — « E = 120 × 0,05 = 6 » juste, et « une étape ne donne pas E » dessous.
+       Elle revient, juste, quand il quitte la feuille ou vérifie. */
+    el.addEventListener('input', function(){ lbrIseEffacer(key); lbrDecolorer(key); lbiMontrerRem('lbrSheet-'+key, ''); });
     el.addEventListener('focusout', function(e){
       noter();
       const vers=e.relatedTarget;
@@ -44840,7 +44844,7 @@ function abrCreerFeuilles(){
     if(br && br.length){ F._sansFocus=true; br.forEach(function(v, i){ const L=F.lignes[i]||F.ajouterLigne(i-1); if(L){ try{ L.mf.setValue(String(v)); }catch(e){} } }); F._sansFocus=false; }
     const noter=function(){ try{ test.abrLignes=test.abrLignes||{}; test.abrLignes[key]=F.lignes.map(function(L){ return lnwValSans(L.mf); }); }catch(e){} };
     el.addEventListener('input', noter);
-    el.addEventListener('input', function(){ abrIseEffacer(key); abrDecolorer(key); });
+    el.addEventListener('input', function(){ abrIseEffacer(key); abrDecolorer(key); lbiMontrerRem('abrSheet-'+key, ''); });   /* la remarque d'avant se tait à la frappe, comme au 6.4.2 */
     el.addEventListener('focusout', function(e){
       noter();
       const vers=e.relatedTarget;
