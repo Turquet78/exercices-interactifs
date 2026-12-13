@@ -3860,9 +3860,10 @@ if(require.main === module) (async () => {
           if(o && o.body && o.body.action === 'copie'){
             window.__copieCorps = o.body;
             return Promise.resolve({ data: { bilan: 'Ta dérivée est juste. Deux points à revoir.', remarques: [
-              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', cite: '−10', suites: [{ x: 300, y: 1000, l: 150, h: 90 }], commentaire: 'Le signe de la dérivée est faux.' },
+              { page: 1, x: 100, y: 400, l: 500, h: 80, forme: 'encadrer', type: 'erreur', question: '2', cite: '−10', suites: [{ x: 300, y: 1000, l: 150, h: 90 }], commentaire: 'Le signe de la dérivée est faux.', indice: 'Reprends le tableau de signes de x + 1.' },
               { page: 1, x: 80, y: 690, l: 600, h: 60, forme: 'souligner', type: 'imprecision', question: '3', commentaire: 'Justifie la limite.' },
-              { page: 0, x: 0, y: 0, l: 0, h: 0, forme: 'encadrer', type: 'oubli', question: '4', commentaire: 'La question 4 n’est pas traitée.' }] }, error: null });
+              { page: 0, x: 0, y: 0, l: 0, h: 0, forme: 'encadrer', type: 'oubli', question: '4', commentaire: 'La question 4 n’est pas traitée.' }],
+              a_finir: [{ question: '5', indice: 'Commence par calculer f(0).' }, { question: '6', indice: '' }] }, error: null });
           }
           return inv.apply(this, arguments);
         };
@@ -3888,6 +3889,8 @@ if(require.main === module) (async () => {
           rouge: rect ? getComputedStyle(rect).stroke : '', traitRouge: trait ? getComputedStyle(trait).stroke : '',
           coms: [...document.querySelectorAll('#dmcpResultat .dmcp-liste li')].map(l => l.textContent),
           bilan: (document.querySelector('#dmcpResultat .dmcp-bilan') || {}).textContent || '',
+          indices: [...document.querySelectorAll('#dmcpResultat .dmcp-liste li .dmcp-indice')].map(l => l.textContent),
+          finir: [...document.querySelectorAll('#dmcpResultat .dmcp-finir li')].map(l => l.textContent),
         };
       });
       verifier('la relecture part avec chaque page en JPEG et ses dimensions, l\'énoncé exact et la correction de référence',
@@ -3907,6 +3910,10 @@ if(require.main === module) (async () => {
       verifier('chaque problème a son commentaire numéroté, l\'écriture fautive citée, l\'oubli sans emplacement compris, et le bilan s\'affiche',
         rel.coms.length === 3 && /signe de la dérivée/.test(rel.coms[0]) && /« −10 »/.test(rel.coms[0]) && /orange/.test(rel.coms[0]) && /Oubli/.test(rel.coms[2]) && /Deux points/.test(rel.bilan),
         JSON.stringify({ coms: rel.coms, bilan: rel.bilan }));
+      verifier('une erreur porte son indice pour la corriger, et une question à finir le sien pour la continuer (un indice vide ne s\'affiche pas)',
+        rel.indices.length === 1 && /Indice : Reprends le tableau de signes/.test(rel.indices[0]) && /tableau de signes/.test(rel.coms[0])
+          && rel.finir.length === 1 && /Question 5/.test(rel.finir[0]) && /calculer f\(0\)/.test(rel.finir[0]),
+        JSON.stringify({ indices: rel.indices, finir: rel.finir }));
       const quitte = await s.page.evaluate(() => { dmeRetour(); return !!document.getElementById('dmcp'); });
       verifier('quitter l\'écran papier retire la copie déposée', !quitte, '#dmcp est resté dans la page');
       await s.nav.close(); s = null;
