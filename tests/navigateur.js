@@ -3477,9 +3477,11 @@ if(require.main === module) (async () => {
           return t;
         }, G.exercice);
         const restes = G.absents.filter(m => new RegExp('(^|[^\\p{L}])' + m + '([^\\p{L}]|$)', 'u').test(g));
+        /* « questions » : tout ce que l'énoncé doit garder (le DM n°15) */
+        const perdues = [G.question].concat(G.questions || []).filter(m => g.indexOf(m) < 0);
         verifier('l\'énoncé papier garde la question et perd le guidage (' + G.exercice + ')',
-          g.indexOf(G.question) >= 0 && restes.length === 0,
-          restes.length ? 'il reste « ' + restes.join(' », « ') + ' » : ' + g.slice(0, 160) : 'la question manque : ' + g.slice(0, 160));
+          perdues.length === 0 && restes.length === 0,
+          restes.length ? 'il reste « ' + restes.join(' », « ') + ' » : ' + g.slice(0, 160) : 'il manque « ' + perdues.join(' », « ') + ' » : ' + g.slice(0, 160));
       }
       {                                      /* le cadre et le guidage ont quitté l'énoncé : on y revient */
         await s.page.evaluate(ex => { mesDevoirs = [{ id:'dm-pdf', num:4, actif:true, titre:'Devoir du banc', exercices:[{ id:ex, modes:['train'] }] }]; }, DP.exercice);
