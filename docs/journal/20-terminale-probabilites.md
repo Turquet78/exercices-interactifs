@@ -1800,7 +1800,7 @@ d'exprimer les événements contraires ; l'exercice commencera avec la question 
 elle) ; `lbuJugeEv` reste dans la page, sans appelant. Le contraire s'écrit
 encore, à la question 1, dans P_M̄(V).
 
-## 6.4.7 — Le devoir « loi conditionnelle et binomiale », rédigé (`loi-binomiale-devoir-redaction`, kind `lbe`, v630, décembre 2026)
+## 6.4.7 — Le devoir « loi conditionnelle et binomiale », rédigé (`loi-binomiale-devoir-redaction`, kind `lbe`, v631, décembre 2026)
 
 Demande de Turquet, avec le PDF « Prépa devoir — loi conditionnelle et
 binomiale (niveau bac) » : « fais un exercice en mode rédigé dans loi binomiale
