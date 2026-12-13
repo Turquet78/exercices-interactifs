@@ -8358,7 +8358,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   <!-- TEST : LE NOMBRE MYSTÈRE (PYTHON, JEUX) -->
   <section class="screen" id="scr-pjm">
     <div class="test-top">
-      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagPJM"></span><span class="q-idx" id="pjmIdx">Question 1 / 6</span></span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagPJM"></span><span class="q-idx" id="pjmIdx">Question 1 / 8</span></span>
       <span class="score-tag"><span class="score-lbl">Réponses justes</span>&nbsp;<b id="pjmLiveScore">0</b></span>
     </div>
     <div class="card">
@@ -11706,7 +11706,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=834;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=835;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12806,7 +12806,7 @@ const TESTS={
   'python-calcul-erreur': { name:'Calcul mental\u00a0: trouver l\u2019erreur', icon:'\ud83d\udc1e', desc:'Quatre programmes de calcul mental qui ne marchent pas\u00a0: = au lieu de ==, int oubli\u00e9, un calcul entre guillemets, point = point + 1 mal d\u00e9cal\u00e9. Lis ce qu\u2019affiche la console, trouve l\u2019erreur, puis corrige le programme.', start:()=>startPKE() },
   'python-calcul-predire': { name:'Calcul mental\u00a0: pr\u00e9dire l\u2019affichage', icon:'\ud83d\udd2e', desc:'Les nombres tir\u00e9s par randint et la r\u00e9ponse tap\u00e9e sont donn\u00e9s\u00a0: sans ex\u00e9cuter le programme de calcul mental, \u00e9cris ce qu\u2019affiche la console, ligne par ligne.', start:()=>startPKP() },
   'python-randint': { name:'Des nombres au hasard\u00a0: randint et for', icon:'\ud83c\udfb2', desc:'Ex\u00e9cute 5 fois un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et l\u2019affiche, dis ce que fait randint(1, 9), modifie-le pour des nombres entre 50 et 59, ajoute nombre2, entre 10 et 20, puis r\u00e9p\u00e8te le tirage avec une boucle for\u00a0: 5, 20, 100 nombres. Ce qui est faux s\u2019\u00e9crit en rouge, avec un indice dessous.', start:()=>startPRA() },
-  'python-nombre-mystere': { name:'Le nombre mystère', icon:'\ud83d\udd0e', desc:'Joue au nombre mystère : 3 essais avec for, Trop grand ou Trop petit avec if, elif et else ; puis jusqu’à trouver avec while, et compte tes essais.', start:()=>startPJ('pjm') },
+  'python-nombre-mystere': { name:'Le nombre mystère', icon:'\ud83d\udd0e', desc:'Joue au nombre mystère : 3 essais avec for, Trop grand ou Trop petit avec if, elif et else ; passe à 10 essais, puis entre 1 et 1000 ; puis jusqu’à trouver avec while, et compte tes essais.', start:()=>startPJ('pjm') },
   'python-pierre-feuille-ciseaux': { name:'Pierre-feuille-ciseaux', icon:'\u270a', desc:'Joue contre l’ordinateur (randint(1, 3)), explique les conditions avec and, trouve le cas oublié et corrige le programme ; puis réunis les cas gagnants avec or.', start:()=>startPJ('pjf') },
   'python-de-frequence': { name:'Lancer un dé 600 fois', icon:'\ud83c\udfb2', desc:'Lance un dé 600 fois avec randint et compte les 6 avec un if dans un for : leur fréquence est proche de 1/6. Compte les résultats pairs, puis découvre un dé truqué.', start:()=>startPJ('pjd') },
   'python-jeu-nim': { name:'Le jeu des 21 allumettes', icon:'\ud83d\udd25', desc:'Joue au jeu de Nim contre l’ordinateur : une boucle while, une prise interdite refusée avec or, puis la stratégie gagnante avec %, qui rend l’ordinateur imbattable.', start:()=>startPJ('pjn') },
@@ -16311,7 +16311,7 @@ const RAP_PRA=`<b>Un nombre au hasard</b><br>
 /* Les rappels des six jeux en Python (6.9, « Jeux »). */
 const RAP_PJM=`<b>Le nombre mystère</b><br>
 <code class="inline">if … :</code> si, <code class="inline">elif … :</code> sinon si, <code class="inline">else :</code> sinon — une seule branche s’exécute<br>
-<code class="inline">for essai in range(3):</code> répète 3 fois ; <code class="inline">while proposition != nombre :</code> répète tant que la condition est vraie<br>
+<code class="inline">for essai in range(3):</code> répète 3 fois, <code class="inline">range(10)</code> 10 fois ; <code class="inline">randint(1, 1000)</code> un entier de 1 à 1000 ; <code class="inline">while proposition != nombre :</code> répète tant que la condition est vraie<br>
 <code class="inline">!=</code> différent de ; <code class="inline">essais = essais + 1</code> ajoute 1 au compteur`;
 const RAP_PJF=`<b>Pierre-feuille-ciseaux</b><br>
 <code class="inline">ordi = randint(1, 3)</code> un entier au hasard : 1, 2 ou 3<br>
@@ -48257,6 +48257,10 @@ const PJM_PROG1=pjN(['from random import randint',
   '    else :',
   '        print("Gagné !")',
   'print("Le nombre mystère était", nombre)']);
+/* 6.9.1, questions 2 et 3 (demande de Turquet, décembre 2026) : le programme
+   à trois essais modifié pour en donner 10, puis pour chercher entre 1 et 1000. */
+const PJM_MODELE_DIX=PJM_PROG1.replace('Tu as 3 essais.','Tu as 10 essais.').replace('range(3)','range(10)');
+const PJM_MODELE_MILLE=PJM_MODELE_DIX.replace('entre 1 et 100.','entre 1 et 1000.').replace('randint(1, 100)','randint(1, 1000)');
 const PJM_PROG2=pjN(['from random import randint',
   'nombre = randint(1, 100)',
   'print("J\'ai choisi un nombre entre 1 et 100.")',
@@ -48437,6 +48441,41 @@ function pjmBoucle(src, base, faute){
     if(!pjApres(r).some(function(l){ return /gagn/.test(pcmSansAccent(l)); })) return pjNon('Quand on trouve le nombre, ton programme doit afficher « Gagné ! » après la boucle : garde le dernier print, sans décalage.');
   }
   return null;
+}
+/* Les questions 2 et 3 : la boucle for de la partie 1, rejouée sur des parties
+   connues — le nombre jamais trouvé (on compte les propositions), puis trouvé. */
+const PJM_FOR_CAS={100:[[37,[50,20,30,40,45,60,70,80,90,10,11,12]],[64,[50,64]]],
+  1000:[[637,[500,750,625,700,650,630,640,635,636,638,639,600]],[250,[500,250]]]};
+function pjmFor(src, base, faute, haut){
+  const d0=pjDebut(src, base, faute); if(d0) return d0;
+  const tir=pcmOu(src,/randint\s*\(/), ann=pcmOu(src,/^\s*print\s*\(.*(?:choisi|essais)/), boucle=pcmOu(src,/^\s*(?:for|while)\b/);
+  const tirage=haut===1000?'Le nombre mystère se tire une seule fois, au début, entre 1 et 1000 : nombre = randint(1, 1000).':'Le nombre mystère se tire une seule fois, au début, entre 1 et 100 : garde nombre = randint(1, 100).';
+  for(const c of PJM_FOR_CAS[haut]){
+    const h=c[0], P=c[1], trouve=P.indexOf(h)>=0;
+    const j=pcmJouer(src, [h,h,h], function(i){ return i<P.length?P[i]:h; });
+    if(j.err) return pjErreur(src, j.err, 'Ton programme pose plus de 40 questions : garde la boucle for, qui répète un nombre fixé de fois.');
+    const r=j.r, N=r.entrees.length;
+    if(r.alea.length!==1 || r.alea[0].a!==1) return pjNon(tirage, tir);
+    if(r.alea[0].b!==haut) return pjNon(haut===1000&&r.alea[0].b===100?'Ton programme tire encore le nombre mystère entre 1 et 100 : remplace randint(1, 100) par randint(1, 1000).':tirage, tir);
+    if(N!==10) return pjNon(N===3?'Ton programme ne donne encore que 3 essais : c’est le nombre dans range(…) qui fixe le nombre de répétitions de la boucle for. Pour 10 essais : for essai in range(10):':'Ton programme donne '+N+' essai'+(N>1?'s':'')+' au lieu de 10'+(haut===1000?' : garde for essai in range(10):':' : for essai in range(10): répète 10 fois.'), boucle);
+    const v=pjLignesMot(r, /grand|petit/).map(function(l){ return /grand/.test(pcmSansAccent(l.t))?'G':'P'; }).join('');
+    const att=P.slice(0,10).filter(function(p){ return p!==h; }).map(function(p){ return p>h?'G':'P'; }).join('');
+    if(v!==att) return pjNon('Avec le nombre mystère '+h+', les messages « Trop grand » et « Trop petit » ne sont pas les bons : garde le if et le elif du programme.', pcmOu(src,/^\s*(?:if|elif)\b/));
+    if(trouve && !pjLignesMot(r, /gagn/).length) return pjNon('Quand on trouve le nombre, ton programme doit afficher « Gagné ! » : garde le else et son print.', pcmOu(src,/^\s*else\b/));
+    const L=pzLignes(r), tete=L.length?L[0]:{t:'', nb:[]}, nb=tete.nb.map(Number);
+    if(haut===100 && /essai/.test(pcmSansAccent(tete.t)) && nb.indexOf(10)<0) return pjNon('Ton programme annonce encore « Tu as 3 essais. » : change aussi le message du début, pour annoncer 10 essais.', ann);
+    if(haut===1000 && nb.indexOf(1000)<0 && nb.indexOf(100)>=0) return pjNon('Ton programme annonce encore « un nombre entre 1 et 100 » : change aussi le message du début, pour annoncer un nombre entre 1 et 1000.', ann);
+    if(!L.some(function(l){ return l.nb.map(Number).indexOf(h)>=0; })) return pjNon('À la fin, ton programme doit afficher le nombre mystère : garde le dernier print, sans décalage.', pcmOu(src,/^print\s*\(.*nombre\s*\)/));
+  }
+  return null;
+}
+function pjmDiagDix(src){
+  src=String(src||'');
+  return pjmFor(src, PJM_PROG1, 'Tu n’as encore rien modifié : c’est la ligne for essai in range(3): qui donne 3 essais.', 100)||pjOui();
+}
+function pjmDiagMille(src){
+  src=String(src||'');
+  return pjmFor(src, PJM_MODELE_DIX, 'Tu n’as encore rien modifié : c’est la ligne nombre = randint(1, 100) qui choisit le nombre entre 1 et 100.', 1000)||pjOui();
 }
 function pjmDiagWhile(src){
   src=String(src||'');
@@ -48624,6 +48663,14 @@ const PJ={
       titre:'L’ordinateur choisit un nombre entre 1 et 100. Exécute le programme et essaie de le trouver : tu as 3 essais, et il te répond « Trop grand » ou « Trop petit ».',
       indice:'Clique sur « ▶ Exécuter le programme ». Tape un nombre dans la case de la console, par exemple 50, puis appuie sur Entrée. S’il répond « Trop grand », essaie plus petit ; « Trop petit », plus grand.',
       bravo:'Le programme est allé jusqu’au bout. Le nombre change à chaque exécution : c’est randint qui le tire.' },
+    {t:'w', base:PJM_PROG1, modele:PJM_MODELE_DIX, juge:'pjmDiagDix', rows:13, partie:'Partie 1 — Modifier le programme',
+      titre:'Modifie le programme pour que l’utilisateur ait <b>10 essais</b> pour trouver le nombre mystère (pense aussi au message du début). Exécute-le jusqu’au bout, puis vérifie.',
+      indice0:'C’est la ligne for essai in range(3): qui répète 3 fois la question : le nombre entre les parenthèses de range est le nombre de répétitions. Change aussi « Tu as 3 essais. » dans le premier print.',
+      bravo:'for essai in range(10): répète 10 fois le bloc décalé : l’utilisateur a 10 essais.', quoi:'modifier le programme pour avoir 10 essais' },
+    {t:'w', base:PJM_MODELE_DIX, modele:PJM_MODELE_MILLE, juge:'pjmDiagMille', rows:13, partie:'Partie 1 — Modifier le programme',
+      titre:'Modifie maintenant le programme pour que le nombre mystère soit choisi <b>entre 1 et 1000</b> (pense aussi au message du début). Garde les 10 essais. Exécute-le jusqu’au bout, puis vérifie.',
+      indice0:'C’est la ligne nombre = randint(1, 100) qui tire le nombre mystère : randint(a, b) tire un entier au hasard de a à b. Change aussi « entre 1 et 100 » dans le premier print.',
+      bravo:'randint(1, 1000) tire un entier de 1 à 1000. Et 10 essais suffisent toujours : en coupant à chaque fois l’intervalle en deux (500, puis 250 ou 750…), il reste 500, 250, 125… nombres possibles, et après 10 essais on l’a trouvé.', quoi:'modifier le programme pour chercher entre 1 et 1000' },
     {t:'L', prog:PJM_PROG1, lignes:[4], partie:'Partie 1 — Trois essais', titre:'Que fait la ligne <code class="inline">for essai in range(3):</code> ?',
       choix:['Elle répète 3 fois les lignes décalées en dessous : l’utilisateur peut faire 3 propositions.',
         'Elle tire au hasard 3 nombres mystères.',

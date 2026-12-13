@@ -8414,6 +8414,38 @@ chaque liste sous son programme, l'indice en bas, le départ rouge et non
 verrouillé, le modèle non exécuté refusé, exécuté compté, « Voir mes
 résultats ») ; « Voir la correction » ; le soutien ; et CPython sur dix-neuf
 exécutions (départs et modèles, tirages et réponses fixés).
+### Puis le 6.9.1 a gagné deux questions à écrire : 10 essais, puis entre 1 et 1000 (décembre 2026, v835)
+
+**La demande.** Turquet : « dans le 6.9.1, comme deuxième question,
+demander à l'élève de modifier le programme pour pouvoir avoir 10 chances de
+trouver la réponse ; puis comme troisième question, de modifier le programme
+pour chercher un nombre entre 0 et 1000 » — corrigé aussitôt en « entre 1 et
+1000 ». L'exercice passe de six à huit questions, les deux nouvelles juste
+après l'exécution du programme à trois essais (`PJM_MODELE_DIX`,
+`PJM_MODELE_MILLE`, juges `pjmDiagDix` et `pjmDiagMille` sur un tronc commun
+`pjmFor`) ; les trois questions sur le programme à trois essais suivent, sous
+« Partie 1 — Trois essais », et la partie 2 (while) est inchangée.
+
+**Le juge exécute la copie** sur deux parties connues par question
+(`PJM_FOR_CAS`) : un nombre jamais trouvé — on compte les propositions, il en
+faut 10 (« que 3 essais » nomme `range(3)`) — et un nombre trouvé (« Gagné ! »
+doit s'afficher). Il exige le tirage `randint(1, 100)` puis `randint(1, 1000)`
+(un `randint(1, 100)` resté à la question 3 se nomme), les bons « Trop grand »
+et « Trop petit », le nombre mystère affiché à la fin, et **le message du
+début mis à jour** : à la question 2, un premier print qui parle d'essais doit
+dire 10 ; à la question 3, il ne doit plus dire « entre 1 et 100 ». Un message
+qui ne parle plus d'essais du tout passe : il ne ment pas. Le bravo de la
+question 3 dit pourquoi 10 essais suffisent toujours entre 1 et 1000 (couper
+l'intervalle en deux : 2¹⁰ = 1024).
+
+**Le banc** : 3 façons justes de plus, 8 copies fausses de plus (chacune avec
+son mot et sa ligne rouge), les deux modèles comparés à CPython. Le parcours
+de bout en bout testait la mauvaise réponse sur la question d'indice 1, qui
+était une liste ; c'est maintenant la première liste de chaque jeu, quel que
+soit son rang. Un brouillon de pause d’avant v835 range ses questions par
+indice : repris, il tomberait une ou deux questions plus loin — accepté, la
+pause d'un jeu en cours est rare et l'élève peut recommencer.
+
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 
 **La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
