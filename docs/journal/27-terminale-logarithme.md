@@ -1702,3 +1702,74 @@ le « Vérifier » sans note de `#verifier-evaluer` (entraînement) : la faute e
 rouge, ce qui en découle en orange, rien de compté. En soutien la correction en
 direct s'en charge ; une feuille déjà écrite garde son bouton « remplacer ».
 Une photo sans transcription dit seulement qu'elle n'a pas pu être lue.
+
+## {ln-bac-ln-x-sur-x} (9.1.10, v629) : l'exercice de bac sur ln x / x, rédigé
+
+Demande de Turquet (13 décembre 2026), sur la partie A d'un exercice de bac
+(« Exercice 3 — fonctions logarithme et exponentielle, suites ») : « fais-moi
+un exercice sur ln en Terminale dans étude de fonction, en mode rédigé ; la
+1re question sur la limite sera une conjecture de limite et donner l'asymptote
+éventuelle avec son équation ; les questions 2 b et c deviendront étudier les
+variations de f ; les questions 3 a et b deviendront démontrer que f(x) = 0,01
+admet une unique solution sur [e ; +∞[, qu'on appellera α, donner une valeur
+approchée de α à 10⁻² près ; créer une question 4 : a) démontrer que
+F(x) = ½(ln x)² est une primitive de f, b) étudier la convexité de F ».
+
+**f(x) = ln x / x sur [1 ; +∞[, sans tirage** : c'est l'exercice du bac,
+une seule question par séance (`test.questions=[{fam:'b', k:0.01}]`), notée
+par parties — chaque feuille et le tableau sont une `.pts-case`, le crédit
+partiel de la Terminale donne un sixième de point par partie juste.
+L'écran et le moteur sont ceux du 9.1.7 (`scr-lnw`, `lnw*`), sous le kind
+`lnb` ; `lnbAns()` part de `lnvAns({a:1, t:1})` — le 9.1.8 a déjà ce visage —
+et change l'intervalle (points de jugement dans [1 ; +∞[, ligne de x
+1 | e | +∞).
+
+| Partie | Question | Juge |
+|---|---|---|
+| p0 | 1. limite conjecturée, asymptote | en mots : une ligne « lim … = 0 » (ou « f(x) tend vers 0 »), une ligne « y = 0 » ; « horizontale » facultatif, une limite en −∞, une asymptote verticale ou une autre valeur rougissent |
+| p1 | 2 a. f′(x) = (1 − ln x)/x² | celui du 9.1.8 (`lnwJugerP1`, `lnvAnalyse`, `lnvCorrP1`) |
+| p2 | 2 b. variations | le tableau construit (`lnwJugerTab`), facteurs 1 − ln x et x² (x² omis permis) |
+| p4 | 3. TVI et α | en mots, six éléments : continue, strictement décroissante (ou monotone), f(e) = 1/e (≈ 0,37 accepté), la limite 0, 0,01 placé entre (0 < 0,01 ≤ 1/e, ou 0,01 ∈ ]0 ; 1/e]), α ≈ 647,28 à 0,01 près ou un encadrement d'amplitude ≤ 0,02 qui le contient ; aucune phrase de conclusion |
+| p5 | 4 a. F′ = f | `lnwJugerLigne`, têtes F′(x), F″(x), F(x) ajoutées (`A.cibles`) ; finie sur ln x / x (ou 1/x × ln x, ou « = f(x) ») après au moins une étape — « F′(x) = f(x) » seul ne démontre rien |
+| p6 | 4 b. convexité | F″(x) calculé (une égalité, « = f′(x) » vaut son expression), puis « convexe sur [1 ; e] » et « concave sur [e ; +∞[ », crochets libres |
+
+Les parties en mots se rédigent dans une feuille `mode:'redaction'`
+(`lnwFeuilleHTML(cle, nom, 'redaction')`, `data-mode`) avec une rangée de
+symboles (`lnbOutilsHTML` : lim, ∞, →, α, ≈, ∈, ≤, ≥, crochets). Chaque ligne
+est lue en texte (`lnbTexte` : `lbrPlain`, sans accents, `\lbrack` → [),
+coupée en propositions (`lnbMorceaux`, les intervalles à l'abri de leur « ; »),
+et chaque affirmation chiffrée y est jugée : bleue, rouge, ou neutre quand la
+ligne ne dit rien de vérifiable. Les mots se reconnaissent malgré les fautes
+(`lbiLev`, 2 fautes ; « décroissante » à 1 faute près, sinon « croissante » y
+passerait) — une borne plus courte que les 4 caractères de la règle des mots
+entiers : ce sont des radicaux cherchés dans une phrase. Une ligne « strictement
+croissante » rougit, sauf limitée à [1 ; e].
+
+**Ce que le moteur a gagné, sans rien changer aux 9.1.7 à 9.1.9** :
+`lnwFeuilles` devient un objet ouvert et `lnwCreerFeuilles` crée chaque
+`.lnw-sheet` posée par le formulaire ; `lnwTete` lit F″ (`^{\prime}^{\prime}`,
+la double puissance de MathLive) ; `lnwCible` prend `A.cibles` ;
+`lnwJugerFeuille` passe chaque ligne par `A.prepLigne` (`lnbPrep` : un membre
+« f(x) » ou « f′(x) » vaut son expression, des mots avant la tête sont ôtés) ;
+`lnwIseFermer` et `lnwMarquerFautes` parcourent toutes les parties ;
+`checkLNW` renvoie à `checkLNB`. Les tests à trois kinds (photo, conseil)
+passent par `lnwKind()`.
+
+Piège rencontré : le filtre « pas d'inégalité » des égalités de p6 cherchait
+`\le` — que contient `\left`. Toute ligne F″(x) = … restait neutre ; la copie
+juste de la convexité était refusée. Le filtre lit désormais `\le` comme un mot
+entier.
+
+**Exécuté dans Chromium** (le banc ouvert à la main) : une copie juste — la
+limite par `\lim`, « la droite d'équation y = 0 est asymptote horizontale »,
+u, v, u′, v′, f′(x), le tableau à deux facteurs, la démonstration du TVI en
+quatre lignes, F′(x) = ½ × 2 × 1/x × ln x = ln x/x = f(x), F″ et les deux
+intervalles — est parfaite, 6 parties sur 6 ; la même autrement écrite
+(« f(x) tend vers 0 », « continu », « strictment décroisante »,
+0 < 0,01 < 1/e, 647,27 < α < 647,28, u et u′ puis F′(x) = 1/x ln x, « F′ = f
+donc F″ = f′ ») aussi ; une copie fausse partout (limite +∞, y = 1, un « + »
+dans f′, une flèche, « strictement croissante », f(e) = e, α ≈ 647,3,
+ln x/(2x), « convexe sur [e ; +∞[ ») a chaque faute en rouge avec sa raison,
+la correction en vert sous chaque question, 0 / 6. Les indices relus : la
+méthode, jamais le résultat. **Ce qu'aucun banc ne voit** : la lecture d'une
+photo manuscrite en mots par le modèle (consigne `lnbConsigne`).
