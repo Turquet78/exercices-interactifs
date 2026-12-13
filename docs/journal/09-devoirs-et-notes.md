@@ -2755,3 +2755,115 @@ son indice ; les questions non traitées ou inachevées ne sont jamais des
 remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
+
+**Puis « ?devoir=15 » dans l'adresse a mené tout droit au devoir à la maison
+n°15 (Terminale v636, demande de Turquet, décembre 2026 : « un code flash pour
+arriver directement dans le devoir maison n°15 »).** Comme « ?page=themes » :
+l'élève choisit son prénom et tape son code, puis `ouvrirEspaceSuite()` ouvre
+le devoir (`devoirDuLien()`, `ouvrirDevoirDuLien()`), UNE fois par ouverture
+(`pageDuLienFaite`). Seul un devoir de la famille « dm », actif, non archivé et
+à exercices s'ouvre ; un numéro masqué, archivé ou inconnu mène à la liste des
+devoirs — jamais à un devoir que la liste ne montrerait pas. Banc navigateur :
+« « ?devoir=15 » dans l'adresse mène… » (le n°15 actif s'ouvre, masqué → la
+liste), sur une liste de devoirs posée par le banc. La Seconde et la Première
+ne l'ont pas.
+
+**Puis un bouton « Indice » à côté de chaque question de l'énoncé complet —
+et aucun dans le PDF** (Terminale v637, décembre 2026). Turquet : « quand on
+affiche l'énoncé complet du devoir maison au début, mettre un bouton indice à
+côté de chaque question pour aider l'élève à démarrer ; quand on donne le PDF,
+on ne mettra pas ces boutons ». `dmtPoserIndices()` pose, sous le numéro de
+chaque question de `#dmeCorps`, un `.dmt-ind` (le bouton et sa réponse) ; le
+titre d'exercice porte `data-ex` pour savoir à quel exercice la question
+appartient. Le clic demande à l'IA (action `conseil`, aucun redéploiement)
+comment DÉMARRER cette question : l'énoncé de la question, et les aides du
+site pour cet exercice (`dmeAidesExercice`, rejouées une fois par exercice et
+gardées, l'écran remis à sa hauteur — `show()` remonte en haut) ; jamais le
+résultat. Le piège était double : `#dmeCorps` est AUSSI ce que le PDF
+photographie (`dmePdfFabriquer`) et ce que la relecture de la copie lit en
+texte (`dmeBlocsTexte`) — les deux passent par `dmtSansIndices()`, sur un
+clone ; l'écran garde ses boutons. Banc navigateur, 6 sexies ter ter : un
+bouton par question, aucun dans le PDF ni dans l'énoncé relu, l'indice qui
+part avec sa question et les aides du site, puis se masque. Le contrôle « même
+énoncé par sa carte » compare désormais le texte sans les boutons.
+
+**Puis les réponses de l'élève RECOPIÉES EN UN SEUL DOCUMENT, l'erreur en
+rouge et ses conséquences en orange** (Terminale v637, décembre 2026).
+Turquet : « présenter les réponses de l'élève dans un seul document, au format
+le plus rapide et le plus facile à traiter pour toi, où tu pourras mettre les
+erreurs en rouge précisément ainsi que les conséquences en orange ; chaque
+réponse présentée avec son numéro d'exercice et le numéro de la question ».
+Le format retenu : du TEXTE, que le modèle écrit sans effort et que la page
+affiche sans rien deviner. La relecture (`action: "copie"`) rend un champ de
+plus, `"copie"` : `[{exercice, question, lignes}]`, chaque ligne recopiée
+fidèlement, l'écriture fautive de la remarque n° k entre `[[Rk]]` et
+`[[/Rk]]`, chacune de ses conséquences entre `[[Ok]]` et `[[/Ok]]`. Les
+marques sur les photos restent : le document s'y ajoute (`dmcpDocHTML`, sous
+le bilan), et s'ouvre en PDF (`dmcpDocPdf`, par `dmePdfFabriquer`). Trois
+bords : la fonction RENUMÉROTE les balises comme la liste rendue (une
+remarque « oubli » ou vide est écartée, sa balise tombe et le texte reste —
+sans quoi le rouge n° 3 désignait le commentaire n° 4) ; la page échappe le
+texte d'abord, et seules les paires bien formées deviennent des couleurs ; et
+`"copie"` est le DERNIER champ, le plus long — une réponse coupée par
+`max_tokens` s'y ferme (`entier.lastIndexOf('"copie"')`) et garde bilan et
+remarques, sans document. Bancs : `tests/fonction-ia.js` (consigne,
+validation, renumérotation, coupure) ; banc navigateur, 6 sexies ter ter
+(titres « Exercice k — Question n », rouge et orange mesurés, commentaire sous
+la ligne, écriture de l'élève échappée, le PDF sans son bouton). Redéploiement
+de `corriger-definition` nécessaire (`copieRecopiee`).
+**Puis le PDF du DM n°15 n'a montré que la phrase d'accroche de ses deux
+exercices — et ce n'étaient pas ces exercices qui étaient en cause, mais la
+photo** (v638, signalé par Turquet, décembre 2026 : « quand tu affiches au
+début il n'y a que les titres des deux exercices, puis le PDF n'a qu'une toute
+petite partie des énoncés, avec des commentaires du site »). Le DM portait le
+9.1.10 (bac, ln x / x, rédigé) et le 6.4.7 (le devoir « loi conditionnelle et
+binomiale », rédigé) : deux exercices d'UN écran, toutes leurs questions dans
+un seul formulaire, une feuille de rédaction après chacune. Mesuré sur la
+photo (`dmEnonceHTML`) : 371 caractères sur 4 872 pour le 9.1.10, 935 sur
+4 912 pour le 6.4.7. Quatre causes, toutes dans la photo, aucune dans les
+exercices :
+
+1. **Une feuille posée directement dans le formulaire remontait jusqu'à lui.**
+   `dmeLigneDe` cherche la « ligne » d'une case — le premier bloc au-dessus
+   d'elle — et la retire. La feuille `.dexp2-sheet` étant l'enfant direct du
+   `.tg-form`, sa ligne était le formulaire ENTIER : toutes les questions
+   partaient avec lui. Règle désormais : un bloc qui contient, hors de toute
+   case, une ligne qui pose une question (`DME_QUESTION`) n'est pas la ligne
+   de cette case — la case part seule. Et une feuille restée seule part sans
+   pointillé (un pointillé de sa taille imprimait une grande boîte blanche).
+2. **Les données d'un énoncé de probabilités ne posent pas de question**, et
+   `dmeResteDe` les prenait pour du guidage : « On note : M l'événement… »,
+   la liste des données, « Dans cette partie… On note X la variable
+   aléatoire… » disparaissaient — le papier demandait « Justifier que X suit
+   une loi binomiale » sans dire ce qu'est X. `.lbi-cons`, `.lbu-donnees`,
+   `.lbt-evts` sont gardés (toute la famille des probabilités rédigées : le
+   6.4.1, le 6.4.4 à 6.4.7 y gagnent leurs « Partie B » et leurs données) ; et
+   « Partie A » SEUL compte comme une question (le titre `<h3>` d'une partie
+   tombait, `DME_QUESTION` exigeant du texte après lui).
+3. **Les consignes de l'écran passaient sur le papier** : « Rédige chaque
+   réponse ; au-dessus de chaque champ, le bouton 📱… » (dans l'énoncé du 9.1.7
+   au 9.1.10, désormais en `.aide-ecran`), « Construis l'arbre… Entrée ajoute
+   une ligne… » (`.lbi-mode`), « Le bouton ➕ sous un nœud… » (`.lbr-cons`),
+   « Construis ton tableau : … touche une case… » (`.lnw-instr`) rejoignent
+   `DME_AIDES`. Deux `.lnw-instr` du 9.1.10 sont des DONNÉES (« On admet que
+   f(x) = (a ln x + b)/x », « Dans toute la suite, f est définie sur
+   [1 ; +∞[… ») : ils portent `dme-garde`.
+4. **Le calque vide de l'arbre à construire** (410 px, aucune branche au
+   départ) s'imprimait comme une figure : un grand blanc sous « Représenter
+   les données à l'aide d'un arbre pondéré ». Un SVG sans tracé, dans un cadre
+   sans texte, part ; un arbre de fiche a ses étiquettes et reste.
+
+Et la PAGINATION du devoir entier laissait « Exercice 1 » seul sous l'en-tête
+(page 1 blanche), puis « Exercice 2 » seul en haut de page : le titre ne
+suivait sa question que si un tiers de page restait. Il part désormais avec
+une question qui irait entière à la page suivante, et, posé sous l'en-tête
+seul ou en haut d'une page neuve, il garde « seul » — la question qui le suit
+se réduit (jusqu'à 85 %) pour tenir avec lui. Le DM n°15 tient en deux pages,
+un exercice par page.
+
+Comparé, au même tirage (`Math.random` figé), sur dix exercices dont la
+photo avait bougé de plus de 5 % : sept identiques, trois qui gagnent leurs
+titres de parties et leurs données et perdent les consignes d'écran (6.4.1,
+6.4.2). Le PDF du DM n°15 a été fabriqué par `dmePdfFabriquer` et ses pages
+relues en image. Le tableau à compléter du programme Python (6.4.7, partie C)
+reste hors du papier, comme tout tableau à compléter (l'élève le dresse).

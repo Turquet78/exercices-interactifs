@@ -1899,6 +1899,18 @@ suivi de sa phrase est juste, la formule fausse ne l'est pas » — éprouvé su
 l'ancienne page : il y rougit (quatre formules refusées, la ligne de la capture
 aussi).
 
+**Partie B du 6.4.1 : la chaîne qui passe par la formule ou par P(X = 0) est juste**
+(capture de Turquet, décembre 2026). « (1 − p)ⁿ = 0,94ⁿ » et
+« 1 − P(X = 0) = 1 − 0,94ⁿ » étaient rouges : `lbiJugeExpr` ne lisait que n, et le
+« = » de P(X = 0) coupait la chaîne en morceaux illisibles. Le juge reçoit p
+(6.4.1, 6.4.2 via son préfixe, et la loi binomiale de l'exercice de bac `apl`) :
+p et q = 1 − p se lisent, P(X = 0), P(X ≤ 0), P(X < 1) valent (1 − p)ⁿ et
+P(X ≥ 1), P(X > 0) leur contraire — remplacés AVANT le découpage aux « = ».
+Chaque maillon doit valoir la réponse pour plusieurs n ; le dernier s'écrit en n
+seul (« (1 − p)ⁿ » seul n'est pas la réponse, et la page le dit sous la case).
+**Contrôle** (banc principal) : « loi binomiale, partie B : … » — éprouvé sur
+l'ancien juge : il y rougit (les cinq chaînes de la capture refusées).
+
 **La remarque d'une feuille se tait à la première frappe (décembre 2026).**
 Signalé par Turquet au 6.4.2, question e : « E = 120 × 0,05 = 6 » écrit, juste,
 et dessous « Il manque une précision — une étape de ton calcul ne donne pas

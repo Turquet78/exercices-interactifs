@@ -8446,6 +8446,39 @@ soit son rang. Un brouillon de pause d’avant v835 range ses questions par
 indice : repris, il tomberait une ou deux questions plus loin — accepté, la
 pause d'un jeu en cours est rare et l'élève peut recommencer.
 
+### Puis tout le 6.9.1 s'est fait avec for : break, et essai + 1 (décembre 2026, v836)
+
+**La demande.** Turquet : « y a-t-il un moyen d'arrêter la boucle avec un for
+quand on a trouvé le nombre ? », puis « il faudrait faire tout l'exercice avec
+un for ». La partie 2 (`while proposition != nombre :`, puis un compteur
+`essais`) disparaît ; elle devient « S'arrêter quand on a trouvé », sur le
+programme de la question 3 (10 essais, entre 1 et 1000) :
+
+* **question 7** : ajouter `break` sous `print("Gagné !")`, dans le else
+  (`PJM_MODELE_BREAK`, juge `pjmDiagBreak`) ;
+* **question 8** : afficher « Gagné ! Tu as trouvé en … essais » avec
+  `essai + 1` — la variable de la boucle vaut 0 au premier essai
+  (`PJM_MODELE_ESSAIS`, juge `pjmDiagEssaisFor`). Un compteur à soi passe
+  aussi : le juge lit le nombre affiché après la proposition qui trouve.
+
+L'exercice garde huit questions. `pjmFor` prend un cinquième argument,
+`arret` : avec lui, une partie trouvée doit s'arrêter à la proposition qui
+trouve, sans lui la boucle pose toujours ses 10 questions. Les parties de
+`PJM_FOR_CAS[1000]` sont trois : jamais trouvé, trouvé au 2ᵉ essai, trouvé au
+10ᵉ (le bord : `essai + 1` vaut 10). Un `break` au niveau de la boucle
+(« s'arrête après 1 proposition, avant qu'on ait trouvé ») et un `break`
+placé avant le `print` (« Gagné ! » ne s'affiche plus) se nomment, chacun sa
+ligne rouge ; `essai` seul se nomme « il en manque un ».
+
+**L'interpréteur a appris `break`** (`pyBlocs`) : une ligne `break` seule, ou
+derrière les deux-points d'un `if` sur la même ligne, dans une boucle `for` ou
+`while` ; `exec` rend alors une sortie que la boucle la plus proche attrape,
+au travers des `if`. Hors de toute boucle, c'est la SyntaxError de CPython
+(« break en dehors d'une boucle »), dans les programmes à blocs comme dans
+les programmes plats. La liste en lecture colore `break` en mot-clé. Le banc
+compare à CPython les deux modèles et un programme où un `break` sort d'un
+`for` imbriqué dans un `while True`.
+
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 
 **La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
@@ -8550,6 +8583,29 @@ rougissait tous les `input` (désormais : ceux qui dépassent) ; et la droite
 acceptait `elif y < 2 * x :` — aucun point du juge n'avait y = 2x, le seul cas
 où les deux conditions diffèrent sur des entiers. (3 ; 6) et (−1 ; −2) s'y
 ajoutent. C'était le sabotage dont le contrôle avait besoin : il l'a vu.
+
+**Puis le programme entier, ses trous en listes (v837).** Demande de
+Turquet, décembre 2026 : « en seconde dans l'exercice 6.7.15, dans la
+question 4 donner le programme entier avec des cases à compléter comme dans
+6.7.16 ». La case libre du n2, ses huit lignes proposées (`PRA_BANQUE`) et
+son juge d'exécution (`praDiagN2`) sont partis. Le programme entier est
+donné (`PRA_N2`, le format de `PKT`) : `from random import randint`,
+`nombre1 = randint(50, 59)`, puis cinq listes — la variable affichée ligne 3
+(`nombre1`, `"nombre1"`, `nombre2`), la fonction du tirage de nombre2
+(`randint`, `input`, `print`), ses bornes (`10, 20`, `10 ; 20`, `11, 19`,
+`10, 21`), la phrase de la ligne 5 (avec, sans guillemets, celle du premier
+nombre) et la variable qu'elle affiche. L'ordre des options est tiré avec la
+question (`q.opts.t`), les choix vivent dans `q.tr`. Le geste et la
+correction sont ceux du 6.7.16 : une liste fausse rougit seule avec son
+indice, rien n'est verrouillé, « Voir la correction » abandonne (compté
+faux) ; juste, le programme doit avoir été exécuté une fois tel qu'il est
+(le compte `q.n` repart de 0 quand une liste change). Le n2 ne part donc
+plus du programme de l'élève au 3 (`PRA_DEPUIS` le perd). Banc
+(`pythonRandint`) : les bonnes options donnent `PRA_MODELE_N2` (que CPython
+rejoue), chaque piège est refusé seul avec son indice ; l'écran joué — deux
+listes fausses seules en rouge, « Voir la correction » présent, juste non
+exécuté non compté, la console des deux phrases, le compte remis à 0, puis
+compté et fermé.
 
 ## La suite du calcul mental — 6.7.16 à 6.7.19 (Condition if else ; décembre 2026, v831)
 

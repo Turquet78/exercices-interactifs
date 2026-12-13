@@ -2862,7 +2862,20 @@ module.exports = {
                         et le papier gardait les restes de la chaîne (« = »,
                         « ; », la colonne « B − A ») — pas « et » : la question
                         elle-même dit « les points A et B » */
-                     { exercice: 'espace-coordonnees', question: 'La longueur', absents: ['=', ';', '−'] }] },
+                     { exercice: 'espace-coordonnees', question: 'La longueur', absents: ['=', ';', '−'] },
+                     /* et le DM n°15 (Turquet, décembre 2026) : deux exercices d'un
+                        seul écran, une feuille de rédaction après chaque question,
+                        directement dans le formulaire — la photo retirait le
+                        formulaire ENTIER, et gardait les consignes de l'écran.
+                        Chaque question, chaque donnée doit y être. */
+                     { exercice: 'ln-bac-ln-x-sur-x', question: 'Exercice de bac',
+                       questions: ['Partie A', 'Détermine graphiquement', 'On admet que', 'Partie B', 'Dans toute la suite',
+                                   'Conjecture la limite', 'Étudie les variations', 'unique solution', 'est une primitive', 'Étudie la convexité'],
+                       absents: ['📱', 'Entrée', 'bouton', 'Construis ton tableau', 'Rédige ton calcul'] },
+                     { exercice: 'loi-binomiale-devoir-redaction', question: 'Représenter les données',
+                       questions: ['Partie A', 'l’événement', 'Partie B', 'On note X', 'Justifier que X suit une loi binomiale',
+                                   'Partie C', 'Exprimer en fonction de n', 'def seuil', 'Déterminer à l’aide d’une inéquation'],
+                       absents: ['📱', 'Entrée', 'bouton', '➕', 'Indice'] }] },
     /* La Terminale a la touche « / » de plus : ses tangentes acceptent p/q. */
     /* Le témoin du GARDE DE LA SAISIE : en soutien, une case ne se colore pas
        tant que l'élève y écrit (décision de Turquet, août 2026). Il faut une
