@@ -8584,7 +8584,7 @@ acceptait `elif y < 2 * x :` — aucun point du juge n'avait y = 2x, le seul cas
 où les deux conditions diffèrent sur des entiers. (3 ; 6) et (−1 ; −2) s'y
 ajoutent. C'était le sabotage dont le contrôle avait besoin : il l'a vu.
 
-**Puis le programme entier, ses trous en listes (v836).** Demande de
+**Puis le programme entier, ses trous en listes (v837).** Demande de
 Turquet, décembre 2026 : « en seconde dans l'exercice 6.7.15, dans la
 question 4 donner le programme entier avec des cases à compléter comme dans
 6.7.16 ». La case libre du n2, ses huit lignes proposées (`PRA_BANQUE`) et

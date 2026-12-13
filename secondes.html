@@ -11701,7 +11701,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=836;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=837;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -55676,7 +55676,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') pcmSynFer
    celui de la question d'avant (PRA_DEPUIS), celui de l'élève s'il était
    juste.
 
-   PUIS (Turquet, décembre 2026, v836) : « dans la question 4 donner le
+   PUIS (Turquet, décembre 2026, v837) : « dans la question 4 donner le
    programme entier avec des cases à compléter comme dans 6.7.16 ». Les
    lignes proposées et la copie libre du n2 (PRA_BANQUE, praDiagN2) sont
    parties : le programme entier est donné (PRA_N2), ses cinq trous en
@@ -55692,7 +55692,7 @@ const PRA_PRINT1='print("'+PRA_PH1+'", nombre1)', PRA_PRINT2='print("'+PRA_PH2+'
 const PRA_MODELE_N2='from random import randint\nnombre1 = randint(50, 59)\n'+PRA_PRINT1+'\nnombre2 = randint(10, 20)\n'+PRA_PRINT2;
 /* (le modèle de la question 4 : celui que donnent les bonnes options de PRA_N2 — le banc le vérifie) */
 /* La question 4 : le programme ENTIER, ses trous en listes, comme au 6.7.16
-   {python-calcul-trous} (demande de Turquet, décembre 2026, v836). La bonne
+   {python-calcul-trous} (demande de Turquet, décembre 2026, v837). La bonne
    option est la première de chaque liste (o[0]), l'ordre est tiré avec la
    question (q.opts.t) ; chaque piège a son indice (d). */
 const PRA_N2={
