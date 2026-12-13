@@ -372,3 +372,56 @@ Deux demandes de Turquet, le 8 décembre 2026 :
   les réponses bonus. Exécuté dans Chromium : feuille vide (0 / 20, 24 cases
   ambrées, aucune de la partie 2), trois bonus justes (1,5 / 20), la
   partie 1 remplie et les bonus vides validée sans confirmation.
+
+## Le cloud (Seconde, 10.2.3, décembre 2026)
+
+**D'où il vient.** Demande de Turquet, sur la fiche PDF « Thème II : données
+structurées — Chapitre 3 : le cloud » (deux pages élève, deux corrigées) :
+« créer une activité dans SNT données structurées en seconde à l'aide du PDF,
+en prenant modèle sur les autres activités de SNT ; il y aura un bouton indice
+pour aider les élèves. La correction proposée n'est pas exhaustive. »
+
+| | kind | identifiant | ce que fait l'élève |
+|---|---|---|---|
+| 10.2.3 | `snc` | `snt-cloud` | six réponses rédigées d'après deux vidéos, la société et le nom du cloud de 4 logos, 3 tailles et 12 coûts annuels, puis 6 tranches (4 bornes, le cloud et le coût) |
+
+**Le moteur du 10.2.2** : une feuille, « Valider ma feuille » à volonté, une
+note sur 20 par un juge local, la correction de ce qui manque à 90 % de
+réponses justes (41 sur 45), un « 💡 Indice » par question avec la recherche
+Google de `snfCherche`, le collage refusé (`snfSansCollage`), les classes
+`.snh-*` et `.snf-*` ; `.snc-*` n'ajoute que les logos et les tableaux. Les
+saisies vivent dans `test.sncRep`. La note est PONDÉRÉE : une réponse rédigée
+compte 2 (une part d'idées trouvées vaut la moitié de cette part, comme au
+10.2.1), un nom ou un cloud 1, une taille, un coût ou une borne 0,5.
+
+**Les réponses rédigées** se jugent par idées (`snhIdees`, seuil 60 %). La
+correction de la fiche « n'est pas exhaustive » : les idées acceptent aussi
+ce que disent les vidéos et une recherche — la sauvegarde si l'appareil est
+perdu, la place libérée, la panne d'Internet, la fermeture du service, l'eau
+et l'électricité du refroidissement, la fabrication du matériel —, et la
+correction montrée en vert les ajoute à celle de la fiche. Les sous-titres des
+deux vidéos n'ont pas pu être lus depuis le conteneur (YouTube demande une
+connexion) : les idées ne s'appuient donc pas mot à mot sur elles. **À revoir**
+après un visionnage, si une réponse juste d'élève est refusée.
+
+**Les noms du 3 a)** se rangent au PLUS PROCHE des quatre (`sncProche`, la
+distance d'édition bornée à 4 et à la moitié du nom) : une tolérance seule
+aurait pris « Google » pour « Apple ». À distance égale, le nom le plus long
+gagne (« icloud drive » est iCloud, pas Google Drive). Amazon Drive a fermé
+fin 2023 : « Amazon Photos » est accepté, et l'indice le dit. Les logos sont
+découpés de la page 1 du PDF à 300 dpi (`snt-cloud-logo-*.webp`) ; au b), ils
+remplacent le nom du cloud, qui aurait donné la réponse du a).
+
+**Les coûts** sont des cases de calcul (`data-pave-plus="× ÷ + ( ) ="`) :
+« 2 × 12 = 24 € » est juste si CHAQUE maillon vaut 24 (`sncMontant` : €, « par
+mois », « /an » retirés, « gratuit » vaut 0). Les indices écrits sous le
+tableau du b) nomment l'erreur sans la valeur : le prix d'un mois non
+multiplié par 12, l'espace offert qui suffit (ou ne suffit pas), un calcul qui
+ne donne pas son résultat. Au c), la borne basse de chaque tranche recopie la
+borne haute de la précédente (`sncBornes`) ; « 1 To », « 1000 » et « 1024 »
+valent la borne de 1 To. Les prix restent ceux de la fiche, et la page le dit.
+
+**Les vidéos** (BFM Tech `aSRp1NdkT8Y`, RTS `iiHxCX76bYU`) acceptent d'être
+intégrées (oEmbed de YouTube, décembre 2026) : le cadre du 10.2.1 en
+youtube-nocookie, et deux QR codes REGÉNÉRÉS (`snt-qr-cloud.webp`,
+`snt-qr-datacenter.webp`), relus par le décodeur d'OpenCV.
