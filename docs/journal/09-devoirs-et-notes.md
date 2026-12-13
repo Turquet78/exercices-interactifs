@@ -2774,3 +2774,28 @@ clone ; l'écran garde ses boutons. Banc navigateur, 6 sexies ter ter : un
 bouton par question, aucun dans le PDF ni dans l'énoncé relu, l'indice qui
 part avec sa question et les aides du site, puis se masque. Le contrôle « même
 énoncé par sa carte » compare désormais le texte sans les boutons.
+
+**Puis les réponses de l'élève RECOPIÉES EN UN SEUL DOCUMENT, l'erreur en
+rouge et ses conséquences en orange** (Terminale v636, décembre 2026).
+Turquet : « présenter les réponses de l'élève dans un seul document, au format
+le plus rapide et le plus facile à traiter pour toi, où tu pourras mettre les
+erreurs en rouge précisément ainsi que les conséquences en orange ; chaque
+réponse présentée avec son numéro d'exercice et le numéro de la question ».
+Le format retenu : du TEXTE, que le modèle écrit sans effort et que la page
+affiche sans rien deviner. La relecture (`action: "copie"`) rend un champ de
+plus, `"copie"` : `[{exercice, question, lignes}]`, chaque ligne recopiée
+fidèlement, l'écriture fautive de la remarque n° k entre `[[Rk]]` et
+`[[/Rk]]`, chacune de ses conséquences entre `[[Ok]]` et `[[/Ok]]`. Les
+marques sur les photos restent : le document s'y ajoute (`dmcpDocHTML`, sous
+le bilan), et s'ouvre en PDF (`dmcpDocPdf`, par `dmePdfFabriquer`). Trois
+bords : la fonction RENUMÉROTE les balises comme la liste rendue (une
+remarque « oubli » ou vide est écartée, sa balise tombe et le texte reste —
+sans quoi le rouge n° 3 désignait le commentaire n° 4) ; la page échappe le
+texte d'abord, et seules les paires bien formées deviennent des couleurs ; et
+`"copie"` est le DERNIER champ, le plus long — une réponse coupée par
+`max_tokens` s'y ferme (`entier.lastIndexOf('"copie"')`) et garde bilan et
+remarques, sans document. Bancs : `tests/fonction-ia.js` (consigne,
+validation, renumérotation, coupure) ; banc navigateur, 6 sexies ter ter
+(titres « Exercice k — Question n », rouge et orange mesurés, commentaire sous
+la ligne, écriture de l'élève échappée, le PDF sans son bouton). Redéploiement
+de `corriger-definition` nécessaire (`copieRecopiee`).

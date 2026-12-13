@@ -2225,6 +2225,16 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-type{font-weight:800;color:#b0001a}
 .dmcp-indice{display:block;margin-top:4px;color:#5a3d00;background:#fff8e1;border-radius:4px;padding:3px 7px}
 .dmcp-indice b{color:#8a5a00}
+.dmcp-doc{margin:14px 0;padding:10px 14px;border:2px solid #1F3864;border-radius:8px;background:#fff;text-align:left}
+.dmcp-doc h5{margin:0 0 6px;font-size:1.05rem;color:#1F3864}
+.dmcp-doc-q{margin:8px 0 0;padding:6px 0 0;border-top:1px solid #dfe3ee}
+.dmcp-doc-qn{font-weight:800;color:#1F3864;margin-bottom:3px}
+.dmcp-doc-l{white-space:pre-wrap;margin:2px 0 2px 10px;font-size:1.02rem}
+.dmcp-t-r{color:#d0021b;font-weight:800;border-bottom:2px solid #d0021b;cursor:pointer}
+.dmcp-t-r sup{font-size:.68em;margin-left:1px}
+.dmcp-t-o{color:#c25e00;font-weight:700;border-bottom:2px dashed #f08a00}
+.dmcp-doc-com{margin:1px 0 4px 26px;font-size:.88rem;color:#a0001a}
+.dmcp-doc-com b{display:inline-block;min-width:18px;border-radius:9px;background:#d0021b;color:#fff;text-align:center;font-size:.8rem;margin-right:4px}
 .dmcp-finir{margin:14px 0 0;padding:8px 12px;border:2px solid #e0a800;background:#fffbea;border-radius:8px}
 .dmcp-finir h5{margin:0 0 6px;font-size:1rem;color:#6b4a00}
 .dmcp-finir ul{margin:0;padding-left:20px}
@@ -5755,7 +5765,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=635;
+const APP_VERSION=636;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8569,6 +8579,7 @@ function dmcpResultatHTML(d, pages){
     h+='<p class="note">La note sur 20 n’a pas pu être proposée cette fois'+(Array.isArray(d.points)?'':' (le serveur ne la calcule pas encore : préviens ton professeur)')+'.</p>';
   }
   h+='<div class="dmcp-bilan mp-feedback conseil">'+esc(d.bilan).replace(/\n/g,'<br>')+'</div>';
+  h+=dmcpDocHTML(d, R);
   const item=function(m){
     const n=num.get(m);
     return '<li data-dmcp-n="'+n+'" onclick="dmcpMontrer('+n+')"><span class="dmcp-n">'+n+'</span><span><span class="dmcp-type">'+esc(DMCP_TYPES[m.type]||'Erreur')
@@ -8609,6 +8620,54 @@ function dmcpResultatHTML(d, pages){
   else if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée dans ce que tu as écrit.</p>';
   h+='<p class="note" style="margin-top:10px">L’IA peut se tromper ou mal lire ton écriture : relis chaque remarque avant de corriger ta copie.</p>';
   return h;
+}
+/* LA COPIE RECOPIÉE EN UN SEUL DOCUMENT (Turquet, décembre 2026 : « présenter
+   les réponses de l'élève dans un seul document… où tu pourras mettre les
+   erreurs en rouge précisément ainsi que les conséquences des erreurs en
+   orange ; chaque réponse présentée avec son numéro d'exercice et le numéro
+   de la question »). L'IA recopie la copie en texte, question par question
+   ("copie"), l'erreur n° k entre [[Rk]] et [[/Rk]], ses conséquences entre
+   [[Ok]] et [[/Ok]] — le numéro de la remarque, renuméroté par la fonction
+   comme la liste rendue. Le texte s'échappe d'abord ; seules les paires bien
+   formées deviennent des couleurs. Le document s'ouvre aussi en PDF. */
+function dmcpDocLigne(t){
+  return esc(t)
+    .replace(/\[\[O(\d+)\]\]([\s\S]*?)\[\[\/O\1\]\]/g, '<span class="dmcp-t-o" data-dmcp-n="$1">$2</span>')
+    .replace(/\[\[R(\d+)\]\]([\s\S]*?)\[\[\/R\1\]\]/g, '<span class="dmcp-t-r" data-dmcp-n="$1" onclick="dmcpMontrer($1)">$2<sup>$1</sup></span>')
+    .replace(/\[\[\/?[RO]\d+\]\]/g, '');
+}
+function dmcpDocHTML(d, R){
+  const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
+  if(!C.length) return '';
+  let corps='<p class="dmcp-legende"><span class="r">En rouge</span> : l’erreur elle-même, avec son numéro. <span class="o">En orange</span> : ce qu’elle a entraîné — faux seulement à cause d’elle.</p>';
+  C.forEach(function(c){
+    const ex=String(c.exercice||'').trim(), q=String(c.question||'').trim();
+    const tete=(ex?'Exercice '+esc(ex)+(q?' — ':''):'')+(q?'Question '+esc(q):'');
+    let l='';
+    c.lignes.forEach(function(t){
+      l+='<div class="dmcp-doc-l">'+dmcpDocLigne(String(t))+'</div>';
+      const ns=[]; String(t).replace(/\[\[R(\d+)\]\]/g, function(m, n){ if(ns.indexOf(+n)<0) ns.push(+n); return m; });
+      ns.forEach(function(n){ const m=R[n-1]; if(m) l+='<div class="dmcp-doc-com"><b>'+n+'</b> '+esc(m.commentaire)+'</div>'; });
+    });
+    corps+='<div class="dmcp-doc-q">'+(tete?'<div class="dmcp-doc-qn">'+tete+'</div>':'')+l+'</div>';
+  });
+  return '<div class="dmcp-doc" id="dmcpDoc"><h5>📝 Tes réponses, recopiées et relues</h5><div class="dmcp-doc-corps">'+corps+'</div>'
+    +'<button class="btn btn-ghost" id="dmcpDocPdfBtn" onclick="dmcpDocPdf()">📄 Ouvrir ce document en PDF</button></div>';
+}
+async function dmcpDocPdf(){
+  const i=dmePdfInfo, c=document.querySelector('#dmcpDoc .dmcp-doc-corps'); if(!i || !c) return;
+  const bt=$('dmcpDocPdfBtn'); if(bt && bt.disabled) return;
+  const onglet=dmePrendreOnglet();
+  if(bt){ bt.disabled=true; bt.textContent='⏳ Préparation du PDF…'; }
+  try{
+    const blob=await dmePdfFabriquer(c.innerHTML, 'Mes réponses relues — '+(i.titre||''));
+    dmeTelecharger(blob, dmePdfNom('reponses-relues'), onglet);
+  }catch(e){
+    dmeFermerOnglet(onglet);
+    toast('Le PDF n’a pas pu être préparé ('+((e&&e.message)||'erreur')+').','err');
+  }finally{
+    const b2=$('dmcpDocPdfBtn'); if(b2){ b2.disabled=false; b2.textContent='📄 Ouvrir ce document en PDF'; }
+  }
 }
 /* un commentaire touché : sa marque s'épaissit un instant, la page vient à l'écran */
 function dmcpMontrer(n){
