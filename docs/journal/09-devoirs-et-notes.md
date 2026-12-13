@@ -2756,9 +2756,20 @@ remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
 
+**Puis « ?devoir=15 » dans l'adresse a mené tout droit au devoir à la maison
+n°15 (Terminale v636, demande de Turquet, décembre 2026 : « un code flash pour
+arriver directement dans le devoir maison n°15 »).** Comme « ?page=themes » :
+l'élève choisit son prénom et tape son code, puis `ouvrirEspaceSuite()` ouvre
+le devoir (`devoirDuLien()`, `ouvrirDevoirDuLien()`), UNE fois par ouverture
+(`pageDuLienFaite`). Seul un devoir de la famille « dm », actif, non archivé et
+à exercices s'ouvre ; un numéro masqué, archivé ou inconnu mène à la liste des
+devoirs — jamais à un devoir que la liste ne montrerait pas. Banc navigateur :
+« « ?devoir=15 » dans l'adresse mène… » (le n°15 actif s'ouvre, masqué → la
+liste), sur une liste de devoirs posée par le banc. La Seconde et la Première
+ne l'ont pas.
 **Puis le PDF du DM n°15 n'a montré que la phrase d'accroche de ses deux
 exercices — et ce n'étaient pas ces exercices qui étaient en cause, mais la
-photo** (v635, signalé par Turquet, décembre 2026 : « quand tu affiches au
+photo** (v637, signalé par Turquet, décembre 2026 : « quand tu affiches au
 début il n'y a que les titres des deux exercices, puis le PDF n'a qu'une toute
 petite partie des énoncés, avec des commentaires du site »). Le DM portait le
 9.1.10 (bac, ln x / x, rédigé) et le 6.4.7 (le devoir « loi conditionnelle et
