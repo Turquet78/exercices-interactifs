@@ -37096,6 +37096,8 @@ function pythonJeux(w, P){
   const L = (a) => a.join(NL);
   w.__pjCas = {
     justes: [
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['Tu as 10 essais.', 'Tu as dix essais, 10 en tout.', 'Devine-le.']],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['nombre = randint(1, 1000)', 'nombre=randint(1,1000)']],
       ['pjmDiagWhile', 'PJM_PROG2', ['...', 'nombre != proposition']],
       ['pjmDiagWhile', 'PJM_PROG2', ['...', 'not proposition == nombre']],
       ['pjmDiagEssais', 'PJM_MODELE3', ['essais = essais + 1', 'essais += 1']],
@@ -37109,6 +37111,14 @@ function pythonJeux(w, P){
     ],
     /* [juge, programme de départ, [remplacé, remplaçant], le mot attendu dans l'indice, les lignes rouges attendues] */
     fausses: [
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['range(10)', 'range(3)'], 'que 3 essais', [4]],
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['range(10)', 'range(9)'], '9 essais au lieu de 10', [4]],
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['Tu as 10 essais.', 'Tu as 3 essais.'], 'annonce encore', [3]],
+      ['pjmDiagDix', 'PJM_MODELE_DIX', ['randint(1, 100)', 'randint(1, 1000)'], 'entre 1 et 100', [2]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['randint(1, 1000)', 'randint(1, 100)'], 'remplace randint(1, 100)', [2]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['entre 1 et 1000.', 'entre 1 et 100.'], 'un nombre entre 1 et 100', [3]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['randint(1, 1000)', 'randint(0, 1000)'], 'entre 1 et 1000', [2]],
+      ['pjmDiagMille', 'PJM_MODELE_MILLE', ['range(10)', 'range(3)'], 'que 3 essais', [4]],
       ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition == nombre'], 'aucun nombre', [5]],
       ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition < 100'], 'même quand on a trouvé', [5]],
       ['pjmDiagWhile', 'PJM_PROG2', ['...', 'proposition = nombre'], 'deux « = »', [5]],
@@ -37136,7 +37146,7 @@ function pythonJeux(w, P){
       ['pjbDiagRegle', 'PJB_MODELE', ['annee % 4 == 0 and ', 'annee % 4 != 0 and '], '2024 est divisible par 4', [2]]
     ]
   };
-  verifierEval(w, 'les juges des programmes à écrire : chaque modèle passe, chaque programme de départ est refusé (« rien modifié »), une copie vide est « vide » ; 9 autres façons justes passent, 25 copies fausses sont refusées chacune avec son indice et ses seules lignes en rouge', `(function(){
+  verifierEval(w, 'les juges des programmes à écrire : chaque modèle passe, chaque programme de départ est refusé (« rien modifié »), une copie vide est « vide » ; 12 autres façons justes passent, 33 copies fausses sont refusées chacune avec son indice et ses seules lignes en rouge', `(function(){
     const vus=[], C=window.__pjCas;
     PJ_KINDS.forEach(function(k){ PJ[k].Q.forEach(function(d, j){ if(d.t!=="w") return;
       const f=window[d.juge], a=f(d.modele), b=f(d.base), c=f("");
@@ -37184,7 +37194,7 @@ function pythonJeux(w, P){
           if(hl!==d.lignes.join(",")) vus.push(tag+" : lignes surlignées "+hl);
           if(se.options.length!==5||[].filter.call(se.options,function(o){ return o.value==="0"; }).length!==1) vus.push(tag+" : pas quatre réponses dont la bonne");
           ind.click(); if(document.getElementById(k+"Indice").hidden) vus.push(tag+" : l’indice ne s’ouvre pas");
-          const faux=j===1;
+          const faux=j===J.Q.findIndex(function(x){ return x.t==="L"; });
           se.value=faux?String(q.perm.find(function(i){ return i!==0; })):"0"; se.dispatchEvent(new Event("change")); checkPJ();
           if(faux){ if(!se.classList.contains("bad")||!document.querySelector("#scr-"+k+" .mf-cor")) vus.push(tag+" : la fausse réponse ne rougit pas, ou la bonne n’est pas écrite en vert"); }
           else { score++; if(!se.classList.contains("ok")) vus.push(tag+" : la bonne réponse n’est pas bleue"); }
@@ -37230,7 +37240,7 @@ function pythonJeux(w, P){
   }
   const paires = evaluer(w, `JSON.stringify((function(){
     const res=[], un=Array(40).fill(1), deux=Array(40).fill(2);
-    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE2,[37],["50","20","37"]],[PJM_MODELE3,[5],["50","25","12","6","3","4","5"]],
+    [[PJM_PROG1,[37],["50","20","37"]],[PJM_MODELE_DIX,[37],["50","20","30","40","45","60","70","80","90","37"]],[PJM_MODELE_MILLE,[637],["500","750","625","700","650","630","640","635","636","637"]],[PJM_MODELE2,[37],["50","20","37"]],[PJM_MODELE3,[5],["50","25","12","6","3","4","5"]],
      [PJF_PROG,[2],["3"]],[PJF_MODELE1,[2],["3"]],[PJF_MODELE2,[1],["2"]],[PJF_MODELE2,[3],["3"]],
      [PJD_PROG1,PJD_H,[]],[PJD_MODELE,PJD_H,[]],[PJD_PROG2,PJD_H.map(function(v,i){ return 1+(v+i)%8; }),[]],
      [PJN_PROG,un,["3","3","3","3","3","3"]],[PJN_MODELE1,un,["5","0","2","3","3","3","3","3"]],[PJN_MODELE2,deux,["1","1","1","1","1","1"]],
