@@ -2236,6 +2236,10 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmt-carte{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 16px;border:2px dashed #2E5BBA;border-radius:14px;background:#f7f9ff;text-align:left}
 .dmt-carte-t{flex:1 1 280px;display:flex;flex-direction:column;gap:3px}
 .dmt-carte-t span{font-size:.92rem;color:var(--ink-soft)}
+
+.dmt-ind{margin:2px 0 8px;text-align:left}
+.dmt-ind-btn{font-size:.9rem;padding:4px 12px}
+.dmt-ind-r{margin-top:6px;padding:8px 12px;border-left:4px solid #f59e0b;background:#fffbeb;border-radius:6px;font-size:.95rem}
 .dmt-titre{margin:22px 0 6px;padding-bottom:4px;border-bottom:2.5px solid #1F3864;font-size:1.2rem;font-weight:800;color:#1F3864;text-align:left}
 .dmt-titre:first-child{margin-top:4px}
 .dmt-liste{text-align:left;margin:8px 0}
@@ -5751,7 +5755,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=634;
+const APP_VERSION=635;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8447,6 +8451,7 @@ function dmcpRetirer(k){
    chaque titre d'exercice (le devoir entier), puis ses questions, numérotées
    dans leur exercice. */
 function dmeBlocsTexte(racine){
+  if(racine.querySelector('.dmt-ind')){ racine=racine.cloneNode(true); dmtSansIndices(racine); }
   const B=Array.prototype.filter.call(racine.children, function(e){ return e.classList.contains('dme-q') || e.classList.contains('dmt-titre'); });
   if(!B.length) return lnPhotoTexte(racine.innerHTML);
   let k=0;
@@ -8734,7 +8739,7 @@ function dmtMontrer(){
     const h=dmeRestaurer(x.contexte, x.id);
     if(h==null){ x.hors=true; return; }
     x.num=++k;
-    corps+='<div class="dmt-titre">Exercice '+k+' — '+esc(testLabel(x.id))+(x.bonus?' '+dmBonusBadge():'')+'</div>'+h;
+    corps+='<div class="dmt-titre" data-ex="'+k+'">Exercice '+k+' — '+esc(testLabel(x.id))+(x.bonus?' '+dmBonusBadge():'')+'</div>'+h;
   });
   currentDM=c.devoirId;
   const manque=c.exos.filter(function(x){ return !x.num; });
@@ -8746,6 +8751,7 @@ function dmtMontrer(){
     +'Imprime le PDF, rédige sur ta feuille, puis dépose ta copie plus bas pour voir tes erreurs et une note proposée sur 20.'
     +(corr?' La correction du devoir s’ouvre aussi en PDF.':'');
   $('dmeCorps').innerHTML=(k?corps:'');
+  dmtPoserIndices();
   const manqueHTML=(manque.length?'<div class="dmt-manque"><b>Pas sur ce papier :</b> '+manque.map(function(x){ return esc(testLabel(x.id)); }).join(', ')
       +(aTirer.length?' — pas encore préparé'+(aTirer.length>1?'s':'')+' : le bouton « Ajouter… » les met sur le papier.':' — '+(manque.length>1?'ces exercices se font':'cet exercice se fait')+' depuis '+(manque.length>1?'leur':'sa')+' carte, sur la page du devoir.')+'</div>':'');
   $('dmeActions').innerHTML=manqueHTML+'<span class="dme-ok">✓ Énoncé envoyé au professeur</span>'
@@ -8755,6 +8761,70 @@ function dmtMontrer(){
     +'<button class="btn btn-ghost" onclick="dmeRetour()">Retour au devoir</button>';
   if(k) dmcpPoser(); else dmcpRetirerBloc();
   show('dmenonce');
+}
+/* UN BOUTON « INDICE » À CÔTÉ DE CHAQUE QUESTION de l'énoncé complet
+   (Turquet, décembre 2026 : « quand on affiche l'énoncé complet du devoir
+   maison au début, mettre un bouton indice à côté de chaque question pour
+   aider l'élève à démarrer ; quand on donne le PDF, on ne mettra pas ces
+   boutons »). Les boutons vivent dans #dmeCorps, que le PDF photographie et
+   que la relecture de la copie lit en texte : ils en sortent tous les deux
+   (dmePdfCorpsEcran, dmeBlocsTexte → dmtSansIndices). L'indice s'adosse,
+   comme la relecture, aux modèles du site (dmeAidesExercice) : la méthode de
+   l'exercice en ligne, jamais le résultat. */
+function dmtSansIndices(racine){ racine.querySelectorAll('.dmt-ind').forEach(function(e){ e.remove(); }); return racine; }
+function dmePdfCorpsEcran(){
+  const c=$('dmeCorps'); if(!c) return '';
+  return dmtSansIndices(c.cloneNode(true)).innerHTML;
+}
+function dmtPoserIndices(){
+  const c=$('dmeCorps'); if(!c) return;
+  let ex=0, q=0;
+  Array.prototype.forEach.call(c.children, function(b){
+    if(b.classList.contains('dmt-titre')){ ex=Number(b.getAttribute('data-ex'))||0; q=0; return; }
+    if(!ex || !b.classList.contains('dme-q')) return;
+    q++;
+    const d=document.createElement('div'); d.className='dmt-ind';
+    d.innerHTML='<button type="button" class="btn btn-ghost dmt-ind-btn" onclick="dmtIndice(this,'+ex+','+q+')">💡 Indice</button><div class="dmt-ind-r" hidden></div>';
+    const num=b.querySelector(':scope > .dme-qnum');
+    if(num) num.insertAdjacentElement('afterend', d); else b.insertBefore(d, b.firstChild);
+  });
+}
+/* les aides du site pour un exercice : rejouées une fois, l'écran gardé où il est */
+function dmtAidesDe(x){
+  if(typeof x.aides==='string') return x.aides;
+  const y=window.scrollY||0;
+  let t='';
+  try{ if(dmeRestaurer(x.contexte, x.id)!=null) t=dmeAidesExercice(); }catch(e){ t=''; }
+  show('dmenonce');
+  try{ window.scrollTo({top:y, behavior:'instant'}); }catch(e){ window.scrollTo(0,y); }
+  x.aides=t;
+  return t;
+}
+async function dmtIndice(btn, ex, q){
+  const c=dmeCtx; if(!c || !c.devoir || !btn) return;
+  const zone=btn.parentElement && btn.parentElement.querySelector('.dmt-ind-r'); if(!zone) return;
+  if(zone.dataset.fait){ zone.hidden=!zone.hidden; btn.textContent=zone.hidden?'💡 Indice':'💡 Masquer l’indice'; return; }
+  if(btn.disabled) return;
+  const x=c.exos.find(function(y){ return y.num===ex; }); if(!x) return;
+  const bloc=btn.closest('.dme-q');
+  const texteQ=bloc ? lnPhotoTexte(dmtSansIndices(bloc.cloneNode(true)).innerHTML.replace(/<div class="dme-qnum">[\s\S]*?<\/div>/,'')).replace(/\s+/g,' ').trim() : '';
+  btn.disabled=true; zone.hidden=false; zone.textContent='Je réfléchis…';
+  const aides=dmtAidesDe(x);
+  const mission='MISSION « indice pour démarrer une question d’un devoir maison » — ce n’est PAS une correction. Un élève de Terminale, spécialité mathématiques (programme français), fait sur papier l’exercice '+ex+' « '+testLabel(x.id)+' » de son devoir maison, et ne sait pas comment DÉMARRER la question '+q+'. '
+    +'Énoncé de cette question : « '+texteQ.slice(0,3000)+' ». '
+    +(aides?'Méthode et aides que le site donne pour cet exercice en ligne (avec d’autres valeurs ; appuie-toi sur CETTE méthode, ses étapes et ses notations) : « '+aides.slice(0,6000)+' ». ':'')
+    +'Donne UN indice court (2 à 4 phrases), en tutoyant : la PREMIÈRE étape à faire, ou la propriété, la formule du cours à utiliser, et comment commencer à l’écrire. '
+    +'Ne donne JAMAIS le résultat, ni une valeur finale, ni la suite complète du calcul : l’élève doit pouvoir continuer seul. Ne parle pas des autres questions. Sans titre ni markdown. '
+    +'Écris chaque écriture mathématique en LaTeX entre \\( et \\) — jamais entre dollars ; toute division en \\frac{…}{…}.'+LANGUE_SIMPLE;
+  try{
+    if(!currentEleve || !currentEleve.id) throw new Error('connexion');
+    const r=await sb.functions.invoke('corriger-definition', { body:{ eleve_id:currentEleve.id, action:'conseil', contexte:mission, balises:true } });
+    if(r.error) throw r.error;
+    const d=r.data;
+    if(d && d.feedback){ zone.innerHTML=conseilHTML(d.feedback); zone.dataset.fait='1'; btn.textContent='💡 Masquer l’indice'; }
+    else zone.textContent=(d && d.error) || 'Pas d’indice pour le moment. Réessaie.';
+  }catch(e){ zone.textContent='L’indice est indisponible pour le moment. Réessaie dans un instant.'; }
+  btn.disabled=false;
 }
 /* La correction du devoir entier : celle de chaque exercice, écrite par la
    page à ses étapes (dmCorrigeHTML), un titre devant chacune. */
@@ -9031,7 +9101,7 @@ async function dmePdfFabriquer(corps, titre){
   for(const u of DME_PDF_LIBS) await dmeChargerScript(u);
   const i=dmePdfInfo;
   const cadre=dmePdfCadre('<div class="dme-pdf"><div class="dme-pdf-tete"><div class="dme-pdf-titre">'+esc(titre||i.titre||'')+'</div>'
-    +(i.prenom?'<div class="dme-pdf-qui">Prénom : '+esc(i.prenom)+'</div>':'')+'</div>'+(corps==null?$('dmeCorps').innerHTML:corps)+'</div>');
+    +(i.prenom?'<div class="dme-pdf-qui">Prénom : '+esc(i.prenom)+'</div>':'')+'</div>'+(corps==null?dmePdfCorpsEcran():corps)+'</div>');
   try{
     const cd=cadre.contentDocument, hote=cd.querySelector('.dme-pdf');
     if(cd.fonts&&cd.fonts.ready) await cd.fonts.ready;

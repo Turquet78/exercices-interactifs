@@ -3992,11 +3992,41 @@ if(require.main === module) (async () => {
         !!DE.horsPapier && /Pas sur ce papier/.test(env.manque) && apres.indexOf(DE.horsPapier) < 0, JSON.stringify({ manque: env.manque }));
       verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, les points de chaque photo et la note globale sur 20 annoncés',
         env.copie && /16 pages au plus/.test(env.note) && /points de chaque photo/.test(env.note) && /note globale sur 20/.test(env.note), env.note.slice(0, 400));
+      /* UN BOUTON « INDICE » À CÔTÉ DE CHAQUE QUESTION de l'énoncé complet — et
+         aucun dans le PDF, ni dans l'énoncé que relit l'IA */
+      const ind = await s.page.evaluate(async () => {
+        const qs = [...document.querySelectorAll('#dmeCorps > .dme-q')];
+        const r = { q: qs.length, avec: qs.filter(q => q.querySelector(':scope > .dmt-ind .dmt-ind-btn')).length,
+          pdf: dmePdfCorpsEcran(), enonce: dmcpEnonceTexte(), ecranGarde: document.querySelectorAll('#dmeCorps .dmt-ind').length };
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom, o){
+          if(o && o.body && o.body.action === 'conseil' && /indice pour démarrer/.test(o.body.contexte || '')){ window.__indiceCorps = o.body; return Promise.resolve({ data: { feedback: 'Commence par isoler \\(x\\).' }, error: null }); }
+          return inv.apply(this, arguments);
+        };
+        const b = qs[0].querySelector('.dmt-ind-btn');
+        b.click();
+        const t0 = Date.now(); while(Date.now() - t0 < 8000 && !qs[0].querySelector('.dmt-ind-r[data-fait]')) await new Promise(z => setTimeout(z, 100));
+        const z = qs[0].querySelector('.dmt-ind-r');
+        r.repondu = !!(z && z.dataset.fait) && !z.hidden && /isoler/.test(z.textContent);
+        r.mission = String((window.__indiceCorps || {}).contexte || '');
+        r.ecran = (document.querySelector('.screen.on') || {}).id;
+        b.click(); r.masque = z.hidden;
+        sb.functions.invoke = inv;
+        return r;
+      });
+      verifier('l\'énoncé complet du devoir porte un bouton « Indice » à côté de chaque question',
+        ind.q > 1 && ind.avec === ind.q, JSON.stringify({ q: ind.q, avec: ind.avec }));
+      verifier('le PDF de l\'énoncé et l\'énoncé relu par l\'IA n\'ont aucun bouton « Indice », l\'écran les garde',
+        ind.pdf.indexOf('dmt-ind') < 0 && !/Indice/.test(ind.pdf) && !/Indice/.test(ind.enonce) && ind.ecranGarde === ind.q && /EXERCICE 1/.test(ind.enonce),
+        JSON.stringify({ pdf: ind.pdf.length, enonce: ind.enonce.slice(0, 120), ecranGarde: ind.ecranGarde }));
+      verifier('un clic sur « Indice » demande à l\'IA comment démarrer CETTE question, avec les aides du site, sans le résultat — l\'indice s\'affiche sous le bouton, puis se masque, l\'élève reste sur l\'énoncé',
+        ind.repondu && ind.masque && ind.ecran === 'scr-dmenonce' && /l’exercice 1 .*la question 1\b/.test(ind.mission) && /Énoncé de cette question : « .{10,}/.test(ind.mission) && ind.mission.indexOf(DE.aide) >= 0 && /JAMAIS le résultat/.test(ind.mission),
+        JSON.stringify({ repondu: ind.repondu, masque: ind.masque, ecran: ind.ecran, mission: ind.mission.slice(0, 300) }));
       /* l'exercice ouvert par sa carte retrouve le MÊME énoncé, sans nouvel envoi */
       const carteEx = await s.page.evaluate(async ex => {
         const bloc = [...document.querySelectorAll('#dmeCorps > *')];
         const i = bloc.findIndex(e => e.classList.contains('dmt-titre')), j = bloc.findIndex((e, k) => k > i && e.classList.contains('dmt-titre'));
-        const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => e.textContent).join('');
+        const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => { const c = e.cloneNode(true); c.querySelectorAll('.dmt-ind').forEach(x => x.remove()); return c.textContent; }).join('');
         dmeRetour();
         await dmePapierOuvrir('dm-tout', ex);
         const r = { ok: (document.querySelector('#dmeActions .dme-ok') || {}).textContent || '', meme: document.getElementById('dmeCorps').textContent === texteTout };

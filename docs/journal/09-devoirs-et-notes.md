@@ -2755,3 +2755,22 @@ son indice ; les questions non traitées ou inachevées ne sont jamais des
 remarques, seulement des entrées de « Pour finir ton devoir », chacune avec
 l'indice qui la commence. Le bilan n'en parle pas.
 
+
+**Puis un bouton « Indice » à côté de chaque question de l'énoncé complet —
+et aucun dans le PDF** (Terminale v635, décembre 2026). Turquet : « quand on
+affiche l'énoncé complet du devoir maison au début, mettre un bouton indice à
+côté de chaque question pour aider l'élève à démarrer ; quand on donne le PDF,
+on ne mettra pas ces boutons ». `dmtPoserIndices()` pose, sous le numéro de
+chaque question de `#dmeCorps`, un `.dmt-ind` (le bouton et sa réponse) ; le
+titre d'exercice porte `data-ex` pour savoir à quel exercice la question
+appartient. Le clic demande à l'IA (action `conseil`, aucun redéploiement)
+comment DÉMARRER cette question : l'énoncé de la question, et les aides du
+site pour cet exercice (`dmeAidesExercice`, rejouées une fois par exercice et
+gardées, l'écran remis à sa hauteur — `show()` remonte en haut) ; jamais le
+résultat. Le piège était double : `#dmeCorps` est AUSSI ce que le PDF
+photographie (`dmePdfFabriquer`) et ce que la relecture de la copie lit en
+texte (`dmeBlocsTexte`) — les deux passent par `dmtSansIndices()`, sur un
+clone ; l'écran garde ses boutons. Banc navigateur, 6 sexies ter ter : un
+bouton par question, aucun dans le PDF ni dans l'énoncé relu, l'indice qui
+part avec sa question et les aides du site, puis se masque. Le contrôle « même
+énoncé par sa carte » compare désormais le texte sans les boutons.
