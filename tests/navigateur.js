@@ -1000,6 +1000,43 @@ if(require.main === module) (async () => {
       verifier('« ?page= » avec une valeur inconnue laisse l\'accueil', ecrans.inconnue === 'scr-space', JSON.stringify(ecrans));
     }
 
+    /* « ?devoir=15 » DANS L'ADRESSE (le code QR d'un devoir, Terminale,
+       décembre 2026) : la connexion mène tout droit au devoir à la maison
+       n°15. Le banc pose sa propre liste de devoirs (loadConfig remplacé) :
+       le n°15 actif s'ouvre ; un n°15 masqué, ou un numéro inconnu, mène à
+       la liste. Adresse et loadConfig rendus dans un finally. */
+    if(await s.page.evaluate(() => typeof devoirDuLien === 'function')){
+      const vu = {};
+      const adresse = await s.page.evaluate(() => location.href);
+      await s.page.evaluate(() => { window.__lcBanc = window.loadConfig; });
+      const entrer = async (q, actif) => {
+        await s.page.evaluate(([q, actif]) => {
+          history.replaceState(null, '', location.pathname + q); window.pageDuLienFaite = false;
+          window.loadConfig = async () => ({ devoirs: [
+            { id: 'dmBanc14', num: 14, titre: 'Banc 14', actif: true, exercices: [{ id: TEST_ORDER[0] }] },
+            { id: 'dmBanc15', num: 15, titre: 'Banc quinze', actif: actif, exercices: [{ id: TEST_ORDER[0] }] } ], fiches: [] });
+        }, [q, actif]);
+        await sortir();
+        const clic = await cliquerPastille(s.page, PRENOM_CONTROLE, 3000);
+        if(!clic) return 'aucune pastille';
+        await saisirCode(s.page, CODE_CONTROLE);
+        await s.page.waitForTimeout(1200);
+        return s.page.evaluate(() => { const sc = document.querySelector('section.screen.active, section.screen:not([hidden])');
+          const t = ($('devoirsBody') || {}).textContent || '';
+          return (document.getElementById('scr-devoirs') && getComputedStyle(document.getElementById('scr-devoirs')).display !== 'none' ? 'devoirs' : 'autre')
+            + (t.includes('Banc quinze') && !t.includes('Banc 14') ? ':detail15' : t.includes('Banc 14') ? ':liste' : ':?'); });
+      };
+      try{
+        vu.actif = await entrer('?devoir=15', true);
+        vu.masque = await entrer('?devoir=15', false);
+      } finally {
+        await s.page.evaluate(u => { history.replaceState(null, '', u); window.loadConfig = window.__lcBanc; }, adresse);
+        await sortir();
+      }
+      verifier('« ?devoir=15 » dans l\'adresse mène, après la connexion, au devoir à la maison n°15 — un n°15 masqué mène à la liste',
+        vu.actif === 'devoirs:detail15' && vu.masque === 'devoirs:liste', JSON.stringify(vu));
+    }
+
     /* DEUX HOMONYMES SUR LES PASTILLES : deux « Contrôle », deux pastilles
        pareilles, et l'élève clique celle de son voisin. C'est le code qui
        départage, comme dans le repli : la page essaie la clé de la pastille
