@@ -2136,6 +2136,19 @@ function branchements(w){
       return vus.join(' | ');
     })()`, v => v === '', undefined);
   }
+  /* LOI BINOMIALE, PARTIE B (6.4.1, capture de Turquet, décembre 2026) : « (1 − p)ⁿ = 0,94ⁿ »
+     et « 1 − P(X = 0) = 1 − 0,94ⁿ » étaient rouges — p et P(X = 0) ne se lisaient pas, et le
+     « = » de P(X = 0) coupait la chaîne. Ils sont des maillons justes ; le dernier s'écrit en n. */
+  if(typeof w.lbiJugeExpr === 'function'){
+    verifierEval(w, 'loi binomiale, partie B : « (1 − p)ⁿ = 0,94ⁿ » et « 1 − P(X = 0) = 1 − 0,94ⁿ » sont justes, une chaîne fausse ne l\'est pas', `(function(){
+      const a=function(n){ return Math.pow(0.94,n); }, b=function(n){ return 1-Math.pow(0.94,n); }, vus=[];
+      [['(1-p)^n=0.94^n', a], ['0,94^n', a], ['1-P(X=0)=1-0.94^n', b], ['P(X≥1)=1-P(X=0)=1-0.94^n', b], ['1-(1-p)^n=1-0.94^n', b]]
+        .forEach(function(c){ if(!lbiJugeExpr(c[0], c[1], 0.06).ok) vus.push('refusé : '+c[0]); });
+      [['(1-p)^n', a], ['0.94^n=0.95^n', a], ['1-0.06^n', b], ['1-P(X=0)', b]]
+        .forEach(function(c){ if(lbiJugeExpr(c[0], c[1], 0.06).ok) vus.push('accepté : '+c[0]); });
+      return vus.join(' | ');
+    })()`, v => v === '', undefined);
+  }
   if(typeof w.apsGenSession === 'function'){
     verifierEval(w, 'au {proba-suite}, chaque séance pose deux exercices, l\'un par récurrence, l\'autre par la suite auxiliaire', `(function(){
       currentDM=null;
