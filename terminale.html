@@ -2232,7 +2232,7 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-hist{margin:4px 0;font-size:.9rem;color:var(--ink-soft)}
 .dmcp-note{margin:12px 0 6px;padding:10px 14px;border:2px solid #2E5BBA;border-radius:12px;background:#f3f7ff}
 .dmcp-note-v{font-size:1.15rem}.dmcp-note-v b{font-size:1.35rem;color:#1F3864}
-.dmcp-note ul{margin:6px 0 0;padding-left:20px}
+.dmcp-note ul{margin:0 0 6px;padding-left:20px}
 .dmt-carte{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 16px;border:2px dashed #2E5BBA;border-radius:14px;background:#f7f9ff;text-align:left}
 .dmt-carte-t{flex:1 1 280px;display:flex;flex-direction:column;gap:3px}
 .dmt-carte-t span{font-size:.92rem;color:var(--ink-soft)}
@@ -5751,7 +5751,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=633;
+const APP_VERSION=634;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8264,10 +8264,10 @@ let dmcpPages=[], dmcpOccupe=false;
 function dmcpHTML(){
   const dv=!!(dmeCtx&&dmeCtx.devoir);
   return '<div class="dmcp" id="dmcp">'
-    +'<h4>📝 Ma copie : me montrer mes erreurs ou oublis'+(dv?', et une note sur 20':'')+'</h4>'
+    +'<h4>📝 Ma copie : me montrer mes erreurs'+(dv?', et une note sur 20':'')+'</h4>'
     +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+dmcpMax()+' pages au plus. '
     +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire et un <b>indice</b> pour la corriger ; si une question n’est pas finie, un indice pour la continuer'
-    +(dv?' ; elle te propose aussi une <b>note sur 20</b>.':'.')
+    +(dv?' ; elle te donne aussi les <b>points de chaque photo</b> et une <b>note globale sur 20</b>.':'.')
     +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
     +'<div class="dmcp-boutons">'
     +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
@@ -8275,7 +8275,7 @@ function dmcpHTML(){
     +'</div>'
     +'<div class="dmcp-vignettes" id="dmcpVignettes"></div>'
     +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
-    +'<button type="button" class="btn btn-primary" id="dmcpRelire" onclick="dmcpRelire()" hidden>🔍 Me montrer mes erreurs ou oublis</button>'
+    +'<button type="button" class="btn btn-primary" id="dmcpRelire" onclick="dmcpRelire()" hidden>🔍 Me montrer mes erreurs</button>'
     +'<p class="dmcp-hist" id="dmcpHist"></p>'
     +'<div id="dmcpResultat"></div>'
     +'</div>';
@@ -8534,8 +8534,8 @@ async function dmcpRelire(){
     if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
     dmcpDire('','');
     if(bareme){
-      const n=dmtNoteSur20(d.notes);
-      d.noteSur20=n?n.note:null; d.detail=n?n.detail:null;
+      const n=dmtNoteSur20(d.points, pages.length);
+      d.noteSur20=n?n.note:null; d.photos=n?n.photos:null;
       if(n){ dmcpNotes.push({note:n.note, quand:new Date().toISOString()}); dmcpHistoire(); }
     }
     dmcpRes={d:d, ids:dmcpIds(pages)};
@@ -8544,20 +8544,24 @@ async function dmcpRelire(){
   }catch(e){ dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
   finally{ dmcpOccupe=false; const b2=$('dmcpRelire'); if(b2) b2.disabled=false; }
 }
-const DMCP_TYPES={erreur:'Erreur', oubli:'Oubli', imprecision:'Imprécision'};
+const DMCP_TYPES={erreur:'Erreur', imprecision:'Imprécision'};
 /* chaque page relue, ses marques en rouge dessus ; les commentaires numérotés dessous */
 function dmcpResultatHTML(d, pages){
-  const R=d.remarques.filter(function(m){ return m && m.commentaire; });
+  /* AUCUN OUBLI NE SE COMMENTE (Turquet, décembre 2026) : la fonction ne
+     les rend plus ; une remarque « oubli » d'une fonction plus ancienne ne
+     s'affiche pas davantage */
+  const R=d.remarques.filter(function(m){ return m && m.commentaire && m.type!=='oubli'; });
   const num=new Map(); R.forEach(function(m, k){ num.set(m, k+1); });
   let h='';
-  /* LA NOTE PROPOSÉE (le devoir entier) : les points de chaque exercice, puis
-     le total sur 20 que la page calcule comme celui du devoir (dmTotal) */
-  if(d.noteSur20!=null && Array.isArray(d.detail)){
-    h+='<div class="dmcp-note"><div class="dmcp-note-v">Note proposée : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
-      +'<ul>'+d.detail.map(function(x){ return '<li>Exercice '+esc(String(x.num))+' — '+esc(x.titre)+(x.bonus?' (bonus)':'')+' : '+fmtNote(x.points)+' / '+fmtNote(x.sur)+'</li>'; }).join('')+'</ul>'
+  /* LES POINTS DE CHAQUE PHOTO, PUIS LA NOTE GLOBALE (Turquet, décembre
+     2026 : « donner le nombre de points de la photo et la note globale ») —
+     sur 20, calculés par la page (dmtNoteSur20) */
+  if(d.noteSur20!=null && Array.isArray(d.photos)){
+    h+='<div class="dmcp-note"><ul class="dmcp-photos">'+d.photos.map(function(v, k){ return '<li>Photo '+(k+1)+' : <b>'+fmtNote(v)+' point'+(v>=2?'s':'')+'</b></li>'; }).join('')+'</ul>'
+      +'<div class="dmcp-note-v">Note globale : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
       +'<p class="note" style="margin:4px 0 0">Une estimation de l’IA d’après ta copie, pas la note de ton professeur : elle n’est pas enregistrée.</p></div>';
   } else if(dmeCtx && dmeCtx.devoir && d.noteSur20===null){
-    h+='<p class="note">La note sur 20 n’a pas pu être proposée cette fois'+(Array.isArray(d.notes)?'':' (le serveur ne la calcule pas encore : préviens ton professeur)')+'.</p>';
+    h+='<p class="note">La note sur 20 n’a pas pu être proposée cette fois'+(Array.isArray(d.points)?'':' (le serveur ne la calcule pas encore : préviens ton professeur)')+'.</p>';
   }
   h+='<div class="dmcp-bilan mp-feedback conseil">'+esc(d.bilan).replace(/\n/g,'<br>')+'</div>';
   const item=function(m){
@@ -8597,7 +8601,7 @@ function dmcpResultatHTML(d, pages){
   if(F.length) h+='<div class="dmcp-finir"><h5>💡 Pour finir ton devoir</h5><ul>'+F.map(function(a){
     return '<li>'+(a.question?'<b>Question '+esc(a.question)+'</b> : ':'')+esc(a.indice)+'</li>'; }).join('')+'</ul></div>';
   if(!R.length && !F.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée, et tout est traité.</p>';
-  else if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée sur ce que tu as écrit.</p>';
+  else if(!R.length) h+='<p class="dme-ok" style="margin-top:10px">✓ Aucune erreur relevée dans ce que tu as écrit.</p>';
   h+='<p class="note" style="margin-top:10px">L’IA peut se tromper ou mal lire ton écriture : relis chaque remarque avant de corriger ta copie.</p>';
   return h;
 }
@@ -8804,20 +8808,30 @@ function dmtBareme(){
 }
 /* les points rendus → la note sur 20, comme la note du devoir : un exercice
    sans points, et la note ne se propose pas (jamais un 0 inventé) */
-function dmtNoteSur20(notes){
-  const c=dmeCtx; if(!c || !c.devoir || !Array.isArray(notes)) return null;
-  const parts=[], detail=[];
-  for(const x of c.exos){
-    if(!x.num) continue;
-    const n=notes.find(function(m){ return m && String(m.exercice)===String(x.num); });
-    if(!n || typeof n.points!=='number' || !isFinite(n.points)) return null;
-    const sur=(typeof n.sur==='number' && n.sur>0)?n.sur:10;
-    const pts=Math.max(0, Math.min(sur, n.points));
-    parts.push({note:pts/sur*10, fait:true, bonus:x.bonus});
-    detail.push({num:x.num, titre:testLabel(x.id), bonus:x.bonus, points:pts, sur:sur});
-  }
-  const t=dmTotal(parts); if(!t.totMax) return null;
-  return {note:Math.round(t.somme/t.totMax*20*2)/2, detail:detail};
+/* Les points rendus page par page (chaque exercice sur 10) → les points de
+   chaque PHOTO et la note GLOBALE, sur 20, comme la note du devoir : un
+   exercice normal pèse 20/(10 × nombre d'exercices normaux) par point, un
+   bonus le dixième — il ajoute sans faire dépasser 20 (dmTotal). Un
+   exercice absent de la copie vaut 0 ; sans le champ « points » (une
+   fonction plus ancienne), aucune note. */
+function dmtNoteSur20(points, nPages){
+  const c=dmeCtx; if(!c || !c.devoir || !Array.isArray(points)) return null;
+  const ex=c.exos.filter(function(x){ return x.num; }); if(!ex.length) return null;
+  const pris={}, photos=[];
+  for(let k=0;k<nPages;k++) photos.push(0);
+  const tousBonus=ex.every(function(x){ return x.bonus; });
+  const totMax=10*(tousBonus?ex.length:ex.filter(function(x){ return !x.bonus; }).length);
+  points.forEach(function(q){
+    const x=q && ex.find(function(y){ return String(y.num)===String(q.exercice); });
+    const pg=q ? Math.round(Number(q.page)) : 0, v=q ? Number(q.points) : NaN;
+    if(!x || !(pg>=1 && pg<=nPages) || !isFinite(v) || v<=0) return;
+    const pts=Math.min(v, 10-(pris[x.num]||0)); if(pts<=0) return;
+    pris[x.num]=(pris[x.num]||0)+pts;
+    photos[pg-1]+=pts*20/totMax*((x.bonus&&!tousBonus)?0.1:1);
+  });
+  const parts=ex.map(function(x){ return {note:pris[x.num]||0, fait:true, bonus:x.bonus}; });
+  const t=dmTotal(parts);
+  return {note:Math.round(t.somme/t.totMax*20*2)/2, photos:photos.map(function(v){ return Math.round(v*10)/10; })};
 }
 
 /* ---------- Le PDF de l'énoncé papier ----------

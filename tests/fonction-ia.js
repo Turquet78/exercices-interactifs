@@ -273,7 +273,8 @@ const TEXTES = {
   photo:      'Il y a quelque chose à revoir. [KO]Ta ligne 2 oublie le ln.[/KO]',
   copie:      '{"bilan": "Ta dérivée est juste. Un point à revoir.", "remarques": ['
             + '{"page": 1, "x": 100, "y": 400, "l": 500, "h": 80, "forme": "encadrer", "type": "erreur", "question": "2", "cite": "−10", "suites": [{"x": 300, "y": 600, "l": 120, "h": 70}, {"x": 900, "y": 1300, "l": 400, "h": 400}, {"x": 5, "y": 5, "l": 2, "h": 2}], "commentaire": "Le signe de x + 1 est faux pour x < −1.", "indice": "Fais le tableau de signes de x + 1."},'
-            + '{"page": 2, "x": 700, "y": 1000, "l": 900, "h": 900, "forme": "souligner", "type": "oubli", "question": "3", "commentaire": "Conclus."},'
+            + '{"page": 2, "x": 700, "y": 1000, "l": 900, "h": 900, "forme": "souligner", "type": "imprecision", "question": "3", "commentaire": "Précise la limite."},'
+            + '{"page": 0, "x": 0, "y": 0, "l": 0, "h": 0, "forme": "encadrer", "type": "oubli", "question": "5", "commentaire": "Tu n’as pas traité la question 5."},'
             + '{"page": 5, "x": 1, "y": 1, "l": 50, "h": 50, "forme": "vague", "type": "autre", "question": "4", "suites": [{"x": 10, "y": 10, "l": 50, "h": 50}], "commentaire": "La question 4 manque."},'
             + '{"page": 1, "x": 10, "y": 10, "l": 50, "h": 50, "commentaire": ""}],'
             + ' "a_finir": [{"question": "3", "indice": "Commence par calculer f(0)."}, {"question": "4", "indice": ""}, "rien", {"indice": "Reprends la dérivée du produit."}]}',
@@ -530,15 +531,20 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
         && /Étudie le signe/.test(c[4].text) && /\(x \+ 1\)e\^x/.test(c[4].text), forme);
     const sys = q && q.corps ? String(q.corps.system || '') : '';
     verifier('copie : la consigne demande le JSON des remarques placées au plus serré, avec leurs conséquences, et de ne pas donner la solution',
-      /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys) && /Ne réclame JAMAIS de phrase de conclusion/.test(sys) && !/conclusion fausse ou absente/.test(sys)
-        && /"indice"/.test(sys) && /"a_finir"/.test(sys) && /Jamais la valeur attendue/.test(sys) && /ne sont PAS des remarques/.test(sys), sys.slice(0, 200));
+      /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys) && /Ne réclame JAMAIS de phrase de conclusion/.test(sys) && !/conclusion fausse ou absente/.test(sys), sys.slice(0, 200));
+    /* AUCUN OUBLI, ET RIEN SUR UNE LIGNE QUI NE SERT PAS (Turquet, décembre 2026) */
+    verifier('copie : la consigne interdit de signaler un oubli et de commenter une ligne qui n\'est pas indispensable à la résolution',
+      /Ne signale JAMAIS un oubli/.test(sys) && /Ne commente QUE les lignes INDISPENSABLES à la résolution/.test(sys) && !/"oubli"/.test(sys) && !/Pour un OUBLI/.test(sys), sys.slice(0, 200));
+    verifier('copie : la consigne demande un indice par remarque, et range les questions à finir dans "a_finir", jamais dans les remarques',
+      /"indice"/.test(sys) && /"a_finir"/.test(sys) && /Jamais la valeur attendue/.test(sys) && /ne sont PAS des remarques/.test(sys), sys.slice(0, 200));
     const R = j.remarques || [];
-    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type, indice), et les questions à finir avec leur indice',
+    verifier('copie : l\'élève reçoit le bilan et les remarques, validées (page, rectangle borné, écriture citée, conséquences bornées à la page de l\'erreur, forme, type) — et la remarque « oubli » est retirée ; les questions à finir arrivent avec leur indice',
       j.bilan === 'Ta dérivée est juste. Un point à revoir.' && R.length === 3
         && JSON.stringify(R[0]) === JSON.stringify({ page: 1, x: 100, y: 400, l: 500, h: 80, suites: [{ x: 300, y: 600, l: 120, h: 70 }, { x: 900, y: 1300, l: 100, h: 100 }], cite: '−10', forme: 'encadrer', type: 'erreur', question: '2', commentaire: 'Le signe de x + 1 est faux pour x < −1.', indice: 'Fais le tableau de signes de x + 1.' })
         && R[1].indice === '' && JSON.stringify(j.a_finir) === JSON.stringify([{ question: '3', indice: 'Commence par calculer f(0).' }, { question: '', indice: 'Reprends la dérivée du produit.' }])
         && JSON.stringify(R[1].suites) === '[]' && R[1].cite === '' && JSON.stringify(R[2].suites) === '[]'
-        && R[1].page === 2 && R[1].x + R[1].l <= 800 && R[1].y + R[1].h <= 1100 && R[1].forme === 'souligner' && R[1].type === 'oubli'
+        && R[1].page === 2 && R[1].x + R[1].l <= 800 && R[1].y + R[1].h <= 1100 && R[1].forme === 'souligner' && R[1].type === 'imprecision'
+        && !R.some(m => /question 5/.test(m.commentaire))
         && R[2].page === 0 && R[2].l === 0 && R[2].forme === 'encadrer' && R[2].type === 'erreur',
       JSON.stringify(j));
     const l = lignes[lignes.length - 1];
@@ -559,7 +565,8 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
      revient : la copie d'un exercice seul ne se note pas. */
   {
     const avant = e.requetes.length;
-    const reponse = TEXTES.copie.replace(/\]\}$/, '], "notes": [{"exercice": "1", "points": 7.3}, {"exercice": "2", "points": 14}, {"exercice": "9", "points": 5}]}');
+    const reponse = TEXTES.copie.replace(/\]\}$/, '], "points": [{"page": 1, "exercice": "1", "points": 4.3}, {"page": 2, "exercice": "1", "points": 7},'
+      + ' {"page": 2, "exercice": "2", "points": 14}, {"page": 9, "exercice": "1", "points": 2}, {"page": 1, "exercice": "9", "points": 5}]}');
     e.scenario = () => ({ reponse: reponseModele(reponse) });
     const r = await appel(h, e, Object.assign({}, DEMANDES.copie, {
       modeles: 'Modèle de rédaction du site : 4x − 10 = 1 ⟺ 4x = 11 ⟺ x = 11/4',
@@ -569,17 +576,20 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
     const sys = q ? String(q.corps.system || '') : '';
     verifier('copie du devoir entier : le barème et les modèles du site partent avec l\'énoncé, la consigne demande les points de chaque exercice et des indices pris aux modèles',
       /BARÈME :\nExercice 1 \(Dérivée\) : sur 10 points\nExercice 2 \(Signe\) : sur 10 points\nExercice 3/.test(txt) && /MODÈLES DU SITE/.test(txt) && /4x = 11/.test(txt)
-        && /"notes"/.test(sys) && /Ex\. 2 — 1\.a/.test(sys) && /MODÈLES DU SITE/.test(sys) && /Nomme l'étape du modèle/.test(sys),
+        && /"points"/.test(sys) && /SUR CETTE PAGE/.test(sys) && /Ex\. 2 — 1\.a/.test(sys) && /MODÈLES DU SITE/.test(sys) && /Nomme l'étape du modèle/.test(sys),
       txt.slice(-400) + ' || ' + sys.slice(-300));
-    const N = (r.json || {}).notes;
-    verifier('copie du devoir entier : les points rendus sont bornés au demi-point et à leur maximum, un exercice sans points n\'en reçoit pas',
-      JSON.stringify(N) === JSON.stringify([{ exercice: '1', points: 7.5, sur: 10 }, { exercice: '2', points: 10, sur: 10 }]) && Array.isArray(r.json.remarques),
-      r.texte.slice(0, 300));
+    const N = (r.json || {}).notes, PP = (r.json || {}).points;
+    verifier('copie du devoir entier : les points rendus PAGE PAR PAGE sont bornés au demi-point, chaque exercice à son barème (pages servies dans l\'ordre), une page ou un exercice inconnus écartés',
+      JSON.stringify(PP) === JSON.stringify([{ page: 1, exercice: '1', points: 4.5 }, { page: 2, exercice: '1', points: 5.5 }, { page: 2, exercice: '2', points: 10 }])
+        && Array.isArray(r.json.remarques), r.texte.slice(0, 400));
+    verifier('copie du devoir entier : les points de chaque exercice en découlent, un exercice absent de la copie vaut 0',
+      JSON.stringify(N) === JSON.stringify([{ exercice: '1', points: 10, sur: 10 }, { exercice: '2', points: 10, sur: 10 }, { exercice: '3', points: 0, sur: 10 }]),
+      JSON.stringify(N));
     e.scenario = () => ({ reponse: reponseModele(reponse) });
     const r2 = await appel(h, e, DEMANDES.copie);
     const q2 = e.requetes[e.requetes.length - 1];
     verifier('copie d\'un exercice seul : ni barème ni note',
-      r2.json && !('notes' in r2.json) && !/NOTE PROPOSÉE/.test(String(q2.corps.system || '')), r2.texte.slice(0, 200));
+      r2.json && !('notes' in r2.json) && !('points' in r2.json) && !/NOTE PROPOSÉE/.test(String(q2.corps.system || '')), r2.texte.slice(0, 200));
   }
   {
     const fautes = [];
