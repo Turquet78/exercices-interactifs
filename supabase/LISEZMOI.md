@@ -1209,6 +1209,12 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > photo et la note globale : le fichier déployé porte `pointsPages`. Avant le
 > redéploiement, la page dit que la note n'est pas encore calculée par le
 > serveur.
+>
+> **v637 (13 décembre 2026) : redéployez encore.** Les réponses de l'élève
+> recopiées en un seul document, exercice et question en tête, l'erreur en
+> rouge et ses conséquences en orange : le fichier déployé porte
+> `copieRecopiee`. Avant le redéploiement, la relecture marche comme avant,
+> sans ce document.
 
 ---
 

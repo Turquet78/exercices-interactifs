@@ -3672,3 +3672,11 @@ le « + » retiré de `ecv-f14`, le contrôle relève cette case et elle seule. 
 même sabotage sur `erp-…-fkb` ne se voit PAS : la case n'a ni nom propre ni
 indication « avec son signe », et sa correction ne s'écrit pas « +… » dans la
 case — un bord que le contrôle ne tient pas.
+
+**Le 4.1.7 tire ses quatre questions par `distinctes()`** (Terminale v637,
+décembre 2026). `afqBuildQuestions()` empilait quatre `afqGen()` sans rien
+comparer : le contrôle universel « aucune séance ne pose deux fois la même
+question » l'a pris en défaut sur une PR qui ne touchait pas cet exercice
+(même courbe de f′, mêmes propositions, deux fois dans une séance sur 3800
+tirées). Le vivier est petit (une ou deux racines entières entre −2 et 2) :
+c'est le tirage, pas la chance, qui doit l'écarter.

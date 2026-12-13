@@ -114,6 +114,8 @@ const COPIE_DAILY_LIMIT = 10;
 const COPIE_REMARQUES_MAX = 30;
 const COPIE_SUITES_MAX = 6;
 const COPIE_A_FINIR_MAX = 20;
+const COPIE_COPIE_MAX = 80;            // réponses recopiées (une par question)
+const COPIE_LIGNES_MAX = 40;           // lignes recopiées par réponse
 const COPIE_BAREME_MAX = 12;           // exercices d'un devoir entier
 const EFFORT_QUESTION = "medium";
 const QUESTION_ELEVE = /^MISSION « r[ée]ponse [àa] une question d/;
@@ -210,8 +212,11 @@ LOCALISATION — PRÉCISE : pour chaque remarque, donne la page (numéro k) et u
 - forme vaut "souligner" pour une erreur sur une écriture courte (le trait se tracera sous le rectangle), "encadrer" pour un passage de plusieurs lignes.
 INDICE DE CHAQUE REMARQUE — "indice" : 1 à 2 phrases courtes, tu tutoies, qui aident l'élève à CORRIGER lui-même : l'étape du modèle du site ou de la correction de référence à reprendre, la propriété ou la règle à appliquer, la vérification à faire (par exemple « Quand un terme passe de l'autre côté du =, son signe change : reprends cette ligne. »). Jamais la valeur attendue, jamais la ligne corrigée.
 À FINIR — "a_finir" : chaque question de l'énoncé NON TRAITÉE, ou commencée mais INACHEVÉE (le résultat demandé n'est pas atteint, une partie demandée manque), dans l'ordre de l'énoncé. Pour chacune, "question" (son numéro, tel que l'énoncé l'écrit) et "indice" : 1 à 2 phrases courtes, tu tutoies, qui disent par où COMMENCER ou comment CONTINUER à partir de ce que l'élève a déjà écrit, en suivant la méthode et les étapes du modèle du site (la première étape à écrire, la propriété ou la formule à utiliser) — sans donner le résultat. Une question juste et complète n'y figure pas ; une phrase de conclusion absente ne rend jamais une question inachevée. Liste vide si tout est traité jusqu'au bout.
+LA COPIE RECOPIÉE — "copie" : recopie les réponses de l'élève en UN SEUL DOCUMENT, question par question, dans l'ordre de l'énoncé : [{"exercice": "1", "question": "2.a", "lignes": ["…", "…"]}]. Chaque ligne écrite par l'élève devient une chaîne, recopiée FIDÈLEMENT telle qu'il l'a écrite — fausse comprise, sans la corriger ni la compléter —, en texte simple (mêmes notations que les commentaires). "exercice" vaut "" si l'énoncé n'a qu'un exercice ; "question" est le numéro de la question tel que l'énoncé l'écrit. Une question non traitée n'a pas d'entrée ; une écriture illisible s'écrit « [illisible] ».
+- Dans ces lignes, l'écriture fautive de la remarque n° k (k = sa place dans "remarques", à partir de 1) s'entoure de [[Rk]] et [[/Rk]] — exactement l'écriture citée dans "cite", au plus serré (un terme, un signe, un nombre, jamais toute la ligne) —, et CHAQUE conséquence de cette erreur (une écriture fausse SEULEMENT parce qu'elle en découle) de [[Ok]] et [[/Ok]]. Par exemple : "4x = [[R1]]−9[[/R1]]" puis "x = [[O1]]−9/4[[/O1]]". Aucune autre balise, rien de balisé pour ce qui est juste.
+- "copie" vient EN DERNIER dans l'objet JSON.
 FORME DE TA RÉPONSE : UNIQUEMENT un objet JSON valide, sans aucun texte ni balise autour, au format EXACT :
-{"bilan": "...", "remarques": [{"page": 1, "x": 120, "y": 340, "l": 90, "h": 60, "forme": "souligner", "type": "erreur", "question": "2.a", "cite": "−10", "suites": [{"x": 300, "y": 520, "l": 80, "h": 60}], "commentaire": "...", "indice": "..."}], "a_finir": [{"question": "3", "indice": "..."}]}
+{"bilan": "...", "remarques": [{"page": 1, "x": 120, "y": 340, "l": 90, "h": 60, "forme": "souligner", "type": "erreur", "question": "2.a", "cite": "−10", "suites": [{"x": 300, "y": 520, "l": 80, "h": 60}], "commentaire": "...", "indice": "..."}], "a_finir": [{"question": "3", "indice": "..."}], "copie": [{"exercice": "", "question": "2.a", "lignes": ["...", "..."]}]}
 - "bilan" : 2 à 4 phrases en français, tu tutoies : ce qui est réussi, puis le nombre de points à revoir — sans parler de ce qui manque (c'est le rôle de "a_finir"). Si tout ce qui est écrit est juste, dis-le, et "remarques" est une liste vide.
 - "type" : "erreur" ou "imprecision".
 - "question" : le numéro de la question de l'énoncé concernée, tel que l'énoncé l'écrit.
@@ -460,6 +465,7 @@ Deno.serve(async (req: Request) => {
   let aFinir: { question: string; indice: string }[] = [];
   let notes: { exercice: string; points: number; sur: number }[] = [];
   let pointsPages: { page: number; exercice: string; points: number }[] = [];
+  let copieRecopiee: { exercice: string; question: string; lignes: string[] }[] = [];
   /* La ligne du journal (étape 4) a UNE forme, qu'elle note une réponse, un
      refus, une coupure ou une réponse illisible : la même fonction la fabrique
      dans tous les cas. */
@@ -578,15 +584,24 @@ Deno.serve(async (req: Request) => {
       try {
         let js = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
         const p = js.indexOf("{"), q = js.lastIndexOf("}");
+        const repare = (t: string) => t.replace(/\\([\s\S])/g, (m, ch) => ('"\\/bfnrtu'.includes(ch) ? m : "\\\\" + ch));
+        const entier = p >= 0 ? repare(js.slice(p)) : "";
         if (p >= 0 && q > p) js = js.slice(p, q + 1);
-        js = js.replace(/\\([\s\S])/g, (m, ch) => ('"\\/bfnrtu'.includes(ch) ? m : "\\\\" + ch));
-        parsed = JSON.parse(js);
+        js = repare(js);
+        try { parsed = JSON.parse(js); }
+        catch (_e1) {
+          /* une réponse COUPÉE dans la copie recopiée (le dernier champ, le plus
+             long) garde ses remarques : on la ferme avant "copie" */
+          const k = entier.lastIndexOf('"copie"');
+          if (k < 0) throw _e1;
+          parsed = JSON.parse(entier.slice(0, k).replace(/[\s,]+$/, "") + "}");
+        }
       } catch (_e) { parsed = null; }
       if (!parsed || typeof parsed !== "object" || typeof parsed.bilan !== "string" || !Array.isArray(parsed.remarques))
         return await illisible("pas le JSON de la copie");
       bilan = parsed.bilan.trim().slice(0, 1500);
       const borne = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
-      remarques = (parsed.remarques as unknown[]).slice(0, COPIE_REMARQUES_MAX).map((x) => {
+      const gardees = (parsed.remarques as unknown[]).slice(0, COPIE_REMARQUES_MAX).map((x, rang) => {
         const o = (x && typeof x === "object") ? x as Record<string, unknown> : {};
         let page = Math.round(Number(o.page) || 0);
         if (page < 1 || page > pages.length) page = 0;
@@ -612,16 +627,36 @@ Deno.serve(async (req: Request) => {
           question: String(o.question ?? "").slice(0, 40),
           commentaire: String(o.commentaire ?? "").trim().slice(0, 600),
           indice: String(o.indice ?? "").trim().slice(0, 600),
+          rang: rang + 1,
         };
       /* AUCUN OUBLI NE SE COMMENTE (Turquet, décembre 2026) : une remarque
          que le modèle classerait « oubli » malgré la consigne est retirée */
       }).filter((m) => m.commentaire && m.type !== "oubli");
+      /* le numéro que le modèle a donné → la place dans la liste rendue */
+      const renum: Record<number, number> = {};
+      gardees.forEach((m, k) => { renum[m.rang] = k + 1; });
+      remarques = gardees.map(({ rang: _r, ...m }) => m);
       /* les questions à finir : une question et son indice, rien d'autre ;
          une entrée sans indice ne dit rien à l'élève, elle tombe */
       aFinir = (Array.isArray(parsed.a_finir) ? parsed.a_finir as unknown[] : []).slice(0, COPIE_A_FINIR_MAX).map((x) => {
         const o = (x && typeof x === "object") ? x as Record<string, unknown> : {};
         return { question: String(o.question ?? "").trim().slice(0, 40), indice: String(o.indice ?? "").trim().slice(0, 600) };
       }).filter((a) => a.indice);
+      /* LA COPIE RECOPIÉE (Turquet, décembre 2026 : « présenter les réponses
+         de l'élève dans un seul document… les erreurs en rouge précisément,
+         les conséquences en orange, chaque réponse avec son numéro
+         d'exercice et de question ») : chaque entrée se valide, ses lignes
+         bornées ; une balise [[Rk]]/[[Ok]] suit sa remarque dans la liste
+         rendue (renumérotée), celle d'une remarque écartée tombe — le texte
+         reste —, toute autre balise aussi. */
+      copieRecopiee = (Array.isArray(parsed.copie) ? parsed.copie as unknown[] : []).slice(0, COPIE_COPIE_MAX).map((x) => {
+        const o = (x && typeof x === "object") ? x as Record<string, unknown> : {};
+        const lignes = (Array.isArray(o.lignes) ? o.lignes as unknown[] : []).slice(0, COPIE_LIGNES_MAX)
+          .map((t) => String(t ?? "").replace(/\[\[(\/?)([RO])(\d+)\]\]/g, (_m, f, c, n) => renum[Number(n)] ? "[[" + f + c + renum[Number(n)] + "]]" : "")
+            .replace(/\[\[(?!\/?[RO]\d+\]\])[^\]]*\]\]/g, "").trim().slice(0, 400))
+          .filter((t) => t);
+        return { exercice: String(o.exercice ?? "").trim().slice(0, 8), question: String(o.question ?? "").trim().slice(0, 40), lignes };
+      }).filter((c) => c.lignes.length);
       /* LES POINTS, PAGE PAR PAGE (Turquet, décembre 2026 : « donner le
          nombre de points de la photo et la note globale ») : chaque ligne
          (page, exercice, points) se valide — une page qui n'existe pas ou un
@@ -686,5 +721,5 @@ Deno.serve(async (req: Request) => {
   // 4) Journalisation (pour toi + quotas)
   await admin.from("corrections_ia").insert(ligneJournal(feedback));
 
-  return reply(isCopie ? (noter ? { bilan, remarques, a_finir: aFinir, notes, points: pointsPages } : { bilan, remarques, a_finir: aFinir }) : isConseil || isPhoto ? { feedback } : isRedac ? { correct, feedback, criteres } : { correct, feedback }, 200, headers);
+  return reply(isCopie ? (noter ? { bilan, remarques, a_finir: aFinir, copie: copieRecopiee, notes, points: pointsPages } : { bilan, remarques, a_finir: aFinir, copie: copieRecopiee }) : isConseil || isPhoto ? { feedback } : isRedac ? { correct, feedback, criteres } : { correct, feedback }, 200, headers);
 });
