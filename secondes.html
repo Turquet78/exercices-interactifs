@@ -8358,7 +8358,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   <!-- TEST : LE NOMBRE MYSTÈRE (PYTHON, JEUX) -->
   <section class="screen" id="scr-pjm">
     <div class="test-top">
-      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagPJM"></span><span class="q-idx" id="pjmIdx">Question 1 / 8</span></span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagPJM"></span><span class="q-idx" id="pjmIdx">Question 1 / 7</span></span>
       <span class="score-tag"><span class="score-lbl">Réponses justes</span>&nbsp;<b id="pjmLiveScore">0</b></span>
     </div>
     <div class="card">
@@ -11706,7 +11706,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=836;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=837;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12806,7 +12806,7 @@ const TESTS={
   'python-calcul-erreur': { name:'Calcul mental\u00a0: trouver l\u2019erreur', icon:'\ud83d\udc1e', desc:'Quatre programmes de calcul mental qui ne marchent pas\u00a0: = au lieu de ==, int oubli\u00e9, un calcul entre guillemets, point = point + 1 mal d\u00e9cal\u00e9. Lis ce qu\u2019affiche la console, trouve l\u2019erreur, puis corrige le programme.', start:()=>startPKE() },
   'python-calcul-predire': { name:'Calcul mental\u00a0: pr\u00e9dire l\u2019affichage', icon:'\ud83d\udd2e', desc:'Les nombres tir\u00e9s par randint et la r\u00e9ponse tap\u00e9e sont donn\u00e9s\u00a0: sans ex\u00e9cuter le programme de calcul mental, \u00e9cris ce qu\u2019affiche la console, ligne par ligne.', start:()=>startPKP() },
   'python-randint': { name:'Des nombres au hasard\u00a0: randint et for', icon:'\ud83c\udfb2', desc:'Ex\u00e9cute 5 fois un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et l\u2019affiche, dis ce que fait randint(1, 9), modifie-le pour des nombres entre 50 et 59, ajoute nombre2, entre 10 et 20, puis r\u00e9p\u00e8te le tirage avec une boucle for\u00a0: 5, 20, 100 nombres. Ce qui est faux s\u2019\u00e9crit en rouge, avec un indice dessous.', start:()=>startPRA() },
-  'python-nombre-mystere': { name:'Le nombre mystère', icon:'\ud83d\udd0e', desc:'Joue au nombre mystère : 3 essais avec for, Trop grand ou Trop petit avec if, elif et else ; passe à 10 essais, puis entre 1 et 1000 ; puis arrête la boucle avec break quand tu as trouvé, et affiche le nombre d’essais.', start:()=>startPJ('pjm') },
+  'python-nombre-mystere': { name:'Le nombre mystère', icon:'\ud83d\udd0e', desc:'Joue au nombre mystère : 3 essais avec for, Trop grand ou Trop petit avec if, elif et else ; passe à 10 essais, puis entre 1 et 1000 ; break arrête la boucle quand tu as trouvé ; puis affiche le nombre d’essais.', start:()=>startPJ('pjm') },
   'python-pierre-feuille-ciseaux': { name:'Pierre-feuille-ciseaux', icon:'\u270a', desc:'Joue contre l’ordinateur (randint(1, 3)), explique les conditions avec and, trouve le cas oublié et corrige le programme ; puis réunis les cas gagnants avec or.', start:()=>startPJ('pjf') },
   'python-de-frequence': { name:'Lancer un dé 600 fois', icon:'\ud83c\udfb2', desc:'Lance un dé 600 fois avec randint et compte les 6 avec un if dans un for : leur fréquence est proche de 1/6. Compte les résultats pairs, puis découvre un dé truqué.', start:()=>startPJ('pjd') },
   'python-jeu-nim': { name:'Le jeu des 21 allumettes', icon:'\ud83d\udd25', desc:'Joue au jeu de Nim contre l’ordinateur : une boucle while, une prise interdite refusée avec or, puis la stratégie gagnante avec %, qui rend l’ordinateur imbattable.', start:()=>startPJ('pjn') },
@@ -48268,15 +48268,18 @@ const PJM_PROG1=pjN(['from random import randint',
   '        print("Trop petit")',
   '    else :',
   '        print("Gagné !")',
+  '        break',
   'print("Le nombre mystère était", nombre)']);
+/* Le break est dans le programme de départ (demande de Turquet, décembre
+   2026, « rajouter un break quand on gagne ») : la boucle s'arrête dès qu'on
+   a trouvé, à chaque question. */
 /* 6.9.1, questions 2 et 3 (demande de Turquet, décembre 2026) : le programme
    à trois essais modifié pour en donner 10, puis pour chercher entre 1 et 1000. */
 const PJM_MODELE_DIX=PJM_PROG1.replace('Tu as 3 essais.','Tu as 10 essais.').replace('range(3)','range(10)');
 const PJM_MODELE_MILLE=PJM_MODELE_DIX.replace('entre 1 et 100.','entre 1 et 1000.').replace('randint(1, 100)','randint(1, 1000)');
-/* Partie 2 (décembre 2026, « tout l'exercice avec un for ») : break arrête la
-   boucle for dès qu'on a trouvé, puis essai + 1 compte les essais. */
-const PJM_MODELE_BREAK=PJM_MODELE_MILLE.replace('        print("Gagné !")','        print("Gagné !")\n        break');
-const PJM_MODELE_ESSAIS=PJM_MODELE_BREAK.replace('print("Gagné !")','print("Gagné ! Tu as trouvé en", essai + 1, "essais")');
+/* Partie 2 (décembre 2026, « tout l'exercice avec un for ») : essai + 1 compte
+   les essais. */
+const PJM_MODELE_ESSAIS=PJM_MODELE_MILLE.replace('print("Gagné !")','print("Gagné ! Tu as trouvé en", essai + 1, "essais")');
 
 const PJF_TETE=['from random import randint',
   'print("1 : pierre, 2 : feuille, 3 : ciseaux")',
@@ -48413,15 +48416,18 @@ function pjLignesMot(r, re){ return pzLignes(r).filter(function(l){ return re.te
 
 /* Le nombre mystère, tout avec for : le programme rejoué sur des parties connues
    — le nombre jamais trouvé (on compte les propositions), trouvé au 2e essai,
-   trouvé au 10e. Sans break (arret faux), la boucle pose toujours 10 questions ;
-   avec break, elle s'arrête à la proposition qui trouve. */
+   trouvé au 10e. Le break du programme de départ arrête la boucle à la
+   proposition qui trouve (arret) ; sans arret, la boucle poserait toujours 10
+   questions. Un break qui n'est pas sous un if (décalé comme le if, ou moins)
+   arrête la boucle avant qu'on ait trouvé. */
 const PJM_FOR_CAS={100:[[37,[50,20,30,40,45,60,70,80,90,10,11,12]],[64,[50,64]]],
   1000:[[637,[500,750,625,700,650,630,640,635,636,638,639,600]],[250,[500,250]],[700,[500,750,625,687,718,703,695,699,701,700]]]};
 function pjmJouerFor(src, c){ const h=c[0], P=c[1]; return pcmJouer(src, [h,h,h], function(i){ return i<P.length?P[i]:h; }); }
 function pjmFor(src, base, faute, haut, arret){
   const d0=pjDebut(src, base, faute); if(d0) return d0;
   const tir=pcmOu(src,/randint\s*\(/), ann=pcmOu(src,/^\s*print\s*\(.*(?:choisi|essais)/), boucle=pcmOu(src,/^\s*(?:for|while)\b/);
-  const brk=pcmOu(src,/^\s*break\b/), gagne=pcmOu(src,/^\s*(?:else\b|print\s*\(\s*"Gagn)/);
+  const brk=pcmOu(src,/^\s*break\b/), Ls=src.split('\n'), lIf=Ls.find(function(l){ return /^\s+if\b/.test(l); });
+  const brkHaut=lIf===undefined?[]:brk.filter(function(n){ return pcmIndent(Ls[n-1])<=pcmIndent(lIf); }), gagne=pcmOu(src,/^\s*(?:else\b|print\s*\(\s*"Gagn)/);
   const tirage=haut===1000?'Le nombre mystère se tire une seule fois, au début, entre 1 et 1000 : nombre = randint(1, 1000).':'Le nombre mystère se tire une seule fois, au début, entre 1 et 100 : garde nombre = randint(1, 100).';
   for(const c of PJM_FOR_CAS[haut]){
     const h=c[0], P=c[1], k=P.indexOf(h), trouve=k>=0&&k<10;
@@ -48431,8 +48437,8 @@ function pjmFor(src, base, faute, haut, arret){
     if(r.alea.length!==1 || r.alea[0].a!==1) return pjNon(tirage, tir);
     if(r.alea[0].b!==haut) return pjNon(haut===1000&&r.alea[0].b===100?'Ton programme tire encore le nombre mystère entre 1 et 100 : remplace randint(1, 100) par randint(1, 1000).':tirage, tir);
     if(N!==att){
-      if(arret && trouve && N>att) return pjNon('Avec le nombre mystère '+h+', trouvé à la proposition '+att+', ton programme continue à poser des questions après « Gagné ! » : ajoute la ligne break juste sous print("Gagné !"), décalée comme lui. break arrête la boucle for tout de suite.', brk.length?brk:gagne);
-      if(arret && N<att) return pjNon('Avec le nombre mystère '+h+', ton programme s’arrête après '+N+' proposition'+(N>1?'s':'')+', avant qu’on ait trouvé : break ne doit s’exécuter que quand on a trouvé, dans le else, décalé sous print("Gagné !").', brk.length?brk:boucle);
+      if(arret && trouve && N>att) return pjNon('Avec le nombre mystère '+h+', trouvé à la proposition '+att+', ton programme continue à poser des questions après « Gagné ! » : garde la ligne break juste sous print("Gagné !"), décalée comme lui. break arrête la boucle for tout de suite.', brk.length?brk:gagne);
+      if(arret && N<att && brkHaut.length) return pjNon('Avec le nombre mystère '+h+', ton programme s’arrête après '+N+' proposition'+(N>1?'s':'')+', avant qu’on ait trouvé : break ne doit s’exécuter que quand on a trouvé, dans le else, décalé sous print("Gagné !").', brkHaut);
       return pjNon(N===3?'Ton programme ne donne encore que 3 essais : c’est le nombre dans range(…) qui fixe le nombre de répétitions de la boucle for. Pour 10 essais : for essai in range(10):':'Ton programme donne '+N+' essai'+(N>1?'s':'')+' au lieu de 10'+(haut===1000?' : garde for essai in range(10):':' : for essai in range(10): répète 10 fois.'), boucle);
     }
     const v=pjLignesMot(r, /grand|petit/).map(function(l){ return /grand/.test(pcmSansAccent(l.t))?'G':'P'; }).join('');
@@ -48448,20 +48454,16 @@ function pjmFor(src, base, faute, haut, arret){
 }
 function pjmDiagDix(src){
   src=String(src||'');
-  return pjmFor(src, PJM_PROG1, 'Tu n’as encore rien modifié : c’est la ligne for essai in range(3): qui donne 3 essais.', 100)||pjOui();
+  return pjmFor(src, PJM_PROG1, 'Tu n’as encore rien modifié : c’est la ligne for essai in range(3): qui donne 3 essais.', 100, true)||pjOui();
 }
 function pjmDiagMille(src){
   src=String(src||'');
-  return pjmFor(src, PJM_MODELE_DIX, 'Tu n’as encore rien modifié : c’est la ligne nombre = randint(1, 100) qui choisit le nombre entre 1 et 100.', 1000)||pjOui();
-}
-function pjmDiagBreak(src){
-  src=String(src||'');
-  return pjmFor(src, PJM_MODELE_MILLE, 'Tu n’as encore rien modifié : ajoute la ligne break juste sous print("Gagné !"), décalée comme lui.', 1000, true)||pjOui();
+  return pjmFor(src, PJM_MODELE_DIX, 'Tu n’as encore rien modifié : c’est la ligne nombre = randint(1, 100) qui choisit le nombre entre 1 et 100.', 1000, true)||pjOui();
 }
 /* compter les essais : quand on trouve, le nombre d'essais (k + 1, essai valant k) s'affiche */
 function pjmDiagEssaisFor(src){
   src=String(src||'');
-  const d=pjmFor(src, PJM_MODELE_BREAK, 'Tu n’as encore rien modifié : quand on trouve, affiche aussi le nombre d’essais, print("Gagné ! Tu as trouvé en", essai + 1, "essais").', 1000, true);
+  const d=pjmFor(src, PJM_MODELE_MILLE, 'Tu n’as encore rien modifié : quand on trouve, affiche aussi le nombre d’essais, print("Gagné ! Tu as trouvé en", essai + 1, "essais").', 1000, true);
   if(d) return d;
   const ici=pcmOu(src,/^\s*print\s*\(\s*"Gagn/);
   for(const c of PJM_FOR_CAS[1000]){
@@ -48638,11 +48640,11 @@ const PJ={
       titre:'L’ordinateur choisit un nombre entre 1 et 100. Exécute le programme et essaie de le trouver : tu as 3 essais, et il te répond « Trop grand » ou « Trop petit ».',
       indice:'Clique sur « ▶ Exécuter le programme ». Tape un nombre dans la case de la console, par exemple 50, puis appuie sur Entrée. S’il répond « Trop grand », essaie plus petit ; « Trop petit », plus grand.',
       bravo:'Le programme est allé jusqu’au bout. Le nombre change à chaque exécution : c’est randint qui le tire.' },
-    {t:'w', base:PJM_PROG1, modele:PJM_MODELE_DIX, juge:'pjmDiagDix', rows:13, partie:'Partie 1 — Modifier le programme',
+    {t:'w', base:PJM_PROG1, modele:PJM_MODELE_DIX, juge:'pjmDiagDix', rows:14, partie:'Partie 1 — Modifier le programme',
       titre:'Modifie le programme pour que l’utilisateur ait <b>10 essais</b> pour trouver le nombre mystère (pense aussi au message du début). Exécute-le jusqu’au bout, puis vérifie.',
       indice0:'C’est la ligne for essai in range(3): qui répète 3 fois la question : le nombre entre les parenthèses de range est le nombre de répétitions. Change aussi « Tu as 3 essais. » dans le premier print.',
       bravo:'for essai in range(10): répète 10 fois le bloc décalé : l’utilisateur a 10 essais.', quoi:'modifier le programme pour avoir 10 essais' },
-    {t:'w', base:PJM_MODELE_DIX, modele:PJM_MODELE_MILLE, juge:'pjmDiagMille', rows:13, partie:'Partie 1 — Modifier le programme',
+    {t:'w', base:PJM_MODELE_DIX, modele:PJM_MODELE_MILLE, juge:'pjmDiagMille', rows:14, partie:'Partie 1 — Modifier le programme',
       titre:'Modifie maintenant le programme pour que le nombre mystère soit choisi <b>entre 1 et 1000</b> (pense aussi au message du début). Garde les 10 essais. Exécute-le jusqu’au bout, puis vérifie.',
       indice0:'C’est la ligne nombre = randint(1, 100) qui tire le nombre mystère : randint(a, b) tire un entier au hasard de a à b. Change aussi « entre 1 et 100 » dans le premier print.',
       bravo:'randint(1, 1000) tire un entier de 1 à 1000. Et 10 essais suffisent toujours : en coupant à chaque fois l’intervalle en deux (500, puis 250 ou 750…), il reste 500, 250, 125… nombres possibles, et après 10 essais on l’a trouvé.', quoi:'modifier le programme pour chercher entre 1 et 1000' },
@@ -48650,9 +48652,9 @@ const PJ={
       choix:['Elle répète 3 fois les lignes décalées en dessous : l’utilisateur peut faire 3 propositions.',
         'Elle tire au hasard 3 nombres mystères.',
         'Elle demande 3 nombres d’un coup, sur la même ligne.',
-        'Elle répète les lignes en dessous jusqu’à ce que l’on trouve le nombre.',
+        'Elle répète 4 fois les lignes en dessous : de 0 à 3.',
         'Elle vérifie que la proposition est plus petite que 3.'],
-      bravo:'for essai in range(3): répète 3 fois le bloc décalé : la question, puis la réponse « Trop grand », « Trop petit » ou « Gagné ! ».',
+      bravo:'for essai in range(3): répète 3 fois le bloc décalé : la question, puis la réponse « Trop grand », « Trop petit » ou « Gagné ! » — et le break arrête la boucle plus tôt si l’on trouve.',
       indice:'range(3) donne 3 valeurs : 0, 1 et 2. Regarde quelles lignes sont décalées sous le for : ce sont elles qui se répètent.' },
     {t:'L', prog:PJM_PROG1, lignes:[8,9], partie:'Partie 1 — Trois essais', titre:'Que font les lignes 8 et 9 : <code class="inline">elif proposition < nombre :</code> et <code class="inline">print("Trop petit")</code> ?',
       choix:['Sinon, si la proposition est plus petite que le nombre mystère, le programme affiche « Trop petit ».',
@@ -48668,13 +48670,9 @@ const PJ={
         'Seulement au troisième essai.',
         'Quand la proposition est plus grande que le nombre mystère.',
         'Jamais : il n’y a pas de condition sous le else.'],
-      bravo:'Le else s’exécute quand le if et le elif sont faux : la proposition n’est ni trop grande ni trop petite, c’est le nombre mystère.',
+      bravo:'Le else s’exécute quand le if et le elif sont faux : la proposition n’est ni trop grande ni trop petite, c’est le nombre mystère. Puis break arrête la boucle : le programme ne pose plus de question.',
       indice:'Le else s’exécute quand toutes les conditions au-dessus (celle du if et celle du elif) sont fausses. Si un nombre n’est ni plus grand ni plus petit qu’un autre, que peut-on dire ?' },
-    {t:'w', base:PJM_MODELE_MILLE, modele:PJM_MODELE_BREAK, juge:'pjmDiagBreak', rows:14, partie:'Partie 2 — S’arrêter quand on a trouvé',
-      titre:'Le programme continue à poser des questions même après « Gagné ! », jusqu’au 10<sup>e</sup> essai. L’instruction <b>break</b> arrête la boucle <b>for</b> tout de suite. Ajoute-la pour que le programme s’arrête dès qu’on a trouvé le nombre mystère. Exécute-le jusqu’au bout, puis vérifie.',
-      indice0:'break arrête la boucle for, même avant la fin du range. Il ne doit s’exécuter que quand on a trouvé : écris la ligne break juste sous print("Gagné !"), décalée comme lui, dans le else.',
-      bravo:'Dès qu’on a trouvé, break arrête la boucle : le programme ne pose plus de question et passe au dernier print.', quoi:'arrêter la boucle avec break quand on a trouvé' },
-    {t:'w', base:PJM_MODELE_BREAK, modele:PJM_MODELE_ESSAIS, juge:'pjmDiagEssaisFor', rows:14, partie:'Partie 2 — S’arrêter quand on a trouvé',
+    {t:'w', base:PJM_MODELE_MILLE, modele:PJM_MODELE_ESSAIS, juge:'pjmDiagEssaisFor', rows:14, partie:'Partie 2 — Compter les essais',
       titre:'Modifie le programme pour qu’il affiche, quand on a trouvé, en combien d’essais : « Gagné ! Tu as trouvé en … essais ». Exécute-le jusqu’au bout, puis vérifie.',
       indice0:'Dans for essai in range(10):, la variable essai vaut 0 au premier essai, 1 au deuxième, 2 au troisième… Le nombre d’essais est donc essai + 1 : print("Gagné ! Tu as trouvé en", essai + 1, "essais").',
       bravo:'essai vaut 0 au premier essai : le nombre d’essais est essai + 1, affiché juste avant le break.', quoi:'afficher le nombre d’essais avec essai + 1' }
