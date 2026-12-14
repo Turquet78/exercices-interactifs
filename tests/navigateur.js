@@ -3622,6 +3622,37 @@ if(require.main === module) (async () => {
           !!pc && pc.entete === '%PDF-' && pc.pages >= 1 && pc.octets > 20000 && /^correction-/.test(pc.nom),
           pc ? pc.nom + ' : ' + pc.octets + ' octets, ' + pc.pages + ' page(s)'
              : 'aucun téléchargement — la page dit « ' + await s.page.evaluate(() => document.getElementById('toast').textContent) + ' »');
+        /* UN CADRE EN LIGNE NE RECOUVRE PAS SES FRACTIONS DANS LE PDF (DM
+           n°15, décembre 2026) : html2canvas peignait le fond vert d'un
+           .mf-cor par-dessus la fraction (inline-flex) et le tableau qu'il
+           contient — le PDF de la correction sortait troué. Les DEUX BORDS,
+           sur le vrai html2canvas : sans dmePdfFondsDessous, l'encre manque
+           sous le trait de la fraction (le contrôle sait voir la panne) ;
+           avec, elle y est. */
+        const fondsDessous = await s.page.evaluate(() => typeof dmePdfFondsDessous === 'function');
+        if(!fondsDessous) ignorer('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
+          'ce niveau n\'a pas encore dmePdfFondsDessous (signalé sur la correction du DM n°15 de la Terminale)');
+        else {
+        const encre = await s.page.evaluate(async () => {
+          const mesurer = async corrige => {
+            const f = dmePdfCadre('<div class="dme-pdf"><p><span class="mf-cor">x = <span class="ec-frac lnf-frac"><span class="ec-num">888 888</span><span class="ec-den">888 888</span></span></span></p></div>');
+            try {
+              const hote = f.contentDocument.querySelector('.dme-pdf');
+              if(corrige) dmePdfFondsDessous(hote);
+              const num = hote.querySelector('.ec-num'), rh = hote.getBoundingClientRect(), rn = num.getBoundingClientRect();
+              const cv = await window.html2canvas(hote, { scale: 1, backgroundColor: '#ffffff', logging: false });
+              /* le haut du numérateur, au-dessus de son trait */
+              const d = cv.getContext('2d').getImageData(Math.round(rn.left - rh.left) + 6, Math.round(rn.top - rh.top) + 2,
+                Math.max(1, Math.round(rn.width) - 12), Math.max(1, Math.round(rn.height) - 8)).data;
+              let n = 0; for(let i = 0; i < d.length; i += 4) if(d[i] + d[i + 1] + d[i + 2] < 450) n++;
+              return n;
+            } finally { f.remove(); }
+          };
+          return { sans: await mesurer(false), avec: await mesurer(true) };
+        });
+        verifier('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
+          encre.avec > 40 && encre.sans < encre.avec / 4, 'pixels d\'encre dans le numérateur : sans ' + encre.sans + ', avec ' + encre.avec);
+        }
       }
       /* LES BOUTONS SEULS (Première, Turquet, novembre 2026, DM n°4) : juste
          après « Le faire sur papier », l'écran ne montre PAS l'énoncé — il
