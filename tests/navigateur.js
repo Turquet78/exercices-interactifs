@@ -3622,6 +3622,37 @@ if(require.main === module) (async () => {
           !!pc && pc.entete === '%PDF-' && pc.pages >= 1 && pc.octets > 20000 && /^correction-/.test(pc.nom),
           pc ? pc.nom + ' : ' + pc.octets + ' octets, ' + pc.pages + ' page(s)'
              : 'aucun téléchargement — la page dit « ' + await s.page.evaluate(() => document.getElementById('toast').textContent) + ' »');
+        /* UN CADRE EN LIGNE NE RECOUVRE PAS SES FRACTIONS DANS LE PDF (DM
+           n°15, décembre 2026) : html2canvas peignait le fond vert d'un
+           .mf-cor par-dessus la fraction (inline-flex) et le tableau qu'il
+           contient — le PDF de la correction sortait troué. Les DEUX BORDS,
+           sur le vrai html2canvas : sans dmePdfFondsDessous, l'encre manque
+           sous le trait de la fraction (le contrôle sait voir la panne) ;
+           avec, elle y est. */
+        const fondsDessous = await s.page.evaluate(() => typeof dmePdfFondsDessous === 'function');
+        if(!fondsDessous) ignorer('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
+          'ce niveau n\'a pas encore dmePdfFondsDessous (signalé sur la correction du DM n°15 de la Terminale)');
+        else {
+        const encre = await s.page.evaluate(async () => {
+          const mesurer = async corrige => {
+            const f = dmePdfCadre('<div class="dme-pdf"><p><span class="mf-cor">x = <span class="ec-frac lnf-frac"><span class="ec-num">888 888</span><span class="ec-den">888 888</span></span></span></p></div>');
+            try {
+              const hote = f.contentDocument.querySelector('.dme-pdf');
+              if(corrige) dmePdfFondsDessous(hote);
+              const num = hote.querySelector('.ec-num'), rh = hote.getBoundingClientRect(), rn = num.getBoundingClientRect();
+              const cv = await window.html2canvas(hote, { scale: 1, backgroundColor: '#ffffff', logging: false });
+              /* le haut du numérateur, au-dessus de son trait */
+              const d = cv.getContext('2d').getImageData(Math.round(rn.left - rh.left) + 6, Math.round(rn.top - rh.top) + 2,
+                Math.max(1, Math.round(rn.width) - 12), Math.max(1, Math.round(rn.height) - 8)).data;
+              let n = 0; for(let i = 0; i < d.length; i += 4) if(d[i] + d[i + 1] + d[i + 2] < 450) n++;
+              return n;
+            } finally { f.remove(); }
+          };
+          return { sans: await mesurer(false), avec: await mesurer(true) };
+        });
+        verifier('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
+          encre.avec > 40 && encre.sans < encre.avec / 4, 'pixels d\'encre dans le numérateur : sans ' + encre.sans + ', avec ' + encre.avec);
+        }
       }
       /* LES BOUTONS SEULS (Première, Turquet, novembre 2026, DM n°4) : juste
          après « Le faire sur papier », l'écran ne montre PAS l'énoncé — il
@@ -24232,6 +24263,103 @@ if(require.main === module) (async () => {
       verifier('(' + largeur + ' px) « Aide synthèse » ouvre la feuille : cinq blocs, le graphique et quatre tableaux, rien ne déborde, ln(1) = 0 ; Échap la referme',
         F.ouvert && F.blocs === 5 && F.svgs === 5 && F.courbes >= 2 && F.deborde <= 0 && F.ln1 && F.ferme, JSON.stringify(F));
       verifier('(' + largeur + ' px) la synthèse ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      await s.nav.close(); s = null;
+    }
+
+    /* ===== 7 ter. le Grand oral : l'élève dépose ses fichiers, le professeur les voit =====
+       Demande de Turquet, décembre 2026 (#grand-oral, migration 013) : la
+       Terminale seule. Le geste entier, dans un vrai Chromium : la carte de
+       l'accueil, deux fichiers choisis d'un coup (un .odt annoncé
+       « application/octet-stream », comme le fait un ordinateur sans
+       LibreOffice), rangés dans le dossier de l'élève avec le type de leur
+       extension ; un .exe refusé avant tout envoi ; « Ouvrir » demande une
+       adresse signée ; « Supprimer » retire, et le refus muet de RLS se DIT ;
+       le professeur voit le fichier sur la ligne de l'élève ; un bucket absent
+       (migration pas jouée) se dit « pas encore ouvert ». */
+    titre('7 ter. LE GRAND ORAL : L\'ÉLÈVE DÉPOSE SES FICHIERS, LE PROFESSEUR LES VOIT');
+    s = await ouvrir(chromium, ml);
+    await connecter(s.page);
+    if(!await s.page.evaluate(() => !!document.querySelector('.choice.grandoral'))){
+      ignorer('le Grand oral : l\'élève dépose ses fichiers, le professeur les voit', 'ce niveau n\'a pas le dépôt du Grand oral (Terminale)');
+      await s.nav.close(); s = null;
+    } else {
+      const p = s.page;
+      const dialogues = [];
+      p.on('dialog', d => { dialogues.push(d.message()); d.accept().catch(() => {}); });
+      const GO = () => p.evaluate(() => {
+        const B = (window.__faux.fichiers || {}).grand_oral || {};
+        return { chemins: Object.keys(B), types: Object.keys(B).map(c => B[c].type),
+                 lignes: [...document.querySelectorAll('#goListeEleve .cours-item .cours-nom')].map(n => n.textContent),
+                 vide: (document.querySelector('#goListeEleve .cours-vide') || {}).textContent || '',
+                 toast: document.getElementById('toast').textContent, id: String(currentEleve && currentEleve.id) };
+      });
+      await p.click('.choice.grandoral');
+      await p.waitForTimeout(400);
+      let g = await GO();
+      verifier('la carte « Grand oral » ouvre l\'écran du dépôt, qui dit qu\'aucun fichier n\'est déposé',
+        (await ecranVisible(p)) === 'scr-grandoral' && /aucun fichier/.test(g.vide), (await ecranVisible(p)) + ' — « ' + g.vide + ' »');
+
+      await p.setInputFiles('#goFichier', [
+        { name: 'Mon exposé.odt', mimeType: 'application/octet-stream', buffer: Buffer.from('odt') },
+        { name: 'diapo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') } ]);
+      await p.click('#goDeposer');
+      await p.waitForTimeout(600);
+      g = await GO();
+      verifier('deux fichiers choisis d\'un coup partent dans le dossier de l\'élève, et de lui seul',
+        g.chemins.length === 2 && g.chemins.every(c => c.indexOf(g.id + '/') === 0 && c.slice(g.id.length + 1).indexOf('/') < 0),
+        JSON.stringify(g.chemins));
+      verifier('le type part d\'après l\'extension (un .odt annoncé octet-stream part en OpenDocument)',
+        g.types.includes('application/vnd.oasis.opendocument.text') && g.types.includes('application/pdf'), JSON.stringify(g.types));
+      verifier('l\'élève voit ses deux fichiers sous leur nom lisible, et le dépôt annoncé',
+        g.lignes.length === 2 && g.lignes.includes('Mon-expose.odt') && g.lignes.includes('diapo.pdf') && /2 fichiers déposés/.test(g.toast),
+        JSON.stringify(g.lignes) + ' — « ' + g.toast + ' »');
+
+      await p.setInputFiles('#goFichier', [{ name: 'jeu.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') }]);
+      await p.click('#goDeposer');
+      await p.waitForTimeout(300);
+      g = await GO();
+      verifier('un type non accepté est refusé avant tout envoi, et le refus se dit',
+        g.chemins.length === 2 && /n.est pas accepté/.test(g.toast), g.chemins.length + ' fichier(s) — « ' + g.toast + ' »');
+
+      const onglet = p.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+      await p.click('#goListeEleve .cours-item button:not(.btn-danger)');
+      const o = await onglet; if(o) await o.close().catch(() => {});
+      const signes = await p.evaluate(() => window.__faux.operations('signedUrl', 'grand_oral').length);
+      verifier('« Ouvrir » demande une adresse signée au bucket du Grand oral', signes === 1, signes + ' adresse(s)');
+
+      await p.evaluate(() => { window.__faux.refusMuet = true; });
+      await p.click('#goListeEleve .cours-item .btn-danger');
+      await p.waitForTimeout(400);
+      g = await GO();
+      await p.evaluate(() => { window.__faux.refusMuet = false; });
+      verifier('une suppression que RLS refuse en silence se dit, et rien ne disparaît',
+        g.chemins.length === 2 && g.lignes.length === 2 && /droits refusés/.test(g.toast), g.chemins.length + ' — « ' + g.toast + ' »');
+      await p.click('#goListeEleve .cours-item .btn-danger');
+      await p.waitForTimeout(400);
+      g = await GO();
+      verifier('« Supprimer » demande confirmation, puis retire le fichier du stockage et de la liste',
+        dialogues.length === 2 && g.chemins.length === 1 && g.lignes.length === 1, dialogues.length + ' confirmation(s), ' + g.chemins.length + ' fichier(s)');
+
+      const prof = await p.evaluate(async () => {
+        show('teacher'); teacherTab('grandoral');
+        for(let i = 0; i < 40 && /Chargement/.test(document.getElementById('goListeProf').textContent); i++) await new Promise(r => setTimeout(r, 50));
+        const tr = [...document.querySelectorAll('#goListeProf tr')].find(r => r.querySelector('.cours-item'));
+        return { nom: tr ? tr.querySelector('td.name').textContent : '', fichiers: tr ? tr.querySelectorAll('.cours-item').length : 0,
+                 lignes: document.querySelectorAll('#goListeProf tr').length };
+      });
+      verifier('l\'onglet « Grand oral » du professeur montre le fichier sur la ligne de l\'élève',
+        prof.nom === PRENOM_CONTROLE && prof.fichiers === 1 && prof.lignes >= 1, JSON.stringify(prof));
+
+      const ferme = await p.evaluate(async () => {
+        const vrai = sb.storage.from.bind(sb.storage);
+        sb.storage.from = b => b === 'grand_oral'
+          ? { list: async () => ({ data: null, error: { message: 'Bucket not found' } }) } : vrai(b);
+        try { await ouvrirGrandOral(); return document.getElementById('goListeEleve').textContent; }
+        finally { sb.storage.from = vrai; }
+      });
+      verifier('sans la migration 013 (bucket absent), l\'élève lit « pas encore ouvert », jamais une erreur technique',
+        /pas encore ouvert/.test(ferme) && !/Bucket/.test(ferme), '« ' + ferme + ' »');
+      verifier('le Grand oral ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
     }
   } catch(e){
