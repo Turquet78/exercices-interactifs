@@ -428,13 +428,21 @@ youtube-nocookie, et deux QR codes REGÉNÉRÉS (`snt-qr-cloud.webp`,
 
 **Puis un indice par ligne du tableau du c)** (Turquet, décembre 2026 : « je
 n'arrive pas à comprendre comment remplir le tableau, peut-être mettre des
-indices pour chaque case ») — une copie montrait 15, 100, 500, 1000 en bornes :
-l'indice général, qui nomme pourtant les tailles, ne disait pas laquelle va à
-quelle ligne. Chaque ligne a son 💡 au bout (`SNC_INDICES['c-0']` à `'c-5'`),
-et l'indice s'ouvre dans une rangée du tableau juste sous elle
-(`tr.snc-ind-tr`, montrée et cachée avec sa boîte par `sncIndiceLigne`). Il
-dit d'où vient la borne (l'espace offert, le plus petit supplément, la colonne
-« Supplément 100 Go », la plus petite offre en To) et quelle ligne du b)
-porte déjà les coûts (Béatrice pour la tranche 15–50 Go, Claire pour
-100 Go–1 To), sans écrire la valeur. La ligne 0–5 Go dit « tous » : c'est la
-seule où le mot attendu ne se devine pas.
+indices pour chaque case ») — une copie montrait 15, 100, 500, 1000 en bornes.
+Ces indices par ligne (v840) n'ont vécu qu'un jour : voir le paragraphe
+suivant.
+
+**Puis un indice par COÛT au b), et des PROPOSITIONS au c)** (Turquet, le
+même jour, v841). Au b), chaque coût a son 💡 (`bc-<élève>-<cloud>`) qui montre
+la case du tableau du a) qui le donne, telle qu'elle y est écrite — l'espace
+offert s'il suffit, sinon la plus petite offre qui suffit (`SNC_OFFRES`,
+`sncOffre`) : « 100 Go : 20 €/an » pour Alain chez Amazon ; l'indice n'a pas de
+recherche Google. Au c), les indices par ligne sont retirés : chaque case est
+une liste (`sncChoix`, `.snh-sel` du 10.2.1) — les bornes (15 Go, 50 Go,
+100 Go, 500 Go, 1 To, 2 To), les clouds (« tous », puis les quatre noms), les
+coûts écrits avec leur formule quand le prix est mensuel (« 2 × 12 = 24 € »,
+demande de Turquet). Le juge n'a pas changé : chaque proposition passe par
+`sncTaille`, `sncProche` et `sncMontantOk` comme une saisie, et une copie juste
+du c) choisie dans les listes est jugée juste partout (vérifié dans Chromium).
+Prix assumé : les noms des clouds sont lisibles dans la liste du c), alors
+que le a) les demande d'après les logos.
