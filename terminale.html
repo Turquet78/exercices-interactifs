@@ -8810,12 +8810,12 @@ function dmcpOdtLigne(t){
 }
 const DMCP_ODT_NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
 function dmcpOdtStyles(){
-  const p=function(nom, aff, para, txt){ return '<style:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="paragraph" style:parent-style-name="Standard">'
-    +'<style:paragraph-properties '+para+'/><style:text-properties '+txt+'/></style:style>'; };
-  const t=function(nom, aff, txt){ return '<style:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="text"><style:text-properties '+txt+'/></style:style>'; };
+  const p=function(nom, aff, para, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="paragraph" style:parent-style-name="Standard">'
+    +'<\x73tyle:paragraph-properties '+para+'/><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
+  const t=function(nom, aff, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="text"><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
   return '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles '+DMCP_ODT_NS+' office:version="1.2"><office:styles>'
-    +'<style:default-style style:family="paragraph"><style:text-properties style:font-name="Liberation Sans" fo:font-family="\'Liberation Sans\', Arial, sans-serif" fo:font-size="12pt" fo:language="fr" fo:country="FR"/></style:default-style>'
-    +'<style:style style:name="Standard" style:family="paragraph" style:class="text"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.12cm"/></style:style>'
+    +'<\x73tyle:default-style style:family="paragraph"><\x73tyle:text-properties style:font-name="Liberation Sans" fo:font-family="\'Liberation Sans\', Arial, sans-serif" fo:font-size="12pt" fo:language="fr" fo:country="FR"/></\x73tyle:default-style>'
+    +'<\x73tyle:style style:name="Standard" style:family="paragraph" style:class="text"><\x73tyle:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.12cm"/></\x73tyle:style>'
     +p('Titre_5f_question','Titre question','fo:margin-top="0.5cm" fo:margin-bottom="0.15cm" fo:keep-with-next="always"','fo:font-size="13pt" fo:font-weight="bold" fo:color="#1f3864"')
     +p('Commentaire_5f_IA','Commentaire IA','fo:margin-left="0.8cm" fo:margin-bottom="0.15cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#a0001a"')
     +p('Consigne_5f_IA','Consigne IA','fo:margin-bottom="0.2cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#555555"')
