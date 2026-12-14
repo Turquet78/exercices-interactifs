@@ -1251,6 +1251,29 @@ gauche (`viewBox="-8 0 126 146"`). Il s'affiche à 202 × 234 px au lieu de
 152 × 188, et à 130 × 151 px sur un écran de 600 px ou moins : sur
 téléphone, à la taille d'ordinateur, il aurait mangé le bas de l'écran.
 
+
+Puis L'ÎLE ENNEIGÉE a remplacé le volcan du drapeau (14 décembre 2026,
+Seconde v843, Première v552, Terminale v644, et le portail le même
+jour). « Une image 3D de La Réunion vue d'au-dessus en latéral avec de la
+neige sur les sommets », « plus de neige », puis « enlève le volcan du
+drapeau et mets juste les rayons de la même façon sur le volcan de la
+Fournaise qui est sur la carte ». L'île est rendue d'après son VRAI relief
+(tuiles d'altitude Terrarium/SRTM, zoom 10), vue du sud-sud-ouest, hauteurs
+×2,2, la neige au-dessus de ~1 500 m avec une limite bruitée et un ombrage
+multiplié pour que le relief se lise sous le blanc. Les cinq rayons du
+drapeau (mêmes polygones, même dégradé que `volcan.svg`) partent du cratère
+de la Fournaise et sont posés PAR-DESSUS l'île : sous cet angle le sommet
+est au milieu de l'île, pas sur sa crête, et des rayons placés derrière
+étaient cachés. Un seul fichier, `decor/ile-neige.webp` (2396 × 864 réduit à
+1700 px, 110 Ko, fond transparent), dans les deux dépôts ; `decor/volcan.svg`
+retiré. `.noel-ile` : en bas au centre, `width:min(1000px,78vw)` (118vw sur
+téléphone), `bottom:-2vh`, SOUS la page (`z-index:-1`). Un premier essai,
+petite île dans le coin à la place du volcan, a été écarté par Turquet au
+profit de la grande. Les bancs coupent le décor (`decorSaisonnier=false`) :
+éprouvé à la main dans Chromium, les trois pages, ordinateur et téléphone —
+l'île posée, le volcan absent, le bouton 🎄 l'éteint, aucune erreur ; sur un
+écran d'exercice, le cadre opaque la couvre, elle ne se devine que sous les
+commandes du bas.
 **Puis les SERPENTS D'HALLOWEEN sont venus sur le sous-thème « Input » (6.3)**
 (demande de Turquet, octobre 2026, v479 — v472 à l'écriture, sept numéros pris
 sur `main` entre-temps : « mettre dans les algo de seconde,
