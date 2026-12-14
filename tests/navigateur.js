@@ -17845,6 +17845,7 @@ if(require.main === module) (async () => {
       const ids = tous.filter(id => exemptes.indexOf(id) < 0);
       const sans = [], sansMode = [], accolades = [], gabarits = [], xDroits = [], petites = [], dechires = [], tetes = [], sansClavier = [], mfNatifs = [], mfCurseurs = [], videsRouges = [], sansPlus = [], confirmVidesManque = [], coeffsDecales = [], etroits = [], surCourbe = [];
       let nConfirmVides = 0;
+      const remBavardes = [], remSansCase = new Set(); let nRemarques = 0;
       const passerSoutienManque = [], passerArretes = []; let nPasserSoutien = 0, nPasserCorrige = 0;
       const indicesPlats = []; let nIndicesFlex = 0;
       const textesPetits = [], gradSurEtiquette = [], defilantsSourds = []; const casesNues = [], vecsDecales = []; let nRangeesVec = 0, nTextesSvg = 0, nDefilants = 0, nAjustables = 0;
@@ -19027,6 +19028,42 @@ if(require.main === module) (async () => {
               });
               if(plusManque.length)
                 sansPlus.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + plusManque.slice(0, 4).join(', '));
+              /* LA REMARQUE D'UN JUGE SE TAIT À LA PREMIÈRE FRAPPE
+                 (#remarque-se-tait, Turquet, décembre 2026 : au 6.4.2, « une
+                 étape de ton calcul ne donne pas E » restait sous la ligne
+                 corrigée, juste). Toute remarque de l'écran (un identifiant,
+                 une classe en « -rem ») est montrée, puis la page reçoit une
+                 frappe dans ce qu'elle commente : elle doit se taire. Les
+                 deux bords : une frappe AILLEURS ne tait pas les autres
+                 remarques. Puis chacune retrouve son état. */
+              const remR = await s.page.evaluate(() => {
+                const on = document.querySelector('section.screen.on'), o = { n: 0, bavardes: [], sansCase: [] };
+                if(!on) return o;
+                const RS = window.remarqueSeTait;
+                const tous = [...on.querySelectorAll('[id][class*="-rem"]')].filter(e => /(^|\s)[A-Za-z0-9_]+-rem(\s|$)/.test(e.className));
+                if(!tous.length) return o;
+                if(!RS){ o.bavardes.push('le filet #remarque-se-tait est absent de la page'); return o; }
+                const SEL = 'input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]),math-field,select,textarea';
+                const champ = c => !c ? null : (c.matches(SEL) ? c : c.querySelector(SEL));
+                const R = tous.map(r => ({ r, c: champ(RS.commente(r)), h: r.hidden, html: r.innerHTML }));
+                R.filter(x => !x.c).forEach(x => o.sansCase.push(x.r.id));
+                const M = R.filter(x => x.c);
+                M.forEach(x => {
+                  M.forEach(y => { y.r.hidden = false; y.r.textContent = '(remarque du banc)'; });
+                  x.c.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+                  o.n++;
+                  if(!x.r.hidden && x.r.textContent) o.bavardes.push(x.r.id + ' reste sous « ' + (x.c.id || x.c.tagName.toLowerCase()) + ' » écrite');
+                  M.filter(y => y !== x && !RS.commente(y.r).contains(x.c)).forEach(y => {
+                    if(y.r.hidden) o.bavardes.push(y.r.id + ' se tait quand on écrit AILLEURS (« ' + (x.c.id || x.c.tagName.toLowerCase()) + ' »)');
+                  });
+                });
+                R.forEach(x => { x.r.innerHTML = x.html; x.r.hidden = x.h; });
+                return o;
+              });
+              nRemarques += remR.n;
+              remR.sansCase.forEach(i => remSansCase.add(i));
+              if(remR.bavardes.length)
+                remBavardes.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — ' + remR.bavardes.slice(0, 3).join(', '));
               /* LA CORRECTION VERTE D'UN EXERCICE PYTHON NE SE COPIE PAS
                  (Turquet, novembre 2026 : copiée en entraînement, elle se
                  recollait à l'exercice recommencé). Après la vérification,
@@ -19501,6 +19538,18 @@ if(require.main === module) (async () => {
       verifier('une case qui écrit un nombre avec son signe offre la touche « + » au pavé des tablettes',
         sansPlus.length === 0,
         sansPlus.length + ' exercice(s) : ' + sansPlus.slice(0, 8).join(' | '));
+      if(P.remarquesJuge)
+        verifier('une remarque de juge se tait dès que l\'élève écrit dans ce qu\'elle commente (#remarque-se-tait)',
+          nRemarques > 0 && remBavardes.length === 0,
+          nRemarques === 0 ? 'aucune remarque mesurée : le contrôle ne mesure rien'
+            : nRemarques + ' remarque(s) mesurée(s) ; ' + remBavardes.length + ' exercice(s) — ' + remBavardes.slice(0, 6).join(' | '));
+      else if(nRemarques > 0 || remBavardes.length)
+        verifier('une remarque de juge se tait dès que l\'élève écrit dans ce qu\'elle commente (#remarque-se-tait)',
+          remBavardes.length === 0, nRemarques + ' remarque(s) mesurée(s) ; ' + remBavardes.slice(0, 6).join(' | '));
+      else ignorer('une remarque de juge se tait dès que l\'élève écrit dans ce qu\'elle commente (#remarque-se-tait)',
+        'aucune remarque de juge sur ce niveau (le filet est en place pour la première)');
+      if(remSansCase.size)
+        console.log('   · ' + remSansCase.size + ' remarque(s) sans case à côté d’elles au moment de la visite (non mesurées) : ' + [...remSansCase].slice(0, 8).join(', '));
       if(dispenses.length && !videsRouges.length)
         console.log('   · ' + dispenses.length + ' exercice(s) déclarés hors de ce contrôle : '
           + dispenses.join(', '));

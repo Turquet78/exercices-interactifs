@@ -11790,7 +11790,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=843;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=844;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -113893,6 +113893,46 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   }, true);
   document.addEventListener('focusin', function(e){ if(arme) descendre(e.target); }, true);
   window.entreeCoupeLigne={ armer:armer };
+})();
+</script>
+<script id="remarque-se-tait">
+/* LA REMARQUE D'UN JUGE SE TAIT À LA PREMIÈRE FRAPPE — dans TOUS les
+   exercices (demande de Turquet, décembre 2026, après le 6.4.2 de la
+   Terminale : « E = 120 × 0,05 = 6 », juste, et dessous « une étape de ton
+   calcul ne donne pas E »). Une remarque se pose quand l'élève quitte sa case
+   ou vérifie ; revenu corriger, il la lisait encore sous la ligne devenue
+   juste : elle jugeait la ligne d'AVANT. Ici, une porte sur le document
+   (« input », en capture) : toute remarque visible qui commente l'endroit où
+   l'élève écrit se vide et se cache ; elle revient, recalculée, au départ de
+   la case ou à la vérification. Rien à déclarer :
+     - une REMARQUE est un élément à identifiant dont une classe finit par
+       « -rem » (lbi-rem, lnw-rem…) — les encadrés de cours fixes (« Remarque :
+       … ») n'ont pas d'identifiant et ne bougent pas ;
+     - elle commente ce qui la PRÉCÈDE : son frère précédent qui n'est pas
+       lui-même une remarque (la ligne, la feuille, l'arbre), ou, à défaut, son
+       parent ; data-rem-de="id" le dit autrement si un jour il le faut.
+   Banc navigateur, section 9 : « une remarque de juge se tait dès que l'élève
+   écrit dans ce qu'elle commente ». */
+(function(){
+  var RE=/(^|\s)[A-Za-z0-9_]+-rem(\s|$)/;
+  function estRemarque(e){ return !!(e && e.nodeType===1 && e.id && RE.test(e.className||'')); }
+  function commente(r){
+    var d=r.getAttribute('data-rem-de'); if(d) return document.getElementById(d);
+    var p=r.previousElementSibling;
+    while(p && estRemarque(p)) p=p.previousElementSibling;
+    return p || r.parentElement;
+  }
+  function taire(e){
+    var c=e.target; if(!c || c.nodeType!==1) return;
+    var R=document.querySelectorAll('[id][class*="-rem"]');
+    for(var i=0;i<R.length;i++){
+      var r=R[i]; if(r.hidden || !estRemarque(r) || r.contains(c)) continue;
+      var o=commente(r);
+      if(o && (o===c || o.contains(c))){ r.textContent=''; r.hidden=true; }
+    }
+  }
+  document.addEventListener('input', taire, true);
+  window.remarqueSeTait={ estRemarque:estRemarque, commente:commente };
 })();
 </script>
 <script id="fraction-numworks">
