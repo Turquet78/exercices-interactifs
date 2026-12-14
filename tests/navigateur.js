@@ -23919,6 +23919,119 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 tricies. Au 11.16 (Seconde), deux droites tracées, leur point
+       d'intersection lu puis calculé ----
+       Demande de Turquet (décembre 2026) : « créer un exercice comme le pdf
+       [deux droites, le point d'intersection lu, puis retrouvé par le
+       calcul], on aidera l'élève à tracer les droites comme dans l'exercice
+       11.8, on pourra mettre un bouton indice ; le point d'intersection en
+       nombres entiers ou décimaux à 1 chiffre ». Le contrôle mène la
+       séance au geste : les deux droites (dont un trait sur la droite de f à
+       l'étape de g, refusé), la lecture de A (inversée, rouge et bloquante,
+       puis juste), l'indice, le calcul juste — « x = □/□ = … » compris —, puis
+       une seconde question avec une case fausse et une vide. */
+    titre('11 tricies. AU 11.16, DEUX DROITES TRACÉES, LEUR POINT D\'INTERSECTION LU PUIS CALCULÉ');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['droites-intersection']);
+      if(!present){
+        ignorer('au 11.16, les deux droites se tracent, A se lit puis se calcule', 'ce niveau n\'a pas le 11.16 (Seconde)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('droites-intersection')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#driDessin svg').getScreenCTM(); return { x: m.a * driSx(a.x) + m.e, y: m.d * driSy(a.y) + m.f }; }, { x, y });
+        const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+          await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+          await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+        const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
+        const etat = () => p.evaluate(() => { const st = driEtat(); return { cur: st.cur, etapes: st.L.map(l => l.etape),
+          consigne: (document.getElementById('driConsigne') || {}).textContent || '',
+          rouge: !!document.querySelector('#driDessin .eag-faux, #driDessin .eag-faux-pt, #driHost input.bad'),
+          droites: document.querySelectorAll('#driDessin .dri-droite').length, A: !!document.querySelector('#driDessin .dri-A'),
+          proj: document.querySelectorAll('#driDessin .dri-proj').length, calc: !!document.getElementById('dri-t1'),
+          suite: !!document.getElementById('driNext'), score: test.score, rangees: test.answers.length,
+          retour: (document.getElementById('driFeedback') || {}).textContent || '' }; });
+        const tracer = async (q, i) => {
+          const d = q.d[i];
+          if(d.L === 1) await p.fill('#dri-d', '1'); else { await p.fill('#dri-n', String(d.h)); await p.fill('#dri-d', String(d.L)); }
+          await p.click('#driOk'); await p.waitForTimeout(250);
+          await toucher(0, d.b);
+          await glisser([0, d.b], [d.L, d.b]);
+          await glisser([d.L, d.b], [d.L, d.b + d.h]);
+        };
+        const nb = v => String(v).replace('.', ',').replace('-', '−');
+        const tirage = await p.evaluate(() => test.questions.map(q => ({ d: q.d, A: driInter(q) })));
+        verifier('au 11.16, la 1re question a deux coefficients entiers, la 2e deux demis, et A a des coordonnées entières ou à « ,5 » entre −4,5 et 4,5',
+          tirage.length >= 2 && tirage[0].d.every(d => d.L === 1) && tirage[1].d.every(d => d.L === 2)
+          && tirage.every(t => [t.A.x, t.A.y].every(v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 && Math.abs(v) <= 4.5)), JSON.stringify(tirage));
+        const R = {}; let souci = '';
+        try{
+          const q = tirage[0];
+          R.debut = await etat();
+          await tracer(q, 0);
+          R.fH = await etat();
+          await glisser([0, q.d[0].b], [q.d[0].L, q.d[0].b + q.d[0].h]);
+          R.f = await etat();
+          await tracer(q, 1);
+          await glisser([0, q.d[0].b], [q.d[0].L, q.d[0].b + q.d[0].h]);   /* la droite de f, à l'étape de g : refusée */
+          R.gF = await etat();
+          await glisser([0, q.d[1].b], [q.d[1].L, q.d[1].b + q.d[1].h]);
+          R.g = await etat();
+          await p.click('#driIndBtn'); await p.waitForTimeout(150);
+          R.indLec = await p.evaluate(() => { const b = document.getElementById('driIndice'); return b && !b.hidden ? b.textContent : ''; });
+          await p.fill('#dri-Lx', nb(q.A.y === q.A.x ? q.A.x + 1 : q.A.y)); await p.fill('#dri-Ly', nb(q.A.x));
+          await p.click('#driOk'); await p.waitForTimeout(250);
+          R.lecF = await etat();
+          await p.fill('#dri-Lx', nb(q.A.x)); await p.fill('#dri-Ly', nb(q.A.y));
+          await p.click('#driOk'); await p.waitForTimeout(300);
+          R.lec = await etat();
+          const c = await p.evaluate(() => { const q = test.questions[test.idx], a1 = driA(q.d[0]), a2 = driA(q.d[1]);
+            return { a1, c1: driR(a1 - a2), c2: q.d[1].b - q.d[0].b, b1: q.d[0].b }; });
+          await p.fill('#dri-t1', nb(c.a1) + 'x');
+          await p.fill('#dri-t2', (c.b1 > 0 ? '−' : '+') + Math.abs(c.b1));
+          await p.fill('#dri-c1', nb(c.c1)); await p.fill('#dri-c2', nb(c.c2));
+          await p.fill('#dri-x', nb(c.c2) + '/' + nb(c.c1) + ' = ' + nb(q.A.x));
+          for(const id of ['dri-ab', 'dri-rx', 'dri-Ax']) await p.fill('#' + id, nb(q.A.x));
+          for(const id of ['dri-fy', 'dri-or', 'dri-Ay']) await p.fill('#' + id, nb(q.A.y));
+          await p.waitForTimeout(150);
+          R.miroirs = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-mir')].map(m => m.textContent));
+          await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
+          R.fin = await etat();
+          R.cases = await p.evaluate(() => ({ ok: document.querySelectorAll('#driHost .dri-in.ok:not(.hors-note)').length, bad: document.querySelectorAll('#driHost .bad').length }));
+          await p.click('#driNext'); await p.waitForTimeout(400);
+          /* question 2 : les demis, une case fausse et une vide */
+          const q2 = tirage[1];
+          await tracer(q2, 0); await glisser([0, q2.d[0].b], [q2.d[0].L, q2.d[0].b + q2.d[0].h]);
+          await tracer(q2, 1); await glisser([0, q2.d[1].b], [q2.d[1].L, q2.d[1].b + q2.d[1].h]);
+          await p.fill('#dri-Lx', nb(q2.A.x)); await p.fill('#dri-Ly', nb(q2.A.y));
+          await p.click('#driOk'); await p.waitForTimeout(300);
+          R.demi = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-calc .dri-c')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+          await p.fill('#dri-ab', nb(q2.A.x + 1));
+          await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
+          R.fin2 = await etat();
+          R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost input.bad')].filter(e => !e.value.trim()).length,
+            sol: document.querySelectorAll('#driHost input.sol').length }));
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 11.16, la séance s\'ouvre sur la droite de f, étape 1, sans dessin ni calcul', R.debut && R.debut.cur === 0 && R.debut.etapes[0] === 0 && !R.debut.droites && !R.debut.calc, dit);
+        verifier('au 11.16, la fraction, le point, la largeur et la hauteur de f ouvrent sa droite, qui passe à g', R.fH && R.fH.etapes[0] === 4 && R.f && R.f.cur === 1 && R.f.droites === 1, dit);
+        verifier('au 11.16, à l\'étape de g, un trait sur la droite de f rougit et le dit', R.gF && R.gF.cur === 1 && R.gF.rouge && /droite de f/.test(R.gF.consigne), dit);
+        verifier('au 11.16, les deux droites tracées, A se marque avec ses pointillés vers les axes', R.g && R.g.cur === 2 && R.g.droites === 2 && R.g.A && R.g.proj === 2, dit);
+        verifier('au 11.16, le bouton « Indice » écrit l\'indice de l\'étape en cours', /pointillé/.test(R.indLec || ''), dit);
+        verifier('au 11.16, des coordonnées de A fausses rougissent, donnent un indice et bloquent le calcul', R.lecF && R.lecF.cur === 2 && R.lecF.rouge && !R.lecF.calc && /Change ce nombre/.test(R.lecF.consigne), dit);
+        verifier('au 11.16, les bonnes coordonnées ouvrent le calcul', R.lec && R.lec.cur === 3 && R.lec.calc, dit);
+        verifier('au 11.16, la valeur remplacée se recopie seule dans f(…) = a × … + b', R.miroirs && R.miroirs.length === 3 && R.miroirs.every(m => m.indexOf(nb(Math.abs(tirage[0].A.x))) >= 0), dit);
+        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
+        verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
+        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol === 10, dit);
+        verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 quinvicies. Au 9.7 (Première), les coordonnées de A et B d'abord ----
        Demande de Turquet (décembre 2026) : « demander d'abord de trouver les
        coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ;
