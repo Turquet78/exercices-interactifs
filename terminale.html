@@ -5767,7 +5767,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=643;
+const APP_VERSION=644;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -45468,7 +45468,9 @@ function lbuChaine(prop, q){
 function lbuEgal(m, ref){
   if(isNaN(m.v) || isNaN(ref)) return false;
   if(Math.abs(m.v-ref)<=1e-7*Math.max(1, Math.abs(ref))) return true;
-  if(m.pur){ const d=(String(m.raw).split('.')[1]||'').length; return (d>=3 || (d>=1 && m.op==='≈')) && Math.abs(m.v-ref)<=0.5*Math.pow(10,-d)+1e-12; }
+  /* « P_T(M) = 0,33 » : un arrondi écrit après « = » vaut « ≈ » dès deux décimales (Turquet,
+     décembre 2026, 6.4.7) ; à une seule, il faut « ≈ » — « P_M(T) = 0,9 » n'est pas 0,85 */
+  if(m.pur){ const d=(String(m.raw).split('.')[1]||'').length; return (d>=2 || (d>=1 && m.op==='≈')) && Math.abs(m.v-ref)<=0.5*Math.pow(10,-d)+1e-12; }
   return false;
 }
 /* LA VÉRITÉ des égalités écrites, ligne après ligne : chaque membre reçoit st —
@@ -46264,7 +46266,9 @@ function lbeJugeEr(lignes, q){
     else rem.push('le résultat est erroné quand '+X.erH+' : écris ces deux intersections avec les lettres, calcule-les sur l’arbre, puis additionne');
   }
   if(fin && !etape) rem.push('écris au moins une étape : la somme des deux probabilités, ou le calcul, avant le résultat');
-  const ok=!!fin && etape && !faute && !inconnu;
+  const exact=!!fin && lbiEgal(fin.v, vrai);   /* un arrondi passe dans la chaîne, pas comme résultat */
+  if(fin && !exact) rem.push('donne la valeur EXACTE de la probabilité, pas un arrondi');
+  const ok=exact && etape && !faute && !inconnu;
   return {ok:ok, rem:ok ? '' : (rem.length ? 'Il manque une précision — '+rem.join(' ; ')+'.' : '')};
 }
 /* B 3. l'écart type : σ = √(n × p × (1 − p)) = … avec une étape, au centième au moins ; puis la phrase */

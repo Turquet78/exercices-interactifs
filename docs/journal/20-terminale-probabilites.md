@@ -1952,3 +1952,23 @@ espace, se reconnaît. Le juge est partagé avec le 6.4.2 (E et V).
 les deux copies des captures justes, une intersection fausse, 30 × 0,85 et
 « E(X) = 4,5 » sans étape refusés. Sur l'ancienne page, les deux copies justes
 étaient refusées (exécuté dans Chromium avant le correctif).
+
+## 6.4.6 et 6.4.7 — « P_T(M) = 0,43 » accepté comme « ≈ » (v644, décembre 2026)
+
+**La question de Turquet** : P(T) et P_T(M) écrits « P(T) = … » à chaque ligne
+passaient déjà (T est une lettre de l'énoncé, la chaîne se juge contre elle).
+Mais « P_T(M) = 0,43 », arrondi écrit après « = », rougissait : « 0,43 ne vaut
+pas ce qui le précède » — un calcul juste dit faux. Décision : « = » vaut « ≈ ».
+
+**Le remède est dans `lbuEgal`** (la vérité des chaînes de la partie A, 6.4.6 et
+6.4.7) : un nombre écrit après « = » vaut son arrondi dès **deux** décimales
+(avant : trois) ; à une seule, il faut « ≈ » — sinon la traduction des données
+accepterait « P_M(T) = 0,9 » pour 0,85. Ce qui exige une valeur exacte la garde :
+P(T) (`lbuJugeCalc`, « donne la valeur EXACTE ») et le **résultat erroné**, dont
+le juge (`lbeJugeEr`) ne vérifiait pas l'exactitude — « P(E) = 0,19 » y serait
+devenu juste ; il dit maintenant « donne la valeur EXACTE ».
+
+**Contrôle** (banc principal) : « arbre rédigé : « = 0,43 » vaut « ≈ 0,43 » dès
+deux décimales, « = 0,9 » ne vaut pas 0,85, le résultat erroné reste exact ».
+Exécuté dans Chromium sur les vraies feuilles du 6.4.7 : « P_T(M) = 0,43 » juste,
+« P_T(M) = 0,45 » faux, « P(E) = 0,19 » refusé, la copie exacte juste.
