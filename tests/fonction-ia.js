@@ -577,6 +577,17 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
       JSON.stringify(C) === JSON.stringify([{ exercice: '', question: '2', lignes: ['f\u2032(x) = [[R1]]\u221210[[/R1]]x', 'f\u2032(x) < 0 donc [[O1]]f d\u00e9croissante[[/O1]]', '42'] },
         { exercice: '', question: '4', lignes: ['x = 2 et [[R3]]y = 1[[/R3]] rien'] }]) && (r.json.remarques || []).length === 3,
       JSON.stringify(C));
+    /* LES FORMULES DE LA COPIE RECOPIÉE (Word, décembre 2026) : la consigne les
+       demande en LaTeX entre \\( \\), les balises hors des formules ; un
+       antislash simple (« \\frac » écrit sans le doubler dans le JSON) devenait
+       au parse un saut de page : la commande est rendue. */
+    verifier('copie : la consigne demande les formules de la copie recopiée en LaTeX entre \\( \\), les balises hors des formules',
+      /Dans ces lignes SEULEMENT, chaque écriture mathématique s'écrit en LaTeX entre \\\( et \\\)/.test(sys) && /jamais une balise entre \\\( et \\\)/.test(sys), sys.slice(-900));
+    e.scenario = () => ({ reponse: reponseModele(TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "2", "lignes": ["\\\\(x =\\\\) [[R1]]\\(\\frac{1}{4} \\times 2\\)[[/R1]]"]}]}')) });
+    const rl = await appel(h, e, DEMANDES.copie);
+    const L0 = (((rl.json || {}).copie || [])[0] || {}).lignes || [];
+    verifier('copie : un « \\frac » ou un « \\times » à un seul antislash dans le JSON du modèle revient en LaTeX, pas en caractère de contrôle',
+      L0.length === 1 && L0[0] === '\\(x =\\) [[R1]]\\(\\frac{1}{4} \\times 2\\)[[/R1]]', JSON.stringify(L0));
     const coupe = TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "2", "lignes": ["f\u2032(x) = [[R1]]\u22121');
     e.scenario = () => ({ reponse: reponseModele(coupe) });
     const r2 = await appel(h, e, DEMANDES.copie);

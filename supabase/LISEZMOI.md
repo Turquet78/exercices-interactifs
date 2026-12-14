@@ -1222,6 +1222,13 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > pages). Le fichier déployé porte `documentCopie`. Avant le redéploiement, le
 > dépôt du fichier corrigé répond « pas encore installée sur le serveur » ; la
 > relecture des photos marche comme avant.
+>
+> **v645 (14 décembre 2026) : redéployez encore.** Le document à corriger
+> devient un fichier Word dont les formules sont des équations de l'éditeur
+> d'équations : la fonction demande les formules de la copie recopiée en
+> LaTeX, et rend sa commande à un `\frac` écrit avec un seul antislash. Le
+> fichier déployé porte `latexLigne`. Avant le redéploiement, le document Word
+> sort quand même, ses formules en texte simple.
 
 ---
 

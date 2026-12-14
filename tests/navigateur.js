@@ -4154,7 +4154,7 @@ if(require.main === module) (async () => {
             return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }],
               points: [{ page: 1, exercice: '1', points: 7 }, { page: 2, exercice: '2', points: 4.5 }], remarques: [
               { page: 2, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: 'Ex. 2 — 1', cite: '−10', suites: [{ x: 400, y: 600, l: 100, h: 60 }], commentaire: 'Revois l’étape où l’on change de membre.' }],
-              copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = [[R1]]−9[[/R1]]', 'x = [[O1]]−9/4[[/O1]]'] },
+              copie: [{ exercice: '1', question: '1', lignes: ['\\(4x - 10 = 1\\)', '\\(4x =\\) [[R1]]\\(-9\\)[[/R1]]', '\\(x =\\) [[O1]]\\(\\frac{-9}{4}\\)[[/O1]]'] },
                       { exercice: '2', question: '1.a', lignes: ['u<sub>0</sub> = 3 [[R7]]sans fin'] }] }, error: null });
           }
           return inv.apply(this, arguments);
@@ -4189,8 +4189,9 @@ if(require.main === module) (async () => {
       const doc = await s.page.evaluate(async () => {
         const D = document.getElementById('dmcpDoc'); if(!D) return { la: false };
         const r = { la: true, tetes: [...D.querySelectorAll('.dmcp-doc-qn')].map(e => e.textContent),
-          rouge: [...D.querySelectorAll('.dmcp-t-r')].map(e => [e.textContent, getComputedStyle(e).color]),
-          orange: [...D.querySelectorAll('.dmcp-t-o')].map(e => [e.textContent, getComputedStyle(e).color]),
+          rouge: [...D.querySelectorAll('.dmcp-t-r')].map(e => [e.textContent.replace(/[\s\u200b]/g, ''), getComputedStyle(e).color]),
+          orange: [...D.querySelectorAll('.dmcp-t-o')].map(e => [e.textContent.replace(/[\s\u200b]/g, ''), getComputedStyle(e).color, !!e.querySelector('[class*="frac"]')]),
+          latex: /\\(frac|\(|\))/.test(D.textContent),
           com: [...D.querySelectorAll('.dmcp-doc-com')].map(e => e.textContent), balise: /\[\[/.test(D.textContent),
           brut: /<sub>/.test(D.textContent) && !D.querySelector('.dmcp-doc-l sub') };
         const f = window.dmePdfFabriquer, t = window.dmeTelecharger, o = window.dmeOuvrirOnglet;
@@ -4202,10 +4203,10 @@ if(require.main === module) (async () => {
         r.pdf = !!window.__docTele && /dmcp-t-r/.test(P.corps || '') && /dmcp-t-o/.test(P.corps || '') && !/dmcpDocPdfBtn/.test(P.corps || '') && /Mes réponses relues/.test(P.titre || '');
         return r;
       });
-      verifier('les réponses de l\'élève sont recopiées en un seul document : « Exercice k — Question n » en tête de chacune, l\'erreur en rouge avec son numéro et son commentaire, la conséquence en orange, son écriture affichée telle quelle — et le document s\'ouvre en PDF',
+      verifier('les réponses de l\'élève sont recopiées en un seul document : « Exercice k — Question n » en tête de chacune, l\'erreur en rouge avec son numéro et son commentaire, la conséquence en orange, les formules rendues (une fraction empilée, aucun LaTeX visible), son écriture affichée telle quelle — et le document s\'ouvre en PDF',
         doc.la && doc.tetes.join('|') === 'Exercice 1 — Question 1|Exercice 2 — Question 1.a'
-          && doc.rouge.length === 1 && doc.rouge[0][0] === '−91' && /rgb\(208, 2, 27\)/.test(doc.rouge[0][1])
-          && doc.orange.length === 1 && doc.orange[0][0] === '−9/4' && /rgb\(194, 94, 0\)/.test(doc.orange[0][1])
+          && doc.rouge.length === 1 && /9.*1$/.test(doc.rouge[0][0]) && /rgb\(208, 2, 27\)/.test(doc.rouge[0][1])
+          && doc.orange.length === 1 && /9/.test(doc.orange[0][0]) && /4/.test(doc.orange[0][0]) && doc.orange[0][2] && /rgb\(194, 94, 0\)/.test(doc.orange[0][1]) && !doc.latex
           && doc.com.length === 1 && /change de membre/.test(doc.com[0]) && !doc.balise && doc.brut && doc.pdf,
         JSON.stringify(doc));
       verifier('l\'erreur est marquée en rouge et ses conséquences en orange, sur la page dite, et l\'élève reste sur son écran, sans voile',
@@ -4235,89 +4236,104 @@ if(require.main === module) (async () => {
         JSON.stringify(retour));
       const sigFin = await sigs();
       verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
-      /* LE DOCUMENT À CORRIGER, EN .ODT (Turquet, décembre 2026 : « que les
-         documents de l'élève qui sont analysés soient mis au format odt pour
-         que l'élève puisse corriger les erreurs ; qu'il puisse déposer son
-         fichier corrigé pour être réévalué »). Le fichier fabriqué est un
-         OpenDocument (le « mimetype » en tête, non compressé), ses titres,
-         l'erreur au style « Erreur », la conséquence au style « Conséquence »,
-         le commentaire au style « Commentaire IA ». Puis l'élève dépose un
-         fichier tel que LibreOffice l'enregistre — compressé, ses styles
-         renommés P1/T1 mais gardant leur parent : son texte part à la
-         relecture, SANS les remarques ni les consignes de l'IA, sans le numéro
-         de l'erreur, SANS page ; la note se calcule comme pour une photo. */
+      /* LE DOCUMENT À CORRIGER, EN WORD AVEC L'ÉDITEUR D'ÉQUATIONS (Turquet,
+         décembre 2026 : « que l'élève puisse corriger les erreurs ; qu'il
+         puisse déposer son fichier corrigé pour être réévalué », puis
+         « mettre au format word avec l'éditeur d'équation et en pdf »). Le
+         fichier fabriqué est un .docx : un titre par réponse, chaque formule
+         une équation de Word (OMML : la fraction en m:f), l'erreur en rouge et
+         son numéro (style « Erreur num »), la conséquence en orange, le
+         commentaire au style « Commentaire IA » ; relu, il redonne les lignes
+         et leurs formules en LaTeX, sans remarque. Puis l'élève dépose un
+         fichier tel que Word l'enregistre — compressé, un style renommé mais
+         nommé « Consigne IA », une suppression et un ajout suivis : son texte
+         part à la relecture, SANS les remarques ni les consignes, sans le
+         numéro de l'erreur, sans le texte supprimé, SANS page ; la note se
+         calcule comme pour une photo. Un .odt (le format d'avant) se relit
+         encore. */
       await s.page.evaluate(() => dmtOuvrir('dm-tout'));
-      await s.page.waitForFunction(() => !!document.getElementById('dmcpOdt'), null, { timeout: 10000 }).catch(() => {});
-      const odt = await s.page.evaluate(async () => {
+      await s.page.waitForFunction(() => !!document.getElementById('dmcpDocFichier'), null, { timeout: 10000 }).catch(() => {});
+      const wd = await s.page.evaluate(async () => {
         const d = { bilan: 'b', remarques: [{ page: 0, type: 'erreur', commentaire: 'Revois l’étape où l’on change de membre.', indice: 'Le signe change.' }],
           a_finir: [{ question: 'Ex. 2 — 1', indice: 'Commence par u1.' }],
-          copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = [[R1]]−9[[/R1]]', 'x = [[O1]]−9/4[[/O1]]'] }] };
-        const u = dmcpOdtFabriquer(d);
+          copie: [{ exercice: '1', question: '1', lignes: ['\\(4x - 10 = 1\\)', '\\(4x =\\) [[R1]]\\(-9\\)[[/R1]]', 'donc \\(x =\\) [[O1]]\\(\\frac{-9}{4}\\)[[/O1]]'] }] };
+        const u = dmcpDocxFabriquer(d);
         const dec = new TextDecoder();
-        const r = { tete: dec.decode(u.subarray(30, 38)) + '|' + dec.decode(u.subarray(38, 38 + DMCP_ODT_MIME.length)) };
-        const xml = await dmcpDezip(u.buffer, 'content.xml'), sty = await dmcpDezip(u.buffer, 'styles.xml');
-        r.titre = /<text:p text:style-name="Titre_5f_question">Exercice 1 — Question 1<\/text:p>/.test(xml);
-        r.rouge = /<text:span text:style-name="Erreur">−9<\/text:span>/.test(xml) && /style:name="Erreur"[^>]*><style:text-properties fo:color="#d0021b"/.test(sty);
-        r.orange = /<text:span text:style-name="Cons_e9_quence">−9\/4<\/text:span>/.test(xml) && /style:name="Cons_e9_quence"[^>]*><style:text-properties fo:color="#c25e00"/.test(sty);
-        r.com = /<text:p text:style-name="Commentaire_5f_IA">↳ Erreur 1 : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/text:p>/.test(xml);
+        const r = { tete: dec.decode(u.subarray(30, 49)) };
+        const xml = await dmcpDezip(u.buffer, 'word/document.xml'), sty = await dmcpDezip(u.buffer, 'word/styles.xml');
+        r.titre = /<w:pStyle w:val="TitreQuestion"\/><\/w:pPr><w:r><w:t xml:space="preserve">Exercice 1 — Question 1</.test(xml);
+        r.rouge = /<m:r><w:rPr>[^]*?<w:color w:val="D0021B"\/><\/w:rPr><m:t xml:space="preserve">−<\/m:t><\/m:r><m:r><w:rPr>[^]*?D0021B[^]*?<m:t xml:space="preserve">9</.test(xml)
+          && /<\/m:oMath><w:r><w:rPr><w:rStyle w:val="ErreurNum"\/><\/w:rPr><w:t>1<\/w:t><\/w:r>/.test(xml) && /w:styleId="ErreurNum"[^]*?<w:color w:val="D0021B"\/><w:vertAlign w:val="superscript"\/>/.test(sty);
+        r.fraction = /<m:f><m:num>(?:(?!<\/m:num>)[^])*C25E00(?:(?!<\/m:num>)[^])*9<\/m:t><\/m:r><\/m:num><m:den>(?:(?!<\/m:den>)[^])*>4<\/m:t><\/m:r><\/m:den><\/m:f>/.test(xml);
+        r.uneEquation = (xml.match(/<m:oMath>/g) || []).length === 3;
+        r.com = /<w:pStyle w:val="CommentaireIA"\/><\/w:pPr><w:r><w:t xml:space="preserve">↳ Erreur 1 : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/w:t>/.test(xml);
         r.finir = /Commence par u1/.test(xml);
-        r.relu = await dmcpOdtTexte(u.buffer);
-        /* le fichier corrigé, tel que LibreOffice l'enregistre : compressé, styles automatiques */
-        const corrige = '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' + DMCP_ODT_NS + '><office:automatic-styles>'
-          + '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Commentaire_5f_IA"/>'
-          + '<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Consigne_5f_IA"/>'
-          + '<style:style style:name="T1" style:family="text" style:parent-style-name="Erreur_5f_num"/></office:automatic-styles>'
-          + '<office:body><office:text><text:p text:style-name="P2">Corrige tes réponses directement…</text:p>'
-          + '<text:h text:style-name="Titre_5f_question">Exercice 1 — Question 1</text:h>'
-          + '<text:p>4x − 10 = 1</text:p><text:p>4x = <text:span text:style-name="Erreur">11</text:span><text:span text:style-name="T1">1</text:span></text:p>'
-          + '<text:p text:style-name="P1">↳ Erreur 1 : Revois l’étape où l’on change de membre.</text:p>'
-          + '<text:list><text:list-item><text:p>x =<text:s text:c="2"/>11/4</text:p></text:list-item></text:list></office:text></office:body></office:document-content>';
-        const enc = new TextEncoder(), brut = enc.encode(corrige);
-        const comp = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
-        const nom = enc.encode('content.xml'), m = enc.encode('mimetype'), mt = enc.encode(DMCP_ODT_MIME);
-        const loc = (n, data, meth, usz, crc) => { const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, meth, true);
-          h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, usz, true); h.setUint16(26, n.length, true); return [new Uint8Array(h.buffer), n, data]; };
-        const cen = (n, data, meth, usz, crc, off) => { const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, meth, true);
-          c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, usz, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true); return [new Uint8Array(c.buffer), n]; };
-        const a = loc(m, mt, 0, mt.length, dmcpCrc32(mt)), b = loc(nom, comp, 8, brut.length, dmcpCrc32(brut));
-        const offB = 30 + m.length + mt.length, offC = offB + 30 + nom.length + comp.length;
-        const ce = cen(m, mt, 0, mt.length, dmcpCrc32(mt), 0).concat(cen(nom, comp, 8, brut.length, dmcpCrc32(brut), offB));
-        const tc = ce.reduce((n, x) => n + x.length, 0), e = new DataView(new ArrayBuffer(22));
-        e.setUint32(0, 0x06054b50, true); e.setUint16(8, 2, true); e.setUint16(10, 2, true); e.setUint32(12, tc, true); e.setUint32(16, offC, true);
-        const tout = a.concat(b, ce, [new Uint8Array(e.buffer)]), out = new Uint8Array(tout.reduce((n, x) => n + x.length, 0));
+        r.relu = await dmcpDocxTexte(u.buffer);
+        /* le fichier corrigé, tel que Word l'enregistre : compressé, un style renommé, des modifications suivies */
+        const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+        const mr = t => '<m:r><m:t>' + t + '</m:t></m:r>';
+        const corrige = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W + '><w:body>'
+          + '<w:p><w:pPr><w:pStyle w:val="Style7"/></w:pPr><w:r><w:t>Corrige tes réponses directement…</w:t></w:r></w:p>'
+          + '<w:p><w:pPr><w:pStyle w:val="TitreQuestion"/></w:pPr><w:r><w:t>Exercice 1 — Question 1</w:t></w:r></w:p>'
+          + '<w:p><m:oMathPara><m:oMath>' + mr('4x=') + mr('11') + '</m:oMath></m:oMathPara><w:del w:id="1"><w:r><w:delText>−9</w:delText></w:r></w:del>'
+          + '<w:r><w:rPr><w:rStyle w:val="ErreurNum"/></w:rPr><w:t>1</w:t></w:r><w:ins w:id="2"><w:r><w:t xml:space="preserve"> (corrigé)</w:t></w:r></w:ins></w:p>'
+          + '<w:p><w:pPr><w:pStyle w:val="CommentaireIA"/></w:pPr><w:r><w:t>↳ Erreur 1 : Revois l’étape où l’on change de membre.</w:t></w:r></w:p>'
+          + '<w:p><w:r><w:t xml:space="preserve">donc </w:t></w:r><m:oMath>' + mr('x=') + '<m:f><m:num>' + mr('11') + '</m:num><m:den>' + mr('4') + '</m:den></m:f>'
+          + mr(' et ') + '<m:func><m:fName>' + mr('ln') + '</m:fName><m:e>' + mr('x') + '</m:e></m:func></m:oMath></w:p></w:body></w:document>';
+        const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + W + '><w:style w:type="paragraph" w:styleId="Style7"><w:name w:val="Consigne IA"/></w:style></w:styles>';
+        const enc = new TextEncoder();
+        const fichiers = [];
+        for(const [nom, txt] of [['[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'], ['word/document.xml', corrige], ['word/styles.xml', styles]]){
+          const brut = enc.encode(txt), comp = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+          fichiers.push({ n: enc.encode(nom), brut, comp, crc: dmcpCrc32(brut) });
+        }
+        const morceaux = [], centre = []; let pos = 0;
+        fichiers.forEach(f => {
+          const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 8, true);
+          h.setUint32(14, f.crc, true); h.setUint32(18, f.comp.length, true); h.setUint32(22, f.brut.length, true); h.setUint16(26, f.n.length, true);
+          const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, 8, true);
+          c.setUint32(16, f.crc, true); c.setUint32(20, f.comp.length, true); c.setUint32(24, f.brut.length, true); c.setUint16(28, f.n.length, true); c.setUint32(42, pos, true);
+          morceaux.push(new Uint8Array(h.buffer), f.n, f.comp); centre.push(new Uint8Array(c.buffer), f.n); pos += 30 + f.n.length + f.comp.length;
+        });
+        const tc = centre.reduce((n, x) => n + x.length, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, fichiers.length, true); e.setUint16(10, fichiers.length, true); e.setUint32(12, tc, true); e.setUint32(16, pos, true);
+        const tout = morceaux.concat(centre, [new Uint8Array(e.buffer)]), out = new Uint8Array(tout.reduce((n, x) => n + x.length, 0));
         let k = 0; tout.forEach(x => { out.set(x, k); k += x.length; });
         r.fichier = btoa(String.fromCharCode.apply(null, out));
+        /* un .odt, le format d'avant, se relit encore */
+        const odt = dmcpZip([{ nom: 'mimetype', texte: DMCP_ODT_MIME }, { nom: 'content.xml', texte: '<?xml version="1.0"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:automatic-styles><style:style style:name="P1" style:family="paragraph" style:parent-style-name="Commentaire_5f_IA"/></office:automatic-styles><office:body><office:text><text:p>x =<text:s text:c="2"/>11/4</text:p><text:p text:style-name="P1">↳ Erreur 1</text:p></office:text></office:body></office:document-content>' }]);
+        r.odt = await dmcpOdtTexte(odt.buffer);
         const inv = sb.functions.invoke;
         sb.functions.invoke = function(nom2, o){
           if(o && o.body && o.body.action === 'copie'){
-            window.__odtCorps = o.body;
+            window.__docCorps = o.body;
             return Promise.resolve({ data: { bilan: 'Ton document corrigé est juste.', document: true, remarques: [], a_finir: [],
               notes: [{ exercice: '1', points: 8, sur: 10 }], points: [{ page: 1, exercice: '1', points: 8 }],
-              copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = 11', 'x = 11/4'] }] }, error: null });
+              copie: [{ exercice: '1', question: '1', lignes: ['\\(4x - 10 = 1\\)', '\\(4x = 11\\)', 'donc \\(x = \\frac{11}{4}\\)'] }] }, error: null });
           }
           return inv.apply(this, arguments);
         };
         return r;
       });
-      verifier('le document relu se télécharge en .odt : le « mimetype » en tête, un titre par réponse, l\'erreur au style rouge « Erreur », la conséquence au style orange « Conséquence », le commentaire et l\'indice sous la ligne — et sa relecture saute les remarques, les consignes et le numéro de l\'erreur',
-        odt.tete === 'mimetype|' + 'application/vnd.oasis.opendocument.text' && odt.titre && odt.rouge && odt.orange && odt.com && odt.finir
-          && odt.relu === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = −9\nx = −9/4',
-        JSON.stringify({ ...odt, fichier: odt.fichier.length }));
-      await s.page.setInputFiles('#dmcpOdt', { name: 'reponses-corrigees.odt', mimeType: 'application/vnd.oasis.opendocument.text', buffer: Buffer.from(odt.fichier, 'base64') });
+      verifier('le document relu se télécharge en Word (.docx) : un titre par réponse, chaque formule une équation de l\'éditeur d\'équations (la fraction empilée), l\'erreur en rouge et son numéro, la conséquence en orange dans la même équation, le commentaire et l\'indice sous la ligne — et sa relecture rend les formules en LaTeX, sans remarque, sans consigne ni numéro',
+        wd.tete === '[Content_Types].xml' && wd.titre && wd.rouge && wd.fraction && wd.uneEquation && wd.com && wd.finir
+          && wd.relu === 'Exercice 1 — Question 1\n\\(4x−10=1\\)\n\\(4x=−9\\)\ndonc \\(x=\\frac{−9}{4}\\)' && wd.odt === 'x =  11/4',
+        JSON.stringify({ ...wd, fichier: wd.fichier.length }));
+      await s.page.setInputFiles('#dmcpDocFichier', { name: 'reponses-corrigees.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(wd.fichier, 'base64') });
       await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-docvu') || /ne s’ouvre pas|indisponible/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 60000 }).catch(() => {});
       const depot = await s.page.evaluate(() => {
-        const b = window.__odtCorps || {};
-        return { parti: !!window.__odtCorps, images: (b.images || []).length, document: String(b.document || ''), enonce: /EXERCICE 1/.test(String(b.question || '')),
+        const b = window.__docCorps || {};
+        return { parti: !!window.__docCorps, images: (b.images || []).length, document: String(b.document || ''), enonce: /EXERCICE 1/.test(String(b.question || '')),
           bareme: Array.isArray(b.bareme) && b.bareme.length === 2,
           note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '', photos: document.querySelectorAll('#dmcpResultat .dmcp-photos li').length,
-          vu: !!document.querySelector('#dmcpResultat .dmcp-docvu'), docRendu: !!document.getElementById('dmcpDoc'), odtBtn: !!document.getElementById('dmcpOdtBtn'),
+          vu: !!document.querySelector('#dmcpResultat .dmcp-docvu'), docRendu: !!document.getElementById('dmcpDoc'), docxBtn: !!document.getElementById('dmcpDocxBtn'),
           hist: (document.getElementById('dmcpHist') || {}).textContent || '', etat: (document.getElementById('dmcpEtat') || {}).textContent || '' };
       });
-      verifier('le fichier corrigé, déposé tel que LibreOffice l\'enregistre (compressé, styles renommés), part à la relecture : son texte seul, sans les remarques ni les consignes de l\'IA, sans le numéro de l\'erreur, sans aucune page, avec l\'énoncé et le barème',
-        depot.parti && depot.images === 0 && depot.document === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = 11\nx =  11/4' && depot.enonce && depot.bareme,
+      verifier('le fichier Word corrigé, déposé tel que Word l\'enregistre (compressé, un style renommé, des modifications suivies), part à la relecture : son texte et ses équations en LaTeX, sans les remarques ni les consignes de l\'IA, sans le numéro de l\'erreur ni le texte supprimé, sans aucune page, avec l\'énoncé et le barème',
+        depot.parti && depot.images === 0 && depot.document === 'Exercice 1 — Question 1\n\\(4x=11\\) (corrigé)\ndonc \\(x=\\frac{11}{4} et \\ln x\\)' && depot.enonce && depot.bareme,
         JSON.stringify(depot));
-      verifier('la relecture du document corrigé donne une nouvelle note globale (8/10 à l\'exercice 1 → 16/20), sans points « par photo », le document relu et son .odt de nouveau, et l\'historique la garde',
-        depot.vu && /Note globale : 16 \/ 20/.test(depot.note) && depot.photos === 0 && depot.docRendu && depot.odtBtn && /15 \/ 20.*→ 16 \/ 20/.test(depot.hist),
+      verifier('la relecture du document corrigé donne une nouvelle note globale (8/10 à l\'exercice 1 → 16/20), sans points « par photo », le document relu et son fichier Word de nouveau, et l\'historique la garde',
+        depot.vu && /Note globale : 16 \/ 20/.test(depot.note) && depot.photos === 0 && depot.docRendu && depot.docxBtn && /15 \/ 20.*→ 16 \/ 20/.test(depot.hist),
         JSON.stringify(depot));
       await s.page.evaluate(() => dmeRetour());
       await s.nav.close(); s = null;

@@ -2944,3 +2944,39 @@ qui passe les trois formes connues à `dmCorrigeQ` et vérifie qu'une feuille
 jugée juste reste ; éprouvé des deux côtés (l'ancien code laisse « ESSAI » et
 « REM » de deux formes sur trois). La Première n'a pas de feuille rédigée
 corrigée : le contrôle s'y déclare non applicable.
+
+**Le document à corriger passe en Word, ses formules dans l'éditeur
+d'équations — et le PDF les montre empilées** (Terminale v645, décembre 2026).
+Turquet, sur la question « est-il possible d'avoir des écritures
+mathématiques dans un odt ? » : « mettre au format word avec l'éditeur
+d'équation et en pdf ». Un .odt sait porter des formules, mais l'élève les
+modifie dans la syntaxe de LibreOffice Math, et Word ou Google Docs les
+reprennent mal ; les équations de Word (OMML) se modifient dans Word,
+LibreOffice et Google Docs. Trois pièces :
+- la fonction demande les formules des lignes de « copie » en LaTeX entre
+  `\( \)`, les balises `[[Rk]]`/`[[Ok]]` HORS des formules, et rend sa commande
+  à un `\frac` ou un `\times` écrit avec un seul antislash dans le JSON (au
+  parse, `\f` devenait un saut de page, `\t` une tabulation : `latexLigne`) ;
+- la page affiche chaque ligne par `conseilHTML` (fractions empilées, à
+  l'écran comme dans le PDF, qui photographie l'écran), et fabrique le
+  `.docx` sans bibliothèque (`dmcpDocxFabriquer`, `dmcpZip`) : chaque formule
+  traduite du LaTeX en OMML (`dmcpOmml` — fractions, puissances, indices,
+  racines, fonctions, symboles ; une commande inconnue s'écrit telle quelle),
+  les formules qui se suivent réunies en UNE équation, chaque morceau à sa
+  couleur (LibreOffice dessine « ¿ » après un « = » qui finit une équation :
+  « 4x = » et l'erreur « −9 » coupés en deux équations le montraient), le
+  numéro de l'erreur après l'équation ;
+- le retour : `dmcpDocxTexte` relit `word/document.xml`, chaque équation
+  rendue en LaTeX (`dmcpOmmlTex`), sans les paragraphes « Commentaire IA » ni
+  « Consigne IA » (reconnus par l'identifiant du style ou par son NOM, qu'un
+  logiciel qui renomme l'identifiant garde), sans le numéro de l'erreur, sans
+  le texte supprimé d'une modification suivie. Un `.odt` se relit encore.
+
+Éprouvé dans un vrai LibreOffice (il a fallu installer `libreoffice-writer`
+et `libreoffice-math` dans le conteneur : sans le module des formules, les
+équations disparaissent à l'ouverture, sans un mot) : le fichier s'ouvre,
+fractions, exposants, indices, racine et ⟺ en équations ; ré-enregistré au
+format Word par LibreOffice, il se relit à l'identique. Deux réserves :
+LibreOffice ignore la couleur posée dans une équation (Word la montre) et
+écrit « 0 ,88 » avec un blanc après la virgule. Ce qu'aucun banc ne voit : un
+fichier ouvert et enregistré par Word lui-même ou par Google Docs.
