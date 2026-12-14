@@ -512,7 +512,7 @@ aient de quoi mesurer) : verts — le 11.17 atteint une question corrigée, il
 n'a rien à déclarer. Ce qu'aucun banc ne voit : une vraie photo relue par le
 modèle (le banc pose la transcription à sa place).
 
-### Les termes qui restent écrits, des cases pour ceux qui changent de membre, des flèches, les « = » alignés (11.16, Seconde v844)
+### Les termes qui restent écrits, des cases pour ceux qui changent de membre, des flèches, les « = » alignés (11.16, Seconde v845)
 
 Turquet, sur une capture du calcul du 11.16 : « écrire les termes qui ne
 changent pas de membre et mettre des cases pour les termes qui changent de
@@ -537,7 +537,7 @@ Banc « 11 tricies » : deux traits et deux pointes dans le calque, les termes
 qui restent écrits, les « = » alignés à 1 px près, le terme déplacé tapé
 avec son signe.
 
-### Le 1 devant x n'est pas exigé (11.16, Seconde v844)
+### Le 1 devant x n’est pas exigé (11.16, Seconde v845)
 
 La case « □ x » (`dri-c1`) laissée vide vaut 1, « − » seul −1, « + » seul 1
 (`driCoefSeul`) : une copie qui écrit « x = 1 » sans le 1 est juste, et sa
