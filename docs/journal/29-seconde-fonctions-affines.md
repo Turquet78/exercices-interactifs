@@ -512,7 +512,7 @@ aient de quoi mesurer) : verts — le 11.17 atteint une question corrigée, il
 n'a rien à déclarer. Ce qu'aucun banc ne voit : une vraie photo relue par le
 modèle (le banc pose la transcription à sa place).
 
-### Les termes qui restent écrits, des cases pour ceux qui changent de membre, des flèches, les « = » alignés (11.16, Seconde v843)
+### Les termes qui restent écrits, des cases pour ceux qui changent de membre, des flèches, les « = » alignés (11.16, Seconde v844)
 
 Turquet, sur une capture du calcul du 11.16 : « écrire les termes qui ne
 changent pas de membre et mettre des cases pour les termes qui changent de
