@@ -8513,9 +8513,9 @@ il marque le point pour cette question. »
 un `while rejouer == "oui" :` autour du jeu à 100 essais, `print("Essai
 numéro", essai + 1)` avant chaque `input()`, `meilleur` gardé d'une partie à
 l'autre (« Bravo, tu as amélioré ton meilleur score ! » / « Tu n'as pas
-amélioré… »), « Perdu ! » après 100 essais. La question porte `but:8` : son
+amélioré… »), « Perdu ! » après 100 essais. La question porte `but:12` : son
 point se marque quand le meilleur score de la question (`q.best`, toutes
-exécutions confondues, rangé dans le brouillon) est sous 8 ; une ligne au-dessus
+exécutions confondues, rangé dans le brouillon) vaut 12 au plus ; une ligne au-dessus
 de la console le montre. Au-dessus, rien n'est compté ni verrouillé, et
 « Passer à la suite (0 point) » (les deux modes : il n'y a pas de correction à
 cacher) compte faux et dit la méthode. La console défile dans une hauteur fixe
@@ -8527,10 +8527,16 @@ en 1 essais » à la question « oui ou non » aurait marqué le point. `pyRun`
 joint désormais ses `prints` à l'erreur d'attente (`e.prints`, comme `e.sortie`
 et `e.alea`), et `pjBest()` ne lit qu'eux. Le banc le tente.
 
-**Le prix, nommé.** Moins de 8 essais entre 1 et 10000, c'est de la chance même
-en dichotomie parfaite : 127 nombres sur 10000 se trouvent en 7 essais au plus
-(1,27 % par partie, environ 80 parties en moyenne). C'est le seuil demandé ;
-l'indice et le message de réussite le disent (« un peu de chance »).
+**Le seuil a changé avant la mise en ligne : 12 essais au plus.** Moins de 8
+essais entre 1 et 10000, c'était de la chance même en dichotomie parfaite :
+127 nombres sur 10000 se trouvent en 7 essais au plus (1,27 % par partie,
+environ 80 parties en moyenne). La question posée à Turquet — garder moins de
+8, ou passer à 14 au plus — a reçu « 2 » : le point récompense la méthode, que
+la dichotomie tient à coup sûr (2^14 = 16384 > 10000) ; puis « passe à 12 » :
+4095 nombres sur 10000 se trouvent en 12 essais au plus, environ 4 parties sur
+10 en dichotomie parfaite — la méthode, plus un peu de chance. Le test est
+`q.best <= d.but` ; le banc joue une partie de 16 essais (rien de compté), puis
+une de 2.
 
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 

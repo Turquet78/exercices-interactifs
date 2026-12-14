@@ -37258,13 +37258,13 @@ function pythonJeux(w, P){
       const tape=function(v){ const i=document.getElementById("pjm-rep"); if(!i) return false; i.value=String(v); i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
       startPJ("pjm"); test.idx=dq; renderPJ(); pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
       const N1=1+Math.floor(_pjU[0]*10000);
-      for(let v=Math.max(1,N1-9); v<=N1; v++) tape(v);
-      const e1=Math.min(10, N1);
+      for(let v=Math.max(1,N1-15); v<=N1; v++) tape(v);
+      const e1=Math.min(16, N1);
       if(test.questions[dq].best!==e1) vus.push("6.9.1 : meilleur score "+test.questions[dq].best+" au lieu de "+e1);
       tape("Gagné ! Tu as trouvé en 1 essais");
       if(test.questions[dq].best!==e1) vus.push("6.9.1 : une réponse tapée compte comme un score");
       checkPJ();
-      if(e1>=8 && (test.locked||!document.getElementById("pjmRenonce")||!/moins de 8/.test(document.getElementById("pjmFeedback").textContent))) vus.push("6.9.1 : "+e1+" essais verrouille, ou ne propose pas de passer");
+      if(e1>12 && (test.locked||!document.getElementById("pjmRenonce")||!/12 au plus/.test(document.getElementById("pjmFeedback").textContent))) vus.push("6.9.1 : "+e1+" essais verrouille, ou ne propose pas de passer");
       pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
       const N2=1+Math.floor(_pjU[0]*10000);
       for(let v=Math.max(1,N2-8); v<=N2; v++) tape(v);
