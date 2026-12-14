@@ -2850,9 +2850,11 @@
   .snc-tab .snf-l.snc-calc{min-width:9em}
   .snc-tab td[rowspan] .snf-ind-btn{margin-top:6px}
   .snc-tc .snc-esp{white-space:nowrap}
-  .snc-tc .snc-ind-tr td{text-align:left;padding:6px 8px}
-  .snc-tc .snc-ind-tr .snf-indice{margin:0}
-  .snc-tc .snc-ic .snf-ind-btn{white-space:nowrap}
+  .snc-tab .snc-ic .snf-ind-btn{white-space:nowrap}
+  .snc-tab td .snf-indice{margin:6px 0 0;text-align:left}
+  .snc-offre{display:inline-block;margin-left:4px;padding:2px 10px;border:1.5px solid #9CA3AF;border-radius:6px;background:#fff;font-weight:700;white-space:nowrap}
+  .snc-tc .snc-sel{width:100%;min-width:9em}
+  .snc-tc .snc-esp .snc-sel{display:inline-block;width:auto;min-width:6em}
   .snc-tc .snc-esp .snf-l{display:inline-block;width:6.5em;min-width:5em}
   .snc-bas{font-weight:700}
   .snc-prix{margin:0;font-size:.92rem;color:#475569;font-style:italic}
@@ -11752,7 +11754,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=840;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=841;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -109273,14 +109275,7 @@ const SNC_INDICES={
   'b-alain':'Pour chaque cloud : l’espace <b>offert</b> (gratuit) suffit-il pour 10 Go ? Si oui, le coût est 0 €. Sinon, prends le plus petit supplément qui suffit, et compte <b>une année</b> : un prix par mois se multiplie par 12. Exemple pour un autre besoin : 3 € par mois coûtent 3 × 12 = 36 € par an.',
   'b-beatrice':'Même méthode qu’Alain, avec 20 Go : regarde bien pour Google, 15 Go offerts suffisent-ils encore ? Un prix par mois se multiplie par 12 ; un prix par an reste tel quel.',
   'b-claire':'1 To, c’est environ 1 000 Go : le supplément de 100 Go ne suffit plus, regarde la dernière colonne. Si un cloud n’a pas d’offre de 1 To, prends celle qui est plus grande. Un prix par mois se multiplie par 12.',
-  'c':'Le tableau du b) te donne la méthode : pour chaque tranche, cherche le cloud dont l’offre qui suffit coûte le moins cher sur un an. Les bornes des tranches sont les tailles du tableau du a) : l’espace offert (5 Go, 15 Go), puis les suppléments (50 Go, 100 Go, 1 To, 2 To). La borne basse de chaque tranche s’écrit toute seule : c’est la borne haute de la précédente. Un 💡 au bout de chaque ligne t’aide pour cette ligne.',
-  /* un indice par ligne du tableau du c) : la borne, le cloud, le coût — la méthode, jamais la réponse écrite */
-  'c-0':'Regarde la colonne « Taille offerte » du a) : chaque cloud offre <b>au moins 5 Go gratuits</b>. Jusqu’à 5 Go, tu n’as donc rien à payer, quel que soit le cloud : écris « tous » dans la case du cloud. Combien coûte sur un an un espace gratuit ?',
-  'c-1':'Au-delà de 5 Go, l’espace gratuit de trois clouds ne suffit plus. Cherche dans la colonne « Taille offerte » du a) le <b>seul</b> cloud qui offre plus de 5 Go : jusqu’à sa taille offerte, il reste gratuit. Cette taille offerte est la <b>borne haute</b> de la ligne.',
-  'c-2':'Au-delà de la borne du dessus, <b>aucun espace gratuit ne suffit</b> : il faut acheter un supplément. La borne haute de cette ligne est la taille du <b>plus petit supplément</b> du tableau du a) (il n’y en a qu’un, chez un seul cloud). Puis compare le prix <b>sur un an</b> de chaque offre assez grande — les coûts de Béatrice (20 Go) au b) sont exactement ceux de cette ligne — et garde le moins cher.',
-  'c-3':'Au-delà de la borne du dessus, le plus petit supplément ne suffit plus. La borne haute est la taille de la colonne « Supplément 100 Go » du a). Calcule le prix sur un an de chaque offre assez grande (un cloud qui n’a pas d’offre de cette taille doit prendre une offre plus grande, donc plus chère) et garde le moins cher. Un prix par mois se multiplie par 12.',
-  'c-4':'Au-delà de 100 Go, aucune offre de 100 Go ne suffit : il faut une offre de la colonne « Supplément To » du a). La borne haute est la <b>plus petite</b> taille de cette colonne. Les coûts de Claire au b) sont exactement ceux de cette ligne : garde le moins cher.',
-  'c-5':'Au-delà de 1 To, une offre de 1 To ne suffit plus. Cherche dans la colonne « Supplément To » du a) le <b>seul</b> cloud qui propose plus de 1 To, puis calcule son prix sur un an (un prix par mois se multiplie par 12).'
+  'c':'Dans chaque case, <b>choisis</b> la réponse dans la liste. Le tableau du b) te donne la méthode : pour chaque tranche, cherche le cloud dont l’offre qui suffit coûte le moins cher sur un an. Les bornes des tranches sont les tailles du tableau du a) où une offre cesse de suffire : l’espace offert (15 Go), puis les suppléments (50 Go, 100 Go, 1 To). La borne basse de chaque tranche s’écrit toute seule : c’est la borne haute de la précédente. Les coûts de Béatrice (20 Go) et de Claire (1 To) au b) sont ceux de deux tranches.'
 };
 function sncIndiceBtn(k){
   return '<button type="button" class="btn btn-ghost snf-ind-btn" aria-expanded="false" aria-controls="snc-ind-'+k+'" onclick="sncIndice(\''+k+'\',this)">💡 Indice</button>';
@@ -109290,22 +109285,35 @@ function sncIndiceTexte(k){
   let x=null;
   SNC_TEXTES.forEach(function(t){ if('t-'+t.id===k) x={t:t.ind, s:t.s}; });
   SNC_CLOUDS.forEach(function(c){ if('a-'+c.k===k) x={t:c.ind, s:c.s}; });
-  if(SNC_INDICES[k]) x={t:SNC_INDICES[k], s:/^c/.test(k)?'comparer prix stockage cloud':'calculer un coût annuel à partir d’un prix mensuel'};
+  SNC_USERS.forEach(function(u){ SNC_CLOUDS.forEach(function(c){ if('bc-'+u.k+'-'+c.k===k)
+    x={t:'La case du tableau du a) qui donne ce coût : <span class="snc-offre">'+esc(sncOffre(c.k,u.go))+'</span>'}; }); });
+  if(SNC_INDICES[k]) x={t:SNC_INDICES[k], s:k==='c'?'comparer prix stockage cloud':'calculer un coût annuel à partir d’un prix mensuel'};
   return x;
 }
-/* au c), l'indice d'une ligne s'ouvre dans une rangée du tableau, juste sous elle : la rangée se montre avec lui */
-function sncIndiceLigne(d){ const tr=d.closest('tr.snc-ind-tr'); if(tr) tr.hidden=d.hidden; }
+/* 3 b) : les cases du tableau du a) qui donnent un coût — l'espace offert s'il suffit, sinon la plus petite offre qui suffit */
+const SNC_OFFRES={google:[{go:15,a:'Taille offerte : 15 Go'},{go:100,a:'100 Go : 2 €/mois'},{go:1000,a:'1 To : 10 €/mois'}],
+  microsoft:[{go:5,a:'Taille offerte : 5 Go'},{go:100,a:'100 Go : 2 €/mois'},{go:1000,a:'1 To : 69 €/an'}],
+  apple:[{go:5,a:'Taille offerte : 5 Go'},{go:50,a:'50 Go : 1 €/mois'},{go:2000,a:'2 To : 10 €/mois'}],
+  amazon:[{go:5,a:'Taille offerte : 5 Go'},{go:100,a:'100 Go : 20 €/an'},{go:1000,a:'1 To : 100 €/an'}]};
+function sncOffre(ck, go){ const o=SNC_OFFRES[ck].filter(function(x){ return x.go>=go; })[0]; return o?o.a:''; }
 function sncIndice(k, btn){
   const d=$('snc-ind-'+k), x=sncIndiceTexte(k); if(!d || !x) return;
-  if(!d.hidden){ d.hidden=true; sncIndiceLigne(d); if(btn) btn.setAttribute('aria-expanded','false'); return; }
-  d.innerHTML='<p>'+x.t+'</p><a class="snf-web" href="'+esc(snfCherche(x.s))+'" target="_blank" rel="noopener">🔎 Chercher sur Internet : « '+esc(x.s)+' » ↗</a>';
+  if(!d.hidden){ d.hidden=true; if(btn) btn.setAttribute('aria-expanded','false'); return; }
+  d.innerHTML='<p>'+x.t+'</p>'+(x.s?'<a class="snf-web" href="'+esc(snfCherche(x.s))+'" target="_blank" rel="noopener">🔎 Chercher sur Internet : « '+esc(x.s)+' » ↗</a>':'');
   d.hidden=false; if(btn) btn.setAttribute('aria-expanded','true');
-  sncIndiceLigne(d);
   test.sncIndices=(test.sncIndices||0)+1;
 }
 const SNC_PAVE=' inputmode="numeric" data-pave-plus="× ÷ + ( ) ="';
 function sncIn(id, label, ph, extra, cls){
   return '<input type="text" class="snh-in snf-l pts-case'+(cls?' '+cls:'')+'" id="'+id+'" autocomplete="off" spellcheck="false" aria-label="'+esc(label)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(extra||'')+'>';
+}
+/* 3 c) : chaque case se remplit en CHOISISSANT parmi des propositions (Turquet, décembre 2026) ; un coût mensuel s'écrit avec sa formule */
+const SNC_CHOIX_BORNES=['15 Go','50 Go','100 Go','500 Go','1 To','2 To'];
+const SNC_CHOIX_CLOUDS=['tous','Google Drive','OneDrive','iCloud','Amazon Drive'];
+const SNC_CHOIX_COUTS=['0 €','1 × 12 = 12 €','20 €','2 × 12 = 24 €','69 €','100 €','10 × 12 = 120 €'];
+function sncChoix(id, label, vide, opts){
+  return '<select class="snh-sel snc-sel pts-case" id="'+id+'" aria-label="'+esc(label)+'"><option value="">'+esc(vide)+'</option>'
+    +opts.map(function(o){ return '<option value="'+esc(o)+'">'+esc(o==='tous'?'tous (gratuit chez chacun)':o)+'</option>'; }).join('')+'</select>';
 }
 function sncLogo(c, h){ return '<img class="snc-logo" src="'+c.logo+'" alt="'+esc('le logo : '+c.alt)+'" height="'+(h||40)+'" loading="lazy">'; }
 function sncHTML(){
@@ -109320,20 +109328,21 @@ function sncHTML(){
         +'<td>'+prix[i][0]+'</td><td>'+prix[i][1]+'</td><td>'+prix[i][2]+'</td><td class="snc-ic">'+sncIndiceBtn('a-'+c.k)+'</td></tr>';
     }).join('')+'</table>';
   const indA=SNC_CLOUDS.map(function(c){ return sncIndiceBoite('a-'+c.k); }).join('');
-  const tabB='<table class="snf-tab snc-tab"><tr><th>Utilisateur</th><th>Taille requise en Go</th><th>Cloud</th><th>Calcul du coût annuel</th></tr>'
+  const tabB='<table class="snf-tab snc-tab"><tr><th>Utilisateur</th><th>Taille requise en Go</th><th>Cloud</th><th>Calcul du coût annuel</th><th class="snc-ic"></th></tr>'
     +SNC_USERS.map(function(u){
       return SNC_CLOUDS.map(function(c,j){
         return '<tr>'+(j?'':'<td rowspan="4"><b>'+u.nom+'</b><br>'+sncIndiceBtn('b-'+u.k)+'</td><td rowspan="4">'+sncIn('snc-b-go-'+u.k,'la taille requise par '+u.nom+', en Go','',SNC_PAVE,'snc-nb')+'</td>')
-          +'<td>'+sncLogo(c,30)+'</td><td>'+sncIn('snc-b-'+u.k+'-'+c.k,'le coût annuel pour '+u.nom+' avec le cloud du logo n° '+(j+1),'… €',SNC_PAVE,'snc-calc')+'</td></tr>';
+          +'<td>'+sncLogo(c,30)+'</td><td>'+sncIn('snc-b-'+u.k+'-'+c.k,'le coût annuel pour '+u.nom+' avec le cloud du logo n° '+(j+1),'… €',SNC_PAVE,'snc-calc')+sncIndiceBoite('bc-'+u.k+'-'+c.k)+'</td>'
+          +'<td class="snc-ic">'+sncIndiceBtn('bc-'+u.k+'-'+c.k)+'</td></tr>';
       }).join('');
     }).join('')+'</table>';
   const indB=SNC_USERS.map(function(u){ return sncIndiceBoite('b-'+u.k); }).join('');
-  const tabC='<table class="snf-tab snc-tab snc-tc"><tr><th>Espace de stockage</th><th>Cloud le moins cher</th><th>Coût annuel</th><th class="snc-ic"></th></tr>'
+  const tabC='<table class="snf-tab snc-tab snc-tc"><tr><th>Espace de stockage</th><th>Cloud le moins cher</th><th>Coût annuel</th></tr>'
     +SNC_TRANCHES.map(function(t,i){
       const esp=t.lib?esc(t.lib)
-        :'de &gt; <span class="snc-bas" id="snc-c-bas-'+i+'">'+(i===1?'5 Go':'…')+'</span> à '+sncIn('snc-c-haut-'+i,'la borne haute de la tranche n° '+(i+1),'… Go',' inputmode="text"','snc-nb');
-      return '<tr><td class="snc-esp">'+esp+'</td><td>'+sncIn('snc-c-cloud-'+i,'le cloud le moins cher de la tranche n° '+(i+1))+'</td><td>'+sncIn('snc-c-cout-'+i,'le coût annuel de la tranche n° '+(i+1),'… €',SNC_PAVE,'snc-calc')+'</td><td class="snc-ic">'+sncIndiceBtn('c-'+i)+'</td></tr>'
-        +'<tr class="snc-ind-tr" hidden><td colspan="4">'+sncIndiceBoite('c-'+i)+'</td></tr>';
+        :'de &gt; <span class="snc-bas" id="snc-c-bas-'+i+'">'+(i===1?'5 Go':'…')+'</span> à '+sncChoix('snc-c-haut-'+i,'la borne haute de la tranche n° '+(i+1),'… Go',SNC_CHOIX_BORNES);
+      return '<tr><td class="snc-esp">'+esp+'</td><td>'+sncChoix('snc-c-cloud-'+i,'le cloud le moins cher de la tranche n° '+(i+1),'— choisir —',SNC_CHOIX_CLOUDS)
+        +'</td><td>'+sncChoix('snc-c-cout-'+i,'le coût annuel de la tranche n° '+(i+1),'… €',SNC_CHOIX_COUTS)+'</td></tr>';
     }).join('')+'</table>';
   return '<div class="snh-feuille snf-feuille snc-feuille">'
     +'<p class="snh-titre">Thème II : données structurées<br>Chapitre 3 : le cloud</p>'
