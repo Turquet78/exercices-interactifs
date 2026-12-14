@@ -1317,3 +1317,33 @@ module : le contrôle rougit. Essayé aussi, par script, sur les onze familles (
 (9.2.1, 9.3.1, 9.3.2, 9.3.3, 4.1.2, 4.1.5, 4.4.2, 5.2.5, 5.4.3, 5.1.4) : rouge
 puis orange, aucune erreur JavaScript ; au 9.3.1, « 3x = −11 » sous
 « 3x + 13 = 1 » : le seul « −11 » rougit, « x = −11/3 » est orange.
+
+**Une remarque de juge se tait à la première frappe — dans TOUS les exercices
+(décembre 2026).** Au 6.4.2 de la Terminale, Turquet a vu « E = 120 × 0,05 = 6 »,
+juste, avec dessous « une étape de ton calcul ne donne pas E », et a cru à un
+caractère caché. C'était une remarque périmée. Elle se pose quand l'élève
+quitte sa case ou vérifie, et rien ne l'effaçait quand il revenait corriger :
+elle jugeait la ligne d'AVANT (`docs/journal/20-terminale-probabilites.md`).
+Le premier correctif (v639) ne visait que les feuilles du 6.4.2 ; Turquet a
+demandé la règle partout. Le script `#remarque-se-tait` (fin de fichier, les
+trois niveaux) écoute « input » en capture sur le document. Une REMARQUE est
+un élément à identifiant dont une classe finit par « -rem » (`lbi-rem`,
+`lnw-rem`) ; les encadrés de cours fixes (« Remarque : … », `pnv-rem`,
+`eqo-rem`) n'ont pas d'identifiant et restent hors champ. Elle commente ce qui
+la PRÉCÈDE : son frère précédent qui n'est pas une remarque (la ligne
+`lbiLigne`, la feuille, l'arbre), à défaut son parent ; `data-rem-de="id"` le
+dirait autrement. Une frappe dans ce qu'elle commente la vide et la cache ;
+elle revient, recalculée, au départ de la case ou à la vérification. Même
+principe que la case rouge qui perd son rouge à la première frappe. Aujourd'hui
+seule la Terminale pose de telles remarques ; le filet est dans les trois pages
+pour la première qui viendra.
+
+**Contrôle** (banc navigateur, section 9, chaque exercice) : « une remarque de
+juge se tait dès que l'élève écrit dans ce qu'elle commente ». Chaque remarque
+de l'écran est montrée, une frappe part de la case qu'elle commente : elle doit
+se taire, et les remarques d'AILLEURS doivent rester (les deux bords — un filet
+qui tairait tout passerait sans le second). `remarquesJuge` (profil de la
+Terminale) exige au moins une mesure. Éprouvé dans Chromium sur le 6.4.1, qui
+n'avait aucun correctif propre : « E = 99 », remarque « Écris au moins une
+étape… » posée, puis une frappe dans la case — l'ancienne page la garde, la
+nouvelle la tait.
