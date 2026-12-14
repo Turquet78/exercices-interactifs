@@ -2869,7 +2869,7 @@ relues en image. Le tableau à compléter du programme Python (6.4.7, partie C)
 reste hors du papier, comme tout tableau à compléter (l'élève le dresse).
 
 **Le document relu se télécharge en `.odt`, et l'élève redépose son fichier
-corrigé** (Terminale v641, décembre 2026). Turquet : « je préfère que les
+corrigé** (Terminale v642, décembre 2026). Turquet : « je préfère que les
 documents de l'élève qui sont analysés dans un devoir maison papier soient mis
 au format odt pour que l'élève puisse corriger les erreurs ; il faudrait que
 l'élève puisse déposer son fichier corrigé pour être réévalué. » Sous le
