@@ -1009,6 +1009,42 @@ elle-même ne se joue dans aucun banc** (schéma `storage`, comme les 005 à 007
 ni le dépôt sur le vrai Supabase : le premier essai réel est à faire à la main,
 un ordinateur et un téléphone.
 
+
+## 3 terdecies. Le Grand oral : chaque élève de Terminale dépose ses fichiers (1 min)
+
+Collez **`migrations/013_grand_oral.sql`** dans l'éditeur SQL et
+exécutez-le. **Collez le fichier ENTIER.** Le dernier tableau affiché doit dire
+« Migration 013 en place : bucket « grand_oral » privé, 5 politiques ».
+
+Demande de Turquet (décembre 2026) : sur l'accueil de la Terminale, la carte
+**« 🎤 Grand oral : mes fichiers »** ; l'élève y dépose son travail (PDF, ODT,
+ODP, ODS, Word, PowerPoint, texte ; 20 Mo par fichier), le relit et le
+supprime. Le professeur le retrouve dans l'onglet **« Grand oral »** du tableau
+de bord, une ligne par élève.
+
+**À jouer AVANT la mise en ligne.** Sans elle, l'élève lit « Le dépôt du Grand
+oral n'est pas encore ouvert » et le professeur « la migration 013 n'a pas été
+jouée » : rien ne casse, mais rien ne marche.
+
+### Ce qu'elle pose
+
+- un bucket **« grand_oral », privé**, 20 Mo par fichier, les types de
+  document ci-dessus seulement ;
+- trois politiques pour l'élève (dépôt, lecture, suppression), **dans son
+  dossier** — le premier segment du chemin est son identifiant de la table
+  `eleves` (Terminale), dont le compte doit être celui qui écrit ;
+- deux pour le professeur (`est_prof()`) : lecture et suppression partout ;
+- aucune politique d'UPDATE : un fichier ne se remplace pas en place.
+
+### Ce que le banc voit
+
+`npm run test:navigateur` (section « 7 ter ») joue le geste entier sur le
+double de Supabase : la carte, deux fichiers d'un coup, le type écrit d'après
+l'extension, un type refusé, « Ouvrir », la suppression et son refus muet,
+l'onglet du professeur, le bucket absent. **La migration elle-même ne se joue
+dans aucun banc** (schéma `storage`) : le premier dépôt réel est à faire à la
+main, avec un compte d'élève, puis à relire dans l'onglet du professeur.
+
 ---
 
 ## 4. Vous déclarer professeur (1 min)
