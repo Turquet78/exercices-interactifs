@@ -457,7 +457,7 @@ d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
 s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
 (`docs/journal/11-aides-et-interface.md`).
 
-## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v841, décembre 2026)
+## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v842, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice 11.17 sans tracer
 de droite, juste demander de déterminer le point d'intersection de deux
