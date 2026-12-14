@@ -1253,7 +1253,7 @@ téléphone, à la taille d'ordinateur, il aurait mangé le bas de l'écran.
 
 
 Puis L'ÎLE ENNEIGÉE a remplacé le volcan du drapeau (14 décembre 2026,
-Seconde v844, Première v552, Terminale v645, et le portail le même
+Seconde v845, Première v553, Terminale v646, et le portail le même
 jour). « Une image 3D de La Réunion vue d'au-dessus en latéral avec de la
 neige sur les sommets », « plus de neige », puis « enlève le volcan du
 drapeau et mets juste les rayons de la même façon sur le volcan de la
