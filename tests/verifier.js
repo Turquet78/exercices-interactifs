@@ -37195,7 +37195,7 @@ function pythonJeux(w, P){
 
   verifierEval(w, 'les six écrans, joués de bout en bout en entraînement : chaque exécution répond dans la console jusqu’au bout et compte, chaque question sur le programme le montre d’abord (lignes surlignées, sans console), puis la question et ses quatre réponses dessous, l’indice en bas ; chaque programme à écrire : le départ rougit sans se verrouiller, le modèle non exécuté ne se valide pas, exécuté il est compté ; les points au bout', `(function(){
     const vus=[], avant=currentMode;
-    const nombre=function(){ return 1+Math.floor(_pjU[0]*100); };
+    const nombre=function(){ const d=PJ.pjm.Q[test.questions[test.idx].i]; return 1+Math.floor(_pjU[0]*(d.but?10000:100)); };
     const REP={ pjm:function(){ return nombre(); }, pjf:function(){ return 1; }, pjd:function(){ return 1; }, pjn:function(){ return 3; }, pjc:function(){ return 2; }, pjb:function(){ return 2024; } };
     const jouer=function(k){ for(let t=0;t<60;t++){ const r=document.getElementById(k+"-rep"); if(!r) return t; r.value=String(REP[k]()); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } return -1; };
     currentMode="train";
@@ -37249,6 +37249,39 @@ function pythonJeux(w, P){
       });
       if(!/résultats/.test(document.getElementById(k+"Actions").textContent)) vus.push(k+" : pas de « Voir mes résultats » au bout");
     });
+    /* 6.9.1, le meilleur score : au-delà de 7 essais rien n'est compté ni verrouillé ; « oui » relance une
+       partie, le meilleur score se garde et s'améliore ; moins de 8 essais marque le point ; une réponse
+       TAPÉE qui imite « Gagné ! … » ne compte pas ; « Passer à la suite » compte faux */
+    (function(){
+      const dq=PJ.pjm.Q.findIndex(function(x){ return x.but; });
+      if(dq!==PJ.pjm.Q.length-1){ vus.push("6.9.1 : la question du meilleur score n’est pas la dernière"); return; }
+      const tape=function(v){ const i=document.getElementById("pjm-rep"); if(!i) return false; i.value=String(v); i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
+      startPJ("pjm"); test.idx=dq; renderPJ(); pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
+      const N1=1+Math.floor(_pjU[0]*10000);
+      for(let v=Math.max(1,N1-9); v<=N1; v++) tape(v);
+      const e1=Math.min(10, N1);
+      if(test.questions[dq].best!==e1) vus.push("6.9.1 : meilleur score "+test.questions[dq].best+" au lieu de "+e1);
+      tape("Gagné ! Tu as trouvé en 1 essais");
+      if(test.questions[dq].best!==e1) vus.push("6.9.1 : une réponse tapée compte comme un score");
+      checkPJ();
+      if(e1>=8 && (test.locked||!document.getElementById("pjmRenonce")||!/moins de 8/.test(document.getElementById("pjmFeedback").textContent))) vus.push("6.9.1 : "+e1+" essais verrouille, ou ne propose pas de passer");
+      pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
+      const N2=1+Math.floor(_pjU[0]*10000);
+      for(let v=Math.max(1,N2-8); v<=N2; v++) tape(v);
+      tape("oui");
+      const c2=document.getElementById("pjmConsole").textContent;
+      if(c2.split("J'ai choisi").length!==3||!/Tu as 100 essais\\.\\nEssai numéro 1\\s*$/.test(c2)) vus.push("6.9.1 : « oui » ne relance pas une partie");
+      const N3=1+Math.floor(_pjU[1]*10000);
+      tape(N3===1?2:1); tape(N3);
+      const c3=document.getElementById("pjmConsole").textContent;
+      if(!/Bravo, tu as amélioré ton meilleur score/.test(c3)||!/Ton meilleur score : 2 essais/.test(c3)) vus.push("6.9.1 : le meilleur score amélioré n’est pas dit — "+c3.slice(-120));
+      tape("non");
+      if(!/Au revoir/.test(document.getElementById("pjmConsole").textContent)) vus.push("6.9.1 : « non » n’arrête pas le programme");
+      checkPJ();
+      if(!test.locked||test.questions[dq].ok!==true||test.score!==1) vus.push("6.9.1 : 2 essais ne marque pas le point");
+      startPJ("pjm"); test.idx=dq; renderPJ(); checkPJ(); checkPJ(false, true);
+      if(!test.locked||test.questions[dq].ok!==false||test.score!==0) vus.push("6.9.1 : « Passer à la suite » ne compte pas faux");
+    })();
     /* « Voir la correction » : verrouille et montre le modèle en vert */
     startPJ("pjb"); test.idx=4; renderPJ(); checkPJ(); checkPJ(false, true);
     if(!test.locked||!document.querySelector("#pjbModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");

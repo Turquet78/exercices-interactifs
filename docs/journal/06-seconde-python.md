@@ -8499,6 +8499,39 @@ tort. La liste « Que fait la ligne for essai in range(3): ? » perd le piège
 de 0 à 3 ». Un brouillon de pause d'avant v838 rangé sur la question 7 ou 8
 tombe une question plus loin — accepté, comme en v835.
 
+### Puis le 6.9.1 a gagné une dernière question : battre son meilleur score entre 1 et 10000 (décembre 2026, v843)
+
+**La demande.** Turquet : « rajouter une question à la fin où le programme
+prend un nombre mystère entre 1 et 10 000, l'élève a 100 essais, le programme
+compte le nombre d'essais, qui s'affiche à chaque essai ; si l'élève gagne, on
+donne son score, qui sera son meilleur score, et on lui demande s'il veut
+essayer de l'améliorer ; si oui le programme se relance […] et lui dit s'il a
+amélioré son meilleur score […] ; si l'élève arrive à faire moins de 8 coups,
+il marque le point pour cette question. »
+
+**Ce qui est fait.** Une 8e question `x` (programme à exécuter, `PJM_RECORD`) :
+un `while rejouer == "oui" :` autour du jeu à 100 essais, `print("Essai
+numéro", essai + 1)` avant chaque `input()`, `meilleur` gardé d'une partie à
+l'autre (« Bravo, tu as amélioré ton meilleur score ! » / « Tu n'as pas
+amélioré… »), « Perdu ! » après 100 essais. La question porte `but:8` : son
+point se marque quand le meilleur score de la question (`q.best`, toutes
+exécutions confondues, rangé dans le brouillon) est sous 8 ; une ligne au-dessus
+de la console le montre. Au-dessus, rien n'est compté ni verrouillé, et
+« Passer à la suite (0 point) » (les deux modes : il n'y a pas de correction à
+cacher) compte faux et dit la méthode. La console défile dans une hauteur fixe
+(`.pj-longue`).
+
+**Le score se lit dans les `print`, jamais dans la console.** La console
+contient l'écho des réponses tapées : un élève qui tape « Gagné ! Tu as trouvé
+en 1 essais » à la question « oui ou non » aurait marqué le point. `pyRun`
+joint désormais ses `prints` à l'erreur d'attente (`e.prints`, comme `e.sortie`
+et `e.alea`), et `pjBest()` ne lit qu'eux. Le banc le tente.
+
+**Le prix, nommé.** Moins de 8 essais entre 1 et 10000, c'est de la chance même
+en dichotomie parfaite : 127 nombres sur 10000 se trouvent en 7 essais au plus
+(1,27 % par partie, environ 80 parties en moyenne). C'est le seuil demandé ;
+l'indice et le message de réussite le disent (« un peu de chance »).
+
 ## {python-if-elif} — if, elif, else (6.8.1, Condition if elif else ; décembre 2026, v830 — 829 pris par la #1403 pendant la file)
 
 **La demande.** Turquet, décembre 2026 : « fais le 2 avec elif », le 2 d'une
