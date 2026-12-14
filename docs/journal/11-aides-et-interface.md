@@ -1748,3 +1748,16 @@ Demande de Turquet : quand l'élève a mis son code, un « 🎄 Joyeux Noël, L�
 **Puis le message est devenu « 🎄 Bientôt les vacances, <prénom> ! 🎄 » (Seconde v827, Première v549, Terminale v623).** Demande de Turquet, le même jour : le texte change, le bloc `#joyeux-noel` garde son nom, sa trajectoire et ses dates. Et, demande du même jour, la bannière se cache sur l'écran d'un exercice : une règle CSS sur les classes que `show()` pose déjà (`plein-ecran` en Seconde et en Première, `ecran-exo` en Terminale) — elle revient au menu, à la fin de l'exercice.
 
 **Puis le défilement a été trouvé « saccadé » — et c'était la vitesse, pas la page (Seconde v834, Première v551, Terminale v632).** Mesuré sous Chromium : l'animation est composée (aucun `compositeFailed`, aucun repeint, aucune tâche longue pendant le passage). Mais 14 s fixes pour 150 vmax plus la longueur du texte, c'est 230 px/s sur un écran de 1280 px et 300 px/s sur 1920 px : 4 à 5 px par image à 60 Hz, sur un texte de 76 px rouge cerné de blanc, et l'œil voit chaque saut. Désormais la vitesse est CONSTANTE (`VITESSE` = 110 px/s, à peu près 2 px par image) : le trajet ne va plus que d'un bord de la demi-diagonale à l'autre (`--jnR` = hypot(l, h)/2 + 20 px), et la durée (`--jnD`) se calcule sur ce trajet plus la longueur du texte, à la pose, à chaque changement de taille de la fenêtre, et quand la bannière, cachée sur l'écran d'un exercice, revient avec une longueur mesurable. Un passage dure environ 25 s sur 1280 × 800 et 31 s sur 1920 × 1080. Mesuré : 110 px/s sur les trois pages, aux deux tailles.
+
+**Une division que l'élève écrit dans une case s'écrit en fraction empilée — dans tout exercice nouveau.**
+Turquet, 14 décembre 2026, sur le 11.16 de la Seconde, où « -3/-3=1 »
+s'écrivait en ligne dans une case en texte : « mettre l'écriture
+fractionnaire pour les divisions dans les cases, l'enregistrer pour la
+création de tous les nouveaux exercices ». Une case où une division peut
+s'écrire (un calcul, une équation, un résultat qu'on simplifie) est un champ
+MathLive — « / » y empile la fraction (#fraction-numworks) —, jamais un
+`<input>` où elle resterait « a/b » sur une ligne. Lecture : `pmPlain` rend
+« (−3)/(−3)=1 » ; le 11.16 (`driLire`, `driLin`) et le 11.17 la lisent sans
+`eval`, chaîne « calcul = résultat » comprise. Les exercices existants ne
+sont pas repris : la règle vaut pour la création, aucun contrôle universel ne
+la tient encore.
