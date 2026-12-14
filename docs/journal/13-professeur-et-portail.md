@@ -134,3 +134,22 @@ main ; le commentaire du portail le dit. L'orange de la Première `#b06a12`
 4,6 sur la pastille teintée. L'étiquette « Mathématiques » des fiches (`.tag`,
 11,5 px) et les badges (« Bientôt disponible », « Devoir n° », 11,2 px)
 passent à 12 px. Mesuré dans Chromium à 380 px : plus aucun texte sous 12 px.
+
+**Le Grand oral : un dossier par élève, et aucune table (décembre 2026).**
+Demande de Turquet : « pour chaque élève une case dépôt de fichier pdf, odt…
+pour le grand oral ». La Terminale seule (`#grand-oral`, migration 013). La
+liste des fichiers EST le dossier du bucket privé `grand_oral` : le premier
+segment du chemin est l'identifiant d'élève, comme les captures de
+signalement (007), pour que le professeur range par prénom sans table de
+plus. Trois choix, et leur raison : le **type part d'après l'extension**
+(`GO_TYPES`), jamais d'après `File.type` — un ordinateur sans LibreOffice
+annonce un `.odt` en `application/octet-stream`, que le bucket refuserait ;
+**tout le lot se vérifie avant le premier envoi**, pour qu'un dépôt ne parte
+jamais à moitié sans que l'élève sache quoi ; **un bucket absent se dit « pas
+encore ouvert »** (`goPasOuvert`), la page pouvant être en ligne avant la
+migration. L'élève supprime ses propres fichiers : remplacer une version, c'est
+déposer la nouvelle puis retirer l'ancienne (aucune politique d'UPDATE). Le
+contrôle « 7 ter » du banc navigateur a trouvé un défaut à sa première
+exécution : `ouvrirGrandOral()` ne rendait pas la promesse du chargement, si
+bien qu'un appel attendu lisait « Chargement… » ; éprouvé ensuite par sabotage
+(le type repris de `File.type` → le contrôle du type rougit).
