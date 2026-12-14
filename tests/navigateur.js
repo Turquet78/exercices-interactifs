@@ -23949,7 +23949,7 @@ if(require.main === module) (async () => {
         const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
         const etat = () => p.evaluate(() => { const st = driEtat(); return { cur: st.cur, etapes: st.L.map(l => l.etape),
           consigne: (document.getElementById('driConsigne') || {}).textContent || '',
-          rouge: !!document.querySelector('#driDessin .eag-faux, #driDessin .eag-faux-pt, #driHost input.bad'),
+          rouge: !!document.querySelector('#driDessin .eag-faux, #driDessin .eag-faux-pt, #driHost input.bad, #driHost math-field.bad'),
           droites: document.querySelectorAll('#driDessin .dri-droite').length, A: !!document.querySelector('#driDessin .dri-A'),
           proj: document.querySelectorAll('#driDessin .dri-proj').length, calc: !!document.getElementById('dri-t1'),
           suite: !!document.getElementById('driNext'), score: test.score, rangees: test.answers.length,
@@ -23963,6 +23963,10 @@ if(require.main === module) (async () => {
           await glisser([d.L, d.b], [d.L, d.b + d.h]);
         };
         const nb = v => String(v).replace('.', ',').replace('-', '−');
+        /* les cases du 11.16 sont des champs MathLive : on y pose du LaTeX, comme la frappe le ferait */
+        const lx = v => String(v).replace('.', '{,}');
+        const ecrire = (id, latex) => p.evaluate(a => { const el = document.getElementById(a.id); el.value = a.latex;
+          el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, { id, latex });
         const tirage = await p.evaluate(() => test.questions.map(q => ({ d: q.d, A: driInter(q) })));
         verifier('au 11.16, la 1re question a deux coefficients entiers, la 2e deux demis, et A a des coordonnées entières ou à « ,5 » entre −4,5 et 4,5',
           tirage.length >= 2 && tirage[0].d.every(d => d.L === 1) && tirage[1].d.every(d => d.L === 2)
@@ -23982,38 +23986,42 @@ if(require.main === module) (async () => {
           R.g = await etat();
           await p.click('#driIndBtn'); await p.waitForTimeout(150);
           R.indLec = await p.evaluate(() => { const b = document.getElementById('driIndice'); return b && !b.hidden ? b.textContent : ''; });
-          await p.fill('#dri-Lx', nb(q.A.y === q.A.x ? q.A.x + 1 : q.A.y)); await p.fill('#dri-Ly', nb(q.A.x));
+          await ecrire('dri-Lx', lx(q.A.y === q.A.x ? q.A.x + 1 : q.A.y)); await ecrire('dri-Ly', lx(q.A.x));
           await p.click('#driOk'); await p.waitForTimeout(250);
           R.lecF = await etat();
-          await p.fill('#dri-Lx', nb(q.A.x)); await p.fill('#dri-Ly', nb(q.A.y));
+          await ecrire('dri-Lx', lx(q.A.x)); await ecrire('dri-Ly', lx(q.A.y));
           await p.click('#driOk'); await p.waitForTimeout(300);
           R.lec = await etat();
           const c = await p.evaluate(() => { const q = test.questions[test.idx], a1 = driA(q.d[0]), a2 = driA(q.d[1]);
             return { a1, c1: driR(a1 - a2), c2: q.d[1].b - q.d[0].b, b1: q.d[0].b }; });
-          await p.fill('#dri-t1', nb(c.a1) + 'x');
-          await p.fill('#dri-t2', (c.b1 > 0 ? '−' : '+') + Math.abs(c.b1));
-          await p.fill('#dri-c1', nb(c.c1)); await p.fill('#dri-c2', nb(c.c2));
-          await p.fill('#dri-x', nb(c.c2) + '/' + nb(c.c1) + ' = ' + nb(q.A.x));
-          for(const id of ['dri-ab', 'dri-rx', 'dri-Ax']) await p.fill('#' + id, nb(q.A.x));
-          for(const id of ['dri-fy', 'dri-or', 'dri-Ay']) await p.fill('#' + id, nb(q.A.y));
+          await ecrire('dri-t1', (c.a1 === 1 ? '' : c.a1 === -1 ? '-' : lx(c.a1)) + 'x');
+          await ecrire('dri-t2', (c.b1 > 0 ? '-' : '+') + Math.abs(c.b1));
+          await ecrire('dri-c1', lx(c.c1)); await ecrire('dri-c2', lx(c.c2));
+          /* la division écrite en fraction empilée, suivie de son résultat */
+          await ecrire('dri-x', '\\frac{' + lx(c.c2) + '}{' + lx(c.c1) + '}=' + lx(q.A.x));
+          R.xFrac = await p.evaluate(() => { const m = document.getElementById('dri-x'); return { frac: !!(m.shadowRoot && m.shadowRoot.querySelector('.ML__mfrac, .ML__frac, .vlist')), lu: driVal(m) }; });
+          for(const id of ['dri-ab', 'dri-rx', 'dri-Ax']) await ecrire(id, lx(q.A.x));
+          /* f(…) : le calcul suivi de son résultat, sur une ligne */
+          await ecrire('dri-fy', lx(c.a1) + '\\times' + (q.A.x < 0 ? '(' + lx(q.A.x) + ')' : lx(q.A.x)) + (c.b1 < 0 ? '' : '+') + c.b1 + '=' + lx(q.A.y));
+          for(const id of ['dri-or', 'dri-Ay']) await ecrire(id, lx(q.A.y));
           await p.waitForTimeout(150);
           R.miroirs = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-mir')].map(m => m.textContent));
           await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
           R.fin = await etat();
-          R.cases = await p.evaluate(() => ({ ok: document.querySelectorAll('#driHost .dri-in.ok:not(.hors-note)').length, bad: document.querySelectorAll('#driHost .bad').length }));
+          R.cases = await p.evaluate(() => ({ ok: document.querySelectorAll('#driHost math-field.dri-mf.ok').length, bad: document.querySelectorAll('#driHost .bad').length }));
           await p.click('#driNext'); await p.waitForTimeout(400);
           /* question 2 : les demis, une case fausse et une vide */
           const q2 = tirage[1];
           await tracer(q2, 0); await glisser([0, q2.d[0].b], [q2.d[0].L, q2.d[0].b + q2.d[0].h]);
           await tracer(q2, 1); await glisser([0, q2.d[1].b], [q2.d[1].L, q2.d[1].b + q2.d[1].h]);
-          await p.fill('#dri-Lx', nb(q2.A.x)); await p.fill('#dri-Ly', nb(q2.A.y));
+          await ecrire('dri-Lx', lx(q2.A.x)); await ecrire('dri-Ly', lx(q2.A.y));
           await p.click('#driOk'); await p.waitForTimeout(300);
           R.demi = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-calc .dri-c')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-          await p.fill('#dri-ab', nb(q2.A.x + 1));
+          await ecrire('dri-ab', lx(q2.A.x + 1));
           await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
           R.fin2 = await etat();
-          R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost input.bad')].filter(e => !e.value.trim()).length,
-            sol: document.querySelectorAll('#driHost input.sol').length }));
+          R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost math-field.bad')].filter(e => !String(e.value).trim()).length,
+            sol: document.querySelectorAll('#driHost math-field.sol').length }));
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
         verifier('au 11.16, la séance s\'ouvre sur la droite de f, étape 1, sans dessin ni calcul', R.debut && R.debut.cur === 0 && R.debut.etapes[0] === 0 && !R.debut.droites && !R.debut.calc, dit);
@@ -24024,6 +24032,7 @@ if(require.main === module) (async () => {
         verifier('au 11.16, des coordonnées de A fausses rougissent, donnent un indice et bloquent le calcul', R.lecF && R.lecF.cur === 2 && R.lecF.rouge && !R.lecF.calc && /Change ce nombre/.test(R.lecF.consigne), dit);
         verifier('au 11.16, les bonnes coordonnées ouvrent le calcul', R.lec && R.lec.cur === 3 && R.lec.calc, dit);
         verifier('au 11.16, la valeur remplacée se recopie seule dans f(…) = a × … + b', R.miroirs && R.miroirs.length === 3 && R.miroirs.every(m => m.indexOf(nb(Math.abs(tirage[0].A.x))) >= 0), dit);
+        verifier('au 11.16, les cases du calcul sont des champs MathLive : la division s\'y écrit en fraction empilée, et se lit', R.xFrac && R.xFrac.frac && Math.abs(R.xFrac.lu - tirage[0].A.x) < 1e-9, dit);
         verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
         verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol === 10, dit);

@@ -2465,12 +2465,14 @@
   .dri-calc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;font-family:"Fredoka";font-weight:600;font-size:1.2rem;color:var(--ink);margin:0 0 12px;overflow-x:auto}
   .dri-l{display:contents}
   .dri-donc{font-family:"Nunito",sans-serif;font-weight:600;font-size:1rem;text-align:right}
-  .dri-c{display:block;white-space:nowrap;padding-left:30px;line-height:52px}
-  .dri-c .rel-in,.dri-phr .rel-in{vertical-align:middle;margin:0 .15em}
+  .dri-c{display:block;white-space:nowrap;padding-left:30px;line-height:62px}
+  #driHost math-field.dri-mf{font-size:1em;min-width:64px;min-height:44px;vertical-align:middle;margin:0 .15em;text-align:center}
+  #driHost math-field.dri-mf-t{min-width:90px}
+  #driHost .eag-expr .lv-in{vertical-align:middle}
   .dri-calc-f .dri-c{padding-left:120px}
   .dri-ent{border:2px dotted #475569;border-radius:999px;padding:0 .35em}
   .dri-remarque{display:inline-block;border:1.5px solid var(--ink);padding:6px 10px;margin:2px 0 14px;font-size:.95rem;background:#fff}
-  .dri-phr{margin:8px 0;font-size:1.08rem;font-weight:600;line-height:52px}
+  .dri-phr{margin:8px 0;font-size:1.08rem;font-weight:600;line-height:62px}
   .dri-lec{text-align:center;font-family:"Fredoka";font-size:1.25rem}
   .dri-lu{display:inline-block;min-width:1.6em;text-align:center;color:var(--blue);font-weight:700}
   .dri-mir{display:inline-block;min-width:1.4em;text-align:center;font-weight:600;color:var(--blue-dark)}
@@ -101800,10 +101802,66 @@ function driSVG(q){
   return s+'<g id="driApercu"></g></svg>';
 }
 /* ---- les cases ---- */
-function driIn(id, label, cls, plus){
-  return '<input class="rel-in faf-in dri-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="'+(/faf-expr/.test(cls||'')?'text':'numeric')+'" data-pave-plus="'+(plus||'+ / =')+'"'
-    +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(label)+'">';
+/* UNE CASE MATHLIVE (demande de Turquet, décembre 2026 : « mettre l'écriture
+   fractionnaire pour les divisions dans les cases ») : la touche « / » y pose
+   une fraction empilée, comme la NumWorks ; la case grandit avec ce qu'on y
+   écrit (« −3/−3 = 1 » se lit en fraction). Lue par driLire(). */
+function driIn(id, label, cls){
+  return '<math-field class="dexp-mf pm-mf dri-mf'+(cls?' '+cls:'')+'" id="'+id+'" aria-label="'+esc(label)+'"></math-field>';
 }
+/* le texte d'une case : MathLive rend « (−3)/(−3)=1 », une case en texte sa valeur */
+function driTexte(el){ if(!el) return ''; return el.tagName==='MATH-FIELD' ? pmPlain(el) : String(el.value==null?'':el.value); }
+/* une expression affine a·x + b lue sans eval : nombres, x, + − × /, parenthèses,
+   produit implicite (« 0,5x », « (1)/(2)x ») ; null si elle ne se lit pas */
+function driLin(src){
+  const t=String(src==null?'':src).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/𝑥|X/g,'x');
+  if(!t) return null;
+  let i=0, ko=false;
+  const mul=function(p,q){ if(!p||!q||(p.a&&q.a)) { ko=true; return null; } return {a:p.a*q.b+q.a*p.b, b:p.b*q.b}; };
+  const div=function(p,q){ if(!p||!q||q.a||Math.abs(q.b)<1e-15){ ko=true; return null; } return {a:p.a/q.b, b:p.b/q.b}; };
+  function prim(){
+    const c=t[i];
+    if(c==='('){ i++; const e=expr(); if(t[i]!==')'){ ko=true; return null; } i++; return e; }
+    if(c==='x'){ i++; return {a:1,b:0}; }
+    const m=/^\d+(\.\d+)?|^\.\d+/.exec(t.slice(i)); if(!m){ ko=true; return null; }
+    i+=m[0].length; return {a:0, b:parseFloat(m[0])};
+  }
+  function un(){ if(t[i]==='-'){ i++; const u=un(); return u?{a:-u.a,b:-u.b}:null; } if(t[i]==='+'){ i++; return un(); } return prim(); }
+  function terme(){
+    let v=un();
+    while(!ko && i<t.length){
+      const c=t[i];
+      if(c==='*'){ i++; v=mul(v,un()); }
+      else if(c==='/'){ i++; v=div(v,un()); }
+      else if(c==='x' || c==='(' || /\d/.test(c)) v=mul(v,prim());
+      else break;
+    }
+    return v;
+  }
+  function expr(){
+    let v=terme();
+    while(!ko && (t[i]==='+'||t[i]==='-')){ const sg=t[i]==='-'?-1:1; i++; const w=terme(); if(!w||!v){ ko=true; return null; } v={a:v.a+sg*w.a, b:v.b+sg*w.b}; }
+    return v;
+  }
+  const v=expr();
+  return (ko || !v || i!==t.length) ? null : v;
+}
+/* une case peut écrire un calcul suivi de son résultat : « −3/−3 = 1 ». Rend
+   {v:{a,b}} si chaque maillon vaut le même, {faux:texte} si une égalité de la
+   chaîne est fausse, null si rien ne se lit */
+function driLire(el){
+  const brut=driTexte(el).trim(); if(!brut) return null;
+  const parts=brut.split('='); if(parts.some(function(x){ return !x.trim(); })) return null;
+  const vs=parts.map(driLin); if(vs.some(function(v){ return !v; })) return null;
+  for(let k=1;k<vs.length;k++) if(Math.abs(vs[k].a-vs[0].a)>1e-9 || Math.abs(vs[k].b-vs[0].b)>1e-9)
+    return {faux:'« '+brut.replace(/-/g,'−').replace(/\*/g,' × ')+' » est faux : '+parts[k-1].replace(/-/g,'−').replace(/\*/g,' × ')+(Math.abs(vs[k-1].a)>1e-12?' ≠ ':' = '+driNb(driR(vs[k-1].b))+', pas ')+parts[k].replace(/-/g,'−')+'.'};
+  return {v:vs[vs.length-1]};
+}
+/* la valeur numérique d'une case (NaN si elle ne se lit pas, ou contient x) */
+function driVal(el){ const r=driLire(el); return (r && r.v && Math.abs(r.v.a)<1e-12) ? r.v.b : NaN; }
+function driVide(el){ return !el || driTexte(el).trim()===''; }
+/* l'écriture d'un nombre dans une case MathLive : « −1{,}5 » */
+function driLatex(v){ return driNb(v).replace('−','-').replace(',','{,}'); }
 /* les cases du calcul (partie c), dans l'ordre de la fiche */
 function driCases(q){
   const d1=q.d[0], d2=q.d[1], a1=driA(d1), a2=driA(d2), A=driInter(q);
@@ -101821,14 +101879,22 @@ function driCases(q){
     {id:'dri-Ay', t:'num', bon:A.y, role:'Ay'}];
 }
 function driJuste(c, el){
-  if(!el || fafVide(el)) return false;
-  const v=String(el.value);
-  if(c.t==='terme'){
-    if(!/[x𝑥]/i.test(v)) return false;
-    const e=fafLitAffine(v); return !!e && Math.abs(e.b)<1e-9 && Math.abs(e.a-c.bon)<1e-9;
-  }
-  if(c.t==='signe'){ const n=eqxNettoie(v); return /^[+-]/.test(n) && eqxEgal(eqxNum(n), c.bon); }
-  return eqxEgal(fafLit(v), c.bon);
+  if(driVide(el)) return false;
+  const r=driLire(el); if(!r || !r.v) return false;
+  if(c.t==='terme'){ return /x/i.test(driTexte(el)) && Math.abs(r.v.b)<1e-9 && Math.abs(r.v.a-c.bon)<1e-9; }
+  if(Math.abs(r.v.a)>1e-12 || Math.abs(r.v.b-c.bon)>1e-9) return false;
+  if(c.t==='signe') return /^[+\-−]/.test(driTexte(el).trim());
+  return true;
+}
+/* la correction : la case vide reçoit la valeur (verte), la case fausse la montre à côté */
+function driCorr(el, c, ok){
+  if(!el) return;
+  el.classList.remove('ok','bad','sol');
+  const anc=el.nextElementSibling; if(anc && anc.classList && anc.classList.contains('mf-cor')) anc.remove();
+  if(ok) el.classList.add('ok');
+  else if(driVide(el)){ if(!isSoutien()){ const t=driSolTexte(c); el.value=c.t==='num'?driLatex(c.bon):t.replace('−','-').replace(',','{,}'); el.classList.add('sol'); } }
+  else { el.classList.add('bad'); if(!isSoutien()) el.insertAdjacentHTML('afterend','<span class="mf-cor">'+esc(driSolTexte(c))+'</span>'); }
+  el.disabled=ok||!isSoutien();
 }
 function driSolTexte(c){
   if(c.t==='terme') return (c.bon<0?'−':'')+(Math.abs(c.bon)===1?'':driNb(Math.abs(c.bon)))+'x';
@@ -101841,7 +101907,7 @@ function driMiroirs(){
   const src=$('dri-rx'); if(!src) return;
   const q=test.questions[test.idx], A=driInter(q);
   const cor=src.classList.contains('bad') || src.classList.contains('sol');
-  const brut=String(src.value==null?'':src.value).trim(), val=fafLit(brut);
+  const brut=driTexte(src).trim(), val=driVal(src);
   let t=cor ? driNb(A.x) : brut==='' ? '…' : isFinite(val) ? driNb(val) : brut.replace(/-/g,'−');
   const nb=cor ? A.x : val;
   document.querySelectorAll('#driHost .dri-mir').forEach(function(m){
@@ -101885,7 +101951,7 @@ function driCalcHTML(q){
   if(demi) h+=L('Donc :', driExprH(d1)+' = '+driExprH(d2))+L('Donc :', g1+' '+ent(driTermeH(d1.b))+' = '+ent(g2)+' '+driTermeH(d2.b));
   else h+=L('Donc :', driCoefH(d1)+' '+ent(driTermeH(d1.b))+' = '+ent(driCoefH(d2))+' '+driTermeH(d2.b));
   const moinsA2=(a2<0?'+ ':'− ')+(Math.abs(a2)===1?'':driNb(Math.abs(a2)))+'<i>x</i>';
-  h+=L('Donc :', driIn('dri-t1','le terme en x qui reste à gauche','faf-expr','x + / =')+' '+moinsA2+' = '+numFmt(d2.b).replace(/^-/,'−')+' '+driIn('dri-t2','le nombre qui passe à droite, avec son signe','','+ / ='))
+  h+=L('Donc :', driIn('dri-t1','le terme en x qui reste à gauche','dri-mf-t')+' '+moinsA2+' = '+numFmt(d2.b).replace(/^-/,'−')+' '+driIn('dri-t2','le nombre qui passe à droite, avec son signe'))
     +L('Donc :', driIn('dri-c1','le nombre devant x')+' <i>x</i> = '+driIn('dri-c2','le nombre du membre de droite'))
     +L('Donc :', '<i>x</i> = '+driIn('dri-x','la valeur de x'))
     +'</div>'
@@ -101938,22 +102004,18 @@ function renderDri(){
   /* b) une coordonnée fausse rougit dès qu'on la valide (quittée, ou Entrée) */
   if(cur===2) ['dri-Lx','dri-Ly'].forEach(function(id){
     const c=$(id); if(!c) return;
-    c.addEventListener('input', function(){ c.classList.remove('bad'); fafGrandir(c); clearTimeout(test.driSave); test.driSave=setTimeout(autoSave,1000); });
+    c.addEventListener('input', function(){ c.classList.remove('bad'); clearTimeout(test.driSave); test.driSave=setTimeout(autoSave,1000); });
+    /* quittée, ou Entrée (MathLive lève « change ») : la coordonnée se juge */
     c.addEventListener('change', function(){ driLecCase(id, true); });
-    c.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); if(id==='dri-Lx' && driLecCase(id, true)){ const y=$('dri-Ly'); if(y) try{ y.focus(); }catch(_){} } else if(id==='dri-Ly') driLecture(); } });
   });
   if(cur===3){
     const cs=driCases(q);
     cs.forEach(function(c, k){ const el=$(c.id); if(!el) return;
-      el.addEventListener('input', function(){ fafGrandir(el); if(c.id==='dri-rx') driMiroirs(); if(isSoutien()) checkDriAnswer(true);
+      /* Entrée passe à la case suivante, puis au bouton : la navigation commune des cases MathLive (pm) */
+      el.addEventListener('input', function(){ if(c.id==='dri-rx') driMiroirs(); if(isSoutien()) checkDriAnswer(true);
         clearTimeout(test.driSave); test.driSave=setTimeout(autoSave,1000); });
-      el.addEventListener('keydown', function(e){
-        if(e.key!=='Enter') return; e.preventDefault();
-        const suiv=cs.slice(k+1).map(function(s){ return $(s.id); }).find(function(x){ return x && !x.disabled; });
-        if(suiv) suiv.focus(); else checkDriAnswer();
-      });
     });
-    setTimeout(function(){ cs.forEach(function(c){ fafGrandir($(c.id)); }); driMiroirs(); }, 0);
+    setTimeout(driMiroirs, 0);
   }
   $('driFeedback').textContent=''; $('driFeedback').className='mp-feedback';
   driBoutons();
@@ -102136,8 +102198,8 @@ function driUp(ev){
 }
 /* ---- b) la lecture de A : une coordonnée fausse rougit, rien ne compte ---- */
 function driLecMsg(id, q){
-  const A=driInter(q), el=$(id); if(!el || fafVide(el)) return null;
-  const v=fafLit(el.value), x=id==='dri-Lx', bon=x?A.x:A.y;
+  const A=driInter(q), el=$(id); if(driVide(el)) return null;
+  const v=driVal(el), x=id==='dri-Lx', bon=x?A.x:A.y;
   if(eqxEgal(v, bon)) return '';
   if(!isFinite(v)) return 'Écris un nombre : un entier, ou un décimal comme 1,5.';
   if(eqxEgal(v, x?A.y:A.x)) return 'Tu as écrit '+(x?'l’ordonnée à la place de l’abscisse':'l’abscisse à la place de l’ordonnée')+' : on écrit d’abord l’abscisse (sur l’axe horizontal), puis l’ordonnée.';
@@ -102156,7 +102218,7 @@ function driLecture(){
   if(test.locked) return;
   const q=test.questions[test.idx], st=driEtat(); if(st.cur!==2) return;
   const cx=$('dri-Lx'), cy=$('dri-Ly');
-  if(fafVide(cx) || fafVide(cy)){ driConsigne('Complète les deux coordonnées de A : l’abscisse, puis l’ordonnée.','trd-mal'); const v=fafVide(cx)?cx:cy; if(v) try{ v.focus(); }catch(e){} return; }
+  if(driVide(cx) || driVide(cy)){ driConsigne('Complète les deux coordonnées de A : l’abscisse, puis l’ordonnée.','trd-mal'); const v=fafVide(cx)?cx:cy; if(v) try{ v.focus(); }catch(e){} return; }
   const mx=driLecMsg('dri-Lx', q), my=driLecMsg('dri-Ly', q);
   if(mx || my){
     if(mx) cx.classList.add('bad'); if(my) cy.classList.add('bad');
@@ -102187,6 +102249,7 @@ function driIndiceTexte(q){
   if(cur===2) return 'A est le point où les deux droites se coupent. Le pointillé vertical descend (ou monte) de A jusqu’à l’axe des abscisses : il donne l’abscisse. Le pointillé horizontal va de A jusqu’à l’axe des ordonnées : il donne l’ordonnée. Un point au milieu de deux graduations se lit avec « ,5 ».';
   if(cur===3){
     const c=driCases(q).find(function(c){ const el=$(c.id); return !driJuste(c, el); });
+    const lu=c ? driLire($(c.id)) : null; if(lu && lu.faux) return lu.faux;
     return c ? driPourquoiCase(q, c, true) : 'Toutes tes cases sont justes : vérifie !';
   }
   return 'La question est corrigée.';
@@ -102222,17 +102285,18 @@ function checkDriAnswer(live){
     if(!isSoutien()) return;
     cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
       el.classList.remove('ok','bad');
-      if(fafVide(el)) return;
+      if(driVide(el)) return;
       el.classList.add(driJuste(c,el)?'ok':'bad');
     });
     driMiroirs();
     return;
   }
-  const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:driJuste(c,el), vide:fafVide(el)}; });
+  const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:driJuste(c,el), vide:driVide(el)}; });
   const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
   const f=subs.find(function(s){ return !s.ok && !s.vide; });
-  const pourquoi=f ? (eqxChainePourquoi(String(f.el&&f.el.value||''))||driPourquoiCase(q, f.c, false)) : '';
-  subs.forEach(function(s){ corrChoix(s.el, driSolTexte(s.c), s.ok); fafGrandir(s.el); });
+  const lu=f ? driLire(f.el) : null;
+  const pourquoi=f ? ((lu && lu.faux) || driPourquoiCase(q, f.c, false)) : '';
+  subs.forEach(function(s){ driCorr(s.el, s.c, s.ok); });
   driMiroirs();
   if(!allOk && isSoutien()){ soutienAgain('driFeedback','driActions','checkDriAnswer','driHost'); return; }
   test.locked=true; st.cur=4; clearTimeout(test.qTimer);
@@ -102246,7 +102310,7 @@ function checkDriAnswer(live){
   test.answers.push({...(ptsExo()||{}), correct:ok,
     q:'f(x) = '+driExprT(q.d[0])+' et g(x) = '+driExprT(q.d[1])+' — le point d’intersection (fractions fausses : '+nFr+' ; essais faux sur le dessin : '+dessin+' ; lectures fausses de A : '+st.lec+', qui ne comptent pas)',
     answer:subs.map(function(s){ return driSolTexte(s.c); }).join(' ; ')+' — A('+driNb(A.x)+' ; '+driNb(A.y)+')',
-    given:subs.map(function(s){ return s.vide?'?':String(s.el.value).trim(); }).join(' ; '), type:'dri'});
+    given:subs.map(function(s){ return s.vide?'?':driTexte(s.el).trim(); }).join(' ; '), type:'dri'});
   driBoutons();
   const nb=$('driNext'); if(nb) setTimeout(function(){ try{ nb.focus(); }catch(e){} },40);
 }
