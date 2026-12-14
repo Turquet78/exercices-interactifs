@@ -440,3 +440,74 @@ rougit). Captures à 1280 et 390 px : la première montrait les lignes du calcul
 en `flex` (« f ( x ) » espacé, chaque nœud de texte devenant un élément à
 écart) et les fractions étirées par le `line-height` des lignes ; corrigé. Le
 banc de la pause le déclare (`horsAtteinte`), comme le 11.8.
+
+### Les cases du calcul en champs MathLive : la division en fraction (11.16, Seconde v840)
+
+Turquet, sur une capture du 11.16 où « -3/-3=1 » s'écrivait en ligne : « mettre
+l'écriture fractionnaire pour les divisions dans les cases, l'enregistrer pour
+la création de tous les nouveaux exercices ». Les onze cases du calcul et les
+deux de la lecture de A sont devenues des champs MathLive (`driIn`) : « / » y
+empile la fraction (#fraction-numworks). `pmPlain` les rend en texte —
+« (−3)/(−3)=1 » —, que `eqxNum` ne lisait pas (une fraction entre
+parenthèses) : `driLin` est un petit évaluateur sans `eval` (nombres, x,
++ − × /, parenthèses, produit implicite « 0,5x »), `driLire` coupe la chaîne
+aux « = » et juge chaque maillon, et nomme l'égalité fausse. La correction
+d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
+« 11 tricies » pose ses réponses en LaTeX et vérifie qu'une fraction écrite
+s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
+(`docs/journal/11-aides-et-interface.md`).
+
+## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v841, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « faire un exercice 11.17 sans tracer
+de droite, juste demander de déterminer le point d'intersection de deux
+fonctions affines ; les coordonnées seront entières comme dans le 11.16 et la
+rédaction se fera dans un seul champ de saisie ; on acceptera de sauter des
+étapes et de ne pas mettre de phrase pour les étapes ou la conclusion ; on
+mettra un mode photo pour récupérer la rédaction comme en terminale ».
+
+**Le moteur** (kind `dfi`, écran `#scr-dfi`) reprend le tirage du 11.16
+(`dfiGen` : entiers ±1 à ±4, puis ±1/2 et ±3/2, puis mélangés ; b de −6 à 6) et
+exige A à coordonnées ENTIÈRES (|x| ≤ 6, |y| ≤ 12), x ≠ 0. Trois questions.
+
+**Un seul champ, ligne par ligne** : une feuille de lignes MathLive, celle du
+12.4 (Entrée au bout d'une ligne écrite en ouvre une juste dessous —
+#entree-coupe-ligne y descend la partie de droite —, Retour arrière sur une
+ligne vide la retire, la touche ⏎ du clavier à l'écran fait Entrée). Les
+lignes se rangent en LaTeX dans `test.dfiE`, relues dans le DOM avant chaque
+geste (`dfiRelire`).
+
+**Le juge** (`dfiJugeLigne`), aucune phrase exigée — « donc », « ⟺ », « on
+a » en tête sont ignorés : une chaîne d'équations en x est juste si chaque
+égalité voisine est deux nombres égaux ou une équation de solution x₀ (toute
+étape sautée passe) ; « f(x) = g(x) » et « f(x) = son expression » sont
+justes ; « f(…) = … », « g(…) = … », « y = … » calculent l'ordonnée — x₀
+entre les parenthèses, y₀ à chaque maillon ; « A(x₀ ; y₀) » conclut. Complet
+= x₀ atteint (« x = nombre », ou A) et y₀ atteint, sans ligne rouge. Une ligne
+fausse est rouge et nommée (le signe d'un terme qui change de côté, une égalité
+de calcul fausse, x₀ mal remplacé, coordonnées inversées). En entraînement, la
+correction écrit une rédaction modèle en vert sous la feuille ; en soutien,
+« Revérifier » tant qu'elle n'est pas complète. Un point par rédaction
+complète et juste. « 💡 Indice » dit la première ligne fausse, ou l'étape
+suivante.
+
+**La photo**, comme le thème 9 de la Terminale (`lnPhoto*`, recopiés en
+`dfiPhoto*`) : au doigt « 📷 Prendre la photo de ma rédaction » ouvre
+l'appareil ; sur ordinateur, #photo-telephone pose « 📱 Prendre la photo avec
+mon téléphone » à côté de la case d'image. La fonction Edge (action « photo »,
+qui reconnaît déjà `eleves_2nde`) reçoit l'énoncé, la rédaction modèle et la
+consigne de transcription ; les lignes lues après @@LIGNES@@ sont recopiées
+dans la feuille (proposées en remplacement si elle est remplie), sans
+remarque affichée ; l'élève vérifie lui-même. Le prompt PHOTO_SYS de la
+fonction se dit « de Terminale » : seule la transcription sert ici, il n'a pas
+été touché.
+
+**Exécuté.** Banc navigateur « 11 untricies » : une ligne et Entrée (la ligne
+suivante s'ouvre, le curseur dedans), une transcription de photo recopiée
+(étapes sautées, aucune phrase : parfaite), une ligne au signe faux (rouge,
+nommée, la rédaction modèle en vert), une rédaction sans ordonnée (l'indice
+et la vérification le disent). Bancs des notes, de la pause et du signe
+restreints aux 11.16 et 11.17 (avec le 11.2 pour que la pause et le signe
+aient de quoi mesurer) : verts — le 11.17 atteint une question corrigée, il
+n'a rien à déclarer. Ce qu'aucun banc ne voit : une vraie photo relue par le
+modèle (le banc pose la transcription à sa place).

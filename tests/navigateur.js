@@ -24041,6 +24041,81 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 untricies. Au 11.17 (Seconde), le point d'intersection par le
+       calcul, rédigé dans un seul champ, et la photo qui le recopie ----
+       Demande de Turquet (décembre 2026) : « sans tracer de droite, juste
+       déterminer le point d'intersection de deux fonctions affines ; la
+       rédaction dans un seul champ de saisie ; on acceptera de sauter des
+       étapes et de ne pas mettre de phrase ; un mode photo comme en
+       terminale ». Le contrôle tape une ligne et Entrée (une ligne s'ouvre),
+       recopie une transcription de photo (balise @@LIGNES@@) aux étapes
+       sautées et sans phrase — question parfaite —, puis une ligne au signe
+       faux (rouge, nommée, la rédaction modèle en vert), puis une rédaction
+       sans ordonnée (« il manque l'ordonnée »). */
+    titre('11 untricies. AU 11.17, LE POINT D\'INTERSECTION PAR LE CALCUL, RÉDIGÉ DANS UN SEUL CHAMP, ET SA PHOTO');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['intersection-calcul']);
+      if(!present){
+        ignorer('au 11.17, la rédaction se juge ligne par ligne, étapes sautées permises', 'ce niveau n\'a pas le 11.17 (Seconde)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('intersection-calcul')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const tirage = await p.evaluate(() => test.questions.map(q => ({ d: q.d, A: driInter(q) })));
+        verifier('au 11.17, chaque point d\'intersection tiré a des coordonnées entières',
+          tirage.length >= 3 && tirage.every(t => Number.isInteger(t.A.x) && Number.isInteger(t.A.y)), JSON.stringify(tirage));
+        const lx = v => String(v).replace('.', '{,}');
+        const coef = a => a === 1 ? '' : a === -1 ? '-' : lx(a);
+        const sg = b => (b < 0 ? '' : '+') + b;
+        const etat = () => p.evaluate(() => ({ lignes: document.querySelectorAll('#dfiFeuille math-field').length,
+          ok: document.querySelectorAll('#dfiFeuille math-field.ok').length, bad: document.querySelectorAll('#dfiFeuille math-field.bad').length,
+          modele: !(document.getElementById('dfiModele') || { hidden: true }).hidden, score: test.score, suite: !!document.getElementById('dfiNext'),
+          retour: (document.getElementById('dfiFeedback') || {}).textContent || '', photo: !!document.querySelector('#dfiHost input[type=file][accept^="image"]'),
+          tel: !!document.querySelector('#dfiHost .tel-photo-b'), focus: (document.activeElement || {}).id || '' }));
+        const R = {}; let souci = '';
+        try{
+          R.debut = await etat();
+          const q = tirage[0], a1 = q.d[0].h / q.d[0].L, a2 = q.d[1].h / q.d[1].L;
+          await p.evaluate(v => { const m = document.getElementById('dfi-l-0'); m.focus(); m.setValue(v); m.dispatchEvent(new Event('input', { bubbles: true })); }, coef(a1) + 'x' + sg(q.d[0].b) + '=' + coef(a2) + 'x' + sg(q.d[1].b));
+          await p.waitForTimeout(150); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+          R.entree = await etat();
+          /* la photo : la transcription rendue par le modèle, recopiée dans les lignes — étapes sautées, aucune phrase */
+          R.photoLignes = await p.evaluate(a => { const L = dfiPhotoSeparer('Ta rédaction est juste.\n@@LIGNES@@\n' + a.l1 + '\nx=' + a.x + '\nf(' + a.x + ')=' + a.y + '\n'); dfiPhotoPoser(L); return L; },
+            { l1: coef(a1) + 'x' + sg(q.d[0].b) + '=' + coef(a2) + 'x' + sg(q.d[1].b), x: q.A.x, y: q.A.y });
+          await p.waitForTimeout(400);
+          await p.click('#dfiOk'); await p.waitForTimeout(300);
+          R.q1 = await etat();
+          await p.click('#dfiNext'); await p.waitForTimeout(400);
+          const q2 = tirage[1], b1 = q2.d[0].b, b2 = q2.d[1].b, c1 = q2.d[0].h / q2.d[0].L, c2 = q2.d[1].h / q2.d[1].L;
+          /* le nombre de gauche passé à droite SANS changer de signe */
+          await p.evaluate(L => dfiPhotoPoser(L), [coef(c1) + 'x' + sg(b1) + '=' + coef(c2) + 'x' + sg(b2), lx(c1 - c2) + 'x=' + lx(b2 + b1)]);
+          await p.waitForTimeout(300);
+          await p.click('#dfiOk'); await p.waitForTimeout(300);
+          R.q2 = await etat();
+          await p.click('#dfiNext'); await p.waitForTimeout(400);
+          const q3 = tirage[2];
+          await p.evaluate(L => dfiPhotoPoser(L), ['x=' + q3.A.x]);
+          await p.waitForTimeout(300);
+          await p.click('#dfiIndBtn'); await p.waitForTimeout(150);
+          R.ind3 = await p.evaluate(() => (document.getElementById('dfiIndice') || {}).textContent || '');
+          await p.click('#dfiOk'); await p.waitForTimeout(300);
+          R.q3 = await etat();
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 11.17, l\'écran s\'ouvre sur une seule ligne de rédaction, avec la photo (case d\'image et bouton du téléphone)', R.debut && R.debut.lignes === 1 && R.debut.photo && R.debut.tel, dit);
+        verifier('au 11.17, Entrée au bout d\'une ligne écrite ouvre la ligne suivante, curseur dedans', R.entree && R.entree.lignes === 2 && R.entree.focus === 'dfi-l-1', dit);
+        verifier('au 11.17, la transcription d\'une photo se recopie dans la feuille, une ligne par étape', R.photoLignes && R.photoLignes.length === 3, dit);
+        verifier('au 11.17, des étapes sautées et aucune phrase : la rédaction juste est parfaite', R.q1 && R.q1.score === 1 && R.q1.ok === 3 && R.q1.bad === 0 && R.q1.suite && !R.q1.modele, dit);
+        verifier('au 11.17, un terme passé de l\'autre côté sans changer de signe rougit, le dit, et la rédaction modèle s\'écrit en vert', R.q2 && R.q2.bad === 1 && /change de signe/.test(R.q2.retour) && R.q2.modele && R.q2.score === 1, dit);
+        verifier('au 11.17, une rédaction sans ordonnée : l\'indice puis la vérification disent qu\'il manque l\'ordonnée', /ordonnée/.test(R.ind3 || '') && R.q3 && /manque l’ordonnée/.test(R.q3.retour) && R.q3.score === 1, dit);
+        verifier('le 11.17 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 quinvicies. Au 9.7 (Première), les coordonnées de A et B d'abord ----
        Demande de Turquet (décembre 2026) : « demander d'abord de trouver les
        coordonnées des points A et B en écrivant A( … ; … ) et B( … ; … ) ;
