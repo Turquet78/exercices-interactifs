@@ -2240,6 +2240,7 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-t-r{color:#d0021b;font-weight:800;border-bottom:2px solid #d0021b;cursor:pointer}
 .dmcp-t-r sup{font-size:.68em;margin-left:1px}
 .dmcp-t-o{color:#c25e00;font-weight:700;border-bottom:2px dashed #f08a00}
+.dmcp-t-r,.dmcp-t-o{display:inline-block;line-height:1.25}
 .dmcp-doc-com{margin:1px 0 4px 26px;font-size:.88rem;color:#a0001a}
 .dmcp-doc-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .dmcp-docvu{margin:10px 0 0;font-weight:700;color:#1F3864}
@@ -5814,7 +5815,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=646;
+const APP_VERSION=648;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8200,10 +8201,16 @@ function dmCorrigeQ(scr){
      et l'élève lisait « 0 » et un reproche qui ne le concernait pas (DM n°15,
      décembre 2026). Là où la correction est écrite, la feuille d'essai et sa
      remarque partent ; une feuille jugée juste reste. */
-  c.querySelectorAll('.lnw-cor').forEach(function(k){
+  /* ET TOUTE FEUILLE RÉDIGÉE (décembre 2026, DM n°15 encore : la loi
+     binomiale rédigée, les arbres construits) : sa feuille porte un id, sa
+     remarque le même suivi de « -rem » (.lbi-rem), sa correction .lbr-cor —
+     la remarque part, et la feuille qu'elle commente. */
+  c.querySelectorAll('.lnw-cor,.lbr-cor').forEach(function(k){
     let p=k.previousElementSibling;
-    if(p && p.classList.contains('lnw-rem')){ const q=p.previousElementSibling; p.remove(); p=q; }
-    if(p && p.classList.contains('lnw-sheet')) p.remove();
+    if(p && (p.classList.contains('lnw-rem') || p.classList.contains('lbi-rem'))){
+      const base=(p.id||'').replace(/-rem$/,''), q=p.previousElementSibling; p.remove();
+      if(q && ((base && base!==p.id && q.id===base) || q.classList.contains('lnw-sheet'))) q.remove();
+    } else if(p && p.classList.contains('lnw-sheet')) p.remove();
   });
   /* une copie d'essai n'est pas une copie : rien n'y est rouge, et ce que la
      page avait trouvé juste se lit comme la correction */
@@ -8371,12 +8378,12 @@ function dmcpHTML(){
     +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire et un <b>indice</b> pour la corriger ; si une question n’est pas finie, un indice pour la continuer'
     +(dv?' ; elle te donne aussi les <b>points de chaque photo</b> et une <b>note globale sur 20</b>.':'.')
     +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
-    +'<p class="note" style="margin:6px 0 0">Après la relecture, tu peux <b>télécharger tes réponses en fichier .odt</b>, les <b>corriger</b> dans un traitement de texte (LibreOffice, Word, Google Docs…), puis <b>déposer ton fichier corrigé</b> ici pour une nouvelle relecture'+(dv?' et une nouvelle note':'')+'.</p>'
+    +'<p class="note" style="margin:6px 0 0">Après la relecture, tu peux <b>télécharger tes réponses en fichier Word</b> (les formules dans l’éditeur d’équations) ou en PDF, les <b>corriger</b> dans Word, LibreOffice ou Google Docs, puis <b>déposer ton fichier corrigé</b> ici pour une nouvelle relecture'+(dv?' et une nouvelle note':'')+'.</p>'
     +'<div class="dmcp-boutons">'
     +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
     +'<button type="button" class="btn btn-ghost" id="dmcpChoisir" onclick="dmcpChoisir()">📎 Ajouter une photo, une image ou un PDF</button>'
-    +'<input type="file" id="dmcpOdt" accept=".odt,'+DMCP_ODT_MIME+'" hidden tabindex="-1" aria-label="mon document corrigé (.odt)" onchange="dmcpOdtDeposer(this)">'
-    +'<button type="button" class="btn btn-ghost" id="dmcpOdtChoisir" onclick="dmcpOdtChoisir()">📄 Déposer mon document corrigé (.odt)</button>'
+    +'<input type="file" id="dmcpDocFichier" accept=".docx,.odt,'+DMCP_DOCX_MIME+','+DMCP_ODT_MIME+'" hidden tabindex="-1" aria-label="mon document corrigé (Word)" onchange="dmcpDocDeposer(this)">'
+    +'<button type="button" class="btn btn-ghost" id="dmcpDocChoisir" onclick="dmcpDocChoisir()">📄 Déposer mon document corrigé (Word)</button>'
     +'</div>'
     +'<div class="dmcp-vignettes" id="dmcpVignettes"></div>'
     +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
@@ -8441,8 +8448,8 @@ function dmcpPoser(){
     dmcpRes=v.res||null; dmcpNotes=Array.isArray(v.notes)?v.notes:[];
     dmcpVignettes(); dmcpHistoire();
     if(dmcpPages.length) dmcpDire('Ta copie de la dernière fois : '+dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+'. Ajoute ou retire des pages, puis redemande la relecture.','');
-    if(dmcpRes && dmcpRes.d && (dmcpRes.ids===dmcpIds() || dmcpRes.ids==='odt')){
-      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, dmcpRes.ids==='odt'?[]:dmcpPages);
+    if(dmcpRes && dmcpRes.d && (dmcpRes.ids===dmcpIds() || dmcpRes.ids==='doc' || dmcpRes.ids==='odt')){
+      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, (dmcpRes.ids==='doc'||dmcpRes.ids==='odt')?[]:dmcpPages);
     }
   }).catch(function(){});
 }
@@ -8641,8 +8648,8 @@ async function dmcpRelire(doc){
     /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
     if(d && /définition/.test(String(d.error||''))){ dmcpDire('La relecture des copies n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
-    /* une fonction Edge d'avant le document .odt n'en a rien lu : elle répond sur les pages vides */
-    if(doc && d.document!==true){ dmcpDire('La relecture d’un document .odt n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
+    /* une fonction Edge d'avant le document corrigé n'en a rien lu : elle répond sur les pages vides */
+    if(doc && d.document!==true){ dmcpDire('La relecture d’un document corrigé n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     dmcpDire('','');
     if(doc) d.doc=true;
     if(bareme){
@@ -8650,7 +8657,7 @@ async function dmcpRelire(doc){
       d.noteSur20=n?n.note:null; d.photos=n?n.photos:null;
       if(n){ dmcpNotes.push({note:n.note, quand:new Date().toISOString()}); dmcpHistoire(); }
     }
-    dmcpRes={d:d, ids:doc?'odt':dmcpIds(pages)};
+    dmcpRes={d:d, ids:doc?'doc':dmcpIds(pages)};
     dmcpSauver();
     if(res) res.innerHTML=dmcpResultatHTML(d, pages);
   }catch(e){ dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
@@ -8668,7 +8675,7 @@ function dmcpResultatHTML(d, pages){
   /* LES POINTS DE CHAQUE PHOTO, PUIS LA NOTE GLOBALE (Turquet, décembre
      2026 : « donner le nombre de points de la photo et la note globale ») —
      sur 20, calculés par la page (dmtNoteSur20) */
-  if(d.doc) h+='<p class="dmcp-docvu">📄 Relecture de ton <b>document corrigé</b> (.odt).</p>';
+  if(d.doc) h+='<p class="dmcp-docvu">📄 Relecture de ton <b>document corrigé</b>.</p>';
   if(d.noteSur20!=null && Array.isArray(d.photos)){
     h+='<div class="dmcp-note">'+(d.doc?'':'<ul class="dmcp-photos">'+d.photos.map(function(v, k){ return '<li>Photo '+(k+1)+' : <b>'+fmtNote(v)+' point'+(v>=2?'s':'')+'</b></li>'; }).join('')+'</ul>')
       +'<div class="dmcp-note-v">Note globale : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
@@ -8728,11 +8735,20 @@ function dmcpResultatHTML(d, pages){
    [[Ok]] et [[/Ok]] — le numéro de la remarque, renuméroté par la fonction
    comme la liste rendue. Le texte s'échappe d'abord ; seules les paires bien
    formées deviennent des couleurs. Le document s'ouvre aussi en PDF. */
+/* les formules (LaTeX entre \( \), ou laissées en clair) s'affichent comme
+   au soutien (conseilHTML) : le document à l'écran, et son PDF, les montrent
+   empilées */
 function dmcpDocLigne(t){
-  return esc(t)
-    .replace(/\[\[O(\d+)\]\]([\s\S]*?)\[\[\/O\1\]\]/g, '<span class="dmcp-t-o" data-dmcp-n="$1">$2</span>')
-    .replace(/\[\[R(\d+)\]\]([\s\S]*?)\[\[\/R\1\]\]/g, '<span class="dmcp-t-r" data-dmcp-n="$1" onclick="dmcpMontrer($1)">$2<sup>$1</sup></span>')
-    .replace(/\[\[\/?[RO]\d+\]\]/g, '');
+  t=dmcpTagsHorsMaths(String(t));
+  const rendre=function(x){ x=x.replace(/\[\[\/?[RO]\d+\]\]/g,''); return x ? conseilHTML(x) : ''; };
+  let out='', last=0, m; const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/g;
+  while((m=re.exec(t))){
+    out+=rendre(t.slice(last,m.index));
+    out+=m[1]==='R' ? '<span class="dmcp-t-r" data-dmcp-n="'+m[2]+'" onclick="dmcpMontrer('+m[2]+')">'+rendre(m[3])+'<sup>'+m[2]+'</sup></span>'
+      : '<span class="dmcp-t-o" data-dmcp-n="'+m[2]+'">'+rendre(m[3])+'</span>';
+    last=re.lastIndex;
+  }
+  return out+rendre(t.slice(last));
 }
 function dmcpDocHTML(d, R){
   const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
@@ -8751,8 +8767,8 @@ function dmcpDocHTML(d, R){
   });
   return '<div class="dmcp-doc" id="dmcpDoc"><h5>📝 Tes réponses, recopiées et relues</h5><div class="dmcp-doc-corps">'+corps+'</div>'
     +'<div class="dmcp-doc-boutons"><button class="btn btn-ghost" id="dmcpDocPdfBtn" onclick="dmcpDocPdf()">📄 Ouvrir ce document en PDF</button>'
-    +'<button class="btn btn-primary" id="dmcpOdtBtn" onclick="dmcpOdtTelecharger()">📝 Télécharger ce document à corriger (.odt)</button></div>'
-    +'<p class="note" style="margin:6px 0 0">Corrige tes réponses dans le fichier .odt (LibreOffice, Word, Google Docs…), enregistre-le, puis dépose-le avec « 📄 Déposer mon document corrigé (.odt) » : l’IA le relit et '+((dmeCtx&&dmeCtx.devoir)?'te propose une nouvelle note.':'te montre ce qui reste à revoir.')+'</p></div>';
+    +'<button class="btn btn-primary" id="dmcpDocxBtn" onclick="dmcpDocxTelecharger()">📝 Télécharger ce document à corriger (Word)</button></div>'
+    +'<p class="note" style="margin:6px 0 0">Corrige tes réponses dans le fichier Word (Word, LibreOffice, Google Docs… ; les formules sont des équations : clique dessus pour les modifier), enregistre-le au format .docx, puis dépose-le avec « 📄 Déposer mon document corrigé (Word) » : l’IA le relit et '+((dmeCtx&&dmeCtx.devoir)?'te propose une nouvelle note.':'te montre ce qui reste à revoir.')+'</p></div>';
 }
 async function dmcpDocPdf(){
   const i=dmePdfInfo, c=document.querySelector('#dmcpDoc .dmcp-doc-corps'); if(!i || !c) return;
@@ -8769,30 +8785,29 @@ async function dmcpDocPdf(){
     const b2=$('dmcpDocPdfBtn'); if(b2){ b2.disabled=false; b2.textContent='📄 Ouvrir ce document en PDF'; }
   }
 }
-/* LE DOCUMENT À CORRIGER, EN .ODT (Turquet, décembre 2026 : « je préfère
-   que les documents de l'élève qui sont analysés dans un devoir maison papier
-   soient mis au format odt pour que l'élève puisse corriger les erreurs ; il
-   faudrait que l'élève puisse déposer son fichier corrigé pour être
-   réévalué »). Le document recopié (d.copie) devient un fichier OpenDocument
-   que LibreOffice, Word et Google Docs ouvrent : un titre par réponse
-   (« Exercice k — Question n »), ses lignes, l'erreur en rouge et ses
-   conséquences en orange (styles de caractère « Erreur », « Conséquence »),
-   et sous la ligne fautive le commentaire et l'indice (style de paragraphe
-   « Commentaire IA »). Le fichier se fabrique dans la page, sans bibliothèque :
-   une archive ZIP sans compression (dmcpZip), le « mimetype » en tête comme
-   l'exige le format.
+/* LE DOCUMENT À CORRIGER, EN WORD AVEC L'ÉDITEUR D'ÉQUATIONS (Turquet,
+   décembre 2026 : d'abord « je préfère que les documents de l'élève qui sont
+   analysés dans un devoir maison papier soient mis au format odt pour que
+   l'élève puisse corriger les erreurs ; il faudrait que l'élève puisse
+   déposer son fichier corrigé pour être réévalué », puis, sur la question
+   des écritures mathématiques : « mettre au format word avec l'éditeur
+   d'équation et en pdf »). Le document recopié (d.copie) — ses formules en
+   LaTeX entre \( \) — devient un fichier Word (.docx) que Word, LibreOffice
+   et Google Docs ouvrent : chaque formule est une équation de l'éditeur
+   d'équations (OMML, dmcpOmml), que l'élève modifie comme dans Word. Un titre
+   par réponse (style « Titre question »), ses lignes, l'erreur en rouge
+   soulignée et son numéro (style « Erreur num »), les conséquences en orange,
+   le commentaire et l'indice sous la ligne (style « Commentaire IA »), les
+   consignes au style « Consigne IA ». Le fichier se fabrique dans la page,
+   sans bibliothèque (une archive ZIP sans compression, dmcpZip).
    Le fichier corrigé revient par « Déposer mon document corrigé » : la page
-   en relit le texte (dmcpOdtTexte — le content.xml, décompressé par
-   DecompressionStream quand le traitement de texte l'a compressé), sans les
-   paragraphes « Commentaire IA » ni « Consigne IA » : les remarques de la
-   relecture précédente ne repartent pas comme si l'élève les avait écrites.
-   Un traitement de texte renomme les styles posés sur un paragraphe (P1,
-   P2…) mais garde leur parent : la page remonte la chaîne. Le texte part à la
-   même relecture (action « copie », champ « document », sans pages) ; la
-   note sur 20 se calcule comme pour les photos, le document comptant pour une
-   page. Rien n'est rangé en base : le fichier reste chez l'élève. */
+   relit word/document.xml (dmcpDocxTexte), chaque équation rendue en LaTeX
+   (dmcpOmmlTex), sans les paragraphes « Commentaire IA » ni « Consigne IA »
+   ni le numéro de l'erreur. Un .odt (le format d'avant) se relit encore.
+   Le texte part à la même relecture (action « copie », champ « document »). */
 const DMCP_ODT_MIME='application/vnd.oasis.opendocument.text';
-const DMCP_ODT_TXT_MAX=30000;
+const DMCP_DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const DMCP_DOC_TXT_MAX=30000;
 let dmcpCrcT=null;
 function dmcpCrc32(u){
   if(!dmcpCrcT){ dmcpCrcT=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); dmcpCrcT[n]=c>>>0; } }
@@ -8830,7 +8845,7 @@ async function dmcpDezip(buf, voulu){
   const u=new Uint8Array(buf), v=new DataView(u.buffer, u.byteOffset, u.byteLength);
   let e=-1;
   for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--){ if(v.getUint32(i,true)===0x06054b50){ e=i; break; } }
-  if(e<0) throw new Error('ce fichier n’est pas un document .odt');
+  if(e<0) throw new Error('ce fichier n’est pas un document Word');
   const n=v.getUint16(e+10,true); let p=v.getUint32(e+16,true);
   const dec=new TextDecoder();
   for(let k=0;k<n && p+46<=u.length;k++){
@@ -8849,86 +8864,274 @@ async function dmcpDezip(buf, voulu){
 }
 function dmcpXml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 /* du texte en ODF : les espaces répétées et les tabulations s'écrivent */
-function dmcpOdtTexte1(t){
-  return dmcpXml(t).replace(/\t/g,'<text:tab/>').replace(/ {2,}/g,function(m){ return ' <text:s text:c="'+(m.length-1)+'"/>'; });
-}
-/* une ligne recopiée : [[Rk]]…[[/Rk]] en rouge, [[Ok]]…[[/Ok]] en orange */
-function dmcpOdtLigne(t){
-  let out='', reste=String(t);
-  const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/;
-  for(;;){
-    const m=reste.match(re);
-    if(!m){ out+=dmcpOdtTexte1(reste.replace(/\[\[\/?[RO]\d+\]\]/g,'')); break; }
-    out+=dmcpOdtTexte1(reste.slice(0,m.index).replace(/\[\[\/?[RO]\d+\]\]/g,''));
-    const dedans=dmcpOdtTexte1(m[3].replace(/\[\[\/?[RO]\d+\]\]/g,''));
-    out+=m[1]==='R' ? '<text:span text:style-name="Erreur">'+dedans+'</text:span><text:span text:style-name="Erreur_5f_num">'+m[2]+'</text:span>'
-                    : '<text:span text:style-name="Cons_e9_quence">'+dedans+'</text:span>';
-    reste=reste.slice(m.index+m[0].length);
-  }
+/* les morceaux d'un texte : du texte, et des formules en LaTeX — les \( \)
+   écrits par l'IA, et les écritures en clair qu'elle aurait laissées
+   (iaMathAuto, comme pour l'affichage) */
+function dmcpMorceaux(t){
+  const maths=[];
+  const brut=latexRepare(iaDollars(String(t==null?'':t)),false).replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,function(m,a,b){
+    maths.push(fracAuto(latexRepare(a!=null?a:b,true))); return ''+(maths.length-1)+''; });
+  const x=iaMathAuto(brut,maths), out=[];
+  let last=0, m; const re=/(\d+)/g;
+  while((m=re.exec(x))){ if(m.index>last) out.push({txt:x.slice(last,m.index)}); out.push({tex:maths[+m[1]]||''}); last=re.lastIndex; }
+  if(last<x.length) out.push({txt:x.slice(last)});
   return out;
 }
-const DMCP_ODT_NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
-function dmcpOdtStyles(){
-  const p=function(nom, aff, para, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="paragraph" style:parent-style-name="Standard">'
-    +'<\x73tyle:paragraph-properties '+para+'/><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
-  const t=function(nom, aff, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="text"><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles '+DMCP_ODT_NS+' office:version="1.2"><office:styles>'
-    +'<\x73tyle:default-style style:family="paragraph"><\x73tyle:text-properties style:font-name="Liberation Sans" fo:font-family="\'Liberation Sans\', Arial, sans-serif" fo:font-size="12pt" fo:language="fr" fo:country="FR"/></\x73tyle:default-style>'
-    +'<\x73tyle:style style:name="Standard" style:family="paragraph" style:class="text"><\x73tyle:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.12cm"/></\x73tyle:style>'
-    +p('Titre_5f_question','Titre question','fo:margin-top="0.5cm" fo:margin-bottom="0.15cm" fo:keep-with-next="always"','fo:font-size="13pt" fo:font-weight="bold" fo:color="#1f3864"')
-    +p('Commentaire_5f_IA','Commentaire IA','fo:margin-left="0.8cm" fo:margin-bottom="0.15cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#a0001a"')
-    +p('Consigne_5f_IA','Consigne IA','fo:margin-bottom="0.2cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#555555"')
-    +t('Erreur','Erreur','fo:color="#d0021b" fo:font-weight="bold" style:text-underline-style="solid" style:text-underline-width="bold" style:text-underline-color="#d0021b"')
-    +t('Erreur_5f_num','Erreur num','fo:color="#d0021b" fo:font-weight="bold" style:text-position="super 58%"')
-    +t('Cons_e9_quence','Conséquence','fo:color="#c25e00" fo:font-weight="bold" style:text-underline-style="dash" style:text-underline-color="#f08a00"')
-    +'</office:styles></office:document-styles>';
+/* une balise posée DANS une formule (malgré la consigne) coupe la formule */
+function dmcpTagsHorsMaths(t){
+  return String(t).replace(/\\\(([\s\S]+?)\\\)/g,function(m,a){
+    return /\[\[\/?[RO]\d+\]\]/.test(a) ? ('\\('+a.replace(/\[\[\/?[RO]\d+\]\]/g,function(g){ return '\\)'+g+'\\('; })+'\\)').replace(/\\\(\s*\\\)/g,'') : m;
+  });
 }
-/* le document relu → le fichier .odt (Uint8Array) */
-function dmcpOdtFabriquer(d){
+/* LaTeX → équation de Word (OMML). Un sous-ensemble : fractions, puissances
+   et indices, racines, fonctions, symboles ; une commande inconnue s'écrit
+   telle quelle, sans rien casser. */
+const DMCP_SYMB={times:'×',cdot:'·',div:'÷',pm:'±',leq:'≤',le:'≤',leqslant:'≤',geq:'≥',ge:'≥',geqslant:'≥',neq:'≠',ne:'≠',approx:'≈',
+  infty:'∞',Leftrightarrow:'⟺',iff:'⟺',Rightarrow:'⟹',implies:'⟹',to:'→',rightarrow:'→',in:'∈',notin:'∉',cup:'∪',cap:'∩',
+  pi:'π',alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',lambda:'λ',mu:'μ',sigma:'σ',theta:'θ',varepsilon:'ε',epsilon:'ε',ell:'ℓ',
+  ldots:'…',dots:'…',cdots:'⋯',emptyset:'∅',varnothing:'∅',forall:'∀',exists:'∃',subset:'⊂',nearrow:'↗',searrow:'↘',
+  lbrace:'{',rbrace:'}',lvert:'|',rvert:'|',vert:'|',mid:'|',prime:'′',circ:'∘',degree:'°'};
+const DMCP_ENS={R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'};
+const DMCP_FONC=['ln','log','exp','sin','cos','tan','lim','max','min','det'];
+function dmcpOmml(tex, couleur){
+  const s=String(tex); let i=0;
+  const rpr='<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>'+(couleur?'<w:b/><w:color w:val="'+couleur+'"/>':'')+'</w:rPr>';
+  const run=function(t, droit){ return t ? '<m:r>'+(droit?'<m:rPr><m:sty m:val="p"/></m:rPr>':'')+rpr+'<m:t xml:space="preserve">'+dmcpXml(t)+'</m:t></m:r>' : ''; };
+  const blancs=function(){ while(i<s.length && /\s/.test(s[i])) i++; };
+  const brut=function(){ blancs(); if(s[i]!=='{') return s[i++]||''; let p=1, a=++i; while(i<s.length && p){ if(s[i]==='{') p++; else if(s[i]==='}') p--; i++; } return s.slice(a, i-1); };
+  const groupe=function(){ blancs(); if(s[i]==='{'){ i++; const g=suite('}'); i++; return g; } const items=[]; atome(items); return items.join(''); };
+  const atome=function(items){
+    const c=s[i];
+    if(c==='{'){ i++; items.push(suite('}')); i++; return; }
+    if(c==='^' || c==='_'){
+      i++; const a1=groupe(); let a2=null, k2=null; blancs();
+      if((s[i]==='^' || s[i]==='_') && s[i]!==c){ k2=s[i]; i++; a2=groupe(); }
+      const base=items.length ? items.pop() : run('​');
+      const sup=c==='^'?a1:a2, sub=c==='_'?a1:a2;
+      if(sup!=null && sub!=null) items.push('<m:sSubSup><m:e>'+base+'</m:e><m:sub>'+sub+'</m:sub><m:sup>'+sup+'</m:sup></m:sSubSup>');
+      else if(sup!=null) items.push('<m:sSup><m:e>'+base+'</m:e><m:sup>'+sup+'</m:sup></m:sSup>');
+      else items.push('<m:sSub><m:e>'+base+'</m:e><m:sub>'+sub+'</m:sub></m:sSub>');
+      return;
+    }
+    if(c==='\\'){
+      i++; let nom='';
+      if(/[A-Za-z]/.test(s[i]||'')){ while(i<s.length && /[A-Za-z]/.test(s[i])) nom+=s[i++]; } else nom=s[i++]||'';
+      if(nom==='frac' || nom==='dfrac' || nom==='tfrac'){ const a=groupe(), b=groupe(); items.push('<m:f><m:num>'+a+'</m:num><m:den>'+b+'</m:den></m:f>'); return; }
+      if(nom==='sqrt'){ blancs(); let d=''; if(s[i]==='['){ const f=s.indexOf(']',i); d=suiteDe(s.slice(i+1,f<0?s.length:f)); i=f<0?s.length:f+1; }
+        const a=groupe(); items.push('<m:rad>'+(d?'<m:deg>'+d+'</m:deg>':'<m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/>')+'<m:e>'+a+'</m:e></m:rad>'); return; }
+      if(nom==='text' || nom==='textrm' || nom==='mathrm' || nom==='operatorname' || nom==='textbf' || nom==='mbox'){ items.push(run(brut(), true)); return; }
+      if(nom==='mathbb'){ const a=brut(); items.push(run(DMCP_ENS[a]||a)); return; }
+      if(nom==='vec' || nom==='overrightarrow'){ const a=groupe(); items.push('<m:acc><m:accPr><m:chr m:val="⃗"/></m:accPr><m:e>'+a+'</m:e></m:acc>'); return; }
+      if(nom==='overline' || nom==='bar'){ const a=groupe(); items.push('<m:bar><m:barPr><m:pos m:val="top"/></m:barPr><m:e>'+a+'</m:e></m:bar>'); return; }
+      if(nom==='left' || nom==='right' || nom==='big' || nom==='Big' || nom==='bigl' || nom==='bigr'){ blancs(); let d=s[i++]||''; if(d==='\\'){ let n2=''; while(i<s.length && /[A-Za-z{}|]/.test(s[i]) && n2.length<8){ n2+=s[i++]; if(!/[A-Za-z]/.test(n2)) break; } d=DMCP_SYMB[n2]||n2; } if(d!=='.') items.push(run(d)); return; }
+      if(DMCP_FONC.indexOf(nom)>=0){ items.push(run(nom, true)); return; }
+      if(DMCP_SYMB[nom]){ items.push(run(DMCP_SYMB[nom])); return; }
+      if(nom===',' || nom===';' || nom===':' || nom==='quad' || nom==='qquad' || nom===' '){ items.push(run(' ')); return; }
+      if(nom==='!' ) return;
+      if('{}%&$#_'.indexOf(nom)>=0){ items.push(run(nom)); return; }
+      items.push(run(nom, true)); return;
+    }
+    if(/\s/.test(c)){ i++; return; }
+    if(c==='~'){ i++; items.push(run(' ')); return; }
+    if(/[0-9]/.test(c)){ let n='';
+      for(;;){
+        if(i<s.length && /[0-9]/.test(s[i])) n+=s[i++];
+        else if((s[i]===',' || s[i]==='.') && /[0-9]/.test(s[i+1]||'')) n+=s[i++];
+        else if(s.slice(i,i+3)==='{,}' && /[0-9]/.test(s[i+3]||'')){ n+=','; i+=3; }
+        else break;
+      }
+      items.push(run(n)); return; }
+    i++; items.push(run(c==='-'?'−':c==='*'?'×':c==="'"?'′':c));
+  };
+  const suite=function(fin){ const items=[]; while(i<s.length && s[i]!==fin) atome(items); return items.join(''); };
+  const suiteDe=function(t){ const sv=s, iv=i; return dmcpOmml(t, couleur).replace(/^<m:oMath>|<\/m:oMath>$/g,''); };
+  return '<m:oMath>'+suite(null)+'</m:oMath>';
+}
+/* du texte en runs Word (couleur et soulignement d'une marque) */
+function dmcpRunTxt(t, marque){
+  if(!t) return '';
+  const rpr=marque==='R' ? '<w:rPr><w:b/><w:color w:val="D0021B"/><w:u w:val="single" w:color="D0021B"/></w:rPr>'
+    : marque==='O' ? '<w:rPr><w:b/><w:color w:val="C25E00"/><w:u w:val="dash" w:color="F08A00"/></w:rPr>' : '';
+  return String(t).split('\t').map(function(x){ return x ? '<w:r>'+rpr+'<w:t xml:space="preserve">'+dmcpXml(x)+'</w:t></w:r>' : ''; }).join('<w:r><w:tab/></w:r>');
+}
+/* des morceaux marqués → runs Word ; les formules qui se suivent (séparées
+   seulement par des blancs) forment UNE équation, chaque morceau à sa
+   couleur : « 4x = » puis l'erreur « −9 » ne se coupent pas en deux équations
+   (LibreOffice dessine « ¿ » après un « = » qui finit une équation) ; le
+   numéro de l'erreur suit l'équation */
+function dmcpRunsPieces(P){
+  let out='', grp=[], nums=[];
+  const vider=function(){
+    if(grp.length) out+='<m:oMath>'+grp.join('')+'</m:oMath>';
+    nums.forEach(function(n){ out+='<w:r><w:rPr><w:rStyle w:val="ErreurNum"/></w:rPr><w:t>'+n+'</w:t></w:r>'; });
+    grp=[]; nums=[];
+  };
+  P.forEach(function(p, k){
+    if(p.tex!=null){ grp.push(dmcpOmml(p.tex, p.marque==='R'?'D0021B':p.marque==='O'?'C25E00':'').replace(/^<m:oMath>|<\/m:oMath>$/g,'')); if(p.num) nums.push(p.num); return; }
+    if(p.num && !p.txt){ if(grp.length) nums.push(p.num); else out+='<w:r><w:rPr><w:rStyle w:val="ErreurNum"/></w:rPr><w:t>'+p.num+'</w:t></w:r>'; return; }
+    if(grp.length && /^\s*$/.test(p.txt) && P.slice(k+1).some(function(q){ return q.tex!=null || !/^\s*$/.test(q.txt||''); }) && (P[k+1]||{}).tex!=null) return;
+    vider(); out+=dmcpRunTxt(p.txt, p.marque);
+    if(p.num) out+='<w:r><w:rPr><w:rStyle w:val="ErreurNum"/></w:rPr><w:t>'+p.num+'</w:t></w:r>';
+  });
+  vider();
+  return out;
+}
+function dmcpRunsMorceaux(t, marque){
+  return dmcpRunsPieces(dmcpMorceaux(t).map(function(m){ return {tex:m.tex, txt:m.txt, marque:marque}; }));
+}
+/* une ligne recopiée : [[Rk]]…[[/Rk]] en rouge (et son numéro), [[Ok]]…[[/Ok]] en orange */
+function dmcpDocxLigne(t){
+  t=dmcpTagsHorsMaths(t);
+  const P=[]; let last=0, m; const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/g;
+  const net=function(x){ return x.replace(/\[\[\/?[RO]\d+\]\]/g,''); };
+  const ajout=function(x, marque){ dmcpMorceaux(net(x)).forEach(function(q){ P.push({tex:q.tex, txt:q.txt, marque:marque}); }); };
+  while((m=re.exec(t))){
+    ajout(t.slice(last,m.index),'');
+    const avant=P.length; ajout(m[3], m[1]);
+    if(m[1]==='R'){ if(P.length>avant) P[P.length-1].num=m[2]; else P.push({txt:'', num:m[2]}); }
+    last=re.lastIndex;
+  }
+  ajout(t.slice(last),'');
+  return dmcpRunsPieces(P);
+}
+const DMCP_W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+function dmcpDocxStyles(){
+  const p=function(id, nom, ppr, rpr){ return '<w:style w:type="paragraph" w:customStyle="1" w:styleId="'+id+'"><w:name w:val="'+nom+'"/><w:basedOn w:val="Normal"/><w:pPr>'+ppr+'</w:pPr><w:rPr>'+rpr+'</w:rPr></w:style>'; };
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles '+DMCP_W+'>'
+    +'<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+    +'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
+    +p('TitreQuestion','Titre question','<w:keepNext/><w:spacing w:before="280" w:after="80"/>','<w:b/><w:color w:val="1F3864"/><w:sz w:val="26"/>')
+    +p('CommentaireIA','Commentaire IA','<w:ind w:left="454"/><w:spacing w:after="100"/>','<w:i/><w:color w:val="A0001A"/><w:sz w:val="20"/>')
+    +p('ConsigneIA','Consigne IA','<w:spacing w:after="120"/>','<w:i/><w:color w:val="555555"/><w:sz w:val="20"/>')
+    +'<w:style w:type="character" w:customStyle="1" w:styleId="ErreurNum"><w:name w:val="Erreur num"/><w:rPr><w:b/><w:color w:val="D0021B"/><w:vertAlign w:val="superscript"/></w:rPr></w:style>'
+    +'</w:styles>';
+}
+/* le document relu → le fichier .docx (Uint8Array) */
+function dmcpDocxFabriquer(d){
   const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
   const R=(d.remarques||[]).filter(function(m){ return m && m.commentaire && m.type!=='oubli'; });
   const i=dmePdfInfo||{};
-  const cons=function(t){ return '<text:p text:style-name="Consigne_5f_IA">'+dmcpOdtTexte1(t)+'</text:p>'; };
-  let b=cons('Mes réponses à corriger'+(i.titre?' — '+i.titre:'')+(i.prenom?' — '+i.prenom:''))
-    +cons('Corrige tes réponses directement dans ce document : remplace ce qui est en rouge (l’erreur) et en orange (ce qu’elle a entraîné), ajoute ce qui manque. Garde les titres « Exercice … — Question … ». Les lignes en italique (remarques de l’IA, consignes) ne sont pas relues : tu peux les laisser ou les effacer. Enregistre au format .odt, puis dépose le fichier sur le site.');
+  const par=function(style, runs){ return '<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+runs+'</w:p>'; };
+  let b=par('ConsigneIA', dmcpRunTxt('Mes réponses à corriger'+(i.titre?' — '+i.titre:'')+(i.prenom?' — '+i.prenom:'')))
+    +par('ConsigneIA', dmcpRunTxt('Corrige tes réponses directement dans ce document : remplace ce qui est en rouge (l’erreur) et en orange (ce qu’elle a entraîné), ajoute ce qui manque. Les formules sont des équations de Word : clique dessus pour les modifier ; pour en écrire une nouvelle, Insertion › Équation (Alt + =), puis tape par exemple 11/4 et Espace pour une fraction. Garde les titres « Exercice … — Question … ». Les lignes en italique (remarques de l’IA, consignes) ne sont pas relues : tu peux les laisser ou les effacer. Enregistre le fichier (.docx), puis dépose-le sur le site.'));
   C.forEach(function(c){
     const ex=String(c.exercice||'').trim(), q=String(c.question||'').trim();
     const tete=(ex?'Exercice '+ex+(q?' — ':''):'')+(q?'Question '+q:'');
-    if(tete) b+='<text:p text:style-name="Titre_5f_question">'+dmcpOdtTexte1(tete)+'</text:p>';
+    if(tete) b+=par('TitreQuestion', dmcpRunTxt(tete));
     c.lignes.forEach(function(t){
-      b+='<text:p text:style-name="Standard">'+dmcpOdtLigne(String(t))+'</text:p>';
+      b+=par('', dmcpDocxLigne(String(t)));
       const ns=[]; String(t).replace(/\[\[R(\d+)\]\]/g, function(m, n){ if(ns.indexOf(+n)<0) ns.push(+n); return m; });
-      ns.forEach(function(n){ const m=R[n-1]; if(m) b+='<text:p text:style-name="Commentaire_5f_IA">'+dmcpOdtTexte1('↳ Erreur '+n+' : '+m.commentaire+(m.indice?' Indice : '+m.indice:''))+'</text:p>'; });
+      ns.forEach(function(n){ const m=R[n-1]; if(m) b+=par('CommentaireIA', dmcpRunsMorceaux('↳ Erreur '+n+' : '+m.commentaire+(m.indice?' Indice : '+m.indice:''),'')); });
     });
   });
   const F=(Array.isArray(d.a_finir)?d.a_finir:[]).filter(function(a){ return a && a.indice; });
   if(F.length){
-    b+='<text:p text:style-name="Consigne_5f_IA"/>'+cons('Pour finir ton devoir : écris chaque réponse sous un titre « Exercice … — Question … ».');
-    F.forEach(function(a){ b+=cons('💡 '+(a.question?'Question '+a.question+' : ':'')+a.indice); });
+    b+=par('ConsigneIA','')+par('ConsigneIA', dmcpRunTxt('Pour finir ton devoir : écris chaque réponse sous un titre « Exercice … — Question … ».'));
+    F.forEach(function(a){ b+=par('ConsigneIA', dmcpRunsMorceaux('💡 '+(a.question?'Question '+a.question+' : ':'')+a.indice,'')); });
   }
-  const content='<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content '+DMCP_ODT_NS+' office:version="1.2"><office:body><office:text>'+b+'</office:text></office:body></office:document-content>';
-  const manifest='<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'
-    +'<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="'+DMCP_ODT_MIME+'"/>'
-    +'<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
-    +'<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
-    +'<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/></manifest:manifest>';
-  const meta='<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><dc:title>'+dmcpXml('Mes réponses à corriger'+(i.titre?' — '+i.titre:''))+'</dc:title><dc:language>fr-FR</dc:language></office:meta></office:document-meta>';
-  return dmcpZip([{nom:'mimetype', texte:DMCP_ODT_MIME}, {nom:'META-INF/manifest.xml', texte:manifest},
-    {nom:'content.xml', texte:content}, {nom:'styles.xml', texte:dmcpOdtStyles()}, {nom:'meta.xml', texte:meta}]);
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document '+DMCP_W+'><w:body>'+b
+    +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  const types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    +'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  return dmcpZip([{nom:'[Content_Types].xml', texte:types}, {nom:'_rels/.rels', texte:rels},
+    {nom:'word/document.xml', texte:doc}, {nom:'word/_rels/document.xml.rels', texte:drels}, {nom:'word/styles.xml', texte:dmcpDocxStyles()}]);
 }
-function dmcpOdtTelecharger(){
+function dmcpDocxTelecharger(){
   const d=dmcpRes && dmcpRes.d; if(!d) return;
   try{
-    const blob=new Blob([dmcpOdtFabriquer(d)], {type:DMCP_ODT_MIME});
+    const blob=new Blob([dmcpDocxFabriquer(d)], {type:DMCP_DOCX_MIME});
     const u=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=u; a.download=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.odt');
+    a.href=u; a.download=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.docx');
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
-  }catch(e){ toast('Le fichier .odt n’a pas pu être préparé ('+((e&&e.message)||'erreur')+').','err'); }
+  }catch(e){ toast('Le fichier Word n’a pas pu être préparé ('+((e&&e.message)||'erreur')+').','err'); }
+}
+/* une équation de Word (OMML) → LaTeX, pour l'IA */
+function dmcpOmmlTex(n){
+  const M='http://schemas.openxmlformats.org/officeDocument/2006/math';
+  const fils=function(e, nom){ for(let k=0;k<e.childNodes.length;k++){ const c=e.childNodes[k]; if(c.nodeType===1 && c.namespaceURI===M && c.localName===nom) return c; } return null; };
+  const val=function(e, nom){ const p=e && fils(e, nom); return p ? (p.getAttributeNS(M,'val')||p.getAttribute('m:val')||'') : null; };
+  const T=function(e){ return e ? dmcpOmmlTex(e) : ''; };
+  let t='';
+  for(let k=0;k<n.childNodes.length;k++){
+    const c=n.childNodes[k];
+    if(c.nodeType===3){ continue; }
+    if(c.nodeType!==1) continue;
+    const ln=c.localName;
+    if(c.namespaceURI!==M){ if(ln==='t' && !/delText/.test(ln)) t+=c.textContent; continue; }
+    if(/Pr$/.test(ln)) continue;
+    if(ln==='t') t+=c.textContent;
+    else if(ln==='r'){ const x=dmcpOmmlTex(c); t+=/^(ln|log|exp|sin|cos|tan|lim|max|min)$/.test(x) ? '\\'+x+' ' : x; }
+    else if(ln==='f') t+='\\frac{'+T(fils(c,'num'))+'}{'+T(fils(c,'den'))+'}';
+    else if(ln==='sSup') t+='{'+T(fils(c,'e'))+'}^{'+T(fils(c,'sup'))+'}';
+    else if(ln==='sSub') t+='{'+T(fils(c,'e'))+'}_{'+T(fils(c,'sub'))+'}';
+    else if(ln==='sSubSup') t+='{'+T(fils(c,'e'))+'}_{'+T(fils(c,'sub'))+'}^{'+T(fils(c,'sup'))+'}';
+    else if(ln==='rad'){ const pr=fils(c,'radPr'), cache=pr && val(pr,'degHide'); const d=T(fils(c,'deg')); t+=(d && !(cache==='1'||cache==='on'||cache==='true')) ? '\\sqrt['+d+']{'+T(fils(c,'e'))+'}' : '\\sqrt{'+T(fils(c,'e'))+'}'; }
+    else if(ln==='d'){ const pr=fils(c,'dPr'); const b=pr&&val(pr,'begChr'), e=pr&&val(pr,'endChr'), sp=pr&&val(pr,'sepChr');
+      const E=[]; for(let q=0;q<c.childNodes.length;q++){ const z=c.childNodes[q]; if(z.nodeType===1 && z.namespaceURI===M && z.localName==='e') E.push(T(z)); }
+      t+=(b==null?'(':b)+E.join(sp==null?'|':sp)+(e==null?')':e); }
+    else if(ln==='func') t+=T(fils(c,'fName')).replace(/\s+$/,'')+' '+T(fils(c,'e'));
+    else if(ln==='limLow') t+=T(fils(c,'e'))+'_{'+T(fils(c,'lim'))+'}';
+    else if(ln==='limUpp') t+=T(fils(c,'e'))+'^{'+T(fils(c,'lim'))+'}';
+    else if(ln==='acc'){ const pr=fils(c,'accPr'), ch=pr&&val(pr,'chr'); t+=(ch && /[⃗→]/.test(ch)) ? '\\vec{'+T(fils(c,'e'))+'}' : T(fils(c,'e')); }
+    else if(ln==='nary'){ const pr=fils(c,'naryPr'), ch=(pr&&val(pr,'chr'))||'∫'; t+=ch+'_{'+T(fils(c,'sub'))+'}^{'+T(fils(c,'sup'))+'}'+T(fils(c,'e')); }
+    else t+=dmcpOmmlTex(c);
+  }
+  return t;
+}
+/* le texte d'un document Word, sans les remarques ni les consignes de l'IA ;
+   chaque équation en LaTeX entre \( \) */
+async function dmcpDocxTexte(buf){
+  const xml=await dmcpDezip(buf, 'word/document.xml');
+  if(!xml) return null;
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main', M='http://schemas.openxmlformats.org/officeDocument/2006/math';
+  const doc=new DOMParser().parseFromString(xml, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('le document est abîmé');
+  /* les noms des styles : Word garde l'identifiant, un autre logiciel peut le refaire — le nom reste */
+  const noms={};
+  try{
+    const sx=await dmcpDezip(buf, 'word/styles.xml');
+    if(sx){ const sd=new DOMParser().parseFromString(sx, 'application/xml');
+      Array.prototype.forEach.call(sd.getElementsByTagNameNS(W,'style'), function(e){
+        const n=e.getElementsByTagNameNS(W,'name')[0]; noms[e.getAttributeNS(W,'styleId')||e.getAttribute('w:styleId')]=n ? (n.getAttributeNS(W,'val')||n.getAttribute('w:val')||'') : ''; }); }
+  }catch(e){}
+  const style=function(pr, nom){ const p=pr && pr.getElementsByTagNameNS(W,nom)[0]; const id=p ? (p.getAttributeNS(W,'val')||p.getAttribute('w:val')||'') : ''; return id+'|'+(noms[id]||''); };
+  const deIA=function(p){ const pr=null; for(let k=0;k<p.childNodes.length;k++){ const c=p.childNodes[k]; if(c.nodeType===1 && c.localName==='pPr') return /(^|\|)(Commentaire|Consigne) ?IA(\||$)/i.test(style(c,'pStyle')); } return false; };
+  const numero=function(r){ for(let k=0;k<r.childNodes.length;k++){ const c=r.childNodes[k]; if(c.nodeType===1 && c.localName==='rPr') return /(^|\|)Erreur ?num(\||$)/i.test(style(c,'rStyle')); } return false; };
+  const lire=function(n){
+    let t='';
+    n.childNodes.forEach(function(c){
+      if(c.nodeType!==1) return;
+      const ln=c.localName;
+      if(c.namespaceURI===M){ if(ln==='oMath') t+='\\('+dmcpOmmlTex(c)+'\\)'; else if(ln==='oMathPara') t+=lire(c); return; }
+      if(c.namespaceURI!==W) return;
+      if(ln==='pPr' || ln==='rPr' || ln==='del' || ln==='delText' || ln==='instrText' || ln==='footnoteReference' || ln==='commentReference') return;
+      if(ln==='r'){ if(numero(c)) return; t+=lire(c); return; }
+      if(ln==='t') t+=c.textContent;
+      else if(ln==='tab') t+='\t';
+      else if(ln==='br' || ln==='cr') t+='\n';
+      else if(ln==='noBreakHyphen') t+='-';
+      else t+=lire(c);
+    });
+    return t;
+  };
+  const lignes=[];
+  Array.prototype.forEach.call(doc.getElementsByTagNameNS(W,'p'), function(p){
+    for(let a=p.parentNode; a && a.nodeType===1; a=a.parentNode){ if(a.namespaceURI===W && a.localName==='p') return; }
+    if(deIA(p)) return;
+    lignes.push(lire(p).replace(/[ \t]+$/,''));
+  });
+  return lignes.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 /* le texte d'un document .odt, sans les remarques ni les consignes de l'IA */
-async function dmcpOdtTexte(buf){
-  const xml=await dmcpDezip(buf, 'content.xml');
+async function dmcpOdtTexte(buf, xml){
+  if(xml==null) xml=await dmcpDezip(buf, 'content.xml');
   if(!xml) throw new Error('ce fichier n’est pas un document .odt');
   const doc=new DOMParser().parseFromString(xml, 'application/xml');
   if(doc.getElementsByTagName('parsererror').length) throw new Error('le document est abîmé');
@@ -8970,17 +9173,22 @@ async function dmcpOdtTexte(buf){
   });
   return lignes.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
-function dmcpOdtChoisir(){ const f=$('dmcpOdt'); if(f){ f.value=''; f.click(); } }
-async function dmcpOdtDeposer(inp){
+function dmcpDocChoisir(){ const f=$('dmcpDocFichier'); if(f){ f.value=''; f.click(); } }
+async function dmcpDocDeposer(inp){
   const f=inp && inp.files && inp.files[0];
   try{ inp.value=''; }catch(e){}
   if(!f || dmcpOccupe) return;
-  if(!/\.odt$/i.test(f.name||'') && f.type!==DMCP_ODT_MIME){ dmcpDire('« '+(f.name||'fichier')+' » n’est pas un document .odt. Dans ton traitement de texte, choisis « Enregistrer sous… », format ODF (.odt).','bad'); return; }
-  let t='';
-  try{ t=await dmcpOdtTexte(await f.arrayBuffer()); }
+  if(!/\.(docx|odt)$/i.test(f.name||'') && f.type!==DMCP_DOCX_MIME && f.type!==DMCP_ODT_MIME){ dmcpDire('« '+(f.name||'fichier')+' » n’est pas un document Word (.docx). Dans ton traitement de texte, choisis « Enregistrer sous… », format Word (.docx).','bad'); return; }
+  let t=null;
+  try{
+    const buf=await f.arrayBuffer();
+    t=await dmcpDocxTexte(buf);
+    if(t==null){ const x=await dmcpDezip(buf, 'content.xml'); if(x) t=await dmcpOdtTexte(buf, x); }
+    if(t==null) throw new Error('ce fichier n’est pas un document Word');
+  }
   catch(e){ dmcpDire('« '+(f.name||'fichier')+' » ne s’ouvre pas ('+((e&&e.message)||'fichier illisible')+').','bad'); return; }
   if(t.length<5){ dmcpDire('Ton document est vide : écris tes réponses, puis dépose-le de nouveau.','bad'); return; }
-  if(t.length>DMCP_ODT_TXT_MAX){ dmcpDire('Ton document est trop long ('+DMCP_ODT_TXT_MAX+' caractères au plus).','bad'); return; }
+  if(t.length>DMCP_DOC_TXT_MAX){ dmcpDire('Ton document est trop long ('+DMCP_DOC_TXT_MAX+' caractères au plus).','bad'); return; }
   await dmcpRelire(t);
 }
 /* un commentaire touché : sa marque s'épaissit un instant, la page vient à l'écran */
