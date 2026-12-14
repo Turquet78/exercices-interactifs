@@ -23999,7 +23999,9 @@ if(require.main === module) (async () => {
           await ecrire('dri-c1', lx(c.c1)); await ecrire('dri-c2', lx(c.c2));
           /* la division écrite en fraction empilée, suivie de son résultat */
           await ecrire('dri-x', '\\frac{' + lx(c.c2) + '}{' + lx(c.c1) + '}=' + lx(q.A.x));
-          R.xFrac = await p.evaluate(() => { const m = document.getElementById('dri-x'); return { frac: !!(m.shadowRoot && m.shadowRoot.querySelector('.ML__mfrac, .ML__frac, .vlist')), lu: driVal(m) }; });
+          /* MathLive dessine la fraction un peu après le geste — sous la charge de l'action, plus tard encore : on l'attend (3 s au plus) */
+          await p.waitForFunction(() => { const m = document.getElementById('dri-x'); return !!(m && m.shadowRoot && m.shadowRoot.querySelector('.ML__mfrac, .ML__frac, .ML__frac-line, .vlist')); }, null, { timeout: 3000 }).catch(() => {});
+          R.xFrac = await p.evaluate(() => { const m = document.getElementById('dri-x'); return { frac: !!(m.shadowRoot && m.shadowRoot.querySelector('.ML__mfrac, .ML__frac, .ML__frac-line, .vlist')), latex: String(m.value), lu: driVal(m) }; });
           for(const id of ['dri-ab', 'dri-rx', 'dri-Ax']) await ecrire(id, lx(q.A.x));
           /* f(…) : le calcul suivi de son résultat, sur une ligne */
           await ecrire('dri-fy', lx(c.a1) + '\\times' + (q.A.x < 0 ? '(' + lx(q.A.x) + ')' : lx(q.A.x)) + (c.b1 < 0 ? '' : '+') + c.b1 + '=' + lx(q.A.y));
