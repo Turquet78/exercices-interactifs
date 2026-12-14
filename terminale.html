@@ -63,6 +63,12 @@
   .cours-depot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
   .cours-depot .text-input{flex:1 1 220px}
   .cours-fichier{font-family:inherit;font-size:.92rem;color:var(--ink-soft)}
+  /* --- Grand oral : les fichiers déposés par chaque élève (#grand-oral) --- */
+  .go-table{width:100%;border-collapse:collapse;margin-top:10px}
+  .go-table td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+  .go-table td.name{font-weight:700;white-space:nowrap;width:1%}
+  .go-table .cours-liste{margin:0}
+  .go-table .cours-item{padding:6px 10px}
   :root{
     --paper:#F7F6F1; --grid:#CBD8EC; --ink:#1E2A4A; --ink-soft:#5C668A;
     --blue:#2B50C8; --blue-dark:#1E3CA0;
@@ -184,6 +190,7 @@
   .choice.prof{border-color:#cfe6db}.choice.prof:hover{border-color:var(--green)}
   .choice.rattrapage{border-color:#f1d199}.choice.rattrapage:hover{border-color:#d98f2a}
   .choice.fiche{border-color:#dccdf0}.choice.fiche:hover{border-color:#8d5fb8}
+  .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
   /* Regroupement par thèmes (menu élève) */
   .theme-list{display:flex;flex-direction:column;gap:30px;margin-top:6px}
   .theme-block{display:flex;flex-direction:column;gap:14px}
@@ -3749,7 +3756,32 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ic">🎯</span><span class="ttl">Reprendre les exercices à améliorer</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
         </button>
+        <!-- LE GRAND ORAL (demande de Turquet, décembre 2026) : chaque élève
+             dépose ses fichiers (PDF, ODT, diaporama…) pour son professeur.
+             Bucket privé « grand_oral », migration 013 ; voir #grand-oral. -->
+        <button class="choice grandoral" onclick="ouvrirGrandOral()">
+          <span class="ic">🎤</span><span class="ttl">Grand oral : mes fichiers</span>
+          <span class="ds">Dépose ton travail pour le Grand oral (PDF, ODT, diaporama…) : ton professeur le reçoit.</span>
+        </button>
       </div>
+    </div>
+  </section>
+
+  <!-- GRAND ORAL : les fichiers de l'élève (#grand-oral) -->
+  <section class="screen" id="scr-grandoral">
+    <div class="card">
+      <div class="topbar">
+        <h2 class="title" style="margin:0">Grand oral : mes fichiers</h2>
+        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+      </div>
+      <p class="lead">Dépose ici ton travail pour le Grand oral. Ton professeur le reçoit dès qu'il est déposé. Pour remplacer un fichier, dépose la nouvelle version, puis supprime l'ancienne.</p>
+      <div class="cours-depot">
+        <input class="cours-fichier" type="file" id="goFichier" multiple
+               accept=".pdf,.odt,.odp,.ods,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation,application/vnd.oasis.opendocument.spreadsheet,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain">
+        <button class="btn btn-primary" type="button" id="goDeposer" onclick="goDeposer()">Déposer</button>
+      </div>
+      <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint ou texte ; 20 Mo au maximum par fichier. Seuls toi et ton professeur voient ces fichiers.</p>
+      <div id="goListeEleve"></div>
     </div>
   </section>
 
@@ -5589,6 +5621,13 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
         <button class="tab" data-tab="signalements" onclick="teacherTab('signalements')">Signalements<span id="sigPastille"></span></button>
         <button class="tab" data-tab="devoir" onclick="teacherTab('devoir')">Devoirs &amp; travaux</button>
         <button class="tab" data-tab="cours" onclick="teacherTab('cours')">Cours en PDF</button>
+        <button class="tab" data-tab="grandoral" onclick="teacherTab('grandoral')">Grand oral</button>
+      </div>
+
+      <!-- Grand oral : les fichiers déposés par chaque élève (#grand-oral) -->
+      <div class="tpane" id="pane-grandoral">
+        <p class="lead">Les fichiers que chaque élève a déposés pour le Grand oral, depuis sa carte « Grand oral : mes fichiers ».</p>
+        <div id="goListeProf"></div>
       </div>
 
       <!-- cours et fiches en PDF -->
@@ -5767,7 +5806,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=643;
+const APP_VERSION=644;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -56128,6 +56167,177 @@ async function supprimerCours(id){
   await chargerCoursProf();
 }
 
+/* =====================================================================
+   #grand-oral — LE GRAND ORAL (demande de Turquet, décembre 2026)
+   Chaque élève dépose ses fichiers (PDF, ODT, diaporama…) dans SON dossier
+   du bucket privé « grand_oral » (migration 013) : le premier segment du
+   chemin est son identifiant d'élève. Aucune table : la liste des fichiers
+   EST le dossier. L'élève dépose, relit, supprime chez lui ; le professeur
+   lit et supprime partout (onglet « Grand oral »).
+   Sans la migration, le bucket n'existe pas : la page le DIT (« pas encore
+   ouvert ») au lieu d'afficher une erreur technique.
+   ===================================================================== */
+const BUCKET_GO='grand_oral';
+const GO_TAILLE_MAX=20*1024*1024;   /* la même borne est posée sur le bucket, migration 013 */
+/* Le type part d'après l'EXTENSION, jamais d'après le navigateur : un
+   ordinateur sans LibreOffice annonce un .odt « application/octet-stream »,
+   que le bucket refuserait. */
+const GO_TYPES={
+  pdf:'application/pdf',
+  odt:'application/vnd.oasis.opendocument.text',
+  odp:'application/vnd.oasis.opendocument.presentation',
+  ods:'application/vnd.oasis.opendocument.spreadsheet',
+  doc:'application/msword',
+  docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt:'application/vnd.ms-powerpoint',
+  pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  txt:'text/plain'
+};
+function goExt(nom){ const m=/\.([A-Za-z0-9]+)$/.exec(String(nom||'')); return m?m[1].toLowerCase():''; }
+/* Le nom devient une adresse : accents, espaces et apostrophes n'y ont pas
+   leur place. L'horodatage préfixe le nom : deux dépôts du même fichier ne se
+   recouvrent pas (et aucune politique d'UPDATE ne le permettrait). */
+function goChemin(idEleve, nom){
+  const ext=goExt(nom);
+  const base=String(nom||'fichier').replace(/\.[A-Za-z0-9]+$/,'')
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+  return String(idEleve)+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+'-'+(base||'fichier')+'.'+ext;
+}
+/* « lzx1abc-Mon-expose.pdf » → « Mon-expose.pdf » */
+function goNomAffiche(nom){ return String(nom||'').replace(/^[a-z0-9]+-/,''); }
+function goMeta(o){
+  const t=o&&o.metadata&&o.metadata.size;
+  const mo=t?(t<1048576?Math.max(1,Math.round(t/1024))+' Ko':(t/1048576).toFixed(1).replace('.',',')+' Mo'):'';
+  let d=''; const iso=o&&(o.created_at||o.updated_at);
+  if(iso){ const x=new Date(iso); if(!isNaN(x.getTime())) d='déposé le '+x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+  return [mo,d].filter(Boolean).join(' · ');
+}
+/* Un bucket absent (migration 013 pas encore jouée) répond « Bucket not
+   found » : ce n'est pas une panne, c'est un dépôt pas encore ouvert. */
+function goPasOuvert(err){ return /bucket.*not.*found|not.*found.*bucket/i.test(String((err&&err.message)||err||'')); }
+/* Les fichiers d'un dossier, les plus récents d'abord. Les sous-dossiers
+   (id null dans la réponse de Supabase) et l'espace réservé d'un dossier vide
+   ne sont pas des fichiers. */
+async function goLister(dossier){
+  const r=await sb.storage.from(BUCKET_GO).list(String(dossier),{limit:100,sortBy:{column:'created_at',order:'desc'}});
+  if(r.error) throw r.error;
+  return (r.data||[]).filter(o=>o&&o.name&&o.id!==null&&o.name!=='.emptyFolderPlaceholder');
+}
+function goItem(dossier, o, peutSupprimer, apres){
+  const chemin=String(dossier)+'/'+o.name, nom=goNomAffiche(o.name);
+  return `<li class="cours-item">
+      <span class="cours-ic">\u{1F4C4}</span>
+      <span class="cours-nom">${esc(nom)}</span>
+      <span class="cours-meta">${esc(goMeta(o))}</span>
+      <span class="cours-actions">
+        <button class="btn btn-ghost btn-sm" type="button" onclick="goOuvrir('${escJS(chemin)}')">Ouvrir</button>
+        ${peutSupprimer?`<button class="btn btn-danger btn-sm" type="button" onclick="goSupprimer('${escJS(chemin)}','${escJS(apres)}')">Supprimer</button>`:''}
+      </span>
+    </li>`;
+}
+
+function ouvrirGrandOral(){
+  if(!currentEleve){ toast('Connecte-toi d’abord.','err'); return; }
+  show('grandoral');
+  const champ=$('goFichier'); if(champ) champ.value='';
+  return goChargerEleve();
+}
+async function goChargerEleve(){
+  const host=$('goListeEleve'); if(!host||!currentEleve) return;
+  host.innerHTML='<p class="muted">Chargement…</p>';
+  let liste;
+  try{ liste=await goLister(currentEleve.id); }
+  catch(e){
+    host.innerHTML='<p class="cours-vide">'+(goPasOuvert(e)
+      ? 'Le dépôt du Grand oral n’est pas encore ouvert. Ton professeur te dira quand il le sera.'
+      : 'Tes fichiers n’ont pas pu être chargés. Réessaie dans un instant.')+'</p>';
+    return;
+  }
+  if(!liste.length){ host.innerHTML='<p class="cours-vide">Tu n’as encore déposé aucun fichier.</p>'; return; }
+  host.innerHTML='<h3 style="margin:16px 0 0">Mes fichiers déposés</h3><ul class="cours-liste">'
+    +liste.map(o=>goItem(currentEleve.id,o,true,'eleve')).join('')+'</ul>';
+}
+async function goDeposer(){
+  if(!currentEleve){ toast('Connecte-toi d’abord.','err'); return; }
+  const champ=$('goFichier'), fichiers=Array.from((champ&&champ.files)||[]);
+  if(!fichiers.length){ toast('Choisis d’abord un fichier.','err'); return; }
+  /* Tout se vérifie AVANT le premier envoi : un lot à moitié parti, dont
+     l'élève ne sait pas ce qui est arrivé, est pire qu'un refus net. */
+  for(const f of fichiers){
+    if(!GO_TYPES[goExt(f.name)]){ toast('« '+f.name+' » : ce type de fichier n’est pas accepté (PDF, ODT, ODP, ODS, Word, PowerPoint ou texte).','err'); return; }
+    if(f.size>GO_TAILLE_MAX){ toast('« '+f.name+' » est trop lourd : 20 Mo au maximum.','err'); return; }
+  }
+  const btn=$('goDeposer'), libelle=btn?btn.textContent:'Déposer';
+  if(btn){ btn.disabled=true; btn.textContent='Dépôt en cours…'; }
+  let ok=0, refus=null;
+  try{
+    for(const f of fichiers){
+      let err=null;
+      try{ const r=await sb.storage.from(BUCKET_GO).upload(goChemin(currentEleve.id,f.name), f,
+                    {contentType:GO_TYPES[goExt(f.name)], upsert:false});
+           err=r.error; }catch(e){ err=e; }
+      if(err){ refus={nom:f.name, err:err}; break; }
+      ok++;
+    }
+  } finally { if(btn){ btn.disabled=false; btn.textContent=libelle; } }
+  if(champ) champ.value='';
+  if(refus){
+    const pourquoi=goPasOuvert(refus.err) ? 'le dépôt du Grand oral n’est pas encore ouvert'
+                                          : ((refus.err&&refus.err.message)||'erreur inconnue');
+    toast((ok?ok+' fichier'+(ok>1?'s':'')+' déposé'+(ok>1?'s':'')+', mais ':'')
+          +'« '+refus.nom+' » n’a pas été déposé : '+pourquoi+'.','err');
+  } else toast(ok>1?ok+' fichiers déposés ✓':'Fichier déposé ✓','ok');
+  await goChargerEleve();
+}
+async function goOuvrir(chemin){
+  const onglet=window.open('about:blank','_blank');
+  if(onglet){ try{ onglet.opener=null; }catch(e){} }
+  let url='', err=null;
+  try{ const r=await sb.storage.from(BUCKET_GO).createSignedUrl(chemin,3600,{download:goNomAffiche(String(chemin).split('/').pop())});
+       err=r.error; url=(r.data&&r.data.signedUrl)||''; }catch(e){ err=e; }
+  if(err||!url){
+    if(onglet){ try{ onglet.close(); }catch(e){} }
+    toast('Ce fichier n’a pas pu s’ouvrir.','err'); return;
+  }
+  if(onglet){ try{ onglet.location.href=url; return; }catch(e){} }
+  window.open(url,'_blank','noopener');
+}
+async function goSupprimer(chemin, apres){
+  const nom=goNomAffiche(String(chemin).split('/').pop());
+  if(!confirm('Supprimer « '+nom+' » ?'+(apres==='prof'?' L’élève ne l’aura plus.':' Ton professeur ne l’aura plus.'))) return;
+  let sup=null, err=null;
+  try{ const r=await sb.storage.from(BUCKET_GO).remove([chemin]); err=r.error; sup=r.data; }catch(e){ err=e; }
+  if(err){ toast('Suppression impossible : '+((err&&err.message)||'erreur'),'err'); return; }
+  /* Le refus muet : liste vide, aucune erreur. Le dire, plutôt que
+     d'annoncer une suppression qui n'a pas eu lieu. */
+  if(!Array.isArray(sup) || sup.length===0){
+    toast('Le fichier n’a pas été supprimé : droits refusés. Rien n’a changé.','err'); return; }
+  toast('Fichier supprimé ✓','ok');
+  if(apres==='prof') await goChargerProf(); else await goChargerEleve();
+}
+/* Le professeur : une ligne par élève, ses fichiers à côté. Un dossier par
+   élève, lus en parallèle ; un élève sans fichier le dit. */
+async function goChargerProf(){
+  const host=$('goListeProf'); if(!host) return;
+  host.innerHTML='<p class="muted">Chargement…</p>';
+  let eleves;
+  try{ const {data,error}=await sb.from('eleves').select('id,prenom').order('prenom');
+       if(error) throw error; eleves=data||[]; }
+  catch(e){ host.innerHTML='<p class="cours-vide">La liste des élèves n’a pas pu être chargée.</p>'; return; }
+  if(!eleves.length){ host.innerHTML='<p class="cours-vide">Aucun compte élève pour l’instant.</p>'; return; }
+  const res=await Promise.all(eleves.map(e=>goLister(e.id).then(l=>({e,l}),err=>({e,err}))));
+  if(res.some(x=>x.err&&goPasOuvert(x.err))){
+    host.innerHTML='<p class="cours-vide">Le dépôt n’est pas encore ouvert : la migration 013 (supabase/migrations/013_grand_oral.sql) n’a pas été jouée sur le projet Supabase.</p>'; return; }
+  const n=res.filter(x=>x.l&&x.l.length).length;
+  host.innerHTML='<p class="muted">'+n+' élève'+(n>1?'s':'')+' sur '+eleves.length+' '+(n>1?'ont':'a')+' déposé au moins un fichier.</p>'
+    +'<table class="go-table"><tbody>'+res.map(x=>`<tr><td class="name">${esc(x.e.prenom)}</td><td>${
+      x.err ? '<span class="cours-vide">Fichiers illisibles pour le moment.</span>'
+      : !x.l.length ? '<span class="cours-vide">Aucun fichier.</span>'
+      : '<ul class="cours-liste">'+x.l.map(o=>goItem(x.e.id,o,true,'prof')).join('')+'</ul>'
+    }</td></tr>`).join('')+'</tbody></table>';
+}
+
 function teacherTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===name));
   document.querySelectorAll('.tpane').forEach(p=>p.classList.remove('on'));
@@ -56138,6 +56348,7 @@ function teacherTab(name){
   else if(name==='devoir')loadDevoirTab();
   else if(name==='signalements'){ if(sigRetour&&sigRetour.onglet){ sigRetour=null; majRetourSignalements('teacher'); } chargerSignalements(); }
   else if(name==='cours')chargerCoursProf();
+  else if(name==='grandoral')goChargerProf();
 }
 function setTeacherMode(m){ teacherMode=m; $('segEval').classList.toggle('on',m==='eval'); $('segTrain').classList.toggle('on',m==='train'); $('segSoutien').classList.toggle('on',m==='soutien'); $('studentDetail').innerHTML=''; renderClassTable(); }
 function setTeacherFilter(id){ teacherFilter=id; renderClassTable(); }
