@@ -213,8 +213,8 @@ LOCALISATION — PRÉCISE : pour chaque remarque, donne la page (numéro k) et u
 - forme vaut "souligner" pour une erreur sur une écriture courte (le trait se tracera sous le rectangle), "encadrer" pour un passage de plusieurs lignes.
 INDICE DE CHAQUE REMARQUE — "indice" : 1 à 2 phrases courtes, tu tutoies, qui aident l'élève à CORRIGER lui-même : l'étape du modèle du site ou de la correction de référence à reprendre, la propriété ou la règle à appliquer, la vérification à faire (par exemple « Quand un terme passe de l'autre côté du =, son signe change : reprends cette ligne. »). Jamais la valeur attendue, jamais la ligne corrigée.
 À FINIR — "a_finir" : chaque question de l'énoncé NON TRAITÉE, ou commencée mais INACHEVÉE (le résultat demandé n'est pas atteint, une partie demandée manque), dans l'ordre de l'énoncé. Pour chacune, "question" (son numéro, tel que l'énoncé l'écrit) et "indice" : 1 à 2 phrases courtes, tu tutoies, qui disent par où COMMENCER ou comment CONTINUER à partir de ce que l'élève a déjà écrit, en suivant la méthode et les étapes du modèle du site (la première étape à écrire, la propriété ou la formule à utiliser) — sans donner le résultat. Une question juste et complète n'y figure pas ; une phrase de conclusion absente ne rend jamais une question inachevée. Liste vide si tout est traité jusqu'au bout.
-LA COPIE RECOPIÉE — "copie" : recopie les réponses de l'élève en UN SEUL DOCUMENT, question par question, dans l'ordre de l'énoncé : [{"exercice": "1", "question": "2.a", "lignes": ["…", "…"]}]. Chaque ligne écrite par l'élève devient une chaîne, recopiée FIDÈLEMENT telle qu'il l'a écrite — fausse comprise, sans la corriger ni la compléter —, en texte simple (mêmes notations que les commentaires). "exercice" vaut "" si l'énoncé n'a qu'un exercice ; "question" est le numéro de la question tel que l'énoncé l'écrit. Une question non traitée n'a pas d'entrée ; une écriture illisible s'écrit « [illisible] ».
-- Dans ces lignes, l'écriture fautive de la remarque n° k (k = sa place dans "remarques", à partir de 1) s'entoure de [[Rk]] et [[/Rk]] — exactement l'écriture citée dans "cite", au plus serré (un terme, un signe, un nombre, jamais toute la ligne) —, et CHAQUE conséquence de cette erreur (une écriture fausse SEULEMENT parce qu'elle en découle) de [[Ok]] et [[/Ok]]. Par exemple : "4x = [[R1]]−9[[/R1]]" puis "x = [[O1]]−9/4[[/O1]]". Aucune autre balise, rien de balisé pour ce qui est juste.
+LA COPIE RECOPIÉE — "copie" : recopie les réponses de l'élève en UN SEUL DOCUMENT, question par question, dans l'ordre de l'énoncé : [{"exercice": "1", "question": "2.a", "lignes": ["…", "…"]}]. Chaque ligne écrite par l'élève devient une chaîne, recopiée FIDÈLEMENT telle qu'il l'a écrite — fausse comprise, sans la corriger ni la compléter. Dans ces lignes SEULEMENT, chaque écriture mathématique s'écrit en LaTeX entre \\( et \\) (le document s'ouvre dans Word avec l'éditeur d'équations) : \\(\\frac{11}{4}\\), \\(e^{2x}\\), \\(x^2\\), \\(\\sqrt{x}\\), \\(u_{n+1}\\), \\(\\ln x\\), \\(\\leq\\), \\(\\Leftrightarrow\\) ; les mots restent en texte, hors des \\( \\) ; toute division en \\frac{…}{…} avec ses deux groupes entre accolades. "exercice" vaut "" si l'énoncé n'a qu'un exercice ; "question" est le numéro de la question tel que l'énoncé l'écrit. Une question non traitée n'a pas d'entrée ; une écriture illisible s'écrit « [illisible] ».
+- Dans ces lignes, l'écriture fautive de la remarque n° k (k = sa place dans "remarques", à partir de 1) s'entoure de [[Rk]] et [[/Rk]] — exactement l'écriture citée dans "cite", au plus serré (un terme, un signe, un nombre, jamais toute la ligne) —, et CHAQUE conséquence de cette erreur (une écriture fausse SEULEMENT parce qu'elle en découle) de [[Ok]] et [[/Ok]]. Les balises restent HORS des formules : coupe la formule autour de l'écriture fautive, par exemple "\\(4x =\\) [[R1]]\\(-9\\)[[/R1]]" puis "\\(x =\\) [[O1]]\\(\\frac{-9}{4}\\)[[/O1]]" — jamais une balise entre \\( et \\). Aucune autre balise, rien de balisé pour ce qui est juste.
 - "copie" vient EN DERNIER dans l'objet JSON.
 FORME DE TA RÉPONSE : UNIQUEMENT un objet JSON valide, sans aucun texte ni balise autour, au format EXACT :
 {"bilan": "...", "remarques": [{"page": 1, "x": 120, "y": 340, "l": 90, "h": 60, "forme": "souligner", "type": "erreur", "question": "2.a", "cite": "−10", "suites": [{"x": 300, "y": 520, "l": 80, "h": 60}], "commentaire": "...", "indice": "..."}], "a_finir": [{"question": "3", "indice": "..."}], "copie": [{"exercice": "", "question": "2.a", "lignes": ["...", "..."]}]}
@@ -222,7 +222,7 @@ FORME DE TA RÉPONSE : UNIQUEMENT un objet JSON valide, sans aucun texte ni bali
 - "type" : "erreur" ou "imprecision".
 - "question" : le numéro de la question de l'énoncé concernée, tel que l'énoncé l'écrit.
 - "commentaire" : 1 à 2 phrases courtes, tu tutoies : ce qui ne va pas.
-- N'utilise PAS LaTeX ni d'antislash : écris les maths en texte simple (x², e^(2x), ln(x), (a + b)/(c), √, ≤, ≥, ⟺, ∈).`;
+- Hors des lignes de "copie", n'utilise PAS LaTeX ni d'antislash : écris les maths en texte simple (x², e^(2x), ln(x), (a + b)/(c), √, ≤, ≥, ⟺, ∈).`;
 
 /* LE DOCUMENT CORRIGÉ (décembre 2026) : l'élève a reçu ses réponses
    recopiées en .odt, les a corrigées dans un traitement de texte, et redépose
@@ -230,7 +230,16 @@ FORME DE TA RÉPONSE : UNIQUEMENT un objet JSON valide, sans aucun texte ni bali
    règles, sans localisation : aucune page ni rectangle. Le document compte
    pour UNE page dans les points. */
 const COPIE_DOC_SYS = `
-CETTE FOIS, LA COPIE N'EST PAS EN IMAGES : c'est un DOCUMENT TAPÉ par l'élève (son texte suit l'énoncé, entre « DÉBUT DU DOCUMENT » et « FIN DU DOCUMENT ») — ses réponses, relues une première fois, qu'il a CORRIGÉES lui-même. Chaque réponse commence en principe par un titre « Exercice k — Question n ». Le reste des consignes vaut tel quel, sauf la LOCALISATION : il n'y a ni page ni pixel — pour chaque remarque, "page" vaut 0, et x, y, l, h valent 0, "suites" est une liste vide. Les erreurs et leurs conséquences se montrent seulement dans "copie", par les balises [[Rk]] et [[Ok]]. "copie" recopie le document tel quel, réponse par réponse. S'il y a un barème, les points se donnent pour la page 1 (le document entier).`;
+CETTE FOIS, LA COPIE N'EST PAS EN IMAGES : c'est un DOCUMENT TAPÉ par l'élève (son texte suit l'énoncé, entre « DÉBUT DU DOCUMENT » et « FIN DU DOCUMENT ») — ses réponses, relues une première fois, qu'il a CORRIGÉES lui-même. Chaque réponse commence en principe par un titre « Exercice k — Question n » ; les formules tapées dans l'éditeur d'équations arrivent en LaTeX entre \\( et \\). Le reste des consignes vaut tel quel, sauf la LOCALISATION : il n'y a ni page ni pixel — pour chaque remarque, "page" vaut 0, et x, y, l, h valent 0, "suites" est une liste vide. Les erreurs et leurs conséquences se montrent seulement dans "copie", par les balises [[Rk]] et [[Ok]]. "copie" recopie le document tel quel, réponse par réponse. S'il y a un barème, les points se donnent pour la page 1 (le document entier).`;
+
+/* UNE LIGNE DE LA COPIE RECOPIÉE porte du LaTeX (\\frac, \\times…) : un
+   antislash simple dans le JSON du modèle devient, au parse, un caractère de
+   contrôle (« \\f » de \\frac → saut de page, « \\t » de \\times →
+   tabulation). Il est rendu à sa commande. */
+function latexLigne(t: string): string {
+  return t.replace(/\f/g, "\\f").replace(/\x08/g, "\\b").replace(/\t/g, "\\t").replace(/\r/g, "\\r")
+    .replace(/\n(?=[a-zA-Z])/g, "\\n").replace(/[\x00-\x1f]/g, " ");
+}
 
 /* le devoir ENTIER : plusieurs exercices, et un barème à remplir */
 const COPIE_NOTE_SYS = `
@@ -672,7 +681,7 @@ Deno.serve(async (req: Request) => {
       copieRecopiee = (Array.isArray(parsed.copie) ? parsed.copie as unknown[] : []).slice(0, COPIE_COPIE_MAX).map((x) => {
         const o = (x && typeof x === "object") ? x as Record<string, unknown> : {};
         const lignes = (Array.isArray(o.lignes) ? o.lignes as unknown[] : []).slice(0, COPIE_LIGNES_MAX)
-          .map((t) => String(t ?? "").replace(/\[\[(\/?)([RO])(\d+)\]\]/g, (_m, f, c, n) => renum[Number(n)] ? "[[" + f + c + renum[Number(n)] + "]]" : "")
+          .map((t) => latexLigne(String(t ?? "")).replace(/\[\[(\/?)([RO])(\d+)\]\]/g, (_m, f, c, n) => renum[Number(n)] ? "[[" + f + c + renum[Number(n)] + "]]" : "")
             .replace(/\[\[(?!\/?[RO]\d+\]\])[^\]]*\]\]/g, "").trim().slice(0, 400))
           .filter((t) => t);
         return { exercice: String(o.exercice ?? "").trim().slice(0, 8), question: String(o.question ?? "").trim().slice(0, 40), lignes };
