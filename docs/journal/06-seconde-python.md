@@ -8702,7 +8702,7 @@ console à tirages uniformes et `pcmJouer`.
   (`point * 2`, une fois, à la fin — partie de la copie juste du 10, du
   modèle sinon). Une septième question (transformer le programme d'UNE
   question, sans for, en boucle de cinq) a été retirée à la demande de
-  Turquet (décembre 2026, v842) : six questions désormais.
+  Turquet (décembre 2026, v843) : six questions désormais.
 * **{python-calcul-erreur} (6.7.18)** — quatre programmes, deux questions
   chacun : la console figée d'une exécution (tirages et réponses rangés avec
   la question ; une SyntaxError n'affiche rien avant elle, comme CPython)
