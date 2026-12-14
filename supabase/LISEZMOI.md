@@ -1259,7 +1259,7 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > dépôt du fichier corrigé répond « pas encore installée sur le serveur » ; la
 > relecture des photos marche comme avant.
 >
-> **v646 (14 décembre 2026) : redéployez encore.** Le document à corriger
+> **v647 (14 décembre 2026) : redéployez encore.** Le document à corriger
 > devient un fichier Word dont les formules sont des équations de l'éditeur
 > d'équations : la fonction demande les formules de la copie recopiée en
 > LaTeX, et rend sa commande à un `\frac` écrit avec un seul antislash. Le

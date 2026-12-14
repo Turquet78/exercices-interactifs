@@ -2752,6 +2752,10 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'terminale.html': {
+    /* LES REMARQUES DE JUGE (#remarque-se-tait, décembre 2026) : ce niveau en
+       pose sous ses cases et ses feuilles (loi binomiale, logarithme rédigé…) ;
+       le contrôle de la section 9 doit donc en mesurer au moins une. */
+    remarquesJuge: true,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
        « appliquer cette consigne pour tous les nouveaux exercices du site »).
        Ces exercices existaient avant la règle et gardent la parenthèse du

@@ -2929,7 +2929,7 @@ remplit pour écrire sa correction (`.lnw-sheet`, `.lnw-rem`) : `dmCorrigeQ` les
 retire là où une correction est écrite (`.lnw-cor`).
 
 **Puis la loi binomiale rédigée — et la règle est devenue celle de TOUTE
-feuille rédigée** (Terminale v645, décembre 2026). Turquet, sur la Partie C du
+feuille rédigée** (Terminale v646, décembre 2026). Turquet, sur la Partie C du
 même DM n°15 : « il y a toujours le 0 dans les réponses, et l'indice de
 l'encadré jaune », puis « il faudrait retenir cette règle pour les prochaines
 feuilles de correction à rédiger de cette manière ». Le correctif de la v643 ne
@@ -2946,7 +2946,7 @@ jugée juste reste ; éprouvé des deux côtés (l'ancien code laisse « ESSAI �
 corrigée : le contrôle s'y déclare non applicable.
 
 **Le document à corriger passe en Word, ses formules dans l'éditeur
-d'équations — et le PDF les montre empilées** (Terminale v646, décembre 2026).
+d'équations — et le PDF les montre empilées** (Terminale v647, décembre 2026).
 Turquet, sur la question « est-il possible d'avoir des écritures
 mathématiques dans un odt ? » : « mettre au format word avec l'éditeur
 d'équation et en pdf ». Un .odt sait porter des formules, mais l'élève les
