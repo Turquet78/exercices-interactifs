@@ -24060,7 +24060,7 @@ if(require.main === module) (async () => {
           await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
           R.fin2 = await etat();
           R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost math-field.bad')].filter(e => !String(e.value).trim()).length,
-            sol: document.querySelectorAll('#driHost math-field.sol').length }));
+            sol: document.querySelectorAll('#driHost math-field.sol').length, videsJustes: [...document.querySelectorAll('#driHost math-field.ok')].filter(e => !String(e.value).trim()).length }));
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
         verifier('au 11.16, la séance s\'ouvre sur la droite de f, étape 1, sans dessin ni calcul', R.debut && R.debut.cur === 0 && R.debut.etapes[0] === 0 && !R.debut.droites && !R.debut.calc, dit);
@@ -24080,7 +24080,7 @@ if(require.main === module) (async () => {
         verifier('au 11.16, les « = » des lignes de l\'équation sont alignés verticalement', R.fleches && R.fleches.egaux.length >= 5 && R.fleches.ecart <= 1, dit);
         verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
-        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol === 10, dit);
+        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol + R.cases2.videsJustes === 10, dit);   /* une case vide juste (le 1 devant x) n'a pas de correction */
         verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
