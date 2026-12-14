@@ -1215,6 +1215,13 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > rouge et ses conséquences en orange : le fichier déployé porte
 > `copieRecopiee`. Avant le redéploiement, la relecture marche comme avant,
 > sans ce document.
+>
+> **v641 (14 décembre 2026) : redéployez encore.** Le document relu se
+> télécharge en `.odt` ; l'élève le corrige dans son traitement de texte et
+> redépose le fichier : la fonction en relit le TEXTE (champ `document`, sans
+> pages). Le fichier déployé porte `documentCopie`. Avant le redéploiement, le
+> dépôt du fichier corrigé répond « pas encore installée sur le serveur » ; la
+> relecture des photos marche comme avant.
 
 ---
 

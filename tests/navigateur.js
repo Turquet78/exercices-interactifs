@@ -4177,6 +4177,91 @@ if(require.main === module) (async () => {
         JSON.stringify(retour));
       const sigFin = await sigs();
       verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
+      /* LE DOCUMENT À CORRIGER, EN .ODT (Turquet, décembre 2026 : « que les
+         documents de l'élève qui sont analysés soient mis au format odt pour
+         que l'élève puisse corriger les erreurs ; qu'il puisse déposer son
+         fichier corrigé pour être réévalué »). Le fichier fabriqué est un
+         OpenDocument (le « mimetype » en tête, non compressé), ses titres,
+         l'erreur au style « Erreur », la conséquence au style « Conséquence »,
+         le commentaire au style « Commentaire IA ». Puis l'élève dépose un
+         fichier tel que LibreOffice l'enregistre — compressé, ses styles
+         renommés P1/T1 mais gardant leur parent : son texte part à la
+         relecture, SANS les remarques ni les consignes de l'IA, sans le numéro
+         de l'erreur, SANS page ; la note se calcule comme pour une photo. */
+      await s.page.evaluate(() => dmtOuvrir('dm-tout'));
+      await s.page.waitForFunction(() => !!document.getElementById('dmcpOdt'), null, { timeout: 10000 }).catch(() => {});
+      const odt = await s.page.evaluate(async () => {
+        const d = { bilan: 'b', remarques: [{ page: 0, type: 'erreur', commentaire: 'Revois l’étape où l’on change de membre.', indice: 'Le signe change.' }],
+          a_finir: [{ question: 'Ex. 2 — 1', indice: 'Commence par u1.' }],
+          copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = [[R1]]−9[[/R1]]', 'x = [[O1]]−9/4[[/O1]]'] }] };
+        const u = dmcpOdtFabriquer(d);
+        const dec = new TextDecoder();
+        const r = { tete: dec.decode(u.subarray(30, 38)) + '|' + dec.decode(u.subarray(38, 38 + DMCP_ODT_MIME.length)) };
+        const xml = await dmcpDezip(u.buffer, 'content.xml'), sty = await dmcpDezip(u.buffer, 'styles.xml');
+        r.titre = /<text:p text:style-name="Titre_5f_question">Exercice 1 — Question 1<\/text:p>/.test(xml);
+        r.rouge = /<text:span text:style-name="Erreur">−9<\/text:span>/.test(xml) && /style:name="Erreur"[^>]*><style:text-properties fo:color="#d0021b"/.test(sty);
+        r.orange = /<text:span text:style-name="Cons_e9_quence">−9\/4<\/text:span>/.test(xml) && /style:name="Cons_e9_quence"[^>]*><style:text-properties fo:color="#c25e00"/.test(sty);
+        r.com = /<text:p text:style-name="Commentaire_5f_IA">↳ Erreur 1 : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/text:p>/.test(xml);
+        r.finir = /Commence par u1/.test(xml);
+        r.relu = await dmcpOdtTexte(u.buffer);
+        /* le fichier corrigé, tel que LibreOffice l'enregistre : compressé, styles automatiques */
+        const corrige = '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' + DMCP_ODT_NS + '><office:automatic-styles>'
+          + '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Commentaire_5f_IA"/>'
+          + '<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Consigne_5f_IA"/>'
+          + '<style:style style:name="T1" style:family="text" style:parent-style-name="Erreur_5f_num"/></office:automatic-styles>'
+          + '<office:body><office:text><text:p text:style-name="P2">Corrige tes réponses directement…</text:p>'
+          + '<text:h text:style-name="Titre_5f_question">Exercice 1 — Question 1</text:h>'
+          + '<text:p>4x − 10 = 1</text:p><text:p>4x = <text:span text:style-name="Erreur">11</text:span><text:span text:style-name="T1">1</text:span></text:p>'
+          + '<text:p text:style-name="P1">↳ Erreur 1 : Revois l’étape où l’on change de membre.</text:p>'
+          + '<text:list><text:list-item><text:p>x =<text:s text:c="2"/>11/4</text:p></text:list-item></text:list></office:text></office:body></office:document-content>';
+        const enc = new TextEncoder(), brut = enc.encode(corrige);
+        const comp = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+        const nom = enc.encode('content.xml'), m = enc.encode('mimetype'), mt = enc.encode(DMCP_ODT_MIME);
+        const loc = (n, data, meth, usz, crc) => { const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, meth, true);
+          h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, usz, true); h.setUint16(26, n.length, true); return [new Uint8Array(h.buffer), n, data]; };
+        const cen = (n, data, meth, usz, crc, off) => { const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, meth, true);
+          c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, usz, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true); return [new Uint8Array(c.buffer), n]; };
+        const a = loc(m, mt, 0, mt.length, dmcpCrc32(mt)), b = loc(nom, comp, 8, brut.length, dmcpCrc32(brut));
+        const offB = 30 + m.length + mt.length, offC = offB + 30 + nom.length + comp.length;
+        const ce = cen(m, mt, 0, mt.length, dmcpCrc32(mt), 0).concat(cen(nom, comp, 8, brut.length, dmcpCrc32(brut), offB));
+        const tc = ce.reduce((n, x) => n + x.length, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, 2, true); e.setUint16(10, 2, true); e.setUint32(12, tc, true); e.setUint32(16, offC, true);
+        const tout = a.concat(b, ce, [new Uint8Array(e.buffer)]), out = new Uint8Array(tout.reduce((n, x) => n + x.length, 0));
+        let k = 0; tout.forEach(x => { out.set(x, k); k += x.length; });
+        r.fichier = btoa(String.fromCharCode.apply(null, out));
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom2, o){
+          if(o && o.body && o.body.action === 'copie'){
+            window.__odtCorps = o.body;
+            return Promise.resolve({ data: { bilan: 'Ton document corrigé est juste.', document: true, remarques: [], a_finir: [],
+              notes: [{ exercice: '1', points: 8, sur: 10 }], points: [{ page: 1, exercice: '1', points: 8 }],
+              copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = 11', 'x = 11/4'] }] }, error: null });
+          }
+          return inv.apply(this, arguments);
+        };
+        return r;
+      });
+      verifier('le document relu se télécharge en .odt : le « mimetype » en tête, un titre par réponse, l\'erreur au style rouge « Erreur », la conséquence au style orange « Conséquence », le commentaire et l\'indice sous la ligne — et sa relecture saute les remarques, les consignes et le numéro de l\'erreur',
+        odt.tete === 'mimetype|' + 'application/vnd.oasis.opendocument.text' && odt.titre && odt.rouge && odt.orange && odt.com && odt.finir
+          && odt.relu === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = −9\nx = −9/4',
+        JSON.stringify({ ...odt, fichier: odt.fichier.length }));
+      await s.page.setInputFiles('#dmcpOdt', { name: 'reponses-corrigees.odt', mimeType: 'application/vnd.oasis.opendocument.text', buffer: Buffer.from(odt.fichier, 'base64') });
+      await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-docvu') || /ne s’ouvre pas|indisponible/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 60000 }).catch(() => {});
+      const depot = await s.page.evaluate(() => {
+        const b = window.__odtCorps || {};
+        return { parti: !!window.__odtCorps, images: (b.images || []).length, document: String(b.document || ''), enonce: /EXERCICE 1/.test(String(b.question || '')),
+          bareme: Array.isArray(b.bareme) && b.bareme.length === 2,
+          note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '', photos: document.querySelectorAll('#dmcpResultat .dmcp-photos li').length,
+          vu: !!document.querySelector('#dmcpResultat .dmcp-docvu'), docRendu: !!document.getElementById('dmcpDoc'), odtBtn: !!document.getElementById('dmcpOdtBtn'),
+          hist: (document.getElementById('dmcpHist') || {}).textContent || '', etat: (document.getElementById('dmcpEtat') || {}).textContent || '' };
+      });
+      verifier('le fichier corrigé, déposé tel que LibreOffice l\'enregistre (compressé, styles renommés), part à la relecture : son texte seul, sans les remarques ni les consignes de l\'IA, sans le numéro de l\'erreur, sans aucune page, avec l\'énoncé et le barème',
+        depot.parti && depot.images === 0 && depot.document === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = 11\nx =  11/4' && depot.enonce && depot.bareme,
+        JSON.stringify(depot));
+      verifier('la relecture du document corrigé donne une nouvelle note globale (8/10 à l\'exercice 1 → 16/20), sans points « par photo », le document relu et son .odt de nouveau, et l\'historique la garde',
+        depot.vu && /Note globale : 16 \/ 20/.test(depot.note) && depot.photos === 0 && depot.docRendu && depot.odtBtn && /15 \/ 20.*→ 16 \/ 20/.test(depot.hist),
+        JSON.stringify(depot));
+      await s.page.evaluate(() => dmeRetour());
       await s.nav.close(); s = null;
     }
 
