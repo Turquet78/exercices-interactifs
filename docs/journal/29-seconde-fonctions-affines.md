@@ -511,3 +511,28 @@ restreints aux 11.16 et 11.17 (avec le 11.2 pour que la pause et le signe
 aient de quoi mesurer) : verts — le 11.17 atteint une question corrigée, il
 n'a rien à déclarer. Ce qu'aucun banc ne voit : une vraie photo relue par le
 modèle (le banc pose la transcription à sa place).
+
+### Les termes qui restent écrits, des cases pour ceux qui changent de membre, des flèches, les « = » alignés (11.16, Seconde v843)
+
+Turquet, sur une capture du calcul du 11.16 : « écrire les termes qui ne
+changent pas de membre et mettre des cases pour les termes qui changent de
+membres dans la résolution d'équations ; il faudrait mettre des flèches qui
+indiquent où vont les termes qui changent de membres, sans que ces flèches
+passent sur des écritures », puis « que les signes = des équations soient
+alignés verticalement ».
+- La ligne après les termes entourés s'écrit `a₁x [□] = b₂ [□]` : a₁x et b₂
+  restent écrits (`.dri-reste`) ; la case de gauche attend −a₂x AVEC son signe
+  (« −2x », « +0,5x » : `driJuste`, type `terme`), celle de droite −b₁ avec le
+  sien, comme avant. Le pourquoi et l'indice de la case de gauche disent que
+  a₂x change de signe en passant à gauche.
+- `driTracer` trace deux flèches en pointillés, du terme entouré (`driE1`,
+  `driE2`) à sa case, par `flecheSansEcriture()` — elles se croisent comme
+  sur la fiche, sans toucher une écriture ; redessinées au rendu, à la frappe
+  (une case qui grandit déplace sa voisine), à la correction et au
+  redimensionnement. Un écart de 16 px entre les lignes leur laisse un couloir.
+- Les lignes de l'équation, et celles de f(…), sont une grille à quatre
+  colonnes : « Donc : », le membre de gauche calé à droite, « = », le membre
+  de droite : les « = » tombent l'un sous l'autre.
+Banc « 11 tricies » : deux traits et deux pointes dans le calque, les termes
+qui restent écrits, les « = » alignés à 1 px près, le terme déplacé tapé
+avec son signe.
