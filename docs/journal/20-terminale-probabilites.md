@@ -1953,7 +1953,7 @@ les deux copies des captures justes, une intersection fausse, 30 × 0,85 et
 « E(X) = 4,5 » sans étape refusés. Sur l'ancienne page, les deux copies justes
 étaient refusées (exécuté dans Chromium avant le correctif).
 
-## 6.4.6 et 6.4.7 — « P_T(M) = 0,43 » accepté comme « ≈ » (v646, décembre 2026)
+## 6.4.6 et 6.4.7 — « P_T(M) = 0,43 » accepté comme « ≈ » (v648, décembre 2026)
 
 **La question de Turquet** : P(T) et P_T(M) écrits « P(T) = … » à chaque ligne
 passaient déjà (T est une lettre de l'énoncé, la chaîne se juge contre elle).
