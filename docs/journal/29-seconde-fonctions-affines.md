@@ -366,3 +366,77 @@ dans la même séance, « …et sans les points sur le graphique ».
   dont la marche tient dans le quadrillage. La règle « numérateur et
   dénominateur supérieurs à 2 » du 11.12 cède donc pour ces deux pentes-là,
   à la demande de Turquet.
+
+## {droites-intersection} — deux droites, leur point d'intersection lu puis calculé (11.16, Seconde v839, décembre 2026)
+
+**La demande** (Turquet, décembre 2026, sur sa fiche « affine ordi ») : « en
+seconde dans fct affine créer un exercice comme le pdf, on aidera l'élève à
+tracer les droites comme dans l'exercice 11.8 de seconde, on pourra mettre un
+bouton indice ; il faudrait que le point d'intersection soit des nombres
+entiers, ou des décimaux à 1 chiffre après la virgule ». La fiche : a) tracer
+f(x) = −2x + 2 et g(x) = 2x − 4, b) lire A( … ; … ), c) le retrouver par le
+calcul, ligne par ligne ; son exercice 2 avec ½x + 1 et −½x − 2, passés en
+0,5x avant la résolution. Ajouté EN DERNIER au thème 11 : rien ne se renumérote.
+
+**Un moteur à lui** (kind `dri`, écran `#scr-dri`) : le kind `eag` ne trace
+qu'une droite, sur un repère de −4 à 5, et ses fonctions lisent `test.qId`
+partout. Le geste, les juges du point, des flèches et de la droite, les
+messages et l'entourage orange au troisième essai sont ceux du 11.8, recopiés
+(`driPoser`, `driJugeFleche`…) sur un repère de −5 à 5 comme la fiche. Une
+question se range `{d:[{L,h,b},{L,h,b}]}` ; l'état (`test.driE`, rangé avec la
+pause) dit où en est l'élève : `cur` 0 la droite de f, 1 celle de g, 2 la
+lecture de A, 3 le calcul, 4 corrigé.
+
+**Le tirage** (`driTirage`, par `distinctes()`) : la 1re question comme
+l'exercice 1 (coefficients entiers ±1 à ±3), la 2e comme l'exercice 2 (±1/2
+ou ±3/2), les suivantes mélangées ; b entier non nul, b + h dans le repère,
+|a₁ − a₂| ≥ 1. A a des coordonnées entières ou à « ,5 », entre −4,5 et 4,5 :
+c'est la part des « décimaux à un chiffre » que le quadrillage laisse LIRE —
+un 1,2 ne se lirait pas à la question b. Compté hors de la page : 508, 254 et
+176 couples distincts selon la forme.
+
+**a) Les droites** : f puis g, chacune en cinq étapes bloquantes comme au
+11.8 ; la fraction s'écrit a/1 pour un entier (le numérateur écrit), en deux
+cases pour un demi, et toute fraction égale qui tient dans le dessin est la
+marche tracée (le juge du 11.13, `driJugeFraction`). À l'étape de g, un trait
+posé sur la droite de f se nomme. Une droite finie reste, en bleu (f) ou en
+violet (g), son nom au bout ; ses flèches s'effacent.
+
+**b) La lecture de A** suit la règle des coordonnées lues (9.11 de la
+Première) : des pointillés discrets de A vers les axes, sous les droites ; une
+demi-unité s'écrit à leur pied ; une coordonnée fausse rougit dès qu'on quitte
+la case (ou Entrée), avec un indice (inversion, signe, axe à suivre), et rien
+ne s'ouvre tant qu'elle est fausse ; ces essais ne comptent pas. Juste, elle
+s'écrit en bleu SANS case : sinon les deux cases verrouillées entraient dans
+« 13 cases justes sur 13 » (`ptsEcran` de la Seconde ne connaît pas
+`.hors-note`) — vu sur la première capture.
+
+**c) Le calcul**, comme la fiche : f(x) = g(x), l'énoncé (et sa ligne en
+décimal pour un demi), les deux termes qui changent de côté entourés en
+pointillés, puis `[a₁x] − a₂x = b₂ [−b₁]`, `[ ]x = [ ]`, `x = [ ]`,
+l'abscisse, la valeur qui remplace x — recopiée seule dans
+f(…) = a × … + b (`driMiroirs`, entre parenthèses si elle est négative) —,
+f(…) = [ ], l'ordonnée, A( [ ] ; [ ] ). La remarque de la fiche est sous les
+lignes. Onze cases, lues par `fafLit`/`eqxNum` : un calcul suivi de son
+résultat passe (« −8/−4 = 2 »), le terme de gauche exige son x
+(`fafLitAffine`), le nombre qui passe à droite son signe. Pas de flèches
+courbes sur les termes entourés : `flecheSansEcriture()` et son contrôle
+universel n'en ont pas été éprouvés ici.
+
+**Le bouton « 💡 Indice »** écrit l'indice de l'étape en cours : la méthode de
+l'étape de tracé, la lecture par les pointillés, et au calcul celui de la
+première case vide ou fausse, sans sa valeur.
+
+**La note** est celle du 11.8 : « Exercices parfaits », un point par question
+dont les fractions sont justes du premier coup et les onze cases du calcul
+justes ; les essais faux du dessin et de la lecture s'écrivent pour le
+professeur et ne comptent pas.
+
+**Exécuté.** Le banc navigateur « 11 tricies » mène la séance au geste (les
+deux droites, un trait sur f refusé à l'étape de g, l'indice, une lecture
+inversée rouge et bloquante, le calcul juste — onze cases bleues, la question
+parfaite —, puis des demis avec une case fausse et dix vides : aucune vide ne
+rougit). Captures à 1280 et 390 px : la première montrait les lignes du calcul
+en `flex` (« f ( x ) » espacé, chaque nœud de texte devenant un élément à
+écart) et les fractions étirées par le `line-height` des lignes ; corrigé. Le
+banc de la pause le déclare (`horsAtteinte`), comme le 11.8.
