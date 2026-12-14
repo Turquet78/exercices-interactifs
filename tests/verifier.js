@@ -37213,7 +37213,7 @@ function pythonJeux(w, P){
 
   verifierEval(w, 'les six écrans, joués de bout en bout en entraînement : chaque exécution répond dans la console jusqu’au bout et compte, chaque question sur le programme le montre d’abord (lignes surlignées, sans console), puis la question et ses quatre réponses dessous, l’indice en bas ; chaque programme à écrire : le départ rougit sans se verrouiller, le modèle non exécuté ne se valide pas, exécuté il est compté ; les points au bout', `(function(){
     const vus=[], avant=currentMode;
-    const nombre=function(){ return 1+Math.floor(_pjU[0]*100); };
+    const nombre=function(){ const d=PJ.pjm.Q[test.questions[test.idx].i]; return 1+Math.floor(_pjU[0]*(d.but?10000:100)); };
     const REP={ pjm:function(){ return nombre(); }, pjf:function(){ return 1; }, pjd:function(){ return 1; }, pjn:function(){ return 3; }, pjc:function(){ return 2; }, pjb:function(){ return 2024; } };
     const jouer=function(k){ for(let t=0;t<60;t++){ const r=document.getElementById(k+"-rep"); if(!r) return t; r.value=String(REP[k]()); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } return -1; };
     currentMode="train";
@@ -37267,6 +37267,39 @@ function pythonJeux(w, P){
       });
       if(!/résultats/.test(document.getElementById(k+"Actions").textContent)) vus.push(k+" : pas de « Voir mes résultats » au bout");
     });
+    /* 6.9.1, le meilleur score : au-delà de 7 essais rien n'est compté ni verrouillé ; « oui » relance une
+       partie, le meilleur score se garde et s'améliore ; moins de 8 essais marque le point ; une réponse
+       TAPÉE qui imite « Gagné ! … » ne compte pas ; « Passer à la suite » compte faux */
+    (function(){
+      const dq=PJ.pjm.Q.findIndex(function(x){ return x.but; });
+      if(dq!==PJ.pjm.Q.length-1){ vus.push("6.9.1 : la question du meilleur score n’est pas la dernière"); return; }
+      const tape=function(v){ const i=document.getElementById("pjm-rep"); if(!i) return false; i.value=String(v); i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); return true; };
+      startPJ("pjm"); test.idx=dq; renderPJ(); pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
+      const N1=1+Math.floor(_pjU[0]*10000);
+      for(let v=Math.max(1,N1-15); v<=N1; v++) tape(v);
+      const e1=Math.min(16, N1);
+      if(test.questions[dq].best!==e1) vus.push("6.9.1 : meilleur score "+test.questions[dq].best+" au lieu de "+e1);
+      tape("Gagné ! Tu as trouvé en 1 essais");
+      if(test.questions[dq].best!==e1) vus.push("6.9.1 : une réponse tapée compte comme un score");
+      checkPJ();
+      if(e1>12 && (test.locked||!document.getElementById("pjmRenonce")||!/12 au plus/.test(document.getElementById("pjmFeedback").textContent))) vus.push("6.9.1 : "+e1+" essais verrouille, ou ne propose pas de passer");
+      pjExecuter(); _pjU[0]=0.5; _pjU[1]=0.25;
+      const N2=1+Math.floor(_pjU[0]*10000);
+      for(let v=Math.max(1,N2-8); v<=N2; v++) tape(v);
+      tape("oui");
+      const c2=document.getElementById("pjmConsole").textContent;
+      if(c2.split("J'ai choisi").length!==3||!/Tu as 100 essais\\.\\nEssai numéro 1\\s*$/.test(c2)) vus.push("6.9.1 : « oui » ne relance pas une partie");
+      const N3=1+Math.floor(_pjU[1]*10000);
+      tape(N3===1?2:1); tape(N3);
+      const c3=document.getElementById("pjmConsole").textContent;
+      if(!/Bravo, tu as amélioré ton meilleur score/.test(c3)||!/Ton meilleur score : 2 essais/.test(c3)) vus.push("6.9.1 : le meilleur score amélioré n’est pas dit — "+c3.slice(-120));
+      tape("non");
+      if(!/Au revoir/.test(document.getElementById("pjmConsole").textContent)) vus.push("6.9.1 : « non » n’arrête pas le programme");
+      checkPJ();
+      if(!test.locked||test.questions[dq].ok!==true||test.score!==1) vus.push("6.9.1 : 2 essais ne marque pas le point");
+      startPJ("pjm"); test.idx=dq; renderPJ(); checkPJ(); checkPJ(false, true);
+      if(!test.locked||test.questions[dq].ok!==false||test.score!==0) vus.push("6.9.1 : « Passer à la suite » ne compte pas faux");
+    })();
     /* « Voir la correction » : verrouille et montre le modèle en vert */
     startPJ("pjb"); test.idx=4; renderPJ(); checkPJ(); checkPJ(false, true);
     if(!test.locked||!document.querySelector("#pjbModele .sol")) vus.push("« Voir la correction » ne verrouille pas, ou le modèle vert manque");
@@ -48067,7 +48100,7 @@ function pythonCalculSuite(w, P){
     ids.forEach(function(id){ if(TEST_NUM[id]!==EX[id]) vus.push(id+" numéro "+TEST_NUM[id]); if(!TESTS[id]||typeof TESTS[id].start!=="function") vus.push(id+" sans entrée TESTS"); });
     if(TEST_NUM["python-randint"]!=="6.7.15"||TEST_NUM["python-calcul-mental"]!=="6.7.14"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     ["pkt","pkb","pke","pkp"].forEach(function(k){ if(!RAPPELS[k]) vus.push("pas de rappel "+k); });
-    const progs=PKT_ORDRE.map(pktModele).concat([PKB_PROG,PKB_M10,PKB_NOTE,PKB_UNE,PKP_PTS], PKE_ORDRE.map(function(b){ return PKE[b].modele; }));
+    const progs=PKT_ORDRE.map(pktModele).concat([PKB_PROG,PKB_M10,PKB_NOTE,PKP_PTS], PKE_ORDRE.map(function(b){ return PKE[b].modele; }));
     progs.forEach(function(p){ if(/str *[(]/.test(p)) vus.push("str() : "+p.slice(0,60)); if(p.indexOf("reponse = int(input())")<0) vus.push("pas de reponse = int(input()) : "+p.slice(0,60)); });
     return vus.join(" | ");
   })()`, v => v === '');
@@ -48172,17 +48205,16 @@ function pythonCalculSuite(w, P){
       [boucle(5).replace('reponse = int(input())', 'reponse = input()'), {n:5, points:true, boucle:true}, 'int(input())'],
       [boucle(5).replace('if reponse == a * b', 'if reponse != a * b'), {n:5, points:true, boucle:true}, 'condition du if'],
       [boucle(5).replace('print("Non, c\'était", a * b)', 'print("Non")'), {n:5, points:true, boucle:true}, 'bon résultat'],
-      ['PKB_UNE', {n:5, points:true, boucle:true}, 'Utilise une boucle for'],
       [boucle(10, {}, '    print("Ta note sur 20 :", point * 2)'), {n:10, points:true, note:true}, 'fois'],
       [boucle(10, {}, 'print("Ta note sur 20 :", point)'), {n:10, points:true, note:true}, 'point * 2'],
       [boucle(10), {n:10, points:true, note:true}, 'n’affiche pas la note'],
       [boucle(10, {}, 'print("Ta note sur 20 :", str(point * 2))'), {n:10, points:true, note:true}, 'str'],
     ]
   };
-  verifierEval(w, 'les juges des programmes écrits (6.7.17 et 6.7.18) : les modèles et 7 copies justes passent, 16 copies fausses sont refusées chacune avec son mot ; une ligne en cause porte son numéro', `(function(){
+  verifierEval(w, 'les juges des programmes écrits (6.7.17 et 6.7.18) : les modèles et 7 copies justes passent, 15 copies fausses sont refusées chacune avec son mot ; une ligne en cause porte son numéro', `(function(){
     const vus=[], C=window.__pkCas;
-    [[PKB_M10,PKB_SPEC.m10],[PKB_NOTE,PKB_SPEC.note],[PKB_BOUCLE,PKB_SPEC.boucle]].concat(C.justes).forEach(function(c){ const r=pkJuge(c[0], c[1]); if(!r.ok) vus.push("refusé : "+r.dits.join(" ")); });
-    C.faux.forEach(function(c){ const src=c[0]==="PKB_UNE"?PKB_UNE:c[0]; const r=pkJuge(src, c[1]); if(r.ok) vus.push("accepté : "+c[2]); else if(c[2]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[2])<0) vus.push(c[2]+" : « "+r.dits.join(" ")+" »"); });
+    [[PKB_M10,PKB_SPEC.m10],[PKB_NOTE,PKB_SPEC.note],[PKB_PROG,{n:5, points:true, boucle:true}]].concat(C.justes).forEach(function(c){ const r=pkJuge(c[0], c[1]); if(!r.ok) vus.push("refusé : "+r.dits.join(" ")); });
+    C.faux.forEach(function(c){ const src=c[0]; const r=pkJuge(src, c[1]); if(r.ok) vus.push("accepté : "+c[2]); else if(c[2]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[2])<0) vus.push(c[2]+" : « "+r.dits.join(" ")+" »"); });
     const d=pkJuge(window.__pkCas.faux[6][0], {n:5, points:true, boucle:true});
     if(String(d.lignes)!=="13") vus.push("le print décalé : lignes "+d.lignes);
     return vus.slice(0,6).join(" | ");
@@ -48234,7 +48266,7 @@ function pythonCalculSuite(w, P){
     const repondre=function(k, juste){ for(let t=0;t<20;t++){ const r=document.getElementById(k+"-rep"); if(!r) return; const m=/Combien font (-?[0-9]+) × (-?[0-9]+) [?]\\s*$/.exec(document.getElementById(k+"Console").textContent); r.value=String((+m[1])*(+m[2])+(juste?0:1)); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } };
     const fb=function(k){ return document.getElementById(k+"Feedback").textContent; };
     currentMode="train"; startPKB();
-    if(test.questions.map(function(q){ return q.e; }).join(",")!=="x5,rf,ra,rp,m10,note,boucle") vus.push("6.7.17 : ordre");
+    if(test.questions.map(function(q){ return q.e; }).join(",")!=="x5,rf,ra,rp,m10,note") vus.push("6.7.17 : ordre");
     checkPKB(); if(!test.locked||test.questions[0].ok!==false||test.score!==0) vus.push("x5 vérifié sans exécution : compté juste, ou non corrigé");
     startPKB(); pkExecuter(); repondre("pkb", true);
     const cons=document.getElementById("pkbConsole").textContent;
