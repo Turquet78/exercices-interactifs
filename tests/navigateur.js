@@ -3653,6 +3653,33 @@ if(require.main === module) (async () => {
         verifier('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
           encre.avec > 40 && encre.sans < encre.avec / 4, 'pixels d\'encre dans le numérateur : sans ' + encre.sans + ', avec ' + encre.avec);
         }
+        /* UNE FEUILLE RÉDIGÉE CORRIGÉE NE MONTRE NI SON ESSAI NI SA REMARQUE
+           (DM n°15, décembre 2026, deux fois : le logarithme, puis la loi
+           binomiale rédigée). Pour écrire sa correction, la page remplit la
+           feuille d'un essai (« 0 ») et la juge ; la photo de la correction
+           gardait le « 0 » et l'encadré jaune au-dessus du vert. La règle
+           (CLAUDE.md) : la feuille porte un id, sa remarque .lbi-rem (ou
+           .lnw-rem) l'id suivi de « -rem », sa correction .lbr-cor (ou
+           .lnw-cor) juste après — dmCorrigeQ retire alors l'essai et la
+           remarque. Le contrôle passe les trois formes connues dans
+           dmCorrigeQ ; une feuille jugée juste (sans correction) reste. */
+        const redigees = await s.page.evaluate(() => /lbr-cor|lnw-cor/.test(document.documentElement.innerHTML));
+        if(!redigees) ignorer('la correction d\'une feuille rédigée ne garde ni l\'essai de la page (« 0 ») ni sa remarque',
+          'ce niveau n\'a pas de feuille rédigée corrigée (.lbr-cor, .lnw-cor)');
+        else {
+          const nettoyee = await s.page.evaluate(() => {
+            const scr = document.createElement('section');
+            scr.innerHTML = '<p>Question 1</p><div class="dexp2-sheet lbr-sheet" id="ctlSheet-a">ESSAI-A</div><div class="lbi-rem" id="ctlSheet-a-rem">REM-A</div><div class="mf-cor lbr-cor">COR-A</div>'
+              + '<p>Question 2</p><div class="lnw-sheet" id="ctlLnw">ESSAI-B</div><div class="lnw-rem" id="ctlLnwRem">REM-B</div><div class="mf-cor lnw-cor">COR-B</div>'
+              + '<p>Question 3</p><div id="ctlZone">ESSAI-C</div><div class="lbi-rem" id="ctlZone-rem">REM-C</div><div class="mf-cor lbr-cor">COR-C</div>'
+              + '<p>Question 4</p><div class="dexp2-sheet lbr-sheet" id="ctlSheet-d">JUSTE-D</div><div class="lbi-rem" id="ctlSheet-d-rem"></div>';
+            document.body.appendChild(scr);
+            try { return dmCorrigeQ(scr).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); } finally { scr.remove(); }
+          });
+          verifier('la correction d\'une feuille rédigée ne garde ni l\'essai de la page (« 0 ») ni sa remarque — la feuille, sa remarque « -rem » et sa correction (CLAUDE.md)',
+            !/ESSAI|REM-/.test(nettoyee) && /COR-A/.test(nettoyee) && /COR-B/.test(nettoyee) && /COR-C/.test(nettoyee) && /JUSTE-D/.test(nettoyee),
+            nettoyee.slice(0, 300));
+        }
       }
       /* LES BOUTONS SEULS (Première, Turquet, novembre 2026, DM n°4) : juste
          après « Le faire sur papier », l'écran ne montre PAS l'énoncé — il

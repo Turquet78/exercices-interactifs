@@ -2927,3 +2927,20 @@ se déclare non applicable en Première, qui n'a pas encore la fonction. Et le
 « 0 » et le « Il manque… » étaient la feuille de rédaction d'ESSAI que la page
 remplit pour écrire sa correction (`.lnw-sheet`, `.lnw-rem`) : `dmCorrigeQ` les
 retire là où une correction est écrite (`.lnw-cor`).
+
+**Puis la loi binomiale rédigée — et la règle est devenue celle de TOUTE
+feuille rédigée** (Terminale v644, décembre 2026). Turquet, sur la Partie C du
+même DM n°15 : « il y a toujours le 0 dans les réponses, et l'indice de
+l'encadré jaune », puis « il faudrait retenir cette règle pour les prochaines
+feuilles de correction à rédiger de cette manière ». Le correctif de la v643 ne
+reconnaissait que les feuilles du logarithme (`.lnw-sheet`, `.lnw-rem`) ; la
+loi binomiale rédigée, les arbres construits et les autres feuilles du thème 6
+rangent leur remarque en `.lbi-rem`, d'`id` celui de la feuille suivi de
+« -rem », et leur correction en `.lbr-cor`. `dmCorrigeQ` retire maintenant,
+devant toute `.lnw-cor` ou `.lbr-cor`, la remarque et la feuille qu'elle
+commente (reconnue par cet `id`). La forme est devenue une règle de CLAUDE.md
+(« feuille → remarque → correction »), tenue par un contrôle en 6 sexies ter
+qui passe les trois formes connues à `dmCorrigeQ` et vérifie qu'une feuille
+jugée juste reste ; éprouvé des deux côtés (l'ancien code laisse « ESSAI » et
+« REM » de deux formes sur trois). La Première n'a pas de feuille rédigée
+corrigée : le contrôle s'y déclare non applicable.
