@@ -48082,7 +48082,7 @@ function pythonCalculSuite(w, P){
     ids.forEach(function(id){ if(TEST_NUM[id]!==EX[id]) vus.push(id+" numéro "+TEST_NUM[id]); if(!TESTS[id]||typeof TESTS[id].start!=="function") vus.push(id+" sans entrée TESTS"); });
     if(TEST_NUM["python-randint"]!=="6.7.15"||TEST_NUM["python-calcul-mental"]!=="6.7.14"||TEST_NUM["python-if-else"]!=="6.7.1") vus.push("les autres du 6.7 ont bougé");
     ["pkt","pkb","pke","pkp"].forEach(function(k){ if(!RAPPELS[k]) vus.push("pas de rappel "+k); });
-    const progs=PKT_ORDRE.map(pktModele).concat([PKB_PROG,PKB_M10,PKB_NOTE,PKB_UNE,PKP_PTS], PKE_ORDRE.map(function(b){ return PKE[b].modele; }));
+    const progs=PKT_ORDRE.map(pktModele).concat([PKB_PROG,PKB_M10,PKB_NOTE,PKP_PTS], PKE_ORDRE.map(function(b){ return PKE[b].modele; }));
     progs.forEach(function(p){ if(/str *[(]/.test(p)) vus.push("str() : "+p.slice(0,60)); if(p.indexOf("reponse = int(input())")<0) vus.push("pas de reponse = int(input()) : "+p.slice(0,60)); });
     return vus.join(" | ");
   })()`, v => v === '');
@@ -48187,17 +48187,16 @@ function pythonCalculSuite(w, P){
       [boucle(5).replace('reponse = int(input())', 'reponse = input()'), {n:5, points:true, boucle:true}, 'int(input())'],
       [boucle(5).replace('if reponse == a * b', 'if reponse != a * b'), {n:5, points:true, boucle:true}, 'condition du if'],
       [boucle(5).replace('print("Non, c\'était", a * b)', 'print("Non")'), {n:5, points:true, boucle:true}, 'bon résultat'],
-      ['PKB_UNE', {n:5, points:true, boucle:true}, 'Utilise une boucle for'],
       [boucle(10, {}, '    print("Ta note sur 20 :", point * 2)'), {n:10, points:true, note:true}, 'fois'],
       [boucle(10, {}, 'print("Ta note sur 20 :", point)'), {n:10, points:true, note:true}, 'point * 2'],
       [boucle(10), {n:10, points:true, note:true}, 'n’affiche pas la note'],
       [boucle(10, {}, 'print("Ta note sur 20 :", str(point * 2))'), {n:10, points:true, note:true}, 'str'],
     ]
   };
-  verifierEval(w, 'les juges des programmes écrits (6.7.17 et 6.7.18) : les modèles et 7 copies justes passent, 16 copies fausses sont refusées chacune avec son mot ; une ligne en cause porte son numéro', `(function(){
+  verifierEval(w, 'les juges des programmes écrits (6.7.17 et 6.7.18) : les modèles et 7 copies justes passent, 15 copies fausses sont refusées chacune avec son mot ; une ligne en cause porte son numéro', `(function(){
     const vus=[], C=window.__pkCas;
-    [[PKB_M10,PKB_SPEC.m10],[PKB_NOTE,PKB_SPEC.note],[PKB_BOUCLE,PKB_SPEC.boucle]].concat(C.justes).forEach(function(c){ const r=pkJuge(c[0], c[1]); if(!r.ok) vus.push("refusé : "+r.dits.join(" ")); });
-    C.faux.forEach(function(c){ const src=c[0]==="PKB_UNE"?PKB_UNE:c[0]; const r=pkJuge(src, c[1]); if(r.ok) vus.push("accepté : "+c[2]); else if(c[2]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[2])<0) vus.push(c[2]+" : « "+r.dits.join(" ")+" »"); });
+    [[PKB_M10,PKB_SPEC.m10],[PKB_NOTE,PKB_SPEC.note],[PKB_PROG,{n:5, points:true, boucle:true}]].concat(C.justes).forEach(function(c){ const r=pkJuge(c[0], c[1]); if(!r.ok) vus.push("refusé : "+r.dits.join(" ")); });
+    C.faux.forEach(function(c){ const src=c[0]; const r=pkJuge(src, c[1]); if(r.ok) vus.push("accepté : "+c[2]); else if(c[2]==="vide"?!r.vide:r.dits.join(" ").indexOf(c[2])<0) vus.push(c[2]+" : « "+r.dits.join(" ")+" »"); });
     const d=pkJuge(window.__pkCas.faux[6][0], {n:5, points:true, boucle:true});
     if(String(d.lignes)!=="13") vus.push("le print décalé : lignes "+d.lignes);
     return vus.slice(0,6).join(" | ");
@@ -48249,7 +48248,7 @@ function pythonCalculSuite(w, P){
     const repondre=function(k, juste){ for(let t=0;t<20;t++){ const r=document.getElementById(k+"-rep"); if(!r) return; const m=/Combien font (-?[0-9]+) × (-?[0-9]+) [?]\\s*$/.exec(document.getElementById(k+"Console").textContent); r.value=String((+m[1])*(+m[2])+(juste?0:1)); r.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"})); } };
     const fb=function(k){ return document.getElementById(k+"Feedback").textContent; };
     currentMode="train"; startPKB();
-    if(test.questions.map(function(q){ return q.e; }).join(",")!=="x5,rf,ra,rp,m10,note,boucle") vus.push("6.7.17 : ordre");
+    if(test.questions.map(function(q){ return q.e; }).join(",")!=="x5,rf,ra,rp,m10,note") vus.push("6.7.17 : ordre");
     checkPKB(); if(!test.locked||test.questions[0].ok!==false||test.score!==0) vus.push("x5 vérifié sans exécution : compté juste, ou non corrigé");
     startPKB(); pkExecuter(); repondre("pkb", true);
     const cons=document.getElementById("pkbConsole").textContent;
