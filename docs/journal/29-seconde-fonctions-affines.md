@@ -536,3 +536,12 @@ alignés verticalement ».
 Banc « 11 tricies » : deux traits et deux pointes dans le calque, les termes
 qui restent écrits, les « = » alignés à 1 px près, le terme déplacé tapé
 avec son signe.
+
+### Le 1 devant x n'est pas exigé (11.16, Seconde v844)
+
+La case « □ x » (`dri-c1`) laissée vide vaut 1, « − » seul −1, « + » seul 1
+(`driCoefSeul`) : une copie qui écrit « x = 1 » sans le 1 est juste, et sa
+case vide se peint en bleu au lieu de recevoir la correction verte. La règle
+vaut pour tout exercice nouveau (`docs/journal/11-aides-et-interface.md`).
+Banc « 11 tricies » : vide pour 1, « − » pour −1, « + » pour 1 justes ; vide
+pour 2 et « − » pour −2 faux.

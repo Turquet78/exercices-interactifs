@@ -24073,6 +24073,10 @@ if(require.main === module) (async () => {
         verifier('au 11.16, la valeur remplacée se recopie seule dans f(…) = a × … + b', R.miroirs && R.miroirs.length === 3 && R.miroirs.every(m => m.indexOf(nb(Math.abs(tirage[0].A.x))) >= 0), dit);
         verifier('au 11.16, les cases du calcul sont des champs MathLive : la division s\'y écrit en fraction empilée, et se lit', R.xFrac && R.xFrac.frac && Math.abs(R.xFrac.lu - tirage[0].A.x) < 1e-9, dit);
         verifier('au 11.16, les termes qui restent sont écrits, et deux flèches mènent des termes entourés à leurs cases', R.fleches && R.fleches.traits === 2 && R.fleches.pointes === 2 && R.fleches.reste.length === 2, dit);
+        const un = await p.evaluate(() => { const J = (bon, v) => driJuste({ id: 'dri-c1', role: 'c1', t: 'num', bon: bon }, { value: v });
+          return { vide1: J(1, ''), moins: J(-1, '-'), plus: J(1, '+'), un: J(1, '1'), vide2: J(2, ''), moins2: J(-2, '-') }; });
+        verifier('au 11.16, le 1 devant x n\'est pas exigé : la case vide vaut 1, « − » seul −1 — et une case vide ne vaut rien d\'autre',
+          un.vide1 && un.moins && un.plus && un.un && !un.vide2 && !un.moins2, JSON.stringify(un));
         verifier('au 11.16, les « = » des lignes de l\'équation sont alignés verticalement', R.fleches && R.fleches.egaux.length >= 5 && R.fleches.ecart <= 1, dit);
         verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);

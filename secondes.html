@@ -11791,7 +11791,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=843;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=844;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -101929,7 +101929,17 @@ function driCases(q){
     {id:'dri-Ax', t:'num', bon:A.x, role:'Ax'},
     {id:'dri-Ay', t:'num', bon:A.y, role:'Ay'}];
 }
+/* LE 1 DEVANT x N'EST PAS EXIGÉ (Turquet, décembre 2026 : « il ne faut pas
+   obliger à mettre 1 devant x ») : la case du nombre devant x (c1), vide,
+   vaut 1 ; « − » seul y vaut −1 et « + » seul 1 — x, −x, +x */
+function driCoefSeul(c, el){
+  if(c.role!=='c1') return null;
+  const t=driTexte(el).replace(/\s+/g,'').replace(/[−–]/g,'-');
+  return t==='' ? 1 : t==='-' ? -1 : t==='+' ? 1 : null;
+}
 function driJuste(c, el){
+  const seul=el?driCoefSeul(c, el):null;
+  if(seul!==null) return Math.abs(seul-c.bon)<1e-9;
   if(driVide(el)) return false;
   const r=driLire(el); if(!r || !r.v) return false;
   /* le terme en x qui passe à gauche s'écrit avec son signe : « −2x », « +0,5x » */
@@ -102375,12 +102385,13 @@ function checkDriAnswer(live){
     cases.forEach(function(c){ const el=$(c.id); if(!el || el.disabled) return;
       el.classList.remove('ok','bad');
       if(driVide(el)) return;
-      el.classList.add(driJuste(c,el)?'ok':'bad');
+      el.classList.add(driJuste(c,el)?'ok':'bad');   /* « − » seul : −1 */
     });
     driMiroirs();
     return;
   }
-  const subs=cases.map(function(c){ const el=$(c.id); return {c:c, el:el, ok:driJuste(c,el), vide:driVide(el)}; });
+  /* une case vide JUSTE (le 1 devant x) n'est pas une case oubliée */
+  const subs=cases.map(function(c){ const el=$(c.id), ok=driJuste(c,el); return {c:c, el:el, ok:ok, vide:driVide(el)&&!ok}; });
   const nCorrect=subs.filter(function(s){ return s.ok; }).length, allOk=nCorrect===subs.length;
   const f=subs.find(function(s){ return !s.ok && !s.vide; });
   const lu=f ? driLire(f.el) : null;
