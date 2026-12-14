@@ -2909,3 +2909,21 @@ Ce qu'aucun banc ne voit : un fichier enregistré au format `.odt` par Word ou
 Google Docs (ils peuvent renommer les styles autrement — une remarque de l'IA
 reviendrait alors avec le texte, sans fausser le reste), et la qualité de la
 relecture réelle d'un document tapé.
+
+**La correction du devoir sur papier montre ses fractions et ses tableaux,
+sans l'essai de la page** (Terminale v643, décembre 2026 ; travail de la PR
+1424, repris). Turquet, sur la correction du DM n°15 : « il manque toujours des
+choses dans les cases ; il faudrait supprimer les réponses avec 0 et les
+indices, pour n'avoir que les corrections avec l'énoncé de chaque question ».
+Deux causes. Les cases vides des encadrés verts étaient des fractions (1/x,
+a/x, 1/2, 1/e) et le tableau de variations : html2canvas peint le fond d'un
+élément `inline-block` APRÈS les éléments en ligne atomiques qu'il contient
+(une fraction en `inline-flex`, un tableau) — le fond vert de `.mf-cor` les
+recouvrait dans le PDF, le navigateur les montrait. `dmePdfFondsDessous()`
+rend `position:relative` tout cadre en ligne à fond ou bordure avant la photo :
+html2canvas en fait une couche, fond d'abord ; la mise en page ne bouge pas.
+Le contrôle (6 sexies ter) tient les deux bords sur le vrai html2canvas, et
+se déclare non applicable en Première, qui n'a pas encore la fonction. Et le
+« 0 » et le « Il manque… » étaient la feuille de rédaction d'ESSAI que la page
+remplit pour écrire sa correction (`.lnw-sheet`, `.lnw-rem`) : `dmCorrigeQ` les
+retire là où une correction est écrite (`.lnw-cor`).

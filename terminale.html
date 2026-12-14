@@ -8146,6 +8146,18 @@ function dmCorrigeQ(scr){
     const r=document.createElement('span'); r.className='dmc-val'; r.innerHTML=b.innerHTML; b.replaceWith(r); });
   c.querySelectorAll('.test-top,.exo-title,.mp-actions,.tvi-actions,.mp-feedback,[id$="Feedback"],#esxMsg,.iafb,.dexp-hint,.hint-souris,.pm-jetons,.s1-jetons,.sa-jetons,.rc-jetons,.svr-outils,.ia-row,.score-tag,.papier-seul,button').forEach(function(e){ e.remove(); });
   c.querySelectorAll(DME_AIDES).forEach(function(e){ e.remove(); });
+  /* UNE RÉDACTION CORRIGÉE NE MONTRE PAS L'ESSAI DE LA PAGE : pour écrire la
+     correction d'une feuille de rédaction (le thème 9, .lnw-sheet), la page y
+     tape une réponse d'essai (« 0 ») et sa remarque (« Il manque la
+     continuité… ») ; la photo les gardait au-dessus de la correction verte,
+     et l'élève lisait « 0 » et un reproche qui ne le concernait pas (DM n°15,
+     décembre 2026). Là où la correction est écrite, la feuille d'essai et sa
+     remarque partent ; une feuille jugée juste reste. */
+  c.querySelectorAll('.lnw-cor').forEach(function(k){
+    let p=k.previousElementSibling;
+    if(p && p.classList.contains('lnw-rem')){ const q=p.previousElementSibling; p.remove(); p=q; }
+    if(p && p.classList.contains('lnw-sheet')) p.remove();
+  });
   /* une copie d'essai n'est pas une copie : rien n'y est rouge, et ce que la
      page avait trouvé juste se lit comme la correction */
   c.querySelectorAll('.bad').forEach(function(e){ e.classList.remove('bad'); });
@@ -9252,6 +9264,27 @@ function dmeChargerScript(url){
   }).catch(function(e){ delete dmePdfScripts[url]; throw e; });   /* un échec se retente */
   return dmePdfScripts[url];
 }
+/* UN CADRE EN LIGNE NE RECOUVRE PAS CE QU'IL CONTIENT (signalé par
+   Turquet, décembre 2026, sur la correction papier du DM n°15 : dans les
+   encadrés verts de la correction, les fractions, le tableau de variations
+   et « 1/e » avaient disparu — « f(e) =    =    ≈ 0,37 »). html2canvas peint
+   le fond d'un élément inline-block APRÈS les éléments en ligne « atomiques »
+   qu'il contient (une fraction en inline-flex, un tableau) : le fond vert de
+   .mf-cor les recouvrait. Le navigateur, lui, les montrait : seul le PDF les
+   perdait. Un tel cadre positionné (position:relative) devient pour
+   html2canvas une couche à part, peinte fond d'abord, contenu ensuite — la
+   mise en page ne bouge pas d'un pixel. Tout cadre en ligne à fond ou à
+   bordure, de tout exercice : rien à déclarer. */
+function dmePdfFondsDessous(hote){
+  const vue=hote.ownerDocument.defaultView;
+  hote.querySelectorAll('*').forEach(function(e){
+    if(!e.firstElementChild || e.closest('svg')) return;
+    const cs=vue.getComputedStyle(e);
+    if(cs.position!=='static' || !/^inline-(block|flex|grid|table)$/.test(cs.display)) return;
+    const fond=cs.backgroundColor && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor);
+    if(fond || cs.backgroundImage!=='none' || parseFloat(cs.borderTopWidth)>0) e.style.position='relative';
+  });
+}
 const DME_SVG_PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin',
   'stroke-opacity','opacity','font-family','font-size','font-weight','font-style','text-anchor','dominant-baseline','visibility','display'];
 function dmePdfStylerSVG(hote){
@@ -9426,6 +9459,7 @@ async function dmePdfFabriquer(corps, titre){
     if(cd.fonts&&cd.fonts.ready) await cd.fonts.ready;
     dmePdfRetracer(hote);
     dmePdfStylerSVG(hote);
+    dmePdfFondsDessous(hote);
     await dmePdfSvgEnImages(hote);
     const doc=new window.jspdf.jsPDF({unit:'mm', format:'a4'});
     const M=12, L=210-2*M, H=297-2*M, E=2;
