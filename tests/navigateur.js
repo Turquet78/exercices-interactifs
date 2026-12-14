@@ -3629,6 +3629,10 @@ if(require.main === module) (async () => {
            sur le vrai html2canvas : sans dmePdfFondsDessous, l'encre manque
            sous le trait de la fraction (le contrôle sait voir la panne) ;
            avec, elle y est. */
+        const fondsDessous = await s.page.evaluate(() => typeof dmePdfFondsDessous === 'function');
+        if(!fondsDessous) ignorer('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
+          'ce niveau n\'a pas encore dmePdfFondsDessous (signalé sur la correction du DM n°15 de la Terminale)');
+        else {
         const encre = await s.page.evaluate(async () => {
           const mesurer = async corrige => {
             const f = dmePdfCadre('<div class="dme-pdf"><p><span class="mf-cor">x = <span class="ec-frac lnf-frac"><span class="ec-num">888 888</span><span class="ec-den">888 888</span></span></span></p></div>');
@@ -3648,6 +3652,7 @@ if(require.main === module) (async () => {
         });
         verifier('dans le PDF, le fond d\'un cadre en ligne (.mf-cor) ne recouvre pas la fraction qu\'il contient (dmePdfFondsDessous)',
           encre.avec > 40 && encre.sans < encre.avec / 4, 'pixels d\'encre dans le numérateur : sans ' + encre.sans + ', avec ' + encre.avec);
+        }
       }
       /* LES BOUTONS SEULS (Première, Turquet, novembre 2026, DM n°4) : juste
          après « Le faire sur papier », l'écran ne montre PAS l'énoncé — il
@@ -4203,6 +4208,91 @@ if(require.main === module) (async () => {
         JSON.stringify(retour));
       const sigFin = await sigs();
       verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
+      /* LE DOCUMENT À CORRIGER, EN .ODT (Turquet, décembre 2026 : « que les
+         documents de l'élève qui sont analysés soient mis au format odt pour
+         que l'élève puisse corriger les erreurs ; qu'il puisse déposer son
+         fichier corrigé pour être réévalué »). Le fichier fabriqué est un
+         OpenDocument (le « mimetype » en tête, non compressé), ses titres,
+         l'erreur au style « Erreur », la conséquence au style « Conséquence »,
+         le commentaire au style « Commentaire IA ». Puis l'élève dépose un
+         fichier tel que LibreOffice l'enregistre — compressé, ses styles
+         renommés P1/T1 mais gardant leur parent : son texte part à la
+         relecture, SANS les remarques ni les consignes de l'IA, sans le numéro
+         de l'erreur, SANS page ; la note se calcule comme pour une photo. */
+      await s.page.evaluate(() => dmtOuvrir('dm-tout'));
+      await s.page.waitForFunction(() => !!document.getElementById('dmcpOdt'), null, { timeout: 10000 }).catch(() => {});
+      const odt = await s.page.evaluate(async () => {
+        const d = { bilan: 'b', remarques: [{ page: 0, type: 'erreur', commentaire: 'Revois l’étape où l’on change de membre.', indice: 'Le signe change.' }],
+          a_finir: [{ question: 'Ex. 2 — 1', indice: 'Commence par u1.' }],
+          copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = [[R1]]−9[[/R1]]', 'x = [[O1]]−9/4[[/O1]]'] }] };
+        const u = dmcpOdtFabriquer(d);
+        const dec = new TextDecoder();
+        const r = { tete: dec.decode(u.subarray(30, 38)) + '|' + dec.decode(u.subarray(38, 38 + DMCP_ODT_MIME.length)) };
+        const xml = await dmcpDezip(u.buffer, 'content.xml'), sty = await dmcpDezip(u.buffer, 'styles.xml');
+        r.titre = /<text:p text:style-name="Titre_5f_question">Exercice 1 — Question 1<\/text:p>/.test(xml);
+        r.rouge = /<text:span text:style-name="Erreur">−9<\/text:span>/.test(xml) && /style:name="Erreur"[^>]*><style:text-properties fo:color="#d0021b"/.test(sty);
+        r.orange = /<text:span text:style-name="Cons_e9_quence">−9\/4<\/text:span>/.test(xml) && /style:name="Cons_e9_quence"[^>]*><style:text-properties fo:color="#c25e00"/.test(sty);
+        r.com = /<text:p text:style-name="Commentaire_5f_IA">↳ Erreur 1 : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/text:p>/.test(xml);
+        r.finir = /Commence par u1/.test(xml);
+        r.relu = await dmcpOdtTexte(u.buffer);
+        /* le fichier corrigé, tel que LibreOffice l'enregistre : compressé, styles automatiques */
+        const corrige = '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' + DMCP_ODT_NS + '><office:automatic-styles>'
+          + '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Commentaire_5f_IA"/>'
+          + '<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Consigne_5f_IA"/>'
+          + '<style:style style:name="T1" style:family="text" style:parent-style-name="Erreur_5f_num"/></office:automatic-styles>'
+          + '<office:body><office:text><text:p text:style-name="P2">Corrige tes réponses directement…</text:p>'
+          + '<text:h text:style-name="Titre_5f_question">Exercice 1 — Question 1</text:h>'
+          + '<text:p>4x − 10 = 1</text:p><text:p>4x = <text:span text:style-name="Erreur">11</text:span><text:span text:style-name="T1">1</text:span></text:p>'
+          + '<text:p text:style-name="P1">↳ Erreur 1 : Revois l’étape où l’on change de membre.</text:p>'
+          + '<text:list><text:list-item><text:p>x =<text:s text:c="2"/>11/4</text:p></text:list-item></text:list></office:text></office:body></office:document-content>';
+        const enc = new TextEncoder(), brut = enc.encode(corrige);
+        const comp = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+        const nom = enc.encode('content.xml'), m = enc.encode('mimetype'), mt = enc.encode(DMCP_ODT_MIME);
+        const loc = (n, data, meth, usz, crc) => { const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, meth, true);
+          h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, usz, true); h.setUint16(26, n.length, true); return [new Uint8Array(h.buffer), n, data]; };
+        const cen = (n, data, meth, usz, crc, off) => { const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, meth, true);
+          c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, usz, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true); return [new Uint8Array(c.buffer), n]; };
+        const a = loc(m, mt, 0, mt.length, dmcpCrc32(mt)), b = loc(nom, comp, 8, brut.length, dmcpCrc32(brut));
+        const offB = 30 + m.length + mt.length, offC = offB + 30 + nom.length + comp.length;
+        const ce = cen(m, mt, 0, mt.length, dmcpCrc32(mt), 0).concat(cen(nom, comp, 8, brut.length, dmcpCrc32(brut), offB));
+        const tc = ce.reduce((n, x) => n + x.length, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, 2, true); e.setUint16(10, 2, true); e.setUint32(12, tc, true); e.setUint32(16, offC, true);
+        const tout = a.concat(b, ce, [new Uint8Array(e.buffer)]), out = new Uint8Array(tout.reduce((n, x) => n + x.length, 0));
+        let k = 0; tout.forEach(x => { out.set(x, k); k += x.length; });
+        r.fichier = btoa(String.fromCharCode.apply(null, out));
+        const inv = sb.functions.invoke;
+        sb.functions.invoke = function(nom2, o){
+          if(o && o.body && o.body.action === 'copie'){
+            window.__odtCorps = o.body;
+            return Promise.resolve({ data: { bilan: 'Ton document corrigé est juste.', document: true, remarques: [], a_finir: [],
+              notes: [{ exercice: '1', points: 8, sur: 10 }], points: [{ page: 1, exercice: '1', points: 8 }],
+              copie: [{ exercice: '1', question: '1', lignes: ['4x − 10 = 1', '4x = 11', 'x = 11/4'] }] }, error: null });
+          }
+          return inv.apply(this, arguments);
+        };
+        return r;
+      });
+      verifier('le document relu se télécharge en .odt : le « mimetype » en tête, un titre par réponse, l\'erreur au style rouge « Erreur », la conséquence au style orange « Conséquence », le commentaire et l\'indice sous la ligne — et sa relecture saute les remarques, les consignes et le numéro de l\'erreur',
+        odt.tete === 'mimetype|' + 'application/vnd.oasis.opendocument.text' && odt.titre && odt.rouge && odt.orange && odt.com && odt.finir
+          && odt.relu === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = −9\nx = −9/4',
+        JSON.stringify({ ...odt, fichier: odt.fichier.length }));
+      await s.page.setInputFiles('#dmcpOdt', { name: 'reponses-corrigees.odt', mimeType: 'application/vnd.oasis.opendocument.text', buffer: Buffer.from(odt.fichier, 'base64') });
+      await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-docvu') || /ne s’ouvre pas|indisponible/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 60000 }).catch(() => {});
+      const depot = await s.page.evaluate(() => {
+        const b = window.__odtCorps || {};
+        return { parti: !!window.__odtCorps, images: (b.images || []).length, document: String(b.document || ''), enonce: /EXERCICE 1/.test(String(b.question || '')),
+          bareme: Array.isArray(b.bareme) && b.bareme.length === 2,
+          note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '', photos: document.querySelectorAll('#dmcpResultat .dmcp-photos li').length,
+          vu: !!document.querySelector('#dmcpResultat .dmcp-docvu'), docRendu: !!document.getElementById('dmcpDoc'), odtBtn: !!document.getElementById('dmcpOdtBtn'),
+          hist: (document.getElementById('dmcpHist') || {}).textContent || '', etat: (document.getElementById('dmcpEtat') || {}).textContent || '' };
+      });
+      verifier('le fichier corrigé, déposé tel que LibreOffice l\'enregistre (compressé, styles renommés), part à la relecture : son texte seul, sans les remarques ni les consignes de l\'IA, sans le numéro de l\'erreur, sans aucune page, avec l\'énoncé et le barème',
+        depot.parti && depot.images === 0 && depot.document === 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = 11\nx =  11/4' && depot.enonce && depot.bareme,
+        JSON.stringify(depot));
+      verifier('la relecture du document corrigé donne une nouvelle note globale (8/10 à l\'exercice 1 → 16/20), sans points « par photo », le document relu et son .odt de nouveau, et l\'historique la garde',
+        depot.vu && /Note globale : 16 \/ 20/.test(depot.note) && depot.photos === 0 && depot.docRendu && depot.odtBtn && /15 \/ 20.*→ 16 \/ 20/.test(depot.hist),
+        JSON.stringify(depot));
+      await s.page.evaluate(() => dmeRetour());
       await s.nav.close(); s = null;
     }
 
@@ -23856,6 +23946,119 @@ if(require.main === module) (async () => {
         verifier('au 11.13, un coefficient nul saute la hauteur : la largeur juste ouvre la droite, horizontale',
           R.l3 && R.l3.etape === 4 && /h = 0/.test(R.l3.consigne) && R.fin3 && R.fin3.etape === 5 && R.fin3.droite, dit);
         verifier('le 11.13 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
+    /* ---- 11 tricies. Au 11.16 (Seconde), deux droites tracées, leur point
+       d'intersection lu puis calculé ----
+       Demande de Turquet (décembre 2026) : « créer un exercice comme le pdf
+       [deux droites, le point d'intersection lu, puis retrouvé par le
+       calcul], on aidera l'élève à tracer les droites comme dans l'exercice
+       11.8, on pourra mettre un bouton indice ; le point d'intersection en
+       nombres entiers ou décimaux à 1 chiffre ». Le contrôle mène la
+       séance au geste : les deux droites (dont un trait sur la droite de f à
+       l'étape de g, refusé), la lecture de A (inversée, rouge et bloquante,
+       puis juste), l'indice, le calcul juste — « x = □/□ = … » compris —, puis
+       une seconde question avec une case fausse et une vide. */
+    titre('11 tricies. AU 11.16, DEUX DROITES TRACÉES, LEUR POINT D\'INTERSECTION LU PUIS CALCULÉ');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['droites-intersection']);
+      if(!present){
+        ignorer('au 11.16, les deux droites se tracent, A se lit puis se calcule', 'ce niveau n\'a pas le 11.16 (Seconde)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('droites-intersection')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const pt = (x, y) => p.evaluate(a => { const m = document.querySelector('#driDessin svg').getScreenCTM(); return { x: m.a * driSx(a.x) + m.e, y: m.d * driSy(a.y) + m.f }; }, { x, y });
+        const glisser = async (a, b) => { const A = await pt(a[0], a[1]), B = await pt(b[0], b[1]);
+          await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 4 });
+          await p.mouse.move(B.x, B.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(250); };
+        const toucher = async (x, y) => { const A = await pt(x, y); await p.mouse.click(A.x, A.y); await p.waitForTimeout(250); };
+        const etat = () => p.evaluate(() => { const st = driEtat(); return { cur: st.cur, etapes: st.L.map(l => l.etape),
+          consigne: (document.getElementById('driConsigne') || {}).textContent || '',
+          rouge: !!document.querySelector('#driDessin .eag-faux, #driDessin .eag-faux-pt, #driHost input.bad'),
+          droites: document.querySelectorAll('#driDessin .dri-droite').length, A: !!document.querySelector('#driDessin .dri-A'),
+          proj: document.querySelectorAll('#driDessin .dri-proj').length, calc: !!document.getElementById('dri-t1'),
+          suite: !!document.getElementById('driNext'), score: test.score, rangees: test.answers.length,
+          retour: (document.getElementById('driFeedback') || {}).textContent || '' }; });
+        const tracer = async (q, i) => {
+          const d = q.d[i];
+          if(d.L === 1) await p.fill('#dri-d', '1'); else { await p.fill('#dri-n', String(d.h)); await p.fill('#dri-d', String(d.L)); }
+          await p.click('#driOk'); await p.waitForTimeout(250);
+          await toucher(0, d.b);
+          await glisser([0, d.b], [d.L, d.b]);
+          await glisser([d.L, d.b], [d.L, d.b + d.h]);
+        };
+        const nb = v => String(v).replace('.', ',').replace('-', '−');
+        const tirage = await p.evaluate(() => test.questions.map(q => ({ d: q.d, A: driInter(q) })));
+        verifier('au 11.16, la 1re question a deux coefficients entiers, la 2e deux demis, et A a des coordonnées entières ou à « ,5 » entre −4,5 et 4,5',
+          tirage.length >= 2 && tirage[0].d.every(d => d.L === 1) && tirage[1].d.every(d => d.L === 2)
+          && tirage.every(t => [t.A.x, t.A.y].every(v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 && Math.abs(v) <= 4.5)), JSON.stringify(tirage));
+        const R = {}; let souci = '';
+        try{
+          const q = tirage[0];
+          R.debut = await etat();
+          await tracer(q, 0);
+          R.fH = await etat();
+          await glisser([0, q.d[0].b], [q.d[0].L, q.d[0].b + q.d[0].h]);
+          R.f = await etat();
+          await tracer(q, 1);
+          await glisser([0, q.d[0].b], [q.d[0].L, q.d[0].b + q.d[0].h]);   /* la droite de f, à l'étape de g : refusée */
+          R.gF = await etat();
+          await glisser([0, q.d[1].b], [q.d[1].L, q.d[1].b + q.d[1].h]);
+          R.g = await etat();
+          await p.click('#driIndBtn'); await p.waitForTimeout(150);
+          R.indLec = await p.evaluate(() => { const b = document.getElementById('driIndice'); return b && !b.hidden ? b.textContent : ''; });
+          await p.fill('#dri-Lx', nb(q.A.y === q.A.x ? q.A.x + 1 : q.A.y)); await p.fill('#dri-Ly', nb(q.A.x));
+          await p.click('#driOk'); await p.waitForTimeout(250);
+          R.lecF = await etat();
+          await p.fill('#dri-Lx', nb(q.A.x)); await p.fill('#dri-Ly', nb(q.A.y));
+          await p.click('#driOk'); await p.waitForTimeout(300);
+          R.lec = await etat();
+          const c = await p.evaluate(() => { const q = test.questions[test.idx], a1 = driA(q.d[0]), a2 = driA(q.d[1]);
+            return { a1, c1: driR(a1 - a2), c2: q.d[1].b - q.d[0].b, b1: q.d[0].b }; });
+          await p.fill('#dri-t1', nb(c.a1) + 'x');
+          await p.fill('#dri-t2', (c.b1 > 0 ? '−' : '+') + Math.abs(c.b1));
+          await p.fill('#dri-c1', nb(c.c1)); await p.fill('#dri-c2', nb(c.c2));
+          await p.fill('#dri-x', nb(c.c2) + '/' + nb(c.c1) + ' = ' + nb(q.A.x));
+          for(const id of ['dri-ab', 'dri-rx', 'dri-Ax']) await p.fill('#' + id, nb(q.A.x));
+          for(const id of ['dri-fy', 'dri-or', 'dri-Ay']) await p.fill('#' + id, nb(q.A.y));
+          await p.waitForTimeout(150);
+          R.miroirs = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-mir')].map(m => m.textContent));
+          await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
+          R.fin = await etat();
+          R.cases = await p.evaluate(() => ({ ok: document.querySelectorAll('#driHost .dri-in.ok:not(.hors-note)').length, bad: document.querySelectorAll('#driHost .bad').length }));
+          await p.click('#driNext'); await p.waitForTimeout(400);
+          /* question 2 : les demis, une case fausse et une vide */
+          const q2 = tirage[1];
+          await tracer(q2, 0); await glisser([0, q2.d[0].b], [q2.d[0].L, q2.d[0].b + q2.d[0].h]);
+          await tracer(q2, 1); await glisser([0, q2.d[1].b], [q2.d[1].L, q2.d[1].b + q2.d[1].h]);
+          await p.fill('#dri-Lx', nb(q2.A.x)); await p.fill('#dri-Ly', nb(q2.A.y));
+          await p.click('#driOk'); await p.waitForTimeout(300);
+          R.demi = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-calc .dri-c')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+          await p.fill('#dri-ab', nb(q2.A.x + 1));
+          await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
+          R.fin2 = await etat();
+          R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost input.bad')].filter(e => !e.value.trim()).length,
+            sol: document.querySelectorAll('#driHost input.sol').length }));
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R);
+        verifier('au 11.16, la séance s\'ouvre sur la droite de f, étape 1, sans dessin ni calcul', R.debut && R.debut.cur === 0 && R.debut.etapes[0] === 0 && !R.debut.droites && !R.debut.calc, dit);
+        verifier('au 11.16, la fraction, le point, la largeur et la hauteur de f ouvrent sa droite, qui passe à g', R.fH && R.fH.etapes[0] === 4 && R.f && R.f.cur === 1 && R.f.droites === 1, dit);
+        verifier('au 11.16, à l\'étape de g, un trait sur la droite de f rougit et le dit', R.gF && R.gF.cur === 1 && R.gF.rouge && /droite de f/.test(R.gF.consigne), dit);
+        verifier('au 11.16, les deux droites tracées, A se marque avec ses pointillés vers les axes', R.g && R.g.cur === 2 && R.g.droites === 2 && R.g.A && R.g.proj === 2, dit);
+        verifier('au 11.16, le bouton « Indice » écrit l\'indice de l\'étape en cours', /pointillé/.test(R.indLec || ''), dit);
+        verifier('au 11.16, des coordonnées de A fausses rougissent, donnent un indice et bloquent le calcul', R.lecF && R.lecF.cur === 2 && R.lecF.rouge && !R.lecF.calc && /Change ce nombre/.test(R.lecF.consigne), dit);
+        verifier('au 11.16, les bonnes coordonnées ouvrent le calcul', R.lec && R.lec.cur === 3 && R.lec.calc, dit);
+        verifier('au 11.16, la valeur remplacée se recopie seule dans f(…) = a × … + b', R.miroirs && R.miroirs.length === 3 && R.miroirs.every(m => m.indexOf(nb(Math.abs(tirage[0].A.x))) >= 0), dit);
+        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
+        verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
+        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol === 10, dit);
+        verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
     }

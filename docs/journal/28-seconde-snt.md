@@ -425,3 +425,16 @@ valent la borne de 1 To. Les prix restent ceux de la fiche, et la page le dit.
 intégrées (oEmbed de YouTube, décembre 2026) : le cadre du 10.2.1 en
 youtube-nocookie, et deux QR codes REGÉNÉRÉS (`snt-qr-cloud.webp`,
 `snt-qr-datacenter.webp`), relus par le décodeur d'OpenCV.
+
+**Puis un indice par ligne du tableau du c)** (Turquet, décembre 2026 : « je
+n'arrive pas à comprendre comment remplir le tableau, peut-être mettre des
+indices pour chaque case ») — une copie montrait 15, 100, 500, 1000 en bornes :
+l'indice général, qui nomme pourtant les tailles, ne disait pas laquelle va à
+quelle ligne. Chaque ligne a son 💡 au bout (`SNC_INDICES['c-0']` à `'c-5'`),
+et l'indice s'ouvre dans une rangée du tableau juste sous elle
+(`tr.snc-ind-tr`, montrée et cachée avec sa boîte par `sncIndiceLigne`). Il
+dit d'où vient la borne (l'espace offert, le plus petit supplément, la colonne
+« Supplément 100 Go », la plus petite offre en To) et quelle ligne du b)
+porte déjà les coûts (Béatrice pour la tranche 15–50 Go, Claire pour
+100 Go–1 To), sans écrire la valeur. La ligne 0–5 Go dit « tous » : c'est la
+seule où le mot attendu ne se devine pas.

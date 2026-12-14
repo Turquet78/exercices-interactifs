@@ -2867,3 +2867,45 @@ titres de parties et leurs données et perdent les consignes d'écran (6.4.1,
 6.4.2). Le PDF du DM n°15 a été fabriqué par `dmePdfFabriquer` et ses pages
 relues en image. Le tableau à compléter du programme Python (6.4.7, partie C)
 reste hors du papier, comme tout tableau à compléter (l'élève le dresse).
+
+**Le document relu se télécharge en `.odt`, et l'élève redépose son fichier
+corrigé** (Terminale v642, décembre 2026). Turquet : « je préfère que les
+documents de l'élève qui sont analysés dans un devoir maison papier soient mis
+au format odt pour que l'élève puisse corriger les erreurs ; il faudrait que
+l'élève puisse déposer son fichier corrigé pour être réévalué. » Sous le
+document recopié (v637), « 📝 Télécharger ce document à corriger (.odt) » :
+le fichier se fabrique DANS la page, sans bibliothèque (`dmcpOdtFabriquer`,
+une archive ZIP sans compression, `dmcpZip`, le `mimetype` en tête comme
+l'exige le format). Un titre par réponse (style « Titre question »), ses
+lignes, l'erreur au style de caractère « Erreur » (rouge, soulignée, son
+numéro en exposant au style « Erreur num »), la conséquence au style
+« Conséquence » (orange, pointillés), le commentaire et l'indice sous la ligne
+(style de paragraphe « Commentaire IA »), les consignes et les questions à
+finir au style « Consigne IA ». Ces styles sont NOMMÉS (dans `styles.xml`) :
+un traitement de texte renomme les styles posés sur un paragraphe (P1, T1…)
+mais garde leur parent — c'est ce qui permet de les reconnaître au retour.
+
+Le retour : « 📄 Déposer mon document corrigé (.odt) » (`dmcpOdtDeposer`). La
+page relit le `content.xml` (`dmcpOdtTexte`, décompressé par
+`DecompressionStream` quand le fichier l'est — LibreOffice compresse), en
+remontant la chaîne des styles : les paragraphes « Commentaire IA » et
+« Consigne IA » ne repartent pas (les remarques de la relecture précédente
+passeraient pour des écritures de l'élève), ni le numéro de l'erreur (« −9 »
+suivi de « 1 » se relirait « −91 » — le premier essai l'a montré). Le texte
+part à la MÊME relecture (action `copie`, champ `document`, aucune page) ; la
+fonction ajoute `COPIE_DOC_SYS` (pas de localisation : page 0, les erreurs
+seulement dans la copie recopiée) et rend `document: true` — une fonction pas
+encore redéployée n'en rend rien, et la page le dit au lieu de montrer une
+relecture de pages vides. La note sur 20 se calcule comme pour les photos, le
+document comptant pour une page (`dmtNoteSur20(points, 1)`), sans la liste
+« Photo k » ; elle entre dans l'historique. La dernière relecture d'un
+document se remontre au retour (`ids: 'odt'`).
+
+Éprouvé dans un vrai LibreOffice : le fichier fabriqué s'ouvre (converti en
+PDF, l'erreur rouge numérotée, la conséquence orange, le commentaire en
+italique) ; ré-enregistré par LibreOffice (compressé, ses propres styles
+automatiques), il se relit à l'identique, sans les remarques ni les consignes.
+Ce qu'aucun banc ne voit : un fichier enregistré au format `.odt` par Word ou
+Google Docs (ils peuvent renommer les styles autrement — une remarque de l'IA
+reviendrait alors avec le texte, sans fausser le reste), et la qualité de la
+relecture réelle d'un document tapé.

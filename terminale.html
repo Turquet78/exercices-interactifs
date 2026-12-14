@@ -2234,6 +2234,8 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-t-r sup{font-size:.68em;margin-left:1px}
 .dmcp-t-o{color:#c25e00;font-weight:700;border-bottom:2px dashed #f08a00}
 .dmcp-doc-com{margin:1px 0 4px 26px;font-size:.88rem;color:#a0001a}
+.dmcp-doc-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dmcp-docvu{margin:10px 0 0;font-weight:700;color:#1F3864}
 .dmcp-doc-com b{display:inline-block;min-width:18px;border-radius:9px;background:#d0021b;color:#fff;text-align:center;font-size:.8rem;margin-right:4px}
 .dmcp-finir{margin:14px 0 0;padding:8px 12px;border:2px solid #e0a800;background:#fffbea;border-radius:8px}
 .dmcp-finir h5{margin:0 0 6px;font-size:1rem;color:#6b4a00}
@@ -5765,7 +5767,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=641;
+const APP_VERSION=643;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8322,9 +8324,12 @@ function dmcpHTML(){
     +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire et un <b>indice</b> pour la corriger ; si une question n’est pas finie, un indice pour la continuer'
     +(dv?' ; elle te donne aussi les <b>points de chaque photo</b> et une <b>note globale sur 20</b>.':'.')
     +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
+    +'<p class="note" style="margin:6px 0 0">Après la relecture, tu peux <b>télécharger tes réponses en fichier .odt</b>, les <b>corriger</b> dans un traitement de texte (LibreOffice, Word, Google Docs…), puis <b>déposer ton fichier corrigé</b> ici pour une nouvelle relecture'+(dv?' et une nouvelle note':'')+'.</p>'
     +'<div class="dmcp-boutons">'
     +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
     +'<button type="button" class="btn btn-ghost" id="dmcpChoisir" onclick="dmcpChoisir()">📎 Ajouter une photo, une image ou un PDF</button>'
+    +'<input type="file" id="dmcpOdt" accept=".odt,'+DMCP_ODT_MIME+'" hidden tabindex="-1" aria-label="mon document corrigé (.odt)" onchange="dmcpOdtDeposer(this)">'
+    +'<button type="button" class="btn btn-ghost" id="dmcpOdtChoisir" onclick="dmcpOdtChoisir()">📄 Déposer mon document corrigé (.odt)</button>'
     +'</div>'
     +'<div class="dmcp-vignettes" id="dmcpVignettes"></div>'
     +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
@@ -8389,8 +8394,8 @@ function dmcpPoser(){
     dmcpRes=v.res||null; dmcpNotes=Array.isArray(v.notes)?v.notes:[];
     dmcpVignettes(); dmcpHistoire();
     if(dmcpPages.length) dmcpDire('Ta copie de la dernière fois : '+dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+'. Ajoute ou retire des pages, puis redemande la relecture.','');
-    if(dmcpRes && dmcpRes.d && dmcpRes.ids===dmcpIds()){
-      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, dmcpPages);
+    if(dmcpRes && dmcpRes.d && (dmcpRes.ids===dmcpIds() || dmcpRes.ids==='odt')){
+      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, dmcpRes.ids==='odt'?[]:dmcpPages);
     }
   }).catch(function(){});
 }
@@ -8566,19 +8571,22 @@ function dmcpModelesTexte(){
   if(i && dmePdfInfo===i) i.modTexte=t;
   return t;
 }
-async function dmcpRelire(){
-  if(dmcpOccupe || !dmcpPages.length) return;
+async function dmcpRelire(doc){
+  doc=(typeof doc==='string')?doc:'';
+  if(dmcpOccupe || (!doc && !dmcpPages.length)) return;
   if(!currentEleve || !currentEleve.id){ dmcpDire('Connecte-toi pour faire relire ta copie.','bad'); return; }
   const b=$('dmcpRelire'), res=$('dmcpResultat');
   dmcpOccupe=true; if(b) b.disabled=true;
-  const pages=dmcpPages.slice();
+  const pages=doc?[]:dmcpPages.slice();
   try{
     dmcpDire('⏳ Je prépare la correction de référence…','');
     const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte(), mod=dmcpModelesTexte();
     const bareme=dmtBareme();
-    dmcpDire('⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
+    dmcpDire(doc ? '⏳ L’IA relit ton document corrigé : cela peut prendre une minute…'
+      : '⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
     const corps={ eleve_id:currentEleve.id, action:'copie', balises:true,
       question:enonce, attendu:cor+PHOTO_SANS_PHRASE, modeles:mod, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) };
+    if(doc) corps.document=doc;
     if(bareme) corps.bareme=bareme;
     const r=await sb.functions.invoke('corriger-definition', { body:corps });
     if(r.error) throw r.error;
@@ -8586,13 +8594,16 @@ async function dmcpRelire(){
     /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
     if(d && /définition/.test(String(d.error||''))){ dmcpDire('La relecture des copies n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
+    /* une fonction Edge d'avant le document .odt n'en a rien lu : elle répond sur les pages vides */
+    if(doc && d.document!==true){ dmcpDire('La relecture d’un document .odt n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     dmcpDire('','');
+    if(doc) d.doc=true;
     if(bareme){
-      const n=dmtNoteSur20(d.points, pages.length);
+      const n=dmtNoteSur20(d.points, doc?1:pages.length);
       d.noteSur20=n?n.note:null; d.photos=n?n.photos:null;
       if(n){ dmcpNotes.push({note:n.note, quand:new Date().toISOString()}); dmcpHistoire(); }
     }
-    dmcpRes={d:d, ids:dmcpIds(pages)};
+    dmcpRes={d:d, ids:doc?'odt':dmcpIds(pages)};
     dmcpSauver();
     if(res) res.innerHTML=dmcpResultatHTML(d, pages);
   }catch(e){ dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
@@ -8610,8 +8621,9 @@ function dmcpResultatHTML(d, pages){
   /* LES POINTS DE CHAQUE PHOTO, PUIS LA NOTE GLOBALE (Turquet, décembre
      2026 : « donner le nombre de points de la photo et la note globale ») —
      sur 20, calculés par la page (dmtNoteSur20) */
+  if(d.doc) h+='<p class="dmcp-docvu">📄 Relecture de ton <b>document corrigé</b> (.odt).</p>';
   if(d.noteSur20!=null && Array.isArray(d.photos)){
-    h+='<div class="dmcp-note"><ul class="dmcp-photos">'+d.photos.map(function(v, k){ return '<li>Photo '+(k+1)+' : <b>'+fmtNote(v)+' point'+(v>=2?'s':'')+'</b></li>'; }).join('')+'</ul>'
+    h+='<div class="dmcp-note">'+(d.doc?'':'<ul class="dmcp-photos">'+d.photos.map(function(v, k){ return '<li>Photo '+(k+1)+' : <b>'+fmtNote(v)+' point'+(v>=2?'s':'')+'</b></li>'; }).join('')+'</ul>')
       +'<div class="dmcp-note-v">Note globale : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
       +'<p class="note" style="margin:4px 0 0">Une estimation de l’IA d’après ta copie, pas la note de ton professeur : elle n’est pas enregistrée.</p></div>';
   } else if(dmeCtx && dmeCtx.devoir && d.noteSur20===null){
@@ -8649,7 +8661,7 @@ function dmcpResultatHTML(d, pages){
       +'<ol class="dmcp-liste">'+M.map(item).join('')+'</ol>';
   });
   const S=R.filter(function(m){ return !m.page; });
-  if(S.length) h+='<p style="margin:14px 0 0;font-weight:800">Sans emplacement sur ta copie :</p><ol class="dmcp-liste">'+S.map(item).join('')+'</ol>';
+  if(S.length) h+='<p style="margin:14px 0 0;font-weight:800">'+(d.doc?'Les remarques :':'Sans emplacement sur ta copie :')+'</p><ol class="dmcp-liste">'+S.map(item).join('')+'</ol>';
   /* LES QUESTIONS À FINIR (décembre 2026) : non traitées ou inachevées, un
      indice pour la commencer ou la terminer — jamais une marque rouge */
   const F=(Array.isArray(d.a_finir)?d.a_finir:[]).filter(function(a){ return a && a.indice; });
@@ -8691,7 +8703,9 @@ function dmcpDocHTML(d, R){
     corps+='<div class="dmcp-doc-q">'+(tete?'<div class="dmcp-doc-qn">'+tete+'</div>':'')+l+'</div>';
   });
   return '<div class="dmcp-doc" id="dmcpDoc"><h5>📝 Tes réponses, recopiées et relues</h5><div class="dmcp-doc-corps">'+corps+'</div>'
-    +'<button class="btn btn-ghost" id="dmcpDocPdfBtn" onclick="dmcpDocPdf()">📄 Ouvrir ce document en PDF</button></div>';
+    +'<div class="dmcp-doc-boutons"><button class="btn btn-ghost" id="dmcpDocPdfBtn" onclick="dmcpDocPdf()">📄 Ouvrir ce document en PDF</button>'
+    +'<button class="btn btn-primary" id="dmcpOdtBtn" onclick="dmcpOdtTelecharger()">📝 Télécharger ce document à corriger (.odt)</button></div>'
+    +'<p class="note" style="margin:6px 0 0">Corrige tes réponses dans le fichier .odt (LibreOffice, Word, Google Docs…), enregistre-le, puis dépose-le avec « 📄 Déposer mon document corrigé (.odt) » : l’IA le relit et '+((dmeCtx&&dmeCtx.devoir)?'te propose une nouvelle note.':'te montre ce qui reste à revoir.')+'</p></div>';
 }
 async function dmcpDocPdf(){
   const i=dmePdfInfo, c=document.querySelector('#dmcpDoc .dmcp-doc-corps'); if(!i || !c) return;
@@ -8707,6 +8721,220 @@ async function dmcpDocPdf(){
   }finally{
     const b2=$('dmcpDocPdfBtn'); if(b2){ b2.disabled=false; b2.textContent='📄 Ouvrir ce document en PDF'; }
   }
+}
+/* LE DOCUMENT À CORRIGER, EN .ODT (Turquet, décembre 2026 : « je préfère
+   que les documents de l'élève qui sont analysés dans un devoir maison papier
+   soient mis au format odt pour que l'élève puisse corriger les erreurs ; il
+   faudrait que l'élève puisse déposer son fichier corrigé pour être
+   réévalué »). Le document recopié (d.copie) devient un fichier OpenDocument
+   que LibreOffice, Word et Google Docs ouvrent : un titre par réponse
+   (« Exercice k — Question n »), ses lignes, l'erreur en rouge et ses
+   conséquences en orange (styles de caractère « Erreur », « Conséquence »),
+   et sous la ligne fautive le commentaire et l'indice (style de paragraphe
+   « Commentaire IA »). Le fichier se fabrique dans la page, sans bibliothèque :
+   une archive ZIP sans compression (dmcpZip), le « mimetype » en tête comme
+   l'exige le format.
+   Le fichier corrigé revient par « Déposer mon document corrigé » : la page
+   en relit le texte (dmcpOdtTexte — le content.xml, décompressé par
+   DecompressionStream quand le traitement de texte l'a compressé), sans les
+   paragraphes « Commentaire IA » ni « Consigne IA » : les remarques de la
+   relecture précédente ne repartent pas comme si l'élève les avait écrites.
+   Un traitement de texte renomme les styles posés sur un paragraphe (P1,
+   P2…) mais garde leur parent : la page remonte la chaîne. Le texte part à la
+   même relecture (action « copie », champ « document », sans pages) ; la
+   note sur 20 se calcule comme pour les photos, le document comptant pour une
+   page. Rien n'est rangé en base : le fichier reste chez l'élève. */
+const DMCP_ODT_MIME='application/vnd.oasis.opendocument.text';
+const DMCP_ODT_TXT_MAX=30000;
+let dmcpCrcT=null;
+function dmcpCrc32(u){
+  if(!dmcpCrcT){ dmcpCrcT=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); dmcpCrcT[n]=c>>>0; } }
+  let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=dmcpCrcT[(c^u[i])&255]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+/* une archive ZIP sans compression : [{nom, texte}] → Uint8Array */
+function dmcpZip(fichiers){
+  const enc=new TextEncoder(), morceaux=[], centre=[]; let pos=0;
+  fichiers.forEach(function(f){
+    const nom=enc.encode(f.nom), data=enc.encode(f.texte), crc=dmcpCrc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0,true); h.setUint16(8,0,true);
+    h.setUint16(10,0,true); h.setUint16(12,33,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true);
+    h.setUint32(22,data.length,true); h.setUint16(26,nom.length,true); h.setUint16(28,0,true);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0,true); c.setUint16(10,0,true);
+    c.setUint16(12,0,true); c.setUint16(14,33,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true);
+    c.setUint16(28,nom.length,true); c.setUint16(30,0,true); c.setUint16(32,0,true); c.setUint16(34,0,true); c.setUint16(36,0,true);
+    c.setUint32(38,0,true); c.setUint32(42,pos,true);
+    morceaux.push(new Uint8Array(h.buffer), nom, data); centre.push(new Uint8Array(c.buffer), nom);
+    pos+=30+nom.length+data.length;
+  });
+  const tCentre=centre.reduce(function(n,u){ return n+u.length; },0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,fichiers.length,true); e.setUint16(10,fichiers.length,true);
+  e.setUint32(12,tCentre,true); e.setUint32(16,pos,true);
+  const tout=morceaux.concat(centre,[new Uint8Array(e.buffer)]);
+  const out=new Uint8Array(tout.reduce(function(n,u){ return n+u.length; },0)); let k=0;
+  tout.forEach(function(u){ out.set(u,k); k+=u.length; });
+  return out;
+}
+/* un fichier d'une archive ZIP, en texte (null s'il n'y est pas) */
+async function dmcpDezip(buf, voulu){
+  const u=new Uint8Array(buf), v=new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--){ if(v.getUint32(i,true)===0x06054b50){ e=i; break; } }
+  if(e<0) throw new Error('ce fichier n’est pas un document .odt');
+  const n=v.getUint16(e+10,true); let p=v.getUint32(e+16,true);
+  const dec=new TextDecoder();
+  for(let k=0;k<n && p+46<=u.length;k++){
+    if(v.getUint32(p,true)!==0x02014b50) break;
+    const meth=v.getUint16(p+10,true), cs=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true), off=v.getUint32(p+42,true);
+    if(dec.decode(u.subarray(p+46,p+46+nl))===voulu){
+      const deb=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true), d=u.subarray(deb, deb+cs);
+      if(meth===0) return dec.decode(d);
+      if(meth!==8) throw new Error('compression inconnue');
+      if(typeof DecompressionStream!=='function') throw new Error('ce navigateur ne sait pas ouvrir ce fichier : mets-le à jour');
+      return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p+=46+nl+xl+cl;
+  }
+  return null;
+}
+function dmcpXml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* du texte en ODF : les espaces répétées et les tabulations s'écrivent */
+function dmcpOdtTexte1(t){
+  return dmcpXml(t).replace(/\t/g,'<text:tab/>').replace(/ {2,}/g,function(m){ return ' <text:s text:c="'+(m.length-1)+'"/>'; });
+}
+/* une ligne recopiée : [[Rk]]…[[/Rk]] en rouge, [[Ok]]…[[/Ok]] en orange */
+function dmcpOdtLigne(t){
+  let out='', reste=String(t);
+  const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/;
+  for(;;){
+    const m=reste.match(re);
+    if(!m){ out+=dmcpOdtTexte1(reste.replace(/\[\[\/?[RO]\d+\]\]/g,'')); break; }
+    out+=dmcpOdtTexte1(reste.slice(0,m.index).replace(/\[\[\/?[RO]\d+\]\]/g,''));
+    const dedans=dmcpOdtTexte1(m[3].replace(/\[\[\/?[RO]\d+\]\]/g,''));
+    out+=m[1]==='R' ? '<text:span text:style-name="Erreur">'+dedans+'</text:span><text:span text:style-name="Erreur_5f_num">'+m[2]+'</text:span>'
+                    : '<text:span text:style-name="Cons_e9_quence">'+dedans+'</text:span>';
+    reste=reste.slice(m.index+m[0].length);
+  }
+  return out;
+}
+const DMCP_ODT_NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
+function dmcpOdtStyles(){
+  const p=function(nom, aff, para, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="paragraph" style:parent-style-name="Standard">'
+    +'<\x73tyle:paragraph-properties '+para+'/><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
+  const t=function(nom, aff, txt){ return '<\x73tyle:style style:name="'+nom+'" style:display-name="'+aff+'" style:family="text"><\x73tyle:text-properties '+txt+'/></\x73tyle:style>'; };
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles '+DMCP_ODT_NS+' office:version="1.2"><office:styles>'
+    +'<\x73tyle:default-style style:family="paragraph"><\x73tyle:text-properties style:font-name="Liberation Sans" fo:font-family="\'Liberation Sans\', Arial, sans-serif" fo:font-size="12pt" fo:language="fr" fo:country="FR"/></\x73tyle:default-style>'
+    +'<\x73tyle:style style:name="Standard" style:family="paragraph" style:class="text"><\x73tyle:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.12cm"/></\x73tyle:style>'
+    +p('Titre_5f_question','Titre question','fo:margin-top="0.5cm" fo:margin-bottom="0.15cm" fo:keep-with-next="always"','fo:font-size="13pt" fo:font-weight="bold" fo:color="#1f3864"')
+    +p('Commentaire_5f_IA','Commentaire IA','fo:margin-left="0.8cm" fo:margin-bottom="0.15cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#a0001a"')
+    +p('Consigne_5f_IA','Consigne IA','fo:margin-bottom="0.2cm"','fo:font-size="10pt" fo:font-style="italic" fo:color="#555555"')
+    +t('Erreur','Erreur','fo:color="#d0021b" fo:font-weight="bold" style:text-underline-style="solid" style:text-underline-width="bold" style:text-underline-color="#d0021b"')
+    +t('Erreur_5f_num','Erreur num','fo:color="#d0021b" fo:font-weight="bold" style:text-position="super 58%"')
+    +t('Cons_e9_quence','Conséquence','fo:color="#c25e00" fo:font-weight="bold" style:text-underline-style="dash" style:text-underline-color="#f08a00"')
+    +'</office:styles></office:document-styles>';
+}
+/* le document relu → le fichier .odt (Uint8Array) */
+function dmcpOdtFabriquer(d){
+  const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
+  const R=(d.remarques||[]).filter(function(m){ return m && m.commentaire && m.type!=='oubli'; });
+  const i=dmePdfInfo||{};
+  const cons=function(t){ return '<text:p text:style-name="Consigne_5f_IA">'+dmcpOdtTexte1(t)+'</text:p>'; };
+  let b=cons('Mes réponses à corriger'+(i.titre?' — '+i.titre:'')+(i.prenom?' — '+i.prenom:''))
+    +cons('Corrige tes réponses directement dans ce document : remplace ce qui est en rouge (l’erreur) et en orange (ce qu’elle a entraîné), ajoute ce qui manque. Garde les titres « Exercice … — Question … ». Les lignes en italique (remarques de l’IA, consignes) ne sont pas relues : tu peux les laisser ou les effacer. Enregistre au format .odt, puis dépose le fichier sur le site.');
+  C.forEach(function(c){
+    const ex=String(c.exercice||'').trim(), q=String(c.question||'').trim();
+    const tete=(ex?'Exercice '+ex+(q?' — ':''):'')+(q?'Question '+q:'');
+    if(tete) b+='<text:p text:style-name="Titre_5f_question">'+dmcpOdtTexte1(tete)+'</text:p>';
+    c.lignes.forEach(function(t){
+      b+='<text:p text:style-name="Standard">'+dmcpOdtLigne(String(t))+'</text:p>';
+      const ns=[]; String(t).replace(/\[\[R(\d+)\]\]/g, function(m, n){ if(ns.indexOf(+n)<0) ns.push(+n); return m; });
+      ns.forEach(function(n){ const m=R[n-1]; if(m) b+='<text:p text:style-name="Commentaire_5f_IA">'+dmcpOdtTexte1('↳ Erreur '+n+' : '+m.commentaire+(m.indice?' Indice : '+m.indice:''))+'</text:p>'; });
+    });
+  });
+  const F=(Array.isArray(d.a_finir)?d.a_finir:[]).filter(function(a){ return a && a.indice; });
+  if(F.length){
+    b+='<text:p text:style-name="Consigne_5f_IA"/>'+cons('Pour finir ton devoir : écris chaque réponse sous un titre « Exercice … — Question … ».');
+    F.forEach(function(a){ b+=cons('💡 '+(a.question?'Question '+a.question+' : ':'')+a.indice); });
+  }
+  const content='<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content '+DMCP_ODT_NS+' office:version="1.2"><office:body><office:text>'+b+'</office:text></office:body></office:document-content>';
+  const manifest='<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'
+    +'<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="'+DMCP_ODT_MIME+'"/>'
+    +'<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
+    +'<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
+    +'<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/></manifest:manifest>';
+  const meta='<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><dc:title>'+dmcpXml('Mes réponses à corriger'+(i.titre?' — '+i.titre:''))+'</dc:title><dc:language>fr-FR</dc:language></office:meta></office:document-meta>';
+  return dmcpZip([{nom:'mimetype', texte:DMCP_ODT_MIME}, {nom:'META-INF/manifest.xml', texte:manifest},
+    {nom:'content.xml', texte:content}, {nom:'styles.xml', texte:dmcpOdtStyles()}, {nom:'meta.xml', texte:meta}]);
+}
+function dmcpOdtTelecharger(){
+  const d=dmcpRes && dmcpRes.d; if(!d) return;
+  try{
+    const blob=new Blob([dmcpOdtFabriquer(d)], {type:DMCP_ODT_MIME});
+    const u=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=u; a.download=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.odt');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+  }catch(e){ toast('Le fichier .odt n’a pas pu être préparé ('+((e&&e.message)||'erreur')+').','err'); }
+}
+/* le texte d'un document .odt, sans les remarques ni les consignes de l'IA */
+async function dmcpOdtTexte(buf){
+  const xml=await dmcpDezip(buf, 'content.xml');
+  if(!xml) throw new Error('ce fichier n’est pas un document .odt');
+  const doc=new DOMParser().parseFromString(xml, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('le document est abîmé');
+  const TX='urn:oasis:names:tc:opendocument:xmlns:text:1.0', ST='urn:oasis:names:tc:opendocument:xmlns:style:1.0';
+  const parent={};
+  Array.prototype.forEach.call(doc.getElementsByTagNameNS(ST,'style'), function(e){
+    parent[e.getAttributeNS(ST,'name')]=e.getAttributeNS(ST,'parent-style-name')||''; });
+  const deIA=function(nom){
+    for(let k=0;k<8 && nom;k++){ if(/^(Commentaire|Consigne)(_5f_|_20_|_| )IA$/i.test(nom)) return true; nom=parent[nom]; }
+    return false;
+  };
+  /* le numéro posé à côté de l'erreur n'est pas une écriture de l'élève : « −9 » suivi de « 1 » se relirait « −91 » */
+  const numero=function(nom){
+    for(let k=0;k<8 && nom;k++){ if(/^Erreur(_5f_|_20_|_| )num$/i.test(nom)) return true; nom=parent[nom]; }
+    return false;
+  };
+  const lire=function(n){
+    let t='';
+    n.childNodes.forEach(function(c){
+      if(c.nodeType===3) t+=c.nodeValue;
+      else if(c.nodeType===1){
+        const ln=c.localName;
+        if(c.namespaceURI===TX && ln==='s') t+=' '.repeat(Math.max(1, parseInt(c.getAttributeNS(TX,'c')||'1',10)||1));
+        else if(c.namespaceURI===TX && ln==='tab') t+='\t';
+        else if(c.namespaceURI===TX && ln==='line-break') t+='\n';
+        else if(c.namespaceURI===TX && (ln==='note' || ln==='tracked-changes' || ln==='bookmark' || ln==='soft-page-break')) {}
+        else if(c.namespaceURI===TX && ln==='span' && numero(c.getAttributeNS(TX,'style-name'))) {}
+        else t+=lire(c);
+      }
+    });
+    return t;
+  };
+  const lignes=[];
+  Array.prototype.forEach.call(doc.getElementsByTagNameNS(TX,'*'), function(e){
+    if(e.localName!=='p' && e.localName!=='h') return;
+    if(e.parentNode && e.parentNode.closest && e.parentNode.closest('p,h')) return;      /* un paragraphe dans une note */
+    if(deIA(e.getAttributeNS(TX,'style-name'))) return;
+    lignes.push(lire(e).replace(/[ \t]+$/,''));
+  });
+  return lignes.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function dmcpOdtChoisir(){ const f=$('dmcpOdt'); if(f){ f.value=''; f.click(); } }
+async function dmcpOdtDeposer(inp){
+  const f=inp && inp.files && inp.files[0];
+  try{ inp.value=''; }catch(e){}
+  if(!f || dmcpOccupe) return;
+  if(!/\.odt$/i.test(f.name||'') && f.type!==DMCP_ODT_MIME){ dmcpDire('« '+(f.name||'fichier')+' » n’est pas un document .odt. Dans ton traitement de texte, choisis « Enregistrer sous… », format ODF (.odt).','bad'); return; }
+  let t='';
+  try{ t=await dmcpOdtTexte(await f.arrayBuffer()); }
+  catch(e){ dmcpDire('« '+(f.name||'fichier')+' » ne s’ouvre pas ('+((e&&e.message)||'fichier illisible')+').','bad'); return; }
+  if(t.length<5){ dmcpDire('Ton document est vide : écris tes réponses, puis dépose-le de nouveau.','bad'); return; }
+  if(t.length>DMCP_ODT_TXT_MAX){ dmcpDire('Ton document est trop long ('+DMCP_ODT_TXT_MAX+' caractères au plus).','bad'); return; }
+  await dmcpRelire(t);
 }
 /* un commentaire touché : sa marque s'épaissit un instant, la page vient à l'écran */
 function dmcpMontrer(n){

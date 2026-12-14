@@ -616,6 +616,43 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
     verifier('copie d\'un exercice seul : ni barème ni note',
       r2.json && !('notes' in r2.json) && !('points' in r2.json) && !/NOTE PROPOSÉE/.test(String(q2.corps.system || '')), r2.texte.slice(0, 200));
   }
+  /* LE DOCUMENT CORRIGÉ (.odt, décembre 2026) : le texte tapé par l'élève
+     part SANS pages (« document ») ; la consigne le dit, le texte arrive entre
+     ses bornes, aucune image ne part ; une remarque placée sur une page est
+     ramenée à la page 0 ; les points se donnent pour la page 1 (le document
+     entier) ; la réponse le signale (« document: true »). Une copie ET un
+     document, ou un document trop long, sont refusés sans appeler le modèle. */
+  {
+    const avant = e.requetes.length;
+    const reponse = TEXTES.copie.replace(/\]\}$/, '], "points": [{"page": 1, "exercice": "1", "points": 6}, {"page": 2, "exercice": "1", "points": 3}]}');
+    e.scenario = () => ({ reponse: reponseModele(reponse) });
+    const doc = 'Exercice 1 — Question 1\n4x − 10 = 1\n4x = 11\nx = 11/4';
+    const r = await appel(h, e, Object.assign({}, DEMANDES.copie, { images: [], document: doc, bareme: [{ exercice: '1', titre: 'Équation', sur: 10 }] }));
+    const q = e.requetes.length > avant ? e.requetes[e.requetes.length - 1] : null;
+    const c = q && q.corps.messages[0].content;
+    const txt = Array.isArray(c) ? c.map(x => x.text || '').join(' ') : String(c || '');
+    const images = Array.isArray(c) ? c.filter(x => x.type === 'image').length : 0;
+    const sys = q ? String(q.corps.system || '') : '';
+    const j = r.json || {};
+    verifier('copie en document .odt : le texte de l\'élève part entre ses bornes, sans image, la consigne le dit (page 0, points sur la page 1)',
+      !!q && images === 0 && /DÉBUT DU DOCUMENT[^]*x = 11\/4\nFIN DU DOCUMENT/.test(txt) && /DOCUMENT TAPÉ/.test(sys) && /"page" vaut 0/.test(sys),
+      txt.slice(-300) + ' || ' + sys.slice(-300));
+    verifier('copie en document .odt : la réponse dit « document », les remarques sont sans page, les points de la page 1 seuls comptent',
+      j.document === true && Array.isArray(j.remarques) && j.remarques.length === 3 && j.remarques.every(m => m.page === 0 && m.l === 0 && m.suites.length === 0)
+        && JSON.stringify(j.points) === JSON.stringify([{ page: 1, exercice: '1', points: 6 }]),
+      r.texte.slice(0, 400));
+    const l = e.journal[e.journal.length - 1];
+    verifier('copie en document .odt : le journal note un document et sa longueur, pas son texte',
+      !!l && /\[copie, document de \d+ caractères\]/.test(JSON.stringify(l)) && !/11\/4/.test(JSON.stringify(l)), JSON.stringify(l).slice(0, 300));
+    const r2 = await appel(h, e, Object.assign({}, DEMANDES.copie, { document: doc }));
+    e.scenario = () => ({ reponse: reponseModele(TEXTES.copie) });
+    const n = e.requetes.length;
+    const r3 = await appel(h, e, Object.assign({}, DEMANDES.copie, { images: [], document: 'x'.repeat(30001) }));
+    const r4 = await appel(h, e, DEMANDES.copie);
+    verifier('copie en document .odt : une copie ET un document, ou un document trop long, sont refusés sans appeler le modèle ; une copie en photos ne dit pas « document »',
+      r2.json && /pas les deux/.test(r2.json.error || '') && r3.json && /trop long/.test(r3.json.error || '') && e.requetes.length === n + 1 && r4.json && !('document' in r4.json),
+      [r2.texte, r3.texte, r4.texte].map(t => (t || '').slice(0, 120)).join(' | '));
+  }
   {
     const fautes = [];
     const neuf = Array.from({ length: (COPIE_PAGES_MAX || 16) + 1 }, () => ({ data: PIXEL, media_type: 'image/png', l: 10, h: 10 }));
