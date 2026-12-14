@@ -11754,7 +11754,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=841;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=842;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12851,7 +12851,7 @@ const TESTS={
   'python-if-plus-grand-trois': { name:'Bonus\u00a0: le plus grand de trois nombres', icon:'\ud83d\udd00', desc:'Bonus\u00a0: \u00e9cris un programme qui demande 3 nombres d\u00e9cimaux et qui affiche le plus grand des trois, avec if \u2026 else. Ex\u00e9cute-le pour lui r\u00e9pondre.', start:()=>startPGT() },
   'python-if-qcm-ordre': { name:'Un QCM \u00e0 remettre dans l\u2019ordre', icon:'\ud83e\udde9', desc:'Les lignes d\u2019un programme qui pose une question de QCM et compte les points ont \u00e9t\u00e9 m\u00e9lang\u00e9es\u00a0: remets-les dans l\u2019ordre avec \u25b2 et \u25bc.', start:()=>startPQO() },
   'python-calcul-trous': { name:'Une question de calcul mental, \u00e0 compl\u00e9ter', icon:'\u2753', desc:'Compl\u00e8te, en choisissant dans des listes, un programme qui pose une question de calcul mental \u2014 une multiplication, une soustraction sans r\u00e9sultat n\u00e9gatif, un carr\u00e9, la moiti\u00e9 d\u2019un nombre pair \u2014 et qui dit \u00ab\u00a0Bravo\u00a0!\u00a0\u00bb ou donne le bon r\u00e9sultat. Ex\u00e9cute-le avant de v\u00e9rifier.', start:()=>startPKT() },
-  'python-calcul-boucle': { name:'Cinq questions et une note\u00a0: la boucle for', icon:'\ud83d\udd01', desc:'Ex\u00e9cute un programme qui pose 5 questions de calcul mental tir\u00e9es au hasard dans une boucle for et compte les points, explique ses lignes, fais-lui poser 10 questions, ajoute la note sur 20, puis transforme un programme d\u2019une seule question en boucle.', start:()=>startPKB() },
+  'python-calcul-boucle': { name:'Cinq questions et une note\u00a0: la boucle for', icon:'\ud83d\udd01', desc:'Ex\u00e9cute un programme qui pose 5 questions de calcul mental tir\u00e9es au hasard dans une boucle for et compte les points, explique ses lignes, fais-lui poser 10 questions, puis ajoute la note sur 20.', start:()=>startPKB() },
   'python-calcul-erreur': { name:'Calcul mental\u00a0: trouver l\u2019erreur', icon:'\ud83d\udc1e', desc:'Quatre programmes de calcul mental qui ne marchent pas\u00a0: = au lieu de ==, int oubli\u00e9, un calcul entre guillemets, point = point + 1 mal d\u00e9cal\u00e9. Lis ce qu\u2019affiche la console, trouve l\u2019erreur, puis corrige le programme.', start:()=>startPKE() },
   'python-calcul-predire': { name:'Calcul mental\u00a0: pr\u00e9dire l\u2019affichage', icon:'\ud83d\udd2e', desc:'Les nombres tir\u00e9s par randint et la r\u00e9ponse tap\u00e9e sont donn\u00e9s\u00a0: sans ex\u00e9cuter le programme de calcul mental, \u00e9cris ce qu\u2019affiche la console, ligne par ligne.', start:()=>startPKP() },
   'python-randint': { name:'Des nombres au hasard\u00a0: randint et for', icon:'\ud83c\udfb2', desc:'Ex\u00e9cute 5 fois un programme qui range un entier au hasard entre 1 et 9 dans nombre1 et l\u2019affiche, dis ce que fait randint(1, 9), modifie-le pour des nombres entre 50 et 59, ajoute nombre2, entre 10 et 20, puis r\u00e9p\u00e8te le tirage avec une boucle for\u00a0: 5, 20, 100 nombres. Ce qui est faux s\u2019\u00e9crit en rouge, avec un indice dessous.', start:()=>startPRA() },
@@ -57044,8 +57044,9 @@ function ctxPie(q){
       multiplication, soustraction (a > b : jamais de négatif), carré, moitié
       d'un nombre pair. Exécuté jusqu'au bout avant de se valider.
    b. {python-calcul-boucle} (6.7.17, kind pkb) — cinq questions dans une
-      boucle for, les points, puis dix questions, la note sur 20, et le
-      programme d'une question transformé en boucle.
+      boucle for, les points, puis dix questions et la note sur 20 (la
+      question 7, le programme d'une question transformé en boucle, retirée
+      en décembre 2026).
    c. {python-calcul-erreur} (6.7.18, kind pke) — quatre programmes qui ne
       marchent pas (= au lieu de ==, int oublié, a * b entre guillemets,
       point = point + 1 mal décalé) : la console d'une exécution est montrée,
@@ -57516,18 +57517,16 @@ function ctxPkt(q){
    b. {python-calcul-boucle} (6.7.17) — CINQ QUESTIONS ET UNE NOTE : LA
    BOUCLE FOR. Le QCM du 6.7.11 compte ses points (note = note + 1) ; ici,
    les questions sont tirées au hasard dans une boucle for (les boucles du
-   6.6). Sept questions : x5 exécuter le programme des 5 questions ; rf,
+   6.6). Six questions : x5 exécuter le programme des 5 questions ; rf,
    ra, rp trois questions sur ses lignes (la ligne for, combien de fois
    s'affichent les points, pourquoi point = 0 avant la boucle) ; m10 le
-   modifier pour 10 questions ; note y ajouter la note sur 20 ; boucle
-   transformer le programme d'UNE question (sans for) pour qu'il en pose 5.
+   modifier pour 10 questions ; note y ajouter la note sur 20 (la question
+   « boucle », un programme d'une question à mettre en boucle, retirée).
    ===================================================================== */
 const PKB_BLOC=['    a = randint(1, 10)','    b = randint(1, 10)','    print("Combien font", a, "×", b, "?")','    reponse = int(input())','    if reponse == a * b :','        print("Bravo !")','        point = point + 1','    else :','        print("Non, c\'était", a * b)','    print("Le nombre de points est de :", point)'];
 function pkbProg(n){ return ['from random import randint','point = 0','for i in range('+n+'):'].concat(PKB_BLOC).join('\n'); }
 const PKB_PROG=pkbProg(5), PKB_M10=pkbProg(10);
 const PKB_NOTE=PKB_M10+'\nprint("Ta note sur 20 :", point * 2)';
-const PKB_UNE=['from random import randint','point = 0'].concat(PKB_BLOC.map(function(l){ return l.slice(4); })).join('\n');
-const PKB_BOUCLE=PKB_PROG;
 const PKB_LIGNES={
   rf:{ lignes:[3], titre:'Que fait la ligne 3 : <code class="inline">for i in range(5):</code> ?', aria:'ce que fait la ligne for i in range(5):',
     choix:['Elle répète 5 fois les lignes décalées en dessous (lignes 4 à 13) : le programme pose 5 questions.',
@@ -57555,8 +57554,8 @@ const PKB_LIGNES={
     bravo:'Écrite avant la boucle, elle ne s’exécute qu’une fois : point part de 0, puis chaque bonne réponse lui ajoute 1, sans jamais repartir de 0.',
     indice:'Imagine que point = 0 soit décalée dans la boucle : que deviendrait le nombre de points au début de chaque question ?' }
 };
-const PKB_ORDRE=['x5','rf','ra','rp','m10','note','boucle'];
-const PKB_SPEC={m10:{n:10, points:true}, note:{n:10, points:true, note:true}, boucle:{n:5, points:true, boucle:true}};
+const PKB_ORDRE=['x5','rf','ra','rp','m10','note'];
+const PKB_SPEC={m10:{n:10, points:true}, note:{n:10, points:true, note:true}};
 function pkbBuildQuestions(){
   return PKB_ORDRE.map(function(e){
     if(PKB_LIGNES[e]) return {e:e, perm:pkPerm(PKB_LIGNES[e].choix.length), choix:'', ok:null};
@@ -57564,11 +57563,10 @@ function pkbBuildQuestions(){
     return {e:e, fin:false, ok:null};
   });
 }
-function pkbModele(e){ return e==='m10'?PKB_M10:(e==='note'?PKB_NOTE:PKB_BOUCLE); }
+function pkbModele(e){ return e==='m10'?PKB_M10:PKB_NOTE; }
 /* le programme de départ : celui de la question d'avant s'il était juste, son modèle sinon */
 function pkbDepart(q){
   if(q.e==='m10') return PKB_PROG;
-  if(q.e==='boucle') return PKB_UNE;
   const p=test.questions.find(function(x){ return x.e==='m10'; });
   return (p && p.ok===true && typeof p.prog==='string')?p.prog:PKB_M10;
 }
@@ -57576,8 +57574,7 @@ function pkbTitre(q){
   if(PKB_LIGNES[q.e]) return PKB_LIGNES[q.e].titre;
   if(q.e==='x5') return 'Ce programme pose 5 questions de calcul mental avec une boucle <b>for</b>, et affiche le nombre de points après chaque question. Exécute-le jusqu’au bout : réponds aux 5 questions dans la console.';
   if(q.e==='m10') return 'Modifie le programme pour qu’il pose <b>10 questions</b>. Exécute-le une fois jusqu’au bout, puis vérifie.';
-  if(q.e==='note') return 'Ajoute à la fin du programme une ligne qui affiche, une seule fois, <b>« Ta note sur 20 : »</b> suivi de la note : chaque bonne réponse sur les 10 rapporte 2 points sur 20. Exécute-le une fois jusqu’au bout, puis vérifie.';
-  return 'Ce programme ne pose qu’<b>une</b> question. Transforme-le avec une boucle <b>for</b> pour qu’il pose <b>5 questions</b>, et affiche le nombre de points après chaque question. La touche Tab décale une ligne de 4 espaces. Exécute-le une fois jusqu’au bout, puis vérifie.';
+  return 'Ajoute à la fin du programme une ligne qui affiche, une seule fois, <b>« Ta note sur 20 : »</b> suivi de la note : chaque bonne réponse sur les 10 rapporte 2 points sur 20. Exécute-le une fois jusqu’au bout, puis vérifie.';
 }
 function pkbSrc(q){ const ta=$('pkb-prog'); return PKB_SPEC[q.e]?(ta?ta.value:(q.prog||'')):PKB_PROG; }
 function renderPKB(){
@@ -57587,7 +57584,7 @@ function renderPKB(){
   $('pkbInstr').innerHTML='<b>Cinq questions et une note</b>'+(L?'':'<span class="pcm-consigne">'+pkbTitre(q)+'</span>');
   if(L){ $('pkbHost').innerHTML=pkListeHTML('pkb', L, q, PKB_PROG); pkBrancherListe('pkb', q); pkBoutons('pkb', 'Vérifier', false); return; }
   let h='<div class="py-cell"><div class="pyn-etape" id="pkbEtape">';
-  if(PKB_SPEC[q.e]) h+=pkEditHTML('pkb', q.e==='boucle'?14:16);
+  if(PKB_SPEC[q.e]) h+=pkEditHTML('pkb', 16);
   else h+='<p class="py-label">Le programme</p>'+pkProgListe(PKB_PROG, [])+pkConsoleHTML('pkb', 'le programme');
   h+=pkIndBtn('pkb')+'</div><div id="pkbModele"></div></div>';
   $('pkbHost').innerHTML=h;
@@ -57600,8 +57597,7 @@ function pkbIndice(q){
   const src=pkbSrc(q);
   if(pcmNorm(src)===pcmNorm(pkbDepart(q))){
     if(q.e==='m10') return 'Le nombre entre les parenthèses de range(…) est le nombre de tours de la boucle, donc de questions.';
-    if(q.e==='note') return 'Tout en bas, sans décalage (pour être hors de la boucle), écris print("Ta note sur 20 :", …) : la note vaut le nombre de points multiplié par 2.';
-    return 'Écris for i in range(5): juste après point = 0 (point = 0 reste avant la boucle, sans décalage), puis décale de 4 espaces, avec la touche Tab, toutes les lignes de a = randint(1, 10) jusqu’au print du nombre de points.';
+    return 'Tout en bas, sans décalage (pour être hors de la boucle), écris print("Ta note sur 20 :", …) : la note vaut le nombre de points multiplié par 2.';
   }
   const d=pkJuge(src, PKB_SPEC[q.e]);
   if(d.ok) return q.exec!==pcmNorm(src)?'Ton programme convient : exécute-le une fois jusqu’au bout (« ▶ Exécuter mon programme », puis réponds aux questions), puis clique sur « Vérifier ».':'Ton programme convient : clique sur « Vérifier ».';
@@ -57687,7 +57683,7 @@ function checkPKB(live, renonce){
   const S=PKB_SPEC[q.e];
   pkCheckEtape('pkb', q, {liste:PKB_LIGNES[q.e], spec:S, juge:function(src){ return pkJuge(src, S); }, modele:S?pkbModele(q.e):'',
     quoi:String(pkbTitre(q)).replace(/<[^>]+>/g,''),
-    bravo:{x5:'Le programme a posé ses 5 questions, et compté tes points après chacune.', m10:'Ton programme pose 10 questions et compte les points.', note:'Ton programme affiche la note sur 20, une fois, à la fin.', boucle:'Ta boucle for pose 5 questions et compte les points.'}[q.e]||''}, renonce);
+    bravo:{x5:'Le programme a posé ses 5 questions, et compté tes points après chacune.', m10:'Ton programme pose 10 questions et compte les points.', note:'Ton programme affiche la note sur 20, une fois, à la fin.'}[q.e]||''}, renonce);
 }
 function ctxPkb(q){
   const L=PKB_LIGNES[q.e];

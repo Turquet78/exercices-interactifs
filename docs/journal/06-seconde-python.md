@@ -8661,14 +8661,15 @@ console à tirages uniformes et `pcmJouer`.
   le programme doit avoir été exécuté tel qu'il est (`q.exec`, la clé des
   choix) ; « Voir la correction » compte faux, même une copie juste non
   exécutée, et écrit les bonnes options en vert.
-* **{python-calcul-boucle} (6.7.17)** — sept questions : exécuter le
+* **{python-calcul-boucle} (6.7.17)** — six questions : exécuter le
   programme des cinq questions (`for i in range(5):`, `point = 0` avant,
   les points après chaque question) ; trois listes (ce que fait la ligne
   for, combien de fois s'affichent les points, pourquoi `point = 0` est
   avant la boucle) ; le faire passer à 10 questions ; ajouter la note sur 20
   (`point * 2`, une fois, à la fin — partie de la copie juste du 10, du
-  modèle sinon) ; puis transformer le programme d'UNE question (sans for) en
-  boucle de cinq.
+  modèle sinon). Une septième question (transformer le programme d'UNE
+  question, sans for, en boucle de cinq) a été retirée à la demande de
+  Turquet (décembre 2026, v842) : six questions désormais.
 * **{python-calcul-erreur} (6.7.18)** — quatre programmes, deux questions
   chacun : la console figée d'une exécution (tirages et réponses rangés avec
   la question ; une SyntaxError n'affiche rien avant elle, comme CPython)
