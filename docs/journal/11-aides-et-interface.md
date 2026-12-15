@@ -1784,3 +1784,16 @@ MathLive — « / » y empile la fraction (#fraction-numworks) —, jamais un
 `eval`, chaîne « calcul = résultat » comprise. Les exercices existants ne
 sont pas repris : la règle vaut pour la création, aucun contrôle universel ne
 la tient encore.
+
+**Le 1 devant x n'est jamais exigé, et les « = » d'une résolution d'équation sont alignés — dans tout exercice nouveau.**
+Turquet, 14 décembre 2026, sur le 11.16 de la Seconde, où la case vide de
+« □ x = 1 » recevait la correction verte « 1 » : « il ne faut pas obliger à
+mettre 1 devant x, il faudrait appliquer cette règle pour tous les nouveaux
+exercices, ainsi que le signe "=" aligné verticalement dans les résolutions
+d'équations ». La case du nombre devant x laissée VIDE vaut 1, « − » seul −1,
+« + » seul 1 — et seulement là : une case vide pour 2 reste fausse
+(`driCoefSeul` au 11.16 ; la case vide juste ne compte pas comme oubliée).
+Les lignes d'une résolution se posent en grille : « Donc : », le membre de
+gauche calé à droite, « = », le membre de droite calé à gauche. Une feuille
+libre où toute la ligne s'écrit dans un seul champ (11.17) ne peut pas aligner
+ses « = » : c'est nommé, pas tenu. Les exercices existants ne sont pas repris.
