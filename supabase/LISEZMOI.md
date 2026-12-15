@@ -639,6 +639,22 @@ et le brouillon de pause épargnés, l'idempotence et le retour arrière.
 
 ---
 
+## 3 octies bis. Recalculer les notes du 11.16 (une seule fois, après la Seconde v847)
+
+Le 11.16 de la Seconde ({droites-intersection}) notait un point par question
+PARFAITE, sur deux questions : une fraction ratée au premier essai et une case
+fausse donnaient 0 / 10. Depuis la v847, chaque question vaut cinq parties.
+**Une fois la v847 en ligne**, collez **`corriger-notes-11-16.sql`** dans
+l'éditeur SQL et exécutez-le. Il rejuge chaque copie rangée en base case par
+case, comme la page aujourd'hui, et ne baisse aucune note ; « fractions
+fausses : 2 » ne rapporte aucun point de fraction (la ligne ne dit pas s'il
+s'agit d'une fraction ratée deux fois ou des deux). Le tableau affiché à la
+fin donne, élève par élève, l'ancienne et la nouvelle note — et ce qui est
+laissé, avec la raison (note provisoire, brouillon de pause, déjà recalculée).
+Le relancer ne reprend rien. L'ancienne note est gardée dans la ligne
+(`details.correction_parties`) ; le retour arrière est écrit en tête du
+fichier. Banc : `npm run test:base`, section 6 bis.
+
 ## 3 nonies. La connexion sans la liste des prénoms (1 min)
 
 > **Remplacée le 14 octobre 2026 par la 3 decies** (juste après) ; gardée

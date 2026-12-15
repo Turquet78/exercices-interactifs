@@ -17884,7 +17884,7 @@ async function enregistrerNotePartielle(){
   const total=test.maxScore||test.questions.length, score=test.score||0;
   const acquis=acquisDe(test.answers, score, total, test.questions.length), pct=Math.min(100,Math.round(acquis/total*100));   /* le crédit partiel, comme la fin */
   const elapsed=test.startTime?Math.round((Date.now()-test.startTime)/1000):0;
-  const details={test:currentTestId,mode:currentMode,partiel:true,note:Math.round(acquis*100)/100}; if(currentDM) details.dm=currentDM;
+  const details={test:currentTestId,mode:currentMode,partiel:true,note:Math.round(acquis*100)/100}; if(currentDM) details.dm=currentDM; if(test.bareme) details.bareme=test.bareme;
   try{ const {error}=await sb.from('resultats_2nde').insert({eleve_id:currentEleve.id,score,total,percent:pct,duration_sec:elapsed,details});
     if(error){ toast('Note non enregistrée : '+(error.message||'erreur'),'err'); return false; }
     return true; }catch(e){ return false; }
@@ -27914,7 +27914,7 @@ async function finishTest(){
   const {note, pct} = noteFin(score, total);
   const durationSec = Math.round((Date.now()-test.startTime)/1000);   /* entier : la colonne l'exige */
   const misses = test.answers.filter(a=>!a.correct).map(a=>({q:a.q, donne:a.given, bon:a.answer}));
-  const fdetails = {test:currentTestId, mode:currentMode, misses:misses, note:note}; if(currentDM) fdetails.dm=currentDM;
+  const fdetails = {test:currentTestId, mode:currentMode, misses:misses, note:note}; if(currentDM) fdetails.dm=currentDM; if(test.bareme) fdetails.bareme=test.bareme;   /* un barème par parties (11.16) : supabase/corriger-notes-11-16.sql ne reprend pas ces lignes */
   try{
     const {error}=await sb.from('resultats_2nde').insert({eleve_id:currentEleve.id, score:score, total:total, percent:pct, duration_sec:durationSec, details:fdetails});
     if(error) toast('Résultat non enregistré : '+(error.message||'erreur'),'err');
@@ -101813,7 +101813,7 @@ function startDri(){
   const qs=driTirage(dmNbQuestions(DRI_NB));
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
-  Object.assign(test,{kind:'dri', questions:qs, idx:0, score:0, maxScore:qs.length*DRI_PARTIES, driParfaits:0, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
+  Object.assign(test,{kind:'dri', questions:qs, idx:0, score:0, maxScore:qs.length*DRI_PARTIES, driParfaits:0, bareme:'parties', answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
   test.qId=DRI_ID;
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('dri'); renderDri();
@@ -102499,6 +102499,7 @@ function checkDriAnswer(live){
      posé par l'exercice, compté par son propre juge, jamais par ptsEcran(). */
   const parts=driParties(st, subs);
   if(test.maxScore===test.questions.length){ test.maxScore=test.questions.length*DRI_PARTIES; test.score=(test.score||0)*DRI_PARTIES; }   /* pause d'avant : un point par question parfaite → 5 parties */
+  test.bareme='parties';
   test.score+=parts.ok;
   if(ok) test.driParfaits=(test.driParfaits||0)+1;
   $('driLiveScore').textContent=test.driParfaits||0;

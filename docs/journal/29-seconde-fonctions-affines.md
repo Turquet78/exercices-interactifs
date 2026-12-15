@@ -478,7 +478,27 @@ du dessin et de la lecture de A ne comptent toujours pas.
 Banc « 11 tricies » : la question juste vaut 5, la seconde (une case fausse,
 dix vides) garde ses deux fractions — 7 / 10, là où l'ancien barème donnait
 5 / 10 ; éprouvé par sabotage (le point par question parfaite rendu : les deux
-contrôles rougissent). Les notes déjà enregistrées ne sont pas reprises.
+contrôles rougissent).
+
+**Les notes déjà enregistrées se recalculent** (Turquet : « oui recalcule les
+notes déjà enregistrées au 11.16 ») : `supabase/corriger-notes-11-16.sql`, à
+coller dans l'éditeur SQL après la mise en ligne. Une question parfaite vaut
+ses cinq parties ; une question rangée dans `misses` garde « donne » et « bon »
+case par case, rejugés comme `driJuste` (chaîne « … = … » maillon par maillon,
+terme en x avec son signe quand la correction l'écrit, « + » du nombre qui
+change de côté, case vide devant x = 1) par un petit lecteur d'expressions
+affines en PL/pgSQL — liste blanche de caractères, nombres en `numeric`, la
+valeur en x = 0, 1, 2. « fractions fausses : n » donne max(0, 2 − n) : n = 2
+peut être une fraction ratée deux fois, rien n'est deviné. Les lignes écrites
+depuis la v847 portent `details.bareme = 'parties'` (`finishTest`,
+`enregistrerNotePartielle` : `test.bareme`) et ne sont pas reprises. Banc
+`npm run test:base`, 6 bis : le cas signalé (0 → 8 / 10), le « 2 » non deviné,
+une copie de la v839, une case piégée qui ne s'exécute pas, les lignes
+laissées et dites, aucune baisse, le rejeu deux fois dans la même session, le
+retour arrière. Sabotages : la case vide devant x, la fraction devinée, le
+garde du nouveau barème, le signe du terme en x, le `drop table` du rejeu —
+chacun rougit (les deux derniers ne rougissaient pas d'abord : le banc a reçu
+la copie et le rejeu qui les rendent atteignables).
 
 ## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v842, décembre 2026)
 

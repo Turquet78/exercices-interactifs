@@ -1414,6 +1414,99 @@ bilan('le retour arrière rend exactement l\'état d\'avant', String(psql('notes
 psql('postgres', ['-c', 'drop database if exists notes']);
 
 /* ---------------------------------------------------------------------------
+   6 bis. Recalculer les notes du 11.16 au barème par parties
+   -------------------------------------------------------------------------
+   Signalé par Turquet (15 décembre 2026) : « dans le 11.16 en seconde j'ai une
+   élève qui a 0 / 10 alors qu'elle n'a fait presque aucune erreur ». Deux
+   questions, un point par question parfaite ; la v847 compte cinq parties.
+   supabase/corriger-notes-11-16.sql rejuge chaque copie rangée case par case
+   — ce banc exige qu'il donne la note que la page donnerait aujourd'hui, qu'il
+   ne devine rien (« fractions fausses : 2 »), qu'il ne lise que des nombres
+   (une case piégée ne s'exécute pas), qu'il ne baisse rien, qu'il laisse ce
+   qui n'est pas de son ressort en le disant, et qu'il se rejoue sans effet. */
+console.log('\n6 bis. RECALCULER LES NOTES DU 11.16 AU BARÈME PAR PARTIES');
+const DRI_SQL = path.join(RACINE, 'supabase/corriger-notes-11-16.sql');
+monter('dri');
+psql('dri', ['-f', MIG]);
+psql('dri', ['-f', MIG2]);
+const D1 = '33333333-3333-4333-8333-333333333333', D2 = '44444444-4444-4444-8444-444444444444';
+psql('dri', ['-c', "insert into public.eleves_2nde (id,prenom,cle) values ('" + D1 + "','Inès','d1'),('" + D2 + "','Noé','d2')"]);
+/* f(x) = 2x + 1, g(x) = −x + 4 : A(1 ; 3) — les cases de la v846 */
+const BON = '+x ; −1 ; 3 ; 3 ; 1 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3 — A(1 ; 3)';
+const Qd = n => 'f(x) = 2x + 1 et g(x) = −x + 4 — le point d’intersection (fractions fausses : ' + n + ' ; essais faux sur le dessin : 0 ; lectures fausses de A : 0, qui ne comptent pas)';
+/* f(x) = 2x + 1, g(x) = x + 3 : A(2 ; 5) — les cases de la v839 (t1 = a₁x, sans signe exigé) */
+const BON839 = '2x ; −1 ; 1 ; 2 ; 2 ; 2 ; 2 ; 5 ; 5 ; 2 ; 5 — A(2 ; 5)';
+const DRI = [
+  /* [rang, élève, score, total, details] — le commentaire dit la note attendue */
+  [1, D1, 0, 2, {test:'droites-intersection', mode:'train', dm:'dm_7', note:0, misses:[
+     {q:Qd(1), donne:'+x ; -1 ; 3 ; 3 ; (3)/(3)=1 ; 1 ; 1 ; 2*1+1=3 ; 3 ; 1 ; 3', bon:BON},     /* 1 fraction + 3 → 4 */
+     {q:Qd(0), donne:'+x ; -1 ; 3 ; 3 ; 1 ; 2 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* 2 + éq. + A → 4 : 8 / 10 */
+  [2, D2, 1, 2, {test:'droites-intersection', mode:'soutien', note:1, misses:[
+     {q:Qd(2), donne:'? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; 1 ; 3', bon:BON}]}],                  /* 5 + (0 deviné, A) → 6 / 10 */
+  [3, D2, 1, 2, {test:'droites-intersection', mode:'train', dm:'dm_7', note:1, misses:[
+     {q:Qd(0), donne:'2x ; -1 ; ? ; 2 ; −4/−2 = 2 ; 2 ; 2 ; 2×2+1 = 5 ; 5 ; 2 ; 5', bon:BON839}]}],  /* v839, vide devant x = 1 → 10 / 10 */
+  [4, D1, 0, 2, {test:'droites-intersection', mode:'train', note:0, misses:[
+     {q:Qd(0), donne:"+x ; -1 ; 3 ; 3 ; 1);drop table public.eleves_2nde;-- ; 1 ; 1 ; 3 ; 3 ; 1 ; 3", bon:BON},   /* case piégée : fausse → 4 */
+     {q:Qd(0), donne:'+x ; 1 ; 3 ; 3 ; -8/-4=3 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],           /* signe oublié, chaîne fausse → 4 : 8 / 10 */
+  [10, D2, 1, 2, {test:'droites-intersection', mode:'train', note:1, misses:[
+     {q:Qd(0), donne:'x ; -1 ; 3 ; 3 ; 1 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* « x » sans son « + » (v846) : 5 + 4 → 9 / 10 */
+  /* --- laissées, et dites --- */
+  [5, D1, 0, 2, {test:'droites-intersection', mode:'train', partiel:true, note:0}],
+  [6, D1, 0, 2, {test:'droites-intersection', mode:'train', state:'paused'}],
+  [7, D2, 7, 10, {test:'droites-intersection', mode:'train', bareme:'parties', note:7, misses:[1, 2, 3].map(() => ({q:Qd(0), donne:'?', bon:BON}))}],   /* se relirait : seul le garde la retient */
+  [8, D2, 0, 2, {test:'droites-intersection', mode:'train', note:0, misses:[{q:Qd(0), donne:'?', bon:BON}]}],   /* 1 rangée ≠ 2 − 0 */
+  [9, D2, 1, 3, {test:'tracer-droite', mode:'train', note:1, misses:[{q:Qd(0), donne:'?', bon:BON}]}],            /* un autre exercice */
+];
+const idDri = r => '00000000-0000-4000-8000-0000000002' + String(r).padStart(2, '0');
+DRI.forEach(function(d){
+  psql('dri', ['-c', "insert into public.resultats_2nde (id,eleve_id,score,total,percent,duration_sec,details) values ('"
+    + idDri(d[0]) + "','" + d[1] + "'," + d[2] + ',' + d[3] + ',' + Math.round(100 * d[2] / d[3]) + ",30,'"
+    + JSON.stringify(d[4]).replace(/'/g, "''") + "'::jsonb)"]);
+});
+const driEtat = () => String(psql('dri', ['-tAc',
+  "select string_agg(right(id::text,2) || '=' || score || '/' || total || '/' || percent || '/' || coalesce(details->>'note','-'), ' ' order by id)"
+  + " from public.resultats_2nde"])).trim();
+const driLigne = r => String(psql('dri', ['-tAc', "select score || '/' || total || '/' || percent || '/' || coalesce(details->>'note','-')"
+  + " from public.resultats_2nde where id='" + idDri(r) + "'"])).trim();
+const driAvant = driEtat();
+const driRapport = psql('dri', ['-f', DRI_SQL]);
+bilan('le cas signalé : 0 / 10 pour une fraction ratée et une case fausse devient 8 / 10',
+  driLigne(1) === '8/10/80/8', driLigne(1));
+bilan('« fractions fausses : 2 » ne se devine pas : aucun point de fraction, les autres parties comptent',
+  driLigne(2) === '6/10/60/6', driLigne(2));
+bilan('une copie de la v839 (le terme en x sans signe, la case vide devant x) se rejuge à la règle d\'aujourd\'hui',
+  driLigne(3) === '10/10/100/10', driLigne(3));
+bilan('le terme en x qui change de côté s\'écrit avec son signe quand la correction l\'écrit (« +x »)',
+  driLigne(10) === '9/10/90/9', driLigne(10));
+bilan('une case piégée n\'est pas exécutée et compte fausse ; signe oublié et chaîne fausse aussi',
+  driLigne(4) === '8/10/80/8'
+  && String(psql('dri', ['-tAc', 'select count(*) from public.eleves_2nde'])).trim() === '2', driLigne(4));
+bilan('note provisoire, pause, nouveau barème, ligne illisible et autre exercice : intactes',
+  [5, 6, 7, 8, 9].map(driLigne).join(' ') === '0/2/0/0 0/2/0/- 7/10/70/7 0/2/0/0 1/3/33/1',
+  [5, 6, 7, 8, 9].map(driLigne).join(' '));
+bilan('le compte rendu dit, ligne par ligne, ce qui est repris et ce qui est laissé',
+  /Inès.*reprise.*0 \/ 10\s+→\s+8(\.0)? \/ 10/.test(driRapport) && /note provisoire/.test(driRapport)
+  && /brouillon de pause/.test(driRapport) && /déjà au barème par parties/.test(driRapport)
+  && /ne se relit pas/.test(driRapport) && !/tracer-droite/.test(driRapport), driRapport);
+bilan('aucune note n\'a baissé', (function(){
+  const av = driAvant.split(' '), ap = driEtat().split(' ');
+  return av.every(function(x, i){ const a = x.split('=')[1].split('/'), b = ap[i].split('=')[1].split('/');
+    return +b[2] >= +a[2]; }); })(), driAvant + ' → ' + driEtat());
+const driApres = driEtat();
+/* rejoué DEUX FOIS dans la MÊME session, comme l'éditeur de Supabase peut le faire : ses tables temporaires y sont encore */
+const driRapport2 = psql('dri', ['-f', DRI_SQL, '-f', DRI_SQL], true);
+bilan('le rejouer (deux fois dans la même session) ne change rien, et le dit', typeof driRapport2 === 'string' && driEtat() === driApres && /déjà recalculée/.test(driRapport2) && !/reprise/.test(driRapport2),
+  driEtat() + '\n' + driRapport2);
+psql('dri', ['-c',
+  "update public.resultats_2nde set score=(details->'correction_parties'->>'score_avant')::numeric,"
+  + " total=(details->'correction_parties'->>'total_avant')::int,"
+  + " percent=(details->'correction_parties'->>'percent_avant')::numeric,"
+  + " details=(details-'correction_parties')||jsonb_build_object('note',details->'correction_parties'->'note_avant')"
+  + " where details ? 'correction_parties'"]);
+bilan('le retour arrière du fichier rend exactement l\'état d\'avant', driEtat() === driAvant, driEtat() + ' ≠ ' + driAvant);
+psql('postgres', ['-c', 'drop database if exists dri']);
+
+/* ---------------------------------------------------------------------------
    7. Fusionner deux comptes d'un même élève (Seconde)
    -------------------------------------------------------------------------
    Demande de Turquet (octobre 2026) : réunir les deux comptes de Clément sous
