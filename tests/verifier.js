@@ -2154,6 +2154,24 @@ function branchements(w){
       return vus.join(' | ');
     })()`, v => v === '', undefined);
   }
+  /* « P_T(M) = 0,43 » (6.4.7, Turquet, décembre 2026) : un arrondi écrit après « = » vaut
+     « ≈ » dès deux décimales ; à une seule il faut « ≈ » (« P_M(T) = 0,9 » n'est pas 0,85) ;
+     le résultat erroné, lui, reste une valeur EXACTE. */
+  if(typeof w.lbuEgal === 'function' && typeof w.lbeJugeEr === 'function'){
+    verifierEval(w, 'arbre rédigé : « = 0,43 » vaut « ≈ 0,43 » dès deux décimales, « = 0,9 » ne vaut pas 0,85, le résultat erroné reste exact', `(function(){
+      const vus=[], E=function(r, ref, op){ return lbuEgal({pur:true, raw:r, v:+r, op:op}, ref); };
+      if(!E('0.43', 0.4285714, '=')) vus.push('« = 0,43 » refusé');
+      if(!E('0.4', 0.4285714, '≈')) vus.push('« ≈ 0,4 » refusé');
+      if(E('0.4', 0.4285714, '=')) vus.push('« = 0,4 » accepté');
+      if(E('0.9', 0.85, '=')) vus.push('« = 0,9 » accepté pour 0,85');
+      if(E('0.42', 0.4285714, '=')) vus.push('« = 0,42 » accepté');
+      const q={lbe:true,t:0,ci:0,n:30,pc:15,pb:85,pnb:20,k:3,k1:3,k2:3,k3:3,s:999,M:30};
+      const ER=function(a){ return lbeJugeEr(a.map(function(l){ return lbeSansInconnu(l,q); }), q); };
+      if(!ER(["P(E)=0.15*0.15+0.85*0.20","P(E)=0.1925"]).ok) vus.push('P(E) exact refusé');
+      if(ER(["P(E)=0.15*0.15+0.85*0.20","P(E)=0.19"]).ok) vus.push('P(E) arrondi accepté');
+      return vus.join(' | ');
+    })()`, v => v === '', undefined);
+  }
   /* LOI BINOMIALE, PARTIE B (6.4.1, capture de Turquet, décembre 2026) : « (1 − p)ⁿ = 0,94ⁿ »
      et « 1 − P(X = 0) = 1 − 0,94ⁿ » étaient rouges — p et P(X = 0) ne se lisaient pas, et le
      « = » de P(X = 0) coupait la chaîne. Ils sont des maillons justes ; le dernier s'écrit en n. */
