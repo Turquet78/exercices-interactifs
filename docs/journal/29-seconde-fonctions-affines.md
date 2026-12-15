@@ -457,6 +457,29 @@ d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
 s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
 (`docs/journal/11-aides-et-interface.md`).
 
+### La note compte cinq parties par question (11.16, Seconde v847)
+
+Turquet, 15 décembre 2026 : « dans le 11.16 en seconde j'ai une élève qui a
+0 / 10 alors qu'elle n'a fait presque aucune erreur ». La séance n'a que DEUX
+questions, et chacune ne valait un point que PARFAITE : les deux fractions du
+coefficient directeur justes au premier essai ET les onze cases du calcul
+justes. Une fraction ratée une fois (puis corrigée), ou une case fausse sur
+onze, dans chaque question : 0 / 10 — le crédit partiel étant suspendu en
+Seconde (`CREDIT_PARTIEL_FIN`). Même plainte, même remède que le 12.5
+(`TRD_PARTIES`) : `DRI_PARTIES` = 5 parties d'un point chacune — la fraction de
+f, celle de g (justes au premier essai), la résolution de f(x) = g(x) jusqu'à x
+(t1, t2, c1, c2, x), l'abscisse et l'ordonnée par f(…) (ab, rx, fy, or), les
+coordonnées de A (Ax, Ay) —, comptées par `driParties`, jamais par
+`ptsEcran()`. Deux questions : la note est sur 10 telle quelle. Le compteur
+« Exercices parfaits » compte toujours les questions parfaites
+(`test.driParfaits`) ; le retour écrit « Parties justes : n / 5 (…) ». Une
+pause d'avant (un point par question) est convertie à la reprise. Les essais
+du dessin et de la lecture de A ne comptent toujours pas.
+Banc « 11 tricies » : la question juste vaut 5, la seconde (une case fausse,
+dix vides) garde ses deux fractions — 7 / 10, là où l'ancien barème donnait
+5 / 10 ; éprouvé par sabotage (le point par question parfaite rendu : les deux
+contrôles rougissent). Les notes déjà enregistrées ne sont pas reprises.
+
 ## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v842, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice 11.17 sans tracer

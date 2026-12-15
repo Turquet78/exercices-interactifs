@@ -24075,7 +24075,7 @@ if(require.main === module) (async () => {
           rouge: !!document.querySelector('#driDessin .eag-faux, #driDessin .eag-faux-pt, #driHost input.bad, #driHost math-field.bad'),
           droites: document.querySelectorAll('#driDessin .dri-droite').length, A: !!document.querySelector('#driDessin .dri-A'),
           proj: document.querySelectorAll('#driDessin .dri-proj').length, calc: !!document.getElementById('dri-t1'),
-          suite: !!document.getElementById('driNext'), score: test.score, rangees: test.answers.length,
+          suite: !!document.getElementById('driNext'), score: test.score, max: test.maxScore, parfaits: test.driParfaits || 0, rangees: test.answers.length,
           retour: (document.getElementById('driFeedback') || {}).textContent || '' }; });
         const tracer = async (q, i) => {
           const d = q.d[i];
@@ -24170,9 +24170,15 @@ if(require.main === module) (async () => {
         verifier('au 11.16, le 1 devant x n\'est pas exigé : la case vide vaut 1, « − » seul −1 — et une case vide ne vaut rien d\'autre',
           un.vide1 && un.moins && un.plus && un.un && !un.vide2 && !un.moins2, JSON.stringify(un));
         verifier('au 11.16, les « = » des lignes de l\'équation sont alignés verticalement', R.fleches && R.fleches.egaux.length >= 5 && R.fleches.ecart <= 1, dit);
-        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
+        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 5 && R.fin.parfaits === 1 && R.fin.max === 5 * tirage.length && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
-        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol + R.cases2.videsJustes === 10, dit);   /* une case vide juste (le 1 devant x) n'a pas de correction */
+        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol + R.cases2.videsJustes === 10, dit);   /* une case vide juste (le 1 devant x) n'a pas de correction */
+        /* « une élève a 0 / 10 alors qu'elle n'a fait presque aucune erreur »
+           (Turquet, décembre 2026) : deux questions, un point par question
+           PARFAITE. La note compte désormais cinq parties par question — la
+           seconde, une case fausse et dix vides, garde ses deux fractions. */
+        verifier('au 11.16, une question qui n\'est pas parfaite garde ses parties justes (5 points par question, sa partie fausse seule perdue)',
+          R.fin2 && R.fin2.parfaits === 1 && R.fin2.score === 7 && /Parties justes : 2 \/ 5/.test(R.fin2.retour), dit);
         verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
