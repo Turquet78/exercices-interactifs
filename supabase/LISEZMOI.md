@@ -639,7 +639,7 @@ et le brouillon de pause épargnés, l'idempotence et le retour arrière.
 
 ---
 
-## 3 octies bis. Recalculer les notes du 11.16 (une seule fois, après la Seconde v847)
+## 3 octies bis. Recalculer les notes du 11.16 (une seule fois, après la v847 de la Seconde)
 
 Le 11.16 de la Seconde ({droites-intersection}) notait un point par question
 PARFAITE, sur deux questions : une fraction ratée au premier essai et une case
@@ -656,7 +656,7 @@ Le relancer ne reprend rien. L'ancienne note est gardée dans la ligne
 (`details.correction_parties`) ; le retour arrière est écrit en tête du
 fichier. Banc : `npm run test:base`, section 6 bis.
 
-## 3 octies ter. Recalculer les notes du 11.17 (une seule fois, après la Seconde v847)
+## 3 octies ter. Recalculer les notes du 11.17 (une seule fois, après la v847 de la Seconde)
 
 Le 11.17 ({intersection-calcul}) notait un point par rédaction PARFAITE, sur
 trois questions : une ligne fausse donnait 0 à toute la question. Depuis la
