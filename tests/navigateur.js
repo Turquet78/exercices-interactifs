@@ -4149,7 +4149,7 @@ if(require.main === module) (async () => {
         const inv = sb.functions.invoke;
         sb.functions.invoke = function(nom, o){
           if(o && o.body && o.body.action === 'copie'){
-            window.__copieCorps = o.body;
+            window.__copieCorps = o.body; window.__copieY = window.scrollY;
             /* les points PAGE PAR PAGE : l'exercice 1 sur la photo 1, le bonus sur la photo 2 */
             return Promise.resolve({ data: { bilan: 'Deux exercices relus.', notes: [{ exercice: '1', points: 7, sur: 10 }, { exercice: '2', points: 4.5, sur: 10 }],
               points: [{ page: 1, exercice: '1', points: 7 }, { page: 2, exercice: '2', points: 4.5 }], remarques: [
@@ -4160,8 +4160,13 @@ if(require.main === module) (async () => {
           return inv.apply(this, arguments);
         };
       });
+      /* l'élève qui clique « Me montrer mes erreurs » reste où il est pendant la préparation (la page remontait en haut) */
+      await s.page.evaluate(() => { const b = document.getElementById('dmcpRelire'); b.scrollIntoView({ block: 'center' }); window.__yAvant = window.scrollY; });
       await s.page.click('#dmcpRelire');
       await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-note') || /indisponible|n’a pas/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 180000 }).catch(() => {});
+      const saut = await s.page.evaluate(() => ({ avant: window.__yAvant, pendant: window.__copieY }));
+      verifier('« Me montrer mes erreurs » ne remonte pas la page : pendant la préparation de la relecture, l\'élève reste où il était',
+        saut.avant > 200 && Math.abs(saut.pendant - saut.avant) <= 2, JSON.stringify(saut));
       const rel = await s.page.evaluate(() => {
         const b = window.__copieCorps || {};
         const pg = document.querySelector('#dmcpResultat .dmcp-page');
@@ -4192,6 +4197,7 @@ if(require.main === module) (async () => {
           rouge: [...D.querySelectorAll('.dmcp-t-r')].map(e => [e.textContent.replace(/[\s\u200b]/g, ''), getComputedStyle(e).color]),
           orange: [...D.querySelectorAll('.dmcp-t-o')].map(e => [e.textContent.replace(/[\s\u200b]/g, ''), getComputedStyle(e).color, !!e.querySelector('[class*="frac"]')]),
           latex: /\\(frac|\(|\))/.test(D.textContent),
+          pastille: [...D.querySelectorAll('.dmcp-t-num')].map(e => e.textContent).join(), sup: !!D.querySelector('.dmcp-t-r sup'),
           com: [...D.querySelectorAll('.dmcp-doc-com')].map(e => e.textContent), balise: /\[\[/.test(D.textContent),
           brut: /<sub>/.test(D.textContent) && !D.querySelector('.dmcp-doc-l sub') };
         const f = window.dmePdfFabriquer, t = window.dmeTelecharger, o = window.dmeOuvrirOnglet;
@@ -4205,7 +4211,7 @@ if(require.main === module) (async () => {
       });
       verifier('les réponses de l\'élève sont recopiées en un seul document : « Exercice k — Question n » en tête de chacune, l\'erreur en rouge avec son numéro et son commentaire, la conséquence en orange, les formules rendues (une fraction empilée, aucun LaTeX visible), son écriture affichée telle quelle — et le document s\'ouvre en PDF',
         doc.la && doc.tetes.join('|') === 'Exercice 1 — Question 1|Exercice 2 — Question 1.a'
-          && doc.rouge.length === 1 && /9.*1$/.test(doc.rouge[0][0]) && /rgb\(208, 2, 27\)/.test(doc.rouge[0][1])
+          && doc.rouge.length === 1 && /9$/.test(doc.rouge[0][0]) && /rgb\(208, 2, 27\)/.test(doc.rouge[0][1]) && doc.pastille === '1' && !doc.sup
           && doc.orange.length === 1 && /9/.test(doc.orange[0][0]) && /4/.test(doc.orange[0][0]) && doc.orange[0][2] && /rgb\(194, 94, 0\)/.test(doc.orange[0][1]) && !doc.latex
           && doc.com.length === 1 && /change de membre/.test(doc.com[0]) && !doc.balise && doc.brut && doc.pdf,
         JSON.stringify(doc));
@@ -4263,10 +4269,10 @@ if(require.main === module) (async () => {
         const xml = await dmcpDezip(u.buffer, 'word/document.xml'), sty = await dmcpDezip(u.buffer, 'word/styles.xml');
         r.titre = /<w:pStyle w:val="TitreQuestion"\/><\/w:pPr><w:r><w:t xml:space="preserve">Exercice 1 — Question 1</.test(xml);
         r.rouge = /<m:r><w:rPr>[^]*?<w:color w:val="D0021B"\/><\/w:rPr><m:t xml:space="preserve">−<\/m:t><\/m:r><m:r><w:rPr>[^]*?D0021B[^]*?<m:t xml:space="preserve">9</.test(xml)
-          && /<\/m:oMath><w:r><w:rPr><w:rStyle w:val="ErreurNum"\/><\/w:rPr><w:t>1<\/w:t><\/w:r>/.test(xml) && /w:styleId="ErreurNum"[^]*?<w:color w:val="D0021B"\/><w:vertAlign w:val="superscript"\/>/.test(sty);
+          && /<\/m:oMath><w:r><w:rPr><w:rStyle w:val="ErreurNum"\/><\/w:rPr><w:t xml:space="preserve">\u2009①<\/w:t><\/w:r>/.test(xml) && /w:styleId="ErreurNum"[^]*?<w:color w:val="D0021B"\/><\/w:rPr>/.test(sty) && !/superscript/.test(sty);
         r.fraction = /<m:f><m:num>(?:(?!<\/m:num>)[^])*C25E00(?:(?!<\/m:num>)[^])*9<\/m:t><\/m:r><\/m:num><m:den>(?:(?!<\/m:den>)[^])*>4<\/m:t><\/m:r><\/m:den><\/m:f>/.test(xml);
         r.uneEquation = (xml.match(/<m:oMath>/g) || []).length === 3;
-        r.com = /<w:pStyle w:val="CommentaireIA"\/><\/w:pPr><w:r><w:t xml:space="preserve">↳ Erreur 1 : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/w:t>/.test(xml);
+        r.com = /<w:pStyle w:val="CommentaireIA"\/><\/w:pPr><w:r><w:t xml:space="preserve">↳ Erreur ① : Revois l’étape où l’on change de membre\. Indice : Le signe change\.<\/w:t>/.test(xml);
         r.finir = /Commence par u1/.test(xml);
         r.relu = await dmcpDocxTexte(u.buffer);
         /* le fichier corrigé, tel que Word l'enregistre : compressé, un style renommé, des modifications suivies */
