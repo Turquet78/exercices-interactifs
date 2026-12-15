@@ -652,6 +652,28 @@
   #bexpBulle [data-bexp-r]{margin:0 0 6px;max-height:40vh;overflow:auto}
   #bexpBulle [data-bexp-r][hidden]{display:none!important}
   #bexpBulle .mp-feedback{text-align:left;margin:0}
+  /* le bouton « Pas à pas » de la bulle, et sa fenêtre (décembre 2026) */
+  #bexpBulle [data-bexp-pap]{margin-left:6px}
+  #bexpBulle.bexp-mini [data-bexp-pap]{font-size:.74rem;padding:3px 5px;line-height:1.15;margin:4px 0 0}
+  #papFen{position:fixed;top:12vh;left:50%;transform:translateX(-50%);z-index:62;
+    width:min(560px,calc(100vw - 24px));max-height:72vh;overflow:auto;box-sizing:border-box;
+    background:var(--surface);border:1.5px solid var(--blue);border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.22);padding:0 16px 14px}
+  #papFen[hidden]{display:none!important}
+  #papFen [data-pap-tete]{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:0;background:var(--surface);padding:10px 0 6px;
+    font-family:"Fredoka",sans-serif;font-weight:600;color:var(--blue);cursor:grab;touch-action:none;
+    user-select:none;-webkit-user-select:none}
+  #papFen [data-pap-x]{border:none;background:none;cursor:pointer;font-size:15px;color:inherit;padding:2px 4px}
+  #papFen .pap-l{margin:8px 0;line-height:1.9}
+  #papFen .pap-l[hidden]{display:none!important}
+  #papFen input.pap-in{width:3.2em;font:inherit;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:2px 4px}
+  #papFen select.pap-sel{width:auto;max-width:100%;display:inline-block;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:2px 4px}
+  #papFen .pap-in.ok,#papFen .pap-sel.ok{border-color:var(--blue);color:var(--blue)}
+  #papFen .pap-in.bad,#papFen .pap-sel.bad{border-color:var(--red);color:var(--red)}
+  #papFen .pap-fb{margin:6px 0 0;min-height:1.2em}
+  #papFen .pap-fb.bad{color:var(--red)}
+  #papFen .mp-feedback{text-align:left;margin:0}
   #testCtrls{position:fixed;right:16px;bottom:16px;z-index:60;gap:10px;}
   #testCtrls:not([hidden]){display:flex;}
   #testCtrls button{border:none;cursor:pointer;font-family:Fredoka,sans-serif;font-weight:600;font-size:.95rem;
@@ -11837,7 +11859,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=847;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=848;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -111739,6 +111761,12 @@ function bexpElt(){
   btn.type='button'; btn.className='btn btn-ghost'; btn.dataset.bexpBtn='1';
   btn.textContent='💡 Comprendre mon erreur';
   btn.addEventListener('click', bexpExpliquer);
+  /* le PAS À PAS (décembre 2026) : à côté de l'explication, une méthode
+     détaillée, dans une fenêtre — voir « LE PAS À PAS », plus bas */
+  const pap=document.createElement('button');
+  pap.type='button'; pap.className='btn btn-ghost'; pap.dataset.bexpPap='1';
+  pap.textContent='🪜 Pas à pas';
+  pap.addEventListener('click', papOuvrir);
   /* la POIGNÉE dit que la bulle se déplace (demande de Turquet, novembre
      2026 : « ajoute un petit signe pour montrer qu'on peut la déplacer ») :
      la main du curseur ne se voit qu'au survol, et au doigt jamais. Elle
@@ -111747,7 +111775,7 @@ function bexpElt(){
   const pg=document.createElement('span');
   pg.dataset.bexpPoignee='1'; pg.setAttribute('aria-hidden','true');
   pg.title='Glisse pour déplacer la bulle'; pg.textContent='⠿';
-  b.appendChild(pg); b.appendChild(x); b.appendChild(fb); b.appendChild(btn);
+  b.appendChild(pg); b.appendChild(x); b.appendChild(fb); b.appendChild(btn); b.appendChild(pap);
   document.body.appendChild(b);
   /* la bulle GRANDIT quand la réponse du modèle arrive : sans ce regard, elle
      s'étendrait par le bas et sa flèche cesserait de désigner la case */
@@ -112191,7 +112219,267 @@ function bexpLacher(e){
 }
 document.addEventListener('pointerup', bexpLacher);
 document.addEventListener('pointercancel', bexpLacher);
+/* ---------- LE PAS À PAS (soutien) ----------
+   Demande de Turquet (décembre 2026) : « en mode soutien, quand un élève se
+   trompe sur une case, proposer aussi un mode pas à pas : une fenêtre
+   apparaît pour expliquer une méthode plus détaillée qui permet de trouver le
+   résultat de la case. Par exemple pour −x + 2x, proposer − … x + 2x, puis
+   les étapes "les nombres sont de même signe ou de signes différents". »
+   UN BOUTON DANS LA BULLE, DONC SUR TOUTE CASE ROUGE, SANS RIEN DÉCLARER :
+   « 🪜 Pas à pas » est posé à côté de « 💡 Comprendre mon erreur ». Son clic
+   ouvre une FENÊTRE (#papFen), hors de l'écran de l'exercice — ses cases ne
+   comptent ni dans la note, ni pour la confirmation des cases vides, ni pour
+   la bulle.
+   DEUX CONTENUS, ET LE PREMIER N'EST PAS UNE AFFAIRE DE MODÈLE. Un exercice
+   peut nommer, pour une case, la méthode interactive qui la calcule :
+   papFournir(case), hors de ce bloc, propre à chaque niveau. Elle rend
+   {termes:[{c,d},{c,d}]} quand la case est la RÉDUCTION de deux termes
+   semblables (−x + 2x, −3 + 5) : la fenêtre fait alors faire le calcul, étape
+   par étape, et juge chaque étape elle-même — le nombre caché devant x
+   (− … x + 2x), le même signe ou des signes différents, additionner ou
+   soustraire, le calcul, le signe du plus fort, le résultat. Pour toute autre
+   case, la méthode détaillée est demandée au modèle, par la voie du Conseil
+   (bexpLancer), avec l'ordre de ne JAMAIS écrire le résultat de la case : la
+   dernière étape dit ce qu'il reste à calculer, et c'est l'élève qui le fait.
+   La fenêtre se ferme à sa croix, à Échap, et quand sa case disparaît. */
+let papCase=null, papPrise=null;
+function papElt(){
+  let f=document.getElementById('papFen');
+  if(f) return f;
+  f=document.createElement('div'); f.id='papFen'; f.hidden=true;
+  f.setAttribute('role','dialog'); f.setAttribute('aria-label','Pas à pas');
+  const tete=document.createElement('div'); tete.dataset.papTete='1';
+  tete.title='Glisse pour déplacer la fenêtre';
+  const t=document.createElement('span'); t.textContent='🪜 Pas à pas';
+  const x=document.createElement('button');
+  x.type='button'; x.dataset.papX='1'; x.setAttribute('aria-label','Fermer le pas à pas'); x.textContent='✕';
+  x.addEventListener('click', papFermer);
+  tete.appendChild(t); tete.appendChild(x);
+  const corps=document.createElement('div'); corps.dataset.papCorps='1';
+  f.appendChild(tete); f.appendChild(corps);
+  document.body.appendChild(f);
+  /* la fenêtre se SAISIT par sa barre de titre : elle peut cacher la ligne
+     que l'élève relit */
+  tete.addEventListener('pointerdown', function(e){
+    if(e.button || (e.target.closest && e.target.closest('button'))) return;
+    const r=f.getBoundingClientRect();
+    papPrise={ id:e.pointerId, x:e.clientX, y:e.clientY, l:r.left, t:r.top, w:r.width, h:r.height };
+    try{ tete.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  tete.addEventListener('pointermove', function(e){
+    const p=papPrise; if(!p || e.pointerId!==p.id) return;
+    const W=window.innerWidth, Hv=window.innerHeight;
+    const nx=Math.max(BEXP_MARGE, Math.min(W-BEXP_MARGE-p.w, p.l+e.clientX-p.x));
+    const ny=Math.max(BEXP_MARGE, Math.min(Hv-BEXP_MARGE-40, p.t+e.clientY-p.y));
+    f.style.transform='none'; f.style.left=Math.round(nx)+'px'; f.style.top=Math.round(ny)+'px';
+  });
+  const lacher=function(e){ if(papPrise && e.pointerId===papPrise.id) papPrise=null; };
+  tete.addEventListener('pointerup', lacher); tete.addEventListener('pointercancel', lacher);
+  return f;
+}
+function papFermer(){
+  const f=document.getElementById('papFen');
+  if(f){ f.hidden=true; const c=f.querySelector('[data-pap-corps]'); if(c) c.innerHTML=''; }
+  papCase=null; papPrise=null;
+}
+/* le contexte de la méthode demandée au modèle : celui de la bulle (l'écran,
+   la saisie fautive, la place de la case), et une autre demande — une méthode
+   en petites étapes, le résultat de la case JAMAIS écrit */
+function papContexte(){
+  let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
+  const coche=bexpCoche(papCase);
+  return c+" L'élève vient "+(coche?"de COCHER":"d'écrire")+" « "+bexpVal+" »"
+    +(coche?", une case que":" dans une case que")+" la correction vient de compter FAUSSE."
+    +bexpPlace(papCase)
+    +" Il demande la méthode PAS À PAS pour trouver lui-même le résultat de cette case : décompose-la en petites étapes numérotées (①, ②, ③…), une seule idée par étape, avec les nombres de SA question, en partant de ce qui est écrit à l'écran."
+    +" N'écris JAMAIS le résultat de cette case, ni la bonne réponse, ni "+(coche?"la case à cocher":"la valeur à écrire")+", même s'il la demande : la dernière étape dit ce qu'il reste à calculer, et c'est l'élève qui le fait.";
+}
+function papOuvrir(){
+  const el=bexpCase;
+  if(!el || !el.isConnected) return;
+  const f=papElt(), corps=f.querySelector('[data-pap-corps]');
+  papCase=el; corps.innerHTML='';
+  let m=null;
+  try{ m=(typeof papFournir==='function') ? papFournir(el) : null; }catch(e){ m=null; }
+  f.hidden=false;
+  papPlacer(f, el);
+  if(m && m.termes && m.termes.length===2){ papReduire(corps, m.termes); return; }
+  const z=document.createElement('div'); z.dataset.papIa='1';
+  corps.appendChild(z);
+  bexpLancer(papContexte(), z);
+  /* une aide déjà en cours (conseilBusy) : lancerConseil rend la main sans
+     rien écrire — on le dit plutôt que de laisser une fenêtre vide */
+  if(!z.textContent){ z.textContent='Une aide est déjà en cours : réessaie dans un instant.'; z.className='mp-feedback muted'; }
+}
+/* La fenêtre ne recouvre pas la case rouge : l'élève y écrira le résultat
+   trouvé. Elle se pose du côté de l'écran où la case n'est pas ; si l'écran
+   est trop étroit pour deux colonnes, au-dessus ou au-dessous de la case. */
+function papPlacer(f, el){
+  const W=window.innerWidth, Hv=window.innerHeight, r=el.getBoundingClientRect();
+  const w=Math.min(560, W-24), m=12;
+  let x=(r.left+r.width/2 < W/2) ? W-w-m : m, y=Math.round(Hv*0.12), hMax=Math.round(Hv*0.72);
+  if(x < r.right+m && x+w > r.left-m){
+    if(r.top+r.height/2 > Hv/2){ y=m; hMax=Math.max(160, r.top-2*m); }
+    else { y=Math.round(r.bottom+m); hMax=Math.max(160, Hv-r.bottom-2*m); }
+  }
+  f.style.transform='none';
+  f.style.left=Math.round(x)+'px'; f.style.top=y+'px'; f.style.maxHeight=hMax+'px';
+}
+/* ----- la réduction de deux termes semblables, étape par étape ----- */
+function papTerme(c, d, premier){
+  const X=d===0 ? '' : ('<i>x</i>'+(d===2?'²':'')), a=Math.abs(c);
+  const corps=(d>0 && a===1) ? X : (a+X);
+  return premier ? ((c<0?'−':'')+corps) : ((c<0?' − ':' + ')+corps);
+}
+function papSigne(n){ return (n<0?'−':'+')+Math.abs(n); }
+/* un entier, avec ou sans son signe, entre parenthèses ou non */
+function papLit(v){
+  const t=String(v==null?'':v).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/^\((.*)\)$/,'$1');
+  return /^[+-]?\d+$/.test(t) ? parseInt(t,10) : null;
+}
+function papReduire(corps, termes){
+  const a=termes[0].c, b=termes[1].c, d=termes[0].d;
+  const X=d===0 ? '' : ('<i>x</i>'+(d===2?'²':''));
+  const A=Math.abs(a), B=Math.abs(b), meme=(a<0)===(b<0);
+  const gd=Math.max(A,B), pt=Math.min(A,B), calc=meme ? A+B : gd-pt, somme=a+b;
+  const expr=papTerme(a,d,true)+papTerme(b,d,false);
+  const cache=[d>0 && A===1, d>0 && B===1];
+  const inp=function(id, aria, plus){
+    return '<input class="pap-in" id="'+id+'" type="text" inputmode="numeric" maxlength="5" autocomplete="off"'
+      +(plus?' data-pave-plus="+"':'')+' aria-label="'+aria+'">';
+  };
+  const sel=function(id, aria, opts){
+    return '<select class="pap-sel" id="'+id+'" aria-label="'+aria+'"><option value="">…</option>'
+      +opts.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('')+'</select>';
+  };
+  const lig=function(k, html){ return '<p class="pap-l" data-pap-et="'+k+'"'+(k>0?' hidden':'')+'>'+html+'</p>'; };
+  const etapes=[];
+  let h='<p class="pap-l pap-but">On veut réduire <b>'+expr+'</b>'+(d>0?' : on additionne les nombres devant '+X+'.':'.')+'</p>';
+  /* ① le nombre caché devant x : − … x + 2x */
+  if(cache[0] || cache[1]){
+    const morceau=function(c, i){
+      const s=i===0 ? (c<0?'−':'') : (c<0?' − ':' + ');
+      return s+(cache[i] ? inp('pap-c'+i, 'le nombre caché devant '+(d===2?'x²':'x')+(i===0?' dans le premier terme':' dans le second terme')) : Math.abs(c))+X;
+    };
+    h+=lig(etapes.length, '<b>①</b> Devant '+X+' seul, il y a un nombre caché. Complète :<br>'+expr+' = '+morceau(a,0)+morceau(b,1));
+    [0,1].forEach(function(i){ if(cache[i]) etapes.push({id:'pap-c'+i, ok:function(v){ return papLit(v)===1; },
+      faux:'Devant '+X+' seul, le nombre caché est 1 : '+X+' = 1'+X+'.'}); });
+  }
+  const nA=papSigne(a), nB=papSigne(b);
+  const lettre=function(n){ return String.fromCharCode(0x2460+n); };
+  const r0=etapes.length ? 1 : 0;
+  h+=lig(etapes.length, '<b>'+lettre(r0)+'</b> '+(d>0?'Les nombres devant '+X+' sont ':'Les nombres sont ')+nA+' et '+nB
+    +'. Ils ont : '+sel('pap-s','les deux nombres ont le même signe, ou des signes différents',[['meme','le même signe'],['diff','des signes différents']]));
+  etapes.push({id:'pap-s', ok:function(v){ return v===(meme?'meme':'diff'); },
+    faux:'Regarde le signe de '+nA+' et celui de '+nB+'.'});
+  const sous=gd===pt ? 'soustraire '+gd+' et '+pt : 'soustraire le plus grand, '+gd+', et le plus petit, '+pt;
+  h+=lig(etapes.length, 'donc il faut : '+sel('pap-o','additionner ou soustraire',[['add','additionner '+A+' et '+B],['sub',sous]]));
+  etapes.push({id:'pap-o', ok:function(v){ return v===(meme?'add':'sub'); },
+    faux:'Même signe : on additionne ; signes différents : on soustrait.'});
+  const ecrit=meme ? A+' + '+B : gd+' − '+pt;
+  h+=lig(etapes.length, ecrit+' = '+inp('pap-k','résultat de '+ecrit,false));
+  etapes.push({id:'pap-k', ok:function(v){ return papLit(v)===calc; }, faux:'Refais le calcul '+ecrit+'.'});
+  if(calc!==0){
+    h+=lig(etapes.length, 'le signe du plus fort entre '+nA+' et '+nB+' est '+sel('pap-g','le signe du plus fort',[['+','+'],['-','−']]));
+    etapes.push({id:'pap-g', ok:function(v){ return v===(somme<0?'-':'+'); },
+      faux:'Le plus fort est celui qui a le plus grand nombre sans son signe.'});
+  }
+  h+=lig(etapes.length, 'donc '+(a<0?'−'+A:A)+' '+(b<0?'+ (−'+B+')':'+ '+B)+' = '+inp('pap-r','le résultat, avec son signe',true));
+  etapes.push({id:'pap-r', ok:function(v){ return papLit(v)===somme; },
+    faux:'Mets au résultat '+ecrit+' le signe du plus fort.'});
+  /* la conclusion n'est écrite que quand l'élève a trouvé lui-même */
+  let fin=expr+' = '+(d>0 ? (somme===0 ? '0' : papSigne(somme).replace(/^\+/,'')+X) : papSigne(somme).replace(/^\+/,''));
+  if(d>0 && Math.abs(somme)===1) fin+=', qui s’écrit '+papTerme(somme,d,true);
+  h+=lig(etapes.length, '<b>Donc '+fin+'.</b> Écris ce résultat dans la case rouge.');
+  h+='<p class="pap-fb" data-pap-fb aria-live="polite"></p>';
+  corps.innerHTML=h;
+  const fb=corps.querySelector('[data-pap-fb]');
+  const montrerJusqua=function(k){
+    corps.querySelectorAll('[data-pap-et]').forEach(function(p){ if(+p.dataset.papEt<=k) p.hidden=false; });
+  };
+  const juger=function(i){
+    const e=etapes[i], el=document.getElementById(e.id); if(!el || el.disabled || el.readOnly) return;
+    const v=String(el.value||'').trim();
+    if(v===''){ el.classList.remove('ok','bad'); return; }
+    if(!e.ok(v)){ el.classList.remove('ok'); el.classList.add('bad'); fb.textContent=e.faux; fb.className='pap-fb bad'; return; }
+    el.classList.remove('bad'); el.classList.add('ok');
+    if(el.tagName==='SELECT') el.disabled=true; else el.readOnly=true;
+    fb.textContent=''; fb.className='pap-fb';
+    const suite=i+1;
+    montrerJusqua(suite);
+    const n=etapes[suite] && document.getElementById(etapes[suite].id);
+    if(n){ try{ n.focus(); }catch(err){} }
+  };
+  etapes.forEach(function(e, i){
+    const el=document.getElementById(e.id); if(!el) return;
+    if(el.tagName==='SELECT'){ el.addEventListener('change', function(){ juger(i); }); return; }
+    el.addEventListener('change', function(){ juger(i); });
+    el.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); juger(i); } });
+    el.addEventListener('input', function(){ if(el.classList.contains('bad')){ el.classList.remove('bad'); fb.textContent=''; fb.className='pap-fb'; } });
+  });
+  const premier=document.getElementById(etapes[0].id);
+  if(premier){ try{ premier.focus(); }catch(e){} }
+}
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Escape') return;
+  const f=document.getElementById('papFen');
+  if(f && !f.hidden) papFermer();
+});
+/* sa case disparaît (question suivante, autre exercice) : la fenêtre ne
+   parle plus de rien */
+document.addEventListener('click', function(e){
+  const f=document.getElementById('papFen');
+  if(!f || f.hidden || f.contains(e.target)) return;
+  if(!papCase || !papCase.isConnected) papFermer();
+});
 /* ============ FIN DE LA BULLE « COMPRENDRE MON ERREUR » ============ */
+
+/* ===== LE PAS À PAS : LES CASES QUI RÉDUISENT DEUX TERMES (Seconde) =====
+   La bulle offre « 🪜 Pas à pas » sur toute case rouge (bloc ci-dessus) ; ici,
+   les cases dont le résultat est la RÉDUCTION de deux termes semblables
+   reçoivent la méthode interactive (papReduire) au lieu de celle du modèle :
+   — 7.5 (réduire une somme, « red ») : la ligne qui se réduit, ses deux termes
+     lus dans l'énoncé ;
+   — la forme réduite des développements (7.9 à 7.17, kinds dvl, dvo, dvd,
+     dvn, dvm, dvs, et dvr) : les termes développés de même degré, LUS DANS
+     LES CASES DE L'ÉLÈVE — et seulement quand elles sont toutes justes : une
+     erreur en amont n'est pas une erreur de réduction, et la méthode
+     écrirait des termes que l'élève n'a pas encore trouvés. Le degré est
+     celui de ce qu'il a écrit dans la case rouge (les cases d'un lot se
+     lisent dans n'importe quel ordre), sinon celui de la place.
+   Trois termes ou plus, un seul, une case d'un autre genre : null, et la
+   fenêtre demande la méthode au modèle. */
+const PAP_DEV={dvl:'dvlLignes', dvo:'dvlLignes', dvd:'dvdLignes', dvn:'dvdLignes',
+  dvm:'dvmLignes', dvs:'dvmLignes', dvr:'dvrLignes'};
+function papFournir(el){
+  const id=(el && el.id) || '';
+  const q=test && test.questions && test.questions[test.idx];
+  if(!q) return null;
+  let m=id.match(/^red-r-(\d+)$/);
+  if(test.kind==='red' && m){
+    const l=redLignes(q)[+m[1]];
+    return (l && l.reductible) ? {termes:[l.t1, l.t2]} : null;
+  }
+  const lig=PAP_DEV[test.kind];
+  m=id.match(/^([a-z]+)-r-(\d+)$/);
+  if(!lig || !m || m[1]!==test.kind || typeof window[lig]!=='function') return null;
+  const L=window[lig](q); if(!L || !L.reduite) return null;
+  const re=new RegExp('^'+test.kind+'-t-\\d+$');
+  const ts=Array.prototype.filter.call(document.querySelectorAll('.screen.on input[id^="'+test.kind+'-t-"]'),
+    function(c){ return re.test(c.id); });
+  if(!ts.length) return null;
+  const lus=[];
+  for(let i=0;i<ts.length;i++){
+    if(!ts[i].classList.contains('ok') && !ts[i].classList.contains('sol')) return null;
+    const t=dvlLit(ts[i].value); if(!t) return null;
+    lus.push({c:t.c, d:t.d});
+  }
+  const ecrit=dvlLit(el.value), place=L.reduite[+m[2]];
+  const d=ecrit ? ecrit.d : (place ? place.d : null);
+  const memes=lus.filter(function(t){ return t.d===d; });
+  return memes.length===2 ? {termes:memes} : null;
+}
 
 /* ============ LA CASE OÙ L'ÉLÈVE ÉCRIT NE SE COLORE PAS ============
    Décision de Turquet (août 2026) : en SOUTIEN, une case ne devient ni rouge ni

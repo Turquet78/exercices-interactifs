@@ -5649,7 +5649,7 @@ if(require.main === module) (async () => {
            du bouton obtient la réponse du double (« Indice de contrôle. »),
            et la MODIFIER l'efface — y entrer, non : la page pose elle-même le
            curseur dans la première case rouge après une vérification. ----- */
-        let bulle = null, bulleClic = null, bulleEntre = null, bulleReprise = null, bulleDeplace = null, bulleSouci = '';
+        let bulle = null, bulleClic = null, bulleEntre = null, bulleReprise = null, bulleDeplace = null, bulleSouci = '', papFen = null;
         try{
           let rouge = false;
           for(const v of ['9', '4']){
@@ -5745,6 +5745,28 @@ if(require.main === module) (async () => {
               return { texte: (fb && fb.textContent) || '',
                        visible: !!fb && fb.getBoundingClientRect().height > 0 };
             });
+            /* LE PAS À PAS (décembre 2026) : le vrai bouton de la bulle ouvre
+               la fenêtre ; elle se VOIT, ne recouvre pas la case rouge — l'élève
+               y écrira le résultat trouvé —, montre la méthode du modèle (la
+               case témoin n'a pas de méthode propre), et sa croix la ferme sans
+               fermer la bulle. */
+            await s.page.click('#bexpBulle [data-bexp-pap]');
+            await s.page.waitForTimeout(400);
+            papFen = await s.page.evaluate(sel => {
+              const f = document.getElementById('papFen');
+              if(!f || f.hidden) return { la: false };
+              const r = f.getBoundingClientRect(), k = document.querySelector(sel).getBoundingClientRect();
+              const chev = !(r.right <= k.left || r.left >= k.right || r.bottom <= k.top || r.top >= k.bottom);
+              const dedans = r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+              return { la: r.width > 0 && r.height > 0, surLaCase: chev, dedans: dedans,
+                       texte: f.textContent, hors: !f.closest('.screen') };
+            }, G.champ);
+            await s.page.click('#papFen [data-pap-x]');
+            await s.page.waitForTimeout(150);
+            Object.assign(papFen, await s.page.evaluate(() => {
+              const f = document.getElementById('papFen'), b = document.getElementById('bexpBulle');
+              return { ferme: !!f && f.hidden, bulleReste: !!b && !b.hidden };
+            }));
             /* LA BULLE SE DÉPLACE (demande de Turquet, novembre 2026) : un vrai
                glisser à la souris, saisi hors des boutons, vers le coin de la
                fenêtre le plus éloigné de la case — sans quoi la bulle posée
@@ -5878,6 +5900,13 @@ if(require.main === module) (async () => {
         verifier('le bouton de la bulle obtient une explication du modèle, affichée dedans',
           !!bulleClic && bulleClic.visible && bulleClic.texte.indexOf('Indice de contrôle') >= 0,
           bulleSouci || 'réponse affichée : « ' + ((bulleClic && bulleClic.texte) || '') + ' »');
+        verifier('« Pas à pas » ouvre sa fenêtre, visible, hors de l\'exercice, sans recouvrir la case rouge',
+          !!papFen && papFen.la === true && papFen.surLaCase === false && papFen.dedans === true && papFen.hors === true
+            && String(papFen.texte || '').indexOf('Indice de contrôle') >= 0,
+          bulleSouci || JSON.stringify(papFen));
+        verifier('la croix ferme la fenêtre du pas à pas, et la bulle reste',
+          !!papFen && papFen.ferme === true && papFen.bulleReste === true,
+          bulleSouci || JSON.stringify(papFen));
         verifier('entrer dans la case n\'efface plus la bulle ; la MODIFIER l\'efface',
           bulleEntre === true && bulleReprise === true,
           bulleSouci || 'à l\'entrée dans la case : ' + bulleEntre + ', après la frappe : ' + bulleReprise);
