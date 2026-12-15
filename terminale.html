@@ -68,6 +68,11 @@
   .go-table td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
   .go-table td.name{font-weight:700;white-space:nowrap;width:1%}
   .go-table .cours-liste{margin:0}
+  .go-allege{margin:12px 0 4px;padding:12px 14px;border:1.5px solid #f3c6d3;border-radius:12px;background:#fff7fa}
+  .go-allege p{margin:0 0 8px}
+  .go-allege-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .go-allege-etat{color:var(--ink-soft);font-size:.9rem;min-height:1.2em;margin:8px 0 0!important}
+  .go-allege-ko{color:#b91c1c}
   .go-table .cours-item{padding:6px 10px}
   :root{
     --paper:#F7F6F1; --grid:#CBD8EC; --ink:#1E2A4A; --ink-soft:#5C668A;
@@ -3809,11 +3814,12 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       </div>
       <p class="lead">Dépose ici ton travail pour le Grand oral. Ton professeur le reçoit dès qu'il est déposé. Pour remplacer un fichier, dépose la nouvelle version, puis supprime l'ancienne.</p>
       <div class="cours-depot">
-        <input class="cours-fichier" type="file" id="goFichier" multiple
+        <input class="cours-fichier" type="file" id="goFichier" multiple onchange="goAllegerAnnuler()"
                accept=".pdf,.odt,.odp,.ods,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation,application/vnd.oasis.opendocument.spreadsheet,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain">
         <button class="btn btn-primary" type="button" id="goDeposer" onclick="goDeposer()">Déposer</button>
       </div>
-      <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint ou texte ; 20 Mo au maximum par fichier. Seuls toi et ton professeur voient ces fichiers.</p>
+      <div class="go-allege" id="goAllege" hidden></div>
+      <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint ou texte ; 20 Mo au maximum par fichier — plus lourd, la page te propose de réduire ses images. Seuls toi et ton professeur voient ces fichiers.</p>
       <div id="goListeEleve"></div>
     </div>
   </section>
@@ -5839,7 +5845,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=652;
+const APP_VERSION=653;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -56641,6 +56647,7 @@ function ouvrirGrandOral(){
   if(!currentEleve){ toast('Connecte-toi d’abord.','err'); return; }
   show('grandoral');
   const champ=$('goFichier'); if(champ) champ.value='';
+  goAllegerAnnuler();
   return goChargerEleve();
 }
 async function goChargerEleve(){
@@ -56666,9 +56673,17 @@ async function goDeposer(){
      l'élève ne sait pas ce qui est arrivé, est pire qu'un refus net. */
   for(const f of fichiers){
     if(!GO_TYPES[goExt(f.name)]){ toast('« '+f.name+' » : ce type de fichier n’est pas accepté (PDF, ODT, ODP, ODS, Word, PowerPoint ou texte).','err'); return; }
-    if(f.size>GO_TAILLE_MAX){ toast('« '+f.name+' » est trop lourd : 20 Mo au maximum.','err'); return; }
   }
-  const btn=$('goDeposer'), libelle=btn?btn.textContent:'Déposer';
+  const lourds=fichiers.filter(f=>f.size>GO_TAILLE_MAX);
+  const bloque=lourds.find(f=>!GO_ALLEGEABLES[goExt(f.name)]);
+  if(bloque){ toast('« '+bloque.name+' » est trop lourd : 20 Mo au maximum. Enregistre-le en PDF, ou au format récent (.docx, .pptx) : la page pourra alors réduire ses images.','err'); return; }
+  if(lourds.length){ goProposerAllegement(fichiers, lourds); return; }
+  await goEnvoyer(fichiers, []);
+}
+/* L'envoi du lot, vérifié : fichiers ≤ 20 Mo, types acceptés. bilan : les
+   fichiers que la page a allégés ({nom, avant, apres, fichier}). */
+async function goEnvoyer(fichiers, bilan){
+  const champ=$('goFichier'), btn=$('goDeposer'), libelle='Déposer';
   if(btn){ btn.disabled=true; btn.textContent='Dépôt en cours…'; }
   let ok=0, refus=null;
   try{
@@ -56682,13 +56697,246 @@ async function goDeposer(){
     }
   } finally { if(btn){ btn.disabled=false; btn.textContent=libelle; } }
   if(champ) champ.value='';
+  goAllegerAnnuler();
   if(refus){
     const pourquoi=goPasOuvert(refus.err) ? 'le dépôt du Grand oral n’est pas encore ouvert'
                                           : ((refus.err&&refus.err.message)||'erreur inconnue');
     toast((ok?ok+' fichier'+(ok>1?'s':'')+' déposé'+(ok>1?'s':'')+', mais ':'')
           +'« '+refus.nom+' » n’a pas été déposé : '+pourquoi+'.','err');
-  } else toast(ok>1?ok+' fichiers déposés ✓':'Fichier déposé ✓','ok');
+  } else {
+    toast(ok>1?ok+' fichiers déposés ✓':'Fichier déposé ✓','ok');
+    if(bilan.length) goMontrerBilan(bilan);
+  }
   await goChargerEleve();
+}
+
+/* ---------------------------------------------------------------------
+   #grand-oral — UN FICHIER TROP LOURD : LA PAGE RÉDUIT SES IMAGES
+   (demande de Turquet, décembre 2026 : « si c'est trop lourd, proposer à
+   l'élève de descendre la résolution des images, et le faire pour lui »).
+   Un fichier de plus de 20 Mo n'est plus refusé net : la page propose, et
+   sur « Réduire les images et déposer », elle ramène chaque image à
+   1600 pixels au plus grand côté (nette à l'écran comme à l'impression),
+   dans le navigateur — rien ne part avant. Le fichier de l'élève ne change
+   pas ; le dépôt porte la version allégée, que l'élève peut garder.
+   - .docx, .pptx, .odt, .odp, .ods sont des archives zip (JSZip) : les
+     images de leurs dossiers (media/, Pictures/) sont réécrites SOUS LEUR
+     NOM et dans leur format (un PNG reste PNG : le document les désigne
+     par leur nom, et un PNG peut être transparent). Le « mimetype » d'un
+     fichier LibreOffice reste stocké sans compression, en tête.
+   - un PDF (pdf-lib) : chaque image JPEG (DCTDecode) ou brute (FlateDecode,
+     8 bits, gris ou RGB, prédicteur PNG compris) devient un JPEG réduit ; un
+     masque de transparence (SMask) est gardé tel quel — ses dimensions
+     peuvent différer de l'image. Ni masque, ni CMJN, ni palette ne sont
+     touchés : mieux vaut une image laissée lourde qu'une image abîmée.
+   - Une image déjà petite, ou qui ne gagne rien, reste telle quelle.
+   - .doc, .ppt et .txt ne s'allègent pas : la page dit de l'enregistrer en
+     PDF ou au format récent. Une vidéo ne se réduit pas non plus : si le
+     fichier dépasse encore 20 Mo, la page le dit, et rien ne part.
+   Les deux bibliothèques se chargent au premier allègement, à une version
+   exacte (règle du CDN).
+   --------------------------------------------------------------------- */
+const GO_LIBS={ zip:{src:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', glob:'JSZip'},
+                pdf:{src:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', glob:'PDFLib'} };
+const GO_IMG_MAX=1600, GO_JPEG_QUALITE=0.82;
+const GO_ALLEGEABLES={pdf:'pdf', docx:'zip', pptx:'zip', odt:'zip', odp:'zip', ods:'zip'};
+const goLibChargement={};
+let goAttente=null, goUrls=[];
+function goLib(cle){
+  const L=GO_LIBS[cle];
+  if(window[L.glob]) return Promise.resolve(window[L.glob]);
+  if(!goLibChargement[cle]) goLibChargement[cle]=new Promise(function(ok,ko){
+    const sc=document.createElement('script'); sc.src=L.src; sc.async=true;
+    sc.onload=function(){ window[L.glob]?ok(window[L.glob]):ko(new Error(L.glob+' absent')); };
+    sc.onerror=function(){ goLibChargement[cle]=null; sc.remove(); ko(new Error('outil de réduction injoignable — vérifie la connexion')); };
+    document.head.appendChild(sc);
+  });
+  return goLibChargement[cle];
+}
+function goMo(t){ return (t/1048576).toFixed(1).replace('.',',')+' Mo'; }
+/* La toile réduite d'une image w × h, ou null si elle est déjà assez petite. */
+function goToile(w, h){
+  const k=Math.min(1, GO_IMG_MAX/Math.max(w,h));
+  if(!(k<1)) return null;
+  const W=Math.max(1,Math.round(w*k)), H=Math.max(1,Math.round(h*k));
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  return {c:c, x:x, W:W, H:H};
+}
+function goEnBlob(c, type, q){ return new Promise(function(ok){ c.toBlob(function(b){ ok(b); }, type, q); }); }
+/* imageOrientation 'none' : les pixels tels que le document les montre —
+   Office et les lecteurs PDF ignorent l'orientation EXIF. */
+function goBitmap(source){ return createImageBitmap(source, {imageOrientation:'none'}); }
+
+/* Une image d'archive (JPEG ou PNG) → ses octets réduits, ou null. */
+async function goReduireImageFichier(octets, png){
+  const type=png?'image/png':'image/jpeg';
+  let bmp; try{ bmp=await goBitmap(new Blob([octets],{type:type})); }catch(e){ return null; }
+  const t=goToile(bmp.width, bmp.height);
+  if(!t){ if(bmp.close) bmp.close(); return null; }
+  if(!png){ t.x.fillStyle='#fff'; t.x.fillRect(0,0,t.W,t.H); }
+  t.x.drawImage(bmp,0,0,t.W,t.H); if(bmp.close) bmp.close();
+  const b=await goEnBlob(t.c, type, GO_JPEG_QUALITE);
+  if(!b || b.size>=octets.length) return null;
+  return new Uint8Array(await b.arrayBuffer());
+}
+async function goAllegerZip(f, etape){
+  const JSZip=await goLib('zip');
+  const zip=await JSZip.loadAsync(f);
+  const noms=Object.keys(zip.files).filter(function(n){ return !zip.files[n].dir && /\.(jpe?g|png)$/i.test(n); });
+  let n=0;
+  for(let i=0;i<noms.length;i++){
+    etape(i+1, noms.length);
+    const oct=await zip.file(noms[i]).async('uint8array');
+    const r=await goReduireImageFichier(oct, /\.png$/i.test(noms[i]));
+    if(r){ zip.file(noms[i], r); n++; }
+  }
+  if(!n) return {n:0};
+  const mt=zip.file('mimetype');
+  if(mt) zip.file('mimetype', await mt.async('uint8array'), {compression:'STORE'});
+  const blob=await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:6},
+                                      mimeType:GO_TYPES[goExt(f.name)]});
+  return {n:n, blob:blob};
+}
+/* Le prédicteur PNG d'un flux Flate (Predictor ≥ 10) : chaque rangée
+   commence par son filtre. */
+function goSansPredicteur(b, rangee, bpp, h){
+  const out=new Uint8Array(rangee*h); let k=0;
+  for(let y=0;y<h;y++){
+    if(k+1+rangee>b.length) return null;
+    const t=b[k++], o=y*rangee, prev=o-rangee;
+    for(let x=0;x<rangee;x++){
+      const raw=b[k++], a=x>=bpp?out[o+x-bpp]:0, up=y?out[prev+x]:0, c=(x>=bpp&&y)?out[prev+x-bpp]:0;
+      let v;
+      if(t===0) v=raw; else if(t===1) v=raw+a; else if(t===2) v=raw+up; else if(t===3) v=raw+((a+up)>>1);
+      else if(t===4){ const p=a+up-c, pa=Math.abs(p-a), pb=Math.abs(p-up), pc=Math.abs(p-c); v=raw+(pa<=pb&&pa<=pc?a:pb<=pc?up:c); }
+      else return null;
+      out[o+x]=v&255;
+    }
+  }
+  return out;
+}
+/* Une image d'un PDF → un flux JPEG réduit, ou null (laissée telle quelle). */
+async function goReduireImagePdf(ctx, o, L){
+  const N=function(k){ return L.PDFName.of(k); }, d=o.dict;
+  const val=function(k){ return ctx.lookup(d.get(N(k))); };
+  const num=function(v){ return v instanceof L.PDFNumber ? v.asNumber() : 0; };
+  const w=num(val('Width')), h=num(val('Height'));
+  if(!w || !h || Math.max(w,h)<=GO_IMG_MAX) return null;
+  if(val('ImageMask')===L.PDFBool.True || d.get(N('Decode')) || d.get(N('Mask'))) return null;
+  let filtre=val('Filter'), parms=val('DecodeParms');
+  if(filtre instanceof L.PDFArray){ if(filtre.size()!==1) return null; filtre=ctx.lookup(filtre.get(0)); }
+  if(parms instanceof L.PDFArray) parms=ctx.lookup(parms.get(0));
+  const cs=val('ColorSpace'); let comp=0;
+  if(cs===N('DeviceRGB')) comp=3; else if(cs===N('DeviceGray')) comp=1;
+  else if(cs instanceof L.PDFArray && ctx.lookup(cs.get(0))===N('ICCBased')){
+    const icc=ctx.lookup(cs.get(1)); comp=icc&&icc.dict ? num(ctx.lookup(icc.dict.get(N('N')))) : 0; }
+  if(comp!==1 && comp!==3) return null;
+  let src;
+  if(filtre===N('DCTDecode')){
+    try{ src=await goBitmap(new Blob([o.contents],{type:'image/jpeg'})); }catch(e){ return null; }
+  } else if(filtre===N('FlateDecode') && num(val('BitsPerComponent'))===8 && window.DecompressionStream){
+    let brut;
+    try{ brut=new Uint8Array(await new Response(new Blob([o.contents]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); }
+    catch(e){ return null; }
+    const pr=parms instanceof L.PDFDict ? num(ctx.lookup(parms.get(N('Predictor')))) : 0;
+    const rangee=w*comp;
+    const pix= pr>=10 ? goSansPredicteur(brut, rangee, comp, h) : (pr<=1 ? brut : null);
+    if(!pix || pix.length<rangee*h) return null;
+    const rgba=new Uint8ClampedArray(w*h*4);
+    for(let i=0,j=0;i<w*h;i++,j+=comp){ const g=pix[j]; rgba[4*i]=g; rgba[4*i+1]=comp===3?pix[j+1]:g; rgba[4*i+2]=comp===3?pix[j+2]:g; rgba[4*i+3]=255; }
+    try{ src=await createImageBitmap(new ImageData(rgba,w,h)); }catch(e){ return null; }
+  } else return null;
+  const t=goToile(w, h);
+  t.x.fillStyle='#fff'; t.x.fillRect(0,0,t.W,t.H); t.x.drawImage(src,0,0,t.W,t.H); if(src.close) src.close();
+  const b=await goEnBlob(t.c, 'image/jpeg', GO_JPEG_QUALITE);
+  if(!b || b.size>=o.contents.length) return null;
+  const s=ctx.stream(new Uint8Array(await b.arrayBuffer()),
+    {Type:'XObject', Subtype:'Image', Width:t.W, Height:t.H, ColorSpace:'DeviceRGB', BitsPerComponent:8, Filter:'DCTDecode'});
+  ['SMask','Interpolate','Intent','Metadata','OC','StructParent'].forEach(function(k){ const v=d.get(N(k)); if(v) s.dict.set(N(k), v); });
+  return s;
+}
+async function goAllegerPdf(f, etape){
+  const L=await goLib('pdf');
+  const doc=await L.PDFDocument.load(await f.arrayBuffer(), {ignoreEncryption:true, updateMetadata:false});
+  const ctx=doc.context, N=function(k){ return L.PDFName.of(k); };
+  const objets=ctx.enumerateIndirectObjects();
+  const masques=new Set();
+  objets.forEach(function(e){ const o=e[1]; if(o instanceof L.PDFRawStream){ const m=o.dict.get(N('SMask')); if(m) masques.add(String(m)); } });
+  const images=objets.filter(function(e){ return e[1] instanceof L.PDFRawStream && e[1].dict.get(N('Subtype'))===N('Image') && !masques.has(String(e[0])); });
+  let n=0;
+  for(let i=0;i<images.length;i++){
+    etape(i+1, images.length);
+    const r=await goReduireImagePdf(ctx, images[i][1], L);
+    if(r){ ctx.assign(images[i][0], r); n++; }
+  }
+  if(!n) return {n:0};
+  return {n:n, blob:new Blob([await doc.save({useObjectStreams:true})], {type:'application/pdf'})};
+}
+/* Le fichier allégé (même nom), ou null si aucune image n'a pu l'être. */
+async function goAlleger(f, etape){
+  const ext=goExt(f.name);
+  const r=GO_ALLEGEABLES[ext]==='pdf' ? await goAllegerPdf(f, etape) : await goAllegerZip(f, etape);
+  return r.n ? new File([r.blob], f.name, {type:GO_TYPES[ext]}) : null;
+}
+
+function goAllegerAnnuler(){
+  goAttente=null;
+  goUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); goUrls=[];
+  const host=$('goAllege'); if(host){ host.hidden=true; host.innerHTML=''; }
+}
+function goProposerAllegement(fichiers, lourds){
+  goAllegerAnnuler();
+  goAttente=fichiers;
+  const host=$('goAllege'); if(!host) return;
+  const un=lourds.length===1;
+  host.innerHTML='<p><strong>'+(un?'Ce fichier est trop lourd':'Ces fichiers sont trop lourds')+'</strong> (20 Mo au maximum) : '
+    +lourds.map(function(f){ return '« '+esc(f.name)+' », '+goMo(f.size); }).join(' ; ')+'.</p>'
+    +'<p>Ce sont presque toujours les photos et les images. La page peut réduire leur résolution (1600 pixels au plus grand côté : elles restent nettes à l’écran comme à l’impression), puis déposer '+(un?'le fichier allégé':'les fichiers allégés')+'. Le fichier de ton ordinateur ne change pas.</p>'
+    +'<div class="go-allege-actions"><button class="btn btn-primary" type="button" id="goAllegerOui" onclick="goAllegerEtDeposer()">Réduire les images et déposer</button>'
+    +'<button class="btn btn-ghost" type="button" onclick="goAllegerAnnuler()">Annuler</button></div>'
+    +'<p class="go-allege-etat" id="goAllegeEtat" aria-live="polite"></p>';
+  host.hidden=false;
+}
+function goAllegeEchec(msg){
+  const host=$('goAllege'); goAttente=null; if(!host) return;
+  host.innerHTML='<p class="go-allege-ko">'+esc(msg)+' Rien n’a été déposé.</p>'
+    +'<div class="go-allege-actions"><button class="btn btn-ghost" type="button" onclick="goAllegerAnnuler()">Fermer</button></div>';
+  host.hidden=false;
+}
+async function goAllegerEtDeposer(){
+  const fichiers=goAttente; if(!fichiers || !currentEleve) return;
+  const oui=$('goAllegerOui'), btn=$('goDeposer');
+  if(oui) oui.disabled=true; if(btn) btn.disabled=true;
+  const dire=function(t){ const e=$('goAllegeEtat'); if(e) e.textContent=t; };
+  const prets=[], bilan=[];
+  try{
+    for(const f of fichiers){
+      if(f.size<=GO_TAILLE_MAX){ prets.push(f); continue; }
+      dire('Réduction des images de « '+f.name+' »…');
+      let leger=null;
+      try{ leger=await goAlleger(f, function(i,n){ dire('Réduction des images de « '+f.name+' »… ('+i+' / '+n+')'); }); }
+      catch(e){ goAllegeEchec('« '+f.name+' » n’a pas pu être allégé ('+((e&&e.message)||'erreur')+'). Réduis ses images toi-même (dans PowerPoint ou Word : Format de l’image → Compresser les images → 150 ppp), puis dépose-le de nouveau.'); return; }
+      if(!leger){ goAllegeEchec('La page n’a trouvé dans « '+f.name+' » aucune image qu’elle sache réduire. Il contient peut-être une vidéo ou du son : retire-les, ou enregistre-le en PDF, puis dépose-le de nouveau.'); return; }
+      if(leger.size>GO_TAILLE_MAX){ goAllegeEchec('Même avec ses images réduites, « '+f.name+' » pèse encore '+goMo(leger.size)+' (au lieu de '+goMo(f.size)+'). Il contient sans doute une vidéo ou du son : retire-les, ou dépose-les à part.'); return; }
+      prets.push(leger); bilan.push({nom:f.name, avant:f.size, apres:leger.size, fichier:leger});
+    }
+  } finally { if(oui) oui.disabled=false; if(btn) btn.disabled=false; }
+  goAttente=null;
+  dire('Dépôt en cours…');
+  await goEnvoyer(prets, bilan);
+}
+/* Après le dépôt : ce que la page a fait, et la version allégée à garder. */
+function goMontrerBilan(bilan){
+  const host=$('goAllege'); if(!host) return;
+  host.innerHTML='<p><strong>Images réduites, fichier'+(bilan.length>1?'s':'')+' déposé'+(bilan.length>1?'s':'')+' ✓</strong></p>'
+    +bilan.map(function(x){
+      const u=URL.createObjectURL(x.fichier); goUrls.push(u);
+      return '<p>« '+esc(x.nom)+' » : '+goMo(x.avant)+' → '+goMo(x.apres)
+        +' — <a href="'+u+'" download="'+esc(x.nom)+'">garder une copie de la version allégée</a></p>';
+    }).join('')
+    +'<div class="go-allege-actions"><button class="btn btn-ghost" type="button" onclick="goAllegerAnnuler()">Fermer</button></div>';
+  host.hidden=false;
 }
 async function goOuvrir(chemin){
   const onglet=window.open('about:blank','_blank');
