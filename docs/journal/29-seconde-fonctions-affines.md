@@ -457,7 +457,7 @@ d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
 s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
 (`docs/journal/11-aides-et-interface.md`).
 
-### La note compte les trois parties du calcul, plus la construction (11.16, Seconde v848)
+### La note compte les trois parties du calcul, plus la construction (11.16, Seconde v849)
 
 Turquet, 15 décembre 2026 : « dans le 11.16 en seconde j'ai une élève qui a
 0 / 10 alors qu'elle n'a fait presque aucune erreur ». La séance n'a que DEUX
@@ -493,7 +493,7 @@ maillon, terme en x avec son signe quand la correction l'écrit, « + » du
 nombre qui change de côté, case vide devant x = 1) par un petit lecteur
 d'expressions affines en PL/pgSQL — liste blanche de caractères, nombres en
 `numeric`, la valeur en x = 0, 1, 2. Une question rangée pour sa seule
-fraction reçoit ses trois parties. Les lignes écrites depuis la v848 portent
+fraction reçoit ses trois parties. Les lignes écrites depuis la v849 portent
 `details.bareme = 'parties'` (`finishTest`, `enregistrerNotePartielle` :
 `test.bareme`) et ne sont pas reprises. Banc `npm run test:base`, 6 bis : le
 cas signalé (0 → 5 / 6), une copie de la v839, une case piégée qui ne

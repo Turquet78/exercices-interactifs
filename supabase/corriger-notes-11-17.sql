@@ -2,7 +2,7 @@
 --  RECALCULER LES NOTES DU 11.17 (SECONDE) AU BARÈME PAR PARTIES
 -- ============================================================================
 --  À COLLER DANS L'ÉDITEUR SQL DE SUPABASE, APRÈS la mise en ligne de la
---  Seconde v848. Comme corriger-notes-11-16.sql, dont il est le jumeau : il est
+--  Seconde v849. Comme corriger-notes-11-16.sql, dont il est le jumeau : il est
 --  IDEMPOTENT, il ne BAISSE jamais une note, et il ne détruit rien —
 --  l'ancienne note reste dans la ligne, sous details.correction_parties (le
 --  dernier paragraphe dit comment revenir en arrière). Le tableau qu'il affiche
@@ -13,7 +13,7 @@
 --  Le 11.17 {intersection-calcul} pose trois questions : l'élève rédige, ligne
 --  par ligne, le calcul du point d'intersection A de deux droites. Jusqu'à la
 --  v846, une question ne valait un point que si la rédaction était PARFAITE :
---  une seule ligne fausse donnait 0 à toute la question. Depuis la v848, elle
+--  une seule ligne fausse donnait 0 à toute la question. Depuis la v849, elle
 --  vaut DEUX parties d'un point (dfiParties) :
 --    · l'ABSCISSE : une ligne atteint x = x₀ (ou A(… ; …)), et aucune ligne
 --      n'est fausse jusque-là ;
