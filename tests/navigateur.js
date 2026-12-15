@@ -24465,6 +24465,8 @@ if(require.main === module) (async () => {
          .pptx et un vrai PDF, fabriqués dans la page (images de bruit, qui ne
          se compressent pas), passent sous les 20 Mo ; leurs grandes images
          sont relues à 1600 pixels au plus, une petite image reste intacte. */
+      await p.evaluate(() => ouvrirGrandOral());
+      await p.waitForTimeout(300);
       await p.route('**/jszip@3.10.1/**', r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
         body: fs.readFileSync(path.join(RACINE, 'node_modules/jszip/dist/jszip.min.js'), 'utf8') }));
       await p.route('**/pdf-lib@1.17.1/**', r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
@@ -24543,7 +24545,7 @@ if(require.main === module) (async () => {
         for(const n of ['ppt/media/image1.jpeg', 'ppt/media/image2.jpeg']){
           const b = await createImageBitmap(await zip.file(n).async('blob')); dims[n] = [b.width, b.height]; }
         const petit = Array.from(await zip.file('ppt/media/image3.png').async('uint8array'));
-        return { dims, petitIntact: JSON.stringify(petit) === JSON.stringify(window.__goEssai.petit), noms: Object.keys(zip.files).length };
+        return { dims, petitIntact: JSON.stringify(petit) === JSON.stringify(window.__goEssai.petit), noms: Object.keys(zip.files).filter(n => !zip.files[n].dir).length };
       });
       verifier('« Réduire les images et déposer » : le .pptx part allégé sous 20 Mo, sous son nom et son type',
         r.neuf === 1 && r.taille > 0 && r.taille <= fabrique.max && /Mon-diaporama\.pptx$/.test(r.chemin)
