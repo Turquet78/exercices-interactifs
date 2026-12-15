@@ -2980,3 +2980,18 @@ format Word par LibreOffice, il se relit à l'identique. Deux réserves :
 LibreOffice ignore la couleur posée dans une équation (Word la montre) et
 écrit « 0 ,88 » avec un blanc après la virgule. Ce qu'aucun banc ne voit : un
 fichier ouvert et enregistré par Word lui-même ou par Google Docs.
+
+**Le numéro de l'erreur devient une pastille, et « Me montrer mes erreurs »
+ne remonte plus la page** (Terminale v650, décembre 2026). Sur l'exemple du
+DM n°15 montré à Turquet, le numéro de l'erreur, écrit en exposant après la
+formule fautive, se lisait comme un exposant : « u′(x) = x » devenait « x¹ »,
+« 0,88ⁿ » devenait « 0,88ⁿ² ». À l'écran (et dans le PDF), le numéro est une
+pastille rouge à côté de l'erreur (`.dmcp-t-num`) ; dans le fichier Word, le
+chiffre cerclé ① ② (`dmcpRond`), au style « Erreur num » sans exposant.
+Puis Turquet : « quand on appuie sur Me montrer mes erreurs, l'affichage
+remonte en haut de la page ». La relecture prépare la correction de référence
+et les modèles du site en rejouant les écrans des exercices, puis
+`show('dmenonce')` — qui remet la page en haut. `dmcpRelire` garde la
+position de l'élève et la rend après chaque étape ; le résultat vient à
+l'écran quand il arrive. Contrôle (6 sexies ter ter), éprouvé des deux côtés :
+sur l'ancien code, la page passait de 3033 px à 0 avant l'envoi.
