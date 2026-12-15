@@ -800,6 +800,51 @@ provienne de la ferme A et ne présente pas de défaut. P( )== » ». Ce qu'aucu
 banc ne voit : la réponse du modèle elle-même — une case sans `aria-label` ni
 ligne ne gagne rien, et le modèle reste libre de mal lire.
 
+**Puis la bulle a proposé le PAS À PAS.** Demande de Turquet (décembre 2026) :
+« en mode soutien, quand un élève se trompe sur une case, proposer aussi un
+mode pas à pas : une fenêtre apparaît pour expliquer une méthode plus
+détaillée qui permet de trouver le résultat de la case. Par exemple pour
+−x + 2x, proposer − … x + 2x, puis les étapes "même signe ou signes
+différents", qui existent déjà. » Le bouton « 🪜 Pas à pas » est posé dans la
+bulle, à côté de « 💡 Comprendre mon erreur » : il est donc sur TOUTE case
+rouge des trois niveaux, sans rien déclarer, et le bloc reste le même texte
+dans les trois fichiers. Son clic ouvre `#papFen`, une fenêtre HORS de
+l'écran de l'exercice — ses cases ne comptent ni dans la note, ni pour la
+confirmation des cases vides, ni pour la bulle —, posée du côté de l'écran où
+la case n'est pas (`papPlacer`) : l'élève y écrira le résultat trouvé. Elle se
+déplace par sa barre de titre, se ferme à sa croix, à Échap, et quand sa case
+disparaît.
+**DEUX CONTENUS, ET LE PREMIER N'EST PAS UNE AFFAIRE DE MODÈLE.** Un niveau
+peut nommer la méthode d'une case par `papFournir(case)`, hors du bloc : en
+Seconde, toute case dont le résultat est la RÉDUCTION de deux termes
+semblables — le 7.5 (les deux termes de l'énoncé, ligne qui se réduit), et la
+forme réduite des développements 7.9 à 7.17 (dvl, dvo, dvd, dvn, dvm, dvs,
+dvr) : les termes développés de même degré, LUS DANS LES CASES DE L'ÉLÈVE et
+seulement quand elles sont toutes justes — une erreur en amont n'est pas une
+erreur de réduction, et la méthode écrirait des termes qu'il n'a pas encore
+trouvés. Le degré est celui de ce qu'il a écrit dans la case rouge (les lots
+se lisent dans n'importe quel ordre), sinon celui de la place. `papReduire`
+fait alors faire le calcul, UNE étape à la fois, chacune jugée par la page : le
+1 caché (« − [1] x + 2x », seulement quand un terme n'a pas de nombre écrit),
+puis la règle déjà enseignée par les exercices du bonhomme (`bhdM2HTML`) — même signe ou signes différents,
+additionner ou soustraire, le calcul, le signe du plus fort (sauté quand la
+somme est nulle), le résultat avec son signe. La conclusion (« Donc −x + 2x =
+1x, qui s'écrit x ») n'est écrite qu'une fois le résultat trouvé par l'élève.
+Pour toute autre case — et en Première et en Terminale, qui n'ont encore aucun
+fournisseur —, la méthode est demandée au modèle par la voie du Conseil
+(`bexpLancer`), avec la saisie, la place de la case et l'ordre de ne JAMAIS
+écrire le résultat : la dernière étape dit ce qu'il reste à calculer.
+**Deux bancs.** jsdom (`pasAPas`, à la suite de la bulle) : le bouton et la
+fenêtre hors de l'écran, la demande partie au Conseil avec sa clause, Échap,
+le moteur sur −x + 2x (une étape montrée au départ, une étape fausse rouge qui
+ne montre rien de plus, la conclusion absente avant le résultat), sur 3 + (−5)
+et sur −2x² + 2x², puis les fournisseurs du 7.5 et du 7.10 — rien quand un
+terme développé est faux. Le navigateur : le vrai bouton de la bulle sur la
+case témoin du garde, la fenêtre visible, dans l'écran, sans recouvrir la case
+rouge, et sa croix qui la ferme en laissant la bulle. Ce qu'aucun banc ne voit :
+la qualité de la méthode écrite par le modèle, et la fenêtre au doigt (le
+pavé des tablettes s'ouvre-t-il sur ses cases ?).
+
 **`numeros()` ne passe que par trois entonnoirs.** Les références s'écrivent
 `{identifiant}` et sont résolues par `cardHTML`, `rappelHTML` et
 `conseilCtxCourant` — pas ailleurs. Un libellé posé dans un `innerHTML` par une

@@ -255,6 +255,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Puis la bulle a SUIVI la case que l'élève regarde — et le garde a rendu la main à la VÉRIFICATION.**
 - **Puis la bulle s'est DÉPLACÉE à la main.** Saisie hors de ses boutons, elle perd sa flèche et reste où l'élève l'a posée (`bexpDeplacee`), jusqu'à une autre case ; une poignée ⠿ dans son coin le signale.
 - **Puis la bulle a dit OÙ est la case.** `bexpContexte()` envoie le nom de la case (`aria-label`) et le texte de sa ligne, sans champs ni correction : sur une fiche à huit questions, le modèle expliquait une autre question.
+- **Puis la bulle a proposé le PAS À PAS** (« 🪜 Pas à pas », toute case rouge, les trois niveaux) : une fenêtre hors de l'exercice ; la méthode propre à la case si le niveau la nomme (`papFournir` — en Seconde, la réduction de deux termes, étape par étape), sinon celle du modèle, sans jamais le résultat.
 - **`numeros()` ne passe que par trois entonnoirs.**
 - **La flèche → passe à la case suivante en fin de saisie — dans TOUS les exercices.**
 - **En entraînement, « Vérifier » avec des cases vides demande confirmation — dans TOUS les exercices.** `#confirmer-vides` ; les bancs la coupent par `window.confirmerCasesVides=false`.
