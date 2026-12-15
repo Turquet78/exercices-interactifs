@@ -153,3 +153,29 @@ contrôle « 7 ter » du banc navigateur a trouvé un défaut à sa première
 exécution : `ouvrirGrandOral()` ne rendait pas la promesse du chargement, si
 bien qu'un appel attendu lisait « Chargement… » ; éprouvé ensuite par sabotage
 (le type repris de `File.type` → le contrôle du type rougit).
+
+**Puis un fichier trop lourd n'est plus refusé net : la page réduit ses
+images (décembre 2026).** Turquet : « si c'est trop lourd, proposer à l'élève
+de descendre la résolution des images, et le faire pour lui ». Le découpage en
+morceaux de moins de 20 Mo a été écarté : chaque Mo pèse dans le giga-octet
+du plan gratuit, et le professeur aurait reçu des morceaux. Au-delà de
+`GO_TAILLE_MAX`, `goDeposer` n'envoie rien et ouvre un encadré
+(`#goAllege`) ; sur « Réduire les images et déposer », chaque image est
+ramenée à 1600 pixels au plus grand côté, DANS le navigateur, puis le lot
+part. `.docx`, `.pptx`, `.odt`, `.odp`, `.ods` sont des zip (JSZip 3.10.1) :
+leurs images sont réécrites sous leur NOM et dans leur FORMAT, puisque le
+document les désigne par leur nom (un PNG reste PNG, il peut être
+transparent), et le `mimetype` LibreOffice reste stocké, en tête. Un PDF
+passe par pdf-lib 1.17.1 : une image JPEG (`DCTDecode`) ou brute
+(`FlateDecode` 8 bits, gris ou RGB, prédicteur PNG compris) devient un JPEG
+réduit ; masques, CMJN, palettes ne sont pas touchés, et un `SMask` reste tel
+quel — ses dimensions peuvent différer de l'image. `imageOrientation:'none'` :
+Office et les lecteurs PDF ignorent l'orientation EXIF, la page aussi. Ce qui
+reste au-dessus de 20 Mo (une vidéo, du son) se dit, et rien ne part ; un
+`.doc`/`.ppt` trop lourd reçoit le conseil de l'enregistrer en PDF ou en
+`.pptx`. L'élève lit « 34,2 Mo → 6,1 Mo » et peut garder la version allégée.
+Les deux bibliothèques se chargent au premier allègement ; le banc les sert
+depuis `node_modules`. Contrôle « 7 ter » : un vrai `.pptx` et un vrai PDF
+de bruit (incompressible) de plus de 20 Mo, fabriqués dans la page, relus
+après dépôt — images à 1600 × 1200, la petite image intacte, les deux pages
+du PDF présentes.

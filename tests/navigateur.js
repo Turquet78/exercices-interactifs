@@ -24460,6 +24460,117 @@ if(require.main === module) (async () => {
       verifier('l\'onglet « Grand oral » du professeur montre le fichier sur la ligne de l\'élève',
         prof.nom === PRENOM_CONTROLE && prof.fichiers === 1 && prof.lignes >= 1, JSON.stringify(prof));
 
+      /* Un fichier de plus de 20 Mo : la page PROPOSE de réduire ses images,
+         puis le fait elle-même (demande de Turquet, décembre 2026). Un vrai
+         .pptx et un vrai PDF, fabriqués dans la page (images de bruit, qui ne
+         se compressent pas), passent sous les 20 Mo ; leurs grandes images
+         sont relues à 1600 pixels au plus, une petite image reste intacte. */
+      await p.route('**/jszip@3.10.1/**', r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
+        body: fs.readFileSync(path.join(RACINE, 'node_modules/jszip/dist/jszip.min.js'), 'utf8') }));
+      await p.route('**/pdf-lib@1.17.1/**', r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
+        body: fs.readFileSync(path.join(RACINE, 'node_modules/pdf-lib/dist/pdf-lib.min.js'), 'utf8') }));
+      await p.setInputFiles('#goFichier', [{ name: 'vieux.ppt', mimeType: 'application/vnd.ms-powerpoint', buffer: Buffer.alloc(21 * 1024 * 1024) }]);
+      await p.click('#goDeposer');
+      await p.waitForTimeout(300);
+      g = await GO();
+      const panneauPpt = await p.evaluate(() => !document.getElementById('goAllege').hidden);
+      verifier('un ancien .ppt de plus de 20 Mo est refusé, avec le conseil de l\'enregistrer en PDF ou en .pptx',
+        g.chemins.length === 1 && !panneauPpt && /Enregistre-le en PDF/.test(g.toast), g.chemins.length + ' — « ' + g.toast + ' »');
+
+      const fabrique = await p.evaluate(async () => {
+        const bruit = async (w, h, type, q) => {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d'), d = x.createImageData(w, h);
+          for(let i = 0; i < d.data.length; i += 4){ d.data[i] = Math.random() * 256; d.data[i + 1] = Math.random() * 256; d.data[i + 2] = Math.random() * 256; d.data[i + 3] = 255; }
+          x.putImageData(d, 0, 0);
+          return new Uint8Array(await (await new Promise(ok => c.toBlob(ok, type, q))).arrayBuffer());
+        };
+        const JSZip = await goLib('zip'), L = await goLib('pdf');
+        const petit = await bruit(120, 90, 'image/png');
+        const zip = new JSZip();
+        zip.file('[Content_Types].xml', '<Types/>');
+        zip.file('ppt/media/image1.jpeg', await bruit(4000, 3000, 'image/jpeg', 0.95), { compression: 'STORE' });
+        zip.file('ppt/media/image2.jpeg', await bruit(4000, 3000, 'image/jpeg', 0.95), { compression: 'STORE' });
+        zip.file('ppt/media/image3.png', petit, { compression: 'STORE' });
+        const pptx = await zip.generateAsync({ type: 'blob' });
+        const doc = await L.PDFDocument.create();
+        const j = await doc.embedJpg(await bruit(4000, 3000, 'image/jpeg', 0.95));
+        const pg = await doc.embedPng(await bruit(3200, 2400, 'image/png'));
+        doc.addPage([600, 450]).drawImage(j, { x: 0, y: 0, width: 600, height: 450 });
+        doc.addPage([600, 450]).drawImage(pg, { x: 0, y: 0, width: 600, height: 450 });
+        const pdf = new Blob([await doc.save()], { type: 'application/pdf' });
+        window.__goEssai = { pptx: new File([pptx], 'Mon diaporama.pptx'), pdf: new File([pdf], 'dossier.pdf'), petit: Array.from(petit) };
+        return { pptx: pptx.size, pdf: pdf.size, max: GO_TAILLE_MAX };
+      });
+      verifier('(préparation) le .pptx et le PDF d\'essai dépassent 20 Mo',
+        fabrique.pptx > fabrique.max && fabrique.pdf > fabrique.max, JSON.stringify(fabrique));
+
+      const choisir = nom => p.evaluate(n => { const dt = new DataTransfer(); dt.items.add(window.__goEssai[n]);
+        const c = document.getElementById('goFichier'); c.files = dt.files; c.dispatchEvent(new Event('change')); }, nom);
+      await choisir('pptx');
+      await p.click('#goDeposer');
+      await p.waitForTimeout(300);
+      g = await GO();
+      const prop = await p.evaluate(() => { const h = document.getElementById('goAllege');
+        return { vu: !h.hidden, texte: h.textContent, bouton: !!document.getElementById('goAllegerOui') }; });
+      verifier('un .pptx de plus de 20 Mo n\'est pas envoyé : la page propose de réduire ses images',
+        g.chemins.length === 1 && prop.vu && prop.bouton && /trop lourd/.test(prop.texte) && /réduire leur résolution/.test(prop.texte),
+        g.chemins.length + ' — « ' + prop.texte.slice(0, 120) + ' »');
+      await p.click('#goAllege .btn-ghost');
+      verifier('« Annuler » referme la proposition, et rien ne part',
+        await p.evaluate(() => document.getElementById('goAllege').hidden) && (await GO()).chemins.length === 1, '');
+
+      const allegerEtDeposer = async nom => {
+        await choisir(nom);
+        await p.click('#goDeposer');
+        await p.waitForTimeout(200);
+        await p.click('#goAllegerOui');
+        await p.waitForFunction(() => /déposé/.test(document.getElementById('goAllege').textContent)
+          || /Rien n.a été déposé/.test(document.getElementById('goAllege').textContent), null, { timeout: 90000 }).catch(() => {});
+        return p.evaluate(async avant => {
+          const B = window.__faux.fichiers.grand_oral, neuf = Object.keys(B).filter(c => !avant.includes(c));
+          const h = document.getElementById('goAllege'), lien = h.querySelector('a[download]');
+          const r = { neuf: neuf.length, texte: h.textContent, lien: !!(lien && /^blob:/.test(lien.href)), taille: neuf.length ? B[neuf[0]].taille : 0,
+                      type: neuf.length ? B[neuf[0]].type : '', chemin: neuf[0] || '' };
+          if(neuf.length) window.__goDepose = B[neuf[0]].objet;
+          return r;
+        }, g.chemins);
+      };
+
+      let r = await allegerEtDeposer('pptx');
+      const pptx = await p.evaluate(async () => {
+        const zip = await JSZip.loadAsync(window.__goDepose), dims = {};
+        for(const n of ['ppt/media/image1.jpeg', 'ppt/media/image2.jpeg']){
+          const b = await createImageBitmap(await zip.file(n).async('blob')); dims[n] = [b.width, b.height]; }
+        const petit = Array.from(await zip.file('ppt/media/image3.png').async('uint8array'));
+        return { dims, petitIntact: JSON.stringify(petit) === JSON.stringify(window.__goEssai.petit), noms: Object.keys(zip.files).length };
+      });
+      verifier('« Réduire les images et déposer » : le .pptx part allégé sous 20 Mo, sous son nom et son type',
+        r.neuf === 1 && r.taille > 0 && r.taille <= fabrique.max && /Mon-diaporama\.pptx$/.test(r.chemin)
+        && r.type === 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        JSON.stringify(r).slice(0, 300));
+      verifier('dans le .pptx déposé, les grandes images sont à 1600 pixels, la petite est intacte, aucun fichier ne manque',
+        Object.values(pptx.dims).every(d => d[0] === 1600 && d[1] === 1200) && pptx.petitIntact && pptx.noms === 4, JSON.stringify(pptx));
+      verifier('l\'élève lit le gain (Mo → Mo) et peut garder une copie de la version allégée',
+        /Mo → .*Mo/.test(r.texte) && r.lien, '« ' + r.texte.slice(0, 160) + ' »');
+
+      g = await GO();
+      r = await allegerEtDeposer('pdf');
+      const pdf = await p.evaluate(async () => {
+        const L = PDFLib, doc = await L.PDFDocument.load(await window.__goDepose.arrayBuffer()), N = L.PDFName.of;
+        const imgs = doc.context.enumerateIndirectObjects().filter(e => e[1] instanceof L.PDFRawStream && e[1].dict.get(N('Subtype')) === N('Image'))
+          .map(e => { const d = e[1].dict, v = k => doc.context.lookup(d.get(N(k)));
+            return [v('Width').asNumber(), v('Height').asNumber(), String(v('Filter')), !!d.get(N('SMask'))]; });
+        return { pages: doc.getPageCount(), imgs };
+      });
+      verifier('un PDF de plus de 20 Mo part allégé sous 20 Mo, ses pages toutes là',
+        r.neuf === 1 && r.taille > 0 && r.taille <= fabrique.max && r.type === 'application/pdf' && pdf.pages === 2,
+        JSON.stringify(r).slice(0, 200) + ' — ' + pdf.pages + ' page(s)');
+      verifier('dans le PDF déposé, l\'image JPEG et l\'image brute (Flate) sont réduites à 1600 pixels en JPEG',
+        pdf.imgs.filter(i => i[0] === 1600 && i[1] === 1200 && i[2] === '/DCTDecode').length === 2
+        && pdf.imgs.every(i => Math.max(i[0], i[1]) <= 1600 || i[2] !== '/DCTDecode'),
+        JSON.stringify(pdf.imgs));
+
       const ferme = await p.evaluate(async () => {
         const vrai = sb.storage.from.bind(sb.storage);
         sb.storage.from = b => b === 'grand_oral'
