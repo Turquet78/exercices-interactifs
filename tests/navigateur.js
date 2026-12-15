@@ -24143,6 +24143,8 @@ if(require.main === module) (async () => {
           for(const id of ['dri-or', 'dri-Ay']) await ecrire(id, lx(q.A.y));
           await p.waitForTimeout(150);
           R.miroirs = await p.evaluate(() => [...document.querySelectorAll('#driHost .dri-mir')].map(m => m.textContent));
+          /* deux fractions ratées au premier essai : la construction ne compte pas, la question reste parfaite */
+          await p.evaluate(() => { const st = driEtat(); st.L[0].err[0] = 2; st.L[1].err[0] = 1; });
           await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
           R.fin = await etat();
           R.cases = await p.evaluate(() => ({ ok: document.querySelectorAll('#driHost math-field.dri-mf.ok').length, bad: document.querySelectorAll('#driHost .bad').length }));
@@ -24176,15 +24178,25 @@ if(require.main === module) (async () => {
         verifier('au 11.16, le 1 devant x n\'est pas exigé : la case vide vaut 1, « − » seul −1 — et une case vide ne vaut rien d\'autre',
           un.vide1 && un.moins && un.plus && un.un && !un.vide2 && !un.moins2, JSON.stringify(un));
         verifier('au 11.16, les « = » des lignes de l\'équation sont alignés verticalement', R.fleches && R.fleches.egaux.length >= 5 && R.fleches.ecart <= 1, dit);
-        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 5 && R.fin.parfaits === 1 && R.fin.max === 5 * tirage.length && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
+        verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 3 && R.fin.parfaits === 1 && R.fin.max === 3 * tirage.length && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
         verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol + R.cases2.videsJustes === 10, dit);   /* une case vide juste (le 1 devant x) n'a pas de correction */
         /* « une élève a 0 / 10 alors qu'elle n'a fait presque aucune erreur »
            (Turquet, décembre 2026) : deux questions, un point par question
-           PARFAITE. La note compte désormais cinq parties par question — la
-           seconde, une case fausse et dix vides, garde ses deux fractions. */
-        verifier('au 11.16, une question qui n\'est pas parfaite garde ses parties justes (5 points par question, sa partie fausse seule perdue)',
-          R.fin2 && R.fin2.parfaits === 1 && R.fin2.score === 7 && /Parties justes : 2 \/ 5/.test(R.fin2.retour), dit);
+           PARFAITE. La note compte désormais les trois parties du calcul — la
+           seconde question, une case fausse et dix vides, n'en a aucune ; une
+           copie dont seule l'ordonnée est fausse garde la résolution et A. La
+           construction des droites (la fraction comprise) ne compte pas. */
+        const parties = await p.evaluate(() => { const roles = ['t1','t2','c1','c2','x','ab','rx','fy','or','Ax','Ay'];
+          const sub = faux => roles.map(r => ({ c: { role: r }, ok: r !== faux }));
+          return { tout: driParties(sub('')), ord: driParties(sub('fy')), eq: driParties(sub('t2')), A: driParties(sub('Ay')) }; });
+        verifier('au 11.16, une question qui n\'est pas parfaite garde ses parties justes (3 points par question : résolution, ordonnée, A)',
+          R.fin2 && R.fin2.parfaits === 1 && R.fin2.score === 3 && /Parties justes : 0 \/ 3/.test(R.fin2.retour)
+          && parties.tout.ok === 3 && parties.ord.ok === 2 && parties.ord.noms.indexOf('ordonnée') < 0
+          && parties.eq.ok === 2 && parties.eq.noms.indexOf('résolution de l’équation') < 0 && parties.A.ok === 2,
+          dit + ' ' + JSON.stringify(parties));
+        verifier('au 11.16, des fractions fausses au premier essai ne coûtent rien : la construction ne compte pas',
+          R.fin && R.fin.score === 3 && R.fin.parfaits === 1 && !/fraction/.test(R.fin.retour), dit);
         verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
@@ -24257,9 +24269,9 @@ if(require.main === module) (async () => {
         verifier('au 11.17, l\'écran s\'ouvre sur une seule ligne de rédaction, avec la photo (case d\'image et bouton du téléphone)', R.debut && R.debut.lignes === 1 && R.debut.photo && R.debut.tel, dit);
         verifier('au 11.17, Entrée au bout d\'une ligne écrite ouvre la ligne suivante, curseur dedans', R.entree && R.entree.lignes === 2 && R.entree.focus === 'dfi-l-1', dit);
         verifier('au 11.17, la transcription d\'une photo se recopie dans la feuille, une ligne par étape', R.photoLignes && R.photoLignes.length === 3, dit);
-        verifier('au 11.17, des étapes sautées et aucune phrase : la rédaction juste est parfaite', R.q1 && R.q1.score === 1 && R.q1.ok === 3 && R.q1.bad === 0 && R.q1.suite && !R.q1.modele, dit);
-        verifier('au 11.17, un terme passé de l\'autre côté sans changer de signe rougit, le dit, et la rédaction modèle s\'écrit en vert', R.q2 && R.q2.bad === 1 && /change de signe/.test(R.q2.retour) && R.q2.modele && R.q2.score === 1, dit);
-        verifier('au 11.17, une rédaction sans ordonnée : l\'indice puis la vérification disent qu\'il manque l\'ordonnée', /ordonnée/.test(R.ind3 || '') && R.q3 && /manque l’ordonnée/.test(R.q3.retour) && R.q3.score === 1, dit);
+        verifier('au 11.17, des étapes sautées et aucune phrase : la rédaction juste est parfaite', R.q1 && R.q1.score === 2 && R.q1.ok === 3 && R.q1.bad === 0 && R.q1.suite && !R.q1.modele, dit);
+        verifier('au 11.17, un terme passé de l\'autre côté sans changer de signe rougit, le dit, et la rédaction modèle s\'écrit en vert', R.q2 && R.q2.bad === 1 && /change de signe/.test(R.q2.retour) && R.q2.modele && R.q2.score === 2 && /Parties justes : 0 \/ 2/.test(R.q2.retour), dit);
+        verifier('au 11.17, une rédaction sans ordonnée : l\'indice puis la vérification disent qu\'il manque l\'ordonnée', /ordonnée/.test(R.ind3 || '') && R.q3 && /manque l’ordonnée/.test(R.q3.retour) && R.q3.score === 3 && /Parties justes : 1 \/ 2 \(abscisse de A\)/.test(R.q3.retour), dit);   /* barème par parties : l'abscisse juste compte */
         verifier('le 11.17 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;

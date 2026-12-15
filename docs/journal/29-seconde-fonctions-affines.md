@@ -457,7 +457,7 @@ d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
 s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
 (`docs/journal/11-aides-et-interface.md`).
 
-### La note compte cinq parties par question (11.16, Seconde v847)
+### La note compte les trois parties du calcul, plus la construction (11.16, Seconde v847)
 
 Turquet, 15 décembre 2026 : « dans le 11.16 en seconde j'ai une élève qui a
 0 / 10 alors qu'elle n'a fait presque aucune erreur ». La séance n'a que DEUX
@@ -466,39 +466,43 @@ coefficient directeur justes au premier essai ET les onze cases du calcul
 justes. Une fraction ratée une fois (puis corrigée), ou une case fausse sur
 onze, dans chaque question : 0 / 10 — le crédit partiel étant suspendu en
 Seconde (`CREDIT_PARTIEL_FIN`). Même plainte, même remède que le 12.5
-(`TRD_PARTIES`) : `DRI_PARTIES` = 5 parties d'un point chacune — la fraction de
-f, celle de g (justes au premier essai), la résolution de f(x) = g(x) jusqu'à x
+(`TRD_PARTIES`) : des parties d'un point, comptées par `driParties`, jamais
+par `ptsEcran()`. Puis, la même heure : « il ne faut pas compter faux les
+erreurs de construction des droites » — les essais du tracé et de la lecture
+de A ne comptaient déjà pas, la FRACTION (première étape de chaque
+construction) si ; elle ne compte plus, ni pour les parties ni pour la
+question parfaite. `DRI_PARTIES` = 3 : la résolution de f(x) = g(x) jusqu'à x
 (t1, t2, c1, c2, x), l'abscisse et l'ordonnée par f(…) (ab, rx, fy, or), les
-coordonnées de A (Ax, Ay) —, comptées par `driParties`, jamais par
-`ptsEcran()`. Deux questions : la note est sur 10 telle quelle. Le compteur
-« Exercices parfaits » compte toujours les questions parfaites
-(`test.driParfaits`) ; le retour écrit « Parties justes : n / 5 (…) ». Une
-pause d'avant (un point par question) est convertie à la reprise. Les essais
-du dessin et de la lecture de A ne comptent toujours pas.
-Banc « 11 tricies » : la question juste vaut 5, la seconde (une case fausse,
-dix vides) garde ses deux fractions — 7 / 10, là où l'ancien barème donnait
-5 / 10 ; éprouvé par sabotage (le point par question parfaite rendu : les deux
-contrôles rougissent).
+coordonnées de A (Ax, Ay). Six points pour deux questions, la note ramenée sur
+10. Le compteur « Exercices parfaits » compte les questions parfaites
+(`test.driParfaits`) ; le retour écrit « Parties justes : n / 3 (…) ». Une
+pause d'avant (un point par question) est convertie à la reprise ; les
+fractions fausses restent écrites pour le professeur.
+Banc « 11 tricies » : deux fractions ratées posées avant la vérification, la
+question reste parfaite (3 points) ; la seconde, une case fausse et dix vides,
+n'a aucune partie ; `driParties` garde résolution et A quand seule l'ordonnée
+est fausse. Sabotages : la fraction recomptée, le point par question parfaite
+rendu — chacun rougit.
 
 **Les notes déjà enregistrées se recalculent** (Turquet : « oui recalcule les
 notes déjà enregistrées au 11.16 ») : `supabase/corriger-notes-11-16.sql`, à
 coller dans l'éditeur SQL après la mise en ligne. Une question parfaite vaut
-ses cinq parties ; une question rangée dans `misses` garde « donne » et « bon »
-case par case, rejugés comme `driJuste` (chaîne « … = … » maillon par maillon,
-terme en x avec son signe quand la correction l'écrit, « + » du nombre qui
-change de côté, case vide devant x = 1) par un petit lecteur d'expressions
-affines en PL/pgSQL — liste blanche de caractères, nombres en `numeric`, la
-valeur en x = 0, 1, 2. « fractions fausses : n » donne max(0, 2 − n) : n = 2
-peut être une fraction ratée deux fois, rien n'est deviné. Les lignes écrites
-depuis la v847 portent `details.bareme = 'parties'` (`finishTest`,
-`enregistrerNotePartielle` : `test.bareme`) et ne sont pas reprises. Banc
-`npm run test:base`, 6 bis : le cas signalé (0 → 8 / 10), le « 2 » non deviné,
-une copie de la v839, une case piégée qui ne s'exécute pas, les lignes
-laissées et dites, aucune baisse, le rejeu deux fois dans la même session, le
-retour arrière. Sabotages : la case vide devant x, la fraction devinée, le
-garde du nouveau barème, le signe du terme en x, le `drop table` du rejeu —
-chacun rougit (les deux derniers ne rougissaient pas d'abord : le banc a reçu
-la copie et le rejeu qui les rendent atteignables).
+ses trois parties ; une question rangée dans `misses` garde « donne » et
+« bon » case par case, rejugés comme `driJuste` (chaîne « … = … » maillon par
+maillon, terme en x avec son signe quand la correction l'écrit, « + » du
+nombre qui change de côté, case vide devant x = 1) par un petit lecteur
+d'expressions affines en PL/pgSQL — liste blanche de caractères, nombres en
+`numeric`, la valeur en x = 0, 1, 2. Une question rangée pour sa seule
+fraction reçoit ses trois parties. Les lignes écrites depuis la v847 portent
+`details.bareme = 'parties'` (`finishTest`, `enregistrerNotePartielle` :
+`test.bareme`) et ne sont pas reprises. Banc `npm run test:base`, 6 bis : le
+cas signalé (0 → 5 / 6), une copie de la v839, une case piégée qui ne
+s'exécute pas, les lignes laissées et dites, aucune baisse, le rejeu deux
+fois dans la même session, le retour arrière. Sabotages : la case vide devant
+x, le garde du nouveau barème, le signe du terme en x, le `drop table` du
+rejeu, le poids d'une question parfaite — chacun rougit (le garde et le signe
+ne rougissaient pas d'abord : le banc a reçu la copie et le rejeu qui les
+rendent atteignables).
 
 ## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v842, décembre 2026)
 
@@ -544,6 +548,17 @@ dans la feuille (proposées en remplacement si elle est remplie), sans
 remarque affichée ; l'élève vérifie lui-même. Le prompt PHOTO_SYS de la
 fonction se dit « de Terminale » : seule la transcription sert ici, il n'a pas
 été touché.
+
+**Le barème par parties** (Turquet, 15 décembre 2026 : « fais aussi le barème
+par parties au 11.17 ») : `DFI_PARTIES` = 2 — l'ABSCISSE (une ligne atteint
+x = x₀, ou A, sans ligne fausse jusque-là), puis l'ORDONNÉE (y₀ atteint, sans
+ligne fausse après celle de x₀ ; sans x₀, toute ligne fausse est de la
+première partie). `dfiParties`, `test.dfiParfaits` pour « Exercices
+parfaits », `details.bareme`. Les notes déjà enregistrées du 11.17 ne sont
+PAS recalculées : rejuger une rédaction libre hors de la page demanderait de
+recopier `dfiJugeLigne` en SQL. Banc « 11 untricies » : la rédaction juste 2,
+la ligne au signe faux 0 / 2, la rédaction sans ordonnée 1 / 2 ; sabotage (le
+point par rédaction parfaite rendu) : rouge.
 
 **Exécuté.** Banc navigateur « 11 untricies » : une ligne et Entrée (la ligne
 suivante s'ouvre, le curseur dedans), une transcription de photo recopiée

@@ -1418,10 +1418,11 @@ psql('postgres', ['-c', 'drop database if exists notes']);
    -------------------------------------------------------------------------
    Signalé par Turquet (15 décembre 2026) : « dans le 11.16 en seconde j'ai une
    élève qui a 0 / 10 alors qu'elle n'a fait presque aucune erreur ». Deux
-   questions, un point par question parfaite ; la v847 compte cinq parties.
+   questions, un point par question parfaite ; la v847 compte les trois parties
+   du calcul, et plus la construction des droites (la fraction comprise).
    supabase/corriger-notes-11-16.sql rejuge chaque copie rangée case par case
-   — ce banc exige qu'il donne la note que la page donnerait aujourd'hui, qu'il
-   ne devine rien (« fractions fausses : 2 »), qu'il ne lise que des nombres
+   — ce banc exige qu'il donne la note que la page donnerait aujourd'hui, que
+   la fraction ratée ne coûte plus rien, qu'il ne lise que des nombres
    (une case piégée ne s'exécute pas), qu'il ne baisse rien, qu'il laisse ce
    qui n'est pas de son ressort en le disant, et qu'il se rejoue sans effet. */
 console.log('\n6 bis. RECALCULER LES NOTES DU 11.16 AU BARÈME PAR PARTIES');
@@ -1439,17 +1440,17 @@ const BON839 = '2x ; −1 ; 1 ; 2 ; 2 ; 2 ; 2 ; 5 ; 5 ; 2 ; 5 — A(2 ; 5)';
 const DRI = [
   /* [rang, élève, score, total, details] — le commentaire dit la note attendue */
   [1, D1, 0, 2, {test:'droites-intersection', mode:'train', dm:'dm_7', note:0, misses:[
-     {q:Qd(1), donne:'+x ; -1 ; 3 ; 3 ; (3)/(3)=1 ; 1 ; 1 ; 2*1+1=3 ; 3 ; 1 ; 3', bon:BON},     /* 1 fraction + 3 → 4 */
-     {q:Qd(0), donne:'+x ; -1 ; 3 ; 3 ; 1 ; 2 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* 2 + éq. + A → 4 : 8 / 10 */
+     {q:Qd(1), donne:'+x ; -1 ; 3 ; 3 ; (3)/(3)=1 ; 1 ; 1 ; 2*1+1=3 ; 3 ; 1 ; 3', bon:BON},     /* fraction ratée : ne compte plus → 3 */
+     {q:Qd(0), donne:'+x ; -1 ; 3 ; 3 ; 1 ; 2 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* éq. + A → 2 : 5 / 6 */
   [2, D2, 1, 2, {test:'droites-intersection', mode:'soutien', note:1, misses:[
-     {q:Qd(2), donne:'? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; 1 ; 3', bon:BON}]}],                  /* 5 + (0 deviné, A) → 6 / 10 */
+     {q:Qd(2), donne:'? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; ? ; 1 ; 3', bon:BON}]}],                  /* 3 + A → 4 / 6 */
   [3, D2, 1, 2, {test:'droites-intersection', mode:'train', dm:'dm_7', note:1, misses:[
-     {q:Qd(0), donne:'2x ; -1 ; ? ; 2 ; −4/−2 = 2 ; 2 ; 2 ; 2×2+1 = 5 ; 5 ; 2 ; 5', bon:BON839}]}],  /* v839, vide devant x = 1 → 10 / 10 */
+     {q:Qd(0), donne:'2x ; -1 ; ? ; 2 ; −4/−2 = 2 ; 2 ; 2 ; 2×2+1 = 5 ; 5 ; 2 ; 5', bon:BON839}]}],  /* v839, vide devant x = 1 → 6 / 6 */
   [4, D1, 0, 2, {test:'droites-intersection', mode:'train', note:0, misses:[
-     {q:Qd(0), donne:"+x ; -1 ; 3 ; 3 ; 1);drop table public.eleves_2nde;-- ; 1 ; 1 ; 3 ; 3 ; 1 ; 3", bon:BON},   /* case piégée : fausse → 4 */
-     {q:Qd(0), donne:'+x ; 1 ; 3 ; 3 ; -8/-4=3 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],           /* signe oublié, chaîne fausse → 4 : 8 / 10 */
+     {q:Qd(0), donne:"+x ; -1 ; 3 ; 3 ; 1);drop table public.eleves_2nde;-- ; 1 ; 1 ; 3 ; 3 ; 1 ; 3", bon:BON},   /* case piégée : fausse → 2 */
+     {q:Qd(0), donne:'+x ; 1 ; 3 ; 3 ; -8/-4=3 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],           /* signe oublié, chaîne fausse → 2 : 4 / 6 */
   [10, D2, 1, 2, {test:'droites-intersection', mode:'train', note:1, misses:[
-     {q:Qd(0), donne:'x ; -1 ; 3 ; 3 ; 1 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* « x » sans son « + » (v846) : 5 + 4 → 9 / 10 */
+     {q:Qd(0), donne:'x ; -1 ; 3 ; 3 ; 1 ; 1 ; 1 ; 3 ; 3 ; 1 ; 3', bon:BON}]}],                /* « x » sans son « + » (v846) : 3 + 2 → 5 / 6 */
   /* --- laissées, et dites --- */
   [5, D1, 0, 2, {test:'droites-intersection', mode:'train', partiel:true, note:0}],
   [6, D1, 0, 2, {test:'droites-intersection', mode:'train', state:'paused'}],
@@ -1470,22 +1471,22 @@ const driLigne = r => String(psql('dri', ['-tAc', "select score || '/' || total 
   + " from public.resultats_2nde where id='" + idDri(r) + "'"])).trim();
 const driAvant = driEtat();
 const driRapport = psql('dri', ['-f', DRI_SQL]);
-bilan('le cas signalé : 0 / 10 pour une fraction ratée et une case fausse devient 8 / 10',
-  driLigne(1) === '8/10/80/8', driLigne(1));
-bilan('« fractions fausses : 2 » ne se devine pas : aucun point de fraction, les autres parties comptent',
-  driLigne(2) === '6/10/60/6', driLigne(2));
+bilan('le cas signalé : 0 / 10 pour une fraction ratée et une case fausse devient 5 / 6 (8,3 / 10)',
+  driLigne(1) === '5/6/83/5', driLigne(1));
+bilan('une question parfaite vaut ses trois parties, une copie vide sauf A en garde une',
+  driLigne(2) === '4/6/67/4', driLigne(2));
 bilan('une copie de la v839 (le terme en x sans signe, la case vide devant x) se rejuge à la règle d\'aujourd\'hui',
-  driLigne(3) === '10/10/100/10', driLigne(3));
+  driLigne(3) === '6/6/100/6', driLigne(3));
 bilan('le terme en x qui change de côté s\'écrit avec son signe quand la correction l\'écrit (« +x »)',
-  driLigne(10) === '9/10/90/9', driLigne(10));
+  driLigne(10) === '5/6/83/5', driLigne(10));
 bilan('une case piégée n\'est pas exécutée et compte fausse ; signe oublié et chaîne fausse aussi',
-  driLigne(4) === '8/10/80/8'
+  driLigne(4) === '4/6/67/4'
   && String(psql('dri', ['-tAc', 'select count(*) from public.eleves_2nde'])).trim() === '2', driLigne(4));
 bilan('note provisoire, pause, nouveau barème, ligne illisible et autre exercice : intactes',
   [5, 6, 7, 8, 9].map(driLigne).join(' ') === '0/2/0/0 0/2/0/- 7/10/70/7 0/2/0/0 1/3/33/1',
   [5, 6, 7, 8, 9].map(driLigne).join(' '));
 bilan('le compte rendu dit, ligne par ligne, ce qui est repris et ce qui est laissé',
-  /Inès.*reprise.*0 \/ 10\s+→\s+8(\.0)? \/ 10/.test(driRapport) && /note provisoire/.test(driRapport)
+  /Inès.*reprise.*0(\.0)? \/ 10\s+→\s+8\.3 \/ 10/.test(driRapport) && /note provisoire/.test(driRapport)
   && /brouillon de pause/.test(driRapport) && /déjà au barème par parties/.test(driRapport)
   && /ne se relit pas/.test(driRapport) && !/tracer-droite/.test(driRapport), driRapport);
 bilan('aucune note n\'a baissé', (function(){

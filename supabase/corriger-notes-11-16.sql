@@ -15,32 +15,30 @@
 --  {droites-intersection} pose deux questions, et chacune ne valait un point
 --  que PARFAITE : les deux fractions du coefficient directeur justes au premier
 --  essai ET les onze cases du calcul justes. Depuis la v847, chaque question
---  vaut CINQ parties d'un point (driParties) :
---    · la fraction de f, juste au premier essai ;
---    · la fraction de g, juste au premier essai ;
+--  vaut TROIS parties d'un point (driParties) :
 --    · la résolution de f(x) = g(x) jusqu'à x  (cases 1 à 5) ;
 --    · l'abscisse et l'ordonnée par f(…)       (cases 6 à 9) ;
 --    · les coordonnées de A                    (cases 10 et 11).
---  Les notes enregistrées AVANT portent l'ancien barème.
+--  La CONSTRUCTION des droites ne compte plus, la fraction du coefficient
+--  directeur comprise (Turquet : « il ne faut pas compter faux les erreurs de
+--  construction des droites »). Les notes enregistrées AVANT portent l'ancien
+--  barème.
 --
 --  CE QUI SE PROUVE SUR LA LIGNE ELLE-MÊME
 --
 --  Une question PARFAITE n'est pas écrite dans la ligne, mais elle est comptée
---  dans le score : elle vaut ses cinq parties. Une question qui ne l'était pas
+--  dans le score : elle vaut ses trois parties. Une question qui ne l'était pas
 --  est rangée dans details.misses avec ce que l'élève a écrit dans chacune des
 --  onze cases (« donne ») et la bonne réponse (« bon ») : chaque case est
 --  rejugée comme la page la juge (driJuste) — une chaîne « −3/−3 = 1 » juste
 --  si chacun de ses maillons vaut la réponse, le terme en x avec son signe,
 --  le nombre qui change de côté avec le sien, la case vide devant x qui vaut 1.
---  Le nombre de fractions fausses est écrit dans l'intitulé de la question
---  (« fractions fausses : n »).
+--  Une question rangée seulement parce qu'une fraction était fausse au premier
+--  essai, le calcul juste, reçoit donc ses trois parties.
 --
 --  CE QU'IL REFUSE DE DEVINER
 --
---  « fractions fausses : 2 » peut être une fraction ratée deux fois (une partie
---  gagnée) ou les deux ratées une fois (aucune) : la ligne ne le dit pas, et la
---  question ne reçoit AUCUN point de fraction. Une case que ce fichier ne sait
---  pas lire compte fausse. Toujours la même doctrine que
+--  Une case que ce fichier ne sait pas lire compte fausse. Toujours la même doctrine que
 --  corriger-notes-coupe.sql : une note laissée trop basse se voit et se
 --  rattrape (l'élève refait l'exercice), une note remontée à tort non.
 --
@@ -52,7 +50,8 @@
 --     (details.correction_parties) ;
 --   · une ligne dont les questions rangées ne correspondent pas au score
 --     (questions non parfaites ≠ total − score) ;
---   · tout autre exercice, la Première et la Terminale.
+--   · tout autre exercice (le 11.17 aussi : sa rédaction libre ne se rejuge
+--     pas ici), la Première et la Terminale.
 --
 --  REVENIR EN ARRIÈRE, si besoin :
 --    update public.resultats_2nde
@@ -160,7 +159,6 @@ select r.id, r.eleve_id, r.score, r.total, r.percent, r.details,
 /* Chaque question non parfaite, rejugée case par case. */
 create temporary table _dri_questions as
 select l.id, m.ord,
-       coalesce(substring(m.v->>'q' from 'fractions fausses : ([0-9]+)')::int, 99) as n_fr,
        string_to_array(coalesce(m.v->>'donne', ''), ' ; ') as donnes,
        string_to_array(split_part(coalesce(m.v->>'bon', ''), ' — A(', 1), ' ; ') as bons
   from _dri_lignes l
@@ -169,7 +167,6 @@ select l.id, m.ord,
 
 create temporary table _dri_parties as
 select q.id, q.ord,
-       greatest(0, 2 - q.n_fr) as fractions,
        (cardinality(q.donnes) = 11 and cardinality(q.bons) = 11) as lisible,
        case when cardinality(q.donnes) = 11 and cardinality(q.bons) = 11 then
          (select bool_and(pg_temp.dri_juste(k, q.donnes[k], q.bons[k])) from generate_series(1, 5) k) end as eq,
@@ -181,10 +178,10 @@ select q.id, q.ord,
 
 create temporary table _dri_notes as
 select l.id,
-       l.score::int * 5 + coalesce(sum(p.fractions + (case when p.eq then 1 else 0 end)
+       l.score::int * 3 + coalesce(sum((case when p.eq then 1 else 0 end)
                                    + (case when p.ordonnee then 1 else 0 end)
                                    + (case when p.coord_a then 1 else 0 end)), 0) as score_neuf,
-       l.total * 5 as total_neuf,
+       l.total * 3 as total_neuf,
        bool_and(coalesce(p.lisible, true)) as lisible
   from _dri_lignes l
   left join _dri_parties p on p.id = l.id
@@ -201,7 +198,7 @@ update public.resultats_2nde r
                       'score_avant', r.score, 'total_avant', r.total, 'percent_avant', r.percent,
                       'note_avant', r.details->'note',
                       'le', to_char(now(), 'YYYY-MM-DD"T"HH24:MI:SSOF'),
-                      'motif', '11.16 : cinq parties par question au lieu d''un point par question parfaite'))
+                      'motif', '11.16 : trois parties du calcul par question au lieu d''un point par question parfaite'))
   from _dri_notes n
  where r.id = n.id;
 

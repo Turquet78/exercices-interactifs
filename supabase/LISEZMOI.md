@@ -643,12 +643,13 @@ et le brouillon de pause épargnés, l'idempotence et le retour arrière.
 
 Le 11.16 de la Seconde ({droites-intersection}) notait un point par question
 PARFAITE, sur deux questions : une fraction ratée au premier essai et une case
-fausse donnaient 0 / 10. Depuis la v847, chaque question vaut cinq parties.
+fausse donnaient 0 / 10. Depuis la v847, chaque question vaut les trois
+parties de son calcul (résolution, ordonnée, coordonnées de A) ; la
+construction des droites, fraction comprise, ne compte plus.
 **Une fois la v847 en ligne**, collez **`corriger-notes-11-16.sql`** dans
 l'éditeur SQL et exécutez-le. Il rejuge chaque copie rangée en base case par
-case, comme la page aujourd'hui, et ne baisse aucune note ; « fractions
-fausses : 2 » ne rapporte aucun point de fraction (la ligne ne dit pas s'il
-s'agit d'une fraction ratée deux fois ou des deux). Le tableau affiché à la
+case, comme la page aujourd'hui, et ne baisse aucune note. Le 11.17, rédigé
+librement, n'est pas recalculé. Le tableau affiché à la
 fin donne, élève par élève, l'ancienne et la nouvelle note — et ce qui est
 laissé, avec la raison (note provisoire, brouillon de pause, déjà recalculée).
 Le relancer ne reprend rien. L'ancienne note est gardée dans la ligne

@@ -102452,16 +102452,19 @@ function driPourquoiCase(q, c, indice){
     default: return 'A ( abscisse ; ordonnée ) : l’abscisse d’abord, celles que tu as calculées.';
   }
 }
-/* les cinq parties d'une question, un point chacune : la fraction de f et celle
-   de g justes au premier essai, la résolution de f(x) = g(x) jusqu'à x, l'abscisse
-   puis l'ordonnée par f(…), et A( ; ) — les essais du dessin et de la lecture
-   de A ne comptent toujours pas */
-const DRI_PARTIES=5;
+/* les trois parties d'une question, un point chacune : la résolution de
+   f(x) = g(x) jusqu'à x, l'abscisse puis l'ordonnée par f(…), et A( ; ). La
+   CONSTRUCTION des droites ne compte pas (Turquet, décembre 2026 : « il ne faut
+   pas compter faux les erreurs de construction des droites ») — ni les essais
+   du dessin, ni la lecture de A, ni la fraction du coefficient directeur,
+   première étape de chaque construction : elles bloquent, elles s'écrivent
+   pour le professeur, elles ne coûtent rien */
+const DRI_PARTIES=3;
 function driPartieDe(role){ return /^(t1|t2|c1|c2|x)$/.test(role) ? 'eq' : /^(ab|rx|fy|or)$/.test(role) ? 'or' : 'A'; }
-function driParties(st, subs){
-  const P={f:!(st.L[0].err[0]||0), g:!(st.L[1].err[0]||0), eq:true, or:true, A:true};
+function driParties(subs){
+  const P={eq:true, or:true, A:true};
   subs.forEach(function(s){ if(!s.ok) P[driPartieDe(s.c.role)]=false; });
-  const N={f:'fraction de f', g:'fraction de g', eq:'résolution de l’équation', or:'ordonnée', A:'coordonnées de A'};
+  const N={eq:'résolution de l’équation', or:'ordonnée', A:'coordonnées de A'};
   const noms=Object.keys(P).filter(function(k){ return P[k]; }).map(function(k){ return N[k]; });
   return {ok:noms.length, noms:noms};
 }
@@ -102489,27 +102492,26 @@ function checkDriAnswer(live){
   driMiroirs(); driTracer(); setTimeout(driTracer, 200);
   if(!allOk && isSoutien()){ soutienAgain('driFeedback','driActions','checkDriAnswer','driHost'); return; }
   test.locked=true; st.cur=4; clearTimeout(test.qTimer);
-  const nFr=(st.L[0].err[0]||0)+(st.L[1].err[0]||0), ok=allOk && nFr===0;
-  /* La note compte les CINQ PARTIES de la question (décembre 2026, Turquet :
+  const nFr=(st.L[0].err[0]||0)+(st.L[1].err[0]||0), ok=allOk;   /* la fraction est de la construction : elle ne compte pas */
+  /* La note compte les TROIS PARTIES du calcul (décembre 2026, Turquet :
      « une élève a 0 / 10 alors qu'elle n'a fait presque aucune erreur ») : un
      point par question PARFAITE, sur deux questions, faisait d'une fraction
      fausse au premier essai, ou d'une case fausse sur onze, un 0 / 10 — le
      crédit partiel étant suspendu en Seconde (CREDIT_PARTIEL_FIN). Comme le
      12.5 (TRD_PARTIES), chaque partie juste en entier vaut un point : barème
      posé par l'exercice, compté par son propre juge, jamais par ptsEcran(). */
-  const parts=driParties(st, subs);
-  if(test.maxScore===test.questions.length){ test.maxScore=test.questions.length*DRI_PARTIES; test.score=(test.score||0)*DRI_PARTIES; }   /* pause d'avant : un point par question parfaite → 5 parties */
+  const parts=driParties(subs);
+  if(test.maxScore===test.questions.length){ test.maxScore=test.questions.length*DRI_PARTIES; test.score=(test.score||0)*DRI_PARTIES; }   /* pause d'avant : un point par question parfaite → 3 parties */
   test.bareme='parties';
   test.score+=parts.ok;
   if(ok) test.driParfaits=(test.driParfaits||0)+1;
   $('driLiveScore').textContent=test.driParfaits||0;
   const partsTxt=' Parties justes : '+parts.ok+' / '+DRI_PARTIES+(parts.ok?' ('+parts.noms.join(', ')+')':'')+'.';
   if(ok){ $('driFeedback').textContent=pick(['Bravo, tout est juste !','Parfait !','Excellent !','Très bien !'])+' Le calcul retrouve bien le point A lu sur le dessin.'; $('driFeedback').className='mp-feedback good'; }
-  else if(allOk){ $('driFeedback').textContent='Le calcul est juste, mais une fraction du coefficient directeur était fausse au premier essai : la question ne compte pas comme parfaite.'+partsTxt; $('driFeedback').className='mp-feedback bad'; }
   else { $('driFeedback').textContent=msgAvecVides(subs, pourquoi)+partsTxt; $('driFeedback').className='mp-feedback bad'; }
   const A=driInter(q), dessin=st.L[0].err.concat(st.L[1].err).reduce(function(t,v,k){ return t+(k%5?v:0); },0);
   test.answers.push({...(ptsExo()||{}), correct:ok,
-    q:'f(x) = '+driExprT(q.d[0])+' et g(x) = '+driExprT(q.d[1])+' — le point d’intersection (fractions fausses : '+nFr+' ; essais faux sur le dessin : '+dessin+' ; lectures fausses de A : '+st.lec+', qui ne comptent pas)',
+    q:'f(x) = '+driExprT(q.d[0])+' et g(x) = '+driExprT(q.d[1])+' — le point d’intersection (fractions fausses : '+nFr+' ; essais faux sur le dessin : '+dessin+' ; lectures fausses de A : '+st.lec+' — la construction ne compte pas)',
     answer:subs.map(function(s){ return driSolTexte(s.c); }).join(' ; ')+' — A('+driNb(A.x)+' ; '+driNb(A.y)+')',
     given:subs.map(function(s){ return s.vide?'?':driTexte(s.el).trim(); }).join(' ; '), type:'dri'});
   driBoutons();
@@ -102586,7 +102588,7 @@ function startDfi(){
   const qs=dfiTirage(dmNbQuestions(DFI_NB));
   clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
   Object.keys(test).forEach(function(k){ delete test[k]; });
-  Object.assign(test,{kind:'dfi', questions:qs, idx:0, score:0, maxScore:qs.length, answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
+  Object.assign(test,{kind:'dfi', questions:qs, idx:0, score:0, maxScore:qs.length*DFI_PARTIES, dfiParfaits:0, bareme:'parties', answers:[], startTime:Date.now(), qTimer:null, fbTimer:null, locked:false});
   test.qId=DFI_ID;
   recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
   show('dfi'); renderDfi();
@@ -102752,7 +102754,7 @@ function renderDfi(){
   test.locked=!!st.fini;
   $('dfiIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagDfi').innerHTML=modeTagHTML();
-  $('dfiLiveScore').textContent=test.score;
+  $('dfiLiveScore').textContent=test.dfiParfaits||0;
   $('dfiInstr').innerHTML=dfiEnonceH(q);
   $('dfiHost').innerHTML='<div class="dfi-outils">'+dfiPhotoHTML()+'<button type="button" class="btn btn-ghost dri-ind-btn" id="dfiIndBtn" aria-controls="dfiIndice" onmousedown="event.preventDefault()" onclick="dfiIndice()">💡 Indice</button></div>'
     +'<p class="trd-consigne dfi-consigne">Rédige ton calcul, une ligne après l’autre : la touche Entrée ouvre la ligne suivante. Tu peux sauter des étapes, et tu n’as besoin d’aucune phrase. Une division s’écrit avec « / » : elle se met en fraction.</p>'
@@ -102793,6 +102795,20 @@ function dfiModeleLignes(q){
     '<i>f</i>('+driNb(A.x)+') = '+(d1.L===1?numFmt(d1.h).replace(/^-/,'−'):driNb(a1))+' × '+par(A.x)+' '+driTermeH(d1.b)+' = '+driNb(A.y),
     'A('+driNb(A.x)+' ; '+driNb(A.y)+')'];
 }
+/* Les deux parties d'une rédaction, un point chacune : l'ABSCISSE — une ligne
+   atteint x = x₀ (ou A), et aucune ligne fausse jusque-là — puis l'ORDONNÉE —
+   y₀ atteint, et aucune ligne fausse après celle de x₀ (une ligne A( ; ) fausse
+   en fin de rédaction y compte). Sans x₀, toute ligne fausse est de la première
+   partie. */
+const DFI_PARTIES=2;
+function dfiParties(J){
+  const ix=J.R.findIndex(function(r){ return r.x; });
+  const fausse=function(debut){ return J.R.some(function(r, i){ return r.etat==='bad' && (debut ? (ix<0 || i<=ix) : (ix>=0 && i>ix)); }); };
+  const P={x:J.x && !fausse(true), y:J.y && !fausse(false)};
+  const N={x:'abscisse de A', y:'ordonnée de A'};
+  const noms=Object.keys(P).filter(function(k){ return P[k]; }).map(function(k){ return N[k]; });
+  return {ok:noms.length, noms:noms};
+}
 function checkDfiAnswer(){
   if(test.locked) return;
   const q=test.questions[test.idx], st=dfiEtat(), J=dfiJuge(q);
@@ -102805,12 +102821,19 @@ function checkDfiAnswer(){
   }
   st.fini=true; test.locked=true; clearTimeout(test.qTimer);
   dfiChamps().forEach(function(c){ c.disabled=true; try{ c.readOnly=true; }catch(e){} });
-  if(J.juste) test.score++;
-  $('dfiLiveScore').textContent=test.score;
+  /* Le barème par parties, comme au 11.16 (Turquet, décembre 2026 : « fais
+     aussi le barème par parties au 11.17 ») : un point par rédaction PARFAITE
+     faisait d'une ligne fausse un 0 pour toute la question. */
+  const parts=dfiParties(J);
+  if(test.maxScore===test.questions.length){ test.maxScore=test.questions.length*DFI_PARTIES; test.score=(test.score||0)*DFI_PARTIES; }   /* pause d'avant : un point par rédaction parfaite → 2 parties */
+  test.bareme='parties';
+  test.score+=parts.ok;
+  if(J.juste) test.dfiParfaits=(test.dfiParfaits||0)+1;
+  $('dfiLiveScore').textContent=test.dfiParfaits||0;
   const A=driInter(q);
   if(J.juste){ $('dfiFeedback').textContent=pick(['Bravo, ta rédaction est juste !','Parfait !','Excellent !','Très bien !'])+' A('+driNb(A.x)+' ; '+driNb(A.y)+').'; $('dfiFeedback').className='mp-feedback good'; }
   else {
-    $('dfiFeedback').textContent=manque+' Voici une rédaction possible, en vert.'; $('dfiFeedback').className='mp-feedback bad';
+    $('dfiFeedback').textContent=manque+' Parties justes : '+parts.ok+' / '+DFI_PARTIES+(parts.ok?' ('+parts.noms.join(', ')+')':'')+'. Voici une rédaction possible, en vert.'; $('dfiFeedback').className='mp-feedback bad';
     const m=$('dfiModele'); if(m){ m.innerHTML=dfiModeleLignes(q).map(function(l){ return '<div class="dfi-ml">'+l+'</div>'; }).join(''); m.hidden=false; }
   }
   test.answers.push({...(ptsExo()||{}), correct:J.juste,
