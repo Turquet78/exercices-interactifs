@@ -356,6 +356,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Une parenthèse qui entoure une fraction est à sa hauteur** (`.par-case`, les trois pages, tous les exercices, rien à déclarer).
 - **Une flèche ne passe jamais sur une écriture** (`flecheSansEcriture()`, Seconde et Première ; contrôle universel, rien à déclarer).
 - **Une division que l'élève écrit dans une case s'écrit en fraction empilée — tout exercice NOUVEAU** : la case est un champ MathLive, jamais un `<input>` en texte (Turquet, décembre 2026 ; aucun contrôle universel encore).
+- **Le 1 devant x n'est jamais exigé, et les « = » d'une résolution d'équation sont alignés verticalement — tout exercice NOUVEAU** : la case du nombre devant x, vide, vaut 1 (« − » seul −1) ; les lignes d'une résolution en grille, le « = » dans sa colonne (Turquet, décembre 2026 ; premier exemple le 11.16 de la Seconde, aucun contrôle universel encore).
 
 ### Séances : pause, abandon, branchements oubliés
 

@@ -24116,8 +24116,14 @@ if(require.main === module) (async () => {
           await p.click('#driOk'); await p.waitForTimeout(300);
           R.lec = await etat();
           const c = await p.evaluate(() => { const q = test.questions[test.idx], a1 = driA(q.d[0]), a2 = driA(q.d[1]);
-            return { a1, c1: driR(a1 - a2), c2: q.d[1].b - q.d[0].b, b1: q.d[0].b }; });
-          await ecrire('dri-t1', (c.a1 === 1 ? '' : c.a1 === -1 ? '-' : lx(c.a1)) + 'x');
+            return { a1, a2, c1: driR(a1 - a2), c2: q.d[1].b - q.d[0].b, b1: q.d[0].b }; });
+          /* le terme qui passe à gauche, avec son signe ; les termes qui restent sont écrits par la page */
+          await ecrire('dri-t1', (c.a2 > 0 ? '-' : '+') + (Math.abs(c.a2) === 1 ? '' : lx(Math.abs(c.a2))) + 'x');
+          await p.waitForTimeout(400);
+          R.fleches = await p.evaluate(() => { const s = document.querySelector('#driHost .dri-calc svg.dri-fl');
+            const eg = [...document.querySelectorAll('#driHost .dri-calc:not(.dri-calc-f) .dri-eg')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.left + r.width / 2); });
+            return { traits: s ? s.querySelectorAll('path[stroke-dasharray]').length : 0, pointes: s ? s.querySelectorAll('path[fill="#334155"]').length : 0,
+              reste: [...document.querySelectorAll('#driHost .dri-reste')].map(e => e.textContent.trim()), egaux: eg, ecart: eg.length ? Math.max(...eg) - Math.min(...eg) : 99 }; });
           await ecrire('dri-t2', (c.b1 > 0 ? '-' : '+') + Math.abs(c.b1));
           await ecrire('dri-c1', lx(c.c1)); await ecrire('dri-c2', lx(c.c2));
           /* la division écrite en fraction empilée, suivie de son résultat */
@@ -24146,7 +24152,7 @@ if(require.main === module) (async () => {
           await p.click('#driActions .btn-primary'); await p.waitForTimeout(300);
           R.fin2 = await etat();
           R.cases2 = await p.evaluate(() => ({ bad: [...document.querySelectorAll('#driHost .bad')].map(e => e.id), badVide: [...document.querySelectorAll('#driHost math-field.bad')].filter(e => !String(e.value).trim()).length,
-            sol: document.querySelectorAll('#driHost math-field.sol').length }));
+            sol: document.querySelectorAll('#driHost math-field.sol').length, videsJustes: [...document.querySelectorAll('#driHost math-field.ok')].filter(e => !String(e.value).trim()).length }));
         }catch(e){ souci = e.message; }
         const dit = souci || JSON.stringify(R);
         verifier('au 11.16, la séance s\'ouvre sur la droite de f, étape 1, sans dessin ni calcul', R.debut && R.debut.cur === 0 && R.debut.etapes[0] === 0 && !R.debut.droites && !R.debut.calc, dit);
@@ -24158,9 +24164,15 @@ if(require.main === module) (async () => {
         verifier('au 11.16, les bonnes coordonnées ouvrent le calcul', R.lec && R.lec.cur === 3 && R.lec.calc, dit);
         verifier('au 11.16, la valeur remplacée se recopie seule dans f(…) = a × … + b', R.miroirs && R.miroirs.length === 3 && R.miroirs.every(m => m.indexOf(nb(Math.abs(tirage[0].A.x))) >= 0), dit);
         verifier('au 11.16, les cases du calcul sont des champs MathLive : la division s\'y écrit en fraction empilée, et se lit', R.xFrac && R.xFrac.frac && Math.abs(R.xFrac.lu - tirage[0].A.x) < 1e-9, dit);
+        verifier('au 11.16, les termes qui restent sont écrits, et deux flèches mènent des termes entourés à leurs cases', R.fleches && R.fleches.traits === 2 && R.fleches.pointes === 2 && R.fleches.reste.length === 2, dit);
+        const un = await p.evaluate(() => { const J = (bon, v) => driJuste({ id: 'dri-c1', role: 'c1', t: 'num', bon: bon }, { value: v });
+          return { vide1: J(1, ''), moins: J(-1, '-'), plus: J(1, '+'), un: J(1, '1'), vide2: J(2, ''), moins2: J(-2, '-') }; });
+        verifier('au 11.16, le 1 devant x n\'est pas exigé : la case vide vaut 1, « − » seul −1 — et une case vide ne vaut rien d\'autre',
+          un.vide1 && un.moins && un.plus && un.un && !un.vide2 && !un.moins2, JSON.stringify(un));
+        verifier('au 11.16, les « = » des lignes de l\'équation sont alignés verticalement', R.fleches && R.fleches.egaux.length >= 5 && R.fleches.ecart <= 1, dit);
         verifier('au 11.16, un calcul juste (« x = □/□ = … » compris) : onze cases bleues, la question parfaite', R.fin && R.fin.cur === 4 && R.fin.score === 1 && R.fin.suite && R.cases && R.cases.ok === 11 && R.cases.bad === 0, dit);
         verifier('au 11.16, avec des demis, la fiche écrit la ligne décimale (0,5x…) avant les termes entourés', R.demi && R.demi.some(t => /\d,5 ?x/.test(t) || /^−?x /.test(t)), dit);
-        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol === 10, dit);
+        verifier('au 11.16, une case fausse rougit, aucune case vide ne rougit, les oubliées reçoivent la correction', R.fin2 && R.fin2.cur === 4 && R.fin2.score === 1 && R.cases2 && R.cases2.bad.indexOf('dri-ab') >= 0 && R.cases2.badVide === 0 && R.cases2.sol + R.cases2.videsJustes === 10, dit);   /* une case vide juste (le 1 devant x) n'a pas de correction */
         verifier('le 11.16 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       }
       await s.nav.close(); s = null;
