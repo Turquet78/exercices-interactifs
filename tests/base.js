@@ -1418,7 +1418,7 @@ psql('postgres', ['-c', 'drop database if exists notes']);
    -------------------------------------------------------------------------
    Signalé par Turquet (15 décembre 2026) : « dans le 11.16 en seconde j'ai une
    élève qui a 0 / 10 alors qu'elle n'a fait presque aucune erreur ». Deux
-   questions, un point par question parfaite ; la v847 compte les trois parties
+   questions, un point par question parfaite ; la v848 compte les trois parties
    du calcul, et plus la construction des droites (la fraction comprise).
    supabase/corriger-notes-11-16.sql rejuge chaque copie rangée case par case
    — ce banc exige qu'il donne la note que la page donnerait aujourd'hui, que

@@ -2,7 +2,7 @@
 --  RECALCULER LES NOTES DU 11.16 (SECONDE) AU BARÈME PAR PARTIES
 -- ============================================================================
 --  À COLLER DANS L'ÉDITEUR SQL DE SUPABASE, APRÈS la mise en ligne de la
---  Seconde v847. Il est IDEMPOTENT (le relancer ne reprend aucune ligne), il ne
+--  Seconde v848. Il est IDEMPOTENT (le relancer ne reprend aucune ligne), il ne
 --  BAISSE jamais une note, et il ne détruit rien : l'ancienne note est gardée
 --  dans la ligne, sous details.correction_parties (le dernier paragraphe dit
 --  comment revenir en arrière). Le tableau qu'il affiche à la fin dit, élève
@@ -14,7 +14,7 @@
 --  élève qui a 0 / 10 alors qu'elle n'a fait presque aucune erreur ». Le 11.16
 --  {droites-intersection} pose deux questions, et chacune ne valait un point
 --  que PARFAITE : les deux fractions du coefficient directeur justes au premier
---  essai ET les onze cases du calcul justes. Depuis la v847, chaque question
+--  essai ET les onze cases du calcul justes. Depuis la v848, chaque question
 --  vaut TROIS parties d'un point (driParties) :
 --    · la résolution de f(x) = g(x) jusqu'à x  (cases 1 à 5) ;
 --    · l'abscisse et l'ordonnée par f(…)       (cases 6 à 9) ;

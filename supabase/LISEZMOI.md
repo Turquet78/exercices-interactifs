@@ -639,14 +639,14 @@ et le brouillon de pause épargnés, l'idempotence et le retour arrière.
 
 ---
 
-## 3 octies bis. Recalculer les notes du 11.16 (une seule fois, après la v847 de la Seconde)
+## 3 octies bis. Recalculer les notes du 11.16 (une seule fois, après la v848 de la Seconde)
 
 Le 11.16 de la Seconde ({droites-intersection}) notait un point par question
 PARFAITE, sur deux questions : une fraction ratée au premier essai et une case
-fausse donnaient 0 / 10. Depuis la v847, chaque question vaut les trois
+fausse donnaient 0 / 10. Depuis la v848, chaque question vaut les trois
 parties de son calcul (résolution, ordonnée, coordonnées de A) ; la
 construction des droites, fraction comprise, ne compte plus.
-**Une fois la v847 en ligne**, collez **`corriger-notes-11-16.sql`** dans
+**Une fois la v848 en ligne**, collez **`corriger-notes-11-16.sql`** dans
 l'éditeur SQL et exécutez-le. Il rejuge chaque copie rangée en base case par
 case, comme la page aujourd'hui, et ne baisse aucune note. Le 11.17 a son
 propre fichier (section suivante). Le tableau affiché à la
@@ -656,12 +656,12 @@ Le relancer ne reprend rien. L'ancienne note est gardée dans la ligne
 (`details.correction_parties`) ; le retour arrière est écrit en tête du
 fichier. Banc : `npm run test:base`, section 6 bis.
 
-## 3 octies ter. Recalculer les notes du 11.17 (une seule fois, après la v847 de la Seconde)
+## 3 octies ter. Recalculer les notes du 11.17 (une seule fois, après la v848 de la Seconde)
 
 Le 11.17 ({intersection-calcul}) notait un point par rédaction PARFAITE, sur
 trois questions : une ligne fausse donnait 0 à toute la question. Depuis la
-v847, chaque question vaut deux parties : l'abscisse de A, puis son ordonnée.
-**Une fois la v847 en ligne**, collez **`corriger-notes-11-17.sql`** dans
+v848, chaque question vaut deux parties : l'abscisse de A, puis son ordonnée.
+**Une fois la v848 en ligne**, collez **`corriger-notes-11-17.sql`** dans
 l'éditeur SQL et exécutez-le (l'ordre avec celui du 11.16 est indifférent). Il
 rejuge chaque rédaction rangée, ligne par ligne, avec une copie fidèle du juge
 de la page — le banc la confronte au juge de la page sur près de
