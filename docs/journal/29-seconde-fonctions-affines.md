@@ -457,6 +457,53 @@ d'une case vide s'écrit en LaTeX (`driLatex` : « −1{,}5 »). Le banc
 s'affiche empilée et se lit. La règle vaut pour tout exercice nouveau
 (`docs/journal/11-aides-et-interface.md`).
 
+### La note compte les trois parties du calcul, plus la construction (11.16, Seconde v849)
+
+Turquet, 15 décembre 2026 : « dans le 11.16 en seconde j'ai une élève qui a
+0 / 10 alors qu'elle n'a fait presque aucune erreur ». La séance n'a que DEUX
+questions, et chacune ne valait un point que PARFAITE : les deux fractions du
+coefficient directeur justes au premier essai ET les onze cases du calcul
+justes. Une fraction ratée une fois (puis corrigée), ou une case fausse sur
+onze, dans chaque question : 0 / 10 — le crédit partiel étant suspendu en
+Seconde (`CREDIT_PARTIEL_FIN`). Même plainte, même remède que le 12.5
+(`TRD_PARTIES`) : des parties d'un point, comptées par `driParties`, jamais
+par `ptsEcran()`. Puis, la même heure : « il ne faut pas compter faux les
+erreurs de construction des droites » — les essais du tracé et de la lecture
+de A ne comptaient déjà pas, la FRACTION (première étape de chaque
+construction) si ; elle ne compte plus, ni pour les parties ni pour la
+question parfaite. `DRI_PARTIES` = 3 : la résolution de f(x) = g(x) jusqu'à x
+(t1, t2, c1, c2, x), l'abscisse et l'ordonnée par f(…) (ab, rx, fy, or), les
+coordonnées de A (Ax, Ay). Six points pour deux questions, la note ramenée sur
+10. Le compteur « Exercices parfaits » compte les questions parfaites
+(`test.driParfaits`) ; le retour écrit « Parties justes : n / 3 (…) ». Une
+pause d'avant (un point par question) est convertie à la reprise ; les
+fractions fausses restent écrites pour le professeur.
+Banc « 11 tricies » : deux fractions ratées posées avant la vérification, la
+question reste parfaite (3 points) ; la seconde, une case fausse et dix vides,
+n'a aucune partie ; `driParties` garde résolution et A quand seule l'ordonnée
+est fausse. Sabotages : la fraction recomptée, le point par question parfaite
+rendu — chacun rougit.
+
+**Les notes déjà enregistrées se recalculent** (Turquet : « oui recalcule les
+notes déjà enregistrées au 11.16 ») : `supabase/corriger-notes-11-16.sql`, à
+coller dans l'éditeur SQL après la mise en ligne. Une question parfaite vaut
+ses trois parties ; une question rangée dans `misses` garde « donne » et
+« bon » case par case, rejugés comme `driJuste` (chaîne « … = … » maillon par
+maillon, terme en x avec son signe quand la correction l'écrit, « + » du
+nombre qui change de côté, case vide devant x = 1) par un petit lecteur
+d'expressions affines en PL/pgSQL — liste blanche de caractères, nombres en
+`numeric`, la valeur en x = 0, 1, 2. Une question rangée pour sa seule
+fraction reçoit ses trois parties. Les lignes écrites depuis la v849 portent
+`details.bareme = 'parties'` (`finishTest`, `enregistrerNotePartielle` :
+`test.bareme`) et ne sont pas reprises. Banc `npm run test:base`, 6 bis : le
+cas signalé (0 → 5 / 6), une copie de la v839, une case piégée qui ne
+s'exécute pas, les lignes laissées et dites, aucune baisse, le rejeu deux
+fois dans la même session, le retour arrière. Sabotages : la case vide devant
+x, le garde du nouveau barème, le signe du terme en x, le `drop table` du
+rejeu, le poids d'une question parfaite — chacun rougit (le garde et le signe
+ne rougissaient pas d'abord : le banc a reçu la copie et le rejeu qui les
+rendent atteignables).
+
 ## {intersection-calcul} — le point d'intersection par le calcul, rédigé dans un seul champ, et sa photo (11.17, Seconde v842, décembre 2026)
 
 **La demande** (Turquet, décembre 2026) : « faire un exercice 11.17 sans tracer
@@ -501,6 +548,36 @@ dans la feuille (proposées en remplacement si elle est remplie), sans
 remarque affichée ; l'élève vérifie lui-même. Le prompt PHOTO_SYS de la
 fonction se dit « de Terminale » : seule la transcription sert ici, il n'a pas
 été touché.
+
+**Le barème par parties** (Turquet, 15 décembre 2026 : « fais aussi le barème
+par parties au 11.17 ») : `DFI_PARTIES` = 2 — l'ABSCISSE (une ligne atteint
+x = x₀, ou A, sans ligne fausse jusque-là), puis l'ORDONNÉE (y₀ atteint, sans
+ligne fausse après celle de x₀ ; sans x₀, toute ligne fausse est de la
+première partie). `dfiParties`, `test.dfiParfaits` pour « Exercices
+parfaits », `details.bareme`. Banc « 11 untricies » : la rédaction juste 2,
+la ligne au signe faux 0 / 2, la rédaction sans ordonnée 1 / 2 ; sabotage (le
+point par rédaction parfaite rendu) : rouge.
+
+**Les notes déjà enregistrées se recalculent** (Turquet, le même jour : « oui
+recalcule aussi les notes du 11.17 ») : `supabase/corriger-notes-11-17.sql`.
+Une rédaction rangée (`misses[].donne`, les lignes passées par `dfiPlain`,
+séparées par « | ») ne se rejuge qu'avec le juge : le fichier COPIE `driLin`
+(une lecture récursive, caractère par caractère — rien de ce que l'élève a
+écrit n'est exécuté), `dfiJugeLigne` et `dfiParties` en PL/pgSQL. Une copie
+dérive en silence ; elle est donc tenue par une CONFRONTATION : le banc de la
+base (section « 6 ter ») tire de `secondes.html` les fonctions mêmes du juge,
+tire 6 840 rédactions (justes, au signe faux, inversées, en fractions
+« (3)/(2)x » ou « 1,5x », abîmées d'un caractère, piégées) et exige, ligne par
+ligne et partie par partie, le même verdict. Elle a d'abord rougi sur des
+questions que la page ne pose jamais (A au tiers : le point rangé, au
+millième, ne s'accorde plus — le fichier compte alors la question illisible) :
+le tirage suit désormais celui de `driGen`. Sabotages, chacun rouge : la règle
+« 1x = … » de la ligne qui atteint x₀, le refus de x × x, la règle de
+l'ordonnée (toute ligne fausse au lieu de celles d'après x₀). Un quatrième
+(« ligne fausse jusqu'à x₀ incluse » ramené à « avant x₀ ») est resté vert, et
+à juste titre : une ligne qui atteint x₀ est toujours juste, les deux règles
+ne diffèrent sur aucune copie. Le juge n'a pas changé depuis la création du
+11.17 (v841) : la copie vaut pour toutes les lignes en base.
 
 **Exécuté.** Banc navigateur « 11 untricies » : une ligne et Entrée (la ligne
 suivante s'ouvre, le curseur dedans), une transcription de photo recopiée
