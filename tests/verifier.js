@@ -32011,6 +32011,161 @@ function bulleErreur(w, apres){
         r.ok && place !== '' && place.indexOf('CORRIGE-SECRET-400') < 0 && place.indexOf('VOISINE-700') < 0 && place.indexOf('OPTION-A') < 0,
         souci || 'place décrite : « ' + place.slice(0,320) + ' »');
     }
+    pasAPas(w, apres);
+  });
+}
+
+/* ---------- Le PAS À PAS de la bulle (soutien) ----------------------------
+   Demande de Turquet (décembre 2026) : en soutien, une case fausse propose
+   aussi un « pas à pas » — une fenêtre qui explique une méthode plus
+   détaillée pour trouver le résultat de la case ; pour −x + 2x, « − … x + 2x »
+   puis les étapes « même signe / signes différents ». Le bouton est dans la
+   bulle, donc sur TOUTE case rouge des trois niveaux, sans rien déclarer.
+   Les bords tenus ici :
+   — le bouton est offert dans la bulle, et son clic ouvre la fenêtre HORS de
+     l'écran de l'exercice (ses cases ne comptent nulle part) ;
+   — sans méthode propre à la case, la méthode part au modèle par la voie du
+     Conseil, avec la saisie, la demande « PAS À PAS » et l'ordre de ne
+     JAMAIS écrire le résultat de la case ;
+   — la méthode de RÉDUCTION se fait étape par étape : une seule étape montrée
+     à la fois, une étape fausse rougit et ne montre pas la suivante, et la
+     conclusion n'est écrite que quand l'élève a trouvé le résultat lui-même ;
+     le 1 caché (− … x + 2x), deux nombres sans x, deux opposés (somme nulle,
+     sans signe du plus fort) ;
+   — en Seconde, les cases qui réduisent deux termes reçoivent cette méthode :
+     le 7.5 (les termes de l'énoncé), le 7.10 (les termes développés LUS dans
+     les cases de l'élève, et seulement quand elles sont justes). */
+function pasAPas(w, apres){
+  const present = evaluer(w, "typeof papOuvrir==='function' && typeof papReduire==='function' && typeof papContexte==='function'");
+  if(!present.ok || !present.valeur){
+    verifier('le pas à pas de la bulle est posé dans ce fichier', false, 'papOuvrir, papReduire ou papContexte introuvable');
+    return moyennesDevoirs(w, apres);
+  }
+  evalPromis(w, `(async function(){
+    const bilan={};
+    const attendre=async()=>{ await Promise.resolve(); await Promise.resolve(); };
+    const ecran=document.querySelector('.screen.on')||document.querySelector('.screen');
+    const avaitOn=ecran.classList.contains('on'); ecran.classList.add('on');
+    const hote=document.createElement('div'); ecran.appendChild(hote);
+    const boite=document.createElement('input'); boite.type='text'; boite.id='pap-essai-case'; hote.appendChild(boite);
+    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind, qsAvant=test.questions, idxAvant=test.idx;
+    const eleveAvant=currentEleve; if(!currentEleve) currentEleve={id:'essai-pap'};
+    const invokeAvant=sb.functions.invoke; let envoye=null;
+    sb.functions.invoke=function(nom, opts){
+      envoye={ nom:nom, body:(opts && opts.body) || {} };
+      return Promise.resolve({ data:{ feedback:'essai de pas a pas' }, error:null });
+    };
+    try{
+      currentMode='soutien'; test.locked=false; test.kind='__pap-essai';
+      boite.value='7'; boite.classList.add('bad');
+      bexpMontrer(boite);
+      const b=document.getElementById('bexpBulle');
+      const pap=b && b.querySelector('[data-bexp-pap]');
+      bilan.bouton=!!pap && !pap.hidden && !b.hidden;
+      if(pap) pap.click();
+      await attendre(); await attendre(); await attendre();
+      const f=document.getElementById('papFen');
+      bilan.ouverte=!!f && !f.hidden;
+      bilan.horsEcran=!!f && !f.closest('.screen');
+      bilan.action=envoye && envoye.body.action;
+      const ctx=String((envoye && envoye.body.contexte) || '');
+      bilan.saisie=ctx.indexOf('\\u00ab 7 \\u00bb')>=0;
+      bilan.demande=ctx.indexOf('PAS \\u00c0 PAS')>=0;
+      bilan.secret=ctx.indexOf('N\\'\\u00e9cris JAMAIS le r\\u00e9sultat de cette case')>=0;
+      bilan.reponse=!!f && f.textContent.indexOf('essai de pas a pas')>=0;
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape', bubbles:true}));
+      bilan.echap=!!f && f.hidden;
+      bexpMasquer();
+
+      /* le moteur de la réduction, sur des termes posés à la main */
+      const jouer=function(termes, pas){
+        const corps=document.createElement('div'); hote.appendChild(corps);
+        papReduire(corps, termes);
+        const vues=function(){ return Array.prototype.filter.call(corps.querySelectorAll('[data-pap-et]'), function(p){ return !p.hidden; }).length; };
+        const r={ ids:Array.prototype.map.call(corps.querySelectorAll('[id^="pap-"]'), function(e){ return e.id; }).join(','),
+                  total:corps.querySelectorAll('[data-pap-et]').length, debut:vues(), traces:[] };
+        pas.forEach(function(p){
+          const el=document.getElementById(p[0]);
+          if(!el){ r.traces.push(p[0]+':absent'); return; }
+          el.value=p[1]; el.dispatchEvent(new Event('change',{bubbles:true}));
+          r.traces.push(p[0]+'='+p[1]+':'+(el.classList.contains('ok')?'ok':el.classList.contains('bad')?'bad':'-')+':'+vues());
+        });
+        const der=corps.querySelectorAll('[data-pap-et]');
+        r.fin=der.length ? (der[der.length-1].hidden ? '' : der[der.length-1].textContent) : '';
+        r.fb=(corps.querySelector('[data-pap-fb]')||{}).textContent||'';
+        corps.remove();
+        return r;
+      };
+      bilan.cache=jouer([{c:-1,d:1},{c:2,d:1}], [['pap-c0','2'],['pap-c0','1'],['pap-s','meme'],['pap-s','diff'],['pap-o','sub'],['pap-k','1'],['pap-g','+']]);
+      bilan.cacheFin=jouer([{c:-1,d:1},{c:2,d:1}], [['pap-c0','1'],['pap-s','diff'],['pap-o','sub'],['pap-k','1'],['pap-g','+'],['pap-r','+1']]);
+      bilan.nombres=jouer([{c:3,d:0},{c:-5,d:0}], [['pap-s','diff'],['pap-o','sub'],['pap-k','2'],['pap-g','-'],['pap-r','-2']]);
+      bilan.opposes=jouer([{c:-2,d:2},{c:2,d:2}], [['pap-s','diff'],['pap-o','sub'],['pap-k','0'],['pap-r','0']]);
+
+      /* en Seconde : les cases qui réduisent deux termes */
+      if(typeof papFournir==='function' && typeof redLignes==='function' && typeof dvdBuildQuestions==='function'){
+        bilan.seconde=true;
+        test.kind='red'; test.questions=[{a:4, b:5, ordre:[0,1,2,3,4,5,6,7,8,9]}]; test.idx=0;
+        const c5=document.createElement('input'); c5.id='red-r-5'; hote.appendChild(c5);
+        const c1=document.createElement('input'); c1.id='red-r-1'; hote.appendChild(c1);
+        bilan.red5=JSON.stringify(papFournir(c5));
+        bilan.red1=JSON.stringify(papFournir(c1));
+        c5.remove(); c1.remove();
+        const q=dvdBuildQuestions()[0], L=dvdLignes(q);
+        test.kind='dvd'; test.questions=[q]; test.idx=0;
+        const ts=L.prods.map(function(p){ const t=document.createElement('input'); t.id='dvd-t-'+p.i; t.value=p.bonT; t.className='ok'; hote.appendChild(t); return t; });
+        const r1=document.createElement('input'); r1.id='dvd-r-1'; r1.value='999x'; hote.appendChild(r1);
+        const m=papFournir(r1);
+        bilan.dvdAttendu=JSON.stringify([L.prods[1].res, L.prods[2].res].map(function(t){ return {c:t.c,d:t.d}; }));
+        bilan.dvd=JSON.stringify(m && m.termes);
+        ts[2].className='bad';
+        bilan.dvdAmont=JSON.stringify(papFournir(r1));
+        ts.forEach(function(t){ t.remove(); }); r1.remove();
+      }
+    } finally {
+      sb.functions.invoke=invokeAvant;
+      currentEleve=eleveAvant;
+      currentMode=modeAvant; test.locked=verrouAvant; test.kind=kindAvant; test.questions=qsAvant; test.idx=idxAvant;
+      try{ papFermer(); bexpMasquer(); }catch(e){}
+      hote.remove(); if(!avaitOn) ecran.classList.remove('on');
+    }
+    return bilan;
+  })()`, r => {
+    const b = r.ok ? (r.valeur || {}) : {};
+    const souci = r.ok ? '' : 'erreur JavaScript : ' + r.erreur;
+    verifier('la bulle d’une case fausse offre « Pas à pas », et son clic ouvre la fenêtre hors de l’écran de l’exercice',
+      r.ok && b.bouton === true && b.ouverte === true && b.horsEcran === true,
+      souci || 'bouton : ' + b.bouton + ', fenêtre ouverte : ' + b.ouverte + ', hors de l’écran : ' + b.horsEcran);
+    verifier('sans méthode propre à la case, la méthode part au modèle par le Conseil, avec la saisie et la demande « pas à pas »',
+      r.ok && b.action === 'conseil' && b.saisie === true && b.demande === true && b.reponse === true,
+      souci || 'action : ' + b.action + ', saisie : ' + b.saisie + ', demande : ' + b.demande + ', réponse affichée : ' + b.reponse);
+    verifier('la demande interdit d’écrire le résultat de la case',
+      r.ok && b.secret === true, souci || 'la clause « N’écris JAMAIS le résultat de cette case » ne part plus');
+    verifier('Échap ferme la fenêtre du pas à pas', r.ok && b.echap === true, souci || 'la fenêtre reste ouverte');
+    const c = b.cache || {}, cf = b.cacheFin || {}, n = b.nombres || {}, o = b.opposes || {};
+    const tr = t => (t || []).join(' | ');
+    verifier('−x + 2x : le 1 caché d’abord (− … x + 2x), puis les étapes de la règle des signes, une à la fois',
+      r.ok && c.ids === 'pap-c0,pap-s,pap-o,pap-k,pap-g,pap-r' && c.debut === 1
+        && tr(c.traces) === 'pap-c0=2:bad:1 | pap-c0=1:ok:2 | pap-s=meme:bad:2 | pap-s=diff:ok:3 | pap-o=sub:ok:4 | pap-k=1:ok:5 | pap-g=+:ok:6',
+      souci || 'cases : ' + c.ids + ', au départ : ' + c.debut + ' étape(s) montrée(s), parcours : ' + tr(c.traces));
+    verifier('la conclusion n’est écrite que quand l’élève a trouvé le résultat lui-même',
+      r.ok && c.fin === '' && /Donc −x \+ 2x = 1x, qui s’écrit x/.test(cf.fin || ''),
+      souci || 'avant le résultat : « ' + c.fin + ' », après : « ' + cf.fin + ' »');
+    verifier('deux nombres sans x : pas de nombre caché, le signe du plus fort, 3 + (−5) = −2',
+      r.ok && n.ids === 'pap-s,pap-o,pap-k,pap-g,pap-r' && /Donc 3 − 5 = −2/.test(n.fin || ''),
+      souci || 'cases : ' + n.ids + ', parcours : ' + tr(n.traces) + ', fin : « ' + n.fin + ' »');
+    verifier('deux opposés : la somme est nulle, sans « signe du plus fort »',
+      r.ok && o.ids === 'pap-s,pap-o,pap-k,pap-r' && /= 0\./.test(o.fin || ''),
+      souci || 'cases : ' + o.ids + ', parcours : ' + tr(o.traces) + ', fin : « ' + o.fin + ' »');
+    if(!b.seconde){
+      ignorer('les cases de réduction de la Seconde reçoivent la méthode étape par étape', 'ce niveau n’a pas les exercices de réduction (7.5, 7.10)');
+    } else {
+      verifier('7.5 : la ligne qui se réduit reçoit ses deux termes, celle qui ne se réduit pas, le modèle',
+        b.red5 === '{"termes":[{"c":-4,"d":1},{"c":5,"d":1}]}' && b.red1 === 'null',
+        'ligne −4x + 5x : ' + b.red5 + ', ligne 4x + 5 : ' + b.red1);
+      verifier('7.10 : la forme réduite reçoit les deux termes en x que l’élève a développés — rien si l’un d’eux est faux',
+        b.dvd === b.dvdAttendu && b.dvdAmont === 'null',
+        'attendu ' + b.dvdAttendu + ', reçu ' + b.dvd + ' ; un terme développé faux : ' + b.dvdAmont);
+    }
     moyennesDevoirs(w, apres);
   });
 }
