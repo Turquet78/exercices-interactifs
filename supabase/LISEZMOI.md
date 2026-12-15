@@ -1076,6 +1076,44 @@ l'onglet du professeur, le bucket absent. **La migration elle-même ne se joue
 dans aucun banc** (schéma `storage`) : le premier dépôt réel est à faire à la
 main, avec un compte d'élève, puis à relire dans l'onglet du professeur.
 
+## 3 quaterdecies. La copie d'un devoir maison sur papier, rangée en ligne (1 min)
+
+Collez **`migrations/014_copies_papier.sql`** dans l'éditeur SQL et
+exécutez-le. **Collez le fichier ENTIER.** Le dernier tableau affiché doit dire
+« Migration 014 en place : bucket « copies_papier » privé, 6 politiques ».
+
+Demande de Turquet (décembre 2026) : « quand on revient sur un devoir maison
+papier, peut-on retrouver les photos et les documents produits avec ? » — sur
+n'importe quel appareil, et le professeur avec. Les photos de la copie, sa
+dernière relecture (le document relu compris) et les notes proposées partent
+dans le dossier de l'élève ; il les retrouve sur un autre appareil, et le
+professeur les voit sous l'énoncé de l'exercice, depuis la ligne « DM sur
+papier » des signalements.
+
+**À jouer AVANT la mise en ligne.** Sans elle, la copie reste sur l'appareil
+de l'élève, comme avant : rien ne casse, mais elle ne se retrouve pas ailleurs
+et le professeur lit « Aucune copie déposée en ligne pour cet exercice ».
+
+### Ce qu'elle pose
+
+- un bucket **« copies_papier », privé**, 5 Mo par fichier, JPEG, PNG et JSON
+  seulement ;
+- quatre politiques pour l'élève (dépôt, lecture, remplacement, suppression),
+  **dans son dossier** — le premier segment du chemin est son identifiant de la
+  table `eleves` (Terminale), dont le compte doit être celui qui écrit ; le
+  remplacement sert à `etat.json`, réécrit à chaque relecture ;
+- deux pour le professeur (`est_prof()`) : lecture et suppression partout.
+
+### Ce que le banc voit
+
+`npm run test:navigateur` (section « 6 sexies ter ter ») joue le geste sur le
+double de Supabase : les pages et `etat.json` déposés dans le dossier de
+l'élève, une page retirée effacée en ligne, la copie retrouvée sur un autre
+appareil, la vue du professeur. **La migration elle-même ne se joue dans aucun
+banc** (schéma `storage`) : le premier essai réel est à faire à la main —
+déposer une copie sur un appareil, la retrouver sur un autre, puis l'ouvrir
+depuis les signalements du professeur.
+
 ---
 
 ## 4. Vous déclarer professeur (1 min)

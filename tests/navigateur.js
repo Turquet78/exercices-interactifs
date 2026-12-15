@@ -4242,6 +4242,51 @@ if(require.main === module) (async () => {
         JSON.stringify(retour));
       const sigFin = await sigs();
       verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
+      /* LA COPIE RANGÉE AUSSI EN LIGNE (migration 014, décembre 2026 : « quand
+         on revient sur un devoir maison papier, peut-on retrouver les photos et
+         les documents produits avec ? ») : chaque page et etat.json partent
+         dans le dossier de l'élève (bucket copies_papier, premier segment =
+         son identifiant), une page retirée s'y efface ; sur un AUTRE appareil
+         (la copie de l'appareil vidée), la copie revient d'en ligne ; et le
+         professeur la voit depuis la ligne de l'exercice. */
+      const nuage = await s.page.evaluate(async () => {
+        await new Promise(z => setTimeout(z, 1500));
+        const F = (window.__faux.fichiers || {}).copies_papier || {};
+        const noms = Object.keys(F);
+        const e = noms.find(n => /\/_tout\/etat\.json$/.test(n));
+        const r = { noms, dossier: e ? e.replace(/\/etat\.json$/, '') : '', eleve: String(currentEleve.id), etat: null };
+        if(e && F[e].blob) r.etat = JSON.parse(await F[e].blob.text());
+        r.jpg = noms.filter(n => r.dossier && n.indexOf(r.dossier + '/') === 0 && /\.jpg$/.test(n)).length;
+        /* un autre appareil : la copie de cet appareil n'existe plus */
+        const db = await dmcpIdb(); if(db) db.close(); dmcpIdbP = null;
+        await new Promise(ok => { const q = indexedDB.deleteDatabase('copies-papier'); q.onsuccess = q.onerror = q.onblocked = () => ok(); });
+        dmeRetour(); await dmtOuvrir('dm-tout');
+        const t0 = Date.now(); while(Date.now() - t0 < 8000 && !document.querySelector('#dmcpVignettes .dmcp-vig')) await new Promise(z => setTimeout(z, 100));
+        r.revenues = document.querySelectorAll('#dmcpVignettes .dmcp-vig').length;
+        r.img = !!document.querySelector('#dmcpVignettes img[src^="data:image/"]');
+        r.message = (document.getElementById('dmcpNuage') || {}).textContent || '';
+        r.hist = (document.getElementById('dmcpHist') || {}).textContent || '';
+        dmeRetour();
+        /* le professeur, depuis la ligne de l'exercice */
+        const hote = document.createElement('div'); document.body.appendChild(hote);
+        const seg = r.dossier.split('/');
+        r.prof = await dmcpProfCopie({ eleve_id: currentEleve.id, prenom: 'Léa', exercice: 'exercice-sans-copie', contexte: { dm: seg[1] } }, hote);
+        r.profTitre = (hote.querySelector('h4') || {}).textContent || '';
+        r.profPages = hote.querySelectorAll('.dmcp-vig img').length;
+        r.profHist = (hote.querySelector('.dmcp-hist') || {}).textContent || '';
+        hote.remove();
+        return r;
+      });
+      verifier('la copie part en ligne dans le dossier de l\'élève (bucket copies_papier) : ses pages en JPEG et etat.json (pages, relecture, notes), une page retirée effacée aussi en ligne',
+        nuage.dossier.split('/')[0] === nuage.eleve && /\/_tout$/.test(nuage.dossier) && nuage.etat && nuage.etat.pages.length === 1 && nuage.jpg === 1
+          && Array.isArray(nuage.etat.notes) && nuage.etat.notes.length >= 1 && nuage.etat.res && nuage.etat.res.d,
+        JSON.stringify({ ...nuage, etat: nuage.etat ? { pages: nuage.etat.pages.length, notes: nuage.etat.notes, res: !!nuage.etat.res } : null }));
+      verifier('sur un autre appareil (la copie de l\'appareil vidée), l\'élève retrouve sa copie en ligne : ses pages et l\'historique des notes',
+        nuage.revenues === 1 && nuage.img && /retrouvée en ligne/.test(nuage.message) && /\b15 \/ 20/.test(nuage.hist),
+        JSON.stringify({ revenues: nuage.revenues, img: nuage.img, message: nuage.message, hist: nuage.hist }));
+      verifier('le professeur voit la copie depuis la ligne de l\'exercice (celle du devoir entier) : les pages et les notes proposées',
+        nuage.prof === true && /devoir entier/.test(nuage.profTitre) && /Léa/.test(nuage.profTitre) && nuage.profPages === 1 && /15 \/ 20/.test(nuage.profHist),
+        JSON.stringify({ prof: nuage.prof, titre: nuage.profTitre, pages: nuage.profPages, hist: nuage.profHist }));
       /* LE DOCUMENT À CORRIGER, EN WORD AVEC L'ÉDITEUR D'ÉQUATIONS (Turquet,
          décembre 2026 : « que l'élève puisse corriger les erreurs ; qu'il
          puisse déposer son fichier corrigé pour être réévalué », puis

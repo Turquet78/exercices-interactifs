@@ -622,3 +622,43 @@ case vide se peint en bleu au lieu de recevoir la correction verte. La règle
 vaut pour tout exercice nouveau (`docs/journal/11-aides-et-interface.md`).
 Banc « 11 tricies » : vide pour 1, « − » pour −1, « + » pour 1 justes ; vide
 pour 2 et « − » pour −2 faux.
+
+## {coefficient-directeur-dessin} — le 9.16 de la Première porté : lire une droite sur le dessin, trois QCM (11.18, Seconde v847, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « mettre le 9.16 de première en
+seconde ». Ajouté EN DERNIER au thème 11 : rien ne se renumérote.
+
+**Copie, pas lien** (comme les 11.3 à 11.10). En Première, le 9.16 est une
+partie du moteur `qcd` du 9.12 (`QCD_PARTIE_ID`) ; seule la partie « dessin »
+est venue — les bulles (9.14) et le QCM sans dessin (9.15) non : `genQcd(j)`
+ne tire que des questions `t:'g'`, `qcdGroupes` ne rend que les trois QCM,
+`startQcd()` n'a plus d'identité à lire. Huit questions par défaut
+(`dmNbQuestions`), comme en Première ; même dessin, même tirage, mêmes
+leurres, même explication. Les styles des bulles ne sont pas copiés.
+Chronique du tirage et du juge : `docs/journal/30-premiere-fonctions-affines.md`
+(9.12, puis 9.14 à 9.16).
+
+**Ce qui change en Seconde.**
+- La fin passe par `finishQcd()` (`noteFin`, `details.test` =
+  {coefficient-directeur-dessin}), comme `finishAfd` du 11.9 : la Première
+  appelle `finishTest`.
+- « Vérifier » porte le bouton d'aide (`sfBoutonsAide()`), comme au 11.9.
+- Le « 💡 Indice » vient du bloc `#indice-affines` de la Première, réduit à
+  ce moteur : `qcdIndice`, sa zone posée par `renderQcd` en tête de
+  `#qcdHost`, cachée au verrou. Même geste : le premier groupe de cartes sans
+  la bonne réponse s'entoure d'ambre, un second clic sans rien changer donne
+  « Indice 2 » ; l'indice ne juge rien. Le bloc entier n'est pas porté : les
+  11.3 à 11.10 n'ont toujours pas d'indice.
+- Le rappel `RAP_QCD` perd son ④ (deux points, sans objet ici) ; son piège
+  devient celui du dessin (2 au lieu de 1/2, le signe d'une droite qui
+  descend). Le contexte envoyé au modèle (`ctxQcd`) dit « Seconde ».
+- `tests/profils.js` apprend son kind (`'coefficient-directeur-dessin':'qcd'`)
+  pour le contrôle des rappels : sans cette ligne, « le contrôle ne connaît pas
+  son kind » — et la PR touche alors les trois niveaux (`outils/perimetre.js`).
+
+**Exécuté.** Banc des notes restreint au 11.18 (10 contrôles verts), banc de
+la pause restreint aux 11.18 et 11.9 (11 verts) ; l'écran ouvert dans
+Chromium à 1 280 et 390 px : numéro 11.18, huit questions, indice 1 puis 2,
+« Cette réponse est à revoir » sur une équation fausse, vérification en
+entraînement (justes bleues, fausse rouge, correction verte), zone d'indice
+cachée après « Vérifier », aucune erreur JavaScript.

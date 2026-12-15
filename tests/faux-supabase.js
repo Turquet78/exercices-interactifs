@@ -418,7 +418,7 @@ window.supabase = {
               if(!F.refusMuet && B()[chemin] && !(opts && opts.upsert))
                 return Promise.resolve({ data:null, error:{ message:'The resource already exists' } });
               if(F.refusMuet) return Promise.resolve({ data:null, error:{ message:'new row violates row-level security policy' } });
-              B()[chemin] = { taille: (f && f.size) || 0, type: (opts && opts.contentType) || '' };
+              B()[chemin] = { taille: (f && f.size) || 0, type: (opts && opts.contentType) || '', blob: (typeof Blob !== 'undefined' && f instanceof Blob) ? f : undefined };
               return Promise.resolve({ data:{ path: chemin }, error:null });
             },
             remove(chemins){
