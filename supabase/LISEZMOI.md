@@ -648,13 +648,27 @@ parties de son calcul (résolution, ordonnée, coordonnées de A) ; la
 construction des droites, fraction comprise, ne compte plus.
 **Une fois la v847 en ligne**, collez **`corriger-notes-11-16.sql`** dans
 l'éditeur SQL et exécutez-le. Il rejuge chaque copie rangée en base case par
-case, comme la page aujourd'hui, et ne baisse aucune note. Le 11.17, rédigé
-librement, n'est pas recalculé. Le tableau affiché à la
+case, comme la page aujourd'hui, et ne baisse aucune note. Le 11.17 a son
+propre fichier (section suivante). Le tableau affiché à la
 fin donne, élève par élève, l'ancienne et la nouvelle note — et ce qui est
 laissé, avec la raison (note provisoire, brouillon de pause, déjà recalculée).
 Le relancer ne reprend rien. L'ancienne note est gardée dans la ligne
 (`details.correction_parties`) ; le retour arrière est écrit en tête du
 fichier. Banc : `npm run test:base`, section 6 bis.
+
+## 3 octies ter. Recalculer les notes du 11.17 (une seule fois, après la Seconde v847)
+
+Le 11.17 ({intersection-calcul}) notait un point par rédaction PARFAITE, sur
+trois questions : une ligne fausse donnait 0 à toute la question. Depuis la
+v847, chaque question vaut deux parties : l'abscisse de A, puis son ordonnée.
+**Une fois la v847 en ligne**, collez **`corriger-notes-11-17.sql`** dans
+l'éditeur SQL et exécutez-le (l'ordre avec celui du 11.16 est indifférent). Il
+rejuge chaque rédaction rangée, ligne par ligne, avec une copie fidèle du juge
+de la page — le banc la confronte au juge de la page sur près de
+7 000 rédactions tirées. Il ne baisse aucune note, il laisse ce qu'il ne sait
+pas relire en le disant, et le relancer ne reprend rien. Même retour arrière
+qu'au 11.16 (écrit en tête du fichier, limité au 11.17). Banc :
+`npm run test:base`, section 6 ter.
 
 ## 3 nonies. La connexion sans la liste des prénoms (1 min)
 

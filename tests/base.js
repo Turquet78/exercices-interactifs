@@ -1508,6 +1508,172 @@ bilan('le retour arrière du fichier rend exactement l\'état d\'avant', driEtat
 psql('postgres', ['-c', 'drop database if exists dri']);
 
 /* ---------------------------------------------------------------------------
+   6 ter. Recalculer les notes du 11.17 au barème par parties
+   -------------------------------------------------------------------------
+   Turquet (15 décembre 2026) : « oui recalcule aussi les notes du 11.17 ». La
+   rédaction libre ne se rejuge qu'avec le juge de la page : le fichier en est
+   une COPIE (driLin, dfiJugeLigne, dfiParties). Ce banc la confronte au juge
+   de la page lui-même, tiré de secondes.html, sur des centaines de lignes et
+   de rédactions tirées — justes, fautives, illisibles, piégées : un seul
+   verdict qui diffère le fait rougir. Puis les mêmes bords qu'au 11.16. */
+console.log('\n6 ter. RECALCULER LES NOTES DU 11.17 AU BARÈME PAR PARTIES');
+const DFI_SQL = path.join(RACINE, 'supabase/corriger-notes-11-17.sql');
+const DFI_JUGE = (function(){
+  const src = fs.readFileSync(path.join(RACINE, 'secondes.html'), 'utf8');
+  const fonction = function(nom){
+    const i = src.indexOf('function ' + nom + '(');
+    if(i < 0) throw new Error('fonction absente de la page : ' + nom);
+    /* la fonction finit à la première « } » qui en fait un tout qui se lit (une
+       accolade d'expression régulière ne trompe pas ce compte-là) */
+    for(let k = src.indexOf('}', i); k >= 0; k = src.indexOf('}', k + 1)){
+      try{ new Function(src.slice(i, k + 1)); return src.slice(i, k + 1); }catch(e){}
+    }
+    throw new Error('fonction illisible : ' + nom);
+  };
+  const noms = ['driA', 'driR', 'driInter', 'driLin', 'driExprT', 'eqxNb', 'dfiPlain', 'dfiNombre', 'dfiFx', 'dfiJugeLigne', 'dfiParties'];
+  return new Function('window', noms.map(fonction).join('\n') + '\nconst driNb=eqxNb;\nreturn {' + noms.join(',') + '};')({});
+})();
+/* le tirage : un générateur à graine, pour qu'un écart se rejoue à l'identique */
+let dfiGraine = 20261215;
+const dfiAl = function(){ dfiGraine = (dfiGraine * 1103515245 + 12345) % 2147483648; return dfiGraine / 2147483648; };
+const dfiPick = t => t[Math.floor(dfiAl() * t.length)];
+const dfiQuestions = [];
+while(dfiQuestions.length < 60){
+  const p = () => dfiPick([{L:1,h:1},{L:1,h:2},{L:1,h:3},{L:1,h:-1},{L:1,h:-2},{L:1,h:-3},{L:2,h:1},{L:2,h:-1},{L:2,h:3},{L:2,h:-3}]);
+  const d1 = Object.assign(p(), {b:dfiPick([-4,-3,-2,-1,1,2,3,4])}), d2 = Object.assign(p(), {b:dfiPick([-4,-3,-2,-1,1,2,3,4])});
+  if(d1.h / d1.L === d2.h / d2.L) continue;
+  /* comme driGen : A a des coordonnées entières ou à « ,5 » (le point rangé, « bon », s'écrit au millième) */
+  const A = DFI_JUGE.driInter({d:[d1, d2]}), demi = v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9;
+  if(!demi(A.x) || !demi(A.y)) continue;
+  dfiQuestions.push({d:[d1, d2]});
+}
+const dfiNbT = v => { const r = Math.round(v * 1000) / 1000; return dfiPick([String(r), String(r).replace('.', ',')]); };
+const dfiPar = v => v < 0 ? '(' + dfiNbT(v) + ')' : dfiNbT(v);
+const dfiCoef = d => dfiPick(d.L === 1 ? [String(d.h), d.h + '*', (d.h === 1 ? '' : d.h === -1 ? '-' : String(d.h))]
+                                       : [d.h + '/2', '(' + d.h + ')/(2)', dfiNbT(d.h / 2), dfiNbT(d.h / 2) + '*']);
+const dfiExpr = d => dfiCoef(d) + 'x' + (d.b < 0 ? '-' : '+') + Math.abs(d.b);
+function dfiLignes(q){
+  const J = DFI_JUGE, A = J.driInter(q), a1 = J.driA(q.d[0]), a2 = J.driA(q.d[1]), c = a1 - a2, r = q.d[1].b - q.d[0].b;
+  const faux = v => v + dfiPick([1, -1, 0.5, -2]);
+  return [
+    'f(x)=g(x)', 'f(x)=' + dfiExpr(q.d[0]), 'g(x)=' + dfiExpr(q.d[1]), 'f(x)=' + dfiExpr(q.d[1]), 'g(x)=f(x)', 'f(x)=',
+    dfiExpr(q.d[0]) + '=' + dfiExpr(q.d[1]), dfiExpr(q.d[0]) + '=' + dfiExpr(q.d[0]),
+    dfiNbT(c) + 'x=' + dfiNbT(r), dfiNbT(c) + 'x=' + dfiNbT(-r), dfiNbT(c) + 'x' + (q.d[0].b < 0 ? '-' : '+') + Math.abs(q.d[0].b) + '=' + q.d[1].b,
+    'x=' + dfiNbT(A.x), dfiNbT(A.x) + '=x', 'x=' + dfiNbT(faux(A.x)), 'x=(' + r + ')/(' + c + ')=' + dfiNbT(A.x), '+x=' + dfiNbT(A.x), '1x=' + dfiNbT(A.x),
+    'x=' + r + '/' + c, '2x=' + dfiNbT(2 * A.x), 'x=' + dfiNbT(A.x) + '=' + dfiNbT(A.x),
+    'f(' + dfiNbT(A.x) + ')=' + dfiNbT(a1) + '*' + dfiPar(A.x) + (q.d[0].b < 0 ? '-' : '+') + Math.abs(q.d[0].b) + '=' + dfiNbT(A.y),
+    'g(' + dfiNbT(A.x) + ')=' + dfiNbT(A.y), 'f(' + dfiNbT(A.x) + ')=' + dfiNbT(faux(A.y)), 'f(' + dfiNbT(faux(A.x)) + ')=' + dfiNbT(A.y),
+    'f(' + dfiNbT(A.x) + ')=' + dfiExpr(q.d[0]) + '=' + dfiNbT(A.y), 'f(x)=' + dfiNbT(A.y), 'F(' + dfiNbT(A.x) + ')=' + dfiNbT(A.y),
+    'y=' + dfiNbT(A.y), 'Y=' + dfiNbT(faux(A.y)), 'y=',
+    'A(' + dfiNbT(A.x) + ';' + dfiNbT(A.y) + ')', '(' + dfiNbT(A.x) + ';' + dfiNbT(A.y) + ')', 'A(' + dfiNbT(A.y) + ';' + dfiNbT(A.x) + ')',
+    'A(' + dfiNbT(A.x) + ';' + dfiNbT(faux(A.y)) + ')', 'A(x;' + dfiNbT(A.y) + ')', 'a(' + A.x + ',' + A.y + ')',
+    'x*x=4', '2/0=x', 'x/x=1', '3..2=x', '.5x=1', '--x=' + dfiNbT(-A.x), '=3', '(2', 'abc', '2(x+1)=2x+2', '0x=0', 'x=x',
+    "1);drop table public.eleves_2nde;--", "x=1' or '1'='1", '−x=−' + dfiNbT(A.x), '2×x=' + dfiNbT(2 * A.x), '2·3=6', '2*3=5',
+  ];
+}
+/* une ligne abîmée : un caractère retiré, doublé ou remplacé */
+const dfiAbimer = s => { if(!s) return s; const i = Math.floor(dfiAl() * s.length), k = dfiAl();
+  return k < 0.33 ? s.slice(0, i) + s.slice(i + 1) : k < 0.66 ? s.slice(0, i) + s[i] + s.slice(i) : s.slice(0, i) + dfiPick(['-', '+', '(', ')', '1', 'x', '/', '=', ';']) + s.slice(i + 1); };
+const dfiCas = [];   /* [question, lignes] */
+dfiQuestions.forEach(function(q){
+  const pool = dfiLignes(q);
+  pool.forEach(l => dfiCas.push([q, [l]]));
+  pool.forEach(l => dfiCas.push([q, [dfiAbimer(l)]]));
+  for(let n = 0; n < 6; n++){ const L = []; const k = 1 + Math.floor(dfiAl() * 5);
+    for(let j = 0; j < k; j++) L.push(dfiAl() < 0.2 ? dfiAbimer(dfiPick(pool)) : dfiPick(pool)); dfiCas.push([q, L]); }
+});
+/* le verdict de la page, ligne passée par dfiPlain comme la page la range */
+const dfiPage = dfiCas.map(function(c){
+  const J = DFI_JUGE, L = c[1].map(J.dfiPlain).filter(s => String(s).trim());
+  const R = L.map(l => J.dfiJugeLigne(c[0], l));
+  const juge = {R:R, x:R.some(r => r.x), y:R.some(r => r.y)};
+  return {L:L, parties:J.dfiParties(juge).ok, lignes:R.map(r => r.etat + (r.x ? 'X' : '') + (r.y ? 'Y' : '')).join(',')};
+});
+const dfiQ = q => 'Point d’intersection de f(x) = ' + DFI_JUGE.driExprT(q.d[0]) + ' et g(x) = ' + DFI_JUGE.driExprT(q.d[1]) + ', par le calcul';
+const dfiBon = q => { const A = DFI_JUGE.driInter(q); return 'A(' + DFI_JUGE.eqxNb(A.x) + ' ; ' + DFI_JUGE.eqxNb(A.y) + ')'; };
+const lit = s => "'" + String(s).replace(/'/g, "''") + "'";
+monter('dfi');
+const dfiFonctions = fs.readFileSync(DFI_SQL, 'utf8').split('drop table if exists _dfi_lignes')[0];
+const dfiConfront = path.join(DOSSIER, 'dfi-confronter.sql');
+fs.writeFileSync(dfiConfront, dfiFonctions + "\nselect c.i || '|' || pg_temp.dfi_parties(c.q, c.donne, c.bon) || '|' || coalesce((select string_agg(l.etat"
+  + " || case when l.x then 'X' else '' end || case when l.y then 'Y' else '' end, ',' order by k)"
+  + " from unnest(string_to_array(c.donne, ' | ')) with ordinality as u(li, k), lateral pg_temp.dfi_ligne(u.li, c.d, c.ax, c.ay) l), '')\n from (values "
+  + dfiCas.map(function(c, i){ const q = c[0], A = DFI_JUGE.driInter(q), a = DFI_JUGE.driA;
+      return '(' + i + ',' + lit(dfiQ(q)) + ',' + lit(dfiPage[i].L.join(' | ')) + ',' + lit(dfiBon(q))
+        + ',array[' + [a(q.d[0]), q.d[0].b, a(q.d[1]), q.d[1].b].join(',') + ']::numeric[],' + A.x + '::numeric,' + A.y + '::numeric)'; }).join(',\n')
+  + ') as c(i, q, donne, bon, d, ax, ay) order by c.i;\n');
+const dfiSql = String(psql('dfi', ['-tA', '-f', dfiConfront])).trim().split('\n');
+const dfiEcarts = [];
+dfiCas.forEach(function(c, i){
+  const att = i + '|' + dfiPage[i].parties + '|' + (dfiPage[i].L.length ? dfiPage[i].lignes : '');
+  if(dfiSql[i] !== att) dfiEcarts.push(JSON.stringify(dfiPage[i].L) + ' — page ' + att + ', fichier ' + dfiSql[i]);
+});
+bilan('la copie du juge rend, ligne par ligne et partie par partie, le verdict de la page (' + dfiCas.length + ' rédactions tirées)',
+  dfiEcarts.length === 0 && dfiSql.length === dfiCas.length, dfiEcarts.slice(0, 5).join('\n     '));
+const dfiVariete = [0, 1, 2].map(n => dfiPage.filter(p => p.parties === n).length);
+bilan('les rédactions tirées couvrent 0, 1 et 2 parties (' + dfiVariete.join(' / ') + ')', dfiVariete.every(n => n >= 20));
+psql('dfi', ['-f', MIG]);
+psql('dfi', ['-f', MIG2]);
+psql('dfi', ['-c', "insert into public.eleves_2nde (id,prenom,cle) values ('" + D1 + "','Inès','d1'),('" + D2 + "','Noé','d2')"]);
+/* f(x) = 2x + 1, g(x) = −x + 4 : A(1 ; 3) */
+const QF = {d:[{L:1,h:2,b:1},{L:1,h:-1,b:4}]};
+const MQ = donne => ({q:dfiQ(QF), donne:donne, bon:'A(1 ; 3)'});
+const DFI = [
+  [1, D1, 0, 3, {test:'intersection-calcul', mode:'train', dm:'dm_8', note:0, misses:[
+     MQ('f(x)=g(x) | 2x+1=-x+4 | 3x=3 | x=1 | f(1)=2*1+1=4 | A(1;3)'),     /* ordonnée : f(1) mal calculé, mais A juste après → abscisse seule : 1 */
+     MQ('2x+1=-x+4 | 3x=3 | x=1 | y=3'),                                    /* les deux parties : 2 */
+     MQ('2x+1=-x+4 | x=5')]}],                                              /* 0 : 0 + 1 + 2 + 0 = 3 / 6 */
+  [2, D2, 2, 3, {test:'intersection-calcul', mode:'soutien', note:2, misses:[MQ('?')]}],   /* 2 × 2 + 0 = 4 / 6 */
+  [3, D2, 0, 3, {test:'intersection-calcul', mode:'train', note:0, misses:[
+     MQ("1);drop table public.eleves_2nde;-- | x=1"), MQ('x=1 | y=3'),
+     {q:'Point d’intersection de f(x) = 2x + 1 et g(x) = −x + 4, par le calcul', donne:'x=1 | y=3', bon:'A(2 ; 5)'}]}],   /* piégée → 0, x=1 y=3 → 2, bon ≠ A → illisible 0 : 2 / 6 */
+  /* --- laissées, et dites --- */
+  [5, D1, 0, 3, {test:'intersection-calcul', mode:'train', partiel:true, note:0}],
+  [6, D1, 0, 3, {test:'intersection-calcul', mode:'train', state:'paused'}],
+  [7, D2, 4, 6, {test:'intersection-calcul', mode:'train', bareme:'parties', note:4, misses:[MQ('x=1 | y=3'), MQ('x=1 | y=3')]}],   /* se relirait : seul le garde la retient */
+  [8, D2, 0, 3, {test:'intersection-calcul', mode:'train', note:0, misses:[MQ('x=1')]}],   /* 1 rangée ≠ 3 − 0 */
+  [9, D2, 0, 2, {test:'droites-intersection', mode:'train', note:0, misses:[MQ('x=1 | y=3'), MQ('x=1 | y=3')]}],   /* le 11.16 : pas de ce fichier */
+];
+const idDfi = r => '00000000-0000-4000-8000-0000000003' + String(r).padStart(2, '0');
+DFI.forEach(function(d){
+  psql('dfi', ['-c', "insert into public.resultats_2nde (id,eleve_id,score,total,percent,duration_sec,details) values ('"
+    + idDfi(d[0]) + "','" + d[1] + "'," + d[2] + ',' + d[3] + ',' + Math.round(100 * d[2] / d[3]) + ",30,'"
+    + JSON.stringify(d[4]).replace(/'/g, "''") + "'::jsonb)"]);
+});
+const dfiEtat = () => String(psql('dfi', ['-tAc',
+  "select string_agg(right(id::text,2) || '=' || score || '/' || total || '/' || percent || '/' || coalesce(details->>'note','-'), ' ' order by id)"
+  + " from public.resultats_2nde"])).trim();
+const dfiLigne = r => String(psql('dfi', ['-tAc', "select score || '/' || total || '/' || percent || '/' || coalesce(details->>'note','-')"
+  + " from public.resultats_2nde where id='" + idDfi(r) + "'"])).trim();
+const dfiAvant = dfiEtat();
+const dfiRapport = psql('dfi', ['-f', DFI_SQL]);
+bilan('une ligne fausse ne coûte plus que sa partie : 0 / 10 devient 3 / 6 (5 / 10)', dfiLigne(1) === '3/6/50/3', dfiLigne(1));
+bilan('une rédaction parfaite vaut ses deux parties, une rédaction vide aucune', dfiLigne(2) === '4/6/67/4', dfiLigne(2));
+bilan('une ligne piégée n\'est pas exécutée et compte fausse ; un point A rangé qui n\'est pas celui de l\'énoncé : 0, et dit',
+  dfiLigne(3) === '2/6/33/2' && String(psql('dfi', ['-tAc', 'select count(*) from public.eleves_2nde'])).trim() === '2'
+  && /illisible/.test(dfiRapport), dfiLigne(3));
+bilan('note provisoire, pause, nouveau barème, ligne illisible et 11.16 : intactes',
+  [5, 6, 7, 8, 9].map(dfiLigne).join(' ') === '0/3/0/0 0/3/0/- 4/6/67/4 0/3/0/0 0/2/0/0', [5, 6, 7, 8, 9].map(dfiLigne).join(' '));
+bilan('le compte rendu dit ce qui est repris et ce qui est laissé',
+  /Inès.*reprise.*0(\.0)? \/ 10\s+→\s+5(\.0)? \/ 10/.test(dfiRapport) && /note provisoire/.test(dfiRapport)
+  && /brouillon de pause/.test(dfiRapport) && /déjà au barème par parties/.test(dfiRapport) && /ne se relit pas/.test(dfiRapport), dfiRapport);
+bilan('aucune note n\'a baissé', (function(){
+  const av = dfiAvant.split(' '), ap = dfiEtat().split(' ');
+  return av.every(function(x, i){ return +ap[i].split('=')[1].split('/')[2] >= +x.split('=')[1].split('/')[2]; }); })(), dfiAvant + ' → ' + dfiEtat());
+const dfiApres = dfiEtat();
+const dfiRapport2 = psql('dfi', ['-f', DFI_SQL, '-f', DFI_SQL], true);
+bilan('le rejouer (deux fois dans la même session) ne change rien, et le dit',
+  typeof dfiRapport2 === 'string' && dfiEtat() === dfiApres && /déjà recalculée/.test(dfiRapport2) && !/reprise/.test(dfiRapport2), dfiEtat() + '\n' + dfiRapport2);
+psql('dfi', ['-c',
+  "update public.resultats_2nde set score=(details->'correction_parties'->>'score_avant')::numeric,"
+  + " total=(details->'correction_parties'->>'total_avant')::int,"
+  + " percent=(details->'correction_parties'->>'percent_avant')::numeric,"
+  + " details=(details-'correction_parties')||jsonb_build_object('note',details->'correction_parties'->'note_avant')"
+  + " where details ? 'correction_parties' and details->>'test' = 'intersection-calcul'"]);
+bilan('le retour arrière du fichier rend exactement l\'état d\'avant', dfiEtat() === dfiAvant, dfiEtat() + ' ≠ ' + dfiAvant);
+psql('postgres', ['-c', 'drop database if exists dfi']);
+
+/* ---------------------------------------------------------------------------
    7. Fusionner deux comptes d'un même élève (Seconde)
    -------------------------------------------------------------------------
    Demande de Turquet (octobre 2026) : réunir les deux comptes de Clément sous

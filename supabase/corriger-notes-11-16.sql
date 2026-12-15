@@ -50,8 +50,8 @@
 --     (details.correction_parties) ;
 --   · une ligne dont les questions rangées ne correspondent pas au score
 --     (questions non parfaites ≠ total − score) ;
---   · tout autre exercice (le 11.17 aussi : sa rédaction libre ne se rejuge
---     pas ici), la Première et la Terminale.
+--   · tout autre exercice (le 11.17 a son propre fichier :
+--     corriger-notes-11-17.sql), la Première et la Terminale.
 --
 --  REVENIR EN ARRIÈRE, si besoin :
 --    update public.resultats_2nde

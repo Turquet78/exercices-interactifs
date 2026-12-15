@@ -554,11 +554,30 @@ par parties au 11.17 ») : `DFI_PARTIES` = 2 — l'ABSCISSE (une ligne atteint
 x = x₀, ou A, sans ligne fausse jusque-là), puis l'ORDONNÉE (y₀ atteint, sans
 ligne fausse après celle de x₀ ; sans x₀, toute ligne fausse est de la
 première partie). `dfiParties`, `test.dfiParfaits` pour « Exercices
-parfaits », `details.bareme`. Les notes déjà enregistrées du 11.17 ne sont
-PAS recalculées : rejuger une rédaction libre hors de la page demanderait de
-recopier `dfiJugeLigne` en SQL. Banc « 11 untricies » : la rédaction juste 2,
+parfaits », `details.bareme`. Banc « 11 untricies » : la rédaction juste 2,
 la ligne au signe faux 0 / 2, la rédaction sans ordonnée 1 / 2 ; sabotage (le
 point par rédaction parfaite rendu) : rouge.
+
+**Les notes déjà enregistrées se recalculent** (Turquet, le même jour : « oui
+recalcule aussi les notes du 11.17 ») : `supabase/corriger-notes-11-17.sql`.
+Une rédaction rangée (`misses[].donne`, les lignes passées par `dfiPlain`,
+séparées par « | ») ne se rejuge qu'avec le juge : le fichier COPIE `driLin`
+(une lecture récursive, caractère par caractère — rien de ce que l'élève a
+écrit n'est exécuté), `dfiJugeLigne` et `dfiParties` en PL/pgSQL. Une copie
+dérive en silence ; elle est donc tenue par une CONFRONTATION : le banc de la
+base (section « 6 ter ») tire de `secondes.html` les fonctions mêmes du juge,
+tire 6 840 rédactions (justes, au signe faux, inversées, en fractions
+« (3)/(2)x » ou « 1,5x », abîmées d'un caractère, piégées) et exige, ligne par
+ligne et partie par partie, le même verdict. Elle a d'abord rougi sur des
+questions que la page ne pose jamais (A au tiers : le point rangé, au
+millième, ne s'accorde plus — le fichier compte alors la question illisible) :
+le tirage suit désormais celui de `driGen`. Sabotages, chacun rouge : la règle
+« 1x = … » de la ligne qui atteint x₀, le refus de x × x, la règle de
+l'ordonnée (toute ligne fausse au lieu de celles d'après x₀). Un quatrième
+(« ligne fausse jusqu'à x₀ incluse » ramené à « avant x₀ ») est resté vert, et
+à juste titre : une ligne qui atteint x₀ est toujours juste, les deux règles
+ne diffèrent sur aucune copie. Le juge n'a pas changé depuis la création du
+11.17 (v841) : la copie vaut pour toutes les lignes en base.
 
 **Exécuté.** Banc navigateur « 11 untricies » : une ligne et Entrée (la ligne
 suivante s'ouvre, le curseur dedans), une transcription de photo recopiée
