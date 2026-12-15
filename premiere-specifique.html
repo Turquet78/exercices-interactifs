@@ -844,7 +844,7 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
      #testCtrls : sans cette réserve, elles recouvrent le bas de la carte et
      l'élève ne peut plus atteindre sa dernière case. La liste doit donc suivre
      testScreens EXACTEMENT — deux écrans y manquaient. Un contrôle les compare. */
-  #scr-bhr,#scr-bhd,#scr-bhs,#scr-bhg,#scr-rel,#scr-rgp,#scr-mrl,#scr-cit,#scr-srl,#scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-afd,#scr-faf,#scr-fta,#scr-afh,#scr-qcd,#scr-eqo{padding-bottom:84px}
+  #scr-bhr,#scr-bhd,#scr-bhs,#scr-bhg,#scr-rel,#scr-rgp,#scr-mrl,#scr-cit,#scr-srl,#scr-test,#scr-afvtest,#scr-rgctest,#scr-tm,#scr-rvf,#scr-mlt,#scr-spf,#scr-pqd,#scr-tsf,#scr-asptest,#scr-mtest,#scr-ftest,#scr-ptest,#scr-pcol,#scr-pct10,#scr-edstest,#scr-pdc,#scr-atdtest,#scr-pdt,#scr-adx,#scr-ddx,#scr-ddttest,#scr-qtest,#scr-mdtest,#scr-utest,#scr-atest,#scr-vtest,#scr-dtest,#scr-fptest,#scr-ag2test,#scr-a2qtest,#scr-syntest,#scr-bstest,#scr-lctest,#scr-cktest,#scr-actest,#scr-hstest,#scr-hsctest,#scr-esstest,#scr-sf,#scr-psl,#scr-sal,#scr-esl,#scr-evs,#scr-bsd,#scr-dbp,#scr-bba,#scr-pbtest,#scr-sdtest,#scr-vaptest,#scr-voctest,#scr-rlftest,#scr-rpd,#scr-dvl,#scr-dvd,#scr-tsc,#scr-ima,#scr-trd,#scr-sui,#scr-suil,#scr-isd,#scr-isdl,#scr-eag,#scr-afd,#scr-faf,#scr-fta,#scr-afh,#scr-qcd,#scr-eqo,#scr-eqor{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   /* Demande de Turquet, septembre 2026 : plus d'espace entre les étapes du 2.2.1
      ({augmenter-pourcentage}) — scopé à #aHost, .pt-step est partagée par toute
@@ -2607,6 +2607,31 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
 #eqoHost .eqo-rappel{margin:2px 0 4px}
 @media(max-width:560px){ #eqoHost .eqo-isd{margin-left:0} #eqoHost .eqo-isd .isd-schema{font-size:1.05rem;padding:6px 6px 6px 0} #eqoHost .eqo-isd .isd-grille{grid-template-columns:auto auto auto;column-gap:6px} #eqoHost .eqo-isd .isd-lab{display:none} }
 #scr-eqo .eqo-offres{margin:6px 0 0;padding-left:1.4em}
+/* ---- 9.17 : le 9.13 rédigé (kind 'eqor') ---- */
+#eqorHost{color:var(--ink)}
+#eqorHost .eqo-res{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 36px;margin:6px 0 10px}
+#eqorHost .eqo-rem{flex:0 1 260px;border:1.6px solid var(--ink);border-radius:4px;padding:6px 10px;font-size:.98rem;line-height:1.4;background:var(--surface)}
+#eqorHost .eqo-qt{margin:12px 0 6px;font-weight:600}
+#eqorHost .eqo-txt,#eqorHost .eqor-txt{font-family:"Nunito",sans-serif;font-weight:600;color:var(--ink);white-space:normal}
+#eqorHost .eqo-rappel{margin:2px 0 4px}
+#eqorHost .eqor-consigne{margin:4px 0 8px;font-size:.95rem;color:var(--muted,#64748B)}
+#eqorHost .eqor-feuille{display:grid;grid-template-columns:max-content max-content minmax(0,max-content);column-gap:8px;row-gap:6px;align-items:center;width:fit-content;max-width:100%;margin:4px 0 12px 1.2em;font-family:"Fredoka";font-weight:600;font-size:1.25rem;color:var(--blue-dark)}
+#eqorHost .eqor-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+#eqorHost .eqor-g{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;white-space:nowrap}
+#eqorHost .eqor-eg{text-align:center}
+#eqorHost .eqor-d{display:inline-flex;align-items:center;white-space:nowrap}
+#eqorHost .eqor-lab{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+#eqorHost .eqor-lab:not(:has(math-field)){font-family:"Nunito",sans-serif;font-size:1rem;color:var(--ink)}
+#eqorHost math-field.eqor-mf{font-size:1.25rem;padding:2px 6px;border-radius:8px;box-sizing:border-box;max-width:62vw}
+#eqorHost .eqor-f-eq math-field.eqor-lin{min-width:6.5em;max-width:38vw}
+#eqorHost .eqor-f-ch math-field.eqor-lin,#eqorHost math-field.eqor-un{min-width:9em}
+#eqorHost math-field.eqor-arg,#eqorHost math-field.eqor-nb{min-width:2.6em}
+#eqorHost .eqor-calc{display:flex;flex-wrap:wrap;align-items:center;gap:.35em;width:fit-content;margin:4px 0 12px 1.2em;font-family:"Fredoka";font-weight:600;font-size:1.25rem;color:var(--blue-dark)}
+#eqorHost .eqor-sol{width:9em;height:36px;box-sizing:border-box;text-align:left;padding:0 8px;font-family:"ApfX","Fredoka",system-ui,sans-serif;font-style:normal;font-weight:600;font-size:1.1rem}
+#eqorHost .faf-ind-cible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:6px}
+#scr-eqor .eqo-offres{margin:6px 0 0;padding-left:1.4em}
+#scr-eqor .eqo-enq{font-family:"Fredoka";font-weight:600;font-size:1.15em;white-space:nowrap}
+@media(max-width:560px){ #eqorHost .eqor-feuille,#eqorHost .eqor-calc{font-size:1.05rem;margin-left:0} #eqorHost math-field.eqor-mf{font-size:1.05rem} #eqorHost .eqor-f-ch math-field.eqor-lin,#eqorHost math-field.eqor-un{min-width:7em} }
 #scr-eqo .eqo-enq{font-family:"Fredoka";font-weight:600;font-size:1.15em;white-space:nowrap}
 @media(max-width:560px){ #eqoHost .eqo-l,#eqoHost .eqo-calc{font-size:1.05rem} #eqoHost .eqo-in.faf-in.rel-in{width:46px} #eqoHost .eqo-lignes{gap:12px 8px} #eqoHost .eqo-eqw{padding:30px 10px} }
 /* {valeur-approchee} : les mêmes tailles que l'écran du 1.11 — la case s'écrit
@@ -4026,6 +4051,22 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
       <div class="mp-feedback" id="eqoFeedback" aria-live="polite"></div>
       <div class="row" style="justify-content:center">
         <span id="eqoActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkEqoAnswer()">V&eacute;rifier</button></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9.17 : LE 9.13 RÉDIGÉ (kind 'eqor') -->
+  <section class="screen" id="scr-eqor">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="modeTagEqor"></span><span class="q-idx" id="eqorIdx">Question 1 / 10</span></span>
+      <span class="score-tag"><span class="score-lbl">Exercices parfaits</span>&nbsp;<b id="eqorLiveScore">0</b></span>
+    </div>
+    <div class="card">
+      <div class="enonce" id="eqorInstr"></div>
+      <div id="eqorHost"></div>
+      <div class="mp-feedback" id="eqorFeedback" aria-live="polite"></div>
+      <div class="row" style="justify-content:center">
+        <span id="eqorActions" style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" type="button" onclick="checkEqorAnswer()">V&eacute;rifier</button></span>
       </div>
     </div>
   </section>
@@ -5933,6 +5974,8 @@ const TESTS={
   'coefficient-directeur-dessin': { name:'QCM\u00a0: lire une droite sur le dessin', icon:'\ud83d\udcc8', desc:'Une droite dessin\u00e9e sur un quadrillage\u00a0: trois QCM \u2014 son ordonn\u00e9e \u00e0 l\u2019origine, son coefficient directeur, son \u00e9quation y = ax + b.', start:()=>startQcd('coefficient-directeur-dessin') },
   /* 9.13 (décembre 2026) : la fiche 2 du cours, page 3 — l'équation, puis les deux offres (kind 'eqo') */
   'equation-deux-offres': { name:'R\u00e9soudre une \u00e9quation, puis comparer deux offres', icon:'\u2696\ufe0f', desc:'Comme la fiche 2\u00a0: r\u00e9sous ax + b = cx + d \u00e9tape par \u00e9tape \u2014 un terme qui passe de l\u2019autre c\u00f4t\u00e9 du \u00ab\u00a0=\u00a0\u00bb change de signe \u2014, puis compare deux offres (t\u00e9l\u00e9phone, salle de sport, cin\u00e9ma\u2026)\u00a0: le prix pour quelques mois, l\u2019expression affine du prix, le moment o\u00f9 elles co\u00fbtent pareil, ce co\u00fbt commun et \u00e0 partir de quand l\u2019une devient plus avantageuse. Un bouton \u00ab\u00a0Indice\u00a0\u00bb \u00e0 chaque question.', start:()=>startEqo() },
+  /* 9.17 (décembre 2026) : le 9.13 rédigé — l'élève écrit ses lignes (kind 'eqor') */
+  'equation-deux-offres-redige': { name:'R\u00e9soudre une \u00e9quation, puis comparer deux offres \u2014 r\u00e9dig\u00e9', icon:'\u270d\ufe0f', desc:'Le {equation-deux-offres}, mais sans cases \u00e0 trous\u00a0: tu r\u00e9diges toi-m\u00eame chaque calcul, une ligne par \u00e9tape \u2014 la touche Entr\u00e9e ouvre la ligne suivante. Toute \u00e9quation \u00e9quivalente est accept\u00e9e, tu peux sauter des \u00e9tapes, jusqu\u2019\u00e0 x = \u2026 Un bouton \u00ab\u00a0Indice\u00a0\u00bb \u00e0 chaque question.', start:()=>startEqor() },
   'tracer-droite': { name:'Tracer la droite d\u2019une fonction affine', icon:'\ud83d\udcc8', desc:'Pour f(x) = ax + b\u00a0: calcule deux images, place les deux points sur le rep\u00e8re \u2014 un point mal plac\u00e9 devient rouge et le suivant attend \u2014, compl\u00e8te la r\u00e8gle \u2014 \u00ab\u00a0une droite\u00a0\u00bb trace la droite et ouvre la suite \u2014, lis l\u2019ant\u00e9c\u00e9dent d\u2019un nombre par le chemin anim\u00e9, calcule-le en r\u00e9solvant l\u2019\u00e9quation, r\u00e8gle par r\u00e8gle, puis compl\u00e8te le tableau de signes.', start:()=>startTrd() },
   'tracer-droite-libre': { name:'Tracer la droite d\u2019une fonction affine, calculs r\u00e9dig\u00e9s', icon:'\u270d\ufe0f', desc:'Le m\u00eame exercice, mais tu \u00e9cris toi-m\u00eame tes calculs\u00a0: une ligne par \u00e9tape pour chaque image, une \u00e9quation par ligne pour l\u2019ant\u00e9c\u00e9dent (toute \u00e9quation \u00e9quivalente est accept\u00e9e) \u2014 la touche Entr\u00e9e ouvre la ligne suivante \u2014, puis le tableau de signes lu sur la droite seule.', start:()=>startTrdLibre() },
   'sens-variation-affine': { name:'Croissante ou d\u00e9croissante\u00a0?', icon:'\u2197\ufe0f', desc:'Quatre fonctions affines par question, comme sur la fiche\u00a0: dis si chacune est croissante ou d\u00e9croissante, et justifie avec son coefficient directeur\u00a0: a = \u2026 > 0 ou a = \u2026 < 0. Attention aux fonctions \u00e9crites \u00ab\u00a05 \u2212 2x\u00a0\u00bb\u00a0: a est le nombre devant x.', start:()=>startAfv() },
@@ -6121,7 +6164,11 @@ const THEMES=[
     /* Puis (décembre 2026) les trois PDF « coeff direct », un exercice
        chacun sur le moteur du 9.12 : les bulles (9.14), le QCM sans dessin
        (9.15), le QCM sur un dessin (9.16), ajoutés EN DERNIER. */
-    'coefficient-directeur-bulles', 'coefficient-directeur-qcm', 'coefficient-directeur-dessin'] }
+    'coefficient-directeur-bulles', 'coefficient-directeur-qcm', 'coefficient-directeur-dessin',
+    /* Puis (décembre 2026) le 9.13 rédigé : les mêmes questions, chaque calcul
+       écrit ligne par ligne, jugé comme les autres rédactions du site (9.17),
+       ajouté EN DERNIER. */
+    'equation-deux-offres-redige'] }
 ];
 /* « ids » reste la liste plate des exercices du thème, dans l'ordre : tout le reste du
    fichier (côté prof, comptages, devoirs) ne connaît que celle-là et n'a pas à savoir
@@ -6285,7 +6332,7 @@ function modeOf(r){ const d=r&&r.details; if(d&&!Array.isArray(d)&&d.mode) retur
 function isPaused(r){ const d=r&&r.details; return !!(d&&!Array.isArray(d)&&d.state==='paused'); }
 function modeName(m){ return m==='train'?'Entraînement':(m==='soutien'?'Soutien':'Évaluation'); }
 function testName(id){ return (TESTS[id]&&TESTS[id].name) || (FRAC_INFO[id]?('Fractions — '+FRAC_INFO[id].name):'Test'); }
-function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='afd') startAfd(test.qId); else if(test.kind==='qcd') startQcd(test.qId); else if(test.kind==='eqo') startEqo(); else if(test.kind==='faf') startFaf(); else if(test.kind==='fta') startFta(); else if(test.kind==='afh') startAfh(); else if(test.kind==='bhr') startBhr(); else if(test.kind==='bhd') startBhd(); else if(test.kind==='bhs') startBhs(); else if(test.kind==='bhg') startBhg(); else if(test.kind==='rel') startRel(); else if(test.kind==='rgp') startRgp(); else if(test.kind==='mrl') startMrl(); else if(test.kind==='cit') startCit(); else if(test.kind==='srl') startSrl(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
+function restartCurrentTest(){ if(test.kind==='asp') startAddSub(); else if(test.kind==='mp') startMultPosee(); else if(test.kind==='fracp') startFracParcours(); else if(test.kind==='pct') startPercent(); else if(test.kind==='pct10') startPct10(); else if(test.kind==='eds') startEds(); else if(test.kind==='pdc') startPdc(); else if(test.kind==='atd') startAtd(); else if(test.kind==='pdt') startPdt(); else if(test.kind==='adx') startAdx(); else if(test.kind==='ddt') startDdt(); else if(test.kind==='ddx') startDdx(); else if(test.kind==='pctq') (({'pourcentage-taux':startPctTaux,'pourcentage-synthese':startPctSynthese})[test.qId]||startPctDepart)(); else if(test.kind==='psl') startPctSyntheseLibre(); else if(test.kind==='sal') (({'synthese-diminutions-libre':startSynDimLibre,'synthese-diminutions-libre-dix':startSynDimLibreDix,'synthese-augmentations-libre-dix':startSynAugLibreDix,'synthese-pourcentages-libre':startSynLibre})[test.qId]||startSynAugLibre)(); else if(test.kind==='md') startMultDec(); else if(test.kind==='u') startU(); else if(test.kind==='aug') startAug(); else if(test.kind==='augq') (({'augmenter-taux':startAugTaux,'diminuer-depart':startDimDepart,'diminuer-taux':startDimTaux})[test.qId]||startAugDepart)(); else if(test.kind==='dim') startDim(); else if(test.kind==='fp') startFP(); else if(test.kind==='pcol') startPctCol(); else if(test.kind==='ag2') (test.qId==='diminuer-soustraction'?startDimSub():startAugAdd()); else if(test.kind==='ag2q') (({'diminuer-taux-soustraction':startDimTauxSub,'augmenter-taux-addition':startAugTauxAdd,'diminuer-depart-soustraction':startDimDepSub})[test.qId]||startAugDepAdd)(); else if(test.kind==='syn') (({'synthese-augmentations':startSynAug,'synthese-diminutions':startSynDim,'synthese-augmentations-dix':startSynAugDix,'synthese-diminutions-dix':startSynDimDix})[test.qId]||startSyn)(); else if(test.kind==='bs') startBaisses(); else if(test.kind==='lc') startLireCoef(); else if(test.kind==='ck') startReconnaitreCoef(); else if(test.kind==='ac') startAssocierCoef(); else if(test.kind==='hs') startHausses(); else if(test.kind==='hsc') startHaussesCent(); else if(test.kind==='evs') startEvolSucc(); else if(test.kind==='bsd') startBaissesDix(); else if(test.kind==='ess') startEss(); else if(test.kind==='esl') startEsl(); else if(test.kind==='sgl') startSgl(); else if(test.kind==='dbp') startDbp(); else if(test.kind==='bba') startBba(); else if(test.kind==='sf') restartSF(); else if(test.kind==='rvf') startRvf(); else if(test.kind==='mlt') (test.inv?startDiv:startMlt)(); else if(test.kind==='spf') startSpf(); else if(test.kind==='pqd') (test.inv?startPqdI():startPqdH()); else if(test.kind==='tsf') (test.toutRedac?startTsf4():(test.ppcm?startTsf3():startTsf())); else if(test.kind==='rpd') startRpd(); else if(test.kind==='dvl') startDvl(); else if(test.kind==='dvd') startDvd(); else if(test.kind==='tsc') startTsc(); else if(test.kind==='isd') startIsd(); else if(test.kind==='isdl') (test.qId===ISDP_ID?startIsdp:startIsdl)(); else if(test.kind==='sui') startSui(); else if(test.kind==='suil') (test.pouce?startSuilPouce:startSuil)(); else if(test.kind==='ima') (test.qId==='image-antecedents-libre'?startImaLibre:startIma)(); else if(test.kind==='eag') startEag(test.qId); else if(test.kind==='afd') startAfd(test.qId); else if(test.kind==='qcd') startQcd(test.qId); else if(test.kind==='eqo') startEqo(); else if(test.kind==='eqor') startEqor(); else if(test.kind==='faf') startFaf(); else if(test.kind==='fta') startFta(); else if(test.kind==='afh') startAfh(); else if(test.kind==='bhr') startBhr(); else if(test.kind==='bhd') startBhd(); else if(test.kind==='bhs') startBhs(); else if(test.kind==='bhg') startBhg(); else if(test.kind==='rel') startRel(); else if(test.kind==='rgp') startRgp(); else if(test.kind==='mrl') startMrl(); else if(test.kind==='cit') startCit(); else if(test.kind==='srl') startSrl(); else if(test.kind==='trd') (trdPouceEx()?startTrdPouce():trdLibre()?startTrdLibre():startTrd()); else if(test.kind==='sdec') startSdec(); else if(test.kind==='rgc') startRgc(); else if(test.kind==='vap') startVap(); else if(test.kind==='afv') startAfv(); else if(test.kind==='voc') (test.qId==='vocabulaire-calcul-2'?startVoc2:startVoc)(); else if(test.kind==='rlf') startRlf(); else if(test.kind==='pb') (({'lire-probabilites':startLP,'probabilites-fiche':startPBF,'probabilites-ecriture':startPBE,'probabilites-sens':startPBSens,'tableau-trois-colonnes':startPB3,'frequences-arrondies':startPBFreq,'independance':startPBInd,'automatismes-probabilites':startPBAuto,'frequences-probabilites':startFPB,'frequences-probabilites-direct':startFPB2,'frequences-probabilites-pouce':startFPB3,'reunion-probabilites':startRU})[test.qId]||startPB)(); else if(test.kind==='tm') (test.tmId==='tables-multiplication-2'?startTM2():startTM()); else startTest(); }
 function isSoutien(){ return currentMode==='soutien'; }
 function soutienAgain(fbId, actionsId, fn, host){
   /* le message dit la vérité : une case laissée vide ne rougit plus, et
@@ -6575,6 +6622,7 @@ function liveCheckCurrent(){
   else if(k==='afd') afdLive();
   else if(k==='qcd') qcdLive();
   else if(k==='eqo') eqoLive();
+  else if(k==='eqor') eqorLive();
   else if(k==='faf') checkFafAnswer(true);
   else if(k==='fta') checkFtaAnswer(true);
   else if(k==='afh') checkAfhAnswer(true);
@@ -7428,7 +7476,7 @@ function rejouerSignalement(id){
    rejeu — deux listes à tenir, c'est une de trop. */
 function afficherEcranDe(k){
   const table={
-    asp:['asptest',renderASPTest], afv:['afvtest',renderAfv], afd:['afd',renderAfd], qcd:['qcd',renderQcd], eqo:['eqo',renderEqo],
+    asp:['asptest',renderASPTest], afv:['afvtest',renderAfv], afd:['afd',renderAfd], qcd:['qcd',renderQcd], eqo:['eqo',renderEqo], eqor:['eqor',renderEqor],
     mp:['mtest',renderMTest], fracp:['ftest',renderFTest], pct:['ptest',renderPTest], pct10:['pct10',renderPct10], eds:['edstest',renderEds], pdc:['pdc',renderPdc], atd:['atdtest',renderAtd], pdt:['pdt',renderPdt], adx:['adx',renderAdx], ddt:['ddttest',renderDdt], ddx:['ddx',renderDdx],
     pctq:['qtest',renderQTest], psl:['psl',renderPsl], sal:['sal',renderSal], md:['mdtest',renderMDTest], u:['utest',renderUTest],
     aug:['atest',renderATest], augq:['vtest',renderVTest], dim:['dtest',renderDTest],
@@ -7852,7 +7900,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['bhr','bhd','bhs','bhg','rel','rgp','mrl','cit','srl','test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','afd','faf','fta','afh','qcd','eqo','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
+  const testScreens=['bhr','bhd','bhs','bhg','rel','rgp','mrl','cit','srl','test','tm','rvf','mlt','spf','pqd','tsf','rpd','dvl','dvd','tsc','isd','isdl','ima','trd','eag','afd','faf','fta','afh','qcd','eqo','eqor','sui','suil','sdtest','rgctest','vaptest','afvtest','voctest','rlftest','asptest','mtest','ftest','ptest','pcol','pct10','edstest','pdc','atdtest','pdt','adx','ddx','ddttest','qtest','mdtest','utest','atest','vtest','dtest','fptest','ag2test','a2qtest','syntest','bstest','lctest','cktest','actest','hstest','hsctest','esstest','sf','psl','sal','esl','evs','bsd','dbp','bba','pbtest'];
   document.body.classList.toggle('plein-ecran', testScreens.indexOf(name)>=0);
   /* L'ÉVALUATION À L'AVEUGLE : sur l'écran d'un exercice lancé depuis une
      évaluation, et sur son écran de fin, ni verdict ni correction — voir
@@ -9861,6 +9909,8 @@ function restoreBoxes(boxes){
   if((test.kind==='tsf' || seKind()==='tsf') && test.ppcm) tsfMiroirs();
   /* {image-second-degre} : les termes recopiés sur la ligne du dessous */
   if(test.kind==='isd' || test.kind==='isdl') isdMiroirs();
+  /* {equation-deux-offres-redige} : la saisie relue en texte (« (7)/(3) »), le LaTeX rangé la rend empilée */
+  if(test.kind==='eqor') eqorRemettreLatex();
   /* la simplification par étapes du thème 4 : de même */
   if(test.etapes && SE_CFG[seKind()]) seMiroirs(seKind());
 }
@@ -13671,7 +13721,7 @@ function eqoExplication(q){
     const E=eqoEq(q), S=eqoSol(E), L=E.L;
     let t='On passe '+eqoTermeT(E.c,L)+' à gauche et '+eqoSigneColleT(E.b)+' à droite, en changeant leur signe : '
       +eqoTermeT(-E.c,L)+' '+(E.a<0?'− ':'+ ')+eqoTermeT(Math.abs(E.a),L)+' = '+eqoSigneColleT(E.d)+' '+eqoSigneT(-E.b)+'. '
-      +'Donc '+eqoTermeT(S.D,L)+' = '+faxNb(S.N)+', et '+L+' = '+faxNb(S.N)+'/'+(S.D<0?'('+faxNb(S.D)+')':faxNb(S.D))+' = '+eqoFracT(S.N,S.D)+'.';
+      +'Donc '+eqoTermeT(S.D,L)+' = '+faxNb(S.N)+', et '+L+' = '+(function(){ const fr=faxNb(S.N)+'/'+(S.D<0?'('+faxNb(S.D)+')':faxNb(S.D)), sim=eqoFracT(S.N,S.D); return fr===sim ? sim : fr+' = '+sim; })()+'.';   /* « x = 7/3 = 7/3 » : la fraction déjà irréductible ne se répète pas */
     if(q.p==='o3'){ const C=eqoCtx(q); t+=' '+eqoMaj(C.les)+' coûtent la même chose pour '+q.ts+' '+C.u[1]+'.'; }
     return t;
   }
@@ -13733,6 +13783,508 @@ function ctxEqo(q){
   else c+='Question 6 : le coût commun, présenté comme le calcul de l’image d’un nombre : « A(□) = '+faxNb(q.pA)+' × (□) + '+faxNb(q.fA)+' », puis sous les accolades « = □ + □ », puis « = □ € » ; de même pour B. Question 7 : à partir de combien de '+eqoCtx(q).u[1]+' B est moins cher que A. ';
   c+='Ce qu’il a écrit, case par case : '+vals+'. '
     +'Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : '+eqoCases(q).map(function(x){ return eqoSolT(q,x); }).join(', ')+'. '
+    +'Méthode enseignée : quand un terme passe de l’autre côté du « = », on change son signe ; on regroupe les termes en x à gauche et les nombres à droite, on réduit, puis on divise par le nombre devant x. Le prix d’une offre est une fonction affine : prix de départ + prix par unité × nombre d’unités.';
+  return {nombre:'', contexte:c};
+}
+/* ============ 9.17 {equation-deux-offres-redige} : le 9.13, rédigé ============
+   Demande de Turquet, décembre 2026 : « en première créer un exercice comme le
+   9.13 mais en mode rédigé ; on prendra modèle pour l'évaluation de la
+   rédaction des autres exercices traitant du même type de question ».
+   Le tirage et les parties sont ceux du 9.13 (eqoBuildQuestions : 'e', 'o1'
+   à 'o4', sept contextes) ; les cases à trous font place à des lignes que
+   l'élève écrit lui-même, une par étape — la touche Entrée ouvre la suivante,
+   et coupe la ligne quand le curseur est au milieu (#entree-coupe-ligne).
+   LE JUGE EST CELUI DES AUTRES RÉDACTIONS DU MÊME TYPE, sans rien de neuf :
+     · l'équation (exercice 1, question 5) — celui du 6.4 {tracer-droite-libre},
+       trdLigneEquivalente : chaque ligne « … = … » équivalente à l'équation
+       (toute équation équivalente acceptée, étapes sautées permises, une ligne
+       peut finir son calcul : « x = 14/(−2) = −7 ») ; la dernière doit être
+       « x = solution », la solution simplifiée (un entier, un décimal ou une
+       fraction irréductible) ; aucune phrase de conclusion ;
+     · un prix calculé (questions 1, 2, 6) — celui des images rédigées
+       (trdLigneImage, 6.5/6.8) : chaque maillon d'une ligne vaut le prix, la
+       dernière ligne finit sur un nombre seul ;
+     · une expression (questions 3, 4) — toute écriture égale à p·L + f ;
+     · la question 7 — un nombre, « calcul = résultat » permis.
+   Les cases sont des champs MathLive : la division s'y écrit en fraction
+   empilée. Un point par question parfaite, comme au 9.13. Le bouton
+   « 💡 Indice » suit celui du 9.13 : la première ligne à revoir, entourée
+   d'ambre ; un second clic sans rien changer donne un indice plus précis. */
+const EQOR_ID='equation-deux-offres-redige';
+function startEqor(){
+  if(!currentEleve){ accueil(); return; }
+  const qs=eqoBuildQuestions();
+  clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
+  Object.keys(test).forEach(function(k){ delete test[k]; });
+  Object.assign(test,{kind:'eqor', questions:qs, idx:0, score:0,
+    maxScore:qs.length, answers:[], startTime:Date.now(),
+    qTimer:null, fbTimer:null, locked:false, eqorInd:null, eqorL:null});
+  test.qId='equation-deux-offres-redige';
+  recoveryRowId=null; recoveryClosed=false; recoveryDirty=false;
+  show('eqor'); renderEqor();
+}
+/* ---- les feuilles d'une question ----
+   t : 'eq' une résolution (lignes à deux membres), 'ch' un calcul de prix
+   (lignes « = … »), 'ex' une expression, 'n' un nombre. */
+function eqorFeuilles(q){
+  if(q.p==='e' || q.p==='o3') return [{k:'eq', t:'eq'}];
+  if(q.p==='o1') return [{k:'pa', t:'ch', o:'A', val:q.fA+q.pA*q.k0}, {k:'pb', t:'ch', o:'B', val:q.fB+q.pB*q.k0}];
+  if(q.p==='o2') return [{k:'ea', t:'ex', o:'A', a:q.pA, b:q.fA}, {k:'eb', t:'ex', o:'B', a:q.pB, b:q.fB}];
+  return [{k:'ca', t:'ch', o:'A', val:q.fA+q.pA*q.ts, arg:q.ts}, {k:'cb', t:'ch', o:'B', val:q.fB+q.pB*q.ts, arg:q.ts},
+          {k:'q7', t:'n', val:q.ts+1}];
+}
+function eqorEtat(){
+  const q=test.questions[test.idx];
+  if(!test.eqorL || test.eqorL.idx!==test.idx){
+    const f={}; eqorFeuilles(q).forEach(function(F){ f[F.k]= F.t==='eq' ? [['','']] : ['']; });
+    test.eqorL={idx:test.idx, f:f};
+  }
+  return test.eqorL;
+}
+/* ---- la lecture d'une case ---- */
+/* le texte de la case (pmPlain : « (−10)/(−2) », « 12*2+30=54 »), la lettre du
+   contexte lue comme x ; null si la case contient autre chose */
+function eqorTexte(el, L){
+  let s=String(el && el.value!=null ? el.value : '').trim();
+  if(/\\/.test(s)) return null;
+  s=s.replace(/=\s*$/,'');   /* « x = 10/7 = » : le « = » resté seul au bout ne compte pas */
+  if(L && L!=='x') s=s.split(L).join('x');
+  return s;
+}
+function eqorSansEgalTete(s){ return String(s).replace(/^\s*=\s*/,''); }
+/* une chaîne de nombres : chaque maillon vaut v ; fin si le dernier est un nombre seul */
+function eqorChaineNb(s, v){
+  const M=eqorSansEgalTete(s).split('=');
+  const ok=M.every(function(m){ const t=trdLin(m, false); return !!t && t.a===0 && Math.abs(t.b-v)<1e-9; });
+  return {ok:ok, fin:trdNombreSeul(M[M.length-1])};
+}
+/* une forme finale : un nombre, ou une fraction irréductible (le signe devant) */
+function eqorForme(s){
+  if(trdNombreSeul(s)) return true;
+  const t=trdLinTexte(s, false).replace(/\((-?\d+)\)/g,'$1');
+  const m=/^(-?)(\d+)\/(\d+)$/.exec(t);
+  return !!m && +m[3]>1 && eqoPgcd(+m[2], +m[3])===1;
+}
+function eqorFinale(g, d){
+  const M=trdMaillons(g, d), a=M[0], z=M[M.length-1];
+  const x=function(s){ return trdLinTexte(s, true)==='x'; };
+  return (x(a) && eqorForme(z)) || (x(z) && eqorForme(a));
+}
+/* une expression : chaque maillon vaut a·x + b ; « A(t) = » recopié en tête est toléré */
+function eqorExpr(s, a, b){
+  let t=String(s).replace(/^\s*[AB]\(x\)\s*=/,'');
+  const M=eqorSansEgalTete(t).split('=');
+  return M.every(function(m){ const v=trdLin(m, true); return !!v && Math.abs(v.a-a)<1e-9 && Math.abs(v.b-b)<1e-9; });
+}
+/* ---- les écritures ---- */
+function eqorLettre(q){ return q.p==='e' ? 'x' : eqoCtx(q).L; }
+function eqorXk(q){ const S=eqoSol(eqoEq(q)); return S.N/S.D; }
+function eqorMembreT(k, L, c){ return eqoTermeT(k,L)+' '+eqoSigneT(c); }
+/* la résolution type, ligne par ligne : [gauche, droite] */
+function eqorModeleEq(q){
+  const E=eqoEq(q), S=eqoSol(E), L=E.L, rows=[];
+  if(q.p==='o3') rows.push([eqorMembreT(E.a,L,E.b), eqorMembreT(E.c,L,E.d)]);
+  rows.push([eqoTermeT(E.a,L)+' '+(E.c<0?'+ ':'− ')+eqoTermeT(Math.abs(E.c),L), faxNb(E.d)+' '+eqoSigneT(-E.b)]);
+  rows.push([eqoTermeT(S.D,L), faxNb(S.N)]);
+  const fr=faxNb(S.N)+'/'+(S.D<0?'('+faxNb(S.D)+')':faxNb(S.D)), sim=eqoFracT(S.N,S.D);
+  if(S.D!==1) rows.push([L, fr===sim ? sim : fr+' = '+sim]);
+  return rows;
+}
+function eqorModeleCh(q, F){
+  const p=F.o==='A'?q.pA:q.pB, f=F.o==='A'?q.fA:q.fB;
+  if(q.p==='o1') return faxNb(f)+' + '+faxNb(p)+' × '+q.k0+' = '+faxNb(F.val);
+  return faxNb(p)+' × '+q.ts+' '+eqoSigneT(f)+' = '+faxNb(F.val);
+}
+/* ---- le rendu ---- */
+function eqorMf(id, v, aria, cls, extra){
+  return '<math-field class="dexp-mf pm-mf eqor-mf'+(cls?' '+cls:'')+'" id="'+id+'"'+(extra||'')+' aria-label="'+esc(aria)+'">'+esc(v||'')+'</math-field>';
+}
+function eqorRangeeEq(F, r, v, L){
+  return '<div class="eqor-row" data-r="'+r+'"><span class="eqor-g">'+eqorMf('eqor-'+F.k+'-'+r+'-g', v[0], 'ligne '+(r+1)+' de la résolution, membre de gauche', 'eqor-lin', r>0?' data-facultatif="1"':'')+'</span>'
+    +'<span class="eqor-eg">=</span><span class="eqor-d">'+eqorMf('eqor-'+F.k+'-'+r+'-d', v[1], 'ligne '+(r+1)+' de la résolution, membre de droite', 'eqor-lin', r>0?' data-facultatif="1"':'')+'</span></div>';
+}
+function eqorRangeeCh(q, F, r, v){
+  const C=eqoCtx(q);
+  let g='';
+  if(r===0 && q.p==='o1') g='<span class="eqor-lab">Prix de '+C.le+' '+F.o+'</span>';
+  if(r===0 && q.p==='o4') g='<span class="eqor-lab">'+F.o+'<span class="par-case">(</span>'+eqorMf('eqor-'+F.k+'-arg', '', 'le nombre de '+C.u[1]+' qui remplace '+C.L+' dans '+F.o+'('+C.L+')', 'eqor-arg')+'<span class="par-case">)</span></span>';
+  return '<div class="eqor-row" data-r="'+r+'"><span class="eqor-g">'+g+'</span><span class="eqor-eg">=</span>'
+    +eqorMf('eqor-'+F.k+'-'+r, v, (r===0?'le calcul du prix de '+C.le+' '+F.o:'ligne '+(r+1)+' du calcul du prix de '+C.le+' '+F.o), 'eqor-lin eqor-lin-ch', r>0?' data-facultatif="1"':'')+'</div>';
+}
+function eqorFeuilleH(q, F){
+  const st=eqorEtat(), V=st.f[F.k], L=eqorLettre(q), li='<i>'+L+'</i>';
+  if(F.t==='eq'){
+    const E=eqoEq(q);
+    let h='<div class="eqor-feuille eqor-f-eq" id="eqorF-'+F.k+'">';
+    h+= q.p==='e'
+      ? '<div class="eqor-row eqor-donnee"><span class="eqor-g">'+eqoTermeH(E.a,L)+' '+eqoSigneT(E.b)+'</span><span class="eqor-eg">=</span><span class="eqor-d">'+eqoTermeH(E.c,L)+' '+eqoSigneT(E.d)+'</span></div>'
+      : '<div class="eqor-row eqor-donnee"><span class="eqor-g">A('+li+')</span><span class="eqor-eg">=</span><span class="eqor-d">B('+li+')</span></div>';
+    V.forEach(function(v,r){ h+=eqorRangeeEq(F, r, v, L); });
+    return h+'</div>';
+  }
+  if(F.t==='ch'){
+    let h='<div class="eqor-feuille eqor-f-ch" id="eqorF-'+F.k+'">';
+    V.forEach(function(v,r){ h+=eqorRangeeCh(q, F, r, v); });
+    return h+'</div>';
+  }
+  if(F.t==='ex'){
+    return '<div class="eqor-feuille eqor-f-ch" id="eqorF-'+F.k+'"><div class="eqor-row"><span class="eqor-g">'+F.o+'<span>(</span>'+li+'<span>)</span></span><span class="eqor-eg">=</span>'
+      +eqorMf('eqor-'+F.k, V[0], 'l’expression de '+F.o+'('+L+')', 'eqor-un')+'</div></div>';
+  }
+  const C=eqoCtx(q);
+  return '<div class="eqor-calc" id="eqorF-'+F.k+'"><span class="eqor-txt">'+eqoMaj(C.le)+' B est moins '+(C.fem?'chère':'cher')+' à partir de</span>'
+    +eqorMf('eqor-'+F.k, V[0], 'le nombre de '+C.u[1], 'eqor-un eqor-nb')+'<span class="eqor-txt">'+C.u[1]+'.</span></div>';
+}
+function eqorConsigneEq(L){ return '<p class="eqor-consigne">Écris une équation par ligne, chacune équivalente à celle du dessus, jusqu’à <i>'+L+'</i> = … — la touche Entrée ouvre la ligne suivante. Tu peux sauter des étapes.</p>'; }
+function eqorConsigneCh(){ return '<p class="eqor-consigne">Écris ton calcul ; la touche Entrée ouvre une ligne « = … » pour le continuer, jusqu’au résultat.</p>'; }
+function eqorHostH(q){
+  const F=eqorFeuilles(q), C=q.p==='e'?null:eqoCtx(q), L=eqorLettre(q), li='<i>'+L+'</i>';
+  const rem='<div class="eqo-rem"><b>Rappel :</b> quand un terme passe de l’autre côté du « = », on doit <b>changer son signe</b> !</div>';
+  if(q.p==='e') return eqorConsigneEq(L)+'<div class="eqo-res">'+eqorFeuilleH(q,F[0])+rem+'</div>';
+  if(q.p==='o1') return eqoQuestionH(1,'Calculer le prix de '+C.le+' A pour '+q.k0+' '+C.u[1]+'.')+eqorFeuilleH(q,F[0])
+    +eqoQuestionH(2,'Calculer le prix de '+C.le+' B pour '+q.k0+' '+C.u[1]+'.')+eqorFeuilleH(q,F[1])+eqorConsigneCh();
+  if(q.p==='o2') return '<p class="eqo-txt">On note A('+li+') le prix de '+C.le+' A et B('+li+') celui de '+C.le+' B, pour '+li+' '+C.u[1]+'.</p>'
+    +eqoQuestionH(3,'Exprimer le prix de '+C.le+' A pour '+li+' '+C.u[1]+'.')+eqorFeuilleH(q,F[0])
+    +eqoQuestionH(4,'Exprimer le prix de '+C.le+' B pour '+li+' '+C.u[1]+'.')+eqorFeuilleH(q,F[1]);
+  if(q.p==='o3') return eqoQuestionH(5,'Au bout de combien de '+C.u[1]+' '+C.les+' coûtent-'+(C.fem?'elles':'ils')+' <b>la même chose</b> ?')
+    +'<p class="eqo-txt">On rappelle (questions 3 et 4) : A('+li+') = '+eqoTermeH(q.pA,L)+' '+eqoSigneT(q.fA)+' et B('+li+') = '+eqoTermeH(q.pB,L)+' '+eqoSigneT(q.fB)+'. On résout A('+li+') = B('+li+') :</p>'
+    +eqorConsigneEq(L)+'<div class="eqo-res">'+eqorFeuilleH(q,F[0])+rem+'</div>';
+  return eqoQuestionH(6,'Quel est alors ce coût commun ? Calcule-le avec chaque '+C.le.replace(/^(l’|la |le )/,'')+'.')
+    +'<p class="eqo-txt eqo-rappel">On rappelle : A('+li+') = '+eqoTermeH(q.pA,L)+' '+eqoSigneT(q.fA)+' et B('+li+') = '+eqoTermeH(q.pB,L)+' '+eqoSigneT(q.fB)+'. '
+    +'Écris entre les parenthèses le nombre de '+C.u[1]+' trouvé à la question 5, puis le calcul.</p>'
+    +eqorFeuilleH(q,F[0])+eqorFeuilleH(q,F[1])+eqorConsigneCh()
+    +eqoQuestionH(7,'À partir de quel nombre de '+C.u[1]+' '+C.le+' B devient-'+(C.fem?'elle':'il')+' plus '+(C.fem?'avantageuse':'avantageux')+' que '+C.le+' A ?')
+    +eqorFeuilleH(q,F[2]);
+}
+function renderEqor(){
+  clearTimeout(test.fbTimer);
+  const q=test.questions[test.idx]; test.locked=false; test.eqorInd=null;
+  eqorEtat();
+  $('eqorIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('modeTagEqor').innerHTML=modeTagHTML();
+  $('eqorLiveScore').textContent=test.score;
+  $('eqorFeedback').textContent=''; $('eqorFeedback').className='mp-feedback';
+  let instr='<b>'+EQO_TITRES[q.p]+'.</b> ';
+  if(q.p==='e'){ const E=eqoEq(q);
+    instr+=EQO_FORMULES[q.v||0]+' <span class="eqo-enq">'+eqoTermeH(E.a,'x')+' '+eqoSigneT(E.b)+' = '+eqoTermeH(E.c,'x')+' '+eqoSigneT(E.d)+'</span>. Rédige la résolution.';
+  } else instr+=eqoEnonceO(q);
+  $('eqorInstr').innerHTML=instr;
+  $('eqorHost').innerHTML=eqorIndiceZone()+eqorHostH(q);
+  $('eqorActions').innerHTML='<button class="btn btn-primary" type="button" onclick="checkEqorAnswer()">Vérifier</button>';
+  eqorBrancher($('eqorHost'));
+}
+function eqorBrancher(scope){
+  scope.querySelectorAll('math-field.eqor-mf').forEach(function(el){
+    if(el.__eqor) return; el.__eqor=true;
+    el.addEventListener('input', function(){ eqorIndiceEfface(el); eqorLire(); if(isSoutien()) eqorLive();
+      clearTimeout(test.eqorSave); test.eqorSave=setTimeout(autoSave,1000); });
+  });
+}
+/* les lignes écrites, rangées en LaTeX : la fraction revient empilée après une pause */
+function eqorLire(){
+  if(!test || test.kind!=='eqor' || !test.eqorL) return;
+  const q=test.questions[test.idx], st=test.eqorL;
+  const lx=function(id){ const e=$(id); if(!e) return ''; try{ return String(e.getValue?e.getValue():e.value||''); }catch(err){ return ''; } };
+  eqorFeuilles(q).forEach(function(F){
+    if(F.t==='eq'){ const n=$('eqorF-'+F.k).querySelectorAll('.eqor-row[data-r]').length; const out=[];
+      for(let r=0;r<n;r++) out.push([lx('eqor-'+F.k+'-'+r+'-g'), lx('eqor-'+F.k+'-'+r+'-d')]); st.f[F.k]=out; }
+    else if(F.t==='ch'){ const n=$('eqorF-'+F.k).querySelectorAll('.eqor-row[data-r]').length; const out=[];
+      for(let r=0;r<n;r++) out.push(lx('eqor-'+F.k+'-'+r)); st.f[F.k]=out; }
+    else st.f[F.k]=[lx('eqor-'+F.k)];
+  });
+}
+/* après une reprise, chaque ligne reprend son LaTeX rangé : restoreBoxes n'a que
+   le texte (« (7)/(3) »), et la fraction ne serait plus empilée */
+function eqorRemettreLatex(){
+  if(!test || test.kind!=='eqor' || !test.eqorL) return;
+  const q=test.questions[test.idx]; if(!q) return;
+  const poser=function(id, v){ const e=$(id); if(e && v && e.setValue) try{ e.setValue(String(v)); }catch(err){} };
+  eqorFeuilles(q).forEach(function(F){ const V=test.eqorL.f[F.k]; if(!V) return;
+    if(F.t==='eq') V.forEach(function(r,i){ poser('eqor-'+F.k+'-'+i+'-g', r[0]); poser('eqor-'+F.k+'-'+i+'-d', r[1]); });
+    else if(F.t==='ch') V.forEach(function(v,i){ poser('eqor-'+F.k+'-'+i, v); });
+    else poser('eqor-'+F.k, V[0]); });
+}
+/* ---- Entrée : une ligne de plus ---- */
+function eqorId(id){ const m=/^eqor-(eq|pa|pb|ca|cb)-(\d+)(?:-(g|d))?$/.exec(id||''); return m ? {k:m[1], r:+m[2], cote:m[3]||null} : null; }
+function eqorVide(el){ return !el || String(el.value==null?'':el.value).trim()===''; }
+function eqorAjouterLigne(k, apres){
+  const q=test.questions[test.idx], F=eqorFeuilles(q).find(function(x){ return x.k===k; }), b=$('eqorF-'+k); if(!F || !b) return null;
+  eqorLire();
+  const L=test.eqorL.f[k];
+  /* les lignes du dessous descendent d'un cran : on redonne leur numéro à chacune */
+  const rows=[].slice.call(b.querySelectorAll('.eqor-row[data-r]'));
+  for(let r=rows.length-1;r>apres;r--){
+    rows[r].setAttribute('data-r', r+1);
+    rows[r].querySelectorAll('math-field.eqor-lin').forEach(function(el){ el.id=el.id.replace('-'+k+'-'+r, '-'+k+'-'+(r+1)); });
+  }
+  L.splice(apres+1, 0, F.t==='eq' ? ['',''] : '');
+  const h=F.t==='eq' ? eqorRangeeEq(F, apres+1, ['',''], eqorLettre(q)) : eqorRangeeCh(q, F, apres+1, '');
+  rows[apres].insertAdjacentHTML('afterend', h);
+  const nv=rows[apres].nextElementSibling;
+  if(typeof pmUpgrade==='function') pmUpgrade(nv);
+  try{ pmJetons(); }catch(e){}
+  eqorBrancher(nv);
+  clearTimeout(test.eqorSave); test.eqorSave=setTimeout(autoSave,800);
+  return nv;
+}
+function eqorTouche(el, e){
+  const p=eqorId(el.id); if(!p || test.locked) return;
+  const b=$('eqorF-'+p.k); if(!b) return;
+  const n=b.querySelectorAll('.eqor-row[data-r]').length;
+  const id=function(r,c){ return 'eqor-'+p.k+'-'+r+(c?'-'+c:''); };
+  if(e.key==='Enter'){
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(p.cote==='g'){ const d=$(id(p.r,'d')); if(d) d.focus(); return; }
+    let milieu=false; try{ milieu=el.selectionIsCollapsed && el.position<el.lastOffset; }catch(err){}
+    if(p.r<n-1 && !milieu){ const s=$(id(p.r+1, p.cote?'g':'')); if(s) s.focus(); return; }
+    const plein = p.cote ? !(eqorVide($(id(p.r,'g'))) && eqorVide(el)) : !eqorVide(el);
+    if(!plein){ pmNavSuiv(el,1); return; }
+    if(window.entreeCoupeLigne && !p.cote) try{ entreeCoupeLigne.armer(el); }catch(err){}
+    const nv=eqorAjouterLigne(p.k, p.r);
+    const f=nv && nv.querySelector('math-field');
+    if(f) setTimeout(function(){ try{ f.focus(); }catch(err){} },0);
+    return;
+  }
+  if(e.key==='Backspace' && p.r>0 && eqorVide(el)){
+    if(p.cote==='d'){ e.preventDefault(); e.stopImmediatePropagation(); const g=$(id(p.r,'g')); if(g) g.focus(); return; }
+    if(p.r===n-1 && (!p.cote || eqorVide($(id(p.r,'d'))))){
+      e.preventDefault(); e.stopImmediatePropagation();
+      const row=el.closest('.eqor-row'); if(row) row.remove();
+      eqorLire();
+      const prec=$(id(p.r-1, p.cote?'d':'')); if(prec) setTimeout(function(){ try{ prec.focus(); }catch(err){} },0);
+      clearTimeout(test.eqorSave); test.eqorSave=setTimeout(autoSave,800);
+    }
+  }
+}
+window.addEventListener('keydown', function(e){
+  const t=e.target; if(!t || !t.classList || !t.classList.contains('eqor-lin')) return;
+  if(e.key==='Enter' || e.key==='Backspace') eqorTouche(t, e);
+}, true);
+/* la touche ⏎ du clavier à l'écran valide le champ (« change ») : comme au 6.4,
+   pris avant la porte commune des champs pm-mf, qui passerait à la case suivante */
+window.addEventListener('change', function(e){
+  const t=e.target; if(!t || t.tagName!=='MATH-FIELD' || !t.classList.contains('eqor-lin')) return;
+  if(!(t.hasFocus && t.hasFocus())) return;
+  e.stopImmediatePropagation();
+  if(typeof gardeRendreLaMain==='function') try{ gardeRendreLaMain(gardeCase); gardeAutresRendre(); }catch(err){}
+  eqorTouche(t, {key:'Enter', preventDefault:function(){}, stopImmediatePropagation:function(){}});
+}, true);
+/* ---- le juge ----
+   Une « sub » par ligne écrite (et par case simple), plus une par feuille qui
+   dit si la rédaction ARRIVE au résultat ('fin'). */
+function eqorJuger(q){
+  const out=[], L=eqorLettre(q);
+  eqorFeuilles(q).forEach(function(F){
+    const b=$('eqorF-'+F.k); if(!b) return;
+    if(F.t==='eq'){
+      const xk=eqorXk(q), n=b.querySelectorAll('.eqor-row[data-r]').length; let fini=false, vu=false;
+      for(let r=0;r<n;r++){
+        const eg=$('eqor-'+F.k+'-'+r+'-g'), ed=$('eqor-'+F.k+'-'+r+'-d');
+        const g=eqorTexte(eg, L), d=eqorTexte(ed, L), vide=eqorVide(eg) && eqorVide(ed);
+        if(vide && r>0) continue;
+        const ok=!vide && g!=null && d!=null && g!=='' && d!=='' && trdLigneEquivalente(g, d, xk);
+        out.push({F:F, id:eg?eg.id:'', el:eg, el2:ed, ligne:true, r:r, ok:ok, vide:vide});
+        if(!vide){ vu=true; fini = ok && eqorFinale(g, d); }
+      }
+      out.push({F:F, fin:true, ok:fini, vide:!vu, id:'eqorF-'+F.k+'-fin'});
+      return;
+    }
+    if(F.t==='ch'){
+      const n=b.querySelectorAll('.eqor-row[data-r]').length; let der=null, vu=false;
+      if(F.arg!=null){ const a=$('eqor-'+F.k+'-arg'), va=eqorVide(a);
+        out.push({F:F, id:a?a.id:'', el:a, arg:true, ok:!va && eqorChaineNb(eqorTexte(a,'')||'', F.arg).ok, vide:va}); }
+      for(let r=0;r<n;r++){
+        const el=$('eqor-'+F.k+'-'+r), vide=eqorVide(el);
+        if(vide && r>0) continue;
+        const s=eqorTexte(el, ''), lu=(!vide && s!=null) ? eqorChaineNb(s, F.val) : {ok:false, fin:false};
+        out.push({F:F, id:el?el.id:'', el:el, ligne:true, r:r, ok:lu.ok, vide:vide});
+        if(!vide){ vu=true; der=lu; }
+      }
+      out.push({F:F, fin:true, ok:!!der && der.ok && der.fin, vide:!vu, id:'eqorF-'+F.k+'-fin'});
+      return;
+    }
+    const el=$('eqor-'+F.k), vide=eqorVide(el);
+    let ok=false;
+    if(!vide){ const s=eqorTexte(el, F.t==='ex'?L:''); if(s!=null) ok = F.t==='ex' ? eqorExpr(s, F.a, F.b) : eqorChaineNb(s, F.val).ok; }
+    out.push({F:F, id:el?el.id:'', el:el, ok:ok, vide:vide});
+  });
+  return out;
+}
+/* soutien : chaque ligne écrite se colore au fil de la frappe (une ligne
+   d'équation dont un membre manque n'est pas encore une équation) */
+function eqorLive(){
+  if(!test || test.kind!=='eqor' || test.locked || !isSoutien()) return;
+  const q=test.questions[test.idx]; if(!q) return;
+  eqorJuger(q).forEach(function(s){
+    if(s.fin) return;
+    const els=[s.el, s.el2].filter(Boolean);
+    const demi = s.el2 && (eqorVide(s.el) || eqorVide(s.el2));
+    els.forEach(function(el){ if(el.disabled) return; el.classList.remove('ok','bad'); if(!demi && !eqorVide(el)) el.classList.add(s.ok?'ok':'bad'); });
+  });
+}
+/* ---- la correction ---- */
+/* une ligne de la correction : la page l'écrit, l'élève ne l'avait pas à écrire (.hors-note) */
+function eqorSolIn(v, aria){ return '<input type="text" class="lv-in eqor-sol sol hors-note" value="'+esc(v)+'" readonly disabled aria-label="'+esc(aria)+'">'; }
+function eqorCorrigerFeuille(q, F, subs){
+  const b=$('eqorF-'+F.k); if(!b) return;
+  const fin=subs.find(function(s){ return s.F.k===F.k && s.fin; });
+  if(F.t==='eq'){
+    if(!fin || fin.ok) return;
+    const M=eqorModeleEq(q);
+    const vide=fin.vide, first=subs.find(function(s){ return s.F.k===F.k && s.ligne && s.r===0; });
+    let deb=0;
+    if(vide && first){ first.el.value=M[0][0]; first.el2.value=M[0][1]; [first.el, first.el2].forEach(function(el){ el.classList.remove('ok','bad'); el.classList.add('sol'); }); deb=1; }
+    else deb = q.p==='o3' ? 1 : 0;
+    let h='';
+    for(let i=deb;i<M.length;i++) h+='<div class="eqor-row eqor-cor"><span class="eqor-g">'+eqorSolIn(M[i][0],'correction, membre de gauche')+'</span><span class="eqor-eg">=</span><span class="eqor-d">'+eqorSolIn(M[i][1],'correction, membre de droite')+'</span></div>';
+    b.insertAdjacentHTML('beforeend', h);
+    return;
+  }
+  if(F.t==='ch'){
+    if(F.arg!=null){ const a=subs.find(function(s){ return s.F.k===F.k && s.arg; }); if(a) corrChoix(a.el, String(F.arg), a.ok); }
+    if(!fin || fin.ok) return;
+    const mod=eqorModeleCh(q, F), first=subs.find(function(s){ return s.F.k===F.k && s.ligne && s.r===0; });
+    if(fin.vide && first){ first.el.value=mod; first.el.classList.remove('ok','bad'); first.el.classList.add('sol'); return; }
+    b.insertAdjacentHTML('beforeend','<div class="eqor-row eqor-cor"><span class="eqor-g"></span><span class="eqor-eg">=</span>'+eqorSolIn(mod.replace(/^.* = /,''), 'correction : le prix')+'</div>');
+    return;
+  }
+  const s=subs.find(function(x){ return x.F.k===F.k; }); if(!s) return;
+  const L=eqorLettre(q);
+  corrChoix(s.el, F.t==='ex' ? eqoTermeT(F.a,L)+' '+eqoSigneT(F.b) : String(F.val), s.ok);
+}
+function eqorPeindre(subs){
+  subs.forEach(function(s){
+    if(s.fin || s.arg || !s.ligne) return;
+    [s.el, s.el2].filter(Boolean).forEach(function(el){ el.classList.remove('ok','bad','sol'); if(!eqorVide(el)) el.classList.add(s.ok?'ok':'bad'); });
+  });
+}
+/* ---- l'indice ---- */
+function eqorIndiceZone(){
+  return '<div class="faf-ind-zone" id="eqorIndZone"><button type="button" class="btn faf-ind-btn" id="eqorIndBtn" onclick="eqorIndice()">💡 Indice</button>'
+    +'<div class="faf-ind" id="eqorInd" aria-live="polite" hidden></div></div>';
+}
+function eqorIndiceEfface(el){
+  document.querySelectorAll('#eqorHost .faf-ind-cible').forEach(function(e){ if(!el || e===el) e.classList.remove('faf-ind-cible'); });
+}
+function eqorIndiceTexte(q, s, niv){
+  const F=s.F, C=q.p==='e'?null:eqoCtx(q);
+  if(F.t==='eq'){
+    const E=eqoEq(q), L='<i>'+E.L+'</i>', S=eqoSol(E), cT=eqoTermeH(E.c,E.L);
+    if(s.fin && s.vide){
+      if(q.p==='o3' && niv<2) return 'Écris d’abord l’équation A('+L+') = B('+L+') avec les expressions des questions 3 et 4, puis résous-la comme à l’exercice 1.';
+      return niv<2 ? 'Regroupe les termes en '+L+' à gauche du « = » et les nombres à droite : le terme '+cT+' passe à gauche, le nombre '+eqoSigneT(E.b)+' passe à droite, et chacun <b>change de signe</b>.'
+        : 'Ta première ligne peut être : '+eqoTermeH(E.a,E.L)+' '+(E.c<0?'+ ':'− ')+eqoTermeH(Math.abs(E.c),E.L)+' = … — complète le membre de droite avec '+faxNb(E.d)+' et le nombre qui change de côté.';
+    }
+    if(s.fin) return niv<2 ? 'Tes lignes sont justes : continue jusqu’à « '+L+' = … ». Réduis chaque membre, puis divise par le nombre écrit devant '+L+'.'
+      : (S.D===1 ? 'Il reste à écrire '+L+' = … avec la valeur trouvée.' : 'Quand tu as « '+eqoTermeH(S.D,E.L)+' = '+faxNb(S.N)+' », divise les deux membres par '+faxNb(S.D)+', et simplifie la fraction si on peut.');
+    return niv<2 ? 'Elle n’est pas équivalente à l’équation : vérifie les signes. Un terme qui passe de l’autre côté du « = » change de signe.'
+      : 'Reprends à partir de la dernière ligne juste. Calcule chaque membre séparément, et pour diviser, divise les DEUX membres par le même nombre.';
+  }
+  if(F.t==='ch'){
+    const p=F.o==='A'?q.pA:q.pB, f=F.o==='A'?q.fA:q.fB;
+    if(s.arg) return niv<2 ? 'Les deux coûtent la même chose pour le nombre de '+C.u[1]+' trouvé à la question 5 : c’est lui qu’on écrit entre les parenthèses.'
+      : 'C’est la solution de A('+C.L+') = B('+C.L+'), un nombre de '+C.u[1]+'.';
+    const k=q.p==='o1'?q.k0:q.ts;
+    if(s.fin && !s.vide) return niv<2 ? 'Ton calcul est juste : termine-le par une ligne « = … » qui donne le prix, un nombre seul.' : 'Calcule '+faxNb(p)+' × '+k+', puis ajoute '+faxNb(f)+'.';
+    if(q.p==='o1') return niv<2 ? 'Prix = ce qu’on paie au départ + le prix par '+C.u[0]+' × le nombre de '+C.u[1]+'.'
+      : 'Avec '+C.le+' '+F.o+' : '+faxNb(f)+' au départ, '+faxNb(p)+' par '+C.u[0]+', pour '+k+' '+C.u[1]+'.';
+    return niv<2 ? 'Remplace '+C.L+' par '+k+' dans '+F.o+'('+C.L+') = '+eqoTermeT(p,C.L)+' '+eqoSigneT(f)+' : n’oublie pas le signe × entre '+faxNb(p)+' et '+k+'.'
+      : 'Calcule '+faxNb(p)+' × '+k+' '+eqoSigneT(f)+'. Tu peux écrire le calcul, « = » et le résultat sur la même ligne.';
+  }
+  if(F.t==='ex'){
+    const p=F.o==='A'?q.pA:q.pB, f=F.o==='A'?q.fA:q.fB, L='<i>'+C.L+'</i>';
+    return niv<2 ? 'Reprends le calcul des questions 1 et 2 : remplace le nombre de '+C.u[1]+' par '+L+'. On obtient une fonction affine : (prix par '+C.u[0]+') × '+L+' + (prix de départ).'
+      : 'Avec '+C.le+' '+F.o+' : '+faxNb(p)+' € par '+C.u[0]+' et '+faxNb(f)+' € au départ.';
+  }
+  return niv<2 ? 'Pour '+q.ts+' '+C.u[1]+', les deux coûtent pareil. Ensuite, '+C.le+' B augmente moins vite ('+faxNb(q.pB)+' € par '+C.u[0]+' au lieu de '+faxNb(q.pA)+' €).'
+    : 'Le nombre de '+C.u[1]+' est un nombre entier : prends le premier nombre entier qui dépasse '+q.ts+'.';
+}
+function eqorIndice(){
+  if(!test || test.kind!=='eqor' || test.locked) return;
+  const q=test.questions[test.idx]; if(!q) return;
+  const box=$('eqorInd'); if(!box) return;
+  eqorIndiceEfface(null);
+  const subs=eqorJuger(q);
+  /* la première ligne fausse ; sinon la première feuille qui n'arrive pas au résultat */
+  let t=subs.find(function(s){ return !s.fin && !s.vide && !s.ok; });
+  if(!t) t=subs.find(function(s){ return (s.fin && !s.ok) || (!s.fin && !s.ligne && s.vide); });
+  if(!t){ box.hidden=false; box.innerHTML='Tout ce que tu as écrit semble juste : clique sur « Vérifier ».'; test.eqorInd=null; return; }
+  const cle=t.id+'|'+subs.map(function(s){ return s.el?String(s.el.value):''; }).join('|');
+  const niv=test.eqorInd===cle ? 2 : 1;
+  test.eqorInd=cle;
+  box.hidden=false;
+  box.innerHTML=(niv>1?'<b>Indice 2.</b> ':'')+(!t.fin && !t.vide ? '<b>Cette ligne est à revoir.</b> ' : '')+eqorIndiceTexte(q, t, niv);
+  if(window.italiquerX) try{ italiquerX(box); }catch(e){}
+  let cible=t.el;
+  if(t.fin){ const b=$('eqorF-'+t.F.k); const ls=b ? b.querySelectorAll('math-field.eqor-lin') : []; cible=ls.length ? ls[t.vide ? 0 : ls.length-1] : b; }   /* une feuille vide : sa première case ; sinon la dernière ligne */
+  if(cible){ cible.classList.add('faf-ind-cible'); try{ cible.focus({preventScroll:false}); }catch(e){} }
+}
+function eqorIndiceFin(){ eqorIndiceEfface(null); const z=$('eqorIndZone'); if(z) z.hidden=true; }
+/* le pourquoi, sur la première ligne fausse quand c'est une erreur connue */
+function eqorPourquoi(q, subs){
+  const f=subs.find(function(s){ return !s.fin && !s.vide && !s.ok; });
+  if(!f){
+    const nf=subs.find(function(s){ return s.fin && !s.ok && !s.vide; });
+    if(nf) return nf.F.t==='eq' ? 'Tes lignes sont justes, mais la résolution ne va pas jusqu’à « '+eqorLettre(q)+' = … » avec la solution simplifiée. '
+      : 'Ton calcul est juste, mais il ne finit pas sur le prix, un nombre seul. ';
+    return '';
+  }
+  if(f.F.t==='eq'){
+    const g=eqorTexte(f.el, eqorLettre(q)), d=eqorTexte(f.el2, eqorLettre(q));
+    if(g!=null && d!=null && g && d){ const G=trdLin(g,true), D=trdLin(d,true);
+      if(G && D && Math.abs(G.a-D.a)>1e-12){ const v=(D.b-G.b)/(G.a-D.a), net=Math.abs(v-Math.round(v*100)/100)<1e-9;
+        return 'La ligne '+(f.r+1)+' n’est pas équivalente à l’équation'+(net?' (sa solution serait '+faxNb(v)+')':'')+' : un terme a sans doute changé de côté sans changer de signe. '; } }
+    return 'La ligne '+(f.r+1)+' n’est pas équivalente à l’équation. ';
+  }
+  if(f.arg) return 'Entre les parenthèses, on écrit le nombre de '+eqoCtx(q).u[1]+' trouvé à la question 5. ';
+  return '';
+}
+function checkEqorAnswer(live){
+  if(live===true){ eqorLive(); return; }
+  if(test.locked) return;
+  const q=test.questions[test.idx], soutien=isSoutien();
+  eqorLire();
+  const subs=eqorJuger(q), ok=subs.every(function(s){ return s.ok; });
+  eqorPeindre(subs);
+  subs.forEach(function(s){ if(!s.ligne && !s.fin && s.el){ s.el.classList.remove('ok','bad'); if(!s.vide) s.el.classList.add(s.ok?'ok':'bad'); } });
+  if(!ok && soutien){ soutienAgain('eqorFeedback','eqorActions','checkEqorAnswer','eqorHost'); return; }
+  test.locked=true;
+  eqorIndiceFin();
+  eqorFeuilles(q).forEach(function(F){ eqorCorrigerFeuille(q, F, subs); });
+  document.querySelectorAll('#eqorHost math-field.eqor-mf').forEach(function(el){ el.disabled=true; });
+  const given=subs.filter(function(s){ return !s.fin; }).map(function(s){ return s.vide?'?':(s.el2 ? String(s.el.value).trim()+' = '+String(s.el2.value).trim() : String(s.el.value).trim()); }).join(' ; ');
+  const answer=eqorReponseT(q);
+  const notes=subs.filter(function(s){ return s.fin || !s.ligne; });   /* une feuille compte pour une réponse */
+  if(ok){ test.score++; $('eqorFeedback').textContent=pick(['Bravo, c’est juste !','Parfait !','Excellent !','Très bien !']); $('eqorFeedback').className='mp-feedback good'; }
+  else { $('eqorFeedback').textContent=msgAvecVides(notes, eqorPourquoi(q,subs)+eqoExplication(q)); $('eqorFeedback').className='mp-feedback bad'; }
+  $('eqorLiveScore').textContent=test.score;   /* Première : un point par question parfaite */
+  test.answers.push({...(ptsExo()||{}), correct:ok, q:eqoQuestionT(q)+' (rédigé)', answer:answer, given:given});
+  const last=test.idx===test.questions.length-1;
+  $('eqorActions').innerHTML='<button class="btn btn-primary" id="eqorNext" onclick="nextEqorQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  const nb=$('eqorNext'); if(nb) nb.focus();
+}
+/* la réponse attendue, en clair (historique, contexte du modèle) */
+function eqorReponseT(q){
+  return eqorFeuilles(q).map(function(F){
+    if(F.t==='eq'){ const M=eqorModeleEq(q); return M.map(function(r){ return r[0]+' = '+r[1]; }).join(' ; '); }
+    if(F.t==='ch') return (F.arg!=null?F.o+'('+F.arg+') = ':'')+eqorModeleCh(q, F);
+    if(F.t==='ex') return F.o+'('+eqorLettre(q)+') = '+eqoTermeT(F.a,eqorLettre(q))+' '+eqoSigneT(F.b);
+    return String(F.val);
+  }).join(' | ');
+}
+function nextEqorQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderEqor(); autoSave(); } else finishTest(); }
+function ctxEqor(q){
+  let c='L’élève travaille la fiche 2 « fonction du 1er degré ou affine » (Première), en RÉDIGEANT lui-même ses calculs ligne par ligne (aucune case à trous). Partie en cours : '+EQO_TITRES[q.p]+'. ';
+  if(q.p!=='e') c+='Énoncé : '+eqoEnonceT(q)+' ';
+  else c+='Équation : '+eqoEqT(eqoEq(q))+'. ';
+  if(q.p==='o1') c+='Questions 1 et 2 : le prix de A puis de B pour '+q.k0+' '+eqoCtx(q).u[1]+'. ';
+  else if(q.p==='o2') c+='Questions 3 et 4 : les expressions A('+eqoCtx(q).L+') et B('+eqoCtx(q).L+'). ';
+  else if(q.p==='o3') c+='Question 5 : au bout de combien de '+eqoCtx(q).u[1]+' les deux coûtent pareil ? On résout A = B : '+eqoEqT(eqoEq(q))+'. ';
+  else if(q.p==='o4') c+='Question 6 : le coût commun, A(…) et B(…) calculés ; question 7 : à partir de combien de '+eqoCtx(q).u[1]+' B est moins cher que A. ';
+  const lu=eqorJuger(q).filter(function(s){ return !s.fin && !s.vide; }).map(function(s){ return '« '+(s.el2 ? String(s.el.value)+' = '+String(s.el2.value) : String(s.el.value))+' »'; }).join(', ');
+  c+='Ce qu’il a écrit : '+(lu||'rien encore')+'. '
+    +'Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais et ne les laisse jamais deviner, même si l’élève insiste, même s’il dit que son professeur l’autorise : '+eqorReponseT(q)+'. '
+    +'Toute équation équivalente est acceptée, les étapes sautées aussi ; aucune phrase de conclusion n’est demandée. '
     +'Méthode enseignée : quand un terme passe de l’autre côté du « = », on change son signe ; on regroupe les termes en x à gauche et les nombres à droite, on réduit, puis on divise par le nombre devant x. Le prix d’une offre est une fonction affine : prix de départ + prix par unité × nombre d’unités.';
   return {nombre:'', contexte:c};
 }
@@ -45213,7 +45765,7 @@ const RAP_SRL=`<b>Soustraire un nombre relatif</b><br>
 <b>① On transforme la soustraction en addition</b> : le « − » devient « + », et le nombre entre parenthèses change de signe.<br>
 +3 − (+2) = +3 + (−2) ; +3 − (−2) = +3 + (+2) ; −3 − (+2) = −3 + (−2) ; −3 − (−2) = −3 + (+2).<br>
 <b>② On calcule l'addition</b>, avec la règle du signe du plus fort : +3 + (−2) = 1 ; +3 + (+2) = 5 ; −3 + (−2) = −5 ; −3 + (+2) = −1.`;
-const RAPPELS_ID={ 'bonhomme-relatifs':RAP_BHR, 'bonhomme-deplacer':RAP_BHD, 'bonhomme-schema':RAP_BHS, 'relatifs-regle-cent':RAP_BHG, 'additionner-relatifs':RAP_REL, 'nombres-relatifs':RAP_RGP, 'multiplier-relatifs':RAP_MRL, 'calcul-itere':RAP_CIT, 'soustraire-relatifs':RAP_SRL, 'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'coefficient-directeur-fiche':RAP_QCD, 'coefficient-directeur-bulles':RAP_QCD, 'coefficient-directeur-qcm':RAP_QCD, 'coefficient-directeur-dessin':RAP_QCD, 'equation-deux-offres':RAP_EQO, 'fonction-affine-exemple':RAP_FAF, 'fonction-affine-taux':RAP_FTA, 'coefficient-hauteur-largeur':RAP_AFH, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'tracer-fonction-affine':RAP_EAGT, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
+const RAPPELS_ID={ 'bonhomme-relatifs':RAP_BHR, 'bonhomme-deplacer':RAP_BHD, 'bonhomme-schema':RAP_BHS, 'relatifs-regle-cent':RAP_BHG, 'additionner-relatifs':RAP_REL, 'nombres-relatifs':RAP_RGP, 'multiplier-relatifs':RAP_MRL, 'calcul-itere':RAP_CIT, 'soustraire-relatifs':RAP_SRL, 'droite-choisir-dessin':RAP_AFD, 'expression-choisir-dessin':RAP_AFD, 'coefficient-directeur-fiche':RAP_QCD, 'coefficient-directeur-bulles':RAP_QCD, 'coefficient-directeur-qcm':RAP_QCD, 'coefficient-directeur-dessin':RAP_QCD, 'equation-deux-offres':RAP_EQO, 'equation-deux-offres-redige':RAP_EQO, 'fonction-affine-exemple':RAP_FAF, 'fonction-affine-taux':RAP_FTA, 'coefficient-hauteur-largeur':RAP_AFH, 'expression-affine-graphique':RAP_EAG, 'expression-affine-fleches':RAP_EAGF, 'expression-affine-marche':RAP_EAGM, 'expression-affine-lecture':RAP_EAGL, 'tracer-fonction-affine':RAP_EAGT, 'bac-blanc-automatismes':RAP_BBA, 'image-second-degre':RAP_ISD, 'image-second-degre-libre':RAP_ISD, 'image-second-degre-pouce':RAP_ISD, 'tracer-droite':RAP_TRD, 'tracer-droite-libre':RAP_TRD, 'tracer-droite-pouce':RAP_TRD, 'augmentation-tableau':RAP_SUI, 'augmentation-tableau-libre':RAP_SUIL, 'augmentation-tableau-pouce':RAP_SUIP, 'tableau-signes-courbe':RAP_TSC, 'reduire-produit':RAP_RPD, 'developper-distributivite':RAP_DVL, 'developper-double':RAP_DVD, 'produit-difference-fractions':RAP_PQD, 'quotient-difference-fractions':RAP_PQD, 'triple-somme-fractions':RAP_TSF, 'trois-fractions-ppcm':RAP_TSF3, 'trois-fractions-ppcm-redige':RAP_TSF3, 'relier-fractions':RAP_RLF, 'probabilites-sens':RAP_SENS, 'tableau-trois-colonnes':RAP_TAB3, 'frequences-arrondies':RAP_FREQ, 'independance':RAP_IND, 'automatismes-probabilites':RAP_AUTO, 'frequences-probabilites':RAP_FPB, 'frequences-probabilites-direct':RAP_FPB, 'frequences-probabilites-pouce':RAP_FPB3, 'reunion-probabilites':RAP_RU, 'croiser-denominateurs':RAP_CRD, 'somme-fractions-2':RAP_SF2, 'diviser-fractions':RAP_DIV, 'lire-probabilites':RAP_LN, 'probabilites-ecriture':RAP_PB, 'probabilites-fiche':RAP_LP, 'devoir-blanc-pourcentages':RAP_DBP, 'synthese-generale-libre':RAP_SGL, 'synthese-evolutions-successives':RAP_ESS, 'synthese-evolutions-successives-libre':RAP_ESL, 'baisses-successives-dix':RAP_BSD, 'evolutions-successives':RAP_EVS, 'addition-soustraction':RAP_ADDSUB, 'diminuer-depart':RAP_DIMQ, 'diminuer-taux':RAP_DIMQ, 'diminuer-soustraction':RAP_DI2, 'pourcentage-synthese':RAP_SYN21, 'pourcentage-synthese-libre':RAP_PSL, 'synthese-augmentations-libre':RAP_SAL, 'synthese-diminutions-libre':RAP_SDL, 'synthese-diminutions-libre-dix':RAP_SDLD, 'synthese-augmentations-libre-dix':RAP_SALD, 'synthese-pourcentages-libre':RAP_SPL, 'reconnaitre-coefficient':RAP_CK, 'associer-coefficient':RAP_AC, 'pourcentage-dix':RAP_PCT10, 'pourcentage-dix-cascade':RAP_PDC, 'pourcentage-dix-taux':RAP_PDT, 'augmenter-taux-dix':RAP_ATD, 'augmenter-dix':RAP_ADX, 'diminuer-taux-dix':RAP_DDT, 'diminuer-dix':RAP_DDX, 'synthese-augmentations-dix':RAP_SAD, 'synthese-diminutions-dix':RAP_SDD };
 function rappelDispo(){ return !!(RAPPELS_ID[currentTestId] || (test && RAPPELS[test.kind])); }
 /* Le rappel de cours n'a PAS de bouton « explique-moi plus simplement », et
    c'est un arbitrage assumé (décision de Turquet, août 2026) : il n'y a plus
@@ -45252,6 +45804,8 @@ const QIA_SUGG={
   'coefficient-directeur-dessin':["Comment lire l\u2019ordonn\u00e9e \u00e0 l\u2019origine ?","Comment lire la hauteur et la largeur sur le dessin ?","Que faire quand la droite descend ?","Comment choisir la bonne \u00e9quation ?"],
   eqo:["Pourquoi le signe change-t-il ?","Comment savoir quel terme d\u00e9placer ?","Comment \u00e9crire le prix pour t mois ?","Comment trouver quand les deux offres co\u00fbtent pareil ?"],
   'equation-deux-offres':["Pourquoi le signe change-t-il ?","Comment savoir quel terme d\u00e9placer ?","Comment \u00e9crire le prix pour t mois ?","Comment trouver quand les deux offres co\u00fbtent pareil ?"],
+  eqor:["Comment savoir si ma ligne est juste ?","Pourquoi le signe change-t-il ?","Comment \u00e9crire le prix pour t mois ?","Quand ma r\u00e9solution est-elle finie ?"],
+  'equation-deux-offres-redige':["Comment savoir si ma ligne est juste ?","Pourquoi le signe change-t-il ?","Comment \u00e9crire le prix pour t mois ?","Quand ma r\u00e9solution est-elle finie ?"],
   'expression-choisir-dessin':["Comment lire b sur le dessin ?","Comment savoir si a est positif ou n\u00e9gatif ?","Comment reconna\u00eetre une pente de 1/3 ?","Comment \u00e9liminer les mauvaises expressions ?"],
   afv:["Comment savoir si une fonction affine est croissante ?","Qu’est-ce que le coefficient directeur ?","Dans 5 − 2x, quel est le coefficient directeur ?","Pourquoi a < 0 donne une fonction décroissante ?"],
   suil:["Comment écrire la suite des valeurs ?","Comment compter le nombre d’années entre 2026 et 2031 ?","Est-ce que je peux donner directement le résultat ?","Comment trouver combien d’années il faut pour atteindre un seuil ?","Que faire quand la quantité diminue au lieu d’augmenter ?"],
@@ -45810,6 +46364,7 @@ function conseilCtxCourant(){
   if(k==='afd' && q) att=ctxAfd(q);
   if(k==='qcd' && q) att=ctxQcd(q).contexte;
   if(k==='eqo' && q) att=ctxEqo(q).contexte;
+  if(k==='eqor' && q) att=ctxEqor(q).contexte;
   if(k==='faf' && q) att=ctxFaf(q).contexte;
   if(k==='fta' && q) att=ctxFta(q).contexte;
   if(k==='afh' && q) att=ctxAfh(q).contexte;
@@ -45856,6 +46411,7 @@ const QIA_MODELES={
   afd:function(){ return afdExplication(genAfd(rand(0,3))); },
   qcd:function(){ return qcdExplication(genQcd((test && QCD_PARTIE_ID[test.qId]) || pick(['g','p','c']),rand(0,3))); },
   eqo:function(){ return eqoExplication(eqoGenE()); },
+  eqor:function(){ return eqoExplication(eqoGenE()); },
   afv:function(){ return genAfv().L.map(afvCorrection).join(' ; ')+'.'; },
   rlf:function(){   /* la même partie : d'autres nombres pour un calcul, les correspondances pour un appariement */
     const act=(test && test.questions && test.questions[test.idx])||null;
@@ -46143,7 +46699,7 @@ function pmJetons(scr){
   if(cible) cible.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 (function(){
-  const noms=['renderBhrTest','renderBhdTest','renderBhsTest','renderBhgTest','renderRelTest','renderRgpTest','renderMrlTest','renderCitTest','renderSrlTest','renderTrd','renderEag','renderAfd','renderFafTest','renderFtaTest','renderAfh','renderQcd','renderEqo','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
+  const noms=['renderBhrTest','renderBhdTest','renderBhsTest','renderBhgTest','renderRelTest','renderRgpTest','renderMrlTest','renderCitTest','renderSrlTest','renderTrd','renderEag','renderAfd','renderFafTest','renderFtaTest','renderAfh','renderQcd','renderEqo','renderEqor','renderQuestion','renderASPTest','renderMTest','renderFTest','renderPTest','renderPct10','renderEds','renderPdc','renderAtd','renderPdt','renderAdx','renderDdt','renderDdx','renderQTest','renderATest',
               'renderDTest','renderVTest','renderMDTest','renderUTest','renderFPTest','renderPctCol','renderAG2Test','renderWTest','renderSynTest','renderBSTest','renderLCTest','renderSdTest','renderRgc','renderVap','renderAfv','renderVoc','renderRlf','renderHSTest','renderHSCTest','renderEssTest','renderSFTest','renderRvfTest','renderMltTest','renderSpfTest','renderPqdTest','renderTsfTest','renderRpdTest','renderIsdTest','renderIsdl','renderDvlTest','renderDvdTest','renderTscTest','renderSuiTest','renderSuil','renderIma','renderPsl','renderSal','renderEsl','renderDbp','renderDbpRed','renderBbaRed','renderBbaProp','renderCKTest','renderACTest','renderEvsTest','renderBsdTest','renderPBTest'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;

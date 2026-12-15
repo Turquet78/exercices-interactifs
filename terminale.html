@@ -2272,6 +2272,8 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-finir ul{margin:0;padding-left:20px}
 .dmcp-finir li{margin:5px 0}
 .dmcp-hist{margin:4px 0;font-size:.9rem;color:var(--ink-soft)}
+.dmcp-nuage{margin:4px 0;font-size:.88rem;color:#1F3864}
+.dmcp-prof .dmcp-vig a{display:block}
 .dmcp-note{margin:12px 0 6px;padding:10px 14px;border:2px solid #2E5BBA;border-radius:12px;background:#f3f7ff}
 .dmcp-note-v{font-size:1.15rem}.dmcp-note-v b{font-size:1.35rem;color:#1F3864}
 .dmcp-note ul{margin:0 0 6px;padding-left:20px}
@@ -8004,6 +8006,8 @@ function voirEnonceDM(id){
     +dmcPdfBouton('📄 PDF de la correction')
     +'<button class="btn btn-ghost" onclick="dmeRetour()">← Retour aux signalements</button>';
   show('dmenonce');
+  /* la copie déposée par l'élève, si elle est rangée en ligne (migration 014) */
+  const zc=$('dmeCopie'); if(zc){ zc.innerHTML='<p class="note">⏳ Je cherche la copie déposée…</p>'; dmcpProfCopie(r, zc).catch(function(){ zc.innerHTML=''; }); }
   return true;
 }
 /* Le PDF d'un DM papier, en un clic depuis la liste des signalements : le
@@ -8399,7 +8403,7 @@ function dmcpHTML(){
     +'<p class="note" style="margin:0">Tu as rédigé ton devoir sur ta feuille ? Dépose ta copie — des <b>photos</b> (prises avec ton téléphone grâce au QR code), des <b>images</b> ou un <b>PDF</b>, '+dmcpMax()+' pages au plus. '
     +'Si tu le souhaites, l’IA te montre ensuite tes éventuelles erreurs : l’erreur en <b style="color:#d0021b">rouge</b> sur ta copie, ce qu’elle a entraîné en <b style="color:#c06a00">orange</b>, avec un commentaire et un <b>indice</b> pour la corriger ; si une question n’est pas finie, un indice pour la continuer'
     +(dv?' ; elle te donne aussi les <b>points de chaque photo</b> et une <b>note globale sur 20</b>.':'.')
-    +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat : ta copie reste sur cet appareil. Elle n’est pas envoyée à ton professeur'+(dv?', et la note proposée n’est pas enregistrée.':' et rien n’est noté.')+'</p>'
+    +' Tu peux <b>ajouter des pages au fur et à mesure</b>, ou <b>retirer</b> une page (✕), puis redemander la relecture pour améliorer ton résultat. Ta copie et sa relecture sont gardées sur cet appareil et en ligne : tu les retrouves sur un autre appareil, et ton professeur peut les voir'+(dv?' ; la note proposée n’est pas une note enregistrée.':' ; rien n’est noté.')+'</p>'
     +'<p class="note" style="margin:6px 0 0">Après la relecture, tu peux <b>télécharger tes réponses en fichier Word</b> (les formules dans l’éditeur d’équations) ou en PDF, les <b>corriger</b> dans Word, LibreOffice ou Google Docs, puis <b>déposer ton fichier corrigé</b> ici pour une nouvelle relecture'+(dv?' et une nouvelle note':'')+'.</p>'
     +'<div class="dmcp-boutons">'
     +'<input type="file" id="dmcpFichier" accept="image/*,application/pdf" multiple hidden tabindex="-1" aria-label="pages de ma copie (photos, images ou PDF)" onchange="dmcpAjouter(this)">'
@@ -8411,6 +8415,7 @@ function dmcpHTML(){
     +'<p class="dmcp-etat" id="dmcpEtat" aria-live="polite"></p>'
     +'<button type="button" class="btn btn-primary" id="dmcpRelire" onclick="dmcpRelire()" hidden>🔍 Me montrer mes erreurs</button>'
     +'<p class="dmcp-hist" id="dmcpHist"></p>'
+    +'<p class="dmcp-nuage" id="dmcpNuage" aria-live="polite"></p>'
     +'<div id="dmcpResultat"></div>'
     +'</div>';
 }
@@ -8426,6 +8431,129 @@ function dmcpHTML(){
    navigateur sans IndexedDB (navigation privée) garde la copie le temps de
    l'écran, comme avant. */
 let dmcpCle=null, dmcpRes=null, dmcpNotes=[], dmcpCharge=Promise.resolve(), dmcpIdbP=null;
+/* LA COPIE RANGÉE AUSSI EN LIGNE (Turquet, décembre 2026 : « quand on revient
+   sur un devoir maison papier, peut-on retrouver les photos et les documents
+   produits avec ? », puis « oui, fais la migration »). Migration 014 : un
+   bucket privé « copies_papier », un dossier par élève (son identifiant de
+   la table eleves), puis par devoir et par exercice (« _tout » pour le devoir
+   entier) : chaque page en JPEG, et etat.json — les pages, la dernière
+   relecture (le document relu compris) et les notes proposées. La copie de
+   l'appareil reste la première lue ; celle d'en ligne la remplace quand elle
+   est plus récente (« quand ») ou que l'appareil n'a rien. Chaque sauvegarde
+   repart en ligne, un instant plus tard (dmcpPousser) : les pages pas encore
+   envoyées, etat.json réécrit, les pages retirées effacées. Le professeur lit
+   la copie depuis la ligne de l'exercice (dmcpProfCopie). Sans la migration,
+   le bucket n'existe pas : la copie reste sur l'appareil, sans un mot de
+   panne. */
+const BUCKET_CP='copies_papier';
+let dmcpQuand='', dmcpDossierCourant=null;
+const dmcpPousseT={};
+const dmcpEnLigne={};
+function dmcpSeg(x){ return String(x==null?'':x).replace(/[^A-Za-z0-9_-]/g,'_')||'_'; }
+function dmcpDossier(c, eleveId){
+  return (c && c.devoirId && eleveId!=null) ? String(eleveId)+'/'+dmcpSeg(c.devoirId)+'/'+(c.devoir?'_tout':dmcpSeg(c.testId)) : null;
+}
+function dmcpPasOuvert(err){ return /bucket.*not.*found|not.*found.*bucket/i.test(String((err&&err.message)||err||'')); }
+function dmcpBlob(url){
+  const m=/^data:([^;,]+);base64,(.*)$/.exec(String(url||'')); if(!m) return null;
+  const b=atob(m[2]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+  return new Blob([u], {type:m[1]});
+}
+function dmcpDataUrl(blob){
+  return new Promise(function(ok, ko){ const r=new FileReader(); r.onload=function(){ ok(String(r.result||'')); }; r.onerror=function(){ ko(r.error); }; r.readAsDataURL(blob); });
+}
+function dmcpNuage(etat){
+  const z=$('dmcpNuage'); if(!z) return;
+  z.textContent = etat==='ok' ? '☁️ Ta copie est enregistrée en ligne : tu la retrouves sur un autre appareil, et ton professeur peut la voir.'
+    : etat==='retrouvee' ? '☁️ Ta copie a été retrouvée en ligne.'
+    : etat==='ko' ? 'Ta copie n’a pas pu être enregistrée en ligne pour le moment : elle reste sur cet appareil. Elle repartira à ta prochaine modification.'
+    : '';
+}
+function dmcpPousser(){
+  const dos=dmcpDossierCourant; if(!dos) return;
+  const pages=dmcpPages.slice(), res=dmcpRes, notes=dmcpNotes.slice(-12), quand=dmcpQuand;
+  /* un instant plus tard, une fois par copie : quitter l'écran n'annule pas l'envoi */
+  clearTimeout(dmcpPousseT[dos]);
+  dmcpPousseT[dos]=setTimeout(function(){ delete dmcpPousseT[dos]; dmcpEnvoyer(dos, pages, res, notes, quand); }, 600);
+}
+async function dmcpEnvoyer(dos, pages, res, notes, quand){
+  try{
+    const st=sb.storage.from(BUCKET_CP);
+    for(const p of pages){
+      const ch=dos+'/'+dmcpSeg(p.id)+'.jpg'; if(dmcpEnLigne[ch]) continue;
+      const blob=dmcpBlob(p.url); if(!blob) continue;
+      const r=await st.upload(ch, blob, {contentType:'image/jpeg', upsert:true});
+      if(r.error){ if(dmcpPasOuvert(r.error)) return; throw r.error; }
+      dmcpEnLigne[ch]=true;
+    }
+    const etat={v:1, quand:quand||new Date().toISOString(), pages:pages.map(function(p){ return {id:p.id, l:p.l, h:p.h, nom:p.nom}; }), res:res||null, notes:notes||[]};
+    const r2=await st.upload(dos+'/etat.json', new Blob([JSON.stringify(etat)], {type:'application/json'}), {contentType:'application/json', upsert:true});
+    if(r2.error){ if(dmcpPasOuvert(r2.error)) return; throw r2.error; }
+    /* les pages retirées de la copie s'effacent aussi en ligne */
+    const l=await st.list(dos, {limit:200});
+    if(!l.error){
+      const garder={'etat.json':1}; pages.forEach(function(p){ garder[dmcpSeg(p.id)+'.jpg']=1; });
+      const partir=(l.data||[]).map(function(o){ return o&&o.name; }).filter(function(n){ return n && !garder[n] && n!=='.emptyFolderPlaceholder'; }).map(function(n){ return dos+'/'+n; });
+      if(partir.length){ await st.remove(partir); partir.forEach(function(c){ delete dmcpEnLigne[c]; }); }
+    }
+    if(dos===dmcpDossierCourant) dmcpNuage('ok');
+  }catch(e){ if(dos===dmcpDossierCourant) dmcpNuage('ko'); }
+}
+/* la copie rangée en ligne : ses pages (en images de la page) et son état ; null sinon */
+async function dmcpTirerEnLigne(dos){
+  if(!dos) return null;
+  try{
+    const st=sb.storage.from(BUCKET_CP);
+    const r=await st.download(dos+'/etat.json');
+    if(r.error || !r.data) return null;
+    const etat=JSON.parse(await r.data.text());
+    if(!etat || !Array.isArray(etat.pages)) return null;
+    const pages=[];
+    for(const p of etat.pages){
+      const ch=dos+'/'+dmcpSeg(p.id)+'.jpg';
+      const im=await st.download(ch);
+      if(im.error || !im.data) continue;
+      const url=await dmcpDataUrl(im.data);
+      if(!/^data:image\//.test(url)) continue;
+      dmcpEnLigne[ch]=true;
+      pages.push({id:p.id, url:url, l:p.l, h:p.h, nom:p.nom||'page'});
+    }
+    return {pages:pages, res:etat.res||null, notes:Array.isArray(etat.notes)?etat.notes:[], quand:etat.quand||''};
+  }catch(e){ return null; }
+}
+/* LE PROFESSEUR VOIT LA COPIE, depuis la ligne de l'exercice (voirEnonceDM) :
+   celle de l'exercice, ou celle du devoir entier ; les pages par des adresses
+   signées, la dernière relecture comme l'élève la voit, le document relu à
+   télécharger en Word ou en PDF. */
+async function dmcpProfCopie(r, hote){
+  if(!hote || !r || r.eleve_id==null || !r.contexte || !r.contexte.dm) return false;
+  const st=sb.storage.from(BUCKET_CP);
+  const cands=[String(r.eleve_id)+'/'+dmcpSeg(r.contexte.dm)+'/'+dmcpSeg(r.exercice), String(r.eleve_id)+'/'+dmcpSeg(r.contexte.dm)+'/_tout'];
+  for(const dos of cands){
+    let etat=null;
+    try{ const x=await st.download(dos+'/etat.json'); if(!x.error && x.data) etat=JSON.parse(await x.data.text()); }catch(e){ etat=null; }
+    if(!etat || !Array.isArray(etat.pages)) continue;
+    const pages=[];
+    for(const p of etat.pages){
+      const u=await st.createSignedUrl(dos+'/'+dmcpSeg(p.id)+'.jpg', 3600);
+      if(u.error || !u.data || !u.data.signedUrl) continue;
+      pages.push({id:p.id, url:u.data.signedUrl, l:p.l, h:p.h, nom:p.nom||'page'});
+    }
+    let quand=''; try{ const t=new Date(etat.quand); if(!isNaN(t.getTime())) quand=' (mise à jour le '+t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+')'; }catch(e){}
+    const res=etat.res && etat.res.d ? etat.res : null;
+    const resOk=res && (res.ids==='doc' || res.ids==='odt' || res.ids===pages.map(function(p){ return p.id; }).join(','));
+    dmcpRes=res;
+    const N=(etat.notes||[]).filter(function(n){ return n && typeof n.note==='number'; });
+    hote.innerHTML='<div class="dmcp dmcp-prof"><h4>📝 La copie déposée par '+esc(r.prenom||'l’élève')+(dos.slice(-5)==='_tout'?' (devoir entier)':'')+esc(quand)+'</h4>'
+      +(N.length?'<p class="dmcp-hist">Notes proposées à ses relectures : '+N.map(function(n){ return fmtNote(n.note)+' / 20'; }).join(' → ')+'</p>':'')
+      +(pages.length?'<div class="dmcp-vignettes">'+pages.map(function(p, k){ return '<div class="dmcp-vig"><a href="'+esc(p.url)+'" target="_blank" rel="noopener"><img src="'+esc(p.url)+'" alt="page '+(k+1)+' de la copie"></a>Page '+(k+1)+'</div>'; }).join('')+'</div>':'<p class="note">Aucune page déposée.</p>')
+      +(resOk?'<div id="dmcpResultat">'+dmcpResultatHTML(res.d, (res.ids==='doc'||res.ids==='odt')?[]:pages)+'</div>':'<p class="note">Pas de relecture pour la copie telle qu’elle est déposée.</p>')
+      +'</div>';
+    return true;
+  }
+  hote.innerHTML='<p class="note">Aucune copie déposée en ligne pour cet exercice.</p>';
+  return false;
+}
 function dmcpIdb(){
   if(!dmcpIdbP) dmcpIdbP=new Promise(function(ok, ko){
     try{
@@ -8453,29 +8581,46 @@ async function dmcpEcrire(cle, v){
 function dmcpCleDe(c){ return (c && currentEleve && currentEleve.id) ? currentEleve.id+'|'+c.devoirId+'|'+(c.devoir?'*':c.testId) : null; }
 function dmcpSauver(){
   const cle=dmcpCle; if(!cle) return Promise.resolve(false);
+  dmcpQuand=new Date().toISOString();
+  dmcpPousser();
   return dmcpEcrire(cle, { pages:dmcpPages.map(function(p){ return {id:p.id, url:p.url, l:p.l, h:p.h, nom:p.nom}; }),
-                           res:dmcpRes, notes:dmcpNotes.slice(-12) });
+                           res:dmcpRes, notes:dmcpNotes.slice(-12), quand:dmcpQuand });
 }
 function dmcpIds(pages){ return (pages||dmcpPages).map(function(p){ return p.id; }).join(','); }
 /* posé sous les boutons de l'élève, jamais dans la vue du professeur */
 function dmcpPoser(){
-  dmcpPages=[]; dmcpRes=null; dmcpNotes=[];
+  dmcpPages=[]; dmcpRes=null; dmcpNotes=[]; dmcpQuand='';
   const z=$('dmeCopie'); if(z) z.innerHTML=dmcpHTML();
   const cle=dmcpCleDe(dmeCtx); dmcpCle=cle;
-  dmcpCharge=!cle ? Promise.resolve() : dmcpLire(cle).then(function(v){
-    if(dmcpCle!==cle || !v) return;
+  dmcpDossierCourant=dmcpDossier(dmeCtx, currentEleve&&currentEleve.id);
+  const dos=dmcpDossierCourant;
+  /* la copie de cet appareil, puis celle rangée en ligne si elle est plus récente
+     (un autre appareil, ou cet appareil vidé) */
+  dmcpCharge=!cle ? Promise.resolve() : Promise.all([dmcpLire(cle), dmcpTirerEnLigne(dos)]).then(function(t){
+    let v=t[0]; const ligne=t[1];
+    if(dmcpCle!==cle) return;
+    /* une copie de cet appareil absente d'en ligne, ou plus récente (déposée
+       avant la migration 014, ou hors connexion) part en ligne à l'ouverture */
+    const pousser=!!(v && Array.isArray(v.pages) && v.pages.length && (!ligne || String(v.quand||'')>String(ligne.quand||'')));
+    if(ligne && (!v || !(Array.isArray(v.pages) && v.pages.length) || String(ligne.quand||'')>String(v.quand||''))){
+      v=ligne; dmcpEcrire(cle, {pages:ligne.pages, res:ligne.res, notes:ligne.notes, quand:ligne.quand});
+      dmcpNuage('retrouvee');
+    } else if(ligne) dmcpNuage('ok');
+    if(!v) return;
+    dmcpQuand=v.quand||'';
     const lues=(Array.isArray(v.pages)?v.pages:[]).filter(function(p){ return p && typeof p.url==='string' && p.l>0 && p.h>0; })
       .map(function(p){ return {id:p.id||dmcpId(), url:p.url, data:p.url.split(',')[1]||'', l:p.l, h:p.h, nom:p.nom||'page'}; });
     dmcpPages=lues.concat(dmcpPages).slice(0, dmcpMax());
     dmcpRes=v.res||null; dmcpNotes=Array.isArray(v.notes)?v.notes:[];
     dmcpVignettes(); dmcpHistoire();
+    if(pousser) dmcpPousser();
     if(dmcpPages.length) dmcpDire('Ta copie de la dernière fois : '+dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+'. Ajoute ou retire des pages, puis redemande la relecture.','');
     if(dmcpRes && dmcpRes.d && (dmcpRes.ids===dmcpIds() || dmcpRes.ids==='doc' || dmcpRes.ids==='odt')){
       const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, (dmcpRes.ids==='doc'||dmcpRes.ids==='odt')?[]:dmcpPages);
     }
   }).catch(function(){});
 }
-function dmcpRetirerBloc(){ dmcpPages=[]; dmcpCle=null; dmcpRes=null; dmcpNotes=[]; const z=$('dmeCopie'); if(z) z.innerHTML=''; }
+function dmcpRetirerBloc(){ dmcpPages=[]; dmcpCle=null; dmcpRes=null; dmcpNotes=[]; dmcpDossierCourant=null; const z=$('dmeCopie'); if(z) z.innerHTML=''; }
 function dmcpId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 /* les notes proposées des relectures précédentes : l'élève voit s'il progresse */
 function dmcpHistoire(){

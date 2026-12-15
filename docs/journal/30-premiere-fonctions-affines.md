@@ -1012,3 +1012,69 @@ ligne de plus dans `AF_IND`.
 un bouton (et un seul) ; deux clics → « Indice 2 » ; une réponse fausse →
 « Cette case est à revoir. » et l'indice de la case, aucune case rouge ; après
 « Vérifier », la zone se cache.
+
+## {equation-deux-offres-redige} — le 9.13 rédigé (9.17, Première v554, décembre 2026)
+
+**La demande** (Turquet, décembre 2026) : « en première créer un exercice
+comme le 9.13 mais en mode rédigé. On prendra modèle pour l'évaluation de la
+rédaction des autres exercices traitant du même type de question ». Ajouté EN
+DERNIER au thème 9 : rien ne se renumérote. Kind `eqor`, son écran
+`scr-eqor` ; le tirage, les sept contextes et les cinq parties sont ceux du
+9.13 (`eqoBuildQuestions`), rangés de la même façon (`q.cx`, jamais l'objet).
+
+**Les cases à trous font place à des lignes** que l'élève écrit, des champs
+MathLive (la division s'écrit en fraction empilée) : une résolution en grille
+à deux membres, les « = » alignés dans leur colonne (exercice 1, question 5) ;
+un calcul de prix qui se continue par des lignes « = … » (questions 1, 2, 6 ;
+à la 6, l'élève écrit le nombre entre les parenthèses de A( □ )) ; une
+expression (questions 3, 4) ; un nombre (question 7). La touche Entrée ouvre
+la ligne suivante ; au milieu d'une ligne de calcul, elle la coupe
+(`entreeCoupeLigne.armer`, la ligne nouvelle posée juste en dessous, sans
+redessiner la feuille — un redessin débranchait la ligne quittée et la coupe
+ne descendait rien). Retour arrière dans une ligne vide la retire.
+
+**Le juge n'a rien de neuf** — c'est la demande : il prend celui des
+rédactions du même type déjà en ligne.
+
+* L'équation : celui du 6.4 {tracer-droite-libre}, `trdLigneEquivalente` —
+  toute ligne équivalente acceptée, étapes sautées permises, une ligne peut
+  finir son calcul (« x = 14/6 = 7/3 »). La lettre du contexte (t, n, j, s)
+  est lue comme x. La dernière ligne conclut si elle est « x = » une forme
+  finale : un entier, un décimal ou une fraction irréductible (`eqorForme` —
+  `trdLigneFinale` ne connaissait que les nombres, et le quart des équations
+  du 9.13 ont une solution fractionnaire). Aucune phrase de conclusion.
+* Un prix : celui des images rédigées (`trdLigneImage`, 6.5 et 6.8) — chaque
+  maillon vaut le prix, la dernière ligne finit sur un nombre seul ; « 54 »
+  écrit directement est accepté, comme là-bas.
+* Une expression : toute écriture égale à p·L + f (« 30 + 12t », « 12 × t +
+  30 ») ; « A(t) = » recopié en tête est toléré.
+* Un « = » resté seul au bout d'une ligne (« x = 10/7 = ») ne la rend pas
+  fausse.
+
+**La correction** : les lignes justes en bleu, les fausses en rouge, et sous
+une feuille qui n'arrive pas au résultat, la rédaction type en vert — en
+lignes `.hors-note`, que l'élève n'avait pas à écrire. Une feuille vide reçoit
+la première ligne du modèle dans sa case, et compte pour UNE réponse oubliée
+(« Il te manquait 1 case »), pas une par case. Un point par question parfaite.
+
+**L'indice** (`eqorIndice`) suit celui du 9.13 : la première ligne fausse ;
+sinon la première feuille qui n'arrive pas au résultat — sa première case si
+elle est vide, sa dernière ligne sinon ; un second clic sans rien changer donne
+« Indice 2 ». Il ne juge rien et ne compte rien.
+
+**La reprise d'une pause** : les lignes sont rangées en LaTeX dans `test.eqorL`
+(leur nombre et leur contenu) ; `restoreBoxes` ne remet que le texte
+(« (7)/(3) »), et la fraction revenait en ligne — `eqorRemettreLatex` la rend
+empilée. (Le 6.4 a le même défaut, non corrigé ici.)
+
+**Un défaut d'à côté, au 9.13 aussi** : la correction écrivait « x = 7/3 =
+7/3 » quand la fraction était déjà irréductible (`eqoExplication`) ; elle
+n'écrit plus le maillon répété.
+
+**Exécuté dans Chromium** (1 280 et 390 px) : deux fiches entières tapées au
+clavier, Entrée comprise, 10 / 10 ; une solution fractionnaire écrite
+« −14/6 = −7/3 » acceptée, « 14/6 » seule non finale, « (−5)/(−2) » non
+finale ; un signe oublié nommé ; une feuille inachevée ou vide corrigée en
+vert ; « 30t + 12 » rouge ; la coupe d'une ligne à Entrée ; la reprise d'une
+pause, fraction empilée ; en soutien, « Revérifier » tant qu'une ligne est
+fausse.
