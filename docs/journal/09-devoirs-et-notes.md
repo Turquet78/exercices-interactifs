@@ -2995,3 +2995,28 @@ et les modèles du site en rejouant les écrans des exercices, puis
 position de l'élève et la rend après chaque étape ; le résultat vient à
 l'écran quand il arrive. Contrôle (6 sexies ter ter), éprouvé des deux côtés :
 sur l'ancien code, la page passait de 3033 px à 0 avant l'envoi.
+
+**La copie d'un devoir sur papier est rangée aussi en ligne — migration 014**
+(Terminale v651, décembre 2026). Turquet : « quand on revient sur un devoir
+maison papier, peut-on retrouver les photos et les documents produits avec ? »,
+puis « oui, fais la migration ». Jusque-là, la copie ne vivait que dans
+l'IndexedDB de l'appareil. Le modèle est le Grand oral (013) : un bucket privé
+`copies_papier`, le premier segment du chemin = l'identifiant de l'élève
+(table `eleves`), puis le devoir et l'exercice (`_tout` pour le devoir
+entier) ; dedans, chaque page en JPEG et `etat.json` — les pages, la dernière
+relecture (le document relu compris) et les notes proposées. Une politique de
+REMPLACEMENT en plus du Grand oral : `etat.json` se réécrit à chaque relecture.
+Chaque `dmcpSauver` repart en ligne un instant plus tard (`dmcpPousser`) : les
+pages pas encore envoyées, `etat.json`, puis les pages retirées effacées. À
+l'ouverture, la copie de l'appareil et celle d'en ligne sont lues ensemble ; la
+plus récente (`quand`) gagne, et une copie de l'appareil absente d'en ligne
+(déposée avant la migration) y part. Le professeur la voit sous l'énoncé, depuis
+la ligne « DM sur papier » des signalements (`dmcpProfCopie`) : pages par
+adresses signées, dernière relecture, document relu en Word ou en PDF.
+Un piège vu au premier essai : le délai de l'envoi était annulé en quittant
+l'écran (`dmcpRetirerBloc`) — un élève qui part aussitôt après une
+modification ne l'aurait jamais envoyée. Le délai est par copie et n'est plus
+annulé. Sans la migration, le bucket n'existe pas : la copie reste sur
+l'appareil, sans un mot de panne. Contrôles en 6 sexies ter ter : l'envoi, une
+page retirée effacée, la copie retrouvée sur un appareil vidé, la vue du
+professeur ; la migration elle-même ne se joue dans aucun banc.
