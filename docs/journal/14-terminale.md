@@ -3680,3 +3680,48 @@ question » l'a pris en défaut sur une PR qui ne touchait pas cet exercice
 (même courbe de f′, mêmes propositions, deux fois dans une séance sur 3800
 tirées). Le vivier est petit (une ou deux racines entières entre −2 et 2) :
 c'est le tirage, pas la chance, qui doit l'écarter.
+
+## Le thème 10, « Devoir de vacances » (10.1 à 10.7, v659 — la v658 venait d’être prise par le Grand oral, fusionné avant) : un exercice par exercice du document
+
+Demande de Turquet (décembre 2026), avec le document « Devoir de vacances
+2026-2027 » : « fais-moi un exercice dans le site par exercice de ce document,
+avec des étapes qui se décomposent avec des cases, en prenant les modèles des
+exercices de Terminale qui traitent des mêmes questions avec des étapes ».
+Un thème 10 à plat, sept exercices dans l'ordre du document (ses exercices 1 à
+6, puis le 10) : {vacances-suite}, {vacances-exp-croissante},
+{vacances-exp-suite}, {vacances-urne}, {vacances-vaccin}, {vacances-ln-produit},
+{vacances-ln-quotient}.
+
+**Les valeurs du document, pas un tirage** : c'est le devoir des élèves. Une
+séance = un exercice (une seule question : la règle de `distinctes()` n'a rien
+à mesurer). La question ne range que son kind ; `dvcConstruire()` refait
+l'écran et ses cases (`dvc-0`, `dvc-1`… dans l'ordre de construction, toujours
+le même : la pause les retrouve).
+
+**Un moteur, sept identités** : kinds `dv1` … `dv7`, un seul écran `scr-dvc`,
+un rappel et des questions d'aide par kind. Les questions se décomposent comme
+l'exercice qui les traite déjà : termes calculés en ligne, récurrence annoncée
+étape par étape (le {suite-bac-evolution}), suite auxiliaire une ligne par
+étape avec sa consigne à droite, dérivée par u, u′, v, v′, TVI en quatre
+conditions, tableaux de signes et de variations à listes, arbre pondéré à
+cases, loi binomiale et seuil par ln, résolutions en grille aux « = »
+alignés (`dvcRes`).
+
+**Les juges** (`dvcVerdicts`) : une case de nombre est un champ MathLive lu par
+`lndLire`/`lndEval` ; « calcul = résultat ≈ arrondi » est juste si chaque
+maillon vaut la réponse (à 10⁻⁹, ou à la tolérance de la case pour un
+arrondi). Une case d'expression se calcule en quatre valeurs de ses lettres
+(`DVC_ENV` : x, n, k, q, a, b ; le X majuscule de l'exercice 6 est relu x).
+Un 1 devant une lettre peut rester vide (`vide1`, à la vérification
+seulement) ; deux solutions « x = … ou x = … » forment un ensemble (`set`) ; une
+fraction à deux cases se juge par son quotient (`grp`).
+
+**Un écart au document, assumé** : l'exercice 3 demande « 0 ⩽ uₙ ⩽ uₙ₊₁ ⩽ 1 »,
+or u₁ = e^(−1/2) ≈ 0,61 < u₀ = 1 — la suite décroît. L'exercice démontre
+0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ 1 (une aide le signale), et la question c) en tire la
+décroissance. Les questions 2) de l'exercice 3 citaient des questions absentes
+du document (parité, limites) : elles sont posées en étapes avant le tableau.
+
+Essayé dans Chromium : sur chacun des sept, la copie faite des corrections de
+la page est parfaite (46, 45, 44, 45, 36, 51, 28 cases) ; une copie fausse est
+corrigée en vert, aucune erreur de page.
