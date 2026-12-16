@@ -31735,7 +31735,7 @@ function bulleErreur(w, apres){
       if(String(boite.value).trim()!=='') boite.classList.add(verdict);
     };
     hote.addEventListener('input', corriger);
-    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind, qsAvant=test.questions, idxAvant=test.idx;
+    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind;
     test.kind='__bulle-essai';
     const eleveAvant=currentEleve; if(!currentEleve) currentEleve={id:'essai-bulle'};
     const invokeAvant=sb.functions.invoke; let envoye=null;
@@ -31768,6 +31768,306 @@ function bulleErreur(w, apres){
       const btn=bulle() && bulle().querySelector('[data-bexp-btn]');
       if(btn) btn.click();
       await attendre(); await attendre(); await attendre();
+      bilan.action=envoye && envoye.body.action;
+      const ctx=String((envoye && envoye.body.contexte) || '');
+      bilan.saisie=ctx.indexOf('\\u00ab 1 \\u00bb')>=0;
+      bilan.secret=ctx.indexOf('sans JAMAIS donner la r\\u00e9ponse attendue')>=0;
+      const fb=bulle() && bulle().querySelector('[data-bexp-r]');
+      bilan.reponse=!!fb && !fb.hidden && fb.textContent.indexOf('essai de bulle')>=0;
+
+      /* 3. ENTRER dans sa case ne l'efface plus — après une vérification, la
+         page pose elle-même le curseur dans la première case rouge, et la
+         bulle s'éteindrait 40 ms après être née. La MODIFIER l'efface :
+         reprendre sa case, c'est la CORRIGER. */
+      boite.focus(); boite.dispatchEvent(new window.Event('focusin',{bubbles:true}));
+      await attendre();
+      bilan.entre=visible();
+      await frapper('1');
+      bilan.reprise=visible();
+
+      /* 4. une case JUSTE quittée ne montre rien */
+      bexpMasquer(); verdict='ok';
+      boite.blur(); boite.focus(); await frapper('2'); await sortir();
+      bilan.juste=visible();
+
+      /* 5. hors soutien, rien — le mode se pose AVANT d'entrer dans la case */
+      verdict='bad'; currentMode='train';
+      boite.blur(); boite.focus(); await frapper('3'); await sortir();
+      bilan.train=visible();
+
+      /* 6. écran verrouillé, rien : après « Vérifier », le message et le
+         Conseil parlent déjà */
+      currentMode='soutien'; test.locked=true;
+      boite.blur(); boite.focus(); await frapper('4'); await sortir();
+      bilan.verrou=visible();
+
+      /* 7. LA VÉRIFICATION lève la bulle. Les exercices sans correction en
+         direct — toute la partie Algorithmique et Python de la Seconde — ne
+         peignent qu'alors, et l'élève n'y quitte aucune case : la bulle n'y
+         paraissait JAMAIS. Elle se pose sur la PREMIÈRE case fausse que la
+         correction vient de TOUCHER, jamais sur la case d'essai, rouge mais
+         que personne n'a repeinte. */
+      bexpMasquer(); currentMode='soutien'; test.locked=false;
+      boite.blur();
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      await attendre();
+      peindre('ok','bad','bad'); await attendre();
+      bilan.verif=visible();
+      bilan.verifCase=(bexpCase===liste);
+      bilan.verifAilleurs=boite.classList.contains('bad');
+      bilan.verifVal=bexpVal;
+
+      /* 8. une bulle DÉJÀ ouverte sur une case ENCORE fausse ne saute pas
+         ailleurs : elle emporterait l'explication en cours de lecture. */
+      peindre('bad','bad','bad'); await attendre();
+      bilan.pasDeSaut=(bexpCase===liste);
+
+      /* 9. une ZONE DE TEXTE est une case comme une autre : les programmes
+         Python s'y écrivent, et rien ne les couvrait. */
+      bexpMasquer(); peindre('','',''); await attendre();
+      peindre('ok','ok','bad'); await attendre();
+      bilan.zone=(bexpCase===zone);
+      bilan.zoneVal=bexpVal;
+
+      /* 9 bis. une CASE À COCHER est une case comme une autre : le vocabulaire
+         des suites répond ainsi, et la bulle n'y paraissait jamais — un
+         <span> n'est ni un champ ni une liste. Sa RANGÉE porte le même
+         verdict et la précède dans le document : la bulle doit rester sur la
+         CASE. Et la saisie lue est son LIBELLÉ, la coche RETIRÉE. */
+      bexpMasquer(); peindre('','','',''); await attendre();
+      peindre('ok','ok','ok','bad'); await attendre();
+      bilan.coche=(bexpCase===coche);
+      bilan.cocheRangee=(bexpCase===rangee);
+      bilan.cocheVal=bexpVal;
+      /* et le contexte dit COCHER, non « écrire » : devant une case à cocher,
+         « il vient d'écrire "Croissante." » ferait parler le modèle d'une
+         saisie qui n'a jamais eu lieu. */
+      bilan.cocheCtx=bexpContexte();
+
+      /* 10. l'élève ÉCRIT : rien ne se lève — c'est le domaine du garde de la
+         saisie, et sans ce bord une bulle surgirait sur la case d'à côté à
+         chaque frappe. ÉCRIRE, c'est avoir TAPÉ : le contrôle frappe, il ne se
+         contente plus d'un focus (bord retourné, septembre 2026). */
+      bexpMasquer(); peindre('','',''); await attendre();
+      zone.focus();
+      zone.dispatchEvent(new window.Event('input',{bubbles:true}));
+      peindre('ok','bad','bad'); await attendre();
+      bilan.ecrit=visible();
+      zone.blur(); zone.dispatchEvent(new window.Event('focusout',{bubbles:true}));
+
+      /* 10 bis. ET LE CURSEUR POSÉ SANS FRAPPE NE BLOQUE PLUS RIEN : c'est ce
+         que fait l'élève qui attend sa correction, le curseur dans la case
+         qu'il soupçonne — la vérification doit y lever la bulle comme
+         partout. Sans ce bord, la case restait grise et muette. */
+      bexpMasquer(); peindre('','',''); await attendre();
+      zone.focus(); await attendre();
+      peindre('ok','ok','bad'); await attendre();
+      bilan.attend=(visible() && bexpCase===zone);
+      zone.blur(); zone.dispatchEvent(new window.Event('focusout',{bubbles:true}));
+
+      /* 11. copie juste, entraînement, écran verrouillé : rien non plus. */
+      bexpMasquer(); peindre('','',''); await attendre();
+      peindre('ok','ok','ok'); await attendre();
+      bilan.verifJuste=visible();
+      peindre('','',''); currentMode='train'; await attendre();
+      peindre('ok','bad','bad'); await attendre();
+      bilan.verifTrain=visible();
+      currentMode='soutien'; test.locked=true;
+      peindre('','',''); await attendre();
+      peindre('ok','bad','bad'); await attendre();
+      bilan.verifVerrou=visible();
+
+      /* 12. LA BULLE SUIT LA CASE QUE L'ÉLÈVE REGARDE. Une vérification n'en
+         lève qu'UNE, sur la première case fausse ; toutes les autres cases
+         rouges de l'écran restaient sans rien à côté d'elles — douze cases sur
+         une question du 3.2 de la Terminale, onze sans explication (signalé
+         par Turquet, septembre 2026). Poser le curseur sur l'une d'elles y
+         amène la bulle ; le poser sur une case JUSTE ne la déplace pas. */
+      test.locked=false; bexpMasquer(); peindre('','',''); await attendre();
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      peindre('ok','bad','bad'); await attendre();
+      bilan.suitAvant=(bexpCase===liste);
+      zone.focus(); await attendre();
+      bilan.suit=(visible() && bexpCase===zone);
+      juste.focus(); await attendre();
+      bilan.suitJuste=(bexpCase===zone);
+      juste.blur(); juste.dispatchEvent(new window.Event('focusout',{bubbles:true}));
+
+      /* 13. LE CONTEXTE NOMME LA CASE ET SA LIGNE. Sur une fiche où toutes les
+         questions s'affichent ensemble, « l'élève a écrit « A » » laissait le
+         modèle choisir la question — il a expliqué l'indice de P de la
+         question 3 comme la question 2 (3.10 de la Première, novembre 2026).
+         Le nom de la case et le texte de sa ligne partent ; la CORRECTION
+         écrite sur cette ligne (.sol), les autres champs et les listes, non. */
+      const liste13=document.createElement('ol'); hote.appendChild(liste13);
+      const q2=document.createElement('li'); q2.textContent='2. Calcule la probabilité de B.'; liste13.appendChild(q2);
+      const q3=document.createElement('li'); liste13.appendChild(q3);
+      q3.appendChild(document.createTextNode('3. Calcule la probabilité de A et D. '));
+      const cor=document.createElement('span'); cor.className='sol'; cor.textContent='CORRIGE-SECRET-400'; q3.appendChild(cor);
+      const voisine=document.createElement('input'); voisine.value='VOISINE-700'; q3.appendChild(voisine);
+      const ind=document.createElement('select'); ind.setAttribute('aria-label','question A3 : indice de P, la condition ou tout');
+      const o13=document.createElement('option'); o13.value='A'; o13.textContent='OPTION-A'; ind.appendChild(o13);
+      q3.appendChild(ind);
+      bexpCase=ind; bexpVal='A';
+      bilan.placeCtx=bexpContexte();
+      bexpCase=null; bexpVal='';
+    } finally {
+      sb.functions.invoke=invokeAvant;
+      currentEleve=eleveAvant;
+      currentMode=modeAvant; test.locked=verrouAvant; test.kind=kindAvant;
+      try{ bexpMasquer(); }catch(e){}
+      hote.remove(); if(!avaitOn) ecran.classList.remove('on');
+    }
+    return bilan;
+  })()`, r => {
+    const b = r.ok ? (r.valeur || {}) : {};
+    const souci = r.ok ? '' : 'erreur JavaScript : ' + r.erreur;
+
+    verifier('en soutien, une case fausse quittée fait paraître la bulle et son bouton',
+      r.ok && b.montre === true && b.bouton === true,
+      souci || 'bulle visible : ' + b.montre + ', bouton offert : ' + b.bouton);
+    verifier('le clic envoie l’action « conseil » avec la saisie de l’élève',
+      r.ok && b.action === 'conseil' && b.saisie === true,
+      souci || 'action : « ' + b.action + ' », saisie « 1 » dans le contexte : ' + b.saisie);
+    verifier('le contexte interdit de donner la réponse — sans la clause, la bulle ouvrirait ce que le barème fait payer',
+      r.ok && b.secret === true,
+      souci || 'la clause « sans JAMAIS donner la réponse attendue » ne part plus avec le contexte');
+    verifier('la réponse du modèle s’affiche dans la bulle',
+      r.ok && b.reponse === true,
+      souci || 'la réponse du double n’est pas arrivée dans la bulle');
+    verifier('entrer dans sa case n’efface plus la bulle ; la MODIFIER l’efface',
+      r.ok && b.entre === true && b.reprise === false,
+      souci || 'à l’entrée dans la case : ' + b.entre + ', après la frappe : ' + b.reprise);
+    verifier('case juste, entraînement, écran verrouillé : la bulle ne se montre pas',
+      r.ok && b.juste === false && b.train === false && b.verrou === false,
+      souci || 'case juste : ' + b.juste + ', entraînement : ' + b.train + ', verrouillé : ' + b.verrou);
+    /* ----- la VÉRIFICATION lève la bulle (demande de Turquet, septembre
+       2026) : sans ce moment-là, les exercices SANS correction en direct —
+       toute la partie Algorithmique et Python de la Seconde — n'en voyaient
+       jamais une seule. ----- */
+    verifier('la VÉRIFICATION lève la bulle, sur la PREMIÈRE case fausse',
+      r.ok && b.verif === true && b.verifCase === true,
+      souci || 'bulle visible : ' + b.verif + ', posée sur la première case fausse : ' + b.verifCase);
+    verifier('elle ne se pose que sur une case que la correction vient de TOUCHER',
+      r.ok && b.verifAilleurs === true && b.verifCase === true,
+      souci || (r.ok && b.verifAilleurs !== true
+        ? 'aucune case rouge laissée de côté : le contrôle ne mesure rien'
+        : 'la bulle a sauté sur une case rouge que la correction n’a pas touchée'));
+    verifier('la saisie lue est le LIBELLÉ de la liste, jamais sa valeur interne',
+      r.ok && b.verifVal === 'le B',
+      souci || 'saisie retenue : « ' + b.verifVal +' »');
+    verifier('une bulle déjà ouverte sur une case ENCORE fausse ne saute pas ailleurs',
+      r.ok && b.pasDeSaut === true,
+      souci || 'la bulle a changé de case, emportant l’explication en cours de lecture');
+    verifier('une ZONE DE TEXTE est une case comme une autre — les programmes Python s’y écrivent',
+      r.ok && b.zone === true && b.zoneVal === 'print(note)',
+      souci || 'bulle posée sur la zone : ' + b.zone + ', saisie lue : « ' + b.zoneVal + ' »');
+    /* ----- une CASE À COCHER est une case comme une autre (demande de
+       Turquet, septembre 2026 : « faire aussi la bulle pour le 6.14 »). Ses
+       réponses sont des <span role="checkbox"> : ni un champ, ni une liste,
+       ni une zone de texte — la bulle n'y paraissait JAMAIS. ----- */
+    verifier('une CASE À COCHER est une case comme une autre — le vocabulaire des suites y répond',
+      r.ok && b.coche === true,
+      souci || 'bulle posée sur la case à cocher : ' + b.coche);
+    verifier('elle reste sur la CASE, jamais sur la rangée qui porte le même verdict',
+      r.ok && b.cocheRangee === false && b.coche === true,
+      souci || 'ancrée sur la rangée entière : ' + b.cocheRangee + ', sur la case : ' + b.coche);
+    verifier('la saisie lue est le LIBELLÉ de la case cochée, la coche RETIRÉE',
+      r.ok && b.cocheVal === 'Croissante.',
+      souci || 'saisie retenue : « ' + b.cocheVal + ' » (la coche est un ornement aria-hidden)');
+    verifier('le contexte dit COCHER et non « écrire » — une case à cocher ne se remplit pas',
+      r.ok && /vient de COCHER/.test(String(b.cocheCtx || ''))
+           && /sans JAMAIS donner la réponse attendue/.test(String(b.cocheCtx || '')),
+      souci || 'contexte : « ' + String(b.cocheCtx || '').slice(-260) + ' »');
+    verifier('pendant que l’élève écrit, rien ne se lève — c’est le domaine du garde',
+      r.ok && b.ecrit === false,
+      souci || 'une bulle a surgi sur la case d’à côté pendant la frappe');
+    verifier('mais le CURSEUR posé sans frappe ne bloque rien — l’élève attend sa correction',
+      r.ok && b.attend === true,
+      souci || 'aucune bulle sur la case qui porte le curseur : l’élève doit en sortir pour voir son rouge');
+    verifier('la bulle SUIT la case que l’élève regarde — une seule bulle, mais sur la case qu’il vise',
+      r.ok && b.suitAvant === true && b.suit === true,
+      souci || (r.ok && b.suitAvant !== true
+        ? 'la bulle n’était pas sur la première case fausse : le contrôle ne mesure rien'
+        : 'entrer dans une autre case rouge n’y amène pas la bulle'));
+    verifier('entrer dans une case JUSTE ne déplace pas la bulle',
+      r.ok && b.suitJuste === true,
+      souci || 'la bulle a quitté la case rouge pour une case juste');
+    verifier('copie juste, entraînement, écran verrouillé : la vérification ne lève rien',
+      r.ok && b.verifJuste === false && b.verifTrain === false && b.verifVerrou === false,
+      souci || 'copie juste : ' + b.verifJuste + ', entraînement : ' + b.verifTrain
+             + ', verrouillé : ' + b.verifVerrou);
+    {
+      const pc=String(b.placeCtx || '');
+      /* la PLACE seule : le contexte général de l'écran, devant, relit en
+         Seconde le texte de l'écran entier — la ligne d'essai posée par ce
+         contrôle comprise ; ce bord-ci mesure ce que la place ajoute */
+      const place=pc.indexOf('Cette case est') >= 0 ? pc.slice(pc.indexOf('Cette case est')) : '';
+      verifier('le contexte de la bulle NOMME la case fausse et le texte de SA ligne — le modèle ne choisit plus la question',
+        r.ok && pc.indexOf('question A3 : indice de P') >= 0 && pc.indexOf('3. Calcule la probabilité de A et D.') >= 0
+             && pc.indexOf('2. Calcule la probabilité de B') < 0,
+        souci || 'contexte : « ' + pc.slice(-320) + ' »');
+      verifier('la ligne décrite au modèle ne porte ni la correction de la page, ni les autres cases',
+        r.ok && place !== '' && place.indexOf('CORRIGE-SECRET-400') < 0 && place.indexOf('VOISINE-700') < 0 && place.indexOf('OPTION-A') < 0,
+        souci || 'place décrite : « ' + place.slice(0,320) + ' »');
+    }
+    pasAPas(w, apres);
+  });
+}
+
+/* ---------- Le PAS À PAS de la bulle (soutien) ----------------------------
+   Demande de Turquet (décembre 2026) : en soutien, une case fausse propose
+   aussi un « pas à pas » — une fenêtre qui explique une méthode plus
+   détaillée pour trouver le résultat de la case ; pour −x + 2x, « − … x + 2x »
+   puis les étapes « même signe / signes différents ». Le bouton est dans la
+   bulle, donc sur TOUTE case rouge des trois niveaux, sans rien déclarer.
+   Les bords tenus ici :
+   — le bouton est offert dans la bulle, et son clic ouvre la fenêtre HORS de
+     l'écran de l'exercice (ses cases ne comptent nulle part) ;
+   — sans méthode propre à la case, la méthode part au modèle par la voie du
+     Conseil, avec la saisie, la demande « PAS À PAS » et l'ordre de ne
+     JAMAIS écrire le résultat de la case ;
+   — la méthode de RÉDUCTION se fait étape par étape : une seule étape montrée
+     à la fois, une étape fausse rougit et ne montre pas la suivante, et la
+     conclusion n'est écrite que quand l'élève a trouvé le résultat lui-même ;
+     le 1 caché (− … x + 2x), deux nombres sans x, deux opposés (somme nulle,
+     sans signe du plus fort) ;
+   — en Seconde, les cases qui réduisent deux termes reçoivent cette méthode :
+     le 7.5 (les termes de l'énoncé), le 7.10 (les termes développés LUS dans
+     les cases de l'élève, et seulement quand elles sont justes). */
+function pasAPas(w, apres){
+  const present = evaluer(w, "typeof papOuvrir==='function' && typeof papReduire==='function' && typeof papMission==='function' && typeof papPlan==='function' && typeof papEgal==='function'");
+  if(!present.ok || !present.valeur){
+    verifier('le pas à pas de la bulle est posé dans ce fichier', false, 'papOuvrir, papReduire, papMission, papPlan ou papEgal introuvable');
+    return moyennesDevoirs(w, apres);
+  }
+  evalPromis(w, `(async function(){
+    const bilan={};
+    const attendre=async()=>{ await Promise.resolve(); await Promise.resolve(); };
+    const ecran=document.querySelector('.screen.on')||document.querySelector('.screen');
+    const avaitOn=ecran.classList.contains('on'); ecran.classList.add('on');
+    const hote=document.createElement('div'); ecran.appendChild(hote);
+    const boite=document.createElement('input'); boite.type='text'; boite.id='pap-essai-case'; hote.appendChild(boite);
+    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind, qsAvant=test.questions, idxAvant=test.idx;
+    const eleveAvant=currentEleve; if(!currentEleve) currentEleve={id:'essai-pap'};
+    const invokeAvant=sb.functions.invoke; let envoye=null, appels=0;
+    let reponse="{\\"etapes\\":[{\\"texte\\":\\"Calcule d’abord le produit.\\",\\"ligne\\":\\"3 × 4 = [[a]]\\",\\"cases\\":{\\"a\\":{\\"calcul\\":\\"3*4\\",\\"indice\\":\\"Multiplie 3 par 4.\\"}}},{\\"texte\\":\\"Puis choisis et divise.\\",\\"ligne\\":\\"Ce nombre est [[s]] et 24 ÷ 2 = [[b]]\\",\\"cases\\":{\\"s\\":{\\"choix\\":[\\"positif\\",\\"négatif\\"],\\"bon\\":0},\\"b\\":{\\"calcul\\":\\"24/2\\"}}}]}";
+    sb.functions.invoke=function(nom, opts){
+      envoye={ nom:nom, body:(opts && opts.body) || {} }; appels++;
+      return Promise.resolve({ data:{ feedback:reponse }, error:null });
+    };
+    try{
+      currentMode='soutien'; test.locked=false; test.kind='__pap-essai';
+      boite.value='7'; boite.classList.add('bad');
+      bexpMontrer(boite);
+      const b=document.getElementById('bexpBulle');
+      const pap=b && b.querySelector('[data-bexp-pap]');
+      bilan.bouton=!!pap && !pap.hidden && !b.hidden;
+      if(pap) pap.click();
+      await attendre(); await attendre(); await attendre();
+      const f=document.getElementById('papFen');
+      bilan.ouverte=!!f && !f.hidden;
+      bilan.horsEcran=!!f && !f.closest('.screen');
       bilan.action=envoye && envoye.body.action;
       const ctx=String((envoye && envoye.body.contexte) || '');
       bilan.marque=ctx.indexOf(PAP_MARQUE)===0;
