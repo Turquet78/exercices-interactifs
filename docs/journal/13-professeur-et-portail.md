@@ -179,3 +179,19 @@ depuis `node_modules`. Contrôle « 7 ter » : un vrai `.pptx` et un vrai PDF
 de bruit (incompressible) de plus de 20 Mo, fabriqués dans la page, relus
 après dépôt — images à 1600 × 1200, la petite image intacte, les deux pages
 du PDF présentes.
+
+**Puis le Grand oral a accepté les images (décembre 2026, migration 015).**
+Demande de Turquet : JPEG, PNG, WebP et HEIC/HEIF des iPhone, dans `GO_TYPES`
+et l'`accept` de la case — qui gagne donc, sans rien déclarer, le bouton
+« 📱 Prendre la photo avec mon téléphone » (`#photo-telephone`). La photo
+qui arrive du téléphone part TOUTE SEULE : un écouteur de « change » la
+reconnaît à son nom, `photo-telephone.jpg`, que `#photo-telephone` lui donne
+toujours. Pas à `isTrusted` : c'était le premier essai, et le contrôle « 7 ter »
+l'a pris en défaut aussitôt — le `setInputFiles` de Playwright, qui imite un
+vrai choix, rend un « change » non fiable, et le dépôt partait avant le clic.
+Une photo de plus de 20 Mo se réduit comme les images d'un document
+(`goAllegerImage`, 1600 px, dans son format, orientation EXIF APPLIQUÉE —
+une image seule doit rester droite) ; un HEIC ne se décode pas dans le
+navigateur et reste refusé au-delà de 20 Mo, avec un conseil propre aux
+photos. Éprouvé par deux sabotages (le PNG retiré de `GO_TYPES`, l'écouteur
+désarmé) : chacun rougit son contrôle.
