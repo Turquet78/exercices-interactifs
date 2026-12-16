@@ -3835,11 +3835,11 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <p class="lead">Dépose ici ton travail pour le Grand oral. Ton professeur le reçoit dès qu'il est déposé. Pour remplacer un fichier, dépose la nouvelle version, puis supprime l'ancienne.</p>
       <div class="cours-depot">
         <input class="cours-fichier" type="file" id="goFichier" multiple onchange="goAllegerAnnuler()"
-               accept=".pdf,.odt,.odp,.ods,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation,application/vnd.oasis.opendocument.spreadsheet,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain">
+               accept=".pdf,.odt,.odp,.ods,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation,application/vnd.oasis.opendocument.spreadsheet,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif">
         <button class="btn btn-primary" type="button" id="goDeposer" onclick="goDeposer()">Déposer</button>
       </div>
       <div class="go-allege" id="goAllege" hidden></div>
-      <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint ou texte ; 20 Mo au maximum par fichier — plus lourd, la page te propose de réduire ses images. Seuls toi et ton professeur voient ces fichiers.</p>
+      <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint, texte ou image (photo d'une feuille, schéma) ; 20 Mo au maximum par fichier — plus lourd, la page te propose de réduire ses images. Seuls toi et ton professeur voient ces fichiers.</p>
       <div id="goListeEleve"></div>
     </div>
   </section>
@@ -5880,7 +5880,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=657;
+const APP_VERSION=658;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -56821,7 +56821,12 @@ const GO_TYPES={
   docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ppt:'application/vnd.ms-powerpoint',
   pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  txt:'text/plain'
+  txt:'text/plain',
+  /* LES IMAGES (demande de Turquet, décembre 2026 ; migration 014) : la photo
+     d'une feuille, un schéma. Le bouton « 📱 Prendre la photo avec mon
+     téléphone » vient avec (#photo-telephone : la case accepte image/…). */
+  jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp',
+  heic:'image/heic', heif:'image/heif'
 };
 function goExt(nom){ const m=/\.([A-Za-z0-9]+)$/.exec(String(nom||'')); return m?m[1].toLowerCase():''; }
 /* Le nom devient une adresse : accents, espaces et apostrophes n'y ont pas
@@ -56867,6 +56872,16 @@ function goItem(dossier, o, peutSupprimer, apres){
     </li>`;
 }
 
+/* LA PHOTO PRISE AU TÉLÉPHONE PART TOUTE SEULE : #photo-telephone la pose
+   dans la case sous le nom « photo-telephone.jpg » — l'élève a déjà tout
+   fait sur son téléphone, il ne lui reste rien à cliquer. Un fichier choisi
+   à la main attend toujours « Déposer ». On reconnaît la photo à ce NOM, pas
+   à isTrusted : un outil d'automatisation (et certains navigateurs) peuvent
+   rendre non fiable le « change » d'un vrai choix de fichier. */
+document.addEventListener('change', function(e){
+  const i=e.target;
+  if(i && i.id==='goFichier' && i.files && i.files.length===1 && i.files[0].name==='photo-telephone.jpg') goDeposer();
+});
 function ouvrirGrandOral(){
   if(!currentEleve){ toast('Connecte-toi d’abord.','err'); return; }
   show('grandoral');
@@ -56896,11 +56911,13 @@ async function goDeposer(){
   /* Tout se vérifie AVANT le premier envoi : un lot à moitié parti, dont
      l'élève ne sait pas ce qui est arrivé, est pire qu'un refus net. */
   for(const f of fichiers){
-    if(!GO_TYPES[goExt(f.name)]){ toast('« '+f.name+' » : ce type de fichier n’est pas accepté (PDF, ODT, ODP, ODS, Word, PowerPoint ou texte).','err'); return; }
+    if(!GO_TYPES[goExt(f.name)]){ toast('« '+f.name+' » : ce type de fichier n’est pas accepté (PDF, ODT, ODP, ODS, Word, PowerPoint, texte ou image).','err'); return; }
   }
   const lourds=fichiers.filter(f=>f.size>GO_TAILLE_MAX);
   const bloque=lourds.find(f=>!GO_ALLEGEABLES[goExt(f.name)]);
-  if(bloque){ toast('« '+bloque.name+' » est trop lourd : 20 Mo au maximum. Enregistre-le en PDF, ou au format récent (.docx, .pptx) : la page pourra alors réduire ses images.','err'); return; }
+  if(bloque){ toast('« '+bloque.name+' » est trop lourd : 20 Mo au maximum. '+(/^image\//.test(GO_TYPES[goExt(bloque.name)]||'')
+      ? 'Enregistre la photo en JPEG (ou prends-la avec le bouton « 📱 Prendre la photo avec mon téléphone ») : la page pourra alors la réduire.'
+      : 'Enregistre-le en PDF, ou au format récent (.docx, .pptx) : la page pourra alors réduire ses images.'),'err'); return; }
   if(lourds.length){ goProposerAllegement(fichiers, lourds); return; }
   await goEnvoyer(fichiers, []);
 }
@@ -56963,7 +56980,7 @@ async function goEnvoyer(fichiers, bilan){
 const GO_LIBS={ zip:{src:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', glob:'JSZip'},
                 pdf:{src:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', glob:'PDFLib'} };
 const GO_IMG_MAX=1600, GO_JPEG_QUALITE=0.82;
-const GO_ALLEGEABLES={pdf:'pdf', docx:'zip', pptx:'zip', odt:'zip', odp:'zip', ods:'zip'};
+const GO_ALLEGEABLES={pdf:'pdf', docx:'zip', pptx:'zip', odt:'zip', odp:'zip', ods:'zip', jpg:'img', jpeg:'img', png:'img', webp:'img'};
 const goLibChargement={};
 let goAttente=null, goUrls=[];
 function goLib(cle){
@@ -57097,10 +57114,25 @@ async function goAllegerPdf(f, etape){
   if(!n) return {n:0};
   return {n:n, blob:new Blob([await doc.save({useObjectStreams:true})], {type:'application/pdf'})};
 }
+/* Une image déposée seule (une photo de 20 Mo et plus) : ramenée à 1600 px,
+   dans son format (un PNG reste PNG). Ici l'orientation EXIF COMPTE — la
+   photo d'une feuille prise de côté doit rester droite, et la toile ne garde
+   pas l'EXIF : createImageBitmap l'applique ('from-image'). */
+async function goAllegerImage(f, etape){
+  etape(1, 1);
+  let bmp; try{ bmp=await createImageBitmap(f, {imageOrientation:'from-image'}); }catch(e){ return {n:0}; }
+  const t=goToile(bmp.width, bmp.height);
+  if(!t){ if(bmp.close) bmp.close(); return {n:0}; }
+  t.x.drawImage(bmp, 0, 0, t.W, t.H); if(bmp.close) bmp.close();
+  const type=GO_TYPES[goExt(f.name)]||'image/jpeg';
+  const b=await goEnBlob(t.c, type, GO_JPEG_QUALITE);
+  return (b && b.size<f.size) ? {n:1, blob:b} : {n:0};
+}
 /* Le fichier allégé (même nom), ou null si aucune image n'a pu l'être. */
 async function goAlleger(f, etape){
   const ext=goExt(f.name);
-  const r=GO_ALLEGEABLES[ext]==='pdf' ? await goAllegerPdf(f, etape) : await goAllegerZip(f, etape);
+  const k=GO_ALLEGEABLES[ext];
+  const r=k==='pdf' ? await goAllegerPdf(f, etape) : k==='img' ? await goAllegerImage(f, etape) : await goAllegerZip(f, etape);
   return r.n ? new File([r.blob], f.name, {type:GO_TYPES[ext]}) : null;
 }
 
