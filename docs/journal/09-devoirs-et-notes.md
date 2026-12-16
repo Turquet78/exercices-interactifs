@@ -3080,3 +3080,40 @@ Puis, le même jour, une carte sur l'ACCUEIL, juste à côté de « Voir les dev
 à la maison » (`#iaConsignesCarte`). Elle déplie sous les cartes, sur toute la
 largeur de la grille, une copie de l'encadré de la page des devoirs
 (`iaConsignesAccueil()` recopie `#iaConsignesBoite`) : un seul texte à tenir.
+
+**Puis la consigne a guidé un devoir ENTIER, et sa Partie 3 se régénère (Terminale, décembre 2026).**
+Demande de Turquet, sur le DS2 (ln x / x, test de dépistage et loi binomiale) :
+« que la consigne te dirige pour aider un élève à faire ce devoir ». Trois
+manques, trouvés en jouant l'IA de l'élève sur ce devoir :
+1. *Aucune demande « tout le devoir ».* La Partie 2 n'avait que « Relis mon
+   devoir » et « Aide-moi pour la question … ». Nouvelle section 2.6
+   « Aide-moi à faire ce devoir » : le plan (chaque question et le TITRE de sa
+   méthode, sans résultat), où l'élève en est, une question à la fois comme en
+   2.5, les résultats réutilisés d'une question à l'autre, la lecture graphique
+   et la calculatrice (cohérence, jamais la valeur), un corrigé joint qui ne
+   sert qu'à vérifier. En 2.2, un tableau « Où trouver la méthode » relie les
+   questions fréquentes d'un devoir aux titres de la Partie 3 — tous vérifiés
+   présents.
+2. *La Partie 3 avait perdu l'écriture mathématique.* Recopiée à la main depuis
+   le texte affiché, elle disait « P(A) = 1 − P(A) » (la barre de Ā perdue),
+   « PA(B) », « 0,83n < 0,001 », et 48 lignes de LaTeX brut. Pour la question
+   du seuil du DS2, l'IA lisait « 1 − 0,306n ». `docs/consignes-ia/generer-methodes.js`
+   la régénère depuis les `RAP_*` de `terminale.html` (évalués dans `vm`) :
+   A̅ (barre combinante), Uₙ, P_A(B), 0,306ⁿ, e^(2x), fractions en (a)/(b),
+   (k parmi n), références `{identifiant}` remplacées par le nom de l'exercice.
+   `--verif` échoue si le fichier n'est plus à jour ; aucun banc ne le lance
+   encore (il toucherait `tests/`, donc les trois niveaux) : à relancer quand
+   un rappel change. Les Parties 1 et 2 ne sont pas touchées par le script.
+3. *34 rappels manquaient* : la Partie 3 n'avait pris que les rappels titrés
+   `<b>…</b>`, pas ceux en `<h4>` (« Rappel de cours — … ») — les dérivées
+   usuelles, limites et asymptotes, TVI, tangente, convexité : la moitié du
+   DS2. Ils sont rangés dans « Suites et récurrence » et une nouvelle section
+   « Étude de fonction : dérivée, limites, TVI, tangente, convexité » (89 en tout).
+
+Et le script a trouvé un défaut de la page : `RAP_SVR`, `RAP_SVD` et `RAP_SSV`
+écrivaient leur LaTeX avec UNE barre oblique dans un gabarit JavaScript —
+`\(` devient `(`, `\f` un saut de page, `\r` un retour chariot : `rapMaths()`
+ne trouvait aucun délimiteur et l'élève lisait « (f(x)=rac{3}{4-x}) » dans le
+rappel des exercices de variation de suite (`svr`, `svd`, `ssv`). Barres doublées (v658), vu rendu
+dans Chromium. Le générateur refuse désormais toute écriture non convertie
+(« rac{ », `\(`), ce qui attrape la récidive dans un rappel recopié.
