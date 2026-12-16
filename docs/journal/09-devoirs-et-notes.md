@@ -3075,3 +3075,8 @@ fusionnées le même jour à la demande de Turquet (« qu'il n'y ait qu'un seul
 fichier, peut-être en zip ») : un seul `.md` plutôt qu'un zip, que plusieurs IA
 d'élèves n'ouvrent pas. `METHODES-DU-SITE-TERMINALE.md` a été retiré. Si les
 rappels du site changent, la Partie 3 ne suit pas toute seule : à régénérer.
+Puis, le même jour, une carte sur l'ACCUEIL, juste à côté de « Voir les devoirs
+à la maison » : « Les consignes pour que ton IA t'aide au mieux dans ton travail
+à la maison » (`#iaConsignesCarte`). Elle déplie sous les cartes, sur toute la
+largeur de la grille, une copie de l'encadré de la page des devoirs
+(`iaConsignesAccueil()` recopie `#iaConsignesBoite`) : un seul texte à tenir.
