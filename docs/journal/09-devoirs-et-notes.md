@@ -3020,3 +3020,47 @@ annulé. Sans la migration, le bucket n'existe pas : la copie reste sur
 l'appareil, sans un mot de panne. Contrôles en 6 sexies ter ter : l'envoi, une
 page retirée effacée, la copie retrouvée sur un appareil vidé, la vue du
 professeur ; la migration elle-même ne se joue dans aucun banc.
+
+**Puis les erreurs se sont montrées DÈS LE DÉPÔT, et ajoutées au document**
+(Terminale v654, décembre 2026). Turquet : « quand on dépose un document,
+immédiatement montrer les erreurs, et les incorporer au document Word et PDF
+s'il est déjà créé ». La relecture part seule dès qu'une page est arrivée
+(`dmcpAjouter` appelle `dmcpRelire`) ; un dépôt Word partait déjà seul ; « Me
+montrer mes erreurs » reste, pour la redemander. Une copie en photos se relit
+entière, comme avant : le document relu, donc son Word et son PDF, contiennent
+toutes les pages. Mais une page déposée APRÈS un document corrigé ne doit pas
+faire relire les photos que ce document corrige, ni perdre sa relecture : la
+relecture d'un document garde la liste des pages déjà là (`pagesIds`), la page
+nouvelle est relue SEULE, et `dmcpFusionner` l'ajoute — ses réponses rangées à
+leur question dans l'ordre de l'énoncé (exercice, puis question, en ordre
+numérique), ses remarques à la suite avec leurs numéros décalés dans les
+balises `[[Rk]]`/`[[Ok]]`, ses points comptés en plus (page 1 : le document,
+puis chaque page ajoutée, `pagesVues`), une question « à finir » retirée si la
+page y répond. La fonction Edge n'a pas changé (elle refuse un document ET des
+pages dans le même envoi). Une relecture de document d'avant la v654 n'a pas
+`pagesIds` : une page ajoutée fait alors relire toutes les photos, comme avant.
+Un PDF déjà ouvert dans un onglet ou un Word déjà téléchargé ne changent pas :
+ce sont les suivants, fabriqués depuis la relecture, qui portent l'ajout. Les
+bancs coupent la relecture au dépôt (`window.dmcpRelectureAuto=false`) là où
+elle se clique ; contrôles en 6 sexies ter ter : la page relue sans clic et
+seule, puis ajoutée au document, au Word et à la note.
+
+**Puis les ARBRES PONDÉRÉS sont venus dans le document, son PDF et son Word**
+(Terminale v654, le même jour). Turquet : « il faudrait mettre les arbres de
+probabilités sur le PDF et le fichier Word construit ». L'IA recopiait un arbre
+en lignes de texte, illisibles. Elle le recopie désormais en UNE ligne
+`[[ARBRE]]` : chaque branche par son chemin depuis la racine (« A → B̄ ») et sa
+probabilité après « : », une probabilité fausse dans ses balises `[[Rk]]`. La
+fonction garde cette balise — elle retirait toute balise autre que `[[Rk]]` et
+`[[Ok]]` — en tête de ligne seulement, et ne coupe pas la ligne d'un arbre à
+400 caractères (1 500). La page la dessine (`dmcpArbreLire`, `dmcpArbreSVG`) :
+un SVG aux attributs écrits, que html2canvas garde pour le PDF ; un contraire
+`\overline{A}` porte un trait dessiné au-dessus (deux nœuds « A » et « Ā » ne
+se confondent pas : la clé du nœud compte le trait — c'est le banc qui l'a
+vu, l'arbre n'avait que deux branches). Le Word reçoit le dessin en image
+(PNG fabriqué par un canevas, `dmcpArbresPng`, relié par `rIdArbrek`), puis la
+ligne en texte « Arbre pondéré : … », que l'élève corrige et que la relecture
+de son fichier lit ; la fonction sait la recopier en `[[ARBRE]]`. Au passage,
+la relecture d'un Word perdait le trait des contraires : `m:bar` (et un accent
+macron) redonnent `\overline{…}`. Contrôles : 6 sexies ter ter (le dessin, le
+Word, la relecture) et `tests/fonction-ia.js`.

@@ -2264,6 +2264,7 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-doc-q{margin:8px 0 0;padding:6px 0 0;border-top:1px solid #dfe3ee}
 .dmcp-doc-qn{font-weight:800;color:#1F3864;margin-bottom:3px}
 .dmcp-doc-l{white-space:pre-wrap;margin:2px 0 2px 10px;font-size:1.02rem}
+.dmcp-doc-arbre{white-space:normal;margin:6px 0 6px 10px}.dmcp-doc-arbre svg{max-width:100%;height:auto;display:block}
 .dmcp-t-r{color:#d0021b;font-weight:800;border-bottom:2px solid #d0021b;cursor:pointer}
 .dmcp-t-num{display:inline-flex;align-items:center;justify-content:center;min-width:1.2em;height:1.2em;padding:0 2px;margin:0 2px 0 3px;border-radius:.6em;background:#d0021b;color:#fff;font-size:.72em;font-weight:800;line-height:1;vertical-align:.15em;cursor:pointer}
 .dmcp-t-o{color:#c25e00;font-weight:700;border-bottom:2px dashed #f08a00}
@@ -5845,7 +5846,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=653;
+const APP_VERSION=654;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8553,7 +8554,7 @@ async function dmcpProfCopie(r, hote){
     hote.innerHTML='<div class="dmcp dmcp-prof"><h4>📝 La copie déposée par '+esc(r.prenom||'l’élève')+(dos.slice(-5)==='_tout'?' (devoir entier)':'')+esc(quand)+'</h4>'
       +(N.length?'<p class="dmcp-hist">Notes proposées à ses relectures : '+N.map(function(n){ return fmtNote(n.note)+' / 20'; }).join(' → ')+'</p>':'')
       +(pages.length?'<div class="dmcp-vignettes">'+pages.map(function(p, k){ return '<div class="dmcp-vig"><a href="'+esc(p.url)+'" target="_blank" rel="noopener"><img src="'+esc(p.url)+'" alt="page '+(k+1)+' de la copie"></a>Page '+(k+1)+'</div>'; }).join('')+'</div>':'<p class="note">Aucune page déposée.</p>')
-      +(resOk?'<div id="dmcpResultat">'+dmcpResultatHTML(res.d, (res.ids==='doc'||res.ids==='odt')?[]:pages)+'</div>':'<p class="note">Pas de relecture pour la copie telle qu’elle est déposée.</p>')
+      +(resOk?'<div id="dmcpResultat">'+dmcpResultatHTML(res.d, (res.ids==='doc'||res.ids==='odt')?dmcpPagesPour(res.d, pages):pages)+'</div>':'<p class="note">Pas de relecture pour la copie telle qu’elle est déposée.</p>')
       +'</div>';
     return true;
   }
@@ -8622,7 +8623,7 @@ function dmcpPoser(){
     if(pousser) dmcpPousser();
     if(dmcpPages.length) dmcpDire('Ta copie de la dernière fois : '+dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+'. Ajoute ou retire des pages, puis redemande la relecture.','');
     if(dmcpRes && dmcpRes.d && (dmcpRes.ids===dmcpIds() || dmcpRes.ids==='doc' || dmcpRes.ids==='odt')){
-      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, (dmcpRes.ids==='doc'||dmcpRes.ids==='odt')?[]:dmcpPages);
+      const r=$('dmcpResultat'); if(r) r.innerHTML=dmcpResultatHTML(dmcpRes.d, (dmcpRes.ids==='doc'||dmcpRes.ids==='odt')?dmcpPagesPour(dmcpRes.d, dmcpPages):dmcpPages);
     }
   }).catch(function(){});
 }
@@ -8689,10 +8690,11 @@ async function dmcpAjouter(inp){
   try{ inp.value=''; }catch(e){}
   if(!fichiers.length || dmcpOccupe) return;
   dmcpOccupe=true;
-  let refus=[];
+  let refus=[], avant=0;
   const MAX=dmcpMax();
   try{
     await dmcpCharge;       /* la copie de la dernière fois d'abord : les pages nouvelles viennent après */
+    avant=dmcpPages.length;
     for(const f of fichiers){
       const place=MAX-dmcpPages.length;
       if(place<=0){ refus.push('« '+(f.name||'fichier')+' » : '+MAX+' pages au plus'); continue; }
@@ -8713,6 +8715,12 @@ async function dmcpAjouter(inp){
   dmcpSauver();
   if(refus.length) dmcpDire(refus.join(' ; ')+'.','bad');
   else dmcpDire(dmcpPages.length+' page'+(dmcpPages.length>1?'s':'')+' prête'+(dmcpPages.length>1?'s':'')+'. Ajoute les suivantes, ou demande la relecture.','');
+  /* LES ERREURS MONTRÉES DÈS LE DÉPÔT (Turquet, décembre 2026 : « quand on
+     dépose un document, immédiatement montrer les erreurs, et les incorporer
+     au document Word et PDF s'il est déjà créé ») : la relecture part seule
+     dès qu'une page est arrivée ; « Me montrer mes erreurs » reste pour la
+     redemander. Un message de refus reste lisible : il part avec elle. */
+  if(dmcpPages.length>avant && currentEleve && currentEleve.id && window.dmcpRelectureAuto!==false) dmcpRelire('', refus.length?refus.join(' ; ')+'.':'');
 }
 function dmcpVignettes(){
   const z=$('dmcpVignettes'); if(!z) return;
@@ -8798,13 +8806,24 @@ function dmcpModelesTexte(){
   if(i && dmePdfInfo===i) i.modTexte=t;
   return t;
 }
-async function dmcpRelire(doc){
+async function dmcpRelire(doc, garde){
   doc=(typeof doc==='string')?doc:'';
+  garde=(typeof garde==='string'&&garde)?garde+' ':'';
   if(dmcpOccupe || (!doc && !dmcpPages.length)) return;
   if(!currentEleve || !currentEleve.id){ dmcpDire('Connecte-toi pour faire relire ta copie.','bad'); return; }
   const b=$('dmcpRelire'), res=$('dmcpResultat');
+  /* UN DOCUMENT CORRIGÉ DÉJÀ RELU GARDE SA RELECTURE : les pages déposées
+     après lui sont relues seules, et leurs réponses, leurs erreurs et leurs
+     points s'ajoutent au document — celui qui s'affiche, son Word et son PDF
+     (dmcpFusionner). Les pages déjà là quand il a été déposé sont celles
+     qu'il corrige : elles ne se relisent plus. */
+  const base=(!doc && dmcpRes && dmcpRes.d && dmcpRes.d.doc && Array.isArray(dmcpRes.d.pagesIds)) ? dmcpRes : null;
+  let pages=doc?[]:dmcpPages.slice();
+  if(base){
+    pages=pages.filter(function(p){ return base.d.pagesIds.indexOf(p.id)<0; });
+    if(!pages.length){ if(res) res.innerHTML=dmcpResultatHTML(base.d, dmcpPagesPour(base.d, dmcpPages)); dmcpDire(garde,garde?'bad':''); return; }
+  }
   dmcpOccupe=true; if(b) b.disabled=true;
-  const pages=doc?[]:dmcpPages.slice();
   /* L'ÉLÈVE RESTE OÙ IL EST (Turquet, décembre 2026 : « quand on appuie sur
      Me montrer mes erreurs, l'affichage remonte en haut de la page ») : la
      correction de référence et les modèles se préparent en rejouant les
@@ -8817,32 +8836,73 @@ async function dmcpRelire(doc){
     const enonce=dmcpEnonceTexte(), cor=await dmcpCorrectionTexte(); rendreY();
     const mod=dmcpModelesTexte(); rendreY();
     const bareme=dmtBareme();
-    dmcpDire(doc ? '⏳ L’IA relit ton document corrigé : cela peut prendre une minute…'
-      : '⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…','');
+    dmcpDire(garde+(doc ? '⏳ L’IA relit ton document corrigé : cela peut prendre une minute…'
+      : base ? '⏳ L’IA relit '+(pages.length>1?'tes '+pages.length+' nouvelles pages':'ta nouvelle page')+' et les ajoute à ton document : cela peut prendre une minute…'
+      : '⏳ L’IA relit ta copie ('+pages.length+' page'+(pages.length>1?'s':'')+') : cela peut prendre une minute…'),'');
     const corps={ eleve_id:currentEleve.id, action:'copie', balises:true,
       question:enonce, attendu:cor+PHOTO_SANS_PHRASE, modeles:mod, images:pages.map(function(p){ return {data:p.data, media_type:'image/jpeg', l:p.l, h:p.h}; }) };
     if(doc) corps.document=doc;
     if(bareme) corps.bareme=bareme;
     const r=await sb.functions.invoke('corriger-definition', { body:corps });
     if(r.error) throw r.error;
-    const d=r.data;
+    let d=r.data;
     /* une fonction Edge pas encore redéployée prend « copie » pour une définition à corriger */
     if(d && /définition/.test(String(d.error||''))){ dmcpDire('La relecture des copies n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
     if(!d || d.error || typeof d.bilan!=='string' || !Array.isArray(d.remarques)){ dmcpDire((d && d.error) || 'Pas de réponse pour le moment. Réessaie.','bad'); return; }
     /* une fonction Edge d'avant le document corrigé n'en a rien lu : elle répond sur les pages vides */
     if(doc && d.document!==true){ dmcpDire('La relecture d’un document corrigé n’est pas encore installée sur le serveur : préviens ton professeur.','bad'); return; }
-    dmcpDire('','');
-    if(doc) d.doc=true;
+    dmcpDire(garde, garde?'bad':'');
+    if(doc){ d.doc=true; d.pagesIds=dmcpIds().split(',').filter(Boolean); d.pagesVues=[]; }
+    if(base) d=dmcpFusionner(base.d, d, pages);
     if(bareme){
-      const n=dmtNoteSur20(d.points, doc?1:pages.length);
+      const n=dmtNoteSur20(d.points, d.doc?1+(d.pagesVues||[]).length:pages.length);
       d.noteSur20=n?n.note:null; d.photos=n?n.photos:null;
       if(n){ dmcpNotes.push({note:n.note, quand:new Date().toISOString()}); dmcpHistoire(); }
     }
-    dmcpRes={d:d, ids:doc?'doc':dmcpIds(pages)};
+    dmcpRes={d:d, ids:d.doc?'doc':dmcpIds(pages)};
     dmcpSauver();
-    if(res){ res.innerHTML=dmcpResultatHTML(d, pages); try{ res.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }
+    if(res){ res.innerHTML=dmcpResultatHTML(d, d.doc?dmcpPagesPour(d, dmcpPages):pages); try{ res.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }
   }catch(e){ rendreY(); dmcpDire('La relecture de ta copie est indisponible pour le moment. Réessaie.','bad'); }
   finally{ dmcpOccupe=false; const b2=$('dmcpRelire'); if(b2) b2.disabled=false; }
+}
+/* les pages relues après un document corrigé, dans l'ordre de leurs marques */
+function dmcpPagesPour(d, pages){
+  return (d && d.doc) ? (Array.isArray(d.pagesVues)?d.pagesVues:[]).map(function(id){ return (pages||[]).find(function(p){ return p.id===id; })||null; }) : (pages||[]);
+}
+/* la relecture des pages nouvelles AJOUTÉE à celle du document corrigé : ses
+   remarques à la suite (numéros décalés, dans les balises [[Rk]]/[[Ok]] de
+   ses réponses comme dans la liste), ses réponses rangées à leur question
+   dans l'ordre de l'énoncé, ses points comptés en plus (page 1 : le
+   document ; puis chaque page ajoutée) */
+function dmcpFusionner(a, b, pages){
+  const garde=function(m){ return m && m.commentaire && m.type!=='oubli'; };
+  const Ra=(a.remarques||[]).filter(garde), Rb=(b.remarques||[]).filter(garde);
+  const n=Ra.length, vues=(Array.isArray(a.pagesVues)?a.pagesVues:[]), off=vues.length;
+  const decaler=function(t){ return String(t).replace(/\[\[(\/?)([RO])(\d+)\]\]/g, function(m, s, l, k){ return '[['+s+l+(+k+n)+']]'; }); };
+  const C=(Array.isArray(a.copie)?a.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes); })
+    .map(function(c){ return {exercice:c.exercice, question:c.question, lignes:c.lignes.slice()}; });
+  const cle=function(c){ return [String(c.exercice||'').trim(), String(c.question||'').trim()]; };
+  const cmp=function(x, y){ const u=cle(x), v=cle(y); return u[0].localeCompare(v[0], 'fr', {numeric:true}) || u[1].localeCompare(v[1], 'fr', {numeric:true}); };
+  const nouv=[];
+  (Array.isArray(b.copie)?b.copie:[]).forEach(function(c){
+    if(!c || !Array.isArray(c.lignes) || !c.lignes.length) return;
+    const e={exercice:c.exercice, question:c.question, lignes:c.lignes.map(decaler)};
+    nouv.push(cle(e)[1]);
+    const meme=C.find(function(x){ return cmp(x, e)===0; });
+    if(meme){ meme.lignes=meme.lignes.concat(e.lignes); return; }
+    let i=C.findIndex(function(x){ return cmp(x, e)>0; }); if(i<0) i=C.length;
+    C.splice(i, 0, e);
+  });
+  const ids=pages.map(function(p){ return p.id; });
+  return {
+    bilan:String(a.bilan||'')+'\n\n📎 '+(ids.length>1?'Les pages ajoutées':'La page ajoutée')+' : '+String(b.bilan||''),
+    remarques:Ra.concat(Rb.map(function(m){ return Object.assign({}, m, {page:m.page?m.page+off:0}); })),
+    a_finir:(Array.isArray(a.a_finir)?a.a_finir:[]).filter(function(x){ return !(x && nouv.indexOf(String(x.question||'').trim())>=0); }),
+    copie:C,
+    points:(Array.isArray(a.points)?a.points:[]).concat((Array.isArray(b.points)?b.points:[]).map(function(q){ return Object.assign({}, q, {page:(Number(q.page)||0)+1+off}); })),
+    doc:true, document:true,
+    pagesIds:(a.pagesIds||[]).concat(ids), pagesVues:vues.concat(ids)
+  };
 }
 const DMCP_TYPES={erreur:'Erreur', imprecision:'Imprécision'};
 /* chaque page relue, ses marques en rouge dessus ; les commentaires numérotés dessous */
@@ -8856,7 +8916,7 @@ function dmcpResultatHTML(d, pages){
   /* LES POINTS DE CHAQUE PHOTO, PUIS LA NOTE GLOBALE (Turquet, décembre
      2026 : « donner le nombre de points de la photo et la note globale ») —
      sur 20, calculés par la page (dmtNoteSur20) */
-  if(d.doc) h+='<p class="dmcp-docvu">📄 Relecture de ton <b>document corrigé</b>.</p>';
+  if(d.doc) h+='<p class="dmcp-docvu">📄 Relecture de ton <b>document corrigé</b>'+((d.pagesVues||[]).length?', et '+(d.pagesVues.length>1?'des '+d.pagesVues.length+' pages ajoutées':'de la page ajoutée')+' après lui':'')+'.</p>';
   if(d.noteSur20!=null && Array.isArray(d.photos)){
     h+='<div class="dmcp-note">'+(d.doc?'':'<ul class="dmcp-photos">'+d.photos.map(function(v, k){ return '<li>Photo '+(k+1)+' : <b>'+fmtNote(v)+' point'+(v>=2?'s':'')+'</b></li>'; }).join('')+'</ul>')
       +'<div class="dmcp-note-v">Note globale : <b>'+fmtNote(d.noteSur20)+' / 20</b></div>'
@@ -8875,7 +8935,7 @@ function dmcpResultatHTML(d, pages){
   };
   pages.forEach(function(p, k){
     const M=R.filter(function(m){ return m.page===k+1; });
-    if(!M.length) return;
+    if(!p || !M.length) return;
     const r=Math.max(14, Math.round(p.l/55)), ep=Math.max(3, Math.round(p.l/300));
     let svg='<svg viewBox="0 0 '+p.l+' '+p.h+'" preserveAspectRatio="none" aria-hidden="true">';
     M.forEach(function(m){
@@ -8931,6 +8991,104 @@ function dmcpDocLigne(t){
   }
   return out+rendre(t.slice(last));
 }
+/* LES ARBRES PONDÉRÉS DE LA COPIE (Turquet, décembre 2026 : « il faudrait
+   mettre les arbres de probabilités sur le PDF et le fichier Word construit »).
+   L'IA recopie un arbre en UNE ligne : « [[ARBRE]] A : 0,3 ; Ā : 0,7 ;
+   A → B : 0,6 ; A → B̄ : 0,4 … » — chaque branche par son chemin depuis la
+   racine et sa probabilité, l'erreur et la conséquence dans leurs balises
+   [[Rk]]/[[Ok]]. La page le DESSINE (un SVG aux attributs écrits, que
+   html2canvas garde pour le PDF) ; le Word reçoit le dessin en image (PNG),
+   puis la même ligne en texte, « Arbre pondéré : … » : c'est elle que
+   l'élève corrige, et que la relecture de son fichier lit. */
+const DMCP_ARBRE_MOT='Arbre pondéré : ';
+function dmcpArbreLire(t){
+  const m=/^\s*\[\[ARBRE\]\]\s*([\s\S]*)$/.exec(String(t||'')); if(!m) return null;
+  const br=[];
+  m[1].split(';').forEach(function(x){
+    x=x.trim(); if(!x) return;
+    const i=x.lastIndexOf(':'); const ch=(i<0?x:x.slice(0,i)), p=(i<0?'':x.slice(i+1)).trim();
+    const chemin=ch.split(/→|->/).map(function(e){ return e.trim(); }).filter(Boolean);
+    if(chemin.length) br.push({chemin:chemin, p:p});
+  });
+  return br.length ? {branches:br, texte:m[1].trim()} : null;
+}
+/* une étiquette en texte simple : sans \( \) ni balises ; \overline{A} → A barré ; \frac{a}{b} → a/b */
+function dmcpArbreEtiq(x){
+  x=String(x||'');
+  let coul='', n='';
+  const r=/\[\[R(\d+)\]\]/.exec(x), o=/\[\[O(\d+)\]\]/.exec(x);
+  if(r){ coul='#D0021B'; n=r[1]; } else if(o) coul='#C25E00';
+  x=x.replace(/\[\[\/?[RO]\d+\]\]/g,'').replace(/\\[()]/g,'');
+  let barre=false;
+  x=x.replace(/\\overline\{([^{}]*)\}|\\bar\{([^{}]*)\}/g, function(m, a, b){ barre=true; return a||b; });
+  for(let k=0;k<3;k++) x=x.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'$1/$2');
+  x=x.replace(/\{,\}/g,',').replace(/\\cap/g,'∩').replace(/\\cup/g,'∪').replace(/\\times/g,'×').replace(/\\[a-zA-Z]+/g,'').replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+  return {t:x, barre:barre, coul:coul, n:n};
+}
+function dmcpArbreSVG(ar){
+  const rac={enf:[], cle:''}, idx={'':rac};
+  ar.branches.forEach(function(b){
+    let par=rac, cle='';
+    b.chemin.forEach(function(nom, k){
+      const e=dmcpArbreEtiq(nom); cle+='→'+e.t+(e.barre?'\u0305':'');
+      if(!idx[cle]){ idx[cle]={enf:[], cle:cle, nom:nom, p:'', prof:k+1}; par.enf.push(idx[cle]); }
+      if(k===b.chemin.length-1) idx[cle].p=b.p;
+      par=idx[cle];
+    });
+  });
+  let y=0, prof=0;
+  const place=function(n, d){
+    prof=Math.max(prof, d);
+    if(!n.enf.length){ n.y=28+y*56; y++; } else { n.enf.forEach(function(c){ place(c, d+1); }); n.y=(n.enf[0].y+n.enf[n.enf.length-1].y)/2; }
+    n.x=14+d*170;
+  };
+  place(rac, 0);
+  const L=14+prof*170+70, H=Math.max(1,y)*56+10;
+  const e=function(v){ return esc(String(v)); };
+  let g='';
+  const etiq=function(lab, x, y, ancre){
+    const w=lab.t.length*8.2;
+    const x0=ancre==='middle'?x-w/2:x;
+    let h='<text x="'+x+'" y="'+y+'" font-family="Arial, sans-serif" font-size="15" text-anchor="'+ancre+'" fill="'+(lab.coul||'#111')+'"'+(lab.coul?' font-weight="bold"':'')+'>'+e(lab.t)+'</text>';
+    if(lab.barre) h+='<line x1="'+x0+'" y1="'+(y-13)+'" x2="'+(x0+w)+'" y2="'+(y-13)+'" stroke="'+(lab.coul||'#111')+'" stroke-width="1.3"/>';
+    if(lab.n) h+='<circle cx="'+(x0+w+11)+'" cy="'+(y-5)+'" r="8" fill="#D0021B"/><text x="'+(x0+w+11)+'" y="'+(y-1)+'" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#fff">'+e(lab.n)+'</text>';
+    return h;
+  };
+  const trace=function(n){
+    n.enf.forEach(function(c){
+      const x1=n===rac?n.x+3:n.x+32, x2=c.x-4;
+      g+='<line x1="'+x1+'" y1="'+n.y+'" x2="'+x2+'" y2="'+c.y+'" stroke="#1F3864" stroke-width="1.6"/>';
+      const p=dmcpArbreEtiq(c.p);
+      if(p.t || p.n) g+=etiq(p.t?p:{t:'?', coul:p.coul, n:p.n}, (x1+x2)/2, (n.y+c.y)/2+(c.y>n.y+1?18:-7), 'middle');   /* au-dessus d'une branche qui monte, au-dessous d'une qui descend */
+      g+=etiq(dmcpArbreEtiq(c.nom), c.x, c.y+5, 'start');
+      trace(c);
+    });
+  };
+  g+='<circle cx="'+rac.x+'" cy="'+rac.y+'" r="3" fill="#1F3864"/>';
+  trace(rac);
+  return {svg:'<svg xmlns="http://www.w3.org/2000/svg" class="dmcp-arbre" width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" role="img" aria-label="arbre pondéré">'
+    +'<rect width="'+L+'" height="'+H+'" fill="#fff"/>'+g+'</svg>', l:L, h:H};
+}
+/* les arbres d'une relecture en PNG, pour le Word (dans l'ordre du document) */
+async function dmcpArbresPng(d){
+  const out=[];
+  for(const c of (Array.isArray(d && d.copie)?d.copie:[])){
+    if(!c || !Array.isArray(c.lignes)) continue;
+    for(const t of c.lignes){
+      const ar=dmcpArbreLire(t); if(!ar) continue;
+      const S=dmcpArbreSVG(ar);
+      try{
+        const im=new Image();
+        await new Promise(function(ok, ko){ im.onload=ok; im.onerror=ko; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(S.svg); });
+        const cv=document.createElement('canvas'); cv.width=S.l*2; cv.height=S.h*2;
+        const g=cv.getContext('2d'); g.scale(2,2); g.drawImage(im, 0, 0);
+        const bl=await new Promise(function(ok){ cv.toBlob(ok, 'image/png'); });
+        out.push(bl ? {octets:new Uint8Array(await bl.arrayBuffer()), l:S.l, h:S.h} : null);
+      }catch(e){ out.push(null); }
+    }
+  }
+  return out;
+}
 function dmcpDocHTML(d, R){
   const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
   if(!C.length) return '';
@@ -8940,7 +9098,8 @@ function dmcpDocHTML(d, R){
     const tete=(ex?'Exercice '+esc(ex)+(q?' — ':''):'')+(q?'Question '+esc(q):'');
     let l='';
     c.lignes.forEach(function(t){
-      l+='<div class="dmcp-doc-l">'+dmcpDocLigne(String(t))+'</div>';
+      const ar=dmcpArbreLire(t);
+      l+=ar ? '<div class="dmcp-doc-l dmcp-doc-arbre">'+dmcpArbreSVG(ar).svg+'</div>' : '<div class="dmcp-doc-l">'+dmcpDocLigne(String(t))+'</div>';
       const ns=[]; String(t).replace(/\[\[R(\d+)\]\]/g, function(m, n){ if(ns.indexOf(+n)<0) ns.push(+n); return m; });
       ns.forEach(function(n){ const m=R[n-1]; if(m) l+='<div class="dmcp-doc-com"><b>'+n+'</b> '+esc(m.commentaire)+'</div>'; });
     });
@@ -8999,7 +9158,7 @@ function dmcpCrc32(u){
 function dmcpZip(fichiers){
   const enc=new TextEncoder(), morceaux=[], centre=[]; let pos=0;
   fichiers.forEach(function(f){
-    const nom=enc.encode(f.nom), data=enc.encode(f.texte), crc=dmcpCrc32(data);
+    const nom=enc.encode(f.nom), data=f.octets||enc.encode(f.texte), crc=dmcpCrc32(data);
     const h=new DataView(new ArrayBuffer(30));
     h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0,true); h.setUint16(8,0,true);
     h.setUint16(10,0,true); h.setUint16(12,33,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true);
@@ -9180,7 +9339,7 @@ function dmcpDocxLigne(t){
   ajout(t.slice(last),'');
   return dmcpRunsPieces(P);
 }
-const DMCP_W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const DMCP_W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
 function dmcpDocxStyles(){
   const p=function(id, nom, ppr, rpr){ return '<w:style w:type="paragraph" w:customStyle="1" w:styleId="'+id+'"><w:name w:val="'+nom+'"/><w:basedOn w:val="Normal"/><w:pPr>'+ppr+'</w:pPr><w:rPr>'+rpr+'</w:rPr></w:style>'; };
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles '+DMCP_W+'>'
@@ -9193,7 +9352,9 @@ function dmcpDocxStyles(){
     +'</w:styles>';
 }
 /* le document relu → le fichier .docx (Uint8Array) */
-function dmcpDocxFabriquer(d){
+function dmcpDocxFabriquer(d, images){
+  images=Array.isArray(images)?images:[];
+  let nArbre=0;
   const C=(Array.isArray(d.copie)?d.copie:[]).filter(function(c){ return c && Array.isArray(c.lignes) && c.lignes.length; });
   const R=(d.remarques||[]).filter(function(m){ return m && m.commentaire && m.type!=='oubli'; });
   const i=dmePdfInfo||{};
@@ -9205,7 +9366,18 @@ function dmcpDocxFabriquer(d){
     const tete=(ex?'Exercice '+ex+(q?' — ':''):'')+(q?'Question '+q:'');
     if(tete) b+=par('TitreQuestion', dmcpRunTxt(tete));
     c.lignes.forEach(function(t){
-      b+=par('', dmcpDocxLigne(String(t)));
+      const ar=dmcpArbreLire(t);
+      if(ar){
+        /* L'ARBRE : son dessin (une image), puis son texte — celui que l'élève corrige, et que la relecture lit */
+        const im=images[nArbre++];
+        if(im && im.octets){
+          const k=nArbre, cx=Math.round(Math.min(im.l, 600)*9525), cy=Math.round(im.h*Math.min(im.l, 600)/im.l*9525);
+          b+='<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+k+'" name="Arbre '+k+'" descr="arbre pondéré"/>'
+            +'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+k+'" name="arbre'+k+'.png"/><pic:cNvPicPr/></pic:nvPicPr>'
+            +'<pic:blipFill><a:blip r:embed="rIdArbre'+k+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+        }
+        b+=par('', dmcpDocxLigne(DMCP_ARBRE_MOT+ar.texte));
+      } else b+=par('', dmcpDocxLigne(String(t)));
       const ns=[]; String(t).replace(/\[\[R(\d+)\]\]/g, function(m, n){ if(ns.indexOf(+n)<0) ns.push(+n); return m; });
       ns.forEach(function(n){ const m=R[n-1]; if(m) b+=par('CommentaireIA', dmcpRunsMorceaux('↳ Erreur '+dmcpRond(n)+' : '+m.commentaire+(m.indice?' Indice : '+m.indice:''),'')); });
     });
@@ -9219,19 +9391,24 @@ function dmcpDocxFabriquer(d){
     +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
   const types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    +(images.some(function(x){ return x && x.octets; })?'<Default Extension="png" ContentType="image/png"/>':'')
     +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
     +'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
   const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
   const drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-  return dmcpZip([{nom:'[Content_Types].xml', texte:types}, {nom:'_rels/.rels', texte:rels},
-    {nom:'word/document.xml', texte:doc}, {nom:'word/_rels/document.xml.rels', texte:drels}, {nom:'word/styles.xml', texte:dmcpDocxStyles()}]);
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+    +images.slice(0, nArbre).map(function(x, k){ return x && x.octets ? '<Relationship Id="rIdArbre'+(k+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/arbre'+(k+1)+'.png"/>' : ''; }).join('')
+    +'</Relationships>';
+  const F2=[{nom:'[Content_Types].xml', texte:types}, {nom:'_rels/.rels', texte:rels},
+    {nom:'word/document.xml', texte:doc}, {nom:'word/_rels/document.xml.rels', texte:drels}, {nom:'word/styles.xml', texte:dmcpDocxStyles()}];
+  images.slice(0, nArbre).forEach(function(x, k){ if(x && x.octets) F2.push({nom:'word/media/arbre'+(k+1)+'.png', octets:x.octets}); });
+  return dmcpZip(F2);
 }
-function dmcpDocxTelecharger(){
+async function dmcpDocxTelecharger(){
   const d=dmcpRes && dmcpRes.d; if(!d) return;
   try{
-    const blob=new Blob([dmcpDocxFabriquer(d)], {type:DMCP_DOCX_MIME});
+    const blob=new Blob([dmcpDocxFabriquer(d, await dmcpArbresPng(d))], {type:DMCP_DOCX_MIME});
     const u=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=u; a.download=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.docx');
     document.body.appendChild(a); a.click(); a.remove();
@@ -9263,9 +9440,10 @@ function dmcpOmmlTex(n){
       const E=[]; for(let q=0;q<c.childNodes.length;q++){ const z=c.childNodes[q]; if(z.nodeType===1 && z.namespaceURI===M && z.localName==='e') E.push(T(z)); }
       t+=(b==null?'(':b)+E.join(sp==null?'|':sp)+(e==null?')':e); }
     else if(ln==='func') t+=T(fils(c,'fName')).replace(/\s+$/,'')+' '+T(fils(c,'e'));
+    else if(ln==='bar'){ const pr=fils(c,'barPr'), pos=pr&&val(pr,'pos'); t+=(pos==='top'?'\\overline{':'\\underline{')+T(fils(c,'e'))+'}'; }
     else if(ln==='limLow') t+=T(fils(c,'e'))+'_{'+T(fils(c,'lim'))+'}';
     else if(ln==='limUpp') t+=T(fils(c,'e'))+'^{'+T(fils(c,'lim'))+'}';
-    else if(ln==='acc'){ const pr=fils(c,'accPr'), ch=pr&&val(pr,'chr'); t+=(ch && /[⃗→]/.test(ch)) ? '\\vec{'+T(fils(c,'e'))+'}' : T(fils(c,'e')); }
+    else if(ln==='acc'){ const pr=fils(c,'accPr'), ch=pr&&val(pr,'chr'); t+=(ch && /[⃗→]/.test(ch)) ? '\\vec{'+T(fils(c,'e'))+'}' : (ch && /[\u0305\u00af\u203e]/.test(ch)) ? '\\overline{'+T(fils(c,'e'))+'}' : T(fils(c,'e')); }
     else if(ln==='nary'){ const pr=fils(c,'naryPr'), ch=(pr&&val(pr,'chr'))||'∫'; t+=ch+'_{'+T(fils(c,'sub'))+'}^{'+T(fils(c,'sup'))+'}'+T(fils(c,'e')); }
     else t+=dmcpOmmlTex(c);
   }

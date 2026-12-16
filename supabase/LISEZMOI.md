@@ -1334,6 +1334,12 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > LaTeX, et rend sa commande à un `\frac` écrit avec un seul antislash. Le
 > fichier déployé porte `latexLigne`. Avant le redéploiement, le document Word
 > sort quand même, ses formules en texte simple.
+>
+> **v654 (16 décembre 2026) : redéployez encore.** Un arbre pondéré de la
+> copie se recopie en une ligne `[[ARBRE]] A : 0,3 ; A → B : 0,6 ; …`, que la
+> page dessine dans le document relu, son PDF et son fichier Word. Le fichier
+> déployé porte `UN ARBRE PONDÉRÉ`. Avant le redéploiement, l'arbre reste
+> décrit en lignes de texte, comme avant.
 
 ---
 
