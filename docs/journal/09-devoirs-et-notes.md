@@ -3020,3 +3020,27 @@ annulé. Sans la migration, le bucket n'existe pas : la copie reste sur
 l'appareil, sans un mot de panne. Contrôles en 6 sexies ter ter : l'envoi, une
 page retirée effacée, la copie retrouvée sur un appareil vidé, la vue du
 professeur ; la migration elle-même ne se joue dans aucun banc.
+
+**Puis les erreurs se sont montrées DÈS LE DÉPÔT, et ajoutées au document**
+(Terminale v654, décembre 2026). Turquet : « quand on dépose un document,
+immédiatement montrer les erreurs, et les incorporer au document Word et PDF
+s'il est déjà créé ». La relecture part seule dès qu'une page est arrivée
+(`dmcpAjouter` appelle `dmcpRelire`) ; un dépôt Word partait déjà seul ; « Me
+montrer mes erreurs » reste, pour la redemander. Une copie en photos se relit
+entière, comme avant : le document relu, donc son Word et son PDF, contiennent
+toutes les pages. Mais une page déposée APRÈS un document corrigé ne doit pas
+faire relire les photos que ce document corrige, ni perdre sa relecture : la
+relecture d'un document garde la liste des pages déjà là (`pagesIds`), la page
+nouvelle est relue SEULE, et `dmcpFusionner` l'ajoute — ses réponses rangées à
+leur question dans l'ordre de l'énoncé (exercice, puis question, en ordre
+numérique), ses remarques à la suite avec leurs numéros décalés dans les
+balises `[[Rk]]`/`[[Ok]]`, ses points comptés en plus (page 1 : le document,
+puis chaque page ajoutée, `pagesVues`), une question « à finir » retirée si la
+page y répond. La fonction Edge n'a pas changé (elle refuse un document ET des
+pages dans le même envoi). Une relecture de document d'avant la v654 n'a pas
+`pagesIds` : une page ajoutée fait alors relire toutes les photos, comme avant.
+Un PDF déjà ouvert dans un onglet ou un Word déjà téléchargé ne changent pas :
+ce sont les suivants, fabriqués depuis la relecture, qui portent l'ajout. Les
+bancs coupent la relecture au dépôt (`window.dmcpRelectureAuto=false`) là où
+elle se clique ; contrôles en 6 sexies ter ter : la page relue sans clic et
+seule, puis ajoutée au document, au Word et à la note.

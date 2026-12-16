@@ -3894,6 +3894,7 @@ if(require.main === module) (async () => {
       if(mJs) await s.page.route(mJs[0], r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
         body: fs.readFileSync(path.join(RACINE, 'node_modules/jspdf/dist/jspdf.umd.min.js'), 'utf8') }));
       await connecter(s.page);
+      await s.page.evaluate(() => { window.dmcpRelectureAuto = false; });   /* la relecture se clique ici ; celle qui part seule au dépôt a son contrôle plus bas */
       await s.page.evaluate(async ex => {
         window.confirm = () => true;
         window.dmePdf = function(){}; window.dmeOuvrirOnglet = function(){ return null; };
@@ -4041,6 +4042,7 @@ if(require.main === module) (async () => {
       if(mJs) await s.page.route(mJs[0], r => r.fulfill({ contentType: 'text/javascript; charset=utf-8',
         body: fs.readFileSync(path.join(RACINE, 'node_modules/jspdf/dist/jspdf.umd.min.js'), 'utf8') }));
       await connecter(s.page);
+      await s.page.evaluate(() => { window.dmcpRelectureAuto = false; });   /* la relecture se clique ici ; celle qui part seule au dépôt a son contrôle plus bas */
       const carte = await s.page.evaluate(ex => {
         window.confirm = () => true;
         window.__pdf = 0; window.dmePdf = function(){ window.__pdf++; }; window.dmeOuvrirOnglet = function(){ return null; };
@@ -4386,6 +4388,54 @@ if(require.main === module) (async () => {
       verifier('la relecture du document corrigé donne une nouvelle note globale (8/10 à l\'exercice 1 → 16/20), sans points « par photo », le document relu et son fichier Word de nouveau, et l\'historique la garde',
         depot.vu && /Note globale : 16 \/ 20/.test(depot.note) && depot.photos === 0 && depot.docRendu && depot.docxBtn && /15 \/ 20.*→ 16 \/ 20/.test(depot.hist),
         JSON.stringify(depot));
+      /* LES ERREURS MONTRÉES DÈS LE DÉPÔT, ET AJOUTÉES AU DOCUMENT (Turquet,
+         décembre 2026 : « quand on dépose un document, immédiatement montrer
+         les erreurs, et les incorporer au document Word et PDF s'il est déjà
+         créé »). Une photo déposée après le document corrigé : la relecture
+         part SANS clic, avec cette seule page ; ses réponses se rangent à leur
+         place dans le document relu (la question 1 du document reste), son
+         erreur y prend le numéro qui suit, en rouge, et le fichier Word les
+         porte ; ses points s'ajoutent à la note. */
+      const ajout = await s.page.evaluate(async () => {
+        window.dmcpRelectureAuto = true;
+        const inv = sb.functions.invoke;
+        window.__ajoutCorps = null;
+        sb.functions.invoke = function(nom2, o){
+          if(o && o.body && o.body.action === 'copie'){
+            window.__ajoutCorps = o.body;
+            return Promise.resolve({ data: { bilan: 'Ta page de l’exercice 2 a une erreur.', remarques: [
+              { page: 1, x: 100, y: 160, l: 120, h: 60, forme: 'encadrer', type: 'erreur', question: '1.a', cite: '4', suites: [], commentaire: 'Le premier terme est u0 = 3.' }],
+              a_finir: [], notes: [{ exercice: '2', points: 5, sur: 10 }], points: [{ page: 1, exercice: '2', points: 5 }],
+              copie: [{ exercice: '2', question: '1.a', lignes: ['\\(u_0 =\\) [[R1]]\\(4\\)[[/R1]]'] }] }, error: null });
+          }
+          return inv.apply(this, arguments);
+        };
+        const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#123'; g.font = '40px serif'; g.fillText('u0 = 4', 80, 200);
+        const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+        const i = document.getElementById('dmcpFichier'), dt = new DataTransfer();
+        dt.items.add(new File([blob], 'page-ex2.png', { type: 'image/png' })); i.files = dt.files;
+        i.dispatchEvent(new Event('change', { bubbles: true }));
+        for(let k = 0; k < 600 && !(window.__ajoutCorps && document.querySelector('#dmcpResultat .dmcp-page')); k++) await new Promise(r => setTimeout(r, 100));
+        const D = document.getElementById('dmcpDoc');
+        const xml = dmcpRes && dmcpRes.d ? await dmcpDezip(dmcpDocxFabriquer(dmcpRes.d).buffer, 'word/document.xml') : '';
+        return { parti: !!window.__ajoutCorps, images: window.__ajoutCorps ? (window.__ajoutCorps.images || []).length : -1,
+          doc: !!(window.__ajoutCorps && window.__ajoutCorps.document),
+          tetes: D ? [...D.querySelectorAll('.dmcp-doc-qn')].map(e => e.textContent) : [],
+          rouge: D ? [...D.querySelectorAll('.dmcp-t-r')].map(e => e.getAttribute('data-dmcp-n')) : [],
+          pastille: D ? [...D.querySelectorAll('.dmcp-t-num')].map(e => e.textContent).join() : '',
+          marque: !!document.querySelector('#dmcpResultat .dmcp-page .dmcp-marque'),
+          vu: (document.querySelector('#dmcpResultat .dmcp-docvu') || {}).textContent || '',
+          note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '',
+          word: /Exercice 1 — Question 1/.test(xml) && /Exercice 2 — Question 1\.a/.test(xml) && /D0021B/.test(xml) && /①/.test(xml),
+          etat: (document.getElementById('dmcpEtat') || {}).textContent || '' };
+      });
+      verifier('une page déposée après le document corrigé est relue AUSSITÔT, sans clic, et seule (une image, aucun document renvoyé)',
+        ajout.parti && ajout.images === 1 && !ajout.doc, JSON.stringify(ajout));
+      verifier('ses réponses et son erreur s\'AJOUTENT au document relu, à leur place (exercice 1 puis exercice 2), l\'erreur numérotée 1 en rouge et marquée sur la page, le fichier Word les porte, et ses points s\'ajoutent (8/10 à l\'exercice 1, le bonus à 5/10 : 8,5/10 → 17/20)',
+        ajout.tetes.join('|') === 'Exercice 1 — Question 1|Exercice 2 — Question 1.a' && ajout.rouge.join() === '1' && ajout.pastille === '1'
+          && ajout.marque && /page ajoutée/.test(ajout.vu) && ajout.word && /Note globale : 17 \/ 20/.test(ajout.note),
+        JSON.stringify(ajout));
       await s.page.evaluate(() => dmeRetour());
       await s.nav.close(); s = null;
     }
