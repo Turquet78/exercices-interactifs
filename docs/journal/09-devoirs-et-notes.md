@@ -3064,3 +3064,14 @@ de son fichier lit ; la fonction sait la recopier en `[[ARBRE]]`. Au passage,
 la relecture d'un Word perdait le trait des contraires : `m:bar` (et un accent
 macron) redonnent `\overline{…}`. Contrôles : 6 sexies ter ter (le dessin, le
 Word, la relecture) et `tests/fonction-ia.js`.
+
+**Les consignes pour l'IA se récupèrent sur la page des devoirs à la maison (Terminale, décembre 2026).**
+Demande de Turquet : un bouton « 🤖 Récupérer les consignes d'aide pour l'IA »
+sur la page « Devoirs à la maison » (pas sur les fiches de travail :
+`openDevoirsEleve` le cache pour `genreEleve === 'fiche'`). Il ouvre un
+encadré qui télécharge UN SEUL fichier, `docs/consignes-ia/CONSIGNE-IA-TERMINALE.md`
+— la consigne et, en Partie 3, les méthodes du site (les rappels `RAP_*`),
+fusionnées le même jour à la demande de Turquet (« qu'il n'y ait qu'un seul
+fichier, peut-être en zip ») : un seul `.md` plutôt qu'un zip, que plusieurs IA
+d'élèves n'ouvrent pas. `METHODES-DU-SITE-TERMINALE.md` a été retiré. Si les
+rappels du site changent, la Partie 3 ne suit pas toute seule : à régénérer.
