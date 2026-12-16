@@ -3681,7 +3681,7 @@ question » l'a pris en défaut sur une PR qui ne touchait pas cet exercice
 tirées). Le vivier est petit (une ou deux racines entières entre −2 et 2) :
 c'est le tirage, pas la chance, qui doit l'écarter.
 
-## Le thème 10, « Devoir de vacances » (10.1 à 10.7, v658) : un exercice par exercice du document
+## Le thème 10, « Devoir de vacances » (10.1 à 10.7, v659 — la v658 venait d’être prise par le Grand oral, fusionné avant) : un exercice par exercice du document
 
 Demande de Turquet (décembre 2026), avec le document « Devoir de vacances
 2026-2027 » : « fais-moi un exercice dans le site par exercice de ce document,
