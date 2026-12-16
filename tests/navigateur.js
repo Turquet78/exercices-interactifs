@@ -5832,7 +5832,7 @@ if(require.main === module) (async () => {
             /* LE PAS À PAS (décembre 2026) : le vrai bouton de la bulle ouvre
                la fenêtre ; elle se VOIT, ne recouvre pas la case rouge — l'élève
                y écrira le résultat trouvé —, montre la méthode du modèle (la
-               case témoin n'a pas de méthode propre), et sa croix la ferme sans
+               case témoin n'a pas de méthode propre : le plan en cases du modèle), et sa croix la ferme sans
                fermer la bulle. */
             await s.page.click('#bexpBulle [data-bexp-pap]');
             await s.page.waitForTimeout(400);
@@ -5842,9 +5842,28 @@ if(require.main === module) (async () => {
               const r = f.getBoundingClientRect(), k = document.querySelector(sel).getBoundingClientRect();
               const chev = !(r.right <= k.left || r.left >= k.right || r.bottom <= k.top || r.top >= k.bottom);
               const dedans = r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+              const etapes = Array.prototype.filter.call(f.querySelectorAll('[data-pap-et]'), p => !p.hidden).length;
               return { la: r.width > 0 && r.height > 0, surLaCase: chev, dedans: dedans,
-                       texte: f.textContent, hors: !f.closest('.screen') };
+                       texte: f.textContent, hors: !f.closest('.screen'), etapes: etapes,
+                       caseMath: !!document.querySelector('#papFen math-field#pap-e0-a') };
             }, G.champ);
+            /* la case de la première étape se REMPLIT au clavier, dans le vrai
+               MathLive : la page lit ce qu'elle a reçu, la juge (3 × 4 du plan
+               de contrôle), la peint en bleu et montre l'étape suivante. On
+               attend le focus avant de taper, puis on relit la case. */
+            if(papFen.caseMath){
+              await s.page.click('#papFen #pap-e0-a').catch(() => {});
+              await s.page.waitForFunction(() => { const a = document.activeElement; return !!a && (a.id === 'pap-e0-a' || (a.closest && a.closest('#pap-e0-a'))); }, null, { timeout: 3000 }).catch(() => {});
+              await s.page.keyboard.type('12');
+              await s.page.keyboard.press('Enter');
+              await s.page.waitForTimeout(300);
+              Object.assign(papFen, await s.page.evaluate(() => {
+                const f = document.getElementById('papFen'), c = document.getElementById('pap-e0-a');
+                return { recu: c && typeof c.getValue === 'function' ? c.getValue() : null,
+                         juste: !!c && c.classList.contains('ok'),
+                         apres: Array.prototype.filter.call(f.querySelectorAll('[data-pap-et]'), p => !p.hidden).length };
+              }));
+            }
             await s.page.click('#papFen [data-pap-x]');
             await s.page.waitForTimeout(150);
             Object.assign(papFen, await s.page.evaluate(() => {
@@ -5986,7 +6005,10 @@ if(require.main === module) (async () => {
           bulleSouci || 'réponse affichée : « ' + ((bulleClic && bulleClic.texte) || '') + ' »');
         verifier('« Pas à pas » ouvre sa fenêtre, visible, hors de l\'exercice, sans recouvrir la case rouge',
           !!papFen && papFen.la === true && papFen.surLaCase === false && papFen.dedans === true && papFen.hors === true
-            && String(papFen.texte || '').indexOf('Indice de contrôle') >= 0,
+            && String(papFen.texte || '').indexOf('Étape de contrôle') >= 0 && papFen.etapes === 1 && papFen.caseMath === true,
+          bulleSouci || JSON.stringify(papFen));
+        verifier('la case MathLive d\'une étape se remplit au clavier, la page la juge (bleue si juste) et montre l\'étape suivante',
+          !!papFen && papFen.recu === '12' && papFen.juste === true && papFen.apres === 2,
           bulleSouci || JSON.stringify(papFen));
         verifier('la croix ferme la fenêtre du pas à pas, et la bulle reste',
           !!papFen && papFen.ferme === true && papFen.bulleReste === true,

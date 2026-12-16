@@ -32036,9 +32036,9 @@ function bulleErreur(w, apres){
      le 7.5 (les termes de l'énoncé), le 7.10 (les termes développés LUS dans
      les cases de l'élève, et seulement quand elles sont justes). */
 function pasAPas(w, apres){
-  const present = evaluer(w, "typeof papOuvrir==='function' && typeof papReduire==='function' && typeof papContexte==='function'");
+  const present = evaluer(w, "typeof papOuvrir==='function' && typeof papReduire==='function' && typeof papMission==='function' && typeof papPlan==='function' && typeof papEgal==='function'");
   if(!present.ok || !present.valeur){
-    verifier('le pas à pas de la bulle est posé dans ce fichier', false, 'papOuvrir, papReduire ou papContexte introuvable');
+    verifier('le pas à pas de la bulle est posé dans ce fichier', false, 'papOuvrir, papReduire, papMission, papPlan ou papEgal introuvable');
     return moyennesDevoirs(w, apres);
   }
   evalPromis(w, `(async function(){
@@ -32050,10 +32050,11 @@ function pasAPas(w, apres){
     const boite=document.createElement('input'); boite.type='text'; boite.id='pap-essai-case'; hote.appendChild(boite);
     const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind, qsAvant=test.questions, idxAvant=test.idx;
     const eleveAvant=currentEleve; if(!currentEleve) currentEleve={id:'essai-pap'};
-    const invokeAvant=sb.functions.invoke; let envoye=null;
+    const invokeAvant=sb.functions.invoke; let envoye=null, appels=0;
+    let reponse="{\\"etapes\\":[{\\"texte\\":\\"Calcule d’abord le produit.\\",\\"ligne\\":\\"3 × 4 = [[a]]\\",\\"cases\\":{\\"a\\":{\\"calcul\\":\\"3*4\\",\\"indice\\":\\"Multiplie 3 par 4.\\"}}},{\\"texte\\":\\"Puis choisis et divise.\\",\\"ligne\\":\\"Ce nombre est [[s]] et 24 ÷ 2 = [[b]]\\",\\"cases\\":{\\"s\\":{\\"choix\\":[\\"positif\\",\\"négatif\\"],\\"bon\\":0},\\"b\\":{\\"calcul\\":\\"24/2\\"}}}]}";
     sb.functions.invoke=function(nom, opts){
-      envoye={ nom:nom, body:(opts && opts.body) || {} };
-      return Promise.resolve({ data:{ feedback:'essai de pas a pas' }, error:null });
+      envoye={ nom:nom, body:(opts && opts.body) || {} }; appels++;
+      return Promise.resolve({ data:{ feedback:reponse }, error:null });
     };
     try{
       currentMode='soutien'; test.locked=false; test.kind='__pap-essai';
@@ -32069,12 +32070,45 @@ function pasAPas(w, apres){
       bilan.horsEcran=!!f && !f.closest('.screen');
       bilan.action=envoye && envoye.body.action;
       const ctx=String((envoye && envoye.body.contexte) || '');
-      bilan.saisie=ctx.indexOf('\\u00ab 7 \\u00bb')>=0;
-      bilan.demande=ctx.indexOf('PAS \\u00c0 PAS')>=0;
-      bilan.secret=ctx.indexOf('N\\'\\u00e9cris JAMAIS le r\\u00e9sultat de cette case')>=0;
-      bilan.reponse=!!f && f.textContent.indexOf('essai de pas a pas')>=0;
+      bilan.marque=ctx.indexOf(PAP_MARQUE)===0;
+      bilan.saisie=ctx.indexOf('\u00ab 7 \u00bb')>=0;
+      bilan.calcul=ctx.indexOf('JAMAIS la r\u00e9ponse seule')>=0 && ctx.indexOf('\"calcul\"')>=0;
+      /* la fenêtre : une étape à la fois, des cases à remplir, jugées par la page */
+      const vues=function(){ return Array.prototype.filter.call(f.querySelectorAll('[data-pap-et]'), function(p){ return !p.hidden; }).length; };
+      const fbt=function(){ const x=f.querySelector('[data-pap-fb]'); return x ? x.textContent : ''; };
+      const ca=document.getElementById('pap-e0-a'), cs=document.getElementById('pap-e1-s'), cb=document.getElementById('pap-e1-b');
+      bilan.cases=!!ca && ca.tagName==='MATH-FIELD' && !!cs && cs.tagName==='SELECT' && !!cb;
+      bilan.debut=vues();
+      const poser=function(el, v){ el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); return (el.classList.contains('ok')?'ok':el.classList.contains('bad')?'bad':'-')+':'+vues(); };
+      const tr=[];
+      if(bilan.cases){
+        tr.push('a=13:'+poser(ca,'13')); bilan.indice=fbt();
+        tr.push('a=12:'+poser(ca,'12'));
+        tr.push('s=1:'+poser(cs,'1'));
+        tr.push('s=0:'+poser(cs,'0'));
+        tr.push('b=\\\\frac{24}{2}:'+poser(cb,'\\\\frac{24}{2}'));
+      }
+      bilan.traces=tr.join(' | ');
+      const fin=f.querySelector('.pap-fin');
+      bilan.fin=!!fin && !fin.hidden && /Tu as trouv/.test(fin.textContent) && /case rouge/.test(fin.textContent);
+      bilan.texte=String(f.textContent||'');
       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape', bubbles:true}));
       bilan.echap=!!f && f.hidden;
+      /* un plan illisible n'est jamais montré : une seconde demande, puis le message et « Réessayer » */
+      bexpMasquer();
+      boite.classList.add('bad'); bexpMontrer(boite);
+      reponse='Voici les étapes : multiplie, puis additionne.'; appels=0;
+      const pap2=document.getElementById('bexpBulle').querySelector('[data-bexp-pap]'); if(pap2) pap2.click();
+      for(let k=0;k<8;k++) await attendre();
+      bilan.illisible={ appels:appels, echec:!!f.querySelector('[data-pap-echec]'), encore:!!f.querySelector('[data-pap-encore]'), cases:f.querySelectorAll('math-field, select').length };
+      papFermer();
+      /* le calculateur de la page */
+      const eg=function(calc, saisie, dec){ return papEgal({ f:papCompiler(calc), decimales:dec==null?null:dec }, saisie); };
+      bilan.egal=[eg('3/4','\\\\frac{3}{4}'), eg('7/2','3,5'), eg('2*(x+3)','2x+6'), !eg('2*(x+3)','2x+5'), eg('x*x','x^{2}'), eg('-1+2','1'),
+                  eg('ln(x)/x','\\\\frac{\\\\ln\\\\left(x\\\\right)}{x}'), eg('exp(2*x)','e^{2x}'), eg('12.345','12,3',1), !eg('12.345','12,4',1), !eg('1/3','0,33'), eg('2*x','2\\\\times x')]
+                  .map(function(v){ return v?1:0; }).join('');
+      bilan.refus=[papPlan('{"etapes":[{"ligne":"[[a]]","cases":{"a":{"calcul":"3*"}}}]}'), papPlan('{"etapes":[{"ligne":"sans case","cases":{}}]}'),
+                   papPlan('{"etapes":[{"ligne":"[[a]]","cases":{"a":{"choix":["oui"],"bon":0}}}]}'), papPlan('pas de JSON')].every(function(p){ return p===null; });
       bexpMasquer();
 
       /* le moteur de la réduction, sur des termes posés à la main */
@@ -32135,11 +32169,22 @@ function pasAPas(w, apres){
     verifier('la bulle d’une case fausse offre « Pas à pas », et son clic ouvre la fenêtre hors de l’écran de l’exercice',
       r.ok && b.bouton === true && b.ouverte === true && b.horsEcran === true,
       souci || 'bouton : ' + b.bouton + ', fenêtre ouverte : ' + b.ouverte + ', hors de l’écran : ' + b.horsEcran);
-    verifier('sans méthode propre à la case, la méthode part au modèle par le Conseil, avec la saisie et la demande « pas à pas »',
-      r.ok && b.action === 'conseil' && b.saisie === true && b.demande === true && b.reponse === true,
-      souci || 'action : ' + b.action + ', saisie : ' + b.saisie + ', demande : ' + b.demande + ', réponse affichée : ' + b.reponse);
-    verifier('la demande interdit d’écrire le résultat de la case',
-      r.ok && b.secret === true, souci || 'la clause « N’écris JAMAIS le résultat de cette case » ne part plus');
+    verifier('sans méthode propre à la case, le plan en cases est demandé au modèle (Conseil, marqué PAP_MARQUE), avec la saisie fautive, chaque case portant son CALCUL',
+      r.ok && b.action === 'conseil' && b.marque === true && b.saisie === true && b.calcul === true,
+      souci || 'action : ' + b.action + ', marqueur en tête : ' + b.marque + ', saisie : ' + b.saisie + ', calcul exigé : ' + b.calcul);
+    verifier('le plan s’affiche en cases à remplir, une étape à la fois, jugées par la page (indice si faux), jusqu’à « écris-le dans la case rouge »',
+      r.ok && b.cases === true && b.debut === 1 && b.traces === 'a=13:bad:1 | a=12:ok:2 | s=1:bad:2 | s=0:ok:2 | b=\\frac{24}{2}:ok:3'
+        && b.indice === 'Multiplie 3 par 4.' && b.fin === true,
+      souci || 'cases : ' + b.cases + ', au départ : ' + b.debut + ' étape(s), parcours : ' + b.traces + ', indice : « ' + b.indice + ' », fin : ' + b.fin);
+    verifier('aucune réponse attendue n’est écrite dans la fenêtre (le calcul reste dans la page)',
+      r.ok && b.texte.indexOf('3*4') < 0 && b.texte.indexOf('24/2') < 0, souci || 'texte de la fenêtre : « ' + b.texte + ' »');
+    const il = b.illisible || {};
+    verifier('un plan illisible n’est jamais montré : une seconde demande, puis le message et « Réessayer »',
+      r.ok && il.appels === 2 && il.echec === true && il.encore === true && il.cases === 0,
+      souci || JSON.stringify(il));
+    verifier('le calculateur de la page accepte toute écriture égale (fraction, virgule, développée, LaTeX de MathLive, arrondi) et refuse le reste',
+      r.ok && b.egal === '111111111111', souci || 'résultats : ' + b.egal + ' (1 = comme attendu)');
+    verifier('un plan dont un calcul ne se calcule pas, sans case, ou à un seul choix, est refusé', r.ok && b.refus === true, souci || 'un plan invalide est accepté');
     verifier('Échap ferme la fenêtre du pas à pas', r.ok && b.echap === true, souci || 'la fenêtre reste ouverte');
     const c = b.cache || {}, cf = b.cacheFin || {}, n = b.nombres || {}, o = b.opposes || {};
     const tr = t => (t || []).join(' | ');

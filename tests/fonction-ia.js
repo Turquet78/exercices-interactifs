@@ -406,6 +406,40 @@ titre('1. CE QUI PART AU MODÈLE');
   verifier('une question d\'élève (marqueur MISSION lu dans les trois pages) part à l\'effort « medium », l\'indice reste à « low »',
     sansMarqueur.length === 0 && efforts.length === 3,
     sansMarqueur.length ? 'en défaut : ' + sansMarqueur.join(', ') : efforts.join(' | '));
+
+  /* LE PAS À PAS EN CASES (décembre 2026) : la page demande un PLAN en JSON,
+     marqué en tête du contexte (PAP_MARQUE, LU dans chaque page comme le
+     marqueur des questions). Il part avec sa propre consigne — celle du
+     conseil impose « deux ou trois phrases » —, sans balisage couleur même
+     si la page en demande, et à l'effort de la question d'élève. */
+  const marques = ['secondes.html', 'premiere-specifique.html', 'terminale.html'].map(f => {
+    const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const m = src.match(/const PAP_MARQUE='([^']+)'/);
+    return { page: f, texte: m ? m[1] : null };
+  });
+  const papDefauts = marques.filter(x => !x.texte).map(x => x.page + ' (PAP_MARQUE introuvable)');
+  const papVus = [];
+  for(const x of marques.filter(x => x.texte)){
+    e.scenario = () => ({ reponse: reponseModele('{"etapes":[]}') });
+    const avant = e.requetes.length;
+    await appel(h, e, { eleve_id: 'e2', action: 'conseil', balises: true, contexte: x.texte + ' — l\'élève demande la méthode pas à pas.' });
+    const q = e.requetes.length > avant ? e.requetes[e.requetes.length - 1] : null;
+    const sys = q ? JSON.stringify(q.corps.system || '') : '';
+    const eff = q && q.corps.output_config && q.corps.output_config.effort;
+    papVus.push(x.page + ' → ' + JSON.stringify(eff));
+    const d = [];
+    if(!q) d.push('aucune requête');
+    else {
+      if(eff !== 'medium') d.push('effort ' + JSON.stringify(eff));
+      if(sys.indexOf('PAS À PAS EN CASES') < 0) d.push('consigne du pas à pas absente');
+      if(/2 à 3 phrases/.test(sys)) d.push('consigne du conseil envoyée');
+      if(sys.indexOf('BALISAGE COULEUR') >= 0) d.push('balisage couleur envoyé');
+    }
+    if(d.length) papDefauts.push(x.page + ' (' + d.join(', ') + ')');
+  }
+  verifier('le pas à pas en cases (marqueur PAP_MARQUE lu dans les trois pages) part avec sa consigne, sans balisage, à l\'effort « medium »',
+    papDefauts.length === 0 && papVus.length === 3,
+    papDefauts.length ? 'en défaut : ' + papDefauts.join(', ') : papVus.join(' | '));
 }
 
 /* ---------------------------------------------------------------------------
