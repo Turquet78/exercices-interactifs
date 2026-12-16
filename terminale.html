@@ -195,6 +195,10 @@
   .choice.prof{border-color:#cfe6db}.choice.prof:hover{border-color:var(--green)}
   .choice.rattrapage{border-color:#f1d199}.choice.rattrapage:hover{border-color:#d98f2a}
   .choice.fiche{border-color:#dccdf0}.choice.fiche:hover{border-color:#8d5fb8}
+  .ia-consignes{margin:12px 0 4px}
+  .ia-consignes-boite{margin-top:10px;background:#fff;border:1.5px solid #d8e0fb;border-radius:12px;padding:12px 14px}
+  .ia-consignes-boite p{margin:0 0 8px}
+  .ia-consignes-liens{display:flex;flex-wrap:wrap;gap:8px}
   .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
   /* Regroupement par thèmes (menu élève) */
   .theme-list{display:flex;flex-direction:column;gap:30px;margin-top:6px}
@@ -3942,6 +3946,21 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
         <h2 class="title" id="devoirsTitle" style="margin:0">Devoirs à la maison</h2>
         <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
       </div>
+      <!-- LES CONSIGNES POUR L'IA (demande de Turquet, décembre 2026) : le fichier
+           de docs/consignes-ia/ (consigne et méthodes du site, un seul fichier) que l'élève donne à son IA avec son
+           devoir. Les devoirs à la maison seulement (openDevoirsEleve). -->
+      <div class="ia-consignes" id="iaConsignes">
+        <button class="btn btn-ghost" type="button" id="iaConsignesBtn" aria-expanded="false"
+                onclick="const b=document.getElementById('iaConsignesBoite');b.hidden=!b.hidden;this.setAttribute('aria-expanded',String(!b.hidden));">🤖 Récupérer les consignes d'aide pour l'IA</button>
+        <div class="ia-consignes-boite" id="iaConsignesBoite" hidden>
+          <p>Télécharge <b>ce fichier</b> et donne-le à ton IA (ChatGPT, Claude, Gemini, Le Chat…) avec l'énoncé du devoir et les photos de ta copie. Elle relit ton travail avec les méthodes du site : un ODT de ton travail, et un PDF où ce qui est faux est en rouge, les conséquences en orange, avec des indices. Tu peux aussi lui demander de l'aide sur une question.</p>
+          <p class="ia-consignes-liens">
+            <a class="btn btn-primary btn-sm" href="docs/consignes-ia/CONSIGNE-IA-TERMINALE.md" download="CONSIGNE-IA-TERMINALE.md">📄 Télécharger la consigne pour l'IA</a>
+            <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/EXEMPLE-RELECTURE.pdf" target="_blank" rel="noopener">Voir un exemple de relecture</a>
+          </p>
+          <p class="note">Une IA peut se tromper : en cas de doute, vérifie avec ton cours ou demande à ton professeur. Le travail rendu doit rester le tien.</p>
+        </div>
+      </div>
       <div id="devoirsBody"></div>
     </div>
   </section>
@@ -5846,7 +5865,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=654;
+const APP_VERSION=655;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12090,6 +12109,9 @@ async function openDevoirsEleve(genre){
   genreEleve=(genre==='fiche')?'fiche':'dm';
   show('devoirs');
   $('devoirsTitle').textContent=GENRE_DEVOIRS[genreEleve].titre;
+  { const ic=$('iaConsignes'), bx=$('iaConsignesBoite'), bt=$('iaConsignesBtn');
+    if(ic) ic.hidden=(genreEleve!=='dm');            /* les devoirs à la maison seulement */
+    if(bx) bx.hidden=true; if(bt) bt.setAttribute('aria-expanded','false'); }
   $('devoirsBody').innerHTML='<p class="muted">Chargement…</p>';
   try{ mesDevoirs=famillesDevoirs(await loadConfig()); }catch(e){ mesDevoirs=[]; }
   await chargerMesResultats();
