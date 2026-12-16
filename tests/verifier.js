@@ -31735,7 +31735,7 @@ function bulleErreur(w, apres){
       if(String(boite.value).trim()!=='') boite.classList.add(verdict);
     };
     hote.addEventListener('input', corriger);
-    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind;
+    const modeAvant=currentMode, verrouAvant=test.locked, kindAvant=test.kind, qsAvant=test.questions, idxAvant=test.idx;
     test.kind='__bulle-essai';
     const eleveAvant=currentEleve; if(!currentEleve) currentEleve={id:'essai-bulle'};
     const invokeAvant=sb.functions.invoke; let envoye=null;
