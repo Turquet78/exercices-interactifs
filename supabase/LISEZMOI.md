@@ -1114,6 +1114,23 @@ banc** (schéma `storage`) : le premier essai réel est à faire à la main —
 déposer une copie sur un appareil, la retrouver sur un autre, puis l'ouvrir
 depuis les signalements du professeur.
 
+
+## 3 quindecies. Le Grand oral accepte aussi les images (1 min)
+
+Collez **`migrations/015_grand_oral_images.sql`** dans l'éditeur SQL et
+exécutez-le, **après la 013**. Le dernier tableau affiché doit dire
+« Migration 015 en place : le Grand oral accepte les images ».
+
+Demande de Turquet (décembre 2026) : l'élève peut déposer la photo d'une
+feuille ou un schéma (JPEG, PNG, WebP, HEIC). La case du Grand oral gagne
+alors le bouton « 📱 Prendre la photo avec mon téléphone » ; la photo prise
+au téléphone part toute seule dans le dossier de l'élève.
+
+**À jouer AVANT la mise en ligne.** Sans elle, les images sont refusées par
+le bucket (« mime type … is not supported ») ; les autres fichiers passent.
+Elle ne change que la liste des types : bucket privé, 20 Mo, politiques de
+la 013 inchangées. Aucun banc ne la joue (schéma `storage`).
+
 ---
 
 ## 4. Vous déclarer professeur (1 min)

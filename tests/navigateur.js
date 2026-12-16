@@ -24771,6 +24771,32 @@ if(require.main === module) (async () => {
         && pdf.imgs.every(i => Math.max(i[0], i[1]) <= 1600 || i[2] !== '/DCTDecode'),
         JSON.stringify(pdf.imgs));
 
+      /* LES IMAGES (décembre 2026, migration 015) : une photo se dépose
+         comme un PDF, la case a le bouton du téléphone, et la photo que
+         #photo-telephone pose dans la case (un « change » de synthèse) part
+         toute seule, sans « Déposer ». */
+      await p.evaluate(() => ouvrirGrandOral());
+      await p.waitForTimeout(400);
+      const avantImg = (await GO()).chemins.length;
+      await p.setInputFiles('#goFichier', [{ name: 'schéma.png', mimeType: 'image/png', buffer: Buffer.from('png') }]);
+      await p.click('#goDeposer');
+      await p.waitForTimeout(500);
+      g = await GO();
+      verifier('une image se dépose comme un document, avec son type d\'image',
+        g.chemins.length === avantImg + 1 && g.types.includes('image/png') && g.lignes.includes('schema.png'),
+        JSON.stringify(g.types) + ' — ' + JSON.stringify(g.lignes) + ' — « ' + g.toast + ' »');
+      const bouton = await p.evaluate(() => { const i = document.getElementById('goFichier'), b = i && i.nextElementSibling;
+        return !!(b && b.classList.contains('tel-photo-b')); });
+      verifier('la case du Grand oral a le bouton « 📱 Prendre la photo avec mon téléphone »', bouton, 'aucun bouton à côté de #goFichier');
+      await p.evaluate(() => { const i = document.getElementById('goFichier');
+        const dt = new DataTransfer(); dt.items.add(new File(['jpg'], 'photo-telephone.jpg', { type: 'image/jpeg' }));
+        i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); });
+      await p.waitForTimeout(600);
+      g = await GO();
+      verifier('la photo arrivée du téléphone part toute seule dans le dossier de l\'élève',
+        g.chemins.length === avantImg + 2 && g.types.includes('image/jpeg') && g.lignes.includes('photo-telephone.jpg'),
+        g.chemins.length + ' fichier(s) — ' + JSON.stringify(g.lignes));
+
       const ferme = await p.evaluate(async () => {
         const vrai = sb.storage.from.bind(sb.storage);
         sb.storage.from = b => b === 'grand_oral'
