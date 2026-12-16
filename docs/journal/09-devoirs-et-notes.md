@@ -3044,3 +3044,23 @@ ce sont les suivants, fabriqués depuis la relecture, qui portent l'ajout. Les
 bancs coupent la relecture au dépôt (`window.dmcpRelectureAuto=false`) là où
 elle se clique ; contrôles en 6 sexies ter ter : la page relue sans clic et
 seule, puis ajoutée au document, au Word et à la note.
+
+**Puis les ARBRES PONDÉRÉS sont venus dans le document, son PDF et son Word**
+(Terminale v654, le même jour). Turquet : « il faudrait mettre les arbres de
+probabilités sur le PDF et le fichier Word construit ». L'IA recopiait un arbre
+en lignes de texte, illisibles. Elle le recopie désormais en UNE ligne
+`[[ARBRE]]` : chaque branche par son chemin depuis la racine (« A → B̄ ») et sa
+probabilité après « : », une probabilité fausse dans ses balises `[[Rk]]`. La
+fonction garde cette balise — elle retirait toute balise autre que `[[Rk]]` et
+`[[Ok]]` — en tête de ligne seulement, et ne coupe pas la ligne d'un arbre à
+400 caractères (1 500). La page la dessine (`dmcpArbreLire`, `dmcpArbreSVG`) :
+un SVG aux attributs écrits, que html2canvas garde pour le PDF ; un contraire
+`\overline{A}` porte un trait dessiné au-dessus (deux nœuds « A » et « Ā » ne
+se confondent pas : la clé du nœud compte le trait — c'est le banc qui l'a
+vu, l'arbre n'avait que deux branches). Le Word reçoit le dessin en image
+(PNG fabriqué par un canevas, `dmcpArbresPng`, relié par `rIdArbrek`), puis la
+ligne en texte « Arbre pondéré : … », que l'élève corrige et que la relecture
+de son fichier lit ; la fonction sait la recopier en `[[ARBRE]]`. Au passage,
+la relecture d'un Word perdait le trait des contraires : `m:bar` (et un accent
+macron) redonnent `\overline{…}`. Contrôles : 6 sexies ter ter (le dessin, le
+Word, la relecture) et `tests/fonction-ia.js`.

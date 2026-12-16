@@ -588,6 +588,16 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
     const L0 = (((rl.json || {}).copie || [])[0] || {}).lignes || [];
     verifier('copie : un « \\frac » ou un « \\times » à un seul antislash dans le JSON du modèle revient en LaTeX, pas en caractère de contrôle',
       L0.length === 1 && L0[0] === '\\(x =\\) [[R1]]\\(\\frac{1}{4} \\times 2\\)[[/R1]]', JSON.stringify(L0));
+    /* L'ARBRE PONDÉRÉ recopié en une ligne [[ARBRE]] (décembre 2026) : la consigne le demande ; la balise
+       revient (la seule balise d'une autre sorte gardée, et en tête seulement), sa probabilité fausse renumérotée, la ligne au-delà de 400 caractères */
+    const longue = 'A : 0,3 ; ' + Array.from({ length: 30 }, (_, k) => 'A \u2192 B' + k + ' : 0,01').join(' ; ');
+    e.scenario = () => ({ reponse: reponseModele(TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "1", "lignes": ["[[ARBRE]] A : 0,3 ; A \u2192 B : [[R1]]0,4[[/R1]] [[ARBRE]]", "[[ARBRE]] ' + longue + '"]}]}')) });
+    const ra = await appel(h, e, DEMANDES.copie);
+    const LA = (((ra.json || {}).copie || [])[0] || {}).lignes || [];
+    const sysA = String((e.requetes[e.requetes.length - 1] || { corps: {} }).corps.system || '');
+    verifier('copie : la consigne demande l\'arbre pondéré en une ligne [[ARBRE]], chaque branche par son chemin et sa probabilité ; la balise revient, en tête seulement, la probabilité fausse balisée, et la ligne d\'un arbre n\'est pas coupée à 400 caractères',
+      /UN ARBRE PONDÉRÉ/.test(sysA) && /\[\[ARBRE\]\] A : 0,3 ;/.test(sysA) && LA.length === 2 && LA[0] === '[[ARBRE]] A : 0,3 ; A \u2192 B : [[R1]]0,4[[/R1]]'
+        && LA[1] === '[[ARBRE]] ' + longue && LA[1].length > 400, JSON.stringify(LA).slice(0, 300));
     const coupe = TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "2", "lignes": ["f\u2032(x) = [[R1]]\u22121');
     e.scenario = () => ({ reponse: reponseModele(coupe) });
     const r2 = await appel(h, e, DEMANDES.copie);

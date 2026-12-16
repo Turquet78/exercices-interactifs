@@ -4436,6 +4436,40 @@ if(require.main === module) (async () => {
         ajout.tetes.join('|') === 'Exercice 1 — Question 1|Exercice 2 — Question 1.a' && ajout.rouge.join() === '1' && ajout.pastille === '1'
           && ajout.marque && /page ajoutée/.test(ajout.vu) && ajout.word && /Note globale : 17 \/ 20/.test(ajout.note),
         JSON.stringify(ajout));
+      /* LES ARBRES PONDÉRÉS DANS LE DOCUMENT, LE PDF ET LE WORD (Turquet,
+         décembre 2026 : « il faudrait mettre les arbres de probabilités sur le
+         PDF et le fichier Word construit »). Une ligne [[ARBRE]] se dessine :
+         chaque branche, ses événements (Ā barré d'un trait), sa probabilité,
+         la fausse en rouge avec son numéro ; le Word reçoit le dessin en image
+         PNG puis la ligne en texte « Arbre pondéré : … », que sa relecture
+         redonne. */
+      const arbre = await s.page.evaluate(async () => {
+        const d = { bilan: 'b', remarques: [{ page: 0, type: 'erreur', commentaire: 'La somme des branches issues de A vaut 1.' }], a_finir: [],
+          copie: [{ exercice: '1', question: '1', lignes: ['[[ARBRE]] A : 0,3 ; \\(\\overline{A}\\) : 0,7 ; A \u2192 B : [[R1]]0,5[[/R1]] ; A \u2192 \\(\\overline{B}\\) : 0,4 ; \\(\\overline{A}\\) \u2192 B : \\(\\frac{1}{5}\\) ; \\(\\overline{A}\\) \u2192 \\(\\overline{B}\\) : 0,8', 'donc \\(P(B) = 0,29\\)'] }] };
+        const h = document.createElement('div'); h.innerHTML = dmcpDocHTML(d, d.remarques); document.body.appendChild(h);
+        const sv = h.querySelector('.dmcp-doc-arbre svg');
+        const textes = sv ? [...sv.querySelectorAll('text')].map(t => [t.textContent, t.getAttribute('fill')]) : [];
+        const r = { svg: !!sv, branches: sv ? sv.querySelectorAll('line[stroke="#1F3864"]').length : 0, textes,
+          barres: sv ? sv.querySelectorAll('line[stroke-width="1.3"]').length : 0, com: !!h.querySelector('.dmcp-doc-com'),
+          visible: sv ? sv.getBoundingClientRect().height > 100 : false };
+        h.remove();
+        const im = await dmcpArbresPng(d);
+        r.png = im.length === 1 && !!im[0] && im[0].octets[1] === 0x50 && im[0].octets.length > 2000;
+        const u = dmcpDocxFabriquer(d, im);
+        const xml = await dmcpDezip(u.buffer, 'word/document.xml'), rels = await dmcpDezip(u.buffer, 'word/_rels/document.xml.rels'),
+          types = await dmcpDezip(u.buffer, '[Content_Types].xml'), media = await dmcpDezip(u.buffer, 'word/media/arbre1.png');
+        r.word = /<wp:inline[^]*r:embed="rIdArbre1"/.test(xml) && /Target="media\/arbre1\.png"/.test(rels) && /Extension="png"/.test(types) && media != null;
+        r.texte = /Arbre pondéré : A : 0,3/.test(xml) && /D0021B/.test(xml);
+        r.relu = await dmcpDocxTexte(u.buffer);
+        return r;
+      });
+      verifier('un arbre pondéré recopié se DESSINE dans le document relu (donc son PDF) : six branches, Ā et les deux B̄ barrés d\'un trait, ses probabilités (1/5 écrit), la fausse en rouge avec son numéro, et son commentaire dessous',
+        arbre.svg && arbre.visible && arbre.branches === 6 && arbre.barres === 3 && arbre.com
+          && arbre.textes.some(t => t[0] === '0,5' && t[1] === '#D0021B') && arbre.textes.some(t => t[0] === '1' && t[1] === '#fff') && arbre.textes.some(t => t[0] === '1/5'),
+        JSON.stringify(arbre));
+      verifier('dans le fichier Word, l\'arbre est une image (PNG, reliée et déclarée), suivie de sa ligne « Arbre pondéré : … » à corriger ; relu, le fichier redonne cette ligne',
+        arbre.png && arbre.word && arbre.texte && /Arbre pondéré : A : 0,3 ; \\\(\\overline\{A\}\\\) : 0,7/.test(arbre.relu || ''),
+        JSON.stringify({ png: arbre.png, word: arbre.word, texte: arbre.texte, relu: arbre.relu }));
       await s.page.evaluate(() => dmeRetour());
       await s.nav.close(); s = null;
     }
