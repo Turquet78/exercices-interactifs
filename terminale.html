@@ -199,6 +199,8 @@
   .ia-consignes-boite{margin-top:10px;background:#fff;border:1.5px solid #d8e0fb;border-radius:12px;padding:12px 14px}
   .ia-consignes-boite p{margin:0 0 8px}
   .ia-consignes-liens{display:flex;flex-wrap:wrap;gap:8px}
+  .choice.consignesia{border-color:#cfd8f6}.choice.consignesia:hover{border-color:var(--blue)}
+  .ia-consignes-accueil{grid-column:1/-1;margin-top:0}
   .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
   /* Regroupement par thèmes (menu élève) */
   .theme-list{display:flex;flex-direction:column;gap:30px;margin-top:6px}
@@ -3789,6 +3791,14 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ic">📌</span><span class="ttl">Voir les devoirs à la maison</span>
           <span class="ds">Le dernier devoir, les exercices à faire et tes résultats.</span>
         </button>
+        <!-- LES CONSIGNES POUR L'IA, À CÔTÉ DES DEVOIRS (demande de Turquet,
+             décembre 2026) : la carte déplie, sous elle, le même encadré que
+             la page des devoirs (#iaConsignesBoite, recopié au clic). -->
+        <button class="choice consignesia" id="iaConsignesCarte" aria-expanded="false" onclick="iaConsignesAccueil()">
+          <span class="ic">🤖</span><span class="ttl">Les consignes pour que ton IA t'aide au mieux dans ton travail à la maison</span>
+          <span class="ds">Un fichier à donner à ton IA avec ton devoir : elle relit ton travail avec les méthodes du site.</span>
+        </button>
+        <div class="ia-consignes-boite ia-consignes-accueil" id="iaConsignesAccueil" hidden></div>
         <!-- LA SECONDE FAMILLE DE DEVOIRS (demande de Turquet, septembre 2026) :
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
@@ -5870,7 +5880,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=656;
+const APP_VERSION=657;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12110,6 +12120,15 @@ function retourChoix(){
 }
 
 /* ---------- Devoirs à la maison (élève) ---------- */
+/* La carte de l'accueil déplie l'encadré des consignes pour l'IA : le même
+   contenu que la page des devoirs, recopié — un seul texte à tenir. */
+function iaConsignesAccueil(){
+  const bx=$('iaConsignesAccueil'), src=$('iaConsignesBoite'), c=$('iaConsignesCarte');
+  if(!bx||!src) return;
+  if(bx.hidden && !bx.innerHTML) bx.innerHTML=src.innerHTML;
+  bx.hidden=!bx.hidden;
+  if(c) c.setAttribute('aria-expanded',String(!bx.hidden));
+}
 async function openDevoirsEleve(genre){
   genreEleve=(genre==='fiche')?'fiche':'dm';
   show('devoirs');
