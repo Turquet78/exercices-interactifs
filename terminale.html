@@ -707,6 +707,11 @@
   #papFen .pap-in.bad,#papFen .pap-sel.bad{border-color:var(--red);color:var(--red)}
   #papFen .pap-fb{margin:6px 0 0;min-height:1.2em}
   #papFen .pap-fb.bad{color:var(--red)}
+  #papFen math-field.pap-mf{display:inline-block;min-width:3.2em;vertical-align:middle;font-size:1em;border:1.5px solid var(--line);border-radius:8px;padding:0 4px;margin:0 2px}
+  #papFen math-field.pap-mf.ok{border-color:var(--blue);color:var(--blue)}
+  #papFen math-field.pap-mf.bad{border-color:var(--red);color:var(--red)}
+  #papFen .pap-attente{color:var(--muted,#667)}
+  #papFen [data-pap-encore]{margin-top:4px}
   #papFen .mp-feedback{text-align:left;margin:0}
   #testCtrls{position:fixed;right:16px;bottom:16px;z-index:60;gap:10px;}
   #testCtrls:not([hidden]){display:flex;}
@@ -5845,7 +5850,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=653;
+const APP_VERSION=654;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -58870,18 +58875,6 @@ function papFermer(){
   if(f){ f.hidden=true; const c=f.querySelector('[data-pap-corps]'); if(c) c.innerHTML=''; }
   papCase=null; papPrise=null;
 }
-/* le contexte de la méthode demandée au modèle : celui de la bulle (l'écran,
-   la saisie fautive, la place de la case), et une autre demande — une méthode
-   en petites étapes, le résultat de la case JAMAIS écrit */
-function papContexte(){
-  let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
-  const coche=bexpCoche(papCase);
-  return c+" L'élève vient "+(coche?"de COCHER":"d'écrire")+" « "+bexpVal+" »"
-    +(coche?", une case que":" dans une case que")+" la correction vient de compter FAUSSE."
-    +bexpPlace(papCase)
-    +" Il demande la méthode PAS À PAS pour trouver lui-même le résultat de cette case : décompose-la en petites étapes numérotées (①, ②, ③…), une seule idée par étape, avec les nombres de SA question, en partant de ce qui est écrit à l'écran."
-    +" N'écris JAMAIS le résultat de cette case, ni la bonne réponse, ni "+(coche?"la case à cocher":"la valeur à écrire")+", même s'il la demande : la dernière étape dit ce qu'il reste à calculer, et c'est l'élève qui le fait.";
-}
 function papOuvrir(){
   const el=bexpCase;
   if(!el || !el.isConnected) return;
@@ -58892,12 +58885,8 @@ function papOuvrir(){
   f.hidden=false;
   papPlacer(f, el);
   if(m && m.termes && m.termes.length===2){ papReduire(corps, m.termes); return; }
-  const z=document.createElement('div'); z.dataset.papIa='1';
-  corps.appendChild(z);
-  bexpLancer(papContexte(), z);
-  /* une aide déjà en cours (conseilBusy) : lancerConseil rend la main sans
-     rien écrire — on le dit plutôt que de laisser une fenêtre vide */
-  if(!z.textContent){ z.textContent='Une aide est déjà en cours : réessaie dans un instant.'; z.className='mp-feedback muted'; }
+  /* sans méthode propre à la case : le plan en cases, préparé par le modèle */
+  papDemander(corps, 0);
 }
 /* La fenêtre ne recouvre pas la case rouge : l'élève y écrira le résultat
    trouvé. Elle se pose du côté de l'écran où la case n'est pas ; si l'écran
@@ -59007,6 +58996,346 @@ function papReduire(corps, termes){
   });
   const premier=document.getElementById(etapes[0].id);
   if(premier){ try{ premier.focus(); }catch(e){} }
+}
+/* ----- LE PAS À PAS EN CASES, préparé par le modèle (décembre 2026) -----
+   Turquet : « une fenêtre avec de nouvelles cases à compléter pour arriver à
+   compléter la case qui est fausse ». Quand le niveau ne fournit pas sa
+   propre méthode (papFournir), le modèle ÉCRIT LE PLAN : une suite de petites
+   étapes, chacune une ligne à trous. Mais il ne JUGE rien : chaque case
+   numérique porte le CALCUL qui donne sa réponse (« 3*4-5 », « 2*(x+3) »),
+   et c'est la page qui le calcule et qui compare la saisie de l'élève à
+   toute écriture égale — un verdict arithmétique ne se confie pas à un
+   modèle (docs/journal/08-verdicts-et-juges.md). Seule une liste à choix
+   (un signe, un sens de variation) tient sa bonne réponse du modèle.
+   Un plan illisible, ou dont un calcul ne se calcule pas, n'est jamais
+   montré : la page redemande une fois, puis le dit. */
+const PAP_MARQUE='MISSION « pas à pas en cases »';
+const PAP_ETAPES_MAX=8, PAP_CASES_MAX=4;
+/* ----- une écriture (LaTeX d'une case MathLive, texte d'une case simple,
+   calcul du modèle) ramenée à la notation que le calculateur lit ----- */
+function papNormaliser(s){
+  let t=String(s==null?'':s);
+  t=t.replace(/\\left|\\right/g,'').replace(/\\[,;:! ]/g,'').replace(/\\(?:mathrm|operatorname|text|mathit)\{([^{}]*)\}/g,'$1');
+  t=t.replace(/\{,\}/g,'.').replace(/\\d?frac(\d)(\d)/g,'(($1)/($2))').replace(/\\sqrt(\d+|[a-z])/g,'sqrt($1)');
+  for(let k=0;k<40;k++){
+    const u=t.replace(/\^\{([^{}]*)\}/g,'^($1)').replace(/_\{([^{}]*)\}/g,'')
+      .replace(/\\sqrt\{([^{}]*)\}/g,'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))');
+    if(u!==t){ t=u; continue; }
+    const v=t.replace(/(^|[^\\a-zA-Z])\{([^{}]*)\}/,'$1($2)');
+    if(v===t) break;
+    t=v;
+  }
+  t=t.replace(/\\times|\\cdot|\\ast/g,'*').replace(/\\div/g,'/').replace(/\\pi/g,'pi')
+     .replace(/\\exp/g,'exp').replace(/\\ln/g,'ln').replace(/\\sqrt/g,'sqrt').replace(/\\mathrm|\\operatorname/g,'');
+  t=t.replace(/[×·⋅∗]/g,'*').replace(/[÷]/g,'/').replace(/[−–—]/g,'-').replace(/π/g,'pi')
+     .replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
+  return t;
+}
+/* le calculateur : nombres, + − × ÷, puissances, parenthèses, sqrt, ln, exp,
+   pi, e, et des inconnues d'une lettre — la multiplication implicite
+   comprise (2x, 3(x+1), x(x−2)). Rend une fonction de l'environnement des
+   inconnues, ou null si l'écriture ne se lit pas. */
+const PAP_FONCTIONS={ sqrt:Math.sqrt, ln:Math.log, exp:Math.exp, abs:Math.abs };
+function papCompiler(src){
+  const t=papNormaliser(src);
+  if(!t || /\\/.test(t)) return null;
+  const toks=[], re=/(\d+(?:\.\d+)?|\.\d+)|([a-zA-Z]+)|([-+*/^()])/y;
+  let i=0;
+  while(i<t.length){
+    re.lastIndex=i; const m=re.exec(t);
+    if(!m) return null;
+    if(m[1]) toks.push({n:parseFloat(m[1])});
+    else if(m[2]){
+      const w=m[2];
+      if(PAP_FONCTIONS[w] || w==='pi') toks.push({id:w});
+      else {
+        /* « xy » est x × y ; un nom de fonction collé (« 2sqrt ») a été pris plus haut */
+        let r=w;
+        while(r.length){
+          const f=Object.keys(PAP_FONCTIONS).concat(['pi']).find(function(k){ return r.indexOf(k)===0; });
+          if(f){ toks.push({id:f}); r=r.slice(f.length); }
+          else { toks.push({id:r[0]}); r=r.slice(1); }
+        }
+      }
+    }
+    else toks.push({op:m[3]});
+    i=re.lastIndex;
+  }
+  let p=0;
+  const voir=function(){ return toks[p]; };
+  const est=function(o){ return toks[p] && toks[p].op===o; };
+  const debutFacteur=function(){ const k=toks[p]; return !!k && (k.n!=null || k.id || k.op==='('); };
+  function somme(){
+    let a=produit(); if(!a) return null;
+    while(est('+')||est('-')){
+      const o=toks[p++].op, b=produit(); if(!b) return null;
+      const g=a; a=(o==='+') ? function(e){ return g(e)+b(e); } : function(e){ return g(e)-b(e); };
+    }
+    return a;
+  }
+  function produit(){
+    let a=signe(); if(!a) return null;
+    for(;;){
+      if(est('*')||est('/')){
+        const o=toks[p++].op, b=signe(); if(!b) return null;
+        const g=a; a=(o==='*') ? function(e){ return g(e)*b(e); } : function(e){ return g(e)/b(e); };
+      } else if(debutFacteur()){
+        const b=puissance(); if(!b) return null;
+        const g=a; a=function(e){ return g(e)*b(e); };
+      } else return a;
+    }
+  }
+  function signe(){
+    if(est('-')){ p++; const a=signe(); return a ? function(e){ return -a(e); } : null; }
+    if(est('+')){ p++; return signe(); }
+    return puissance();
+  }
+  function puissance(){
+    const a=atome(); if(!a) return null;
+    if(est('^')){ p++; const b=signe(); if(!b) return null; return function(e){ return Math.pow(a(e), b(e)); }; }
+    return a;
+  }
+  function atome(){
+    const k=voir(); if(!k) return null;
+    if(k.n!=null){ p++; const v=k.n; return function(){ return v; }; }
+    if(k.op==='('){ p++; const a=somme(); if(!a || !est(')')) return null; p++; return a; }
+    if(k.id){
+      p++;
+      if(PAP_FONCTIONS[k.id]){ const f=PAP_FONCTIONS[k.id], a=puissance(); return a ? function(e){ return f(a(e)); } : null; }
+      if(k.id==='pi') return function(){ return Math.PI; };
+      if(k.id==='e') return function(){ return Math.E; };
+      const nom=k.id; return function(e){ return (e && nom in e) ? e[nom] : NaN; };
+    }
+    return null;
+  }
+  const f=somme();
+  if(!f || p!==toks.length) return null;
+  f.inconnues=toks.filter(function(k){ return k.id && !PAP_FONCTIONS[k.id] && k.id!=='pi' && k.id!=='e'; })
+                  .map(function(k){ return k.id; }).filter(function(v, j, l){ return l.indexOf(v)===j; });
+  return f;
+}
+/* les valeurs essayées pour les inconnues : positives (ln, racine), aucune
+   entière simple qui annulerait un facteur par hasard */
+const PAP_POINTS=[0.7, 1.3, 2.1, 3.7, 5.9, 8.3, 11.6, 17.2];
+function papEnv(noms, k){ const e={}; noms.forEach(function(n, j){ e[n]=PAP_POINTS[(k+3*j)%PAP_POINTS.length]+0.013*j; }); return e; }
+function papProches(a, b, tol){ return Math.abs(a-b) <= tol*Math.max(1, Math.abs(a), Math.abs(b)); }
+function papCalculable(f){
+  if(!f) return false;
+  for(let k=0;k<PAP_POINTS.length;k++){ const v=f(papEnv(f.inconnues, k)); if(isFinite(v)) return true; }
+  return false;
+}
+/* la saisie de l'élève vaut-elle le calcul attendu ? Une écriture égale
+   suffit : ¾ = 0,75, 2x + 6 = 2(x + 3). Une case ARRONDIE (decimales) prend
+   toute valeur à la demi-unité près de son dernier chiffre. */
+function papEgal(c, saisie){
+  const s=papCompiler(saisie), f=c && c.f;
+  if(!s || !f) return false;
+  const noms=f.inconnues.concat(s.inconnues).filter(function(v, j, l){ return l.indexOf(v)===j; });
+  if(!noms.length){
+    const a=f({}), b=s({});
+    if(!isFinite(a) || !isFinite(b)) return false;
+    if(c.decimales!=null) return Math.abs(a-b) <= 0.5*Math.pow(10, -c.decimales)+1e-9*Math.max(1, Math.abs(a));
+    return papProches(a, b, 1e-9);
+  }
+  let n=0;
+  for(let k=0;k<PAP_POINTS.length;k++){
+    const e=papEnv(noms, k), a=f(e), b=s(e);
+    if(!isFinite(a) || !isFinite(b)) continue;
+    if(!papProches(a, b, 1e-7)) return false;
+    n++;
+  }
+  return n>=3;
+}
+/* ----- le plan du modèle, lu et vérifié avant d'être montré ----- */
+function papPlan(txt){
+  let o=null;
+  try{
+    const s=String(txt||'').replace(/```json/gi,'').replace(/```/g,'');
+    const a=s.indexOf('{'), b=s.lastIndexOf('}');
+    if(a<0 || b<=a) return null;
+    o=JSON.parse(s.slice(a, b+1));
+  }catch(e){ return null; }
+  if(!o || !Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length>PAP_ETAPES_MAX) return null;
+  const etapes=[];
+  for(let k=0;k<o.etapes.length;k++){
+    const e=o.etapes[k];
+    if(!e || typeof e!=='object') return null;
+    const ligne=String(e.ligne==null?'':e.ligne), cases=(e.cases && typeof e.cases==='object') ? e.cases : {};
+    const ids=[];
+    ligne.replace(/\[\[([A-Za-z0-9]{1,8})\]\]/g, function(m, id){ ids.push(id); return m; });
+    if(!ids.length || ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return null;
+    const cs={};
+    for(let j=0;j<ids.length;j++){
+      const c=cases[ids[j]];
+      if(!c || typeof c!=='object') return null;
+      const indice=String(c.indice==null?'':c.indice).trim().slice(0, 300);
+      if(Array.isArray(c.choix)){
+        const ch=c.choix.map(function(x){ return String(x==null?'':x).trim(); });
+        const bon=Number(c.bon);
+        if(ch.length<2 || ch.length>6 || ch.some(function(x){ return !x; }) || !Number.isInteger(bon) || bon<0 || bon>=ch.length) return null;
+        cs[ids[j]]={ choix:ch, bon:bon, indice:indice };
+      } else {
+        const f=papCompiler(c.calcul);
+        if(!papCalculable(f)) return null;
+        let dec=null;
+        if(c.decimales!=null && c.decimales!==''){
+          dec=Number(c.decimales);
+          if(!Number.isInteger(dec) || dec<0 || dec>6) return null;
+          if(f.inconnues.length) return null;
+        }
+        cs[ids[j]]={ calcul:String(c.calcul), f:f, decimales:dec, indice:indice };
+      }
+    }
+    etapes.push({ texte:String(e.texte==null?'':e.texte).trim().slice(0, 400), ligne:ligne.slice(0, 400), ids:ids, cases:cs });
+  }
+  return { etapes:etapes };
+}
+/* ----- la demande au modèle ----- */
+function papMission(){
+  let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
+  const coche=bexpCoche(papCase);
+  return PAP_MARQUE+" — l'élève demande la méthode PAS À PAS pour trouver lui-même le résultat d'UNE case que la correction vient de compter FAUSSE."
+    +" Tu ne réponds pas par une explication : tu prépares de NOUVELLES CASES À COMPLÉTER, une petite étape de calcul ou de raisonnement à la fois, qui le mènent jusqu'au résultat de cette case."
+    +" SITUATION : "+c+" L'élève a "+(coche?"coché":"écrit")+" « "+bexpVal+" » dans cette case."+bexpPlace(papCase)
+    +" RÉPONDS UNIQUEMENT par un objet JSON, sans aucun texte autour, au format exact :"
+    +' {"etapes":[{"texte":"…","ligne":"… [[a]] …","cases":{"a":{"calcul":"…","indice":"…"}}}]}.'
+    +" RÈGLES : de 2 à 6 étapes, dans l'ordre où on les fait, avec les nombres de SA question et en partant de ce qui est écrit à l'écran ; « texte » dit en une phrase courte ce qu'on fait à cette étape ;"
+    +" « ligne » est la ligne de calcul ou la phrase à compléter, où chaque case se marque [[a]], [[b]]… (au plus 3 cases par ligne) ; la DERNIÈRE étape a pour case le résultat même de la case rouge, sous la forme où il s'écrit dans la case rouge."
+    +" Une case NUMÉRIQUE ou ALGÉBRIQUE porte « calcul » : le CALCUL qui donne sa réponse, écrit avec les nombres de la question — par exemple \"3*4-5\", \"(2/3)*(9/4)\", \"-1+2\", \"2*(x+3)\" — JAMAIS la réponse seule calculée par toi : la page fait le calcul elle-même et accepte toute écriture égale."
+    +" Notation de « calcul » : chiffres avec un point décimal, + - * / ^, parenthèses, sqrt(), ln(), exp(), pi, e, et l'inconnue en une lettre (x, n, t…). Si la case attend une valeur ARRONDIE, ajoute \"decimales\":k (le nombre de chiffres après la virgule)."
+    +" Une case où l'élève CHOISIT (un signe, un sens de variation, « même signe ou signes différents », une règle de cours) porte à la place {\"choix\":[\"…\",\"…\"],\"bon\":i}, i étant le rang de la bonne proposition en partant de 0."
+    +" « indice » : une phrase qui aide l'élève s'il se trompe dans cette case, SANS donner la valeur attendue. Aucun « texte » ni aucune « ligne » n'écrit la réponse d'une case, ni le résultat de la case rouge."
+    +" Écris « texte » et « ligne » en texte simple, sans LaTeX ni markdown : × pour multiplier, / pour diviser, ^ pour une puissance.";
+}
+function papDemander(corps, essai){
+  const cas=papCase;
+  corps.innerHTML='';
+  const z=document.createElement('p'); z.className='pap-l pap-attente'; z.dataset.papAttente='1';
+  z.textContent='Je prépare les étapes…';
+  corps.appendChild(z);
+  if(conseilBusy){ papEchec(corps, 'Une aide est déjà en cours : réessaie dans un instant.'); return; }
+  conseilBusy=true;
+  let r=null;
+  try{
+    r=sb.functions.invoke('corriger-definition', { body:{ eleve_id:(currentEleve && currentEleve.id), action:'conseil', contexte:papMission() } });
+  }catch(e){ r=Promise.reject(e); }
+  Promise.resolve(r).then(function(rep){
+    conseilBusy=false;
+    if(papCase!==cas || !corps.isConnected) return;
+    if(!rep || rep.error) throw (rep && rep.error) || new Error('sans réponse');
+    const d=rep.data;
+    if(d && d.error){ papEchec(corps, String(d.error)); return; }
+    const plan=papPlan(d && d.feedback);
+    if(plan){ papConstruire(corps, plan); return; }
+    /* un plan illisible n'est jamais montré : une seconde demande, puis le dire */
+    if(!essai){ papDemander(corps, 1); return; }
+    papEchec(corps, 'Je n’ai pas réussi à préparer les étapes de cette case.');
+  }).catch(function(){
+    conseilBusy=false;
+    if(papCase===cas && corps.isConnected) papEchec(corps, 'Le pas à pas est indisponible pour le moment.');
+  });
+}
+function papEchec(corps, msg){
+  corps.innerHTML='';
+  const p=document.createElement('p'); p.className='pap-fb bad'; p.dataset.papEchec='1'; p.textContent=msg;
+  const b=document.createElement('button'); b.type='button'; b.className='btn btn-ghost'; b.dataset.papEncore='1';
+  b.textContent='Réessayer';
+  b.addEventListener('click', function(){ papDemander(corps, 0); });
+  corps.appendChild(p); corps.appendChild(b);
+}
+/* ----- le plan à l'écran : une étape à la fois ----- */
+function papJoli(s){
+  return String(s).replace(/\*/g,'×').replace(/\^2(?![0-9])/g,'²').replace(/\^3(?![0-9])/g,'³')
+    .replace(/(^|[\s(=+×/])-(?=[\d(a-zA-Z])/g,'$1−').replace(/ - /g,' − ');
+}
+/* le texte du modèle s'écrit en NŒUDS DE TEXTE, jamais en HTML ; l'inconnue
+   x en italique arrondi, comme partout */
+function papTexte(p, s){
+  String(papJoli(s)).split(/(^|[^A-Za-zÀ-ÿ])x(?=[^A-Za-zÀ-ÿ]|$)/).forEach(function(m, j){
+    if(j%2===1){ if(m) p.appendChild(document.createTextNode(m)); const i=document.createElement('i'); i.textContent='x'; p.appendChild(i); return; }
+    if(m) p.appendChild(document.createTextNode(m));
+  });
+}
+function papCaseElt(c, k, id){
+  const nom='pap-e'+k+'-'+id;
+  if(c.choix){
+    const s=document.createElement('select'); s.className='pap-sel'; s.id=nom;
+    s.setAttribute('aria-label', 'étape '+(k+1)+' : choisis');
+    const o0=document.createElement('option'); o0.value=''; o0.textContent='…'; s.appendChild(o0);
+    c.choix.forEach(function(t, j){ const o=document.createElement('option'); o.value=String(j); o.textContent=papJoli(t); s.appendChild(o); });
+    return s;
+  }
+  const m=document.createElement('math-field'); m.className='pap-mf'; m.id=nom;
+  m.setAttribute('aria-label', 'case de l’étape '+(k+1));
+  return m;
+}
+function papLire(el){
+  if(el.tagName==='SELECT') return String(el.value||'');
+  try{ if(typeof el.getValue==='function'){ const v=el.getValue(); if(v!=null) return String(v); } }catch(e){}
+  return String(el.value||'');
+}
+function papFiger(el){
+  if(el.tagName==='SELECT'){ el.disabled=true; return; }
+  try{ el.readOnly=true; }catch(e){}
+  el.setAttribute('read-only','');
+}
+function papConstruire(corps, plan){
+  corps.innerHTML='';
+  const lignes=[], cases=[];
+  plan.etapes.forEach(function(e, k){
+    const p=document.createElement('p'); p.className='pap-l'; p.dataset.papEt=String(k); if(k>0) p.hidden=true;
+    const n=document.createElement('b'); n.textContent=String.fromCharCode(0x2460+k)+' '; p.appendChild(n);
+    if(e.texte){ papTexte(p, e.texte); p.appendChild(document.createElement('br')); }
+    e.ligne.split(/\[\[([A-Za-z0-9]{1,8})\]\]/).forEach(function(m, j){
+      if(j%2===0){ if(m) papTexte(p, m); return; }
+      const el=papCaseElt(e.cases[m], k, m);
+      p.appendChild(el);
+      cases.push({ el:el, c:e.cases[m], k:k });
+    });
+    corps.appendChild(p); lignes.push(p);
+  });
+  const fin=document.createElement('p'); fin.className='pap-l pap-fin'; fin.dataset.papEt=String(plan.etapes.length); fin.hidden=true;
+  fin.innerHTML='<b>Tu as trouvé le résultat de la case.</b> Écris-le maintenant dans la case rouge.';
+  const fb=document.createElement('p'); fb.className='pap-fb'; fb.dataset.papFb='1'; fb.setAttribute('aria-live','polite');
+  corps.appendChild(fin); corps.appendChild(fb);
+  cases.forEach(function(o){ if(o.el.tagName==='MATH-FIELD' && typeof configureField==='function'){ try{ configureField(o.el); }catch(e){} } });
+  const viser=function(el){ if(el){ try{ el.focus(); }catch(e){} } };
+  const juger=function(o){
+    const el=o.el;
+    if(el.disabled || el.hasAttribute('read-only')) return;
+    const v=papLire(el);
+    if(v.trim()===''){ el.classList.remove('ok','bad'); return; }
+    const bon=o.c.choix ? (v===String(o.c.bon)) : papEgal(o.c, v);
+    el._papJuge=v;
+    if(!bon){
+      el.classList.remove('ok'); el.classList.add('bad');
+      fb.textContent=o.c.indice || (o.c.choix ? 'Relis bien ce qu’on fait à cette étape.' : 'Refais ce calcul.');
+      fb.className='pap-fb bad';
+      return;
+    }
+    el.classList.remove('bad'); el.classList.add('ok'); papFiger(el);
+    fb.textContent=''; fb.className='pap-fb';
+    const reste=cases.filter(function(x){ return x.k===o.k && !x.el.classList.contains('ok'); });
+    if(reste.length){ viser(reste[0].el); return; }
+    const suite=lignes[o.k+1] || fin;
+    suite.hidden=false;
+    const n=cases.filter(function(x){ return x.k===o.k+1; })[0];
+    viser(n && n.el);
+  };
+  cases.forEach(function(o){
+    const el=o.el;
+    el.addEventListener('change', function(){ juger(o); });
+    if(el.tagName!=='SELECT'){
+      el.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); ev.stopPropagation(); juger(o); } });
+      /* le rouge se lève quand l'élève CHANGE sa case — pas sur les « input »
+         que MathLive et les greffes de la page envoient sans rien changer
+         (Entrée, une réécriture à l'identique) */
+      el.addEventListener('input', function(){
+        if(el.classList.contains('bad') && papLire(el)!==el._papJuge){ el.classList.remove('bad'); fb.textContent=''; fb.className='pap-fb'; }
+      });
+    }
+  });
+  viser(cases[0] && cases[0].el);
 }
 document.addEventListener('keydown', function(e){
   if(e.key!=='Escape') return;

@@ -485,6 +485,13 @@ window.supabase = {
             return Promise.resolve({ data: { ok: true }, error: null });
           }
           if(action === 'verif') return Promise.resolve({ data: { correct: false, feedback: 'Réponse de contrôle.' }, error: null });
+          /* le pas à pas en cases : un PLAN de contrôle, deux étapes (un
+             calcul que la page calcule, un choix), au format que la page lit */
+          if(action === 'conseil' && /^MISSION « pas à pas en cases »/.test(String((opts && opts.body && opts.body.contexte) || '')))
+            return Promise.resolve({ data: { feedback: JSON.stringify({ etapes: [
+              { texte: 'Étape de contrôle : calcule.', ligne: '3 × 4 = [[a]]', cases: { a: { calcul: '3*4', indice: 'Multiplie 3 par 4.' } } },
+              { texte: 'Puis choisis.', ligne: 'Ce nombre est [[s]]', cases: { s: { choix: ['positif', 'négatif'], bon: 0 } } },
+            ] }) }, error: null });
           return Promise.resolve({ data: { feedback: 'Indice de contrôle.' }, error: null });
         },
       },

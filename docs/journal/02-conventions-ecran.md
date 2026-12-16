@@ -845,6 +845,55 @@ rouge, et sa croix qui la ferme en laissant la bulle. Ce qu'aucun banc ne voit :
 la qualité de la méthode écrite par le modèle, et la fenêtre au doigt (le
 pavé des tablettes s'ouvre-t-il sur ses cases ?).
 
+**Puis le pas à pas est devenu des CASES, partout.** Turquet, le lendemain :
+« non, pour le mode pas à pas je souhaite une fenêtre avec de nouvelles cases à
+compléter pour arriver à compléter la case qui est fausse ». La méthode écrite
+par le modèle était une explication de plus ; elle est remplacée, pour toute
+case sans fournisseur (les trois niveaux), par un PLAN EN CASES. Le modèle
+reçoit le contexte de la bulle (l'écran, la saisie fautive, la place de la
+case) sous un marqueur en tête, `PAP_MARQUE` (« MISSION « pas à pas en
+cases » »), et répond un JSON : des étapes, chacune une phrase et une ligne à
+trous `[[a]]`, la dernière ayant pour case le résultat même de la case rouge.
+**Le modèle choisit les étapes, il ne juge rien.** Chaque case numérique ou
+algébrique porte le CALCUL qui donne sa réponse (« 3*4-5 », « 2*(x+3) »),
+jamais la réponse seule : la page le calcule (`papCompiler`, un petit
+calculateur — nombres, + − × ÷, puissances, racine, ln, exp, π, e, inconnues
+d'une lettre, multiplication implicite) et compare la saisie de l'élève à
+TOUTE écriture égale (`papEgal` : ¾ = 0,75 = 3/4, 2x + 6 = 2(x + 3) vérifié
+en huit valeurs de x, une case arrondie à la demi-unité de son dernier
+chiffre). C'est la règle « un verdict arithmétique ne se confie pas à un
+modèle » (`08-verdicts-et-juges.md`). Seule une case à CHOIX (un signe, une
+règle) tient sa bonne réponse du modèle. Les cases sont des champs MathLive
+(une division s'y écrit empilée), lus par leur LaTeX (`papNormaliser`).
+**Un plan douteux ne se montre pas** (`papPlan`) : JSON illisible, étape sans
+case, calcul qui ne se lit pas ou ne se calcule nulle part, choix unique — la
+page redemande une fois, puis dit qu'elle n'a pas pu préparer les étapes, avec
+« Réessayer ». Une étape juste se fige en bleu et montre la suivante ; une case
+fausse rougit avec l'indice du modèle ; à la fin, « Tu as trouvé le résultat
+de la case. Écris-le maintenant dans la case rouge » — c'est la case rouge,
+jugée par l'exercice, qui reste juge. Le fournisseur de la Seconde (la
+réduction de deux termes) passe toujours en premier.
+**Un piège de MathLive, vu à la sonde** : il envoie un `input` sur Entrée
+(`insertLineBreak`), et les greffes de la page des `input` sans rien changer
+— la garde qui lève le rouge « à la frappe » l'effaçait aussitôt posé. Le
+rouge ne se lève plus que si la valeur a CHANGÉ depuis le jugement.
+**La fonction Edge** reconnaît le marqueur (`PAS_A_PAS`) : sa consigne propre
+(`PAP_SYS`, celle du conseil impose « deux ou trois phrases »), aucun
+balisage couleur, l'effort de la question d'élève. Elle ne se déploie pas
+seule : tant qu'elle ne l'est pas, le plan part sous la consigne du conseil,
+à l'effort « low », et peut revenir illisible plus souvent.
+**Bancs.** jsdom : la demande (Conseil, marqueur en tête, saisie, « calcul »
+exigé), un plan de deux étapes joué case par case (13 rouge avec son indice,
+12 bleu et l'étape suivante, un choix faux puis juste, \frac{24}{2} lu comme
+12, la fin), aucune réponse attendue écrite dans la fenêtre, le plan illisible
+redemandé une fois puis « Réessayer », le calculateur sur douze écritures, et
+quatre plans invalides refusés. Navigateur : la fenêtre montre la première
+étape et sa case MathLive, « 12 » TAPÉ au clavier dans le vrai MathLive se lit
+« 12 », bleuit et montre l'étape suivante. Fonction : le marqueur lu dans les
+trois pages part avec `PAP_SYS`, sans balisage, à « medium ». Ce qu'aucun banc
+ne voit : la justesse des étapes choisies par le vrai modèle (un plan faux mène
+à une valeur que la case rouge refusera), et le geste au doigt.
+
 **`numeros()` ne passe que par trois entonnoirs.** Les références s'écrivent
 `{identifiant}` et sont résolues par `cardHTML`, `rappelHTML` et
 `conseilCtxCourant` — pas ailleurs. Un libellé posé dans un `innerHTML` par une
