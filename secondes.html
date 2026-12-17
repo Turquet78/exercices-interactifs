@@ -11864,7 +11864,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=850;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=851;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -114629,59 +114629,6 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   poser(choix!=='0');
 })();
 </script>
-<script id="decor-noel">
-/* Le décor de Noël (demande de Turquet, décembre 2026), jumeau de
-   #decor-halloween : allumé du 1er au 25 décembre inclus, sans rien à retirer
-   ensuite ; hors de ces dates, ce script ne pose rien du tout. Le bouton 🎄
-   de l'en-tête l'éteint ou le rallume, et le choix est retenu (localStorage,
-   enveloppé : une navigation privée le refuse sans bruit). */
-(function(){
-  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
-  if(!(m===12&&j<=25)) return;
-  /* les bancs le coupent (window.decorSaisonnier=false) : ce qu'ils mesurent
-     ne doit pas dépendre du mois où ils tournent */
-  if(window.decorSaisonnier===false) return;
-  var choix=null; try{ choix=localStorage.getItem('decor-noel'); }catch(e){}
-  var neige=document.createElement('div'); neige.className='noel-neige'; neige.setAttribute('aria-hidden','true');
-  neige.innerHTML=new Array(13).join('<span>❄</span>');
-  document.body.prepend(neige);
-  /* il tombe DEVANT la page, bien rouge, dans une marge assez large pour lui
-     (gauche ou droite du contenu, tirée à chaque chute) ; sans marge (un
-     téléphone), il tombe SOUS la page et ne passe sur aucun exercice */
-  /* TROIS letchis (« avec deux autres », décembre 2026), chacun sa vitesse et
-     son décalage (CSS .l2, .l3), chacun replacé à chaque chute */
-  function placerLetchi(letchi){
-    var zone=document.querySelector('.wrap')||document.getElementById('app');
-    var W=window.innerWidth, r=zone?zone.getBoundingClientRect():null, g=r?r.left:0, d=r?W-r.right:0, cotes=[];
-    if(g>=150) cotes.push([50,g-80]); if(d>=150) cotes.push([W-d+30,W-d+30+(d-150)]);
-    if(cotes.length){ var c=cotes[Math.floor(Math.random()*cotes.length)];
-      letchi.style.left=Math.round(c[0]+Math.random()*(c[1]-c[0]))+'px'; letchi.classList.add('devant'); }
-    else { letchi.style.left=(5+Math.random()*85).toFixed(1)+'%'; letchi.classList.remove('devant'); }
-  }
-  ['','l2','l3'].forEach(function(k){
-    var letchi=document.createElement('div'); letchi.className='noel-letchi'+(k?' '+k:''); letchi.setAttribute('aria-hidden','true');
-    placerLetchi(letchi); letchi.addEventListener('animationiteration',function(){ placerLetchi(letchi); });
-    document.body.prepend(letchi);
-  });
-  var bonhomme=document.createElement('div'); bonhomme.className='noel-bonhomme'; bonhomme.setAttribute('aria-hidden','true');
-  document.body.prepend(bonhomme);
-  var ile=document.createElement('div'); ile.className='noel-ile'; ile.setAttribute('aria-hidden','true');
-  document.body.prepend(ile);
-  ['g','d'].forEach(function(c){ var g=document.createElement('div'); g.className='noel-guirlande '+c;
-    g.setAttribute('aria-hidden','true'); document.body.prepend(g); });
-  var filante=document.createElement('div'); filante.className='noel-filante'; filante.setAttribute('aria-hidden','true');
-  document.body.appendChild(filante);
-  function poser(on){ document.body.classList.toggle('noel',on); neige.hidden=!on; }
-  var b=document.createElement('button'); b.type='button'; b.className='noel-bascule';
-  b.title='Décor de Noël'; b.setAttribute('aria-label','Allumer ou éteindre le décor de Noël'); b.textContent='🎄';
-  b.onclick=function(){ var on=!document.body.classList.contains('noel'); poser(on);
-    try{ localStorage.setItem('decor-noel',on?'1':'0'); }catch(e){} };
-  /* avant « Sortie », qui reste au bord droit de l'en-tête */
-  var mast=document.querySelector('.mast'), sortie=document.getElementById('userPill');
-  if(mast){ if(sortie&&sortie.parentNode===mast) mast.insertBefore(b,sortie); else mast.appendChild(b); }
-  poser(choix!=='0');
-})();
-</script>
 <script id="cases-texte-grandissent">
 /* UNE CASE D'UN PROGRAMME PYTHON GRANDIT POUR MONTRER TOUT CE QUI Y EST
    ÉCRIT — tous les exercices Python, rien à déclarer. Demande de Turquet,
@@ -117017,54 +116964,6 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
     if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
   }
   window.photoTelephoneFermer=fermer;
-})();
-</script>
-<script id="joyeux-noel">
-/* « Bientôt les vacances, <prénom> ! » (demande de Turquet, décembre 2026 ; d’abord « Joyeux Noël ») : une fois
-   l'élève entré avec son code (currentEleve), une bannière rouge traverse
-   l'écran de gauche à droite, en biais, sur toutes les pages qui suivent — sauf
-   l'écran d'un exercice, où elle se cache —, et recommence. Vitesse CONSTANTE (VITESSE px/s,
-   décembre 2026 : à 14 s fixes, elle allait à 230-300 px/s, 4 à 5 px par image, et l'œil voyait
-   les sauts — « saccadé ») : le trajet va juste d'un bord à l'autre de la diagonale (--jnR), et
-   la durée se calcule sur ce trajet, à chaque nouveau texte et à chaque changement de taille. Elle ne prend aucun clic (pointer-events:none) et disparaît à
-   la déconnexion. Du 1er décembre au 6 janvier seulement. Les bancs la
-   coupent (navigateur piloté, jsdom), sauf window.joyeuxNoel=true. */
-(function(){
-  function saison(){ const d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6); }
-  function coupe(){
-    if(window.joyeuxNoel===true) return false;
-    return window.joyeuxNoel===false||navigator.webdriver||/jsdom/i.test(navigator.userAgent||'');
-  }
-  const st=document.createElement('style');
-  st.textContent='#joyeuxNoel{position:fixed;left:50%;top:50%;width:0;height:0;z-index:2147483000;pointer-events:none;transform:rotate(-18deg)}'
-    +'#joyeuxNoel span{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(calc(-1 * var(--jnR,75vmax) - 100%),-50%);will-change:transform;'
-    +'font:800 clamp(28px,6vw,76px)/1.1 Nunito,system-ui,sans-serif;color:#d40000;'
-    +'text-shadow:0 0 6px #fff,0 0 12px #fff,2px 2px 0 #fff;animation:joyeuxNoelPasse var(--jnD,30s) linear infinite}'
-    +'@keyframes joyeuxNoelPasse{from{transform:translate(calc(-1 * var(--jnR,75vmax) - 100%),-50%)}to{transform:translate(var(--jnR,75vmax),-50%)}}'
-    +'@media print{#joyeuxNoel{display:none}}'
-    /* sur l'écran d'un exercice, rien ne défile : plein-ecran (Seconde, Première), ecran-exo (Terminale), posées par show() */
-    +'body.plein-ecran #joyeuxNoel,body.ecran-exo #joyeuxNoel{display:none}';
-  document.head.appendChild(st);
-  let prenomAffiche=null, tailleVue='', largeurVue=0;
-  const VITESSE=110;
-  function regler(el){
-    const w=window.innerWidth, h=window.innerHeight, sp=el.firstChild;
-    const R=Math.ceil(Math.hypot(w,h)/2)+20, l=sp.offsetWidth||0;
-    el.style.setProperty('--jnR',R+'px');
-    el.style.setProperty('--jnD',((2*R+l)/VITESSE).toFixed(1)+'s');
-    tailleVue=w+'x'+h; largeurVue=l;
-  }
-  function tenir(){
-    let el=document.getElementById('joyeuxNoel');
-    let eleve=null; try{ eleve=(typeof currentEleve!=='undefined')?currentEleve:null; }catch(e){}
-    const prenom=eleve&&eleve.prenom?String(eleve.prenom).trim():'';
-    if(!prenom||!saison()||coupe()){ if(el) el.remove(); prenomAffiche=null; return; }
-    if(el&&prenomAffiche===prenom){ const l=el.firstChild.offsetWidth; if(tailleVue!==window.innerWidth+'x'+window.innerHeight||(l&&l!==largeurVue)) regler(el); return; }
-    if(!el){ el=document.createElement('div'); el.id='joyeuxNoel'; el.setAttribute('aria-hidden','true'); el.appendChild(document.createElement('span')); document.body.appendChild(el); }
-    el.firstChild.textContent='🎄 Bientôt les vacances, '+prenom+' ! 🎄';
-    prenomAffiche=prenom; regler(el);
-  }
-  setInterval(tenir,1000); tenir();
 })();
 </script>
 </body>
