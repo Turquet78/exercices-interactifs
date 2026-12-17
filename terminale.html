@@ -43375,7 +43375,7 @@ function dvc3(B){
   Q.push({num:'1) a.', c:'On se place sur [0 ; +∞[ et on note '+fp+' la fonction dérivée de <i>f</i>. Pour tout '+x+' ∈ [0 ; +∞[, calculer '+fp+'('+x+').',
     h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return e.x; }, V:g, DU:function(){ return 1; }, DV:function(e){ return -e.x*g(e); },
         tex:{u:'x', v:'e^{-\\frac{x^{2}}{2}}', du:'1', dv:'-xe^{-\\frac{x^{2}}{2}}'},
-        apres:[dvcPc('(')+B.f(function(e){ return 1-e.x*e.x; }, 'x', '1-x^{2}', {lab:'le facteur devant l’exponentielle'})+dvcPc(')')+eg+dvcNote('factoriser par '+eg)]}),
+        apres:[dvcPc('(')+B.f(function(e){ return 1-e.x*e.x; }, 'x', '1-x^{2}', {lab:'le facteur devant l’exponentielle'})+dvcPc(')')+dvcT(eg)+dvcNote('factoriser par '+eg)]}),
     aide:'La dérivée de e<sup><i>u</i></sup> est <i>u</i>′e<sup><i>u</i></sup> ; dans une case, l’exposant s’écrit avec « ^ ».'});
   Q.push({num:'b.', c:'Déterminer le signe de '+fp+'('+x+') sur [0 ; +∞[.',
     h:dvcLadder([R(T(eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de 1 − '+x+'<sup>2</sup>.')),
