@@ -5950,7 +5950,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=662;
+const APP_VERSION=663;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12529,7 +12529,7 @@ function renderDevoirsList(){
   /* « !archive » en plus de « actif » : voir la Seconde. Et chaque page ne
      montre que SA famille : mélangées, l'élève ferait deux fois le même travail. */
   const actifs=(mesDevoirs||[]).filter(d=>(d.genre||'dm')===genreEleve&&d.actif&&!dmEstArchive(d)&&(d.exercices||[]).length).sort((a,b)=>(b.num||0)-(a.num||0));
-  const vac=(genreEleve==='dm') ? dmVacancesHTML() : '';
+  const vac=(genreEleve==='dm' && !dmVacancesDevoir(actifs)) ? dmVacancesHTML() : '';   /* le vrai devoir, une fois créé, prend la place de la carte */
   if(!actifs.length){ $('devoirsBody').innerHTML=vac+'<div class="empty">'+G.vide+'</div>'; return; }
   $('devoirsBody').innerHTML=vac+'<div class="dl-list">'+actifs.map((dev,idx)=>{
     const isLast=idx===0; const exos=dev.exercices||[]; const parts=[];
@@ -58635,10 +58635,36 @@ function renderDevoirSelector(){
      bloc, juste dessous, avec leur bouton « Restaurer ». */
   const chips=dmList.filter(d=>!dmEstArchive(d)).slice().sort((a,b)=>(a.num||0)-(b.num||0)).map(d=>
     `<button class="dm-tab ${d.id===dmSelId?'on':''}" onclick="selectDevoir('${escJS(d.id)}')">${G.badge} n°${esc(String(d.num))}${d.actif?'':' · masqué'}</button>`).join('');
-  $('dmSelector').innerHTML=chips+`<button class="dm-tab add" onclick="addDevoir()">${G.ajouter}</button>`;
+  $('dmSelector').innerHTML=chips+`<button class="dm-tab add" onclick="addDevoir()">${G.ajouter}</button>`
+    +((dmGenre==='dm' && !dmVacancesDevoir(dmList)) ? `<button class="dm-tab add" onclick="creerDevoirVacances()">\ud83c\udfd6\ufe0f Créer le devoir de vacances</button>` : '');
   renderDmArchives();
 }
 function selectDevoir(id){ readEditorIntoDevoir(); dmSelId=id; renderDevoirSelector(); renderDevoirEditor(); renderDevoirResultats(); }
+/* LE DEVOIR DE VACANCES, CRÉÉ EN UN CLIC (demande de Turquet, décembre 2026 :
+   « crée le devoir de vacances dans l'espace professeur pour le carnet ») :
+   un devoir à la maison ordinaire — même chemin que « ＋ Nouveau devoir »,
+   même enregistrement (persistDevoirs) —, garni des sept exercices du thème
+   10. Le bouton disparaît dès qu'un devoir non archivé les contient, et la
+   carte de la page de l'élève (dmVacancesHTML) aussi : le vrai devoir prend
+   sa place, ses notes vont au carnet. */
+function dmVacancesDevoir(liste){
+  return (liste||[]).find(function(d){ return (d.genre||'dm')==='dm' && !dmEstArchive(d) && (d.exercices||[]).some(function(e){ return e.id==='vacances-suite'; }); }) || null;
+}
+async function creerDevoirVacances(){
+  if(dmGenre!=='dm' || dmVacancesDevoir(dmList)) return;
+  readEditorIntoDevoir();
+  const t=THEMES.find(function(x){ return x.num===10; }); if(!t) return;
+  const maxNum=dmList.reduce((m,d)=>Math.max(m,d.num||0),0);
+  const d=ensureDevoir({id:newDevoirId('dm'), num:maxNum+1, actif:true, titre:'Devoir de vacances 2026-2027',
+    cours:'Les exercices du devoir de vacances, chacun en étapes à cases.',
+    exercices:t.ids.filter(function(id){ return TESTS[id]; }).map(function(id){ return {id:id, modes:['soutien','train']}; })}, dmList.length);
+  dmList.push(d); dmSelId=d.id;
+  let echec=null;
+  try{ await persistDevoirs(); }catch(e){ echec=e; }
+  renderDevoirSelector(); renderDevoirEditor(); renderDevoirResultats();
+  if(echec) toast('Devoir de vacances créé à l\u2019écran mais PAS enregistré : '+dmRaison(echec),'err');
+  else toast('Devoir n°'+d.num+' « Devoir de vacances 2026-2027 » créé, avec ses 7 exercices','ok');
+}
 async function addDevoir(){
   readEditorIntoDevoir();
   const G=GENRE_DEVOIRS[dmGenre];

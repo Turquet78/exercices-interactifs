@@ -3769,3 +3769,15 @@ les termes, puis la démonstration : les deux termes choisis, f appliquée aux
 quatre, « car f est croissante sur [0 ; 1] », la chaîne à cinq termes
 0 ⩽ uₙ₊₂ ⩽ uₙ₊₁ ⩽ e^(−1/2) ⩽ 1. La récurrence uₙ ⩽ n + 3 du 10.1 n'a pas cette
 forme : elle garde ses étapes.
+
+### Puis le devoir de vacances s'est créé en un clic dans l'espace professeur (v663)
+
+« Crée le devoir de vacances dans l'espace professeur pour le carnet » : les
+devoirs vivent dans la base (`parametres.valeurs.devoirs`), qu'aucune session ni
+aucun banc ne touche. L'onglet des devoirs à la maison du professeur offre donc
+un bouton « 🏖️ Créer le devoir de vacances » (`creerDevoirVacances`) : un devoir
+ordinaire, par le chemin de « ＋ Nouveau devoir » (`persistDevoirs`, donc
+`enProfesseur`), titré « Devoir de vacances 2026-2027 », garni des sept exercices
+du thème 10 en soutien et en entraînement. Le bouton disparaît dès qu'un devoir
+non archivé contient {vacances-suite} (`dmVacancesDevoir`) ; la carte de la page
+de l'élève aussi : le vrai devoir prend sa place, ses notes vont au carnet.
