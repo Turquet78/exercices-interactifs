@@ -3117,3 +3117,12 @@ ne trouvait aucun délimiteur et l'élève lisait « (f(x)=rac{3}{4-x}) » dans 
 rappel des exercices de variation de suite (`svr`, `svd`, `ssv`). Barres doublées (v658), vu rendu
 dans Chromium. Le générateur refuse désormais toute écriture non convertie
 (« rac{ », `\(`), ce qui attrape la récidive dans un rappel recopié.
+
+**Puis le PREMIER MESSAGE de l'IA s'est fixé (décembre 2026).** Demande de
+Turquet : l'IA dit « Il manque l'énoncé. » s'il n'y est pas (une copie ou un
+corrigé ne le remplacent pas), puis « À tout moment, tu peux déposer une photo
+de ton travail pour que je l'analyse. » et « Tu veux de l'aide pour quelle
+question ? » — sauf si l'élève a déjà nommé sa demande. Une photo déposée en
+cours de route s'analyse aussitôt, en texte (2.3), sans ODT ni PDF. Section
+« Ton premier message, et la suite » en tête de la Partie 2, sans numéro pour
+ne pas décaler les renvois 2.3, 2.4 b, 2.5.
