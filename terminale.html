@@ -42923,7 +42923,7 @@ function sbeConseilCtx(){
    document, avec des étapes qui se décomposent avec des cases, en prenant les
    modèles des exercices de Terminale qui traitent des mêmes questions avec des
    étapes ». Sept exercices, un par exercice du document (1 à 6, puis le 10),
-   SUR LES VALEURS DU DOCUMENT — c'est le devoir des élèves —, chaque question
+   d'abord sur les valeurs du document, puis (même mois) sur de nouvelles données de même difficulté, chaque question
    décomposée comme l'exercice du site qui la traite déjà :
      · les calculs de termes en ligne (le {suite-variation-recurrence}), la
        récurrence pas à pas annoncée ligne par ligne (le {suite-bac-evolution}),
@@ -42938,8 +42938,10 @@ function sbeConseilCtx(){
    UN SEUL MOTEUR, SEPT IDENTITÉS (« deux exercices peuvent partager un moteur,
    pas leur identité ») : chaque exercice a son kind (dv1 … dv7), donc son
    rappel, ses questions d'aide et sa note ; tous dessinent l'écran 'dvc'.
-   LA QUESTION NE RANGE QUE SON KIND : dvcConstruire() refait l'écran, ses
-   cases et leurs réponses (« on range l'indice, jamais l'objet ») ; les
+   LA QUESTION NE RANGE QUE SON KIND ET SES NOMBRES ({ex, p}, tirés par
+   dvcTirer — de nouvelles données à chaque séance, même difficulté) :
+   dvcConstruire() refait l'écran, ses cases et leurs réponses (« on range
+   l'indice, jamais l'objet ») ; les
    identifiants des cases (dvc-0, dvc-1…) sont ceux de leur ordre de
    construction, toujours le même — la reprise d'une pause les retrouve.
    LES JUGES :
