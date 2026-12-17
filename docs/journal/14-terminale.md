@@ -3781,3 +3781,32 @@ ordinaire, par le chemin de « ＋ Nouveau devoir » (`persistDevoirs`, donc
 du thème 10 en soutien et en entraînement. Le bouton disparaît dès qu'un devoir
 non archivé contient {vacances-suite} (`dmVacancesDevoir`) ; la carte de la page
 de l'élève aussi : le vrai devoir prend sa place, ses notes vont au carnet.
+
+### Puis de nouvelles données à chaque séance, la même difficulté (v663)
+
+« Changer les exercices du devoir maison avec de nouvelles données, mais avec
+exactement la même difficulté si c'est possible. » Chaque exercice garde ses
+questions, ses étapes et ses cases, et tire ses nombres (`dvcTirer`, rangés
+dans `q.p` ; l'écran se reconstruit par `dvcA(kind, p)`) dans une famille qui
+garde les propriétés du document — les valeurs du document sont exclues :
+
+* 10.1 : uₙ₊₁ = q uₙ + (1/K) n + 1 avec q = (K − 1)/K, K de 2 à 5, u₀ de 1 à K − 1 ;
+  la récurrence uₙ ⩽ n + K, uₙ₊₁ − uₙ = (1/K)(n + K − uₙ), vₙ = uₙ − n de raison q,
+  Σ qᵏ = K(1 − qⁿ⁺¹), Sₙ = u₀K(1 − qⁿ⁺¹) + n(n + 1)/2 ;
+* 10.2 : f(x) = a eˣ/(eˣ + 1), a de 3 à 6 : asymptotes y = 0 et y = a, f(x) = a − 0,1
+  par le TVI, f(x) = a/2 en 0, tangente de coefficient a/4, f″ = a eˣ(1 − eˣ)/(eˣ + 1)³ ;
+* 10.3 : f(x) = x e^(−x²/(2m²)), m de 2 à 4, u₀ = m : le maximum en m, l'encadrement
+  0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ m, la limite 0. Le seul écart de difficulté assumé : la dérivée
+  porte un coefficient 1/m² (−x/m² · e^(…)) que le document n'avait pas ;
+* 10.4 : w boules blanches (2, 4 ou 5), 10 − w noires dans la partie A, 4 à 6 parties ;
+  partie B : E = (−k² + 10wk − 9w²)/(k + w)², Δ = 64w², racines w et 9w ;
+* 10.5 : des pourcentages ronds (30 à 60 % de vaccinés…), P_G(V) arrondie à 10⁻³
+  quand elle ne tombe pas juste ; p = P(G) arrondie au centième, n = 100 ou 200, k = np ;
+* 10.6 : (a + ln x)(b − ln x) avec a < b entiers, l'équation f(x) = ab (solutions 1 et
+  e^(b − a)), le maximum ((a + b)/2)² en e^((b − a)/2) ;
+* 10.7 : B(1 ; c), C(0 ; c), c = 1, 3 ou 4 : a = b = c.
+
+Essayé : pour CHAQUE jeu de données de chaque famille (et pour 40 tirages du
+10.5), la copie écrite avec les corrections de la page est parfaite, sans
+« NaN » ni « undefined » à l'écran. Une séance d'avant ce tirage (sa question ne
+range que son kind) reprend sur les données du document (`DVC_DOC`).

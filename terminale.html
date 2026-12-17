@@ -6227,12 +6227,12 @@ const TESTS={
   'arbre-probabilites-bac': { name:'Probabilités \u2014 arbre : un exercice de bac', icon:'\ud83e\uddea', desc:'Un énoncé en phrases, comme au bac : choisis l\u2019événement des premières branches, complète l\u2019arbre, puis, pour chaque question posée en phrase, choisis la bonne écriture \u2014 P(A), P(A \u2229 B) ou P_A(B)\u2026 \u2014 avant d\u2019écrire le calcul \u2014 jusqu\u2019à poser P(A) = x et résoudre l\u2019équation.', start:()=>startAPC() },
   'arbre-probabilites-bac-types': { name:'Probabilités \u2014 arbre : sept exercices de bac', icon:'\ud83c\udf93', desc:'Choisis d\u2019abord ton exercice de bac, de 1 à 7 : chacun reprend les questions d\u2019un sujet, dans le même ordre, sur un autre thème et avec d\u2019autres nombres \u2014 l\u2019arbre, l\u2019écriture de chaque probabilité avant son calcul, et, pour une branche inconnue, x et 1 \u2212 x jusqu\u2019à l\u2019équation.', start:()=>startAPT(), papierChoix:()=>aptChoixHTML('dmeChoisir'), papierTirer:ty=>aptChoisirType(ty) },
   'suite-bac-evolution': { name:'Suites \u2014 un exercice de bac', icon:'\ud83c\udf93', desc:'Le modèle d\u2019un sujet de bac blanc, sur d\u2019autres situations\u00a0: une quantité perd un pourcentage et en gagne une part fixe à chaque étape. Justifier uₙ₊₁ = q uₙ + r, calculer et interpréter u₁ et u₂, construire les termes en escalier et conjecturer\u00a0; démontrer l\u2019encadrement par récurrence, la convergence et la limite\u00a0; la suite auxiliaire géométrique, la formule explicite, puis le seuil avec un programme Python à compléter. Chaque question reprend l\u2019exercice qui la traite déjà.', start:()=>startSBE() },
-  'vacances-suite': { name:'Devoir de vacances \u2014 exercice 1 : une suite et sa somme', icon:'\ud83c\udfd6\ufe0f', desc:'u\u2080 = 2 et u\u2099\u208a\u2081 = (2/3)u\u2099 + (1/3)n + 1\u00a0: les premiers termes et la conjecture, la récurrence u\u2099 \u2264 n + 3 pas à pas, u\u2099\u208a\u2081 \u2212 u\u2099 et le sens de variation, la suite auxiliaire v\u2099 = u\u2099 \u2212 n géométrique, la limite, puis les formules de Première et la somme S\u2099. Chaque question en étapes à cases, comme au {suite-bac-evolution}.', start:()=>startDVC('dv1') },
-  'vacances-exp-croissante': { name:'Devoir de vacances \u2014 exercice 2 : f(x) = 2e\u02e3/(e\u02e3 + 1)', icon:'\ud83c\udfd6\ufe0f', desc:'Les limites et les asymptotes conjecturées sur la courbe, la dérivée d\u2019un quotient par u, u\u2032, v, v\u2032, la croissance, le TVI pour f(x) = 1,9, l\u2019équation f(x) = 1 et la tangente en I, la dérivée seconde, la convexité et le point d\u2019inflexion. Chaque question en étapes à cases, comme au {etude-fonction-bac}.', start:()=>startDVC('dv2') },
-  'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/2) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit et son signe, la parité, les limites et le tableau de variations complet sur \u211d, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
+  'vacances-suite': { name:'Devoir de vacances \u2014 exercice 1 : une suite et sa somme', icon:'\ud83c\udfd6\ufe0f', desc:'u\u2099\u208a\u2081 = q u\u2099 + (1 \u2212 q)n + 1, de nouvelles données à chaque séance\u00a0: les premiers termes et la conjecture, la récurrence u\u2099 \u2264 n + K pas à pas, u\u2099\u208a\u2081 \u2212 u\u2099 et le sens de variation, la suite auxiliaire v\u2099 = u\u2099 \u2212 n géométrique, la limite, puis les formules de Première et la somme S\u2099. Chaque question en étapes à cases, comme au {suite-bac-evolution}.', start:()=>startDVC('dv1') },
+  'vacances-exp-croissante': { name:'Devoir de vacances \u2014 exercice 2 : f(x) = ae\u02e3/(e\u02e3 + 1)', icon:'\ud83c\udfd6\ufe0f', desc:'Les limites et les asymptotes conjecturées sur la courbe, la dérivée d\u2019un quotient par u, u\u2032, v, v\u2032, la croissance, le TVI pour f(x) = 1,9, l\u2019équation f(x) = 1 et la tangente en I, la dérivée seconde, la convexité et le point d\u2019inflexion. Chaque question en étapes à cases, comme au {etude-fonction-bac}.', start:()=>startDVC('dv2') },
+  'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/(2m\u00b2)) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit et son signe, la parité, les limites et le tableau de variations complet sur \u211d, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
   'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv4') },
-  'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale \u212c(100\u00a0; 0,2)\u00a0: l\u2019espérance, P(X = 20), P(X > 20) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
-  'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (1 + ln x)(2 \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, son signe et le tableau de variations, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
+  'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
+  'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, son signe et le tableau de variations, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
   'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, le tableau de variations complet. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
   'probabilites-variable-aleatoire-bac': { name:'Probabilités et variable aléatoire \u2014 un exercice de bac', icon:'\ud83d\udce6', desc:'Un exercice de bac en deux parties. A : l\u2019arbre pondéré, une intersection, une branche x retrouvée par les probabilités totales, la réunion P(A \u222a B), puis une probabilité qui « remonte » l\u2019arbre. B : le bénéfice X, sa loi, son espérance et son interprétation, sa variance, et le bénéfice espéré sur un lot. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPV() },
   'variable-aleatoire': { name:'Variable aléatoire \u2014 loi, espérance, écart type', icon:'\ud83c\udfb2', desc:'Un jeu en deux tirages avec remise, une mise et des gains : complète l\u2019arbre, donne la loi du gain X, calcule l\u2019espérance, la variance et l\u2019écart type, puis choisis la phrase qui les interprète. Plusieurs situations, d\u2019autres nombres à chaque fois ; les fractions sont acceptées.', start:()=>startVAE() },
@@ -33200,8 +33200,8 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
 /* 10. le devoir de vacances : un rappel par exercice du document */
 const RAP_DV1=`<b>Suites : calculs, récurrence, suite auxiliaire, sommes</b><br>
-• <b>Calculer un terme</b> : on remplace <i>n</i> par le rang dans la relation, par exemple <i>u</i><sub>1</sub> = \\(\\frac{2}{3}\\) × <i>u</i><sub>0</sub> + \\(\\frac{1}{3}\\) × 0 + 1.<br>
-• <b>La récurrence</b> : initialisation au rang 0, puis hérédité : on suppose la propriété au rang <i>n</i> et on la démontre au rang <i>n</i> + 1 — multiplier par \\(\\frac{2}{3}\\) &gt; 0 conserve l’ordre, ajouter un même nombre aussi.<br>
+• <b>Calculer un terme</b> : on remplace <i>n</i> par le rang dans la relation, par exemple <i>u</i><sub>1</sub> = <i>q</i> × <i>u</i><sub>0</sub> + (1 − <i>q</i>) × 0 + 1.<br>
+• <b>La récurrence</b> : initialisation au rang 0, puis hérédité : on suppose la propriété au rang <i>n</i> et on la démontre au rang <i>n</i> + 1 — multiplier par <i>q</i> &gt; 0 conserve l’ordre, ajouter un même nombre aussi.<br>
 • <b>Sens de variation</b> : on étudie le signe de <i>u</i><sub><i>n</i>+1</sub> − <i>u</i><sub><i>n</i></sub>.<br>
 • <b>Suite géométrique</b> : <i>v</i><sub><i>n</i>+1</sub> = <i>q</i> <i>v</i><sub><i>n</i></sub> ; alors <i>v</i><sub><i>n</i></sub> = <i>v</i><sub>0</sub> × <i>q</i><sup><i>n</i></sup>, et si −1 &lt; <i>q</i> &lt; 1, <i>q</i><sup><i>n</i></sup> tend vers 0.<br>
 • <b>Sommes</b> : 1 + <i>q</i> + … + <i>q</i><sup><i>n</i></sup> = \\(\\frac{1-q^{n+1}}{1-q}\\) (<i>q</i> ≠ 1) et 0 + 1 + … + <i>n</i> = \\(\\frac{n(n+1)}{2}\\).`;
@@ -33212,16 +33212,16 @@ const RAP_DV2=`<b>Étude d’une fonction avec l’exponentielle</b><br>
 • <b>Tangente</b> : son coefficient directeur au point d’abscisse <i>a</i> est <i>f</i>′(<i>a</i>).<br>
 • <b>Convexité</b> : <i>f</i>″ ≥ 0 : convexe ; <i>f</i>″ ≤ 0 : concave ; <i>f</i>″ s’annule en changeant de signe : point d’inflexion.`;
 const RAP_DV3=`<b>Dérivée d’un produit, parité et suite définie par une fonction</b><br>
-• <b>Dérivées</b> : (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′ ; (e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup>, donc (e<sup>−<i>x</i>²/2</sup>)′ = −<i>x</i>e<sup>−<i>x</i>²/2</sup>.<br>
+• <b>Dérivées</b> : (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′ ; (e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup>, donc (e<sup>−<i>x</i>²/8</sup>)′ = −\\(\\frac{x}{4}\\)e<sup>−<i>x</i>²/8</sup>.<br>
 • <b>Fonction impaire</b> : <i>f</i>(−<i>x</i>) = −<i>f</i>(<i>x</i>) ; sa courbe est symétrique par rapport à l’origine, ses variations se lisent par symétrie.<br>
-• <b>Croissances comparées</b> : \\(\\frac{x}{e^{x^{2}/2}}\\) tend vers 0 en +∞.<br>
-• <b>Suite <i>u</i><sub><i>n</i>+1</sub> = <i>f</i>(<i>u</i><sub><i>n</i></sub>)</b> : si <i>f</i> est croissante sur un intervalle, elle conserve l’ordre : 0 ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>u</i><sub><i>n</i></sub> ⩽ 1 donne <i>f</i>(0) ⩽ <i>u</i><sub><i>n</i>+2</sub> ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>f</i>(1).<br>
+• <b>Croissances comparées</b> : <i>x</i> e<sup>−<i>x</i>²/(2<i>m</i>²)</sup> tend vers 0 en +∞.<br>
+• <b>Suite <i>u</i><sub><i>n</i>+1</sub> = <i>f</i>(<i>u</i><sub><i>n</i></sub>)</b> : si <i>f</i> est croissante sur un intervalle, elle conserve l’ordre : 0 ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>u</i><sub><i>n</i></sub> ⩽ <i>m</i> donne <i>f</i>(0) ⩽ <i>u</i><sub><i>n</i>+2</sub> ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>f</i>(<i>m</i>).<br>
 • <b>Limite</b> : une suite décroissante et minorée converge ; si <i>f</i> est continue, sa limite ℓ vérifie <i>f</i>(ℓ) = ℓ.`;
 const RAP_DV4=`<b>Arbre pondéré, loi binomiale et espérance</b><br>
-• <b>Avec remise</b> : la composition de l’urne ne change pas ; avec <i>k</i> noires et 3 blanches, <i>P</i>(<i>N</i>) = \\(\\frac{k}{k+3}\\) et <i>P</i>(<i>B</i>) = \\(\\frac{3}{k+3}\\).<br>
+• <b>Avec remise</b> : la composition de l’urne ne change pas ; avec <i>k</i> noires et <i>w</i> blanches, <i>P</i>(<i>N</i>) = \\(\\frac{k}{k+w}\\) et <i>P</i>(<i>B</i>) = \\(\\frac{w}{k+w}\\).<br>
 • <b>Un chemin</b> : on multiplie les probabilités le long des branches ; plusieurs chemins : on additionne.<br>
 • <b>Loi binomiale</b> : <i>n</i> épreuves de Bernoulli identiques et indépendantes, <i>X</i> compte les succès : <i>X</i> suit ℬ(<i>n</i> ; <i>p</i>) ; <i>P</i>(<i>X</i> ⩾ 1) = 1 − <i>P</i>(<i>X</i> = 0) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup>.<br>
-• <b>Le seuil par ln</b> : ln est croissante ; diviser par ln(0,58) &lt; 0 change le sens de l’inégalité.<br>
+• <b>Le seuil par ln</b> : ln est croissante ; diviser par ln(<i>q</i>) &lt; 0 (car 0 &lt; <i>q</i> &lt; 1) change le sens de l’inégalité.<br>
 • <b>Espérance</b> : <i>E</i>(<i>Y</i>) = somme des <i>y</i><sub><i>i</i></sub> × <i>P</i>(<i>Y</i> = <i>y</i><sub><i>i</i></sub>) ; le signe d’un trinôme <i>ax</i>² + <i>bx</i> + <i>c</i> est celui de <i>a</i> à l’extérieur des racines.`;
 const RAP_DV5=`<b>Probabilités conditionnelles et loi binomiale</b><br>
 • <b>Probabilités totales</b> : <i>P</i>(<i>G</i>) = <i>P</i>(<i>V</i> ∩ <i>G</i>) + <i>P</i>(<span class="dvc-bar-ev"><i>V</i></span> ∩ <i>G</i>).<br>
@@ -33230,7 +33230,7 @@ const RAP_DV5=`<b>Probabilités conditionnelles et loi binomiale</b><br>
 • <b>Strictement plus de 20</b> : <i>P</i>(<i>X</i> &gt; 20) = 1 − <i>P</i>(<i>X</i> ⩽ 20).`;
 const RAP_DV6=`<b>Étude d’une fonction avec le logarithme</b><br>
 • <b>Équations</b> : ln <i>x</i> = <i>a</i> ⟺ <i>x</i> = e<sup><i>a</i></sup> ; un produit est nul si l’un de ses facteurs est nul.<br>
-• <b>Signe</b> : 1 + ln <i>x</i> &gt; 0 ⟺ <i>x</i> &gt; e<sup>−1</sup> ; un tableau de signes donne le signe d’un produit.<br>
+• <b>Signe</b> : <i>a</i> + ln <i>x</i> &gt; 0 ⟺ <i>x</i> &gt; e<sup>−<i>a</i></sup> ; un tableau de signes donne le signe d’un produit.<br>
 • <b>Limites</b> : ln <i>x</i> tend vers −∞ en 0 et vers +∞ en +∞.<br>
 • <b>Dérivée</b> : (ln <i>x</i>)′ = \\(\\frac{1}{x}\\) ; (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′.<br>
 • <b>Tangente</b> : <i>y</i> = <i>f</i>′(<i>a</i>)(<i>x</i> − <i>a</i>) + <i>f</i>(<i>a</i>).<br>
@@ -43197,66 +43197,102 @@ function dvcClair(tex){
 function dvcBonneOption(c){ return Array.isArray(c.good) ? c.good[0] : c.good; }
 
 /* =================== LES SEPT EXERCICES =================== */
+/* DE NOUVELLES DONNÉES À CHAQUE SÉANCE, LA MÊME DIFFICULTÉ (demande de Turquet,
+   décembre 2026 : « changer les exercices du devoir maison avec de nouvelles
+   données, mais avec exactement la même difficulté si c'est possible »).
+   Chaque exercice garde la structure du document — mêmes questions, mêmes
+   étapes, mêmes cases — et tire ses nombres dans une FAMILLE qui garde les
+   mêmes propriétés (raison q = (K − 1)/K et uₙ ⩽ n + K ; f(x) = a eˣ/(eˣ + 1) ;
+   le maximum de x e^(−x²/(2m²)) en m ; deux boules blanches ou plus, une
+   partie favorable entre w et 9w ; des pourcentages ronds ; (a + ln x)(b − ln x) ;
+   une tangente horizontale en B(1 ; c)). Les valeurs du document sont
+   exclues du tirage. La question ne range que ces nombres (dvcTirer). */
 const DVC_U=function(k){ return '<i>u</i><sub>'+k+'</sub>'; }, DVC_V=function(k){ return '<i>v</i><sub>'+k+'</sub>'; };
 const DVC_n='<i>n</i>', DVC_x='<i>x</i>', DVC_k='<i>k</i>';
 function dvcEx(x){ return 'e<sup>'+x+'</sup>'; }
-const DVC_T23=function(env){ return Math.pow(2/3, env.n); };
+/* les rationnels : une fraction réduite, écrite en LaTeX ou en HTML */
+function dvcPgcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a||1; }
+function dvcRat(n,d){ if(d<0){ n=-n; d=-d; } const g=dvcPgcd(n,d); return {n:n/g, d:d/g, v:n/d}; }
+function dvcRTex(r){ return r.d===1 ? mlTexN(numFmt(r.n)) : (r.n<0?'-':'')+'\\frac{'+Math.abs(r.n)+'}{'+r.d+'}'; }
+function dvcRH(r){ return r.d===1 ? numFmt(r.n) : (r.n<0?'−':'')+dvcFr(Math.abs(r.n), r.d); }
+function dvcArr(v, k){ const p=Math.pow(10,k); return mlTexN(numFmt(Math.round(v*p)/p)); }
+function dvcN(v){ return numFmt(Math.round(v*1e6)/1e6); }
+function dvcTex(v){ return mlTexN(dvcN(v)); }
+/* le tirage, exercice par exercice — les valeurs du document exclues */
+function dvcTirer(kind){
+  const un=function(l){ return l[Math.floor(Math.random()*l.length)]; };
+  if(kind==='dv1'){ const L=[]; [2,3,4,5].forEach(function(K){ for(let u0=1;u0<K;u0++) if(!(K===3 && u0===2)) L.push({K:K, u0:u0}); }); return un(L); }
+  if(kind==='dv2') return {a:un([3,4,5,6])};
+  if(kind==='dv3') return {m:un([2,3,4])};
+  if(kind==='dv4') return {w:un([2,4,5]), np:un([4,5,6])};
+  if(kind==='dv5'){
+    const L=[];
+    [0.3,0.35,0.45,0.5,0.6].forEach(function(pv){ [0.04,0.05,0.06,0.1].forEach(function(a){ [0.2,0.24,0.25,0.3].forEach(function(b){
+      const pg=Math.round((pv*a+(1-pv)*b)*1e6)/1e6; L.push({pv:pv, a:a, b:b, n:un([100,200]), p:Math.round(pg*100)/100}); }); }); });
+    return un(L);
+  }
+  if(kind==='dv6') return un([{a:1,b:3},{a:2,b:3},{a:1,b:4},{a:2,b:4},{a:3,b:5}]);
+  return {c:un([1,3,4])};
+}
 
-/* ----- Exercice 1 : uₙ₊₁ = (2/3)uₙ + (1/3)n + 1 ----- */
-function dvc1(B){
-  const u=DVC_U, v=DVC_V, n=DVC_n, F=dvcFr, n1='<i>n</i>+1', f23=F(2,3), f13=F(1,3), R=dvcRow, T=dvcT;
-  const U=[2, 7/3, 26/9, 97/27, 356/81], UT=['2','\\frac{7}{3}','\\frac{26}{9}','\\frac{97}{27}','\\frac{356}{81}'], UA=['2','2{,}33','2{,}89','3{,}59','4{,}40'];
-  const E='Soit la suite numérique ('+u(n)+') définie sur ℕ par '+u(0)+' = 2 et, pour tout entier naturel '+n+', '
-    +u(n1)+' = '+f23+u(n)+' + '+f13+n+' + 1.';
+/* ----- Exercice 1 : uₙ₊₁ = q uₙ + (1/K) n + 1, q = (K − 1)/K ----- */
+function dvc1(B, P){
+  const u=DVC_U, v=DVC_V, n=DVC_n, F=dvcFr, n1='<i>n</i>+1', R=dvcRow, T=dvcT;
+  const K=P.K, u0=P.u0, q=(K-1)/K, Q_=dvcRat(K-1,K), fq=dvcRH(Q_), fk=dvcRH(dvcRat(1,K)), qT=dvcRTex(Q_);
+  const uk=function(k){ return dvcRat(u0*Math.pow(K-1,k)+k*Math.pow(K,k), Math.pow(K,k)); };
+  const E='Soit la suite numérique ('+u(n)+') définie sur ℕ par '+u(0)+' = '+u0+' et, pour tout entier naturel '+n+', '
+    +u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1.';
   const Q=[];
   Q.push({p:'Partie 1 — Conjecture'});
   Q.push({num:'1) a.', c:'Calculer '+u(1)+', '+u(2)+', '+u(3)+' et '+u(4)+'. On pourra en donner des valeurs approchées à 10<sup>−2</sup> près.',
     h:dvcLadder([0,1,2,3].map(function(k){
-      return R(T(u(k+1)+' = '+f23+' ×'), B.n(U[k], {tol:k?0.006:undefined, cor:UT[k], lab:'la valeur de u'+k}), T('+ '+f13+' ×'), B.n(k, {lab:'le rang'}), T('+ 1 ='),
-        B.n(U[k+1], {tol:0.005, cor:UT[k+1]+'\\approx '+UA[k+1], lab:'u'+(k+1)}));
+      const a=uk(k), b=uk(k+1);
+      return R(T(u(k+1)+' = '+fq+' ×'), B.n(a.v, {tol:k?0.006:undefined, cor:dvcRTex(a), lab:'la valeur de u'+k}), T('+ '+fk+' ×'), B.n(k, {lab:'le rang'}), T('+ 1 ='),
+        B.n(b.v, {tol:0.005, cor:dvcRTex(b)+(b.d>1?'\\approx '+dvcArr(b.v,2):''), lab:'u'+(k+1)}));
     })),
-    aide:'Le terme précédent peut s’écrire en fraction (touche « / ») ou avec sa valeur approchée ; « 14/9 + 4/3 = 26/9 ≈ 2,89 » s’écrit d’un trait dans une case.'});
+    aide:'Le terme précédent peut s’écrire en fraction (touche « / ») ou avec sa valeur approchée ; un calcul suivi de son résultat (« … = fraction ≈ arrondi ») s’écrit d’un trait dans une case.'});
   Q.push({num:'b.', c:'Formuler une conjecture sur le sens de variation de cette suite.',
     h:dvcLadder([R(T('La suite ('+u(n)+') semble'), B.s(DVC_SENS,'cro'), T('.'))])});
   Q.push({p:'Partie 2 — Démonstrations'});
-  Q.push({num:'2) a.', c:'Démontrer par récurrence que pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + 3.',
+  Q.push({num:'2) a.', c:'Démontrer par récurrence que pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.',
     h:dvcLadder([
       dvcEtape('<b>Initialisation</b> — pour '+n+' = 0 :'),
-      R(T(u(0)+' ='), B.n(2), T('et 0 + 3 ='), B.n(3), T(', donc '+u(0)+' ⩽ 0 + 3 est'), B.s(DVC_VF,'vrai'), T('.')),
-      dvcEtape('<b>Hérédité</b> — on <b>suppose</b> que, pour un entier naturel '+n+', '+u(n)+' ⩽ '+n+' + 3, et on <b>montre</b> que '+u(n1)+' ⩽ ('+n+' + 1) + 3.'),
-      R(T('On multiplie les deux membres par '+f23+' &gt; 0 : l’ordre est'), B.s([['cons','conservé'],['inv','inversé']],'cons'), T(' :')),
-      R(T(f23+u(n)+' ⩽ '+f23+' × ('+n+' + 3) ='), B.f(function(e){ return 2*e.n/3+2; }, 'n', '\\frac{2}{3}n+2', {lab:'2/3 (n+3) développé'})),
-      R(T('On ajoute '+f13+n+' + 1 aux deux membres :')),
-      R(T(u(n1)+' = '+f23+u(n)+' + '+f13+n+' + 1 ⩽'), B.f(function(e){ return e.n+3; }, 'n', 'n+3', {lab:'le membre de droite réduit'})),
-      R(T('Or ('+n+' + 1) + 3 ='), B.f(function(e){ return e.n+4; }, 'n', 'n+4'), T('et '+n+' + 3'), B.s(DVC_IN,['le','lt']), T(n+' + 4, donc '+u(n1)+' ⩽ ('+n+' + 1) + 3.'))
-    ])+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire, donc pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + 3.</div></div>'});
-  Q.push({num:'b.', c:'Démontrer que pour tout entier naturel '+n+', '+u(n1)+' − '+u(n)+' = '+f13+dvcPf('(')+n+' + 3 − '+u(n)+dvcPf(')')+'.',
+      R(T(u(0)+' ='), B.n(u0), T('et 0 + '+K+' ='), B.n(K), T(', donc '+u(0)+' ⩽ 0 + '+K+' est'), B.s(DVC_VF,'vrai'), T('.')),
+      dvcEtape('<b>Hérédité</b> — on <b>suppose</b> que, pour un entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+', et on <b>montre</b> que '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'),
+      R(T('On multiplie les deux membres par '+fq+' &gt; 0 : l’ordre est'), B.s([['cons','conservé'],['inv','inversé']],'cons'), T(' :')),
+      R(T(fq+u(n)+' ⩽ '+fq+' × ('+n+' + '+K+') ='), B.f(function(e){ return q*e.n+K-1; }, 'n', qT+'n+'+(K-1), {lab:'le produit développé'})),
+      R(T('On ajoute '+fk+n+' + 1 aux deux membres :')),
+      R(T(u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1 ⩽'), B.f(function(e){ return e.n+K; }, 'n', 'n+'+K, {lab:'le membre de droite réduit'})),
+      R(T('Or ('+n+' + 1) + '+K+' ='), B.f(function(e){ return e.n+K+1; }, 'n', 'n+'+(K+1)), T('et '+n+' + '+K), B.s(DVC_IN,['le','lt']), T(n+' + '+(K+1)+', donc '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'))
+    ])+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire, donc pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.</div></div>'});
+  Q.push({num:'b.', c:'Démontrer que pour tout entier naturel '+n+', '+u(n1)+' − '+u(n)+' = '+fk+dvcPf('(')+n+' + '+K+' − '+u(n)+dvcPf(')')+'.',
     h:'<div class="sa-ladder">'
-      +'<div class="sa-lrow">'+T(u(n1)+' − '+u(n)+' = '+f23+u(n)+' + '+f13+n+' + 1 − '+u(n))+dvcNote('la relation de récurrence')+'</div>'
-      +'<div class="sa-lrow">'+T('=')+B.n(-1/3, {cor:'-\\frac{1}{3}', lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(1/3, {cor:'\\frac{1}{3}', lab:'le coefficient de n'})+T(n+' +')+B.n(1)+dvcNote('réduire')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+f13)+dvcPc('(')+T(n+' +')+B.n(3)+T('− '+u(n))+dvcPc(')')+dvcNote('factoriser par '+f13)+'</div></div>'});
+      +'<div class="sa-lrow">'+T(u(n1)+' − '+u(n)+' = '+fq+u(n)+' + '+fk+n+' + 1 − '+u(n))+dvcNote('la relation de récurrence')+'</div>'
+      +'<div class="sa-lrow">'+T('=')+B.n(-1/K, {cor:'-\\frac{1}{'+K+'}', lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'le coefficient de n'})+T(n+' +')+B.n(1)+dvcNote('réduire')+'</div>'
+      +'<div class="sa-lrow">'+T('= '+fk)+dvcPc('(')+T(n+' +')+B.n(K)+T('− '+u(n))+dvcPc(')')+dvcNote('factoriser par '+fk)+'</div></div>'});
   Q.push({num:'c.', c:'En déduire une validation de la conjecture précédente.',
     h:dvcLadder([
-      R(T('D’après 2) a., '+n+' + 3 − '+u(n)), B.s(DVC_POSL,'ge'), T(', donc '+u(n1)+' − '+u(n)), B.s(DVC_POSL,'ge'), T('.')),
+      R(T('D’après 2) a., '+n+' + '+K+' − '+u(n)), B.s(DVC_POSL,'ge'), T(', donc '+u(n1)+' − '+u(n)), B.s(DVC_POSL,'ge'), T('.')),
       R(T('La suite ('+u(n)+') est donc'), B.s(DVC_SENS,'cro'), T(' : la conjecture est'), B.s([['val','validée'],['inv','invalidée']],'val'), T('.'))])});
   Q.push({p:'Partie 3 — Une suite auxiliaire'});
-  Q.push({num:'3) a.', c:'On pose '+v(n)+' = '+u(n)+' − '+n+'. Démontrer que la suite ('+v(n)+') est une suite géométrique de raison '+f23+'.',
+  Q.push({num:'3) a.', c:'On pose '+v(n)+' = '+u(n)+' − '+n+'. Démontrer que la suite ('+v(n)+') est une suite géométrique de raison '+fq+'.',
     h:'<div class="sa-ladder">'
       +'<div class="sa-lrow">'+T(v(n1)+' = '+u(n1)+' − ('+n+' + 1)')+dvcNote('la définition de ('+v(n)+')')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+f23+u(n)+' + '+f13+n+' + 1 − '+n+' − 1')+dvcNote('la relation de récurrence')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+f23+u(n)+' +')+B.n(-2/3, {cor:'-\\frac{2}{3}', lab:'le coefficient de n'})+T(n)+dvcNote('réduire')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+f23)+dvcPc('(')+T(u(n)+' −')+B.n(1, {vide1:true, lab:'le coefficient de n (1 peut rester vide)'})+T(n)+dvcPc(')')+dvcNote('factoriser par '+f23)+'</div>'
-      +'<div class="sa-lrow">'+T('= '+f23+v(n))+dvcNote('c’est la forme attendue')+'</div></div>'
-      +dvcLadder([R(T(v(0)+' = '+u(0)+' − 0 ='), B.n(2)),
-        R(T('Donc ('+v(n)+') est'), B.s([['geo','géométrique'],['ari','arithmétique']],'geo'), T('de raison'), B.n(2/3, {cor:'\\frac{2}{3}'}), T('et de premier terme '+v(0)+' calculé ci-dessus.'))])});
-  Q.push({num:'b.', c:'En déduire que pour tout entier naturel '+n+', '+u(n)+' = 2 × '+dvcPf('(')+f23+dvcPf(')')+'<sup>'+n+'</sup> + '+n+'.',
+      +'<div class="sa-lrow">'+T('= '+fq+u(n)+' + '+fk+n+' + 1 − '+n+' − 1')+dvcNote('la relation de récurrence')+'</div>'
+      +'<div class="sa-lrow">'+T('= '+fq+u(n)+' +')+B.n(-q, {cor:'-'+qT, lab:'le coefficient de n'})+T(n)+dvcNote('réduire')+'</div>'
+      +'<div class="sa-lrow">'+T('= '+fq)+dvcPc('(')+T(u(n)+' −')+B.n(1, {vide1:true, lab:'le coefficient de n (1 peut rester vide)'})+T(n)+dvcPc(')')+dvcNote('factoriser par '+fq)+'</div>'
+      +'<div class="sa-lrow">'+T('= '+fq+v(n))+dvcNote('c’est la forme attendue')+'</div></div>'
+      +dvcLadder([R(T(v(0)+' = '+u(0)+' − 0 ='), B.n(u0)),
+        R(T('Donc ('+v(n)+') est'), B.s([['geo','géométrique'],['ari','arithmétique']],'geo'), T('de raison'), B.n(q, {cor:qT}), T('et de premier terme '+v(0)+' calculé ci-dessus.'))])});
+  const pq=function(e){ return dvcPf('(')+fq+dvcPf(')')+'<sup>'+e+'</sup>'; }, pqT='\\left('+qT+'\\right)';
+  Q.push({num:'b.', c:'En déduire que pour tout entier naturel '+n+', '+u(n)+' = '+u0+' × '+pq(n)+' + '+n+'.',
     h:dvcLadder([
-      R(T(v(n)+' = '+v(0)+' × q<sup>'+n+'</sup> ='), B.f(function(e){ return 2*Math.pow(2/3,e.n); }, 'n', '2\\times\\left(\\frac{2}{3}\\right)^{n}', {w:true})),
-      R(T(u(n)+' = '+v(n)+' + '+n+' ='), B.f(function(e){ return 2*Math.pow(2/3,e.n)+e.n; }, 'n', '2\\times\\left(\\frac{2}{3}\\right)^{n}+n', {w:true}))])});
+      R(T(v(n)+' = '+v(0)+' × q<sup>'+n+'</sup> ='), B.f(function(e){ return u0*Math.pow(q,e.n); }, 'n', u0+'\\times'+pqT+'^{n}', {w:true})),
+      R(T(u(n)+' = '+v(n)+' + '+n+' ='), B.f(function(e){ return u0*Math.pow(q,e.n)+e.n; }, 'n', u0+'\\times'+pqT+'^{n}+n', {w:true}))])});
   const L=dvcLim(n+'→+∞');
   Q.push({num:'c.', c:'Déterminer la limite de la suite ('+u(n)+').',
     h:dvcLadder([
-      R(T('Comme −1 &lt; '+f23+' &lt; 1,'), T(L), dvcPf('('), T(f23), dvcPf(')'), T('<sup>'+n+'</sup> ='), B.s(DVC_LIM,'0'), T(' ; et '+L+' '+n+' ='), B.s(DVC_LIM,'+inf'), T('.')),
+      R(T('Comme −1 &lt; '+fq+' &lt; 1,'), T(L), dvcPf('('), T(fq), dvcPf(')'), T('<sup>'+n+'</sup> ='), B.s(DVC_LIM,'0'), T(' ; et '+L+' '+n+' ='), B.s(DVC_LIM,'+inf'), T('.')),
       R(T('Donc, par somme, '+L+' '+u(n)+' ='), B.s(DVC_LIM,'+inf'), T('.'))])});
   Q.push({p:'Partie 4 — Une somme'});
   Q.push({num:'4) a.', c:'Pour tout entier naturel non nul '+n+', rappeler les formules de Première.',
@@ -43266,32 +43302,31 @@ function dvc1(B){
           B.f(function(e){ return 1-e.q; }, 'qn', '1-q', {fq:'pq', role:'fd', fqr:function(e){ return (1-Math.pow(e.q,e.n+1))/(1-e.q); }, lab:'le dénominateur'})), T('(pour <i>q</i> ≠ 1)')),
       R(T(dvcSum(n,'<i>k</i>=0')+' <i>k</i> = 0 + 1 + 2 + … + '+n+' ='), B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {w:true}))]),
     aide:'Dans une case, <i>q</i> et <i>n</i> s’écrivent au clavier ; une puissance avec « ^ ».'});
-  const p23=function(e){ return dvcPf('(')+f23+dvcPf(')')+'<sup>'+e+'</sup>'; };
-  Q.push({num:'b.', c:'Démontrer que '+dvcSum(n,'<i>k</i>=0')+' '+p23('<i>k</i>')+' = 3'+dvcPf('(')+'1 − '+p23(n1)+dvcPf(')')+'.',
+  Q.push({num:'b.', c:'Démontrer que '+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' = '+K+dvcPf('(')+'1 − '+pq(n1)+dvcPf(')')+'.',
     h:dvcLadder([
-      R(T(dvcSum(n,'<i>k</i>=0')+' '+p23('<i>k</i>')+' = '+dvcFr('1 − '+p23(n1), '1 − '+f23)+' ='), dvcFr('1 − '+p23(n1), B.n(1/3, {cor:'\\frac{1}{3}', lab:'1 − 2/3'}))),
-      R(T('='), B.n(3, {lab:'le facteur devant la parenthèse'}), dvcPc('('), T('1 − '+p23(n1)), dvcPc(')'), dvcNote('diviser par '+f13+', c’est multiplier par son inverse'))])});
+      R(T(dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' = '+dvcFr('1 − '+pq(n1), '1 − '+fq)+' ='), dvcFr('1 − '+pq(n1), B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'1 − q'}))),
+      R(T('='), B.n(K, {lab:'le facteur devant la parenthèse'}), dvcPc('('), T('1 − '+pq(n1)), dvcPc(')'), dvcNote('diviser par '+fk+', c’est multiplier par son inverse'))])});
   Q.push({num:'c.', c:'On pose S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+u('<i>k</i>')+' = '+u(0)+' + '+u(1)+' + … + '+u(n)+'. Exprimer S<sub>'+n+'</sub> en fonction de '+n+'.',
     h:dvcLadder([
-      R(T('S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+dvcPf('(')+'2'+p23('<i>k</i>')+' + <i>k</i>'+dvcPf(')')+' ='), B.n(2), T('×'+dvcSum(n,'<i>k</i>=0')+' '+p23('<i>k</i>')+' + '+dvcSum(n,'<i>k</i>=0')+' <i>k</i>')),
-      R(T('S<sub>'+n+'</sub> ='), B.f(function(e){ return 6*(1-Math.pow(2/3,e.n+1)); }, 'n', '6\\left(1-\\left(\\frac{2}{3}\\right)^{n+1}\\right)', {w:true, lab:'2 fois la première somme'}), T('+'), B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {lab:'la seconde somme'}))])});
+      R(T('S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+dvcPf('(')+u0+pq('<i>k</i>')+' + <i>k</i>'+dvcPf(')')+' ='), B.n(u0), T('×'+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' + '+dvcSum(n,'<i>k</i>=0')+' <i>k</i>')),
+      R(T('S<sub>'+n+'</sub> ='), B.f(function(e){ return u0*K*(1-Math.pow(q,e.n+1)); }, 'n', (u0*K)+'\\left(1-'+pqT+'^{n+1}\\right)', {w:true, lab:'la première somme multipliée'}), T('+'), B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {lab:'la seconde somme'}))])});
   return {enonce:E, Q:Q};
 }
 
-/* ----- Exercice 2 : f(x) = 2eˣ/(eˣ + 1) ----- */
+/* ----- un repère et une courbe ----- */
 function dvcCourbe(o){
-  /* un repère et une courbe : o.f, o.x0, o.x1, o.y0, o.y1, o.pas (graduations), o.extra (svg en plus, en unités du repère par o.P) */
-  const W=520, H=300, mx=function(x){ return (x-o.x0)/(o.x1-o.x0)*W; }, my=function(y){ return H-(y-o.y0)/(o.y1-o.y0)*H; };
+  /* o.f, o.x0, o.x1, o.y0, o.y1, o.px (pas des graduations en x, 1 par défaut), o.py, o.extra (svg en plus) */
+  const W=520, H=300, px=o.px||1, mx=function(x){ return (x-o.x0)/(o.x1-o.x0)*W; }, my=function(y){ return H-(y-o.y0)/(o.y1-o.y0)*H; };
   let s='<svg class="dvc-courbe" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.titre||'courbe')+'">';
-  for(let x=Math.ceil(o.x0); x<=o.x1; x+=1) s+='<line class="dvc-grille" x1="'+mx(x)+'" y1="0" x2="'+mx(x)+'" y2="'+H+'"/>';
+  for(let x=Math.ceil(o.x0/px)*px; x<=o.x1; x+=px) s+='<line class="dvc-grille" x1="'+mx(x)+'" y1="0" x2="'+mx(x)+'" y2="'+H+'"/>';
   for(let y=Math.ceil(o.y0/o.py)*o.py; y<=o.y1+1e-9; y+=o.py) s+='<line class="dvc-grille" x1="0" y1="'+my(y)+'" x2="'+W+'" y2="'+my(y)+'"/>';
   s+='<line class="dvc-axe" x1="0" y1="'+my(0)+'" x2="'+W+'" y2="'+my(0)+'"/><line class="dvc-axe" x1="'+mx(0)+'" y1="0" x2="'+mx(0)+'" y2="'+H+'"/>';
-  for(let x=Math.ceil(o.x0); x<=o.x1; x+=1) if(x!==0 && x>o.x0+0.3 && x<o.x1-0.3) s+='<text class="dvc-grad" x="'+mx(x)+'" y="'+(my(0)+15)+'" text-anchor="middle">'+numFmt(x)+'</text>';
+  for(let x=Math.ceil(o.x0/px)*px; x<=o.x1; x+=px) if(x!==0 && x>o.x0+0.3*px && x<o.x1-0.3*px) s+='<text class="dvc-grad" x="'+mx(x)+'" y="'+(my(0)+15)+'" text-anchor="middle">'+numFmt(x)+'</text>';
   for(let y=Math.ceil(o.y0/o.py)*o.py; y<=o.y1+1e-9; y+=o.py) if(Math.abs(y)>1e-9 && y>o.y0+o.py/2 && y<o.y1-o.py/2) s+='<text class="dvc-grad" x="'+(mx(0)-6)+'" y="'+(my(y)+4)+'" text-anchor="end">'+numFmt(Math.round(y*10)/10)+'</text>';
   s+='<text class="dvc-grad" x="'+(mx(0)-6)+'" y="'+(my(0)+15)+'" text-anchor="end">O</text>';
   let d='', on=false;
-  for(let i=0;i<=400;i++){
-    const x=o.x0+(o.x1-o.x0)*i/400; if(o.dom && !o.dom(x)){ on=false; continue; }
+  for(let i=0;i<=600;i++){
+    const x=o.x0+(o.x1-o.x0)*i/600; if(o.dom && !o.dom(x)){ on=false; continue; }
     const y=o.f(x); if(!isFinite(y) || y<o.y0-2 || y>o.y1+2){ on=false; continue; }
     d+=(on?'L':'M')+mx(x).toFixed(1)+' '+my(Math.max(o.y0-1,Math.min(o.y1+1,y))).toFixed(1); on=true;
   }
@@ -43299,110 +43334,115 @@ function dvcCourbe(o){
   if(o.extra) s+=o.extra(mx, my);
   return '<div class="dvc-courbe-w">'+s+'</svg></div>';
 }
-function dvc2(B){
-  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, ex=dvcEx('<i>x</i>'), e0=dvcEx('0');
+
+/* ----- Exercice 2 : f(x) = a eˣ/(eˣ + 1) ----- */
+function dvc2(B, P){
+  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, ex=dvcEx('<i>x</i>'), e0=dvcEx('0'), a=P.a;
   const fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′', fpp='<i>f</i>&#8202;″';
-  const f=function(t){ return 2*Math.exp(t)/(Math.exp(t)+1); };
-  const E='On considère la fonction <i>f</i> définie sur ℝ par : '+fx+' = '+F('2'+ex, ex+' + 1')+'.<br>On donne ci-dessous la courbe représentative C de la fonction <i>f</i> dans un repère orthonormé.'
-    +dvcCourbe({f:f, x0:-6, x1:6, y0:-0.5, y1:2.5, py:0.5, titre:'la courbe C de f',
+  const f=function(t){ return a*Math.exp(t)/(Math.exp(t)+1); };
+  const h=dvcRat(a,2), hH=dvcRH(h), hN=numFmt(a/2), s4=dvcRat(a,4), k=a-0.1, kN=numFmt(Math.round(k*10)/10);
+  const E='On considère la fonction <i>f</i> définie sur ℝ par : '+fx+' = '+F(a+ex, ex+' + 1')+'.<br>On donne ci-dessous la courbe représentative C de la fonction <i>f</i> dans un repère orthonormé.'
+    +dvcCourbe({f:f, x0:-6, x1:6, y0:-0.5, y1:a+0.5, py:(a>4?1:0.5), titre:'la courbe C de f',
       extra:function(mx,my){ return '<text class="dvc-nomc" x="'+(mx(3.6)+4)+'" y="'+(my(f(3.6))+22)+'">C</text>'; }});
   const Lm=dvcLim(x+'→−∞'), Lp=dvcLim(x+'→+∞'), Q=[];
-  const ASY=[['h','horizontale'],['v','verticale'],['o','oblique']], EQ=[['y0','𝑦 = 0'],['y1','𝑦 = 1'],['y2','𝑦 = 2'],['x0','𝑥 = 0']];
+  const LIMA=[['-inf','−∞'],['0','0'],['h',hN],['a',String(a)],['+inf','+∞']];
+  const ASY=[['h','horizontale'],['v','verticale'],['o','oblique']], EQ=[['y0','𝑦 = 0'],['yh','𝑦 = '+hN],['ya','𝑦 = '+a],['x0','𝑥 = 0']];
   Q.push({p:'Limites'});
   Q.push({num:'1)', c:'Conjecturer la limite de la fonction <i>f</i> en −∞ et interpréter graphiquement le résultat.',
-    h:dvcLadder([R(T('D’après la courbe, il semble que '+Lm+' '+fx+' ='), B.s(DVC_LIM,'0'), T('.')),
+    h:dvcLadder([R(T('D’après la courbe, il semble que '+Lm+' '+fx+' ='), B.s(LIMA,'0'), T('.')),
       R(T('La courbe C semble admettre une asymptote'), B.s(ASY,'h'), T('d’équation'), B.s(EQ,'y0'), T('en −∞.'))])});
   Q.push({num:'2)', c:'Conjecturer la limite de la fonction <i>f</i> en +∞ et interpréter graphiquement le résultat.',
-    h:dvcLadder([R(T('D’après la courbe, il semble que '+Lp+' '+fx+' ='), B.s(DVC_LIM,'2'), T('.')),
-      R(T('La courbe C semble admettre une asymptote'), B.s(ASY,'h'), T('d’équation'), B.s(EQ,'y2'), T('en +∞.'))])});
+    h:dvcLadder([R(T('D’après la courbe, il semble que '+Lp+' '+fx+' ='), B.s(LIMA,'a'), T('.')),
+      R(T('La courbe C semble admettre une asymptote'), B.s(ASY,'h'), T('d’équation'), B.s(EQ,'ya'), T('en +∞.'))])});
   Q.push({p:'Dérivée et variations'});
   const ex1=function(e){ return Math.exp(e.x); };
   Q.push({num:'3)', c:'Calculer '+fp+', la fonction dérivée de <i>f</i>, et vérifier que pour tout nombre réel '+x+' on a : '+fp+'('+x+') = '+F(fx, ex+' + 1')+'.',
-    h:dvcDerivee(B, {q:true, vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return 2*ex1(e); }, V:function(e){ return ex1(e)+1; }, DU:function(e){ return 2*ex1(e); }, DV:ex1,
-        tex:{u:'2e^{x}', v:'e^{x}+1', du:'2e^{x}', dv:'e^{x}'}, den:{fn:function(e){ return Math.pow(ex1(e)+1,2); }, cor:'\\left(e^{x}+1\\right)^{2}'},
-        apres:[F(B.f(function(e){ return 2*ex1(e); }, 'x', '2e^{x}', {lab:'le numérateur réduit'}), '('+ex+' + 1)<sup>2</sup>')+dvcNote('développer et réduire le numérateur')]})
-      +dvcLadder([R(T(F(fx, ex+' + 1')+' = '+F('2'+ex, ex+' + 1')+' × '+F('1', ex+' + 1')+' ='), B.f(function(e){ return 2*ex1(e)/Math.pow(ex1(e)+1,2); }, 'x', '\\frac{2e^{x}}{\\left(e^{x}+1\\right)^{2}}', {w:true}), T('= '+fp+'('+x+').'))])});
+    h:dvcDerivee(B, {q:true, vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return a*ex1(e); }, V:function(e){ return ex1(e)+1; }, DU:function(e){ return a*ex1(e); }, DV:ex1,
+        tex:{u:a+'e^{x}', v:'e^{x}+1', du:a+'e^{x}', dv:'e^{x}'}, den:{fn:function(e){ return Math.pow(ex1(e)+1,2); }, cor:'\\left(e^{x}+1\\right)^{2}'},
+        apres:[F(B.f(function(e){ return a*ex1(e); }, 'x', a+'e^{x}', {lab:'le numérateur réduit'}), '('+ex+' + 1)<sup>2</sup>')+dvcNote('développer et réduire le numérateur')]})
+      +dvcLadder([R(T(F(fx, ex+' + 1')+' = '+F(a+ex, ex+' + 1')+' × '+F('1', ex+' + 1')+' ='), B.f(function(e){ return a*ex1(e)/Math.pow(ex1(e)+1,2); }, 'x', '\\frac{'+a+'e^{x}}{\\left(e^{x}+1\\right)^{2}}', {w:true}), T('= '+fp+'('+x+').'))])});
   Q.push({num:'4) a.', c:'Montrer que la fonction <i>f</i> est croissante sur ℝ.',
-    h:dvcLadder([R(T('Pour tout réel '+x+' : 2'+ex), B.s(DVC_POS,'gt'), T('et ('+ex+' + 1)<sup>2</sup>'), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+')'), B.s(DVC_POS,'gt'), T('.')),
+    h:dvcLadder([R(T('Pour tout réel '+x+' : '+a+ex), B.s(DVC_POS,'gt'), T('et ('+ex+' + 1)<sup>2</sup>'), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+')'), B.s(DVC_POS,'gt'), T('.')),
       R(T('La fonction <i>f</i> est donc'), B.s([['scro','strictement croissante'],['sdec','strictement décroissante'],['cst','constante']],'scro'), T('sur ℝ.'))])});
-  Q.push({num:'b.', c:'Démontrer que l’équation '+fx+' = 1,9 admet une unique solution sur ℝ.',
+  Q.push({num:'b.', c:'Démontrer que l’équation '+fx+' = '+kN+' admet une unique solution sur ℝ.',
     h:dvcLadder([
       R(T('<i>f</i> est'), B.s([['cont','continue'],['disc','discontinue']],'cont'), T('et'), B.s([['scro','strictement croissante'],['sdec','strictement décroissante']],'scro'), T('sur ℝ ;')),
-      R(T('d’après les conjectures des questions 1) et 2), '+Lm+' '+fx+' ='), B.n(0), T('et '+Lp+' '+fx+' ='), B.n(2), T(' ;')),
-      R(T('1,9'), B.s([['in','appartient'],['out','n’appartient pas']],'in'), T('à l’intervalle ]0 ; 2[ ;')),
+      R(T('d’après les conjectures des questions 1) et 2), '+Lm+' '+fx+' ='), B.n(0), T('et '+Lp+' '+fx+' ='), B.n(a), T(' ;')),
+      R(T(kN), B.s([['in','appartient'],['out','n’appartient pas']],'in'), T('à l’intervalle ]0 ; '+a+'[ ;')),
       R(T('donc, d’après le'), B.s([['tvi','théorème des valeurs intermédiaires (cas strictement monotone)'],['tcm','théorème de convergence monotone'],['gend','théorème des gendarmes']],'tvi'),
-        T(', l’équation '+fx+' = 1,9 admet'), B.s([['une','une unique solution'],['deux','deux solutions'],['zero','aucune solution']],'une'), T('sur ℝ.'))])});
+        T(', l’équation '+fx+' = '+kN+' admet'), B.s([['une','une unique solution'],['deux','deux solutions'],['zero','aucune solution']],'une'), T('sur ℝ.'))])});
   Q.push({p:'Le point I'});
-  Q.push({num:'5) a.', c:'Résoudre l’équation '+fx+' = 1 dans ℝ.',
+  Q.push({num:'5) a.', c:'Résoudre l’équation '+fx+' = '+hH+' dans ℝ.',
     h:dvcRes([
-      ['', F('2'+ex, ex+' + 1'), '=', '1'],
-      ['⟺', '2'+ex, '=', B.f(function(e){ return ex1(e)+1; }, 'x', 'e^{x}+1'), 'multiplier par '+ex+' + 1 &gt; 0'],
-      ['⟺', ex, '=', B.n(1), 'soustraire '+ex],
+      ['', F(a+ex, ex+' + 1'), '=', hH],
+      ['⟺', a+ex, '=', B.f(function(e){ return a/2*(ex1(e)+1); }, 'x', dvcRTex(h)+'\\left(e^{x}+1\\right)', {w:true}), 'multiplier par '+ex+' + 1 &gt; 0'],
+      ['⟺', ex, '=', B.n(1), 'regrouper les '+ex+', puis diviser'],
       ['⟺', x, '=', B.n(0), 'e<sup>0</sup> = 1 (ou appliquer ln)']])});
-  Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; 1) a pour coefficient directeur '+F(1,2)+'.',
+  Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; '+hN+') a pour coefficient directeur '+dvcRH(s4)+'.',
     h:dvcLadder([
-      R(T('<i>f</i>(0) = '+F('2'+e0, e0+' + 1')+' ='), B.n(1), T(', donc I(0 ; 1) est bien sur C.')),
-      R(T(fp+'(0) = '+F('2'+e0, '('+e0+' + 1)<sup>2</sup>')+' ='), F(B.n(2, {grp:'g5', role:'n', q:0.5, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:0.5, lab:'le dénominateur'})), T('='), B.n(0.5, {cor:'\\frac{1}{2}'})),
-      R(T('Le coefficient directeur de la tangente en I est '+fp+'(0) = '+F(1,2)+'.'))])});
+      R(T('<i>f</i>(0) = '+F(a+e0, e0+' + 1')+' ='), B.n(a/2, {cor:dvcRTex(h)}), T(', donc I(0 ; '+hN+') est bien sur C.')),
+      R(T(fp+'(0) = '+F(a+e0, '('+e0+' + 1)<sup>2</sup>')+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
+      R(T('Le coefficient directeur de la tangente en I est '+fp+'(0) = '+dvcRH(s4)+'.'))])});
   Q.push({p:'Convexité'});
   Q.push({num:'6) a.', c:'Déterminer la fonction dérivée seconde '+fpp+' de <i>f</i>.',
-    h:dvcDerivee(B, {q:true, vars:'x', x:x, nom:'<i>f</i>&#8202;′', U:function(e){ return 2*ex1(e); }, V:function(e){ return Math.pow(ex1(e)+1,2); }, DU:function(e){ return 2*ex1(e); }, DV:function(e){ return 2*ex1(e)*(ex1(e)+1); },
-        tex:{u:'2e^{x}', v:'\\left(e^{x}+1\\right)^{2}', du:'2e^{x}', dv:'2e^{x}\\left(e^{x}+1\\right)'}, den:{fn:function(e){ return Math.pow(ex1(e)+1,4); }, cor:'\\left(e^{x}+1\\right)^{4}'},
-        apres:[F('2'+ex+'('+ex+' + 1)'+dvcPc('(')+B.f(function(e){ return 1-ex1(e); }, 'x', '1-e^{x}', {lab:'le dernier facteur'})+dvcPc(')'), '('+ex+' + 1)<sup>4</sup>')+dvcNote('factoriser par 2'+ex+'('+ex+' + 1)'),
-          F('2'+ex+'(1 − '+ex+')', '('+ex+' + 1)<sup>'+B.n(3, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup>')+dvcNote('simplifier par '+ex+' + 1')]}),
+    h:dvcDerivee(B, {q:true, vars:'x', x:x, nom:'<i>f</i>&#8202;′', U:function(e){ return a*ex1(e); }, V:function(e){ return Math.pow(ex1(e)+1,2); }, DU:function(e){ return a*ex1(e); }, DV:function(e){ return 2*ex1(e)*(ex1(e)+1); },
+        tex:{u:a+'e^{x}', v:'\\left(e^{x}+1\\right)^{2}', du:a+'e^{x}', dv:'2e^{x}\\left(e^{x}+1\\right)'}, den:{fn:function(e){ return Math.pow(ex1(e)+1,4); }, cor:'\\left(e^{x}+1\\right)^{4}'},
+        apres:[F(a+ex+'('+ex+' + 1)'+dvcPc('(')+B.f(function(e){ return 1-ex1(e); }, 'x', '1-e^{x}', {lab:'le dernier facteur'})+dvcPc(')'), '('+ex+' + 1)<sup>4</sup>')+dvcNote('factoriser par '+a+ex+'('+ex+' + 1)'),
+          F(a+ex+'(1 − '+ex+')', '('+ex+' + 1)<sup>'+B.n(3, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup>')+dvcNote('simplifier par '+ex+' + 1')]}),
     aide:'La dérivée de ('+ex+' + 1)<sup>2</sup> est 2'+ex+'('+ex+' + 1).'});
   Q.push({num:'b.', c:'En déduire la convexité de la fonction <i>f</i>.',
-    h:dvcLadder([R(T('2'+ex+' &gt; 0 et ('+ex+' + 1)<sup>3</sup> &gt; 0 : '+fpp+'('+x+') a le signe de 1 − '+ex+'.')),
+    h:dvcLadder([R(T(a+ex+' &gt; 0 et ('+ex+' + 1)<sup>3</sup> &gt; 0 : '+fpp+'('+x+') a le signe de 1 − '+ex+'.')),
       R(T('1 − '+ex+' ⩾ 0 ⟺ '+ex+' ⩽ 1 ⟺ '+x+' ⩽'), B.n(0))])
       +dvcTab([[x, '−∞', '', '0', '', '+∞'], [fpp+'('+x+')', '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
         ['<i>f</i>', '', B.s([['vex','convexe'],['cave','concave']],'vex'), '', B.s([['vex','convexe'],['cave','concave']],'cave'), '']])});
   Q.push({num:'c.', c:'Justifier alors que le point I est un point d’inflexion de la courbe de <i>f</i>.',
     h:dvcLadder([R(T(fpp+' s’annule en'), B.n(0), B.s([['chg','en changeant de signe'],['nchg','sans changer de signe']],'chg'),
-      T(', donc le point I(0 ; 1) est un point'), B.s([['infl','d’inflexion'],['max','maximum'],['min','minimum']],'infl'), T('de la courbe C.'))])});
+      T(', donc le point I(0 ; '+hN+') est un point'), B.s([['infl','d’inflexion'],['max','maximum'],['min','minimum']],'infl'), T('de la courbe C.'))])});
   return {enonce:E, Q:Q};
 }
 
-/* ----- Exercice 3 : f(x) = x e^(−x²/2) et uₙ₊₁ = f(uₙ) ----- */
-function dvc3(B){
-  const x=DVC_x, n=DVC_n, u=DVC_U, R=dvcRow, T=dvcT, F=dvcFr, n1='<i>n</i>+1', n2='<i>n</i>+2';
-  const eg=dvcEx('−'+x+'²/2'), fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′';
-  const g=function(e){ return Math.exp(-e.x*e.x/2); }, rac=Math.exp(-0.5);
+/* ----- Exercice 3 : f(x) = x e^(−x²/(2m²)) et uₙ₊₁ = f(uₙ), u₀ = m ----- */
+function dvc3(B, P){
+  const x=DVC_x, n=DVC_n, u=DVC_U, R=dvcRow, T=dvcT, F=dvcFr, n1='<i>n</i>+1', n2='<i>n</i>+2', m=P.m, m2=m*m, d2=2*m2;
+  const eg=dvcEx('−'+x+'²/'+d2), fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′';
+  const g=function(e){ return Math.exp(-e.x*e.x/d2); }, rac=m*Math.exp(-0.5), egT='e^{-\\frac{x^{2}}{'+d2+'}}';
+  const racT=m+'e^{-\\frac{1}{2}}', racH=m+'e<sup>−1/2</sup>';
+  const fy=function(t){ return t*Math.exp(-t*t/d2); }, Y=Math.ceil(0.7*m);
   const E='Soit <i>f</i> la fonction définie sur ℝ par '+fx+' = '+x+eg+' et C<sub><i>f</i></sub> sa courbe représentative dans un repère orthonormé, tracée ci-dessous.'
-    +dvcCourbe({f:function(t){ return t*Math.exp(-t*t/2); }, x0:-5, x1:5, y0:-1, y1:1, py:0.5, titre:'la courbe de f',
-      extra:function(mx,my){ return '<text class="dvc-nomc" x="'+(mx(2.2)+4)+'" y="'+(my(2.2*Math.exp(-2.42))-10)+'">C<tspan font-size="11" dy="4">f</tspan></text>'; }});
+    +dvcCourbe({f:fy, x0:-5*m, x1:5*m, px:m, y0:-Y, y1:Y, py:(Y>2?1:0.5), titre:'la courbe de f',
+      extra:function(mx,my){ return '<text class="dvc-nomc" x="'+(mx(2.2*m)+4)+'" y="'+(my(fy(2.2*m))-10)+'">C<tspan font-size="11" dy="4">f</tspan></text>'; }});
   const Q=[];
   Q.push({p:'Étude de <i>f</i>'});
   Q.push({num:'1) a.', c:'On se place sur [0 ; +∞[ et on note '+fp+' la fonction dérivée de <i>f</i>. Pour tout '+x+' ∈ [0 ; +∞[, calculer '+fp+'('+x+').',
-    h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return e.x; }, V:g, DU:function(){ return 1; }, DV:function(e){ return -e.x*g(e); },
-        tex:{u:'x', v:'e^{-\\frac{x^{2}}{2}}', du:'1', dv:'-xe^{-\\frac{x^{2}}{2}}'},
-        apres:[dvcPc('(')+B.f(function(e){ return 1-e.x*e.x; }, 'x', '1-x^{2}', {lab:'le facteur devant l’exponentielle'})+dvcPc(')')+dvcT(eg)+dvcNote('factoriser par '+eg)]}),
-    aide:'La dérivée de e<sup><i>u</i></sup> est <i>u</i>′e<sup><i>u</i></sup> ; dans une case, l’exposant s’écrit avec « ^ ».'});
+    h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return e.x; }, V:g, DU:function(){ return 1; }, DV:function(e){ return -e.x/m2*g(e); },
+        tex:{u:'x', v:egT, du:'1', dv:'-\\frac{x}{'+m2+'}'+egT},
+        apres:[dvcPc('(')+B.f(function(e){ return 1-e.x*e.x/m2; }, 'x', '1-\\frac{x^{2}}{'+m2+'}', {lab:'le facteur devant l’exponentielle'})+dvcPc(')')+dvcT(eg)+dvcNote('factoriser par '+eg)]}),
+    aide:'La dérivée de e<sup><i>u</i></sup> est <i>u</i>′e<sup><i>u</i></sup> ; dans une case, l’exposant s’écrit avec « ^ » et une fraction avec « / ».'});
   Q.push({num:'b.', c:'Déterminer le signe de '+fp+'('+x+') sur [0 ; +∞[.',
-    h:dvcLadder([R(T(eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de 1 − '+x+'<sup>2</sup>.')),
-      R(T('Sur [0 ; +∞[ : 1 − '+x+'<sup>2</sup> ⩾ 0 ⟺ '+x+'<sup>2</sup> ⩽ 1 ⟺ '+x+' ⩽'), B.n(1)),
-      R(T(fp+'('+x+')'), B.s(DVC_POSL,'ge'), T('sur [0 ; 1] et '+fp+'('+x+')'), B.s(DVC_POSL,'le'), T('sur [1 ; +∞[.'))])});
+    h:dvcLadder([R(T(eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de 1 − '+F(x+'<sup>2</sup>', m2)+'.')),
+      R(T('Sur [0 ; +∞[ : 1 − '+F(x+'<sup>2</sup>', m2)+' ⩾ 0 ⟺ '+x+'<sup>2</sup> ⩽ '+m2+' ⟺ '+x+' ⩽'), B.n(m)),
+      R(T(fp+'('+x+')'), B.s(DVC_POSL,'ge'), T('sur [0 ; '+m+'] et '+fp+'('+x+')'), B.s(DVC_POSL,'le'), T('sur ['+m+' ; +∞[.'))])});
   const Lp=dvcLim(x+'→+∞'), Lm=dvcLim(x+'→−∞');
   Q.push({num:'2)', c:'Construire le tableau de variations complet de <i>f</i> sur ℝ.',
     h:dvcLadder([
-      R(T('Pour tout réel '+x+', <i>f</i>(−'+x+') ='), B.f(function(e){ return -e.x*g(e); }, 'x', '-xe^{-\\frac{x^{2}}{2}}', {w:true, lab:'f(−x)'}), T('= −'+fx+' : <i>f</i> est'), B.s([['imp','impaire'],['pai','paire'],['ni','ni paire ni impaire']],'imp'), T(' ;')),
+      R(T('Pour tout réel '+x+', <i>f</i>(−'+x+') ='), B.f(function(e){ return -e.x*g(e); }, 'x', '-x'+egT, {w:true, lab:'f(−x)'}), T('= −'+fx+' : <i>f</i> est'), B.s([['imp','impaire'],['pai','paire'],['ni','ni paire ni impaire']],'imp'), T(' ;')),
       R(T('sa courbe est symétrique par rapport à'), B.s([['O','l’origine O'],['oy','l’axe des ordonnées']],'O'), T('.')),
       R(T('D’après la courbe, il semble que '+Lp+' '+fx+' ='), B.s(DVC_LIM,'0'), T('et que '+Lm+' '+fx+' ='), B.s(DVC_LIM,'0'), T('(conjectures).')),
-      R(T('<i>f</i>(1) ='), B.n(rac, {cor:'e^{-\\frac{1}{2}}', lab:'f(1), valeur exacte'}), T('et <i>f</i>(−1) ='), B.n(-rac, {cor:'-e^{-\\frac{1}{2}}', lab:'f(−1), valeur exacte'}), T('(valeurs exactes).'))])
-      +dvcTab([[x, '−∞', '', '−1', '', '1', '', '+∞'],
+      R(T('<i>f</i>('+m+') ='), B.n(rac, {cor:racT, lab:'f(m), valeur exacte'}), T('et <i>f</i>(−'+m+') ='), B.n(-rac, {cor:'-'+racT, lab:'f(−m), valeur exacte'}), T('(valeurs exactes).'))])
+      +dvcTab([[x, '−∞', '', '−'+m, '', String(m), '', '+∞'],
         [fp+'('+x+')', '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-        ['<i>f</i>', B.n(0, {lab:'la limite en −∞'}), B.s(DVC_FL,'down','sens'), B.n(-rac, {cor:'-e^{-\\frac{1}{2}}', lab:'le minimum'}), B.s(DVC_FL,'up','sens'), B.n(rac, {cor:'e^{-\\frac{1}{2}}', lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.n(0, {lab:'la limite en +∞'})]]),
-    aide:'Exacte : e<sup>−1/2</sup> s’écrit e^(−1/2) — ou 1/√e.'});
+        ['<i>f</i>', B.n(0, {lab:'la limite en −∞'}), B.s(DVC_FL,'down','sens'), B.n(-rac, {cor:'-'+racT, lab:'le minimum'}), B.s(DVC_FL,'up','sens'), B.n(rac, {cor:racT, lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.n(0, {lab:'la limite en +∞'})]]),
+    aide:'Exacte : '+racH+' s’écrit '+m+'e^(−1/2) — ou '+m+'/√e.'});
   Q.push({p:'Une suite définie par <i>f</i>'});
-  Q.push({num:'3)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = 1 et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
-    h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>(1) ='), B.n(rac, {tol:0.005, cor:'e^{-\\frac{1}{2}}\\approx0{,}61', lab:'u1'}))])});
-  /* LA RÉCURRENCE PRÉSENTÉE COMME AU {suite-variation-recurrence} (demande de
-     Turquet, décembre 2026) : la grille où tous les « ⩽ » tombent les uns sous
-     les autres — rangs en indice, valeurs dessous, f appliquée aux quatre
-     termes, l'élargissement à cinq. */
+  Q.push({num:'3)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = '+m+' et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
+    h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>('+m+') ='), B.n(rac, {tol:0.005, cor:racT+'\\approx'+dvcArr(rac,2), lab:'u1'}))])});
+  /* LA RÉCURRENCE PRÉSENTÉE COMME AU {suite-variation-recurrence} : la grille où
+     tous les « ⩽ » tombent les uns sous les autres — rangs en indice, valeurs
+     dessous, f appliquée aux quatre termes, l'élargissement à cinq. */
   const cel=function(r,c,html,cls,aBout){ return '<span class="svr-cel'+(cls?' '+cls:'')+'" style="grid-area:'+r+' / '+c+(aBout?' / auto / -1':'')+'">'+html+'</span>'; };
   const leC=function(r,c){ return cel(r,c,'⩽','svr-le'); };
-  const chaine=function(r,tA,tB){ return cel(r,2,'<span class="svr-fix">0</span>')+leC(r,3)+cel(r,4,tA)+leC(r,5)+cel(r,6,tB)+leC(r,7)+cel(r,8,'<span class="svr-fix">1</span>'); };
-  const TU=[['0','0'],['un','uₙ'],['un1','uₙ₊₁'],['un2','uₙ₊₂'],['1','1'],['e','e^(−1/2)']];
+  const chaine=function(r,tA,tB){ return cel(r,2,'<span class="svr-fix">0</span>')+leC(r,3)+cel(r,4,tA)+leC(r,5)+cel(r,6,tB)+leC(r,7)+cel(r,8,'<span class="svr-fix">'+m+'</span>'); };
+  const TU=[['0','0'],['un','uₙ'],['un1','uₙ₊₁'],['un2','uₙ₊₂'],['m',String(m)],['e',m+'e^(−1/2)']];
   const egv=function(h){ return '<span class="sa2-t svr-eg">=</span>'+h; };
   const rec='<div class="svr-scroll"><div class="svr-grille svr-grec">'
     +cel(1,1,'<b>Initialisation</b>'+T('— vrai pour '+n+' =')+B.n(0, {lab:'le rang de départ'})+T(' :'),'svr-lib')
@@ -43410,7 +43450,7 @@ function dvc3(B){
     +cel(2,1,T('donc :'),'svr-lib')
     +chaine(2, B.i(['1'],false,'le rang'), B.i(['0'],false,'le rang'))
     +cel(2,9,T('c’est')+B.s(DVC_VF,'vrai'),'svr-suite',true)
-    +cel(3,4,egv(B.n(rac, {tol:0.005, cor:'e^{-\\frac{1}{2}}\\approx0{,}61', lab:'u1'})),'svr-val')+cel(3,6,egv(B.n(1, {lab:'u0'})),'svr-val')
+    +cel(3,4,egv(B.n(rac, {tol:0.005, cor:racT+'\\approx'+dvcArr(rac,2), lab:'u1'})),'svr-val')+cel(3,6,egv(B.n(m, {lab:'u0'})),'svr-val')
     +cel(4,1,'<b>Hérédité</b>'+T('— on <b>suppose</b> que c’est vrai pour '+n+' :'),'svr-lib svr-bloc')
     +chaine(4, B.i(['n'],true,'le rang'), B.i(['n'],false,'le rang')).replace(/class="svr-cel/g,'class="svr-cel svr-bloc')
     +cel(5,1,T('On <b>montre</b> que c’est vrai pour '+n+' + 1 :'),'svr-lib')
@@ -43419,93 +43459,97 @@ function dvc3(B){
     +chaine(6, B.i(['n+2'],false,'le rang'), B.i(['n+1'],false,'le rang'))
     +'</div></div>';
   const demo='<div class="svr-demo"><div class="sa2-row svr-etape"><b>Démonstration</b></div><div class="svr-scroll"><div class="svr-grille svr-gdemo">'
-    +cel(1,1,'<span class="svr-fix">0</span>')+leC(1,2)+cel(1,3,B.s(TU,'un1','le terme'))+leC(1,4)+cel(1,5,B.s(TU,'un','le terme'))+leC(1,6)+cel(1,7,'<span class="svr-fix">1</span>')
-    +['0','un1','un','1'].map(function(g,i){ return (i?leC(2,2*i):'')+cel(2,2*i+1,'<span class="svr-fapp"><i>f</i> ('+B.s(TU,g,'le terme')+')</span>'); }).join('')
+    +cel(1,1,'<span class="svr-fix">0</span>')+leC(1,2)+cel(1,3,B.s(TU,'un1','le terme'))+leC(1,4)+cel(1,5,B.s(TU,'un','le terme'))+leC(1,6)+cel(1,7,'<span class="svr-fix">'+m+'</span>')
+    +['0','un1','un','m'].map(function(gg,i){ return (i?leC(2,2*i):'')+cel(2,2*i+1,'<span class="svr-fapp"><i>f</i> ('+B.s(TU,gg,'le terme')+')</span>'); }).join('')
     +cel(2,8,'<span class="svr-morceau">'+T('car <i>f</i> est')+B.s([['cro','croissante'],['dec','décroissante']],'cro')+'</span>'
-      +'<span class="svr-morceau">'+T('sur [&nbsp;')+B.n(0, {lab:'la borne de gauche'})+T('&nbsp;;&nbsp;')+B.n(1, {lab:'la borne de droite'})+T('&nbsp;]')+'</span>','svr-just',true)
-    +['0','un2','un1','e','1'].map(function(g,i){ return (i?leC(3,2*i):'')+cel(3,2*i+1,B.s(TU,g,'le terme')); }).join('')
+      +'<span class="svr-morceau">'+T('sur [&nbsp;')+B.n(0, {lab:'la borne de gauche'})+T('&nbsp;;&nbsp;')+B.n(m, {lab:'la borne de droite'})+T('&nbsp;]')+'</span>','svr-just',true)
+    +['0','un2','un1','e','m'].map(function(gg,i){ return (i?leC(3,2*i):'')+cel(3,2*i+1,B.s(TU,gg,'le terme')); }).join('')
     +'</div></div></div>';
-  Q.push({num:'b.', c:'Montrer que pour tout '+n+' ∈ ℕ on a 0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1.',
+  Q.push({num:'b.', c:'Montrer que pour tout '+n+' ∈ ℕ on a 0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ '+m+'.',
     h:rec+demo
-      +'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire — donc, pour tout '+n+' ∈ ℕ,&nbsp; <span class="svr-nowrap">0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1.</span></div></div>',
-    aide:'Dans les petites cases d’indice, écris le rang : 0, <i>n</i>, <i>n</i>+1… Dans les listes, choisis le terme : <i>f</i>(0) = 0 et <i>f</i>(1) = e<sup>−1/2</sup> ⩽ 1. Attention à l’ordre : '+u(1)+' ≈ 0,61 est plus petit que '+u(0)+' = 1.'});
+      +'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire — donc, pour tout '+n+' ∈ ℕ,&nbsp; <span class="svr-nowrap">0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ '+m+'.</span></div></div>',
+    aide:'Dans les petites cases d’indice, écris le rang : 0, <i>n</i>, <i>n</i>+1… Dans les listes, choisis le terme : <i>f</i>(0) = 0 et <i>f</i>('+m+') = '+racH+' ⩽ '+m+'. Attention à l’ordre : '+u(1)+' ≈ '+numFmt(Math.round(rac*100)/100)+' est plus petit que '+u(0)+' = '+m+'.'});
   Q.push({num:'c.', c:'En déduire le sens de variation de la suite ('+u(n)+').',
     h:dvcLadder([R(T('Pour tout '+n+', '+u(n1)), B.s(DVC_IN,'le'), T(u(n)+' : la suite ('+u(n)+') est'), B.s(DVC_SENS,'dec'), T('.'))])});
+  const el=dvcEx('−ℓ²/'+d2);
   Q.push({num:'d.', c:'Justifier que ('+u(n)+') est convergente et déterminer sa limite ℓ.',
     h:dvcLadder([
       R(T('La suite ('+u(n)+') est'), B.s(DVC_SENS,'dec'), T('et'), B.s([['min','minorée'],['maj','majorée']],'min'), T('par'), B.n(0), T(', donc, d’après le'),
         B.s([['tcm','théorème de convergence monotone'],['tvi','théorème des valeurs intermédiaires'],['gend','théorème des gendarmes']],'tcm'), T(', elle est'), B.s([['conv','convergente'],['div','divergente']],'conv'), T('.')),
       R(T('<i>f</i> est continue, donc sa limite ℓ vérifie <i>f</i>(ℓ) = ℓ :'))])
       +dvcRes([
-        ['', 'ℓ'+dvcEx('−ℓ²/2'), '=', 'ℓ'],
-        ['⟺', 'ℓ'+dvcPc('(')+dvcEx('−ℓ²/2')+' −'+B.n(1)+dvcPc(')'), '=', '0', 'tout passer à gauche, factoriser par ℓ'],
-        ['⟺', 'ℓ = 0 ou '+dvcEx('−ℓ²/2'), '=', B.n(1), 'un produit est nul si l’un de ses facteurs l’est'],
+        ['', 'ℓ'+el, '=', 'ℓ'],
+        ['⟺', 'ℓ'+dvcPc('(')+el+' −'+B.n(1)+dvcPc(')'), '=', '0', 'tout passer à gauche, factoriser par ℓ'],
+        ['⟺', 'ℓ = 0 ou '+el, '=', B.n(1), 'un produit est nul si l’un de ses facteurs l’est'],
         ['⟺', 'ℓ = 0 ou ℓ<sup>2</sup>', '=', B.n(0), 'e<sup><i>a</i></sup> = 1 ⟺ <i>a</i> = 0'],
         ['donc', 'ℓ', '=', B.n(0)]])});
   return {enonce:E, Q:Q};
 }
 
-/* ----- Exercice 4 : l'urne, k boules noires et 3 blanches ----- */
-function dvc4(B){
-  const k=DVC_k, R=dvcRow, T=dvcT, F=dvcFr, Q=[];
+/* ----- Exercice 4 : l'urne, k boules noires et w blanches ----- */
+function dvc4(B, P){
+  const k=DVC_k, R=dvcRow, T=dvcT, F=dvcFr, Q=[], w=P.w, kA=10-w, np=P.np;
+  const pN=kA/10, pB=w/10, pg=2*pN*pB, qg=Math.round((1-pg)*100)/100;
   const N=function(i){ return 'N<sub>'+i+'</sub>'; }, Bl=function(i){ return 'B<sub>'+i+'</sub>'; };
-  const P=function(e){ return '<i>P</i>('+e+')'; }, Pc=function(c,e){ return '<i>P</i><sub>'+c+'</sub>('+e+')'; };
-  const E='Soit '+k+' un entier naturel supérieur ou égal à 2. Une urne contient '+k+' boules noires et 3 boules blanches, indiscernables au toucher. '
+  const Pp=function(e){ return '<i>P</i>('+e+')'; }, Pc=function(c,e){ return '<i>P</i><sub>'+c+'</sub>('+e+')'; };
+  const E='Soit '+k+' un entier naturel supérieur ou égal à 2. Une urne contient '+k+' boules noires et '+w+' boules blanches, indiscernables au toucher. '
     +'Une partie consiste à prélever au hasard successivement et <b>avec remise</b> deux boules dans cette urne. Règle du jeu : '
     +'le joueur perd 9 euros si les deux boules tirées sont blanches ; il perd 1 euro si elles sont noires ; il gagne 5 euros si elles sont de couleurs différentes — on dit alors qu’il gagne la partie.<br>'
     +N(1)+' : « le joueur tire une boule noire au premier tirage » ; '+Bl(1)+' : « … une boule blanche au premier tirage » ; '+N(2)+' et '+Bl(2)+' : de même au deuxième tirage.';
-  Q.push({p:'Partie A — On pose '+k+' = 7 : l’urne contient 3 boules blanches et 7 boules noires'});
+  Q.push({p:'Partie A — On pose '+k+' = '+kA+' : l’urne contient '+w+' boules blanches et '+kA+' boules noires'});
   const p=function(v, lab){ return B.n(v, {lab:lab}); };
   Q.push({num:'1) a.', c:'Construire un arbre pondéré représentant la situation.',
-    h:dvcArbre([{lab:N(1), p:p(0.7,'P(N1)')}, {lab:Bl(1), p:p(0.3,'P(B1)')}],
-      [[{lab:N(2), p:p(0.7,'P sachant N1 de N2')}, {lab:Bl(2), p:p(0.3,'P sachant N1 de B2')}], [{lab:N(2), p:p(0.7,'P sachant B1 de N2')}, {lab:Bl(2), p:p(0.3,'P sachant B1 de B2')}]]),
+    h:dvcArbre([{lab:N(1), p:p(pN,'P(N1)')}, {lab:Bl(1), p:p(pB,'P(B1)')}],
+      [[{lab:N(2), p:p(pN,'P sachant N1 de N2')}, {lab:Bl(2), p:p(pB,'P sachant N1 de B2')}], [{lab:N(2), p:p(pN,'P sachant B1 de N2')}, {lab:Bl(2), p:p(pB,'P sachant B1 de B2')}]]),
     aide:'Le tirage se fait avec remise : la composition de l’urne est la même au second tirage.'});
   Q.push({num:'b.', c:'Calculer la probabilité que le joueur tire une boule noire au premier tirage et une boule blanche au second tirage.',
-    h:dvcLadder([R(T(P(N(1)+' ∩ '+Bl(2))+' = '+P(N(1))+' × '+Pc(N(1),Bl(2))+' ='), B.n(0.7), T('×'), B.n(0.3), T('='), B.n(0.21))])});
-  Q.push({num:'c.', c:'On note <i>p</i> la probabilité que le joueur gagne la partie (deux boules de couleurs différentes). Démontrer que <i>p</i> = 0,42.',
-    h:dvcLadder([R(T('<i>p</i> = '+P(N(1)+' ∩ '+Bl(2))+' + '+P(Bl(1)+' ∩ '+N(2))+' ='), B.n(0.21), T('+'), B.n(0.21, {lab:'P(B1 ∩ N2)'}), T('='), B.n(0.42))])});
-  Q.push({num:'2) a.', c:'Un joueur joue 5 parties identiques et indépendantes. <i>X</i> compte le nombre de parties gagnées. Expliquer pourquoi <i>X</i> suit une loi binomiale de paramètres <i>n</i> = 5 et <i>p</i> = 0,42.',
+    h:dvcLadder([R(T(Pp(N(1)+' ∩ '+Bl(2))+' = '+Pp(N(1))+' × '+Pc(N(1),Bl(2))+' ='), B.n(pN), T('×'), B.n(pB), T('='), B.n(pN*pB))])});
+  Q.push({num:'c.', c:'On note <i>p</i> la probabilité que le joueur gagne la partie (deux boules de couleurs différentes). Démontrer que <i>p</i> = '+dvcN(pg)+'.',
+    h:dvcLadder([R(T('<i>p</i> = '+Pp(N(1)+' ∩ '+Bl(2))+' + '+Pp(Bl(1)+' ∩ '+N(2))+' ='), B.n(pN*pB), T('+'), B.n(pN*pB, {lab:'P(B1 ∩ N2)'}), T('='), B.n(pg))])});
+  Q.push({num:'2) a.', c:'Un joueur joue '+np+' parties identiques et indépendantes. <i>X</i> compte le nombre de parties gagnées. Expliquer pourquoi <i>X</i> suit une loi binomiale de paramètres <i>n</i> = '+np+' et <i>p</i> = '+dvcN(pg)+'.',
     h:dvcLadder([
-      R(T('On répète'), B.n(5), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve à deux issues (épreuve de'), B.s([['bern','Bernoulli'],['gauss','Gauss'],['laplace','Laplace']],'bern'), T(')')),
-      R(T('dont le succès « gagner la partie » a pour probabilité'), B.n(0.42), T('.')),
-      R(T('<i>X</i> compte le nombre de succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('de paramètres <i>n</i> ='), B.n(5), T('et <i>p</i> ='), B.n(0.42), T('.'))])});
-  const p5=1-Math.pow(0.58,5);
-  Q.push({num:'b.', c:'On note <i>p</i><sub>5</sub> la probabilité de gagner au moins une fois au cours des 5 parties. Montrer que <i>p</i><sub>5</sub> ≈ 0,934.',
-    h:dvcLadder([R(T('<i>p</i><sub>5</sub> = '+P('<i>X</i> ⩾ 1')+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ='), B.n(0, {lab:'la valeur de X'}), dvcPc(')'), T('= 1 −'), B.n(0.58, {lab:'1 − p'}),
-      '<span class="dvc-supw"><sup>'+B.n(5, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup></span>', T('≈'), B.n(p5, {tol:0.0005, cor:'0{,}934'}))])});
-  const r=Math.log(0.01)/Math.log(0.58);
+      R(T('On répète'), B.n(np), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve à deux issues (épreuve de'), B.s([['bern','Bernoulli'],['gauss','Gauss'],['laplace','Laplace']],'bern'), T(')')),
+      R(T('dont le succès « gagner la partie » a pour probabilité'), B.n(pg), T('.')),
+      R(T('<i>X</i> compte le nombre de succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('de paramètres <i>n</i> ='), B.n(np), T('et <i>p</i> ='), B.n(pg), T('.'))])});
+  const pn=1-Math.pow(qg,np), pnA=Math.round(pn*1000)/1000;
+  Q.push({num:'b.', c:'On note <i>p</i><sub>'+np+'</sub> la probabilité que le joueur gagne au moins une fois au cours des '+np+' parties. Montrer que <i>p</i><sub>'+np+'</sub> ≈ '+numFmt(pnA)+'.',
+    h:dvcLadder([R(T('<i>p</i><sub>'+np+'</sub> = '+Pp('<i>X</i> ⩾ 1')+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ='), B.n(0, {lab:'la valeur de X'}), dvcPc(')'), T('= 1 −'), B.n(qg, {lab:'1 − p'}),
+      '<span class="dvc-supw"><sup>'+B.n(np, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup></span>', T('≈'), B.n(pn, {tol:0.0005, cor:dvcArr(pn,3)}))])});
+  const r=Math.log(0.01)/Math.log(qg), nmin=Math.ceil(r), qN=numFmt(qg);
   Q.push({num:'c.', c:'Déterminer le nombre minimal de parties que le joueur doit jouer afin que la probabilité de gagner au moins une fois soit supérieure à 99 %.',
-    h:'<p class="apf-cons">Pour <i>n</i> parties, la probabilité de gagner au moins une fois est 1 − 0,58<sup><i>n</i></sup>.</p>'
+    h:'<p class="apf-cons">Pour <i>n</i> parties, la probabilité de gagner au moins une fois est 1 − '+qN+'<sup><i>n</i></sup>.</p>'
       +dvcRes([
-        ['', '1 − 0,58<sup><i>n</i></sup>', '⩾', '0,99'],
-        ['⟺', '0,58<sup><i>n</i></sup>', B.s(DVC_IN,'le','le sens de l’inégalité'), B.n(0.01), 'isoler 0,58<sup><i>n</i></sup>'],
-        ['⟺', '<i>n</i> ln(0,58)', '⩽', 'ln(0,01)', 'la fonction ln est croissante'],
-        ['⟺', '<i>n</i>', B.s(DVC_IN,'ge','le sens de l’inégalité'), F('ln(0,01)','ln(0,58)'), 'diviser par ln(0,58) &lt; 0']])
-      +dvcLadder([R(T(F('ln(0,01)','ln(0,58)')+' ≈'), B.n(r, {tol:0.01, cor:'8{,}45'}), T(', donc le nombre minimal de parties est'), B.n(9), T('.'))])});
+        ['', '1 − '+qN+'<sup><i>n</i></sup>', '⩾', '0,99'],
+        ['⟺', qN+'<sup><i>n</i></sup>', B.s(DVC_IN,'le','le sens de l’inégalité'), B.n(0.01), 'isoler '+qN+'<sup><i>n</i></sup>'],
+        ['⟺', '<i>n</i> ln('+qN+')', '⩽', 'ln(0,01)', 'la fonction ln est croissante'],
+        ['⟺', '<i>n</i>', B.s(DVC_IN,'ge','le sens de l’inégalité'), F('ln(0,01)','ln('+qN+')'), 'diviser par ln('+qN+') &lt; 0']])
+      +dvcLadder([R(T(F('ln(0,01)','ln('+qN+')')+' ≈'), B.n(r, {tol:0.01, cor:dvcArr(r,2)}), T(', donc le nombre minimal de parties est'), B.n(nmin), T('.'))])});
   Q.push({p:'Partie B — '+k+' est un entier naturel supérieur ou égal à 2'});
   const pk=function(f, cor, lab){ return B.f(f, 'k', cor, {lab:lab}); };
-  const PN=function(e){ return e.k/(e.k+3); }, PB=function(e){ return 3/(e.k+3); };
+  const PN=function(e){ return e.k/(e.k+w); }, PB=function(e){ return w/(e.k+w); };
+  const kw='\\left(k+'+w+'\\right)^{2}', den='('+k+' + '+w+')<sup>2</sup>';
   Q.push({num:'1) a.', c:'Un joueur joue une partie ; <i>Y</i><sub>'+k+'</sub> est son gain algébrique. Compléter l’arbre qui résume la situation.',
-    h:dvcArbre([{lab:N(1), p:pk(PN,'\\frac{k}{k+3}','P(N1)')}, {lab:Bl(1), p:pk(PB,'\\frac{3}{k+3}','P(B1)')}],
-      [[{lab:N(2), p:pk(PN,'\\frac{k}{k+3}','P sachant N1 de N2')}, {lab:Bl(2), p:pk(PB,'\\frac{3}{k+3}','P sachant N1 de B2')}],
-       [{lab:N(2), p:pk(PN,'\\frac{k}{k+3}','P sachant B1 de N2')}, {lab:Bl(2), p:pk(PB,'\\frac{3}{k+3}','P sachant B1 de B2')}]]),
-    aide:'L’urne contient '+k+' + 3 boules : chaque probabilité s’écrit en fonction de '+k+' (touche « / » pour la fraction).'});
-  const Y=function(v){ return P('<i>Y</i><sub>'+k+'</sub> = '+v); };
-  Q.push({num:'b.', c:'Justifier l’égalité : '+Y('5')+' = '+F('6'+k, '('+k+' + 3)<sup>2</sup>')+'.',
-    h:dvcLadder([R(T(Y('5')+' = '+P(N(1)+' ∩ '+Bl(2))+' + '+P(Bl(1)+' ∩ '+N(2))+' = 2 × '+F(k, k+' + 3')+' × '+F('3', k+' + 3')+' ='),
-      pk(function(e){ return 6*e.k/Math.pow(e.k+3,2); }, '\\frac{6k}{\\left(k+3\\right)^{2}}', 'P(Y = 5)'))])});
+    h:dvcArbre([{lab:N(1), p:pk(PN,'\\frac{k}{k+'+w+'}','P(N1)')}, {lab:Bl(1), p:pk(PB,'\\frac{'+w+'}{k+'+w+'}','P(B1)')}],
+      [[{lab:N(2), p:pk(PN,'\\frac{k}{k+'+w+'}','P sachant N1 de N2')}, {lab:Bl(2), p:pk(PB,'\\frac{'+w+'}{k+'+w+'}','P sachant N1 de B2')}],
+       [{lab:N(2), p:pk(PN,'\\frac{k}{k+'+w+'}','P sachant B1 de N2')}, {lab:Bl(2), p:pk(PB,'\\frac{'+w+'}{k+'+w+'}','P sachant B1 de B2')}]]),
+    aide:'L’urne contient '+k+' + '+w+' boules : chaque probabilité s’écrit en fonction de '+k+' (touche « / » pour la fraction).'});
+  const Yv=function(v){ return Pp('<i>Y</i><sub>'+k+'</sub> = '+v); };
+  Q.push({num:'b.', c:'Justifier l’égalité : '+Yv('5')+' = '+F((2*w)+k, den)+'.',
+    h:dvcLadder([R(T(Yv('5')+' = '+Pp(N(1)+' ∩ '+Bl(2))+' + '+Pp(Bl(1)+' ∩ '+N(2))+' = 2 × '+F(k, k+' + '+w)+' × '+F(String(w), k+' + '+w)+' ='),
+      pk(function(e){ return 2*w*e.k/Math.pow(e.k+w,2); }, '\\frac{'+(2*w)+'k}{'+kw+'}', 'P(Y = 5)'))])});
   Q.push({num:'c.', c:'Compléter le tableau décrivant la loi de probabilité de <i>Y</i><sub>'+k+'</sub>.',
     h:dvcTab([['<i>y</i><sub><i>i</i></sub>', '−9', '−1', '5'],
-      [P('<i>Y</i><sub>'+k+'</sub> = <i>y</i><sub><i>i</i></sub>'), pk(function(e){ return 9/Math.pow(e.k+3,2); }, '\\frac{9}{\\left(k+3\\right)^{2}}', 'P(Y = −9)'),
-        pk(function(e){ return e.k*e.k/Math.pow(e.k+3,2); }, '\\frac{k^{2}}{\\left(k+3\\right)^{2}}', 'P(Y = −1)'),
-        pk(function(e){ return 6*e.k/Math.pow(e.k+3,2); }, '\\frac{6k}{\\left(k+3\\right)^{2}}', 'P(Y = 5)')]])});
+      [Pp('<i>Y</i><sub>'+k+'</sub> = <i>y</i><sub><i>i</i></sub>'), pk(function(e){ return w*w/Math.pow(e.k+w,2); }, '\\frac{'+(w*w)+'}{'+kw+'}', 'P(Y = −9)'),
+        pk(function(e){ return e.k*e.k/Math.pow(e.k+w,2); }, '\\frac{k^{2}}{'+kw+'}', 'P(Y = −1)'),
+        pk(function(e){ return 2*w*e.k/Math.pow(e.k+w,2); }, '\\frac{'+(2*w)+'k}{'+kw+'}', 'P(Y = 5)')]])});
+  const c1=10*w, c0=9*w*w;
   Q.push({num:'2)', c:'Le jeu est favorable au joueur lorsque l’espérance <i>E</i>(<i>Y</i><sub>'+k+'</sub>) est strictement positive. Déterminer les valeurs de '+k+' pour lesquelles ce jeu est favorable au joueur.',
     h:dvcLadder([
-      R(T('<i>E</i>(<i>Y</i><sub>'+k+'</sub>) = −9 × '+F('9','('+k+' + 3)<sup>2</sup>')+' − 1 × '+F(k+'<sup>2</sup>','('+k+' + 3)<sup>2</sup>')+' + 5 × '+F('6'+k,'('+k+' + 3)<sup>2</sup>')+' ='),
-        F(B.f(function(e){ return -e.k*e.k+30*e.k-81; }, 'k', '-k^{2}+30k-81', {w:true, lab:'le numérateur réduit'}), '('+k+' + 3)<sup>2</sup>')),
-      R(T('('+k+' + 3)<sup>2</sup> &gt; 0, donc <i>E</i>(<i>Y</i><sub>'+k+'</sub>) &gt; 0 ⟺ −'+k+'<sup>2</sup> + 30'+k+' − 81 &gt; 0.')),
-      R(T('Δ = 30<sup>2</sup> − 4 × (−1) × (−81) ='), B.n(576), T('; les racines sont'), B.n(3, {lab:'la plus petite racine'}), T('et'), B.n(27, {lab:'la plus grande racine'}), T('.')),
-      R(T('Le trinôme (<i>a</i> = −1 &lt; 0) est positif'), B.s([['entre','entre les racines'],['hors','à l’extérieur des racines']],'entre'), T(' : le jeu est favorable pour'), B.n(4), T('⩽ '+k+' ⩽'), B.n(26), T('('+k+' entier).'))])});
+      R(T('<i>E</i>(<i>Y</i><sub>'+k+'</sub>) = −9 × '+F(String(w*w),den)+' − 1 × '+F(k+'<sup>2</sup>',den)+' + 5 × '+F((2*w)+k,den)+' ='),
+        F(B.f(function(e){ return -e.k*e.k+c1*e.k-c0; }, 'k', '-k^{2}+'+c1+'k-'+c0, {w:true, lab:'le numérateur réduit'}), den)),
+      R(T(den+' &gt; 0, donc <i>E</i>(<i>Y</i><sub>'+k+'</sub>) &gt; 0 ⟺ −'+k+'<sup>2</sup> + '+c1+k+' − '+c0+' &gt; 0.')),
+      R(T('Δ = '+c1+'<sup>2</sup> − 4 × (−1) × (−'+c0+') ='), B.n(c1*c1-4*c0), T('; les racines sont'), B.n(w, {lab:'la plus petite racine'}), T('et'), B.n(9*w, {lab:'la plus grande racine'}), T('.')),
+      R(T('Le trinôme (<i>a</i> = −1 &lt; 0) est positif'), B.s([['entre','entre les racines'],['hors','à l’extérieur des racines']],'entre'), T(' : le jeu est favorable pour'), B.n(w+1), T('⩽ '+k+' ⩽'), B.n(9*w-1), T('('+k+' entier).'))])});
   return {enonce:E, Q:Q};
 }
 
@@ -43513,162 +43557,173 @@ function dvc4(B){
 function dvcBinom(n, k){ let c=1; for(let i=1;i<=k;i++) c=c*(n-k+i)/i; return c; }
 function dvcBin(n, p, k){ return dvcBinom(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
 function dvcRep(n, p, k){ let s=0; for(let i=0;i<=k;i++) s+=dvcBin(n,p,i); return s; }
-function dvc5(B){
+function dvc5(B, P){
   const R=dvcRow, T=dvcT, F=dvcFr, Q=[];
-  const P=function(e){ return '<i>P</i>('+e+')'; }, Pc=function(c,e){ return '<i>P</i><sub>'+c+'</sub>('+e+')'; };
+  const Pp=function(e){ return '<i>P</i>('+e+')'; }, Pc=function(c,e){ return '<i>P</i><sub>'+c+'</sub>('+e+')'; };
   const V='<i>V</i>', G='<i>G</i>', nV='<span class="dvc-bar-ev"><i>V</i></span>', nG='<span class="dvc-bar-ev"><i>G</i></span>';
+  const pv=P.pv, a=P.a, b=P.b, R6=function(v){ return Math.round(v*1e6)/1e6; };
+  const vg=R6(pv*a), ng=R6((1-pv)*b), pg=R6(vg+ng), pgv=vg/pg, exact=Math.abs(Math.round(pgv*1e4)/1e4-pgv)<1e-12;
+  const pc=function(v){ return numFmt(R6(v*100))+' %'; };
   const E='L’efficacité d’un vaccin contre la grippe peut diminuer en fonction des caractéristiques des personnes vaccinées, ou parce que le vaccin n’est pas toujours totalement adapté aux souches de virus qui circulent : il est possible de contracter la grippe en étant vacciné.';
   Q.push({p:'Partie A'});
-  Q.push({num:'', c:'Une étude menée à l’issue de la période hivernale a montré que 40 % de la population est vaccinée ; 8 % des personnes vaccinées et 28 % des personnes non vaccinées ont contracté la grippe. '
+  Q.push({num:'', c:'Une étude menée à l’issue de la période hivernale a montré que '+pc(pv)+' de la population est vaccinée ; '+pc(a)+' des personnes vaccinées et '+pc(b)+' des personnes non vaccinées ont contracté la grippe. '
     +'On choisit une personne au hasard ; '+V+' : « la personne est vaccinée », '+G+' : « la personne a contracté la grippe ».'});
   Q.push({num:'1)', c:'Représenter la situation par un arbre pondéré.',
-    h:dvcArbre([{lab:V, p:B.n(0.4, {lab:'P(V)'})}, {lab:nV, p:B.n(0.6, {lab:'P(V barre)'})}],
-      [[{lab:G, p:B.n(0.08, {lab:'P sachant V de G'})}, {lab:nG, p:B.n(0.92, {lab:'P sachant V de G barre'})}],
-       [{lab:G, p:B.n(0.28, {lab:'P sachant V barre de G'})}, {lab:nG, p:B.n(0.72, {lab:'P sachant V barre de G barre'})}]]),
-    aide:'Un pourcentage s’écrit en nombre décimal : 8 % = 0,08.'});
+    h:dvcArbre([{lab:V, p:B.n(pv, {lab:'P(V)'})}, {lab:nV, p:B.n(R6(1-pv), {lab:'P(V barre)'})}],
+      [[{lab:G, p:B.n(a, {lab:'P sachant V de G'})}, {lab:nG, p:B.n(R6(1-a), {lab:'P sachant V de G barre'})}],
+       [{lab:G, p:B.n(b, {lab:'P sachant V barre de G'})}, {lab:nG, p:B.n(R6(1-b), {lab:'P sachant V barre de G barre'})}]]),
+    aide:'Un pourcentage s’écrit en nombre décimal : '+pc(a)+' = '+dvcN(a)+'.'});
   Q.push({num:'2)', c:'Déterminer la probabilité que la personne choisie ait contracté la grippe.',
-    h:dvcLadder([R(T(P(G)+' = '+P(V+' ∩ '+G)+' + '+P(nV+' ∩ '+G)+' (formule des probabilités totales)')),
-      R(T(P(G)+' ='), B.n(0.4), T('×'), B.n(0.08), T('+'), B.n(0.6), T('×'), B.n(0.28)),
-      R(T('='), B.n(0.032), T('+'), B.n(0.168), T('='), B.n(0.2))])});
-  Q.push({num:'3)', c:'La personne choisie a contracté la grippe. Déterminer la probabilité qu’elle soit vaccinée.',
-    h:dvcLadder([R(T(Pc(G,V)+' = '+F(P(V+' ∩ '+G), P(G))+' ='), F(B.n(0.032, {grp:'g3', role:'n', q:0.16, lab:'le numérateur'}), B.n(0.2, {grp:'g3', role:'d', q:0.16, lab:'le dénominateur'})), T('='), B.n(0.16))])});
+    h:dvcLadder([R(T(Pp(G)+' = '+Pp(V+' ∩ '+G)+' + '+Pp(nV+' ∩ '+G)+' (formule des probabilités totales)')),
+      R(T(Pp(G)+' ='), B.n(pv), T('×'), B.n(a), T('+'), B.n(R6(1-pv)), T('×'), B.n(b)),
+      R(T('='), B.n(vg), T('+'), B.n(ng), T('='), B.n(pg))])});
+  Q.push({num:'3)', c:'La personne choisie a contracté la grippe. Déterminer la probabilité qu’elle soit vaccinée'+(exact?'':', arrondie à 10<sup>−3</sup>')+'.',
+    h:dvcLadder([R(T(Pc(G,V)+' = '+F(Pp(V+' ∩ '+G), Pp(G))+' ='), F(B.n(vg, {grp:'g3', role:'n', q:pgv, lab:'le numérateur'}), B.n(pg, {grp:'g3', role:'d', q:pgv, lab:'le dénominateur'})), T(exact?'=':'≈'), B.n(pgv, {tol:exact?undefined:0.0006, cor:exact?dvcTex(pgv):dvcArr(pgv,3)}))])});
+  const n=P.n, p=P.p, kk=Math.round(n*p), pN=numFmt(p), qN=numFmt(R6(1-p));
   Q.push({p:'Partie B'});
-  Q.push({num:'', c:'On admet qu’une personne prise au hasard a une probabilité <i>p</i> = 0,2 d’avoir contracté la grippe. Un laboratoire constitue un échantillon de 100 personnes tirées au hasard (tirage assimilé à un tirage avec remise). <i>X</i> compte le nombre de personnes ayant contracté la grippe dans cet échantillon.'});
+  Q.push({num:'', c:'On admet qu’une personne prise au hasard a une probabilité <i>p</i> = '+pN+' d’avoir contracté la grippe. Un laboratoire constitue un échantillon de '+n+' personnes tirées au hasard (tirage assimilé à un tirage avec remise). <i>X</i> compte le nombre de personnes ayant contracté la grippe dans cet échantillon.'});
   Q.push({num:'1)', c:'Déterminer la loi de probabilité de <i>X</i>. Justifier.',
     h:dvcLadder([
-      R(T('On répète'), B.n(100), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve de Bernoulli')),
-      R(T('dont le succès « la personne a eu la grippe » a pour probabilité'), B.n(0.2), T('.')),
-      R(T('<i>X</i> compte les succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('ℬ'), dvcPc('('), B.n(100, {lab:'n'}), T(';'), B.n(0.2, {lab:'p'}), dvcPc(')'), T('.'))])});
+      R(T('On répète'), B.n(n), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve de Bernoulli')),
+      R(T('dont le succès « la personne a eu la grippe » a pour probabilité'), B.n(p), T('.')),
+      R(T('<i>X</i> compte les succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('ℬ'), dvcPc('('), B.n(n, {lab:'n'}), T(';'), B.n(p, {lab:'p'}), dvcPc(')'), T('.'))])});
   Q.push({num:'2)', c:'Calculer l’espérance <i>E</i>(<i>X</i>) de <i>X</i>.',
-    h:dvcLadder([R(T('<i>E</i>(<i>X</i>) = <i>np</i> ='), B.n(100), T('×'), B.n(0.2), T('='), B.n(20))])});
-  const p20=dvcBin(100,0.2,20), r20=dvcRep(100,0.2,20);
-  let a=0; while(dvcRep(100,0.2,a+1)<=0.025) a++;
-  const ra=dvcRep(100,0.2,a), ra1=dvcRep(100,0.2,a+1);
-  const binom='<span class="par-case par-frac">(</span><span class="dvc-binom"><span>100</span><span>20</span></span><span class="par-case par-frac">)</span>';
-  const ar=function(v){ return mlTexN(numFmt(Math.round(v*1e4)/1e4)); };
-  Q.push({num:'3)', c:'Quelle est la probabilité que 20 personnes exactement aient contracté la grippe dans cet échantillon ?',
-    h:dvcLadder([R(T(P('<i>X</i> = 20')+' ='), binom, T('× 0,2'), '<span class="dvc-supw"><sup>'+B.n(20, {cls:'dvc-mf-exp', lab:'l’exposant de 0,2'})+'</sup></span>', T('× 0,8'), '<span class="dvc-supw"><sup>'+B.n(80, {cls:'dvc-mf-exp', lab:'l’exposant de 0,8'})+'</sup></span>', T('≈'), B.n(p20, {tol:0.0005, cor:ar(p20)}))]),
-    aide:'À la calculatrice : binomFdp(100 ; 0,2 ; 20). Une valeur à 10<sup>−3</sup> près suffit.'});
-  Q.push({num:'4)', c:'Quelle est la probabilité que strictement plus de 20 personnes aient contracté la grippe dans cet échantillon ?',
-    h:dvcLadder([R(T(P('<i>X</i> &gt; 20')+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(20, {lab:'la borne'}), dvcPc(')'), T('≈ 1 −'), B.n(r20, {tol:0.0005, cor:ar(r20)}), T('≈'), B.n(1-r20, {tol:0.0006, cor:ar(1-r20)}))]),
-    aide:'À la calculatrice : binomFRép(100 ; 0,2 ; 20) donne <i>P</i>(<i>X</i> ⩽ 20).'});
-  Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+P('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.',
+    h:dvcLadder([R(T('<i>E</i>(<i>X</i>) = <i>np</i> ='), B.n(n), T('×'), B.n(p), T('='), B.n(n*p))])});
+  const pk=dvcBin(n,p,kk), rk=dvcRep(n,p,kk);
+  let s=0; while(dvcRep(n,p,s+1)<=0.025) s++;
+  const rs=dvcRep(n,p,s), rs1=dvcRep(n,p,s+1);
+  const binom='<span class="par-case par-frac">(</span><span class="dvc-binom"><span>'+n+'</span><span>'+kk+'</span></span><span class="par-case par-frac">)</span>';
+  const ar=function(v){ return dvcArr(v,4); };
+  Q.push({num:'3)', c:'Quelle est la probabilité que '+kk+' personnes exactement aient contracté la grippe dans cet échantillon ?',
+    h:dvcLadder([R(T(Pp('<i>X</i> = '+kk)+' ='), binom, T('× '+pN), '<span class="dvc-supw"><sup>'+B.n(kk, {cls:'dvc-mf-exp', lab:'l’exposant de p'})+'</sup></span>', T('× '+qN), '<span class="dvc-supw"><sup>'+B.n(n-kk, {cls:'dvc-mf-exp', lab:'l’exposant de 1 − p'})+'</sup></span>', T('≈'), B.n(pk, {tol:0.0005, cor:ar(pk)}))]),
+    aide:'À la calculatrice : binomFdp('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
+  Q.push({num:'4)', c:'Quelle est la probabilité que strictement plus de '+kk+' personnes aient contracté la grippe dans cet échantillon ?',
+    h:dvcLadder([R(T(Pp('<i>X</i> &gt; '+kk)+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(kk, {lab:'la borne'}), dvcPc(')'), T('≈ 1 −'), B.n(rk, {tol:0.0005, cor:ar(rk)}), T('≈'), B.n(1-rk, {tol:0.0006, cor:ar(1-rk)}))]),
+    aide:'À la calculatrice : binomFRép('+n+' ; '+pN+' ; '+kk+') donne <i>P</i>(<i>X</i> ⩽ '+kk+').'});
+  Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.',
     h:dvcLadder([
-      R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(a, {lab:'a'}), dvcPc(')'), T('≈'), B.n(ra, {tol:0.0005, cor:ar(ra)}), T('⩽ 0,025')),
-      R(T('et <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(a+1, {lab:'a + 1'}), dvcPc(')'), T('≈'), B.n(ra1, {tol:0.0005, cor:ar(ra1)}), T('&gt; 0,025,')),
-      R(T('donc <i>a</i> ='), B.n(a), T('.'))]),
-    aide:'Fais défiler le tableau de binomFRép(100 ; 0,2 ; <i>x</i>) à la calculatrice.'});
+      R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s, {lab:'a'}), dvcPc(')'), T('≈'), B.n(rs, {tol:0.0005, cor:ar(rs)}), T('⩽ 0,025')),
+      R(T('et <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s+1, {lab:'a + 1'}), dvcPc(')'), T('≈'), B.n(rs1, {tol:0.0005, cor:ar(rs1)}), T('&gt; 0,025,')),
+      R(T('donc <i>a</i> ='), B.n(s), T('.'))]),
+    aide:'Fais défiler le tableau de binomFRép('+n+' ; '+pN+' ; <i>x</i>) à la calculatrice.'});
   return {enonce:E, Q:Q};
 }
 
-/* ----- Exercice 6 : f(x) = (1 + ln x)(2 − ln x) ----- */
-function dvc6(B){
+/* ----- Exercice 6 : f(x) = (a + ln x)(b − ln x) ----- */
+function dvc6(B, P){
   const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, Q=[], ln='ln '+x, fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′';
-  const L=function(e){ return Math.log(e.x); }, se=Math.sqrt(Math.E);
-  const E='On considère la fonction <i>f</i> définie et dérivable sur l’intervalle ]0 ; +∞[ par '+fx+' = (1 + '+ln+')(2 − '+ln+'). On note C<sub><i>f</i></sub> sa courbe représentative.';
+  const a=P.a, b=P.b, L=function(e){ return Math.log(e.x); };
+  const hR=dvcRat(b-a,2), hv=(b-a)/2, xm=Math.exp(hv), M=dvcRat((a+b)*(a+b),4), dba=b-a;
+  const xmH=hv===0.5 ? '√e' : (hv===1 ? 'e' : 'e<sup>'+(hR.d===1?String(hR.n):hR.n+'/'+hR.d)+'</sup>');
+  const xmT=hv===1 ? 'e' : 'e^{'+dvcRTex(hR)+'}'+(hv===0.5?'=\\sqrt{e}':'');
+  const fy=function(t){ const l=Math.log(t); return (a+l)*(b-l); };
+  const E='On considère la fonction <i>f</i> définie et dérivable sur l’intervalle ]0 ; +∞[ par '+fx+' = ('+a+' + '+ln+')('+b+' − '+ln+'). On note C<sub><i>f</i></sub> sa courbe représentative.';
   Q.push({p:'Signe et limites'});
   Q.push({num:'1) a.', c:'Résoudre l’équation '+fx+' = 0. Les valeurs exactes sont demandées.',
     h:dvcLadder([
-      R(T(fx+' = 0 ⟺ 1 + '+ln+' = 0 ou 2 − '+ln+' = 0'), dvcNote('un produit est nul si l’un de ses facteurs l’est')),
-      R(T('⟺ '+ln+' ='), B.n(-1), T('ou '+ln+' ='), B.n(2)),
-      R(T('⟺ '+x+' ='), B.n(Math.exp(-1), {cor:'e^{-1}', lab:'la plus petite solution'}), T('ou '+x+' ='), B.n(Math.exp(2), {cor:'e^{2}', lab:'la plus grande solution'}), dvcNote('ln '+x+' = <i>a</i> ⟺ '+x+' = e<sup><i>a</i></sup>'))]),
-    aide:'Valeurs exactes : e<sup>−1</sup> s’écrit e^(−1) (ou 1/e), sans arrondi.'});
-  const e1=dvcEx('−1'), e2=dvcEx('2');
+      R(T(fx+' = 0 ⟺ '+a+' + '+ln+' = 0 ou '+b+' − '+ln+' = 0'), dvcNote('un produit est nul si l’un de ses facteurs l’est')),
+      R(T('⟺ '+ln+' ='), B.n(-a), T('ou '+ln+' ='), B.n(b)),
+      R(T('⟺ '+x+' ='), B.n(Math.exp(-a), {cor:'e^{-'+a+'}', lab:'la plus petite solution'}), T('ou '+x+' ='), B.n(Math.exp(b), {cor:'e^{'+b+'}', lab:'la plus grande solution'}), dvcNote('ln '+x+' = <i>c</i> ⟺ '+x+' = e<sup><i>c</i></sup>'))]),
+    aide:'Valeurs exactes : e<sup>−'+a+'</sup> s’écrit e^(−'+a+'), sans arrondi.'});
+  const e1=dvcEx('−'+a), e2=dvcEx(String(b));
   Q.push({num:'b.', c:'En déduire le signe de <i>f</i> sur l’intervalle ]0 ; +∞[.',
     h:dvcTab([[x, '0', '', e1, '', e2, '', '+∞'],
-      ['1 + '+ln, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), ''],
-      ['2 − '+ln, '', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
+      [a+' + '+ln, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), ''],
+      [b+' − '+ln, '', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
       [fx, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), '']]),
-    aide:'1 + ln '+x+' &gt; 0 ⟺ '+x+' &gt; e<sup>−1</sup> ; 2 − ln '+x+' &gt; 0 ⟺ '+x+' &lt; e<sup>2</sup>.'});
+    aide:a+' + ln '+x+' &gt; 0 ⟺ '+x+' &gt; e<sup>−'+a+'</sup> ; '+b+' − ln '+x+' &gt; 0 ⟺ '+x+' &lt; e<sup>'+b+'</sup>.'});
   const L0=dvcLim(x+'→0'), Lp=dvcLim(x+'→+∞');
+  const x1=Math.ceil(Math.exp(b)*1.5), px=x1>60?20:(x1>25?5:(x1>12?2:1)), yb=Math.floor(Math.min(fy(x1), -3)), yh=Math.ceil(M.v+1);
   Q.push({num:'2)', c:'Conjecturer les limites de la fonction <i>f</i> en 0 et en +∞, à l’aide de la courbe ci-dessous (ou de la calculatrice).',
-    h:dvcCourbe({f:function(t){ const l=Math.log(t); return (1+l)*(2-l); }, dom:function(t){ return t>0.004; }, x0:-1, x1:14, y0:-6, y1:3, py:1, titre:'la courbe de f'})
+    h:dvcCourbe({f:fy, dom:function(t){ return t>x1/4000; }, x0:-px, x1:x1, px:px, y0:yb, y1:yh, py:(yh-yb>12?2:1), titre:'la courbe de f'})
      +dvcLadder([
       R(T('Il semble que '+L0+' '+fx+' ='), B.s(DVC_LIM,'-inf'), T('et que '+Lp+' '+fx+' ='), B.s(DVC_LIM,'-inf'), T('.'))])});
   Q.push({p:'Variations'});
-  Q.push({num:'3) a.', c:'Calculer '+fp+'('+x+') et vérifier que '+fp+'('+x+') = '+F('1 − 2 '+ln, x)+' pour tout réel '+x+' de ]0 ; +∞[.',
-    h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return 1+L(e); }, V:function(e){ return 2-L(e); }, DU:function(e){ return 1/e.x; }, DV:function(e){ return -1/e.x; },
-        tex:{u:'1+\\ln x', v:'2-\\ln x', du:'\\frac{1}{x}', dv:'-\\frac{1}{x}'},
-        apres:[F(B.f(function(e){ return 1-2*L(e); }, 'x', '1-2\\ln x', {lab:'le numérateur réduit'}), x)+dvcNote('même dénominateur '+x+', puis réduire')]}),
+  Q.push({num:'3) a.', c:'Calculer '+fp+'('+x+') et vérifier que '+fp+'('+x+') = '+F(dba+' − 2 '+ln, x)+' pour tout réel '+x+' de ]0 ; +∞[.',
+    h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return a+L(e); }, V:function(e){ return b-L(e); }, DU:function(e){ return 1/e.x; }, DV:function(e){ return -1/e.x; },
+        tex:{u:a+'+\\ln x', v:b+'-\\ln x', du:'\\frac{1}{x}', dv:'-\\frac{1}{x}'},
+        apres:[F(B.f(function(e){ return dba-2*L(e); }, 'x', dba+'-2\\ln x', {lab:'le numérateur réduit'}), x)+dvcNote('même dénominateur '+x+', puis réduire')]}),
     aide:'Dans une case, ln s’écrit l, n (ou la touche ln du clavier).'});
   Q.push({num:'b.', c:'Étudier le signe de '+fp+'('+x+') suivant les valeurs du réel '+x+'.',
-    h:dvcLadder([R(T(x+' &gt; 0, donc '+fp+'('+x+') a le signe de 1 − 2 '+ln+'.')),
-      R(T('1 − 2 '+ln+' ⩾ 0 ⟺ '+ln+' ⩽'), B.n(0.5, {cor:'\\frac{1}{2}'}), T('⟺ '+x+' ⩽'), B.n(se, {cor:'e^{\\frac{1}{2}}=\\sqrt{e}', lab:'la valeur exacte'}))])});
+    h:dvcLadder([R(T(x+' &gt; 0, donc '+fp+'('+x+') a le signe de '+dba+' − 2 '+ln+'.')),
+      R(T(dba+' − 2 '+ln+' ⩾ 0 ⟺ '+ln+' ⩽'), B.n(hv, {cor:dvcRTex(hR)}), T('⟺ '+x+' ⩽'), B.n(xm, {cor:xmT, lab:'la valeur exacte'}))])});
   Q.push({num:'c.', c:'En déduire le tableau des variations de la fonction <i>f</i>. On précisera les valeurs exactes du maximum de <i>f</i> et de la valeur de '+x+' pour laquelle il est atteint.',
-    h:dvcTab([[x, '0', '', '√e', '', '+∞'],
+    h:dvcTab([[x, '0', '', xmH, '', '+∞'],
         [fp+'('+x+')', '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-        ['<i>f</i>', B.s(DVC_LIM,'-inf','la limite en 0'), B.s(DVC_FL,'up','sens'), B.n(2.25, {cor:'\\frac{9}{4}', lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.s(DVC_LIM,'-inf','la limite en +∞')]])
-      +dvcLadder([R(T('Le maximum de <i>f</i> est <i>f</i>(√e) ='), dvcPf('('), T('1 + '+F(1,2)), dvcPf(')'), dvcPf('('), T('2 − '+F(1,2)), dvcPf(')'), T('='), B.n(2.25, {cor:'\\frac{9}{4}'}), T(', atteint en '+x+' ='), B.n(se, {cor:'\\sqrt{e}'}), T('.'))])});
-  Q.push({p:'Tangente et équation <i>f</i>(<i>x</i>) = 2'});
+        ['<i>f</i>', B.s(DVC_LIM,'-inf','la limite en 0'), B.s(DVC_FL,'up','sens'), B.n(M.v, {cor:dvcRTex(M), lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.s(DVC_LIM,'-inf','la limite en +∞')]])
+      +dvcLadder([R(T('Le maximum de <i>f</i> est <i>f</i>('+xmH+') ='), dvcPf('('), T(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), T(b+' − '+dvcRH(hR)), dvcPf(')'), T('='), B.n(M.v, {cor:dvcRTex(M)}), T(', atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
+  const c=a*b;
+  Q.push({p:'Tangente et équation <i>f</i>(<i>x</i>) = '+c});
   Q.push({num:'4)', c:'Déterminer une équation de la tangente T à la courbe C<sub><i>f</i></sub> au point d’abscisse 1.',
-    h:dvcLadder([R(T('<i>f</i>(1) = (1 + ln 1)(2 − ln 1) ='), B.n(2), T('et '+fp+'(1) = '+F('1 − 2 ln 1','1')+' ='), B.n(1)),
-      R(T('T : <i>y</i> = '+fp+'(1)('+x+' − 1) + <i>f</i>(1), soit <i>y</i> ='), B.f(function(e){ return e.x+1; }, 'x', 'x+1'))])});
-  Q.push({num:'5) a.', c:'À l’aide du TVI, donner le nombre de solutions de l’équation '+fx+' = 2.',
+    h:dvcLadder([R(T('<i>f</i>(1) = ('+a+' + ln 1)('+b+' − ln 1) ='), B.n(c), T('et '+fp+'(1) = '+F(dba+' − 2 ln 1','1')+' ='), B.n(dba)),
+      R(T('T : <i>y</i> = '+fp+'(1)('+x+' − 1) + <i>f</i>(1), soit <i>y</i> ='), B.f(function(e){ return dba*(e.x-1)+c; }, 'x', (dba===1?'':dba)+'x+'+(c-dba)))])});
+  Q.push({num:'5) a.', c:'À l’aide du TVI, donner le nombre de solutions de l’équation '+fx+' = '+c+'.',
     h:dvcLadder([
-      R(T('Sur ]0 ; √e], <i>f</i> est continue et strictement'), B.s([['cro','croissante'],['dec','décroissante']],'cro'), T(', de −∞ à '+F(9,4)+' ; 2 ∈ ]−∞ ; '+F(9,4)+'] : l’équation a'), B.s([['une','une unique solution'],['zero','aucune solution']],'une'), T('sur cet intervalle.')),
-      R(T('Sur [√e ; +∞[, <i>f</i> est continue et strictement'), B.s([['cro','croissante'],['dec','décroissante']],'dec'), T(', de '+F(9,4)+' à −∞ : l’équation a'), B.s([['une','une unique solution'],['zero','aucune solution']],'une'), T('sur cet intervalle.')),
-      R(T('Au total, l’équation '+fx+' = 2 admet'), B.n(2), T('solutions sur ]0 ; +∞[.'))])});
+      R(T('Sur ]0 ; '+xmH+'], <i>f</i> est continue et strictement'), B.s([['cro','croissante'],['dec','décroissante']],'cro'), T(', de −∞ à '+dvcRH(M)+' ; '+c+' ∈ ]−∞ ; '+dvcRH(M)+'] : l’équation a'), B.s([['une','une unique solution'],['zero','aucune solution']],'une'), T('sur cet intervalle.')),
+      R(T('Sur ['+xmH+' ; +∞[, <i>f</i> est continue et strictement'), B.s([['cro','croissante'],['dec','décroissante']],'dec'), T(', de '+dvcRH(M)+' à −∞ : l’équation a'), B.s([['une','une unique solution'],['zero','aucune solution']],'une'), T('sur cet intervalle.')),
+      R(T('Au total, l’équation '+fx+' = '+c+' admet'), B.n(2), T('solutions sur ]0 ; +∞[.'))])});
   const X='<i>X</i>';
-  Q.push({num:'b.', c:'Résoudre dans ℝ l’équation (1 + '+X+')(2 − '+X+') = 2.',
+  Q.push({num:'b.', c:'Résoudre dans ℝ l’équation ('+a+' + '+X+')('+b+' − '+X+') = '+c+'.',
     h:dvcRes([
-      ['', '(1 + '+X+')(2 − '+X+')', '=', '2'],
-      ['⟺', B.f(function(e){ return (1+e.x)*(2-e.x); }, 'x', '-X^{2}+X+2', {maj:'X', lab:'le membre de gauche développé'}), '=', '2', 'développer'],
-      ['⟺', '−'+X+'<sup>2</sup> +'+B.n(1, {vide1:true, lab:'le coefficient de X (1 peut rester vide)'})+X, '=', '0', 'soustraire 2'],
-      ['⟺', X+dvcPc('(')+B.f(function(e){ return 1-e.x; }, 'x', '1-X', {maj:'X', lab:'le second facteur'})+dvcPc(')'), '=', '0', 'factoriser par '+X],
-      ['⟺', X+' = '+B.n(0, {set:'s5', lab:'une solution'})+' ou '+X, '=', B.n(1, {set:'s5', lab:'l’autre solution'})]]),
+      ['', '('+a+' + '+X+')('+b+' − '+X+')', '=', String(c)],
+      ['⟺', B.f(function(e){ return (a+e.x)*(b-e.x); }, 'x', '-X^{2}+'+(dba===1?'':dba)+'X+'+c, {maj:'X', lab:'le membre de gauche développé'}), '=', String(c), 'développer'],
+      ['⟺', '−'+X+'<sup>2</sup> +'+B.n(dba, {vide1:dba===1, lab:'le coefficient de X'})+X, '=', '0', 'soustraire '+c],
+      ['⟺', X+dvcPc('(')+B.f(function(e){ return dba-e.x; }, 'x', dba+'-X', {maj:'X', lab:'le second facteur'})+dvcPc(')'), '=', '0', 'factoriser par '+X],
+      ['⟺', X+' = '+B.n(0, {set:'s5', lab:'une solution'})+' ou '+X, '=', B.n(dba, {set:'s5', lab:'l’autre solution'})]]),
     aide:'Dans une case, '+X+' s’écrit en majuscule au clavier (⇧) — ou en minuscule.'});
-  Q.push({num:'c.', c:'En déduire les solutions exactes de l’équation '+fx+' = 2.',
-    h:dvcLadder([R(T('Avec '+X+' = '+ln+' : '+fx+' = 2 ⟺ '+ln+' = 0 ou '+ln+' = 1 ⟺ '+x+' ='), B.n(1, {set:'s6', lab:'une solution'}), T('ou '+x+' ='), B.n(Math.E, {set:'s6', cor:'e', lab:'l’autre solution, valeur exacte'}), T('.'))])});
+  Q.push({num:'c.', c:'En déduire les solutions exactes de l’équation '+fx+' = '+c+'.',
+    h:dvcLadder([R(T('Avec '+X+' = '+ln+' : '+fx+' = '+c+' ⟺ '+ln+' = 0 ou '+ln+' = '+dba+' ⟺ '+x+' ='), B.n(1, {set:'s6', lab:'une solution'}), T('ou '+x+' ='), B.n(Math.exp(dba), {set:'s6', cor:dba===1?'e':'e^{'+dba+'}', lab:'l’autre solution, valeur exacte'}), T('.'))])});
   return {enonce:E, Q:Q};
 }
 
 /* ----- Exercice 10 du document : f(x) = (a + b ln x)/x, lue sur un graphique ----- */
-function dvc7(B){
-  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, Q=[], ln='ln '+x, fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′';
-  const f=function(t){ return (2+2*Math.log(t))/t; }, L=function(e){ return Math.log(e.x); };
+function dvc7(B, P){
+  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, Q=[], ln='ln '+x, fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′', c=P.c;
+  const f=function(t){ return c*(1+Math.log(t))/t; }, L=function(e){ return Math.log(e.x); };
   const E='Sur le graphique ci-dessous, on a tracé, dans un repère orthonormé (O ; '+'<i>i</i>⃗, <i>j</i>⃗), la courbe représentative C d’une fonction <i>f</i> définie et dérivable sur ]0 ; +∞[. '
-    +'Les points A, B, C ont pour coordonnées respectives (1 ; 0), (1 ; 2), (0 ; 2) ; la courbe C passe par le point B et la droite (BC) est tangente à C en B ; '
+    +'Les points A, B, C ont pour coordonnées respectives (1 ; 0), (1 ; '+c+'), (0 ; '+c+') ; la courbe C passe par le point B et la droite (BC) est tangente à C en B ; '
     +'il existe deux réels positifs <i>a</i> et <i>b</i> tels que pour tout '+x+' &gt; 0, '+fx+' = '+F('<i>a</i> + <i>b</i> '+ln, x)+'.'
-    +dvcCourbe({f:f, dom:function(t){ return t>0.05; }, x0:-1, x1:8, y0:-3, y1:3, py:1, titre:'la courbe C, les points A, B, C et la tangente (BC)',
+    +dvcCourbe({f:f, dom:function(t){ return t>0.05; }, x0:-1, x1:8, y0:-(c+1), y1:c+1, py:1, titre:'la courbe C, les points A, B, C et la tangente (BC)',
       extra:function(mx,my){
         const pt=function(X,Y,nom,dx,dy){ return '<circle class="dvc-pt" cx="'+mx(X)+'" cy="'+my(Y)+'" r="4"/><text class="dvc-nomc" x="'+(mx(X)+dx)+'" y="'+(my(Y)+dy)+'">'+nom+'</text>'; };
-        return '<line class="dvc-tan" x1="'+mx(-0.6)+'" y1="'+my(2)+'" x2="'+mx(3.2)+'" y2="'+my(2)+'"/>'+pt(1,0,'A',6,16)+pt(1,2,'B',4,-9)+pt(0,2,'C',-16,-8)
+        return '<line class="dvc-tan" x1="'+mx(-0.6)+'" y1="'+my(c)+'" x2="'+mx(3.2)+'" y2="'+my(c)+'"/>'+pt(1,0,'A',6,16)+pt(1,c,'B',4,-9)+pt(0,c,'C',-16,-8)
           +'<text class="dvc-nomc" x="'+(mx(6)+2)+'" y="'+(my(f(6))-10)+'">C</text>'; }});
   Q.push({p:'Lecture graphique et paramètres'});
   Q.push({num:'1) a.', c:'En utilisant le graphique, donner les valeurs de <i>f</i>(1) et '+fp+'(1).',
-    h:dvcLadder([R(T('<i>f</i>(1) ='), B.n(2), T('(B est sur C) et '+fp+'(1) ='), B.n(0), T(', car la tangente (BC) est'), B.s([['h','horizontale'],['v','verticale']],'h'), T('.'))])});
+    h:dvcLadder([R(T('<i>f</i>(1) ='), B.n(c), T('(B est sur C) et '+fp+'(1) ='), B.n(0), T(', car la tangente (BC) est'), B.s([['h','horizontale'],['v','verticale']],'h'), T('.'))])});
   Q.push({num:'b.', c:'Vérifier que pour tout réel strictement positif '+x+', '+fp+'('+x+') = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> '+ln, x+'<sup>2</sup>')+'.',
     h:dvcDerivee(B, {q:true, vars:'abx', x:x, nom:'<i>f</i>', U:function(e){ return e.a+e.b*Math.log(e.x); }, V:function(e){ return e.x; }, DU:function(e){ return e.b/e.x; }, DV:function(){ return 1; },
         tex:{u:'a+b\\ln x', v:'x', du:'\\frac{b}{x}', dv:'1'}, den:{fn:function(e){ return e.x*e.x; }, cor:'x^{2}'},
         apres:[F(B.f(function(e){ return e.b-(e.a+e.b*Math.log(e.x)); }, 'abx', '\\left(b-a\\right)-b\\ln x', {w:true, lab:'le numérateur réduit'}), x+'<sup>2</sup>')+dvcNote('réduire le numérateur')]}),
     aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'c.', c:'En déduire les réels <i>a</i> et <i>b</i>.',
-    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln 1','1')+' = <i>a</i> et <i>f</i>(1) = 2, donc <i>a</i> ='), B.n(2)),
-      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln 1','1')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(2))])});
+    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln 1','1')+' = <i>a</i> et <i>f</i>(1) = '+c+', donc <i>a</i> ='), B.n(c)),
+      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln 1','1')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(c))])});
   Q.push({num:'d.', c:'Montrer que '+fp+'('+x+') est du signe de −'+ln+'.',
-    h:dvcLadder([R(T('Avec <i>a</i> = <i>b</i> = 2 : '+fp+'('+x+') ='), F(B.f(function(e){ return -2*L(e); }, 'x', '-2\\ln x', {lab:'le numérateur'}), x+'<sup>2</sup>')),
-      R(T(x+'<sup>2</sup> &gt; 0 et 2 &gt; 0, donc '+fp+'('+x+') a le signe de'), B.s([['mln','−ln 𝑥'],['ln','ln 𝑥'],['x','𝑥']],'mln'), T('.'))])});
+    h:dvcLadder([R(T('Avec <i>a</i> = <i>b</i> = '+c+' : '+fp+'('+x+') ='), F(B.f(function(e){ return -c*L(e); }, 'x', (c===1?'-':'-'+c)+'\\ln x', {lab:'le numérateur'}), x+'<sup>2</sup>')),
+      R(T(x+'<sup>2</sup> &gt; 0 et '+c+' &gt; 0, donc '+fp+'('+x+') a le signe de'), B.s([['mln','−ln 𝑥'],['ln','ln 𝑥'],['x','𝑥']],'mln'), T('.'))])});
   Q.push({p:'Limites et asymptotes'});
   const L0=dvcLim(x+'→0'), Lp=dvcLim(x+'→+∞');
   Q.push({num:'2) a.', c:'Conjecturer, à l’aide du graphique, la limite de <i>f</i> en 0.',
     h:dvcLadder([R(T('Il semble que '+L0+' '+fx+' ='), B.s(DVC_LIM,'-inf'), T('.'))])});
   Q.push({num:'b.', c:'Conjecturer, à l’aide du graphique (ou de la calculatrice), la limite de <i>f</i> en +∞.',
     h:dvcLadder([R(T('Il semble que '+Lp+' '+fx+' ='), B.s(DVC_LIM,'0'), T('.'))])});
-  const AS=[['x0','𝑥 = 0'],['y0','𝑦 = 0'],['y2','𝑦 = 2']];
+  const AS=[['x0','𝑥 = 0'],['y0','𝑦 = 0'],['yc','𝑦 = '+c]];
   Q.push({num:'c.', c:'En déduire les asymptotes que la courbe représentative de <i>f</i> semble admettre.',
     h:dvcLadder([R(T('La droite d’équation'), B.s(AS,'x0'), T('semble asymptote verticale à C, et la droite d’équation'), B.s(AS,'y0'), T('semble asymptote horizontale à C en +∞.'))])});
   Q.push({p:'Variations'});
+  const LIMC=[['-inf','−∞'],['0','0'],['c',String(c)],['+inf','+∞']];
   Q.push({num:'3)', c:'Construire le tableau de variations complet de la fonction <i>f</i>.',
     h:dvcTab([[x, '0', '', '1', '', '+∞'],
       ['−'+ln, '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
       [fp+'('+x+')', '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-      ['<i>f</i>', B.s(DVC_LIM,'-inf','la limite en 0'), B.s(DVC_FL,'up','sens'), B.n(2, {lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.s(DVC_LIM,'0','la limite en +∞')]])});
+      ['<i>f</i>', B.s(LIMC,'-inf','la limite en 0'), B.s(DVC_FL,'up','sens'), B.n(c, {lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.s(LIMC,'0','la limite en +∞')]])});
   return {enonce:E, Q:Q};
 }
 const DVC_FN={ dv1:dvc1, dv2:dvc2, dv3:dvc3, dv4:dvc4, dv5:dvc5, dv6:dvc6, dv7:dvc7 };
 /* l'écran entier d'un exercice et la liste de ses cases — toujours le même pour un même kind */
-function dvcConstruire(kind){
-  const B=dvcB(), S=DVC_FN[kind](B);
+function dvcConstruire(kind, P){
+  const B=dvcB(), S=DVC_FN[kind](B, P);
   let h='';
   S.Q.forEach(function(q){
     if(q.p){ h+='<p class="sbe-partie"><b>'+q.p+'</b></p>'; return; }
@@ -43677,14 +43732,22 @@ function dvcConstruire(kind){
   return {enonce:S.enonce, html:h, cases:B.cases, Q:S.Q, dgs:B.dgs||[]};
 }
 let __dvcCache={};
-function dvcA(kind){ if(!__dvcCache[kind]) __dvcCache[kind]=dvcConstruire(kind); return __dvcCache[kind]; }
+/* les données du DOCUMENT, chacune dans sa famille : la reprise d'une séance d'avant le tirage (sa question ne range que {ex}) */
+const DVC_DOC={ dv1:{K:3,u0:2}, dv2:{a:2}, dv3:{m:1}, dv4:{w:3,np:5}, dv5:{pv:0.4,a:0.08,b:0.28,n:100,p:0.2}, dv6:{a:1,b:2}, dv7:{c:2} };
+function dvcParams(kind){ const q=test && Array.isArray(test.questions) ? test.questions[test.idx] : null; return (q && q.ex===kind && q.p) || DVC_DOC[kind]; }
+function dvcA(kind, P){
+  P=P||dvcParams(kind);
+  const cle=kind+JSON.stringify(P);
+  if(!__dvcCache[cle]) __dvcCache[cle]=dvcConstruire(kind, P);
+  return __dvcCache[cle];
+}
 /* ---- le cycle de vie ---- */
 async function startDVC(kind){
   if(!currentEleve){ accueil(); return; }
   recoveryRowId=null; recoveryClosed=false;
   cfg=await loadConfig();
   currentTestId=DVC_ID[kind]; test.kind=kind;
-  test.questions=[{ex:kind}];   /* un exercice du document par séance — le devoir lui-même */
+  test.questions=[{ex:kind, p:dvcTirer(kind)}];   /* un exercice du document par séance, sur de nouvelles données (dvcTirer) */
   test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
   test.maxScore=test.questions.length;
   show('dvc'); renderDVC();
@@ -60953,10 +61016,10 @@ try{
 const QIA_SUGG={
   dv1:["Faire un rappel de cours pour cet exercice.","Comment calculer u₁ à partir de u₀ ?","Comment rédiger l’hérédité de la récurrence ?","Comment montrer que (vₙ) est géométrique ?","Quelle est la formule de 1 + q + … + qⁿ ?"],
   dv2:["Faire un rappel de cours pour cet exercice.","Comment conjecturer une limite sur la courbe ?","Comment dériver un quotient ?","Comment appliquer le théorème des valeurs intermédiaires ?","Comment trouver un point d’inflexion ?"],
-  dv3:["Faire un rappel de cours pour cet exercice.","Comment dériver e^(−x²/2) ?","Qu’est-ce qu’une fonction impaire ?","Comment démontrer un encadrement par récurrence avec une fonction croissante ?","Comment trouver la limite ℓ de la suite ?"],
-  dv4:["Faire un rappel de cours pour cet exercice.","Comment remplir l’arbre avec un tirage avec remise ?","Pourquoi X suit-elle une loi binomiale ?","Comment résoudre 0,58ⁿ ≤ 0,01 avec ln ?","Comment calculer l’espérance de Yₖ ?"],
-  dv5:["Faire un rappel de cours pour cet exercice.","Comment calculer P(G) avec l’arbre ?","Comment calculer P_G(V) ?","Comment calculer P(X = 20) à la calculatrice ?","Comment trouver le plus grand a tel que P(X ≤ a) ≤ 0,025 ?"],
-  dv6:["Faire un rappel de cours pour cet exercice.","Comment résoudre ln x = −1 ?","Comment faire le tableau de signes d’un produit ?","Comment dériver (1 + ln x)(2 − ln x) ?","Pourquoi poser X = ln x ?"],
+  dv3:["Faire un rappel de cours pour cet exercice.","Comment dériver une exponentielle e^(u(x)) ?","Qu’est-ce qu’une fonction impaire ?","Comment démontrer un encadrement par récurrence avec une fonction croissante ?","Comment trouver la limite ℓ de la suite ?"],
+  dv4:["Faire un rappel de cours pour cet exercice.","Comment remplir l’arbre avec un tirage avec remise ?","Pourquoi X suit-elle une loi binomiale ?","Comment résoudre qⁿ ≤ 0,01 avec ln ?","Comment calculer l’espérance de Yₖ ?"],
+  dv5:["Faire un rappel de cours pour cet exercice.","Comment calculer P(G) avec l’arbre ?","Comment calculer P_G(V) ?","Comment calculer P(X = k) à la calculatrice ?","Comment trouver le plus grand a tel que P(X ≤ a) ≤ 0,025 ?"],
+  dv6:["Faire un rappel de cours pour cet exercice.","Comment résoudre ln x = −a ?","Comment faire le tableau de signes d’un produit ?","Comment dériver un produit avec ln x ?","Pourquoi poser X = ln x ?"],
   dv7:["Faire un rappel de cours pour cet exercice.","Comment lire f′(1) sur le graphique ?","Comment dériver (a + b ln x)/x ?","Comment trouver a et b ?","Quelle est la limite de ln x / x en +∞ ?"],
   cvt:["Pourquoi la courbe d'une fonction convexe est-elle au-dessus de ses tangentes ?","Comment trouver le signe de f\u2009\u2033 sur un intervalle ?","Comment \u00e9crire l'\u00e9quation d'une tangente ?","Comment passer de \u00ab au-dessus de la tangente \u00bb \u00e0 une in\u00e9galit\u00e9 ?"],
   afd:["Comment reconna\u00eetre la courbe de f\u2009\u2032 en regardant celle de f ?","Comment lire la convexit\u00e9 de f sur la courbe de f\u2009\u2033 ?","Pourquoi f\u2009\u2033 s'annule-t-elle au sommet de la courbe de f\u2009\u2032 ?","Une parabole est-elle toujours une d\u00e9riv\u00e9e seconde ?"],
