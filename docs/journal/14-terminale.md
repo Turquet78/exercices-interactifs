@@ -3725,3 +3725,47 @@ du document (parité, limites) : elles sont posées en étapes avant le tableau.
 Essayé dans Chromium : sur chacun des sept, la copie faite des corrections de
 la page est parfaite (46, 45, 44, 45, 36, 51, 28 cases) ; une copie fausse est
 corrigée en vert, aucune erreur de page.
+
+### Puis les limites sont devenues des conjectures, et le devoir est monté en tête des devoirs à la maison (v662 — la v661 venait d’être prise par la fin du décor de Noël)
+
+Demande de Turquet (décembre 2026) : « pour les limites de fonction, ce ne sont
+que des conjectures, donc supprimer les justifications de limites ; changer
+l'énoncé si on demande de justifier une limite en demandant une conjecture ».
+Aux 10.2, 10.3, 10.6 et 10.7, chaque limite de fonction se lit « il semble
+que lim f(x) = … » sur une liste, sans étape (ni « en divisant par eˣ », ni
+produit, ni croissances comparées). Le 10.6 demandait « Calculer les limites » :
+il demande de les conjecturer, sur la courbe de f tracée dans la question ; le
+10.7 « Déterminer » : de même, sur son graphique ; le 10.3 gagne la courbe de f
+dans son énoncé. Les asymptotes « semblent » ; le TVI du 10.2 reprend les
+limites conjecturées. Les limites de SUITES (10.1, 10.3) restent démontrées.
+
+« Mettre le devoir à la maison des vacances aussi dans les devoirs à la maison,
+au-dessus de la liste » : la page des devoirs à la maison (et elle seule, pas
+les fiches) commence par une carte « Devoir de vacances 2026-2027 »
+(`dmVacancesHTML`), écrite par la page et non par la base : les sept exercices
+du thème 10, chacun ouvert comme depuis le menu (`openTest`, hors devoir), avec
+la meilleure note de l'élève sur l'exercice. Rien n'entre au carnet du
+professeur : pour cela, il faudrait un vrai devoir créé dans l'espace professeur.
+
+Puis (même jour) « pour les dérivées de fonction, prendre modèle sur le 4.1.1 et le
+4.1.4 » : les cinq dérivées du devoir (10.2 : f′ et f″, 10.3, 10.6, 10.7) sont posées
+comme au {derivee-exp} (produit) et au {derivee-exp-quotient} (quotient) —
+`dvcDerivee` : « On pose » u, v, u′, v′ (un produit dans l'ordre qu'on veut), la
+formule, la ligne « (□)×(□) ± (□)×(□) » (sur v², une case, pour un quotient),
+juste si elle VAUT f′, sinon chaque paire contre ses deux facteurs ; puis les
+lignes de réduction de l'exercice. Essayé dans Chromium : copie juste, u et v
+échangés, un facteur faux (seul rougit).
+
+Et « pour la formule de 1re sur les sommes de puissances, proposer un numérateur
+et un dénominateur dans la réponse » : au 10.1, 4) a., 1 + q + … + qⁿ s'écrit
+dans une fraction à deux cases, jugée par son quotient (`fq`) —
+(qⁿ⁺¹ − 1)/(q − 1) vaut (1 − qⁿ⁺¹)/(1 − q) ; une case fausse rougit seule.
+
+Et « présenter les récurrences de la forme … ⩽ u ⩽ u ⩽ … comme dans le 5.2.5 » :
+la seule du devoir (10.3, 0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ 1) prend la grille du
+{suite-variation-recurrence} — initialisation et hérédité aux rangs écrits en
+indice (`B.i`, une case de texte jugée sur ses écritures admises), valeurs sous
+les termes, puis la démonstration : les deux termes choisis, f appliquée aux
+quatre, « car f est croissante sur [0 ; 1] », la chaîne à cinq termes
+0 ⩽ uₙ₊₂ ⩽ uₙ₊₁ ⩽ e^(−1/2) ⩽ 1. La récurrence uₙ ⩽ n + 3 du 10.1 n'a pas cette
+forme : elle garde ses étapes.
