@@ -3126,3 +3126,15 @@ question ? » — sauf si l'élève a déjà nommé sa demande. Une photo dépos
 cours de route s'analyse aussitôt, en texte (2.3), sans ODT ni PDF. Section
 « Ton premier message, et la suite » en tête de la Partie 2, sans numéro pour
 ne pas décaler les renvois 2.3, 2.4 b, 2.5.
+
+**Puis l'IA est devenue un PROFESSEUR PARTICULIER (décembre 2026).** Demande de
+Turquet : qu'elle sache demander « Peux-tu me préciser ce que tu ne comprends
+pas ? », analyse AVEC l'élève sa ou ses difficultés, puis propose une aide
+détaillée selon la difficulté. Section « Comprendre la difficulté de l'élève »
+(Partie 2, sans numéro) : la question, l'origine cherchée par petites questions
+du plus en amont (énoncé, cours, méthode, calcul, rédaction, résultat d'avant),
+la difficulté reformulée et confirmée, une aide propre à chaque origine (exemples
+à d'autres valeurs, calcul d'entraînement plus simple, plan de justification),
+la compréhension vérifiée, le retour à la question. La règle 6 de 2.3 tient :
+jamais la réponse du devoir. 2.5 y renvoie avant la méthode, et quand l'élève
+bloque deux fois.
