@@ -3726,7 +3726,7 @@ Essayé dans Chromium : sur chacun des sept, la copie faite des corrections de
 la page est parfaite (46, 45, 44, 45, 36, 51, 28 cases) ; une copie fausse est
 corrigée en vert, aucune erreur de page.
 
-### Puis les limites sont devenues des conjectures, et le devoir est monté en tête des devoirs à la maison (v661)
+### Puis les limites sont devenues des conjectures, et le devoir est monté en tête des devoirs à la maison (v662 — la v661 venait d’être prise par la fin du décor de Noël)
 
 Demande de Turquet (décembre 2026) : « pour les limites de fonction, ce ne sont
 que des conjectures, donc supprimer les justifications de limites ; changer
