@@ -1215,6 +1215,12 @@
   @media(max-width:600px){ #scr-sbe .sa2-ladder .sa2-t{white-space:normal} }
   /* 10. le devoir de vacances (écran 'dvc') */
   .dl-vac{margin-bottom:14px}
+  /* la carte du devoir de vacances : l'allure d'un devoir (.dl-card, .dl-ex), sous ses propres classes —
+     les contrôles des devoirs comptent les .dl-ex de la page, et cette carte n'est pas un devoir de la base */
+  .dl-vac-card{background:linear-gradient(180deg,#EEF2FE,#fff);border:2px solid var(--blue);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+  .dl-vac-exos{display:flex;flex-direction:column;gap:8px}
+  .dl-vac-ex{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+  .dl-vac-nom{font-weight:700;font-size:.92rem}
   #scr-dvc .dvc-der .dexp-row,#scr-dvc .dvc-der .dexp-steprow{font-size:1.25rem}
   #scr-dvc .dvc-der .dexp-formula{font-size:1.1rem;text-align:left}
   .dl-vac-card{cursor:default}
@@ -12564,13 +12570,13 @@ function dmVacancesHTML(){
   const best=function(id){ let b=null; (mesResultats||[]).forEach(function(r){ if(testIdOf(r)!==id || isPaused(r)) return; const p=Math.max(0,Math.min(100,r.percent||0)); if(b===null || p>b) b=p; }); return b; };
   const lignes=t.ids.filter(function(id){ return TESTS[id]; }).map(function(id){
     const b=best(id), nom=String(TESTS[id].name||id).replace(/^Devoir de vacances\s*\u2014\s*/,'');
-    return '<button type="button" class="dl-ex dl-vac-ex" onclick="openTest(\''+escJS(id)+'\')"><span class="dl-ex-name">'+esc(testNum(id)+' · '+nom)+'</span>'
+    return '<button type="button" class="dl-vac-ex" onclick="openTest(\''+escJS(id)+'\')"><span class="dl-vac-nom">'+esc(testNum(id)+' · '+nom)+'</span>'
       +(b===null ? '<span class="dm-note none">— / 10</span>' : '<span class="dm-note">'+fmtNote(b/10)+' / 10</span>')+'</button>';
   }).join('');
-  return '<div class="dl-list dl-vac"><div class="dl-card last dl-vac-card">'
+  return '<div class="dl-vac"><div class="dl-vac-card">'
     +'<div class="dl-head"><span class="dm-badge">\ud83c\udfd6\ufe0f Devoir de vacances 2026-2027</span><span class="dl-prog">7 exercices</span></div>'
     +'<div class="dl-title">Le devoir des vacances, exercice par exercice, en étapes à cases</div>'
-    +'<div class="dl-exos">'+lignes+'</div>'
+    +'<div class="dl-vac-exos">'+lignes+'</div>'
     +'<div class="dl-go">Clique un exercice pour le commencer</div></div></div>';
 }
 async function ouvrirDevoirDetail(devoirId){
