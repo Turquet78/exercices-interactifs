@@ -10724,6 +10724,7 @@ function remettreSaisies(draft){
   if(test.kind==='apt' || test.kind==='apv' || test.kind==='apl'){ aptPreparer(test.questions[test.idx]); document.querySelectorAll('#scr-apt .apf-in, #scr-apt input.sa2-in').forEach(sa2Ajuster); }   /* le 6.1.5, de même */
   if(test.kind==='aps'){ document.querySelectorAll('#scr-aps .apf-in').forEach(sa2Ajuster); aptTraits('apq'); aptTraits('apr'); }   /* le 6.2.1, de même */
   if(test.kind==='sbe') sbeAjusterTout();   /* le 5.7.1 : les cases reprennent la largeur de leur saisie (l'escalier, lui, est dans la question) */
+  if(dvcKind(test.kind)) dvcAjusterTout();   /* le devoir de vacances : les cases de rang, de même */
   if(test.kind==='vae') vaeRestaurer();   /* le 6.3.1 : les phrases choisies, les cases à leur largeur */
   if(test.kind==='lbi') lbiRestaurer();   /* le 6.4.1 : les cases en mots reprennent leur largeur */
   if(test.kind==='lbt') lbtRestaurer();   /* le 6.4.3 : de même, et les traits de l'arbre */
@@ -43021,6 +43022,11 @@ function dvcB(){
     const c=nouv({t:'f', fn:fn, vars:vars, cor:cor, maj:o.maj||'', vide1:!!o.vide1, dg:o.dg, role:o.role, fq:o.fq, fqr:o.fqr});
     return '<math-field class="dexp-mf sa-mf '+(o.w?'sa-mf-w':'sa-mf-sm')+' dvc-mf" id="'+c.id+'" aria-label="'+esc(o.lab||'ton expression')+'"'+(c.vide1?' data-facultatif="1"':'')+'></math-field>';
   };
+  /* une case de RANG en indice (0, n, n+1…), comme au {suite-variation-recurrence} */
+  B.i=function(goods, plus, lab){
+    const c=nouv({t:'r', goods:goods});
+    return '<span class="svr-uw"><i>u</i><span class="svr-sub"><input class="sa2-in sa2-mot" id="'+c.id+'" type="text" autocomplete="off" aria-label="'+esc(lab||'le rang')+'" oninput="sa2Ajuster(this)">'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
+  };
   B.s=function(opts, good, lab){
     const c=nouv({t:'s', good:good, opts:opts});
     return '<select class="tvi-sel svr-sel dvc-sel" id="'+c.id+'" aria-label="'+esc(lab||'à choisir')+'"><option value="">…</option>'
@@ -43088,6 +43094,7 @@ function dvcVerdicts(A, live){
   A.cases.forEach(function(c){
     const r=lu[c.id];
     if(c.t==='s'){ V[c.id]=r!=='' && (Array.isArray(c.good) ? c.good.indexOf(r)>=0 : r===c.good); return; }
+    if(c.t==='r'){ const t=r.replace(/\s+/g,'').replace(/[−–]/g,'-').toLowerCase(); V[c.id]=c.goods.indexOf(t)>=0; return; }
     if(r===''){ V[c.id]=(!live && c.vide1 && (c.t==='n' ? c.v===1 : true)); return; }
     if(c.t==='f'){ V[c.id]=dvcExprOk(r, c); return; }
     if(c.vide1 && c.v===1 && /^[+]$/.test(r)){ V[c.id]=true; return; }
@@ -43173,6 +43180,7 @@ function dvcVerdicts(A, live){
 function dvcCorTex(c){
   if(c.cor) return c.cor;
   if(c.t==='n') return mlTexN(numFmt(Math.round(c.v*1e6)/1e6));
+  if(c.t==='r') return c.goods[0];
   return '';
 }
 function dvcClair(tex){
@@ -43381,16 +43389,40 @@ function dvc3(B){
   Q.push({p:'Une suite définie par <i>f</i>'});
   Q.push({num:'3)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = 1 et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
     h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>(1) ='), B.n(rac, {tol:0.005, cor:'e^{-\\frac{1}{2}}\\approx0{,}61', lab:'u1'}))])});
+  /* LA RÉCURRENCE PRÉSENTÉE COMME AU {suite-variation-recurrence} (demande de
+     Turquet, décembre 2026) : la grille où tous les « ⩽ » tombent les uns sous
+     les autres — rangs en indice, valeurs dessous, f appliquée aux quatre
+     termes, l'élargissement à cinq. */
+  const cel=function(r,c,html,cls,aBout){ return '<span class="svr-cel'+(cls?' '+cls:'')+'" style="grid-area:'+r+' / '+c+(aBout?' / auto / -1':'')+'">'+html+'</span>'; };
+  const leC=function(r,c){ return cel(r,c,'⩽','svr-le'); };
+  const chaine=function(r,tA,tB){ return cel(r,2,'<span class="svr-fix">0</span>')+leC(r,3)+cel(r,4,tA)+leC(r,5)+cel(r,6,tB)+leC(r,7)+cel(r,8,'<span class="svr-fix">1</span>'); };
+  const TU=[['0','0'],['un','uₙ'],['un1','uₙ₊₁'],['un2','uₙ₊₂'],['1','1'],['e','e^(−1/2)']];
+  const egv=function(h){ return '<span class="sa2-t svr-eg">=</span>'+h; };
+  const rec='<div class="svr-scroll"><div class="svr-grille svr-grec">'
+    +cel(1,1,'<b>Initialisation</b>'+T('— vrai pour '+n+' =')+B.n(0, {lab:'le rang de départ'})+T(' :'),'svr-lib')
+    +chaine(1, B.i(['0'],true,'le rang'), B.i(['0'],false,'le rang'))
+    +cel(2,1,T('donc :'),'svr-lib')
+    +chaine(2, B.i(['1'],false,'le rang'), B.i(['0'],false,'le rang'))
+    +cel(2,9,T('c’est')+B.s(DVC_VF,'vrai'),'svr-suite',true)
+    +cel(3,4,egv(B.n(rac, {tol:0.005, cor:'e^{-\\frac{1}{2}}\\approx0{,}61', lab:'u1'})),'svr-val')+cel(3,6,egv(B.n(1, {lab:'u0'})),'svr-val')
+    +cel(4,1,'<b>Hérédité</b>'+T('— on <b>suppose</b> que c’est vrai pour '+n+' :'),'svr-lib svr-bloc')
+    +chaine(4, B.i(['n'],true,'le rang'), B.i(['n'],false,'le rang')).replace(/class="svr-cel/g,'class="svr-cel svr-bloc')
+    +cel(5,1,T('On <b>montre</b> que c’est vrai pour '+n+' + 1 :'),'svr-lib')
+    +chaine(5, B.i(['n+1'],true,'le rang'), B.i(['n+1'],false,'le rang'))
+    +cel(6,1,T('donc :'),'svr-lib')
+    +chaine(6, B.i(['n+2'],false,'le rang'), B.i(['n+1'],false,'le rang'))
+    +'</div></div>';
+  const demo='<div class="svr-demo"><div class="sa2-row svr-etape"><b>Démonstration</b></div><div class="svr-scroll"><div class="svr-grille svr-gdemo">'
+    +cel(1,1,'<span class="svr-fix">0</span>')+leC(1,2)+cel(1,3,B.s(TU,'un1','le terme'))+leC(1,4)+cel(1,5,B.s(TU,'un','le terme'))+leC(1,6)+cel(1,7,'<span class="svr-fix">1</span>')
+    +['0','un1','un','1'].map(function(g,i){ return (i?leC(2,2*i):'')+cel(2,2*i+1,'<span class="svr-fapp"><i>f</i> ('+B.s(TU,g,'le terme')+')</span>'); }).join('')
+    +cel(2,8,'<span class="svr-morceau">'+T('car <i>f</i> est')+B.s([['cro','croissante'],['dec','décroissante']],'cro')+'</span>'
+      +'<span class="svr-morceau">'+T('sur [&nbsp;')+B.n(0, {lab:'la borne de gauche'})+T('&nbsp;;&nbsp;')+B.n(1, {lab:'la borne de droite'})+T('&nbsp;]')+'</span>','svr-just',true)
+    +['0','un2','un1','e','1'].map(function(g,i){ return (i?leC(3,2*i):'')+cel(3,2*i+1,B.s(TU,g,'le terme')); }).join('')
+    +'</div></div></div>';
   Q.push({num:'b.', c:'Montrer que pour tout '+n+' ∈ ℕ on a 0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1.',
-    h:dvcLadder([
-      dvcEtape('<b>Initialisation</b> — pour '+n+' = 0 :'),
-      R(T(u(0)+' ='), B.n(1), T('et '+u(1)+' ≈'), B.n(rac, {tol:0.005, cor:'0{,}61'}), T(', donc 0 ⩽ '+u(1)+' ⩽ '+u(0)+' ⩽ 1 est'), B.s(DVC_VF,'vrai'), T('.')),
-      dvcEtape('<b>Hérédité</b> — on <b>suppose</b> que 0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1, et on <b>montre</b> que 0 ⩽ '+u(n2)+' ⩽ '+u(n1)+' ⩽ 1.'),
-      R(T('La fonction <i>f</i> est'), B.s(DVC_SENS,'cro'), T('sur [0 ; 1] (question 1) : elle'), B.s([['cons','conserve'],['inv','inverse']],'cons'), T('l’ordre :')),
-      R(T('<i>f</i>(0) ⩽ <i>f</i>('+u(n1)+') ⩽ <i>f</i>('+u(n)+') ⩽ <i>f</i>(1), c’est-à-dire'), B.n(0, {lab:'f(0)'}), T('⩽ '+u(n2)+' ⩽ '+u(n1)+' ⩽'), B.n(rac, {cor:'e^{-\\frac{1}{2}}', lab:'f(1), valeur exacte'})),
-      R(T('et comme e<sup>−1/2</sup> ⩽ 1 : 0 ⩽ '+u(n2)+' ⩽ '+u(n1)+' ⩽ 1.'))])
-      +'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire, donc pour tout '+n+' ∈ ℕ, 0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1.</div></div>',
-    aide:'Attention à l’ordre : '+u(1)+' ≈ 0,61 est plus petit que '+u(0)+' = 1.'});
+    h:rec+demo
+      +'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire — donc, pour tout '+n+' ∈ ℕ,&nbsp; <span class="svr-nowrap">0 ⩽ '+u(n1)+' ⩽ '+u(n)+' ⩽ 1.</span></div></div>',
+    aide:'Dans les petites cases d’indice, écris le rang : 0, <i>n</i>, <i>n</i>+1… Dans les listes, choisis le terme : <i>f</i>(0) = 0 et <i>f</i>(1) = e<sup>−1/2</sup> ⩽ 1. Attention à l’ordre : '+u(1)+' ≈ 0,61 est plus petit que '+u(0)+' = 1.'});
   Q.push({num:'c.', c:'En déduire le sens de variation de la suite ('+u(n)+').',
     h:dvcLadder([R(T('Pour tout '+n+', '+u(n1)), B.s(DVC_IN,'le'), T(u(n)+' : la suite ('+u(n)+') est'), B.s(DVC_SENS,'dec'), T('.'))])});
   Q.push({num:'d.', c:'Justifier que ('+u(n)+') est convergente et déterminer sa limite ℓ.',
@@ -43671,9 +43703,11 @@ function renderDVC(){
   $('dvcActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkDVC()">Vérifier</button>';
   $('dvcPrompt').innerHTML=A.enonce;
   $('dvcCorps').innerHTML=A.html;
-  $('dvcCorps').querySelectorAll('select, math-field').forEach(dvcBrancher);
+  $('dvcCorps').querySelectorAll('select, math-field, input').forEach(dvcBrancher);
   if(window.mlDexp) window.mlDexp.upgrade($('dvcCorps'));
+  dvcAjusterTout(); setTimeout(dvcAjusterTout, 0);
 }
+function dvcAjusterTout(){ document.querySelectorAll('#scr-dvc .sa2-in').forEach(sa2Ajuster); }
 function dvcJugerTout(live){
   const A=dvcA(test.kind), J=dvcVerdicts(A, live);
   let allOk=true, anyFilled=false;
@@ -43720,6 +43754,7 @@ function checkDVC(live){
       const el=$(c.id); if(!el) return;
       const ok=J.V[c.id]===true;
       if(c.t==='s'){ corrCase(c.id, dvcBonneOption(c), ok); return; }
+      if(c.t==='r'){ corrCase(c.id, c.goods[0], ok); sa2Ajuster(el); return; }
       const tex=dvcCorTex(c); apcCorrCase(c.id, tex, dvcClair(tex), ok); el.readOnly=true;
     });
   }

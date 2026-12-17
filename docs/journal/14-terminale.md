@@ -3760,3 +3760,12 @@ Et « pour la formule de 1re sur les sommes de puissances, proposer un numérate
 et un dénominateur dans la réponse » : au 10.1, 4) a., 1 + q + … + qⁿ s'écrit
 dans une fraction à deux cases, jugée par son quotient (`fq`) —
 (qⁿ⁺¹ − 1)/(q − 1) vaut (1 − qⁿ⁺¹)/(1 − q) ; une case fausse rougit seule.
+
+Et « présenter les récurrences de la forme … ⩽ u ⩽ u ⩽ … comme dans le 5.2.5 » :
+la seule du devoir (10.3, 0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ 1) prend la grille du
+{suite-variation-recurrence} — initialisation et hérédité aux rangs écrits en
+indice (`B.i`, une case de texte jugée sur ses écritures admises), valeurs sous
+les termes, puis la démonstration : les deux termes choisis, f appliquée aux
+quatre, « car f est croissante sur [0 ; 1] », la chaîne à cinq termes
+0 ⩽ uₙ₊₂ ⩽ uₙ₊₁ ⩽ e^(−1/2) ⩽ 1. La récurrence uₙ ⩽ n + 3 du 10.1 n'a pas cette
+forme : elle garde ses étapes.
