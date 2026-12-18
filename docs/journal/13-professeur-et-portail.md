@@ -195,3 +195,19 @@ une image seule doit rester droite) ; un HEIC ne se décode pas dans le
 navigateur et reste refusé au-delà de 20 Mo, avec un conseil propre aux
 photos. Éprouvé par deux sabotages (le PNG retiré de `GO_TYPES`, l'écouteur
 désarmé) : chacun rougit son contrôle.
+
+**Puis « Grand oral : comment trouver un sujet » (Terminale, décembre 2026,
+v664).** Demande de Turquet : un bouton qui donne aux élèves le texte à coller
+dans une IA pour trouver une problématique et un ou deux exercices de niveau
+Terminale (exponentielle, ln, tangente, convexité, suites, limites, TVI,
+arbres, loi binomiale, droites et longueurs dans l'espace). La carte de
+l'accueil (`#goSujetCarte`, classe `choice gosujet` — pas `grandoral`, que le
+banc 7 ter clique pour ouvrir le dépôt) déplie un encadré (`#goSujetBoite`,
+`#go-sujet`) : « J'aime bien » se complète dans une case et remplace les
+pointillés du texte (`goSujetTexte()`), « 📋 Copier le texte » copie par
+`navigator.clipboard`, à défaut par sélection et `execCommand('copy')`, et le
+dit. Le texte de Turquet est passé à la première personne (« Rappelle-moi… »,
+« Propose-moi… ») : c'est l'élève qui parle à l'IA. Aucune table, aucun envoi :
+le rappel de la messagerie pédagogique est dans le texte ET sous le bouton.
+Banc navigateur, 7 ter : la carte déplie le texte, « J'aime bien » remplace
+les pointillés, « Copier » répond.
