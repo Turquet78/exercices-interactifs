@@ -24806,6 +24806,26 @@ if(require.main === module) (async () => {
       });
       verifier('sans la migration 013 (bucket absent), l\'élève lit « pas encore ouvert », jamais une erreur technique',
         /pas encore ouvert/.test(ferme) && !/Bucket/.test(ferme), '« ' + ferme + ' »');
+      /* « Grand oral : comment trouver un sujet » (#go-sujet) : la carte de
+         l'accueil déplie le texte à copier dans une IA ; « J'aime bien »
+         remplace les pointillés ; « Copier » copie et le dit. */
+      await p.evaluate(() => ouvrirEspace());
+      await p.waitForTimeout(300);
+      await p.click('#goSujetCarte');
+      await p.waitForTimeout(200);
+      const avant = await p.evaluate(() => ({ vis: !document.getElementById('goSujetBoite').hidden,
+        h: document.getElementById('goSujetBoite').getBoundingClientRect().height,
+        t: document.getElementById('goSujetTexte').value }));
+      verifier('la carte « Grand oral : comment trouver un sujet » déplie le texte à copier, pointillés compris',
+        avant.vis && avant.h > 100 && /J'aime bien \.{10,}/.test(avant.t) && /loi binomiale/.test(avant.t) && /messagerie pédagogique/.test(avant.t),
+        JSON.stringify(avant).slice(0, 160));
+      await p.fill('#goSujetAime', 'le basket');
+      await p.click('#goSujetCarte ~ #goSujetBoite button.btn-primary');
+      await p.waitForTimeout(300);
+      const apres = await p.evaluate(() => ({ t: document.getElementById('goSujetTexte').value,
+        m: document.getElementById('goSujetCopie').textContent }));
+      verifier('« J\'aime bien » remplace les pointillés, et « Copier le texte » répond',
+        /^J'aime bien le basket\. Donne-moi une problématique/.test(apres.t) && apres.m.length > 0, JSON.stringify(apres).slice(0, 160));
       verifier('le Grand oral ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
     }
