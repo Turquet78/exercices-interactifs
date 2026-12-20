@@ -3192,7 +3192,7 @@ côté, sans quitter le site. Piège de banc : sur `file://`, Chromium ignore
 téléchargement, l'onglet de gemini.google.com et l'élève resté sur l'accueil.
 
 **Puis l'IA s'ouvre avec un premier message : le menu (Terminale, décembre
-2026, v668).** Turquet, devant ChatGPT ouvert et vide : « il faudrait que l'IA
+2026, v669).** Turquet, devant ChatGPT ouvert et vide : « il faudrait que l'IA
 affiche : dépose un énoncé, demande de l'aide sur une question de l'énoncé,
 dépose ta réponse pour que je te donne un avis ». La consigne ne passe pas par
 l'adresse ; un message court, si : `IA_MESSAGE` part dans `?q=` (ChatGPT,
