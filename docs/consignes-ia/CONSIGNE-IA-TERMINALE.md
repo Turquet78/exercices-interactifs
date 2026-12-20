@@ -34,6 +34,7 @@
 **À savoir :**
 
 - Pour fabriquer des fichiers ODT et PDF, l’IA doit pouvoir **exécuter du code** ou **créer des fichiers** (ChatGPT avec l’analyse de données, Claude avec la création de fichiers…). Si la tienne ne le peut pas, elle te donnera la relecture en texte, avec 🔴 et 🟠 à la place des couleurs.
+- Si ton IA a un **mode « Étudier » ou « Apprentissage »** (ChatGPT : « Étudier », Gemini : « Guided Learning », Claude : « Learning »), tu peux l’activer en plus de ce fichier : elle te guidera par des questions. Ce fichier reste la règle : il contient les méthodes de ton professeur.
 - **Une IA peut se tromper.** Si une remarque te paraît fausse, vérifie avec ton cours, la fiche de synthèse ou les exercices du site, et demande à ton professeur en cas de doute.
 - Le travail rendu doit rester **le tien** : l’IA te montre où chercher, c’est toi qui corriges.
 
