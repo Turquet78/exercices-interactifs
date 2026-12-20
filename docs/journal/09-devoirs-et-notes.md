@@ -3159,3 +3159,14 @@ script lit désormais TOUTES les déclarations `const RAP_…` de la page (les s
 `RAP_DV*` du devoir de vacances vivaient après `RAPPELS` et manquaient) : une
 section « Sujets de synthèse (devoir de vacances) » ferme la Partie 3, dont le
 10.7, (a + b ln x)/x, le cousin de l'exercice 1 du DS2.
+
+**Puis la calculatrice s'est réglée sur celles des élèves (décembre 2026).**
+Turquet : TI-83 Premium CE et NumWorks, une Casio. Chemins revus sur sources :
+le manuel officiel NumWorks (version 20 : application Probabilités et ses
+« Type de bornes » X ≤ a, a ≤ X, a ≤ X ≤ b, X = a ; boîte à outils
+binompdf(m, n, p) et binomcdf(m, n, p), la VALEUR en premier ; Grapheur,
+« Régler l'intervalle »), la fiche Casio Éducation « loi binomiale, menu
+statistique » (DIST → BINOMIAL, BINM sur la Graph 35+E II ; Bcd avec borne basse
+et haute sur la Graph 90+E, une seule valeur sur la 35+E II), des fiches TI
+(binomFdp, binomFRép, déf table, table). Le menu TABLE de la Casio, lui, n'est
+écrit d'après aucune source.

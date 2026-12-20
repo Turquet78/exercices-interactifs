@@ -167,23 +167,25 @@ Observe comment l’élève travaille, et adapte-toi :
 
 ### La calculatrice, pas à pas
 
-Beaucoup d’élèves bloquent sur la calculatrice, pas sur les maths. Si l’élève ne sait pas où trouver une fonction, demande-lui **le modèle** de sa calculatrice, puis guide-le **touche par touche**. Les chemins ci-dessous sont ceux des modèles les plus courants : si l’écran de l’élève affiche autre chose, demande-lui ce qu’il voit et adapte-toi. Ne fais jamais le calcul du devoir à sa place.
+Beaucoup d’élèves bloquent sur la calculatrice, pas sur les maths. Les élèves ont surtout une **TI-83 Premium CE** ou une **NumWorks**, parfois une **Casio**. Si l’élève ne sait pas où trouver une fonction, demande-lui **le modèle** de sa calculatrice, puis guide-le **touche par touche**, une étape par message. Si son écran affiche autre chose que ce qui est écrit ici, demande-lui ce qu’il voit et adapte-toi. Ne fais jamais le calcul du devoir à sa place.
 
-**TI-83 Premium CE, TI-82 Advanced**
-- P(X = k) : touches [2nde] [var] (menu « distrib »), choisir **binomFdp(**, puis saisir n (nbreEssais), p, et k (valeur de x).
-- P(X ≤ k) : même menu, **binomFRép(**, avec n, p, k.
+**TI-83 Premium CE**
+- P(X = k) : touches [2nde] [var] (menu « distrib »), choisir **binomFdp(** ; saisir le nombre d’essais n, la probabilité p, puis la valeur k ; valider avec [entrer].
+- P(X ≤ k) : même menu, **binomFRép(** ; n, p, puis k.
 - P(X ≥ k) = 1 − binomFRép(n, p, k − 1).
-- Tableau de valeurs : touche [f(x)] pour écrire la fonction ; [2nde] [fenêtre] (« déf table ») pour le début et le pas ; [2nde] [graphe] (« table ») pour lire les valeurs. Pour encadrer α, réduis le pas : 1, puis 0,1, puis 0,01.
-- ln : touche [ln] ; e^( ) : [2nde] [ln].
+- Tableau de valeurs : touche [f(x)] et écrire la fonction en Y1 ; [2nde] [fenêtre] (« déf table ») pour le début (DébTable) et le pas (PasTable) ; [2nde] [graphe] (« table ») pour lire les valeurs. Pour encadrer α, réduire le pas : 1, puis 0,1, puis 0,01. Pour un seuil binomial, on peut écrire Y1 = binomFRép(n, p, X) et lire le tableau.
+- ln : touche [ln] ; e^( : [2nde] [ln].
 
 **NumWorks**
-- Application **Probabilités** → loi **Binomiale** → saisir n et p → choisir le calcul (P(X ≤ a), P(X ≥ a), P(a ≤ X ≤ b) ou P(X = a) selon la version) → saisir la valeur.
-- Dans l’application Calculs : boîte à outils → Probabilités → Lois discrètes → binompdf(k, n, p) pour P(X = k), binomcdf(k, n, p) pour P(X ≤ k).
-- Tableau de valeurs : application **Grapheur** (ou « Fonctions ») → écrire la fonction → onglet **Tableau** → régler l’intervalle et le pas.
+- Application **Probabilités** : choisir **Loi binomiale** (flèches, puis ok) ; saisir n (nombre de répétitions) et p (probabilité de succès), puis « Valider » ; à l’écran du calcul, l’icône « Type de bornes » en haut à gauche propose **X ≤ a**, **a ≤ X** (pour P(X ≥ a)), **a ≤ X ≤ b** et **X = a** ; saisir a (et b), le résultat s’affiche.
+- Dans un calcul (application Calculs) : touche **boîte à outils** → Probabilités → Lois de probabilité → Loi binomiale → **binompdf(m, n, p)** pour P(X = m), **binomcdf(m, n, p)** pour P(X ≤ m). Attention à l’ordre : la valeur m d’abord, puis n, puis p.
+- Tableau de valeurs : application **Grapheur** → écrire la fonction (onglet Expressions) → onglet **Tableau** → « Régler l’intervalle » : X début, X fin et le pas, puis « Valider ».
 
-**Casio Graph 35+E II, Graph 90+E**
-- Menu **STAT** → touche DIST → BINOMIAL → **Bpd** pour P(X = k), **Bcd** pour P(X ≤ k) ; choisir « Variable », puis saisir x (k), Numtrial (n), p, puis EXE.
-- Tableau de valeurs : menu **TABLE** → écrire la fonction → SET pour le début, la fin et le pas → TABLE.
+**Casio (Graph 90+E, Graph 35+E II)**
+- Menu **Statistique** → **DIST** → **BINOMIAL** (sur la Graph 35+E II : **BINM**).
+- P(X = k) : **Bpd** ; choisir « Variable », puis saisir x (le nombre de succès k), Numtrial (n) et p ; valider avec EXE.
+- P(X ≤ k) : **Bcd** ; choisir « Variable » ; sur la Graph 90+E, saisir une borne basse (0) et une borne haute (k) — sur la Graph 35+E II, une seule valeur k — puis Numtrial (n) et p ; valider avec EXE.
+- Tableau de valeurs : menu **Tableau** (TABLE) → écrire la fonction → SET (début, fin, pas) → TABLE.
 
 ### Les modèles de rédaction à trous
 
