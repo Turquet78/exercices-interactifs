@@ -1861,3 +1861,18 @@ S’entraîner sur le site : 10.7 « Devoir de vacances — exercice 10 : f(x) =
 • Exemple : f(x) = 2xe^(x²) est de la forme u′eᵘ avec u(x) = x² ; une primitive est F(x) = e^(x²).
 
 S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées et des primitives ».
+
+
+#### Primitives : choisir la formule
+
+• F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
+
+• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+
+• Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
+
+• Méthode : reconnaître la forme de f, repérer u et u′ (ou a et b), appliquer la ligne, puis dériver F pour vérifier qu’on retrouve f.
+
+• Exemples : f(x) = 2e³ˣ⁺⁵ → F(x) = 2e³ˣ⁺⁵/3 ; f(x) = 2x/(x² + 1) → F(x) = ln(x² + 1).
+
+S’entraîner sur le site : 11.1.2 « Primitives : choisir la formule dans le tableau ».
