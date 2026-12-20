@@ -1,6 +1,6 @@
 # Terminale — primitives et intégrales (thème 11)
 
-## {primitive-formules} (11.1.1, v665) : choisir la ligne du tableau, puis écrire F
+## {primitive-formules} (11.1.1, v666) : choisir la ligne du tableau, puis écrire F
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 2 » : « en
 terminale dans le thème primitive et intégrale, mettre l'exercice basé sur le
