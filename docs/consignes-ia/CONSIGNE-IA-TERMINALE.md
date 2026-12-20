@@ -1850,11 +1850,11 @@ S’entraîner sur le site : 10.7 « Devoir de vacances — exercice 10 : f(x) =
 
 #### Dérivées et primitives
 
-• Les dérivées de référence : (eˣ)′ = eˣ ; (ln x)′ = 1/x ; (x²/2)′ = x ; (−1/x)′ = 1/x² ; (2√x)′ = 1/√x.
+• Les dérivées de référence : (eˣ)′ = eˣ ; (ln x)′ = 1/x ; (x²/2)′ = x ; (−1/x)′ = 1/x² ; (2√x̅)′ = 1/√x̅.
 
-• Avec une fonction u, le facteur u′ apparaît toujours : (eᵘ)′ = u′eᵘ ; (ln u)′ = u′/u ; (u²/2)′ = u′u ; (−1/u)′ = u′/u² ; (2√u)′ = u′/√u.
+• Avec une fonction u, le facteur u′ apparaît toujours : (eᵘ)′ = u′eᵘ ; (ln u)′ = u′/u ; (u²/2)′ = u′u ; (−1/u)′ = u′/u² ; (2√u̅)′ = u′/√u̅.
 
-• Primitive : F est une primitive de f sur I quand F′ = f. Le tableau des dérivées se lit donc à l’envers : u′eᵘ a pour primitive eᵘ ; u′/u a pour primitive ln u (u > 0) ; u′u a pour primitive u²/2 ; u′/u² a pour primitive −1/u ; u′/√u a pour primitive 2√u (u > 0).
+• Primitive : F est une primitive de f sur I quand F′ = f. Le tableau des dérivées se lit donc à l’envers : u′eᵘ a pour primitive eᵘ ; u′/u a pour primitive ln u (u > 0) ; u′u a pour primitive u²/2 ; u′/u² a pour primitive −1/u ; u′/√u̅ a pour primitive 2√u̅ (u > 0).
 
 • Pour vérifier une primitive, on la dérive : on doit retrouver f.
 
