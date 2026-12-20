@@ -199,6 +199,9 @@
   .ia-consignes-boite{margin-top:10px;background:#fff;border:1.5px solid #d8e0fb;border-radius:12px;padding:12px 14px}
   .ia-consignes-boite p{margin:0 0 8px}
   .ia-consignes-liens{display:flex;flex-wrap:wrap;gap:8px}
+  .ia-choix-titre{margin:0 0 6px!important}
+  .ia-choix .btn{min-width:96px}
+  .ia-choix-suite{margin:8px 0 10px!important}
   .choice.consignesia{border-color:#cfd8f6}.choice.consignesia:hover{border-color:var(--blue)}
   .ia-consignes-accueil{grid-column:1/-1;margin-top:0}
   .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
@@ -4057,8 +4060,20 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
                 onclick="const b=document.getElementById('iaConsignesBoite');b.hidden=!b.hidden;this.setAttribute('aria-expanded',String(!b.hidden));">🤖 Récupérer les consignes d'aide pour l'IA</button>
         <div class="ia-consignes-boite" id="iaConsignesBoite" hidden>
           <p>Télécharge <b>ce fichier</b> et donne-le à ton IA (ChatGPT, Claude, Gemini, Le Chat…) avec l'énoncé du devoir et les photos de ta copie. Elle relit ton travail avec les méthodes du site : un ODT de ton travail, et un PDF où ce qui est faux est en rouge, les conséquences en orange, avec des indices. Tu peux aussi lui demander de l'aide sur une question.</p>
+          <!-- CHOISIS TON IA (demande de Turquet, décembre 2026) : chaque bouton
+               télécharge la consigne et ouvre l'IA dans un nouvel onglet
+               (#ia-choix). Le fichier ne peut pas passer par l'adresse (135 Ko) :
+               l'élève le joint lui-même. -->
+          <p class="ia-choix-titre"><b>Choisis ton IA</b> : le bouton télécharge la consigne et ouvre ton IA.</p>
+          <p class="ia-consignes-liens ia-choix">
+            <button class="btn btn-primary btn-sm" type="button" data-ia="chatgpt" onclick="iaOuvrir('chatgpt')">ChatGPT</button>
+            <button class="btn btn-primary btn-sm" type="button" data-ia="claude" onclick="iaOuvrir('claude')">Claude</button>
+            <button class="btn btn-primary btn-sm" type="button" data-ia="gemini" onclick="iaOuvrir('gemini')">Gemini</button>
+            <button class="btn btn-primary btn-sm" type="button" data-ia="lechat" onclick="iaOuvrir('lechat')">Le Chat</button>
+          </p>
+          <p class="note ia-choix-suite">Puis, dans ton IA, touche <b>📎</b> et joins <b>le fichier téléchargé</b> (CONSIGNE-IA-TERMINALE.md, dans « Téléchargements »), <b>l'énoncé</b> et <b>les photos de ta copie</b>, et écris par exemple : « Aide-moi à faire ce devoir. »</p>
           <p class="ia-consignes-liens">
-            <a class="btn btn-primary btn-sm" href="docs/consignes-ia/CONSIGNE-IA-TERMINALE.md" download="CONSIGNE-IA-TERMINALE.md">📄 Télécharger la consigne pour l'IA</a>
+            <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/CONSIGNE-IA-TERMINALE.md" download="CONSIGNE-IA-TERMINALE.md">📄 Télécharger seulement la consigne</a>
             <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/EXEMPLE-RELECTURE.pdf" target="_blank" rel="noopener">Voir un exemple de relecture</a>
           </p>
           <p class="note">Une IA peut se tromper : en cas de doute, vérifie avec ton cours ou demande à ton professeur. Le travail rendu doit rester le tien.</p>
@@ -12259,6 +12274,22 @@ function retourChoix(){
   if(currentDM){ ouvrirDevoirDetail(currentDM); return; }
   const th=currentThemeNum, sous=currentSousNum;
   openThemes().then(()=>{ if(th){ openTheme(th); if(sous!=null) openSousTheme(th,sous); } });
+}
+
+/* ---------- Choisis ton IA (#ia-choix) ----------
+   Le bouton télécharge la consigne PUIS ouvre l'IA, dans le même geste de
+   l'élève (sinon le navigateur bloque l'onglet). */
+const IA_ADRESSES={ chatgpt:'https://chatgpt.com/', claude:'https://claude.ai/new',
+  gemini:'https://gemini.google.com/app', lechat:'https://chat.mistral.ai/chat' };
+function iaOuvrir(ia){
+  const url=IA_ADRESSES[ia]; if(!url) return;
+  try{
+    const a=document.createElement('a');
+    a.href='docs/consignes-ia/CONSIGNE-IA-TERMINALE.md'; a.download='CONSIGNE-IA-TERMINALE.md';
+    a.target='_blank'; a.rel='noopener';   /* un navigateur qui ignore « download » l'ouvre à côté, sans quitter le site */
+    a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){}
+  window.open(url,'_blank','noopener');
 }
 
 /* ---------- Grand oral : trouver un sujet (#go-sujet) ----------
