@@ -3170,3 +3170,23 @@ statistique » (DIST → BINOMIAL, BINM sur la Graph 35+E II ; Bcd avec borne ba
 et haute sur la Graph 90+E, une seule valeur sur la 35+E II), des fiches TI
 (binomFdp, binomFRép, déf table, table). Le menu TABLE de la Casio, lui, n'est
 écrit d'après aucune source.
+
+**Puis « Choisis ton IA » : quatre boutons qui téléchargent la consigne et
+ouvrent l'IA (Terminale, décembre 2026, v665).** Question de Turquet : « quelle
+est la méthode la plus simple pour que l'élève utilise ce fichier ? » Un lien
+vers une IA déjà réglée aurait évité tout fichier, mais les Gems de Gemini ne se
+créent plus depuis le 17 novembre 2026 ; les « compétences » qui les
+remplacent ne se partagent pas encore et sont réservées aux plus de 18 ans
+(beaucoup d'élèves de Terminale en ont 17) ; un GPT range un fichier de 135 Ko
+en connaissances, lues par morceaux ; un projet Claude ne se partage pas hors
+d'une organisation. Le fichier ne passe pas non plus par l'adresse de l'IA
+(135 Ko). Donc, dans `#iaConsignesBoite` (recopiée sur l'accueil) : ChatGPT,
+Claude, Gemini, Le Chat (`IA_ADRESSES`, `iaOuvrir()`, `#ia-choix`) — le clic
+télécharge la consigne PUIS ouvre l'IA dans un nouvel onglet, dans le même
+geste (sinon l'onglet est bloqué) ; l'élève joint le fichier avec 📎, la phrase
+sous les boutons le lui dit. Le lien de téléchargement porte aussi
+`target="_blank"` : un navigateur qui ignorerait `download` ouvre le fichier à
+côté, sans quitter le site. Piège de banc : sur `file://`, Chromium ignore
+`download` et la page NAVIGUE vers le fichier ; le contrôle (banc navigateur,
+7 ter) sert donc la page en http (`servirRacine()`), comme le site, et exige le
+téléchargement, l'onglet de gemini.google.com et l'élève resté sur l'accueil.

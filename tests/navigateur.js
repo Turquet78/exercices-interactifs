@@ -24828,6 +24828,33 @@ if(require.main === module) (async () => {
         /^J'aime bien le basket\. Donne-moi une problématique/.test(apres.t) && apres.m.length > 0, JSON.stringify(apres).slice(0, 160));
       verifier('le Grand oral ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
+
+      /* « Choisis ton IA » (#ia-choix, décembre 2026) : sur la carte des
+         consignes de l'accueil, chaque bouton télécharge la consigne et
+         ouvre son IA dans un nouvel onglet. La page est servie en http,
+         comme le site : sur file://, Chromium ignore l'attribut download. */
+      const serveurIA = await servirRacine();
+      try {
+        s = await ouvrir(chromium, ml, { adresse: serveurIA.url + '/' + CIBLE });
+        await connecter(s.page);
+        const q = s.page;
+        await q.evaluate(() => { ouvrirEspace(); window.__iaOuverts = []; window.open = (u, c) => { window.__iaOuverts.push(u + ' ' + c); return null; }; });
+        await q.waitForTimeout(300);
+        await q.click('#iaConsignesCarte');
+        await q.waitForTimeout(200);
+        const iaBoutons = await q.evaluate(() => [...document.querySelectorAll('#iaConsignesAccueil .ia-choix button')].map(b => b.textContent.trim()));
+        const [telech] = await Promise.all([
+          q.waitForEvent('download', { timeout: 8000 }).catch(() => null),
+          q.click('#iaConsignesAccueil .ia-choix button[data-ia="gemini"]') ]);
+        await q.waitForTimeout(300);
+        const ia = await q.evaluate(() => ({ ouverts: window.__iaOuverts, ecran: (document.querySelector('.screen.on') || {}).id, adresse: location.pathname }));
+        verifier('« Choisis ton IA » : quatre boutons ; Gemini télécharge la consigne, ouvre gemini.google.com dans un nouvel onglet, et l\'élève reste sur le site',
+          iaBoutons.join('|') === 'ChatGPT|Claude|Gemini|Le Chat' && !!telech && telech.suggestedFilename() === 'CONSIGNE-IA-TERMINALE.md'
+            && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && ia.ecran === 'scr-space' && /terminale\.html$/.test(ia.adresse),
+          JSON.stringify({ iaBoutons, fichier: telech && telech.suggestedFilename(), ia }));
+        verifier('« Choisis ton IA » ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+        await s.nav.close(); s = null;
+      } finally { await serveurIA.fermer(); }
     }
   } catch(e){
     verifier('le parcours se déroule sans incident', false, e.message);
