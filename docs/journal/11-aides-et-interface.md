@@ -1797,3 +1797,18 @@ Les lignes d'une résolution se posent en grille : « Donc : », le membre de
 gauche calé à droite, « = », le membre de droite calé à gauche. Une feuille
 libre où toute la ligne s'écrit dans un seul champ (11.17) ne peut pas aligner
 ses « = » : c'est nommé, pas tenu. Les exercices existants ne sont pas repris.
+
+
+**Le prime d'une écriture en police KaTeX se monte (décembre 2026).** Au
+11.1.1 de la Terminale, la colonne « dérivées » écrivait `<i>f</i>′(<i>x</i>)`
+dans une cellule en police KaTeX_Main (`.prm-f`), pour que « f(x) = » ait la
+même écriture que les fractions de la fiche. Turquet, capture à l'appui :
+« le prime est mal placé sur f, pas assez en haut ». Le glyphe ′ de
+KaTeX_Main est dessiné au niveau de la ligne : KaTeX lui-même ne l'écrit
+jamais nu, il le monte en exposant (`f^{\prime}`). Posé tel quel après un f
+italique, il tombe à mi-hauteur de la lettre et se lit comme une virgule. Le
+remède est une classe commune, `.prime-k` (un `translateY(-.32em)`), et la
+règle vaut pour tout exercice nouveau : dans une écriture en police KaTeX, le
+prime s'écrit `<span class="prime-k">′</span>`. Dans le texte ordinaire
+(Nunito), le ′ du caractère est déjà haut, et reste nu. Aucun contrôle
+universel ne la tient encore.

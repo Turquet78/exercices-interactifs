@@ -49,3 +49,8 @@ empilé.
 **Rappel de cours** `RAP_PRM` (« Dérivées et primitives »), rangé dans la
 consigne pour l'IA sous une section « Primitives et intégrales »
 (`generer-methodes.js`).
+
+**Le prime de f′, remonté (v667).** La colonne des dérivées écrivait
+f′(x) en police KaTeX avec le ′ nu, qui tombait à mi-hauteur du f (capture
+de Turquet). Il s'écrit désormais `<span class="prime-k">′</span>` — la règle
+est générale, voir `docs/journal/11-aides-et-interface.md`.

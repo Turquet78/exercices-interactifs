@@ -1315,6 +1315,12 @@
   .prm-tab{border-collapse:collapse;margin:6px 0 10px;font-size:1.12rem}
   .prm-tab th{border:1.5px solid var(--ink-soft);padding:8px 16px;font-weight:700;background:#f3f4f6}
   .prm-tab td{border:1.5px solid var(--ink-soft);padding:8px 14px;white-space:nowrap;vertical-align:middle;min-height:52px}
+  /* LE PRIME D'UNE ÉCRITURE EN POLICE KaTeX (décembre 2026, 11.1.1) : le
+     glyphe ′ de KaTeX_Main est dessiné au niveau de la ligne — KaTeX le monte
+     lui-même en exposant ; écrit tel quel après un <i>f</i>, il tombe à
+     mi-hauteur de la lettre (« f′ » se lisait « f, »). Toute écriture en
+     police KaTeX écrit donc son prime <span class="prime-k">′</span>. */
+  .prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}
   .prm-f{font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;white-space:nowrap;margin-right:4px}
   .prm-f i{font-family:KaTeX_Math,"Cambria Math","Times New Roman",serif}
   .prm-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.92em}
@@ -6012,7 +6018,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=666;
+const APP_VERSION=667;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -49143,7 +49149,7 @@ function prmHTML(s){
   return s.replace(/^FR\((.*)\|(.*)\)$/,function(_,n,d){ return '<span class="prm-fr"><span class="prm-fr-n">'+n+'</span><span class="prm-fr-d">'+d+'</span></span>'; })
           .replace(/RC\((.*)\)$/,function(_,x){ return '√<span class="prm-rad">'+x+'</span>'; });
 }
-function prmNom(t, lettre){ return lettre==='fp'?'<i>f</i>′(<i>x</i>)':('<i>'+lettre+'</i>(<i>x</i>)'); }
+function prmNom(t, lettre){ return lettre==='fp'?'<i>f</i><span class="prime-k">′</span>(<i>x</i>)':('<i>'+lettre+'</i>(<i>x</i>)'); }
 function prmGen(t){
   const ro=afqMelange([0,1,2,3,4]);
   const oo=afqMelange(PRM_TAB[t].props.map(function(_,k){ return k; }));
