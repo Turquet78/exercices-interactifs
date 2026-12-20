@@ -3190,3 +3190,17 @@ côté, sans quitter le site. Piège de banc : sur `file://`, Chromium ignore
 `download` et la page NAVIGUE vers le fichier ; le contrôle (banc navigateur,
 7 ter) sert donc la page en http (`servirRacine()`), comme le site, et exige le
 téléchargement, l'onglet de gemini.google.com et l'élève resté sur l'accueil.
+
+**Puis l'IA s'ouvre avec un premier message : le menu (Terminale, décembre
+2026, v669).** Turquet, devant ChatGPT ouvert et vide : « il faudrait que l'IA
+affiche : dépose un énoncé, demande de l'aide sur une question de l'énoncé,
+dépose ta réponse pour que je te donne un avis ». La consigne ne passe pas par
+l'adresse ; un message court, si : `IA_MESSAGE` part dans `?q=` (ChatGPT,
+Claude, Le Chat — `IA_ADRESSES` finissant par « = ») et est copié dans le
+presse-papiers pour tous (Gemini n'a pas de paramètre : l'élève colle). Il dit
+à l'IA, si le fichier n'est pas joint, de ne répondre que le menu, précédé de
+« Joins d'abord avec 📎 le fichier… ». Et la consigne (Partie 2, « Ton premier
+message ») commence par le même menu, une fois jointe. Contrôle (banc
+navigateur, 7 ter) : le message copié porte les trois choix, et l'adresse de
+ChatGPT porte exactement ce message. Aucun banc ne voit si chaque IA lit
+vraiment son `?q=`, ni si elle l'envoie seule ou l'écrit seulement.
