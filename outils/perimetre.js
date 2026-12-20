@@ -8,6 +8,8 @@
 //  La règle, et elle penche toujours du côté de « tout contrôler » :
 //    * une page (secondes.html…), son .webmanifest, ses dessins/<niveau>/
 //      → ce niveau ;
+//    * la consigne pour l'IA (docs/consignes-ia/) → la Terminale : son
+//      contrôle « à jour » vit dans le travail navigateur de ce niveau ;
 //    * la documentation (docs/, tout fichier .md) → aucun niveau ;
 //    * TOUT LE RESTE (tests/, outils/, package*.json, .github/, supabase/,
 //      sw.js, prof.html, fichier inconnu…) → les trois niveaux : un banc
@@ -32,6 +34,7 @@ function niveauxDe(fichiers) {
     if (NIVEAUX.includes(f)) { touches.add(f); continue; }
     const manifeste = f.match(/^([a-z-]+)\.webmanifest$/);
     if (manifeste && NIVEAUX.includes(manifeste[1] + '.html')) { touches.add(manifeste[1] + '.html'); continue; }
+    if (/^docs\/consignes-ia\//.test(f)) { touches.add('terminale.html'); continue; }
     if (/^docs\//.test(f) || /\.md$/i.test(f)) continue;
     const dessin = f.match(/^dessins\/([^/]+)\//);
     if (dessin && DESSINS[dessin[1]]) { touches.add(DESSINS[dessin[1]]); continue; }

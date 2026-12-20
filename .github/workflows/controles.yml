@@ -246,6 +246,15 @@ jobs:
       - name: Installer Chromium
         if: env.CONCERNE == 'true'
         run: npx playwright install --with-deps chromium
+      # LA CONSIGNE POUR L'IA SUIT LES EXERCICES (décembre 2026, Turquet :
+      # « quand je rajoute des exercices, il faudra mettre à jour les
+      # consignes »). Sa partie 3 (méthodes, et les numéros « S'entraîner sur
+      # le site ») se régénère depuis terminale.html ; rien ne forçait à le
+      # faire. Rouge tant que le fichier n'est pas celui que le script écrit :
+      #   node docs/consignes-ia/generer-methodes.js
+      - name: La consigne pour l'IA est à jour (Terminale)
+        if: env.CONCERNE == 'true' && matrix.niveau == 'terminale.html'
+        run: node docs/consignes-ia/generer-methodes.js --verif
       - name: ${{ matrix.niveau }} — dans un vrai navigateur
         if: env.CONCERNE == 'true'
         run: node tests/navigateur.js ${{ matrix.niveau }}

@@ -486,3 +486,21 @@ quand la Terminale est touchée, le banc jsdom de la Première rejoue aussi
 (`jsdom=` de `perimetre.js`, ≈ 5 minutes) : il compare les mêmes blocs que la
 Seconde, sans ses 45 minutes. Une PR de Seconde ou de Première seule n'en a pas
 besoin : son propre banc compare déjà sa page à la Terminale.
+
+**La consigne pour l'IA suit les exercices — et l'action le tient (Terminale,
+décembre 2026).** Question de Turquet : « quand je rajoute des exercices sur le
+site en Terminale, il faudra mettre à jour les consignes, non ? » Oui : la
+partie 3 de `docs/consignes-ia/CONSIGNE-IA-TERMINALE.md` (les méthodes, et sous
+chacune les numéros « S'entraîner sur le site ») se régénère depuis
+`terminale.html` par `node docs/consignes-ia/generer-methodes.js`, mais rien ne
+forçait à le lancer : un exercice ajouté, un thème renuméroté, et la consigne
+téléchargée par les élèves proposait des numéros faux, sans que rien ne
+rougisse. Le travail « navigateur (terminale.html) » de l'action « Contrôles »
+joue désormais `generer-methodes.js --verif` (Chromium y est déjà installé)
+avant le banc navigateur ; `outils/perimetre.js` range `docs/consignes-ia/`
+dans la Terminale, pour qu'une retouche à la main de la consigne soit relue
+elle aussi. Seizième point de « Ajouter un exercice » dans CLAUDE.md. Éprouvé
+par sabotage : le nom du 5.3.1 changé dans `TESTS`, `--verif` sort en 1
+(« CONSIGNE-IA-TERMINALE.md n'est pas à jour ») ; la page remise, il passe. Les
+parties 1 et 2 (erreurs fréquentes, calculatrice, rédactions à trous) restent
+écrites à la main : aucun contrôle ne dit qu'un thème nouveau y manque.

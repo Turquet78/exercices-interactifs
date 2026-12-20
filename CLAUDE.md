@@ -466,7 +466,7 @@ tenus, les sabotages qui les ont éprouvés.
 
 ## Ajouter un exercice
 
-Quinze points de branchement. En oublier un ne provoque aucune erreur visible
+Seize points de branchement. En oublier un ne provoque aucune erreur visible
 — l'exercice fonctionne, mais l'aide, la reprise ou la note manquent.
 
 1. `TESTS` — nom, icône, description, fonction de démarrage
@@ -488,6 +488,9 @@ Quinze points de branchement. En oublier un ne provoque aucune erreur visible
 15. l'énoncé dans un élément de classe `enonce` — il prend l'encadré et
     l'étiquette. Deux contrôles l'exigent ; un exercice dont l'énoncé est
     l'ardoise se déclare dans `tests/profils.js` (`enonce.ardoise`)
+16. en Terminale, `node docs/consignes-ia/generer-methodes.js` — la consigne
+    pour l'IA (méthodes, numéros « S'entraîner sur le site ») suit les
+    exercices ; l'action « Contrôles » rougit tant qu'elle n'est pas régénérée
 
 Le point 4 est le seul dont l'oubli rendait le banc **aveugle** au lieu de le
 faire rougir : `testScreens` est la liste que parcourt le contrôle de l'énoncé,
