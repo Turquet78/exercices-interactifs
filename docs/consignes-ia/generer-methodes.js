@@ -7,6 +7,8 @@
 //
 //   node docs/consignes-ia/generer-methodes.js          réécrit le fichier
 //   node docs/consignes-ia/generer-methodes.js --verif  échoue si le fichier n'est pas à jour
+// Il ouvre terminale.html dans Chromium (Playwright) pour relever, sous
+// chaque méthode, les exercices du site qui l’affichent en rappel.
 //
 // La Partie 1, la Partie 2 et l'en-tête de la Partie 3 ne sont pas touchés.
 // Une section dont aucun rappel ne porte le titre garde son texte, seul son
@@ -18,11 +20,17 @@ const FICHIER = path.join(__dirname, 'CONSIGNE-IA-TERMINALE.md');
 
 // ---- 1. les rappels, évalués tels que la page les construit
 const L = fs.readFileSync(path.join(RACINE, 'terminale.html'), 'utf8').split('\n');
-const a = L.findIndex(l => /^const RAP_SUITES=/.test(l));
-const b = L.findIndex(l => /^const RAPPELS=\{/.test(l));
-if (a < 0 || b < a) throw new Error('rappels RAP_* introuvables dans terminale.html');
+// chaque déclaration « const RAP_… = … ; » de la page, où qu'elle soit, dans l'ordre
+const decl = [];
+for (let i = 0; i < L.length; i++) {
+  if (!/^const RAP_\w+=/.test(L[i])) continue;
+  let j = i, bloc = L[i];
+  while (!(/;\s*$/.test(L[j]) && ((bloc.match(/(^|[^\\])`/g) || []).length % 2 === 0))) bloc += '\n' + L[++j];
+  decl.push(bloc.replace(/^const (RAP_\w+)=/, 'var $1=')); i = j;
+}
+if (decl.length < 50) throw new Error('rappels RAP_* introuvables dans terminale.html');
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(L.slice(a, b).join('\n').replace(/^const (RAP_\w+)=/gm, 'var $1='), ctx);
+vm.runInContext(decl.join('\n'), ctx);
 // les noms des exercices, pour les références {identifiant} des rappels
 const NOMS = {};
 for (const m of L.join('\n').matchAll(/^  '([a-z0-9-]+)': \{ name:'((?:[^'\\]|\\.)*)'/gm)) NOMS[m[1]] = JSON.parse('"' + m[2].replace(/"/g, '\\"') + '"');
@@ -124,7 +132,60 @@ const nettoyerTitre = s => s.replace(/<[^>]+>/g, '').replace(/^[^\p{L}\d(]+/u, '
 const titreDe = h => { const m = h.match(/<h4[^>]*>(.*?)<\/h4>/s) || h.match(/^<b>(.*?)<\/b>/s); return m ? nettoyerTitre(texte('<p>' + m[1] + '</p>')) : null; };
 const cle = s => s.normalize('NFKD').replace(/[^\p{L}\d]/gu, '').toLowerCase();
 
-// ---- 3. les sections du fichier, regénérées
+// ---- 3. les exercices du site, par rappel : chaque exercice est ouvert dans
+// un vrai Chromium (hors connexion, élève fictif), et l'on relève le rappel
+// qu'il affiche — RAPPELS_ID[id] ou RAPPELS[test.kind], comme rappelHTML().
+async function exercicesParRappel() {
+  const { chromium } = require('playwright');
+  // le même Chromium que tests/navigateur.js (chercherChromium)
+  let executablePath = process.env.CHROMIUM;
+  if (!executablePath) {
+    const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers';
+    try {
+      const d = fs.readdirSync(base).filter(x => /^chromium-\d+$/.test(x)).sort().pop();
+      const bin = d && path.join(base, d, 'chrome-linux', 'chrome');
+      if (bin && fs.existsSync(bin)) executablePath = bin;
+    } catch (e) {}
+    if (!executablePath && fs.existsSync(path.join(base, 'chromium'))) executablePath = path.join(base, 'chromium');
+  }
+  const nav = await chromium.launch({ executablePath });
+  try {
+    const page = await nav.newPage();
+    page.on('dialog', d => d.dismiss());
+    await page.goto('file://' + path.join(RACINE, 'terminale.html'));
+    await page.waitForFunction(() => typeof TEST_NUM !== 'undefined' && Object.keys(TEST_NUM).length > 0, null, { timeout: 30000 });
+    return await page.evaluate(async () => {
+      currentEleve = { id: 1, prenom: 'Test', nom: 'T' };
+      loadConfig = async () => ({});
+      const out = [];
+      for (const id of Object.keys(TEST_NUM)) {
+        try { currentMode = 'train'; currentDM = null; currentTestId = id; await TESTS[id].start(); } catch (e) {}
+        try { clearTimeout(test.qTimer); clearTimeout(test.fbTimer); } catch (e) {}
+        const rap = RAPPELS_ID[id] || (test && RAPPELS[test.kind]) || '';
+        const m = rap.match(/<h4[^>]*>(.*?)<\/h4>/s) || rap.match(/^<b>(.*?)<\/b>/s);
+        out.push({ id, num: TEST_NUM[id], nom: TESTS[id].name, titre: m ? m[1] : null });
+      }
+      return out;
+    });
+  } finally { await nav.close(); }
+}
+const ordreNum = n => n.split('.').map(x => x.padStart(3, '0')).join('.');
+
+(async () => {
+const EXOS = {};
+for (const e of await exercicesParRappel()) {
+  if (!e.titre) continue;
+  const k = cle(nettoyerTitre(texte('<p>' + e.titre + '</p>')));
+  (EXOS[k] = EXOS[k] || []).push(e);
+}
+const ligneExos = titre => {
+  const l = (EXOS[cle(titre)] || []).sort((a, b) => ordreNum(a.num) < ordreNum(b.num) ? -1 : 1);
+  if (!l.length) return '';
+  const vus = l.slice(0, 8).map(e => e.num + ' « ' + e.nom.replace(/\s+/g, ' ').trim() + ' »');
+  return '\n\nS’entraîner sur le site : ' + vus.join(' ; ') + (l.length > 8 ? ' ; et ' + (l.length - 8) + ' autres' : '') + '.';
+};
+
+// ---- 4. les sections du fichier, regénérées
 const md = fs.readFileSync(FICHIER, 'utf8').replace(/\r/g, '');
 const p3 = md.indexOf('\n## Partie 3');
 if (p3 < 0) throw new Error('Partie 3 introuvable');
@@ -139,28 +200,29 @@ let sortie = partie.replace(/^#### (.+)\n([\s\S]*?)(?=^#{2,4} |(?![\s\S]))/gm, (
   if (cands) {
     const k = cands.slice().sort((x, y) => proximite(corps, texte(RAP[y])) - proximite(corps, texte(RAP[x])))[0];
     cands.forEach(c => utilises.add(c));
-    nouveau = texte(RAP[k]);
     titre = titreDe(RAP[k]);
+    nouveau = texte(RAP[k]) + ligneExos(titre);
   } else nouveau = convertirLatex(corps.replace(/\\\\/g, '\\')).trim();
   return '#### ' + nettoyerTitre(convertirLatex(titre)) + '\n\n' + nouveau + '\n\n\n';
 });
 
-// ---- 4. les rappels de cours absents du fichier, rangés par thème
+// ---- 5. les rappels de cours absents du fichier, rangés par thème
 const THEMES = [
   ['### Suites et récurrence', ['RAP_SUITES', 'RAP_SAL', 'RAP_REC', 'RAP_RR', 'RAP_RFR', 'RAP_RC', 'RAP_ENC']],
   ['### Étude de fonction : dérivée, limites, TVI, tangente, convexité', ['RAP_DER', 'RAP_DEXP', 'RAP_DEXPQ', 'RAP_LR', 'RAP_LIM',
     'RAP_DHV', 'RAP_SV', 'RAP_EF', 'RAP_EQ', 'RAP_S1', 'RAP_S2', 'RAP_SP', 'RAP_SPC', 'RAP_TG', 'RAP_TX', 'RAP_TVI', 'RAP_TVICE',
     'RAP_TVINS', 'RAP_TVG', 'RAP_ASG', 'RAP_ECV', 'RAP_EFB', 'RAP_EAV', 'RAP_EC']],
+  ['### Sujets de synthèse (devoir de vacances)', ['RAP_DV1', 'RAP_DV2', 'RAP_DV3', 'RAP_DV4', 'RAP_DV5', 'RAP_DV6', 'RAP_DV7'], 'fin'],
 ];
-for (const [entete, liste] of THEMES) {
-  const ajout = liste.filter(k => RAP[k] && !utilises.has(k)).map(k => { utilises.add(k); return '#### ' + titreDe(RAP[k]) + '\n\n' + texte(RAP[k]) + '\n\n\n'; }).join('');
+for (const [entete, liste, ou] of THEMES) {
+  const ajout = liste.filter(k => RAP[k] && !utilises.has(k)).map(k => { utilises.add(k); return '#### ' + titreDe(RAP[k]) + '\n\n' + texte(RAP[k]) + ligneExos(titreDe(RAP[k])) + '\n\n\n'; }).join('');
   if (!ajout) continue;
   const at = sortie.indexOf('\n' + entete + '\n');
   if (at >= 0) { // à la fin de la section existante
     const fin = sortie.indexOf('\n### ', at + 1);
     sortie = fin < 0 ? sortie + '\n' + ajout : sortie.slice(0, fin) + '\n' + ajout + sortie.slice(fin);
   } else { // nouvelle section, avant « Logarithme et exponentielle »
-    const at2 = sortie.indexOf('\n### Logarithme');
+    const at2 = ou === 'fin' ? -1 : sortie.indexOf('\n### Logarithme');
     const bloc = '\n' + entete + '\n\n' + ajout;
     sortie = at2 < 0 ? sortie + bloc : sortie.slice(0, at2) + bloc + sortie.slice(at2);
   }
@@ -176,3 +238,4 @@ if (process.argv.includes('--verif')) {
   fs.writeFileSync(FICHIER, resultat);
   console.log('Partie 3 régénérée :', utilises.size, 'rappels.');
 }
+})().catch(e => { console.error(e); process.exit(1); });

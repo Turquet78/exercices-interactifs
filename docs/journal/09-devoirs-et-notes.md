@@ -3138,3 +3138,24 @@ la difficulté reformulée et confirmée, une aide propre à chaque origine (exe
 la compréhension vérifiée, le retour à la question. La règle 6 de 2.3 tient :
 jamais la réponse du devoir. 2.5 y renvoie avant la méthode, et quand l'élève
 bloque deux fois.
+
+**Puis l'aide s'est réglée sur la difficulté de l'élève — huit ajouts (décembre 2026).**
+Demande de Turquet (« tout », sur huit propositions) : l'aide par paliers
+(question ouverte, nom de la méthode, propriété et exemple à d'autres valeurs,
+une étape intermédiaire — jamais de cinquième palier) ; les erreurs fréquentes
+chapitre par chapitre, chacune avec sa remédiation (nommée, jamais corrigée) ;
+le mini-exercice d'entraînement, seul cas où l'IA donne une correction ;
+l'aide adaptée au profil (ne démarre pas, va trop vite, veut recopier, a du
+mal à lire, découragé) ; la calculatrice touche par touche (TI-83 Premium CE,
+NumWorks, Casio Graph 35+E II/90+E — chemins des modèles courants, l'IA
+demande ce que l'élève voit s'ils diffèrent) ; les modèles de rédaction à
+trous (TVI, binomiale, seuil, convexité, primitive, récurrence…) ; le bilan de
+fin de séance. Et sous chaque méthode de la Partie 3, la ligne « S'entraîner
+sur le site » : `generer-methodes.js` ouvre chaque exercice dans Chromium
+(élève fictif, `loadConfig` neutralisé), lit le rappel qu'il affiche
+(`RAPPELS_ID[id]` ou `RAPPELS[test.kind]`, comme `rappelHTML()`) et range son
+numéro sous la méthode de même titre — les 113 exercices sont placés. Le
+script lit désormais TOUTES les déclarations `const RAP_…` de la page (les sept
+`RAP_DV*` du devoir de vacances vivaient après `RAPPELS` et manquaient) : une
+section « Sujets de synthèse (devoir de vacances) » ferme la Partie 3, dont le
+10.7, (a + b ln x)/x, le cousin de l'exercice 1 du DS2.
