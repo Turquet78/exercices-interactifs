@@ -1741,23 +1741,6 @@ S’entraîner sur le site : 4.3.5 « Associer f, f ′ et f ″ ».
 S’entraîner sur le site : 4.3.7 « Convexité — trouver un paramètre ».
 
 
-### Primitives et intégrales
-
-#### Primitives : choisir la formule
-
-• F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
-
-• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
-
-• Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
-
-• Méthode : reconnaître la forme de f, repérer u et u′ (ou a et b), appliquer la ligne, puis dériver F pour vérifier qu’on retrouve f.
-
-• Exemples : f(x) = 2e³ˣ⁺⁵ → F(x) = 2e³ˣ⁺⁵/3 ; f(x) = 2x/(x² + 1) → F(x) = ln(x² + 1).
-
-S’entraîner sur le site : 11.1.1 « Primitives : choisir la formule dans le tableau ».
-
-
 ### Sujets de synthèse (devoir de vacances)
 
 #### Suites : calculs, récurrence, suite auxiliaire, sommes
@@ -1861,3 +1844,35 @@ S’entraîner sur le site : 10.6 « Devoir de vacances — exercice 6 : f(x) = 
 • Asymptotes : une limite infinie en 0 donne l’asymptote verticale x = 0 ; une limite 0 en +∞ donne l’asymptote horizontale y = 0.
 
 S’entraîner sur le site : 10.7 « Devoir de vacances — exercice 10 : f(x) = (a + b ln x)/x ».
+
+
+### Primitives et intégrales
+
+#### Dérivées et primitives
+
+• Les dérivées de référence : (eˣ)′ = eˣ ; (ln x)′ = 1/x ; (x²/2)′ = x ; (−1/x)′ = 1/x² ; (2√x)′ = 1/√x.
+
+• Avec une fonction u, le facteur u′ apparaît toujours : (eᵘ)′ = u′eᵘ ; (ln u)′ = u′/u ; (u²/2)′ = u′u ; (−1/u)′ = u′/u² ; (2√u)′ = u′/√u.
+
+• Primitive : F est une primitive de f sur I quand F′ = f. Le tableau des dérivées se lit donc à l’envers : u′eᵘ a pour primitive eᵘ ; u′/u a pour primitive ln u (u > 0) ; u′u a pour primitive u²/2 ; u′/u² a pour primitive −1/u ; u′/√u a pour primitive 2√u (u > 0).
+
+• Pour vérifier une primitive, on la dérive : on doit retrouver f.
+
+• Exemple : f(x) = 2xe^(x²) est de la forme u′eᵘ avec u(x) = x² ; une primitive est F(x) = e^(x²).
+
+S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées et des primitives ».
+
+
+#### Primitives : choisir la formule
+
+• F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
+
+• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+
+• Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
+
+• Méthode : reconnaître la forme de f, repérer u et u′ (ou a et b), appliquer la ligne, puis dériver F pour vérifier qu’on retrouve f.
+
+• Exemples : f(x) = 2e³ˣ⁺⁵ → F(x) = 2e³ˣ⁺⁵/3 ; f(x) = 2x/(x² + 1) → F(x) = ln(x² + 1).
+
+S’entraîner sur le site : 11.1.2 « Primitives : choisir la formule dans le tableau ».
