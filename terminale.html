@@ -3096,6 +3096,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-pri .pri-row[role=button]:hover td,#scr-pri .pri-row[role=button]:focus td{background:#F3F6FF}
 #scr-pri .pri-row[role=button]:focus{outline:none}
 #scr-pri .pri-row.ok td{background:#EAF0FF;color:var(--blue);border-color:var(--blue)}
+#scr-pri .pri-row.sol td{background:var(--green-soft);color:var(--green);border-color:var(--green)}
 #scr-pri .pri-row.bad td{background:var(--red-soft);color:var(--red);border-color:var(--red)}
 #scr-pri .pri-ind{min-height:1.4em;margin:6px 0}
 #scr-pri .pri-rep{font-size:1.15em;white-space:nowrap}
@@ -30145,7 +30146,8 @@ function priTableHTML(A){
     let cls='pri-row';
     if(E.bon && l===A.ligne) cls+=' ok'+(E.faux.length?' hors-note':' pts-case');
     else if(E.faux.indexOf(l)>=0) cls+=' bad'+(l===prem?' pts-case':' hors-note');
-    const fige=E.bon||test.locked;
+    else if(E.sol && l===A.ligne) cls+=' sol'+(E.faux.length?' hors-note':' pts-case');
+    const fige=E.bon||E.sol||test.locked;
     h+='<tr class="'+cls+'" data-l="'+l+'"'+(fige?'':' tabindex="0" role="button" aria-label="choisir la ligne '+l+' du tableau" onclick="priChoisir('+l+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();priChoisir('+l+');}"')+'>'
       +'<td class="pri-num">'+PRI_ROND[l]+'</td><td>'+mlTex(R.f,R.fp)+'</td><td>'+mlTex(R.F,R.Fp)+'</td></tr>';
   }
@@ -30160,7 +30162,7 @@ function priFormHTML(q){
   h+='<p class="tvi-instr pri-instr"><b>1.</b> Clique la ligne du tableau qui donne la formule à utiliser.</p>';
   h+='<div class="pri-tabwrap">'+priTableHTML(A)+'</div>';
   h+='<div class="pri-ind" id="priInd" aria-live="polite"></div>';
-  if(E.bon){
+  if(E.bon || E.sol){
     h+='<p class="tvi-instr pri-instr"><b>2.</b> Écris une primitive <i>F</i> de <i>f</i>.</p>'
       +'<div class="tg-line pri-rep">donc : <span class="pri-Fx"><i>F</i>(<i>x</i>) =</span> <math-field class="dexp-mf dexp-mf-wide" id="pri-F" aria-label="une primitive F(x) de f(x)"></math-field></div>'
       +'<p class="dexp-hint">Au clavier : <b>e</b> puis <b>^</b> pour l’exposant ; <b>ln</b> s’écrit l, n ; <b>/</b> fraction ; <b>sqrt</b> racine carrée. La constante « + C » est facultative.</p>';
@@ -30222,9 +30224,21 @@ function checkPRI(live){
   const reverifier=()=>{ $('priActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkPRI()">Revérifier</button>'; };
   const elF=$('pri-F');
   if(!E.bon){
-    if(live) return;
-    fb.innerHTML='Choisis d’abord la bonne ligne du tableau : clique-la.'; fb.className='mp-feedback';
-    return;
+    if(live || E.sol) return;
+    /* aucune ligne choisie : le soutien la redemande toujours ; l'entraînement
+       et l'évaluation une fois, puis montrent la correction — l'élève qui
+       vérifie deux fois sans choisir renonce à la question */
+    if(isSoutien() || !E.relance){
+      if(!isSoutien()){ E.relance=true; autoSave(); }
+      fb.innerHTML='Choisis d’abord la bonne ligne du tableau : clique-la.'+(isSoutien()?'':' (Vérifier encore sans choisir montre la correction.)'); fb.className='mp-feedback';
+      return;
+    }
+    E.sol=true; test.locked=true;
+    $('priForm').innerHTML=priFormHTML(q); priBrancher();
+    const mf=$('pri-F'); if(mf){ try{ mf.setValue(A.FTex); }catch(e){} mf.classList.add('sol'); mf.readOnly=true; }
+    fb.innerHTML='<span class="msg-sol">La bonne ligne du tableau et une primitive sont écrites en <b>vert</b>.</span>'; fb.className='mp-feedback bad';
+    test.answers.push({...(ptsExo()||{}), q:'Primitive de f(x) = '+A.fPlain+' (ligne '+A.ligne+')', answer:'F(x) = '+A.FPlain, given:'aucune ligne choisie', correct:false, type:'tvi'});
+    suite(); return;
   }
   let lx=''; try{ lx=elF?String(elF.getValue()):''; }catch(e){}
   const J=priJuger(A, lx);

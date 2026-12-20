@@ -47,3 +47,12 @@ domaine x < −2,5 n'en gardait qu'un, ou aucun, et la correction de la page
 le tient sur soixante séances tirées (« {primitive-formules} : la primitive
 se juge en la dérivant »), avec 2F refusée, ln|u| lu, et les deux oublis
 nommés.
+
+**Vérifier sans avoir choisi de ligne.** En soutien, la page redemande la
+ligne, toujours. En entraînement et en évaluation, elle la redemande UNE
+fois (« Vérifier encore sans choisir montre la correction ») ; au second
+« Vérifier », l'élève renonce : la bonne ligne et une primitive s'écrivent
+en vert, la question compte 0. Sans cette sortie, le banc de la pause, qui
+ne sait pas trouver la bonne ligne, n'atteignait aucune question corrigée —
+et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
+cliquer les lignes une à une.
