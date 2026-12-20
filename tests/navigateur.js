@@ -24838,7 +24838,8 @@ if(require.main === module) (async () => {
         s = await ouvrir(chromium, ml, { adresse: serveurIA.url + '/' + CIBLE });
         await connecter(s.page);
         const q = s.page;
-        await q.evaluate(() => { ouvrirEspace(); window.__iaOuverts = []; window.open = (u, c) => { window.__iaOuverts.push(u + ' ' + c); return null; }; });
+        await q.evaluate(() => { ouvrirEspace(); window.__iaOuverts = []; window.__iaCopie = []; window.open = (u, c) => { window.__iaOuverts.push(u + ' ' + c); return null; };
+          try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__iaCopie.push(t); return Promise.resolve(); } } }); } catch(e) {} });
         await q.waitForTimeout(300);
         await q.click('#iaConsignesCarte');
         await q.waitForTimeout(200);
@@ -24852,6 +24853,16 @@ if(require.main === module) (async () => {
           iaBoutons.join('|') === 'ChatGPT|Claude|Gemini|Le Chat' && !!telech && telech.suggestedFilename() === 'CONSIGNE-IA-TERMINALE.md'
             && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && ia.ecran === 'scr-space' && /terminale\.html$/.test(ia.adresse),
           JSON.stringify({ iaBoutons, fichier: telech && telech.suggestedFilename(), ia }));
+        /* le premier message : copié pour Gemini, passé dans l'adresse de ChatGPT */
+        await q.click('#iaConsignesAccueil .ia-choix button[data-ia="chatgpt"]').catch(() => {});
+        await q.waitForTimeout(300);
+        const msg = await q.evaluate(() => ({ copie: window.__iaCopie, ouverts: window.__iaOuverts }));
+        const gpt = msg.ouverts[1] || '';
+        const texteGpt = /^https:\/\/chatgpt\.com\/\?q=/.test(gpt) ? decodeURIComponent(gpt.slice(23).replace(/ _blank$/, '')) : '';
+        verifier('« Choisis ton IA » : le premier message (menu énoncé / question / réponse) est copié, et ChatGPT le reçoit dans son adresse',
+          msg.copie.length >= 1 && /Dépose l'énoncé/.test(msg.copie[0]) && /Demande de l'aide sur une question/.test(msg.copie[0])
+            && /Dépose ta réponse/.test(msg.copie[0]) && texteGpt === msg.copie[0],
+          JSON.stringify({ copie: (msg.copie[0] || '').slice(0, 80), gpt: gpt.slice(0, 60) }));
         verifier('« Choisis ton IA » ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
         await s.nav.close(); s = null;
       } finally { await serveurIA.fermer(); }
