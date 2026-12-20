@@ -1637,7 +1637,7 @@
   .svd-tbl td.svd-sgc{text-align:center}
   .svd-tbl .tvi-sel.svd-sg{min-width:64px}
   .svd-tbl .mf-cor{font-size:.85rem;padding:1px 6px;margin-left:4px}
-  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-lnw,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-dvc,#scr-vae,#scr-lbi,#scr-lbr,#scr-abr,#scr-lbt,#scr-lbu,#scr-lbe,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
+  #scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-lnw,#scr-pri,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-dvc,#scr-vae,#scr-lbi,#scr-lbr,#scr-abr,#scr-lbt,#scr-lbu,#scr-lbe,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   #dHost .f-num,#dHost .f-den{width:94px} #dHost .f-dec{width:130px}
   .step-hidden{display:none}
@@ -3083,6 +3083,24 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-lnr .lnr-l{margin:14px 0 10px}
 #scr-lnr .lnr-mf{min-width:2.6em;vertical-align:middle}
 #scr-lnx .lnd-instr{margin:8px 0 4px}
+/* 11.1.1 : le tableau des primitives, une ligne se clique */
+#scr-pri .pri-titre{font-weight:700;margin:4px 0 8px}
+#scr-pri .pri-f{font-size:1.25em;margin:6px 0 10px}
+#scr-pri .pri-instr{margin:10px 0 6px}
+#scr-pri .pri-tabwrap{overflow-x:auto}
+#scr-pri .pri-tab{border-collapse:collapse;margin:4px 0}
+#scr-pri .pri-tab th,#scr-pri .pri-tab td{border:1.5px solid #555;padding:8px 16px;text-align:center;vertical-align:middle}
+#scr-pri .pri-tab th{background:#F2F2F2;font-weight:700}
+#scr-pri .pri-tab .pri-num{font-size:1.3em;padding:8px 10px}
+#scr-pri .pri-row[role=button]{cursor:pointer}
+#scr-pri .pri-row[role=button]:hover td,#scr-pri .pri-row[role=button]:focus td{background:#F3F6FF}
+#scr-pri .pri-row[role=button]:focus{outline:none}
+#scr-pri .pri-row.ok td{background:#EAF0FF;color:var(--blue);border-color:var(--blue)}
+#scr-pri .pri-row.bad td{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+#scr-pri .pri-ind{min-height:1.4em;margin:6px 0}
+#scr-pri .pri-rep{font-size:1.15em;white-space:nowrap}
+#scr-pri .pri-Fx{white-space:nowrap}
+#scr-pri .pri-cor{margin-left:8px}
 #scr-lnx .lnd-l{white-space:nowrap}
 /* le bouton « Indice » des feuilles « Sans étape » (9.2.1, 9.3.1, 9.3.2, 9.3.3) */
 .ise-zone{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:6px 0 4px}
@@ -4885,6 +4903,21 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="mp-actions" id="lnrActions"></div>
     </div>
   </section>
+  <!-- 11.1.1 PRIMITIVES — choisir la ligne du tableau des primitives, puis
+       écrire F(x) (la fiche « primitive 2 »). -->
+  <section class="screen" id="scr-pri">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="priModeTag"></span><span class="q-idx" id="priQIdx">Question 1 / 9</span></span>
+      <span class="score-tag"><span class="score-lbl">Questions parfaites</span>&nbsp;<b id="priLiveScore">0</b></span>
+    </div>
+    <div class="card tvi-card tg-card">
+      <p class="enonce" id="priPrompt"></p>
+      <div id="priForm"></div>
+      <div class="mp-feedback" id="priFeedback" aria-live="polite"></div>
+      <div class="mp-actions" id="priActions"></div>
+    </div>
+  </section>
+
   <!-- 9.3.3 LOGARITHME NÉPÉRIEN — résoudre e^(…) − k = 0 : avec les étapes de
        la fiche, ou sans étape sur une feuille d'équations équivalentes. -->
   <section class="screen" id="scr-lnx">
@@ -5971,7 +6004,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=664;
+const APP_VERSION=665;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6240,6 +6273,7 @@ const TESTS={
   'ln-etude-quotient': { name:'Étude de (a ln x + b)/x', icon:'\ud83d\udcc8', desc:'La forme courante au bac, f(x) = (a ln x + b)/x sur ]0\u00a0; +\u221e[\u00a0: la dérivée d\u2019un quotient, (u/v)\u2032 = (u\u2032v \u2212 uv\u2032)/v\u00b2, case par case\u00a0; le signe de f\u2032 résolu comme au {ln-signe-derivee} \u2014 x\u00b2 > 0, il reste celui du numérateur \u2014, le tableau de signes et de variations, et la valeur exacte de l\u2019extremum, atteint en 1/e, 1, e ou e\u00b2.', start:()=>startLNK() },
   'ln-demontrer-egalite': { name:'Démontrer une égalité avec ln', icon:'\ud83e\uddee', desc:'Démontrer que ln 8 + ln 10 + ln(1/40) = ln 2, et cinq autres égalités\u00a0: ln(ab), ln(a/b), ln(a\u207f), ln 1, ln e et \u221ae \u2014 avec les étapes de la fiche, ou sans étape, une égalité par ligne.', start:()=>startLND() },
   'ln-resoudre-equation': { name:'Résoudre une équation avec ln', icon:'\ud83e\uddee', desc:'Résoudre ln(2<i>x</i> \u2212 1) = 0, 2 ln(<i>x</i> \u2212 1) \u2212 2 = 0 ou 2 ln(\u2212<i>x</i> + 1) \u2212 6 = 0\u00a0: isoler ln, passer à l\u2019exponentielle, isoler <i>x</i> \u2014 avec les étapes de la fiche, ou sans étape, une équation équivalente par ligne.', start:()=>startLNR() },
+  'primitive-formules': { name:'Primitives\u00a0: choisir la formule dans le tableau', icon:'\u222b', desc:'Pour chaque fonction, cliquer d\u2019abord la bonne ligne du tableau des primitives \u2014 e<sup>ax+b</sup>, 1/(ax+b), puis u\u2032e<sup>u</sup>, u\u2032/u, u\u2032\u00d7u, u\u2032/u\u00b2, u\u2032/\u221au \u2014, puis écrire une primitive F(x)\u00a0; F est jugée en la dérivant.', start:()=>startPRI() },
   'ln-resoudre-exp': { name:'Résoudre e\u02e3 \u2212 k = 0 avec ln', icon:'\ud83d\udd0d', desc:'Résoudre sur \u211d e\u02e3 \u2212 2 = 0, e\u02e3\u207b\u00b3 \u2212 2 = 0, e\u207b\u00b2\u02e3 \u2212 3 = 0\u00a0: isoler l\u2019exponentielle, prendre le ln, isoler x \u2014 avec les étapes de la fiche, ou sans étape, une équation équivalente par ligne.', start:()=>startLNX() },
   'ln-equation-produit': { name:'Équation ln(u) + ln(v) = …, le trinôme', icon:'\ud83e\uddee', desc:'Résoudre ln(\u2212x + 2) + ln(x) = 0 sur ]0\u00a0; 2[, ln x + ln(x \u2212 10) = ln 3 + ln 7\u2026 \u2014 ln a + ln b = ln(ab), le trinôme, \u0394, les solutions dans I ; avec les étapes de la fiche, ou sans étape, une équation par ligne.', start:()=>startLNE() },
   'arbre-probabilites': { name:'Probabilités \u2014 arbre pondéré', icon:'\ud83c\udf33', desc:'Une situation concrète, deux événements : complète l\u2019arbre pondéré, puis calcule une intersection, la probabilité totale et une probabilité conditionnelle « inversée ». Trois arbres, trois façons de donner les données.', start:()=>startAPB() },
@@ -6462,7 +6496,14 @@ const THEMES=[
      site par exercice de ce document, avec des étapes qui se décomposent avec
      des cases ») : un exercice par exercice du document, dans son ordre — les
      exercices 1 à 6, puis le 10 —, sur ses valeurs. */
-  { num:10, nom:'Devoir de vacances', ids:['vacances-suite','vacances-exp-croissante','vacances-exp-suite','vacances-urne','vacances-vaccin','vacances-ln-produit','vacances-ln-quotient'] }
+  { num:10, nom:'Devoir de vacances', ids:['vacances-suite','vacances-exp-croissante','vacances-exp-suite','vacances-urne','vacances-vaccin','vacances-ln-produit','vacances-ln-quotient'] },
+  /* Le thème des Primitives et intégrales (demande de Turquet, décembre 2026 :
+     « dans le thème primitive et intégrale, mettre l'exercice basé sur le pdf
+     joint » — la fiche « primitive 2 », l'élève choisit la ligne du tableau
+     avant d'écrire F) : {primitive-formules}, 11.1.1. */
+  { num:11, nom:'Primitives et intégrales', sous:[
+      { num:1, nom:'Primitives', ids:['primitive-formules'] }
+    ] }
 ];
 /* « ids » reste la liste PLATE des exercices du thème, dans l'ordre : tout le
    reste du fichier — côté prof, comptages, devoirs, progression, rattrapage —
@@ -6694,7 +6735,7 @@ document.addEventListener('move-out', function(ev){
    Exclusions : fenêtres d'aide (question à l'IA), écrans hors exercice, champs MathLive. --- */
 let dernierCopieInterne='';
 (function(){
-  const ECRANS_TEST=['scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx','scr-lnw'];
+  const ECRANS_TEST=['scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx','scr-lnw','scr-pri'];
   function texteCopie(){
     const el=document.activeElement;
     if(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA')){
@@ -7183,6 +7224,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='lns' && test.questions && test.questions[test.idx]){ c=lnsConseilCtx(); }
   else if(test && test.kind==='lnr' && test.questions && test.questions[test.idx]){ c=lnrConseilCtx(); }
   else if(test && test.kind==='lnx' && test.questions && test.questions[test.idx]){ c=lnxConseilCtx(); }
+  else if(test && test.kind==='pri' && test.questions && test.questions[test.idx]){ c=priConseilCtx(); }
   else if(test && test.kind==='lne' && test.questions && test.questions[test.idx]){ c=lneConseilCtx(); }
   else if(test && test.kind==='rfr' && test.questions && test.questions[test.idx]){ c=rfrConseilCtx(); }
   else if(test && test.kind==='svr' && test.questions && test.questions[test.idx]){ c=svrConseilCtx(); }
@@ -10712,7 +10754,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], dv1:['dvc',renderDVC], dv2:['dvc',renderDVC], dv3:['dvc',renderDVC], dv4:['dvc',renderDVC], dv5:['dvc',renderDVC], dv6:['dvc',renderDVC], dv7:['dvc',renderDVC], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], lbe:['lbe',renderLBE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], lnb:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], dv1:['dvc',renderDVC], dv2:['dvc',renderDVC], dv3:['dvc',renderDVC], dv4:['dvc',renderDVC], dv5:['dvc',renderDVC], dv6:['dvc',renderDVC], dv7:['dvc',renderDVC], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], lbe:['lbe',renderLBE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], pri:['pri',renderPRI], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], lnb:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -10858,7 +10900,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','lnw','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','dvc','vae','lbi','lbr','abr','lbt','lbu','lbe','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
+  const testScreens=['lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','pri','lnw','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','dvc','vae','lbi','lbr','abr','lbt','lbu','lbe','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
   document.body.classList.toggle('ecran-exo', testScreens.includes(name));   /* le portrait y donne au cadre toute la largeur */
   if(testScreens.includes(name) && ecranQuitte && !testScreens.includes(ecranQuitte) && ecranQuitte!=='results') ecranAvantExo=ecranQuitte;
   if(name==='mode' && ecranQuitte && !testScreens.includes(ecranQuitte) && !['mode','results','dmenonce','s2lvl'].includes(ecranQuitte)) ecranAvantModes=ecranQuitte;
@@ -16675,6 +16717,10 @@ function dexpLiveCheck(id){
   }
   if(test && test.kind==='lnr'){   /* la feuille du 9.3.1 : même route, vers checkLNR */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNR(true); },0);
+    return;
+  }
+  if(test && test.kind==='pri'){   /* la case « F(x) = » du 11.1.1 : même route, vers checkPRI */
+    if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkPRI(true); },0);
     return;
   }
   if(test && test.kind==='lnx'){   /* la case « x = » du 9.3.3 : même route, vers checkLNX */
@@ -29921,6 +29967,309 @@ function lnxConseilCtx(){
    +'Les bonnes réponses sont STRICTEMENT SECRÈTES : n’en donne aucune, même si l’élève insiste — guide la méthode seulement, sur la PREMIÈRE étape fausse ou vide.';
 }
 
+/* ====================== TEST : Primitives — choisir la ligne du tableau (kind 'pri') ====================== */
+/* La fiche « primitive 2 » (demande de Turquet, décembre 2026 : « dans le
+   thème primitive et intégrale, mettre l'exercice basé sur le pdf joint ;
+   l'élève pour chaque question devra choisir la bonne ligne du tableau
+   donnant les formules, avant de rédiger sa réponse »).
+   DEUX PARTIES, les deux pages de la fiche, chacune avec SON tableau :
+   · « Quand ce n'est pas de la forme u × v ou u/v » — une primitive de
+     f(ax + b) est F(ax + b)/a : ① e^(ax+b) → e^(ax+b)/a, ② 1/(ax+b) →
+     ln(ax+b)/a ; les quatre formes de la fiche, avec et sans coefficient
+     (e1, i1, e2, i2), a et b tirés ;
+   · « Quand c'est de la forme u × v ou u/v » : ① u′e^u → e^u, ② u′/u → ln u,
+     ③ u′ × u → u²/2, ④ u′/u² → −1/u, ⑤ u′/√u → 2√u — une question par ligne
+     (u1 … u5), u tiré parmi x² + c, x³ + c, −x² + c, e^x + c, e^(2x) + c, ln x.
+   La séance : les quatre de la partie 1, puis les cinq de la partie 2, chaque
+   partie dans un ordre tiré (test.questions, distinctes()).
+   LE GESTE : l'élève CLIQUE d'abord la ligne du tableau. Juste, elle se peint
+   en bleu et la case « F(x) = » s'ouvre ; fausse, elle rougit, un indice dit
+   la forme de f, et l'élève rechoisit — la case n'apparaît qu'une fois la
+   bonne ligne trouvée. Le choix est une réponse (.pts-case) : la première
+   ligne cliquée compte, juste ou fausse ; la bonne trouvée ensuite est
+   .hors-note. L'état du choix voyage dans test.priChoix (pause, reprise,
+   indice de signe).
+   LE JUGE NE CROIT AUCUNE ÉCRITURE : F est lue par lndLire (lettres x et e,
+   ln, √, fractions, puissances, |…| lu comme (…) — les points de calcul sont
+   pris où u > 0), puis DÉRIVÉE numériquement en six points du domaine ; F est
+   juste si F′ = f partout. Une constante ajoutée (« + C », « + k ») est
+   permise. F′ = c × f (c ≠ 1) se nomme : le coefficient oublié (1/a, 1/2) ou
+   le signe. */
+const PRI_ROND=['','①','②','③','④','⑤'];
+/* les deux tableaux de la fiche : [fonction, primitive], en LaTeX et en clair */
+const PRI_TAB={
+  1:[ null,
+      {f:'f(x)=e^{ax+b}', F:'F(x)=\\frac{e^{ax+b}}{a}', fp:'f(x) = e^(ax+b)', Fp:'F(x) = e^(ax+b)/a', forme:'une exponentielle e<sup><i>ax</i> + <i>b</i></sup>'},
+      {f:'f(x)=\\frac{1}{ax+b}', F:'F(x)=\\frac{\\ln(ax+b)}{a}', fp:'f(x) = 1/(ax+b)', Fp:'F(x) = ln(ax+b)/a', forme:'l’inverse de <i>ax</i> + <i>b</i>'} ],
+  2:[ null,
+      {f:'f(x)=u\'e^{u}', F:'F(x)=e^{u}', fp:'f(x) = u′e^u', Fp:'F(x) = e^u', forme:'un produit u′ × e<sup><i>u</i></sup>'},
+      {f:'f(x)=\\frac{u\'}{u}', F:'F(x)=\\ln u', fp:'f(x) = u′/u', Fp:'F(x) = ln u', forme:'un quotient u′/u, sans carré ni racine au dénominateur'},
+      {f:'f(x)=u\'\\times u', F:'F(x)=\\frac{u^2}{2}', fp:'f(x) = u′ × u', Fp:'F(x) = u²/2', forme:'un produit u′ × u, sans exponentielle'},
+      {f:'f(x)=\\frac{u\'}{u^2}', F:'F(x)=\\frac{-1}{u}', fp:'f(x) = u′/u²', Fp:'F(x) = −1/u', forme:'un quotient dont le dénominateur est un CARRÉ'},
+      {f:'f(x)=\\frac{u\'}{\\sqrt{u}}', F:'F(x)=2\\sqrt{u}', fp:'f(x) = u′/√u', Fp:'F(x) = 2√u', forme:'un quotient dont le dénominateur est une RACINE CARRÉE'} ]
+};
+const PRI_P1=['e1','i1','e2','i2'], PRI_P2=['u1','u2','u3','u4','u5'];
+function priMelange(t){ const a=t.slice(); for(let i=a.length-1;i>0;i--){ const j=rand(0,i); const z=a[i]; a[i]=a[j]; a[j]=z; } return a; }
+function priGenType(t){
+  if(t[0]==='e' || t[0]==='i'){
+    const q={t:t, a:pick([2,3,4,5,-1,-2,-3]), b:pick([-5,-4,-3,-2,-1,1,2,3,4,5])};
+    if(t[1]==='2') q.k=pick([2,3,4,5,6]);
+    return q;
+  }
+  const c=rand(1,9);
+  if(t==='u1') return {t:t, u:pick(['x2','x3','mx2']), c:c};
+  if(t==='u2') return {t:t, u:pick(['x2','x3','e2x','ex']), c:c};
+  if(t==='u3') return {t:t, u:pick(['ex','x2','ln']), c:c};
+  return {t:t, u:pick(['x2','ex','x3']), c:c};   /* u4, u5 */
+}
+function priGen(){
+  const ordre=priMelange(PRI_P1).concat(priMelange(PRI_P2));
+  return distinctes(ordre.length, function(u,i){ return priGenType(ordre[i]); });
+}
+/* ---- les écritures ---- */
+function priPgcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const r=a%b; a=b; b=r; } return a||1; }
+/* le coefficient n/d devant un facteur : '' (1), '-' (−1), un entier, ou une fraction */
+function priCoef(n,d){
+  if(d<0){ n=-n; d=-d; } const g=priPgcd(n,d); n/=g; d/=g;
+  const s=n<0?'-':'', N=Math.abs(n);
+  if(d===1) return {tex:(N===1?s:s+N), plain:(N===1?(s?'−':''):(s?'−':'')+N)};
+  return {tex:s+'\\frac{'+N+'}{'+d+'}', plain:(s?'−':'')+N+'/'+d+' '};
+}
+function priLin(a,b){   /* ax + b en LaTeX */
+  return (a===1?'':a===-1?'-':String(a))+'x'+(b<0?'-'+Math.abs(b):'+'+b);
+}
+function priLinP(a,b){ return (a===1?'':a===-1?'−':String(a))+'x '+(b<0?'− ':'+ ')+Math.abs(b); }
+/* u et u′ de la partie 2 */
+function priU(q){
+  const c=q.c;
+  switch(q.u){
+    case 'x2':  return {tex:'x^2+'+c, p:'x² + '+c, dtex:'2x', dp:'2x', u:x=>x*x+c, du:x=>2*x};
+    case 'mx2': return {tex:'-x^2+'+c, p:'−x² + '+c, dtex:'-2x', dp:'−2x', u:x=>-x*x+c, du:x=>-2*x};
+    case 'x3':  return {tex:'x^3+'+c, p:'x³ + '+c, dtex:'3x^2', dp:'3x²', u:x=>x*x*x+c, du:x=>3*x*x};
+    case 'ex':  return {tex:'e^{x}+'+c, p:'e^x + '+c, dtex:'e^{x}', dp:'e^x', u:x=>Math.exp(x)+c, du:x=>Math.exp(x)};
+    case 'e2x': return {tex:'e^{2x}+'+c, p:'e^(2x) + '+c, dtex:'2e^{2x}', dp:'2e^(2x)', u:x=>Math.exp(2*x)+c, du:x=>2*Math.exp(2*x)};
+    case 'ln':  return {tex:'\\ln x', p:'ln x', dtex:'\\frac{1}{x}', dp:'1/x', u:x=>Math.log(x), du:x=>1/x};
+  }
+}
+/* tout ce que la question montre, se calcule et se corrige — depuis ses paramètres */
+function priAns(q){
+  const A={q:q};
+  if(q.t[0]==='e' || q.t[0]==='i'){
+    const a=q.a, b=q.b, k=q.k||1, L=priLin(a,b), Lp=priLinP(a,b);
+    A.partie=1; A.ligne=(q.t[0]==='e')?1:2;
+    const K=(k===1?'':String(k)), cf=priCoef(k,a);
+    if(A.ligne===1){
+      A.fTex=K+'e^{'+L+'}'; A.fPlain=K+'e^('+Lp+')';
+      A.f=x=>k*Math.exp(a*x+b);
+      A.FTex=cf.tex+'e^{'+L+'}'; A.FPlain=cf.plain+'e^('+Lp+')';
+    } else {
+      A.fTex='\\frac{'+k+'}{'+L+'}'; A.fPlain=k+'/('+Lp+')';
+      A.f=x=>k/(a*x+b);
+      A.FTex=cf.tex+'\\ln('+L+')'; A.FPlain=cf.plain+'ln('+Lp+')';
+    }
+    A.dom=x=>(A.ligne===1)||(a*x+b>0.3);
+    A.uP=Lp; A.duP=String(a);
+  } else {
+    const U=priU(q), n=+q.t[1];
+    A.partie=2; A.ligne=n; A.uP=U.p; A.duP=U.dp;
+    const pu=(/[+-]/.test(U.tex.replace(/^-/,''))?'\\left('+U.tex+'\\right)':U.tex);
+    if(n===1){ A.fTex=U.dtex+'e^{'+U.tex+'}'; A.fPlain=U.dp+' e^('+U.p+')'; A.f=x=>U.du(x)*Math.exp(U.u(x));
+      A.FTex='e^{'+U.tex+'}'; A.FPlain='e^('+U.p+')'; }
+    if(n===2){ A.fTex='\\frac{'+U.dtex+'}{'+U.tex+'}'; A.fPlain=U.dp+'/('+U.p+')'; A.f=x=>U.du(x)/U.u(x);
+      A.FTex='\\ln'+(q.u==='ln'?'(\\ln x)':'\\left('+U.tex+'\\right)'); A.FPlain='ln('+U.p+')'; }
+    if(n===3){
+      if(q.u==='ln'){ A.fTex='\\frac{\\ln x}{x}'; A.fPlain='ln x / x'; }
+      else if(q.u==='ex'){ A.fTex='e^{x}\\left(e^{x}+'+q.c+'\\right)'; A.fPlain='e^x (e^x + '+q.c+')'; }
+      else { A.fTex='2x\\left(x^2+'+q.c+'\\right)'; A.fPlain='2x(x² + '+q.c+')'; }
+      A.f=x=>U.du(x)*U.u(x);
+      A.FTex='\\frac{'+(q.u==='ln'?'(\\ln x)':pu)+'^2}{2}'; A.FPlain='('+U.p+')²/2'; }
+    if(n===4){ A.fTex='\\frac{'+U.dtex+'}{'+pu+'^2}'; A.fPlain=U.dp+'/('+U.p+')²'; A.f=x=>U.du(x)/(U.u(x)*U.u(x));
+      A.FTex='-\\frac{1}{'+U.tex+'}'; A.FPlain='−1/('+U.p+')'; }
+    if(n===5){ A.fTex='\\frac{'+U.dtex+'}{\\sqrt{'+U.tex+'}}'; A.fPlain=U.dp+'/√('+U.p+')'; A.f=x=>U.du(x)/Math.sqrt(U.u(x));
+      A.FTex='2\\sqrt{'+U.tex+'}'; A.FPlain='2√('+U.p+')'; }
+    A.dom=x=>(q.u!=='ln'||x>0.2) && U.u(x)>0.2;
+  }
+  /* les points de calcul : des abscisses du domaine — en partie 1, là où
+     ax + b vaut 0,4 … 4 (au-delà de la racine, quel que soit le signe de a) ;
+     en partie 2, entre −2,6 et 2,9 */
+  const C=(A.partie===1)?[0.4,0.9,1.5,2.2,3,4].map(d=>(d-q.b)/q.a)
+    :[-2.6,-1.9,-1.3,-0.7,-0.35,0.15,0.45,0.85,1.3,1.75,2.2,2.9];
+  A.xs=C.filter(x=>A.dom(x) && isFinite(A.f(x)) && Math.abs(A.f(x))>1e-6);
+  return A;
+}
+/* ---- le juge ---- */
+/* « + C », « + k » à la fin : la constante d'intégration est permise */
+function priNettoyer(lx){
+  let s=String(lx==null?'':lx).trim();
+  s=s.replace(/^\s*F\s*\(\s*x\s*\)\s*=/,'');
+  s=s.replace(/\\left\|/g,'|').replace(/\\right\|/g,'|').replace(/\\[lr]vert|\\vert|\\mid/g,'|');
+  let ouvert=false; s=s.replace(/\|/g,function(){ ouvert=!ouvert; return ouvert?'(':')'; });
+  s=s.replace(/\s*\+\s*(C|k|K|c|\\mathrm\{C\}|\\text\{C\})\s*$/,'');
+  return s;
+}
+function priJuger(A, lx){
+  const s=priNettoyer(lx);
+  if(saClean(s)==='') return {vide:true, ok:false};
+  const T=lndLire(s,'xe');
+  if(!T) return {vide:false, ok:false, illisible:true};
+  const F=x=>{ const v=lndEval(T,{x:x}); return (typeof v==='number')?v:NaN; };
+  const rs=[];
+  for(const x of A.xs){
+    const h=1e-5*(1+Math.abs(x)), d=(F(x+h)-F(x-h))/(2*h), f=A.f(x);
+    if(!isFinite(d)) return {vide:false, ok:false};
+    rs.push(d/f);
+  }
+  if(!rs.length) return {vide:false, ok:false};
+  const ok=rs.every(r=>Math.abs(r-1)<1e-4);
+  /* F′ = c × f : la primitive à un facteur près */
+  const r0=rs[0], cst=rs.every(r=>Math.abs(r-r0)<1e-4*(1+Math.abs(r0)));
+  return {vide:false, ok:ok, facteur:(!ok && cst && Math.abs(r0)>1e-6)?r0:null};
+}
+function priFacteurMsg(A, c){
+  const pres=v=>Math.abs(c-v)<1e-3;
+  if(pres(-1)) return 'Ta fonction F a la bonne forme, mais <b>le signe</b> est faux : dérive-la, tu trouves −<i>f</i>(<i>x</i>).';
+  if(A.partie===1 && pres(A.q.a)) return 'Tu as oublié de <b>diviser par <i>a</i> = '+numFmt(A.q.a)+'</b> : dérive ta fonction F, tu trouves '+numFmt(A.q.a)+' × <i>f</i>(<i>x</i>).';
+  if(A.ligne===3 && A.partie===2 && pres(2)) return 'Tu as oublié de <b>diviser par 2</b> : une primitive de <i>u′</i> × <i>u</i> est '+mlTex('\\frac{u^2}{2}','u²/2')+'.';
+  return 'Ta fonction F a la bonne forme, mais il manque un coefficient : dérive-la, tu trouves '+numFmt(Math.round(c*1000)/1000)+' × <i>f</i>(<i>x</i>).';
+}
+/* ---- l'écran ---- */
+function priEtat(){
+  if(!test.priChoix || test.priChoix.idx!==test.idx) test.priChoix={idx:test.idx, faux:[], bon:false};
+  return test.priChoix;
+}
+function priTableHTML(A){
+  const E=priEtat(), T=PRI_TAB[A.partie];
+  let h='<table class="pri-tab"><thead><tr><th></th><th>Fonctions</th><th>Primitives</th></tr></thead><tbody>';
+  for(let l=1;l<T.length;l++){
+    const R=T[l], prem=E.faux.length?E.faux[0]:(E.bon?A.ligne:null);
+    let cls='pri-row';
+    if(E.bon && l===A.ligne) cls+=' ok'+(E.faux.length?' hors-note':' pts-case');
+    else if(E.faux.indexOf(l)>=0) cls+=' bad'+(l===prem?' pts-case':' hors-note');
+    const fige=E.bon||test.locked;
+    h+='<tr class="'+cls+'" data-l="'+l+'"'+(fige?'':' tabindex="0" role="button" aria-label="choisir la ligne '+l+' du tableau" onclick="priChoisir('+l+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();priChoisir('+l+');}"')+'>'
+      +'<td class="pri-num">'+PRI_ROND[l]+'</td><td>'+mlTex(R.f,R.fp)+'</td><td>'+mlTex(R.F,R.Fp)+'</td></tr>';
+  }
+  return h+'</tbody></table>';
+}
+function priFormHTML(q){
+  const A=priAns(q), E=priEtat();
+  let h='<p class="pri-titre">'+(A.partie===1
+    ?'Quand ce n’est pas de la forme <i>u</i> × <i>v</i> ou '+mlTex('\\frac{u}{v}','u/v')+' — une primitive de <i>f</i>(<i>ax</i> + <i>b</i>) est '+mlTex('\\frac{F(ax+b)}{a}','F(ax+b)/a')
+    :'Quand c’est de la forme <i>u</i> × <i>v</i> ou '+mlTex('\\frac{u}{v}','u/v'))+'</p>';
+  h+='<div class="pri-f">'+mlTex('f(x)='+A.fTex, 'f(x) = '+A.fPlain)+'</div>';
+  h+='<p class="tvi-instr pri-instr"><b>1.</b> Clique la ligne du tableau qui donne la formule à utiliser.</p>';
+  h+='<div class="pri-tabwrap">'+priTableHTML(A)+'</div>';
+  h+='<div class="pri-ind" id="priInd" aria-live="polite"></div>';
+  if(E.bon){
+    h+='<p class="tvi-instr pri-instr"><b>2.</b> Écris une primitive <i>F</i> de <i>f</i>.</p>'
+      +'<div class="tg-line pri-rep">donc : <span class="pri-Fx"><i>F</i>(<i>x</i>) =</span> <math-field class="dexp-mf dexp-mf-wide" id="pri-F" aria-label="une primitive F(x) de f(x)"></math-field></div>'
+      +'<p class="dexp-hint">Au clavier : <b>e</b> puis <b>^</b> pour l’exposant ; <b>ln</b> s’écrit l, n ; <b>/</b> fraction ; <b>sqrt</b> racine carrée. La constante « + C » est facultative.</p>';
+  }
+  return h;
+}
+async function startPRI(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='primitive-formules'; test.kind='pri';
+  test.questions=priGen();
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.priChoix=null;
+  test.maxScore=test.questions.length;
+  show('pri'); renderPRI();
+}
+function renderPRI(){
+  const q=test.questions[test.idx]; test.locked=false;
+  $('priQIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('priModeTag').innerHTML=modeTagHTML();
+  $('priLiveScore').textContent=test.score;
+  $('priFeedback').textContent=''; $('priFeedback').className='mp-feedback';
+  $('priActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkPRI()">Vérifier</button>';
+  $('priPrompt').innerHTML='<b>'+String.fromCharCode(97+test.idx)+')</b> Trouve une primitive <i>F</i> de la fonction <i>f</i> : choisis d’abord la bonne ligne du tableau, puis écris <i>F</i>(<i>x</i>).';
+  $('priForm').innerHTML=priFormHTML(q);
+  priBrancher();
+}
+function priBrancher(){
+  const el=$('pri-F'); if(!el) return;
+  if(window.mlDexp) window.mlDexp.upgrade($('priForm'));
+}
+function priChoisir(l){
+  if(test.locked) return;
+  const q=test.questions[test.idx], A=priAns(q), E=priEtat();
+  if(E.bon) return;
+  const ind=$('priInd');
+  if(l===A.ligne){
+    E.bon=true; autoSave();
+    $('priForm').innerHTML=priFormHTML(q); priBrancher();
+    const ind2=$('priInd');
+    if(ind2){ ind2.className='pri-ind'; ind2.innerHTML='✓ Ligne '+PRI_ROND[l]+' : c’est la bonne formule.'+(A.partie===2?' Ici <i>u</i>(<i>x</i>) = '+esc(A.uP)+'.':''); }
+    const mf=$('pri-F'); if(mf) setTimeout(()=>{ try{ mf.focus(); }catch(e){} },0);
+    return;
+  }
+  if(E.faux.indexOf(l)<0) E.faux.push(l);
+  autoSave();
+  $('priForm').innerHTML=priFormHTML(q); priBrancher();
+  const ind2=$('priInd');
+  if(ind2){ ind2.className='pri-ind';
+    ind2.innerHTML='<span class="msg-bad">Ce n’est pas la ligne '+PRI_ROND[l]+'. Indice : <i>f</i>(<i>x</i>) est '+PRI_TAB[A.partie][A.ligne].forme+'. Choisis une autre ligne.</span>'; }
+}
+function priCorrHTML(A){ return '<span class="mf-cor pri-cor">'+mlTex('F(x)='+A.FTex, 'F(x) = '+A.FPlain)+'</span>'; }
+function checkPRI(live){
+  if(test.locked && !live) return;
+  const q=test.questions[test.idx], A=priAns(q), E=priEtat(), fb=$('priFeedback');
+  const last=test.idx===test.questions.length-1;
+  const suite=()=>{ $('priActions').innerHTML='<button class="btn btn-primary" onclick="nextPRI()">'+(last?'Voir mes résultats':'Question suivante')+'</button>'; };
+  const reverifier=()=>{ $('priActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkPRI()">Revérifier</button>'; };
+  const elF=$('pri-F');
+  if(!E.bon){
+    if(live) return;
+    fb.innerHTML='Choisis d’abord la bonne ligne du tableau : clique-la.'; fb.className='mp-feedback';
+    return;
+  }
+  let lx=''; try{ lx=elF?String(elF.getValue()):''; }catch(e){}
+  const J=priJuger(A, lx);
+  if(elF){ elF.classList.remove('ok','bad'); if(!J.vide) elF.classList.add(J.ok?'ok':'bad'); }
+  if(live) return;
+  const premiere=E.faux.length===0;
+  const allOk=J.ok && premiere;
+  const msgF=J.ok?'':(J.illisible?'Je n’arrive pas à lire ta réponse : vérifie les parenthèses et les fractions.'
+    :(J.facteur!=null?priFacteurMsg(A,J.facteur)
+      :'Dérive ta fonction F : tu dois retrouver <i>f</i>(<i>x</i>). Applique la ligne '+PRI_ROND[A.ligne]+' du tableau'+(A.partie===2?' avec <i>u</i>(<i>x</i>) = '+esc(A.uP)+' et <i>u′</i>(<i>x</i>) = '+esc(A.duP):' avec <i>a</i> = '+numFmt(q.a))+'.'));
+  if(!J.ok && isSoutien()){
+    fb.innerHTML=J.vide?'Écris ta primitive <i>F</i>(<i>x</i>), puis vérifie.':msgF; fb.className='mp-feedback bad';
+    reverifier(); return;
+  }
+  test.locked=true;
+  if(elF) elF.readOnly=true;
+  if(J.ok){
+    if(allOk){ test.score++; $('priLiveScore').textContent=test.score; }
+    fb.innerHTML=allOk?pick(['Parfait !','Très bien !','Excellent !','Bravo !'])
+      :'Ta primitive est juste, mais la première ligne choisie dans le tableau était fausse.';
+    fb.className='mp-feedback '+(allOk?'good':'bad');
+  } else {
+    if(J.vide){ try{ elF.setValue(A.FTex); }catch(e){} elF.classList.add('sol'); }
+    else if(!(elF.nextElementSibling && elF.nextElementSibling.classList.contains('mf-cor'))) elF.insertAdjacentHTML('afterend', priCorrHTML(A));
+    fb.innerHTML=(J.vide?'':msgF+' ')+'<span class="msg-sol">Une primitive est écrite en <b>vert</b>.</span>';
+    fb.className='mp-feedback bad';
+  }
+  test.answers.push({...(ptsExo()||{}), q:'Primitive de f(x) = '+A.fPlain+' (ligne '+A.ligne+')', answer:'F(x) = '+A.FPlain,
+    given:(premiere?'ligne juste':'ligne '+E.faux[0]+' choisie')+' ; F '+(J.ok?'juste':(J.vide?'vide':'fausse')), correct:allOk, type:'tvi'});
+  suite();
+}
+function nextPRI(){ if(test.idx<test.questions.length-1){ test.idx++; test.priChoix=null; renderPRI(); } else finishTest(); }
+function priConseilCtx(){
+  const q=test.questions[test.idx], A=priAns(q), E=priEtat(), T=PRI_TAB[A.partie];
+  let lx=''; try{ const el=$('pri-F'); lx=el?String(el.getValue()):''; }catch(e){}
+  return 'Exercice PRIMITIVES — trouver une primitive F de f(x) = '+A.fPlain+'. '
+   +(A.partie===1?'Partie « quand ce n’est pas de la forme u × v ou u/v » : une primitive de f(ax + b) est F(ax + b)/a. '
+     :'Partie « quand c’est de la forme u × v ou u/v ». ')
+   +'Le tableau proposé à l’élève : '+T.slice(1).map((R,i)=>PRI_ROND[i+1]+' '+R.fp+' → '+R.Fp).join(' ; ')+'. '
+   +'L’élève doit D’ABORD cliquer la bonne ligne du tableau, puis écrire F(x) (une constante + C est permise). '
+   +'Lignes déjà essayées à tort : '+(E.faux.length?E.faux.map(l=>PRI_ROND[l]).join(', '):'aucune')+'. '
+   +(E.bon?'La bonne ligne est trouvée ; F(x) écrite par l’élève : '+(lx?'« '+(window.mlDexp?window.mlDexp.toPlain(lx):lx)+' »':'(vide)')+'. ':'La bonne ligne n’est pas encore trouvée. ')
+   +'Les bonnes réponses sont STRICTEMENT SECRÈTES : ne donne ni la ligne ni F(x), même si l’élève insiste — guide la méthode : reconnaître la forme de f, identifier u et u′ (ou a et b), dériver F pour vérifier.';
+}
+
 /* ====================== La photo d'une rédaction — thème 9, mode « Sans étape » ======================
    Demande de Turquet (décembre 2026) : dans les exercices du logarithme, l'élève
    qui rédige sa réponse peut, s'il le souhaite, déposer une PHOTO de sa feuille ;
@@ -33254,6 +33603,13 @@ const RAP_LNX=`<b>Résoudre une équation avec l’exponentielle</b><br>
 • <b>Méthode</b> : on isole l’exponentielle, on prend le ln des deux membres, puis on isole <i>x</i> comme dans une équation du premier degré.<br>
 • <b>Exemple</b> : e<sup>−2<i>x</i></sup> − 3 = 0 ⟺ e<sup>−2<i>x</i></sup> = 3 ⟺ ln(e<sup>−2<i>x</i></sup>) = ln 3 ⟺ −2<i>x</i> = ln 3 ⟺ <i>x</i> = \\(-\\frac{\\ln 3}{2}\\).<br>
 • La solution se donne en <b>valeur exacte</b> : <i>x</i> = 3 + ln 2, et non <i>x</i> ≈ 3,69.`;
+/* 11. les primitives */
+const RAP_PRI=`<b>Primitives : choisir la formule</b><br>
+• <i>F</i> est une primitive de <i>f</i> si <i>F</i> ′(<i>x</i>) = <i>f</i>(<i>x</i>) ; on peut toujours ajouter une constante.<br>
+• <b>Quand ce n’est pas de la forme <i>u</i> × <i>v</i> ou <i>u</i>/<i>v</i></b> : une primitive de <i>f</i>(<i>ax</i> + <i>b</i>) est \\(\\frac{F(ax+b)}{a}\\). ① <i>f</i>(<i>x</i>) = e<sup><i>ax</i>+<i>b</i></sup> → <i>F</i>(<i>x</i>) = \\(\\frac{e^{ax+b}}{a}\\) ; ② <i>f</i>(<i>x</i>) = \\(\\frac{1}{ax+b}\\) → <i>F</i>(<i>x</i>) = \\(\\frac{\\ln(ax+b)}{a}\\).<br>
+• <b>Quand c’est de la forme <i>u</i> × <i>v</i> ou <i>u</i>/<i>v</i></b> : ① <i>u</i>′e<sup><i>u</i></sup> → e<sup><i>u</i></sup> ; ② \\(\\frac{u'}{u}\\) → ln <i>u</i> ; ③ <i>u</i>′ × <i>u</i> → \\(\\frac{u^2}{2}\\) ; ④ \\(\\frac{u'}{u^2}\\) → \\(\\frac{-1}{u}\\) ; ⑤ \\(\\frac{u'}{\\sqrt{u}}\\) → 2√<i>u</i>.<br>
+• <b>Méthode</b> : reconnaître la forme de <i>f</i>, repérer <i>u</i> et <i>u</i>′ (ou <i>a</i> et <i>b</i>), appliquer la ligne, puis <b>dériver <i>F</i></b> pour vérifier qu’on retrouve <i>f</i>.<br>
+• <b>Exemples</b> : <i>f</i>(<i>x</i>) = 2e<sup>3<i>x</i>+5</sup> → <i>F</i>(<i>x</i>) = \\(\\frac{2e^{3x+5}}{3}\\) ; <i>f</i>(<i>x</i>) = \\(\\frac{2x}{x^2+1}\\) → <i>F</i>(<i>x</i>) = ln(<i>x</i>² + 1).`;
 /* 10. le devoir de vacances : un rappel par exercice du document */
 const RAP_DV1=`<b>Suites : calculs, récurrence, suite auxiliaire, sommes</b><br>
 • <b>Calculer un terme</b> : on remplace <i>n</i> par le rang dans la relation, par exemple <i>u</i><sub>1</sub> = <i>q</i> × <i>u</i><sub>0</sub> + (1 − <i>q</i>) × 0 + 1.<br>
@@ -33296,7 +33652,7 @@ const RAP_DV7=`<b>Lecture graphique et fonction (a + b ln x)/x</b><br>
 • <b>Dérivée d’un quotient</b> : \\(\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^{2}}\\), avec (ln <i>x</i>)′ = \\(\\frac{1}{x}\\).<br>
 • <b>Croissances comparées</b> : \\(\\frac{\\ln x}{x}\\) tend vers 0 en +∞.<br>
 • <b>Asymptotes</b> : une limite infinie en 0 donne l’asymptote verticale <i>x</i> = 0 ; une limite 0 en +∞ donne l’asymptote horizontale <i>y</i> = 0.`;
-const RAPPELS={ dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ pri:RAP_PRI, dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -61137,6 +61493,7 @@ const QIA_SUGG={
   eal:["Faire un rappel de cours pour cet exercice.","Quand trois points définissent-ils un plan ?","Comment calculer les coordonnées d’un vecteur ?","Que veut dire « vecteurs colinéaires » ?","Pourquoi diviser les coordonnées une par une ?","Que conclure si deux quotients sont égaux mais pas le troisième ?"],
   lne:["Faire un rappel de cours pour cet exercice.","Comment regrouper ln a + ln b ?","Que veut dire ln A = 0 ?","Comment trouver l’intervalle I ?","Comment calculer le discriminant ?","Pourquoi écarter une racine ?"],
   lnr:["Faire un rappel de cours pour cet exercice.","Sur quel ensemble résoudre ?","Comment isoler ln ?","Comment se débarrasser du ln ?","Que vaut e^(ln X) ?","Comment isoler x quand on a −x ?"],
+  pri:["Faire un rappel de cours pour cet exercice.","Comment savoir quelle ligne du tableau choisir ?","Comment repérer u et u′ ?","Pourquoi divise-t-on par a ?","Comment vérifier qu’une fonction est une primitive ?","Que faire du coefficient devant f ?"],
   lnx:["Faire un rappel de cours pour cet exercice.","Comment isoler l’exponentielle ?","Pourquoi prendre le ln des deux membres ?","Que vaut ln(e^a) ?","Comment isoler x ensuite ?","Pourquoi donner une valeur exacte ?"],
   lnd:["Faire un rappel de cours pour cet exercice.","Comment transformer ln(a × b) ?","Comment transformer ln(a/b) ?","Comment écrire ln 8 avec ln 2 ?","Que valent ln 1 et ln e ?","Comment écrire √e comme une puissance de e ?"],
   lnq:["Faire un rappel de cours pour cet exercice.","Comment dériver un produit ?","Comment dériver (ln x)² ?","Comment résoudre ln(x) + 2 = 0 ?","Comment trouver le signe de f′ ?","Combien vaut ln(e⁻²) ?"],
@@ -61920,7 +62277,7 @@ function fermerFenetresIA(vider){
      l'élève qui y arrive en premier, et le banc ne le voyait pas parce que la
      visite séquentielle passait par le 2.1 d'abord, qui posait la rangée sur
      l'écran PARTAGÉ (signalé par Turquet, capture du 2.2, août 2026). */
-  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderLNW','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderDVC','renderVAE','renderLBI','renderLBR','renderABR','renderLBT','renderLBU','renderLBE','renderEPC','renderEDV'];
+  const noms=['renderLNF','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderPRI','renderLNW','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderDVC','renderVAE','renderLBI','renderLBR','renderABR','renderLBT','renderLBU','renderLBE','renderEPC','renderEDV'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ const r=f.apply(this,arguments);
