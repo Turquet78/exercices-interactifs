@@ -49254,7 +49254,7 @@ function prmOuvrirMenu(t, j){
   prmFermerMenu();
   const q=test.questions[test.idx], s=$('prm-c'+t+j), b=$('prm-b'+t+j); if(!s||!b||s.disabled) return;
   const m=document.createElement('div'); m.id='prmMenu'; m.className='prm-menu'; m.setAttribute('role','listbox');
-  m.innerHTML=q.oo[t][j].map(function(k){ return '<button type="button" role="option" class="prm-opt'+(String(k)===s.value?' prm-opt-on':'')+'" data-v="'+k+'">'+prmHTML(prmChoix(q,t,j,k))+'</button>'; }).join('');
+  m.innerHTML=q.oo[t][j].map(function(k){ return '<button type="button" role="option" class="prm-opt'+(String(k)===s.value?' prm-opt-on':'')+'" data-v="'+k+'"><span>'+prmHTML(prmChoix(q,t,j,k))+'</span></button>'; }).join('');
   document.body.appendChild(m);
   const r=b.getBoundingClientRect();
   m.style.left=Math.max(4, Math.min(window.innerWidth-m.offsetWidth-4, r.left))+window.scrollX+'px';
