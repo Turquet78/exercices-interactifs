@@ -1844,3 +1844,20 @@ S’entraîner sur le site : 10.6 « Devoir de vacances — exercice 6 : f(x) = 
 • Asymptotes : une limite infinie en 0 donne l’asymptote verticale x = 0 ; une limite 0 en +∞ donne l’asymptote horizontale y = 0.
 
 S’entraîner sur le site : 10.7 « Devoir de vacances — exercice 10 : f(x) = (a + b ln x)/x ».
+
+
+### Primitives et intégrales
+
+#### Dérivées et primitives
+
+• Les dérivées de référence : (eˣ)′ = eˣ ; (ln x)′ = 1/x ; (x²/2)′ = x ; (−1/x)′ = 1/x² ; (2√x)′ = 1/√x.
+
+• Avec une fonction u, le facteur u′ apparaît toujours : (eᵘ)′ = u′eᵘ ; (ln u)′ = u′/u ; (u²/2)′ = u′u ; (−1/u)′ = u′/u² ; (2√u)′ = u′/√u.
+
+• Primitive : F est une primitive de f sur I quand F′ = f. Le tableau des dérivées se lit donc à l’envers : u′eᵘ a pour primitive eᵘ ; u′/u a pour primitive ln u (u > 0) ; u′u a pour primitive u²/2 ; u′/u² a pour primitive −1/u ; u′/√u a pour primitive 2√u (u > 0).
+
+• Pour vérifier une primitive, on la dérive : on doit retrouver f.
+
+• Exemple : f(x) = 2xe^(x²) est de la forme u′eᵘ avec u(x) = x² ; une primitive est F(x) = e^(x²).
+
+S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées et des primitives ».
