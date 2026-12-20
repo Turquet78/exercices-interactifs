@@ -145,6 +145,33 @@ function lnResoudreEquivalentes(w){
   })()`, v => v === '');
 }
 
+/* 11.1.1 de la Terminale (décembre 2026) : F est jugée en la DÉRIVANT aux
+   points du domaine. Sur des centaines de tirages, la correction que la page
+   écrit est acceptée (avec ou sans « + C »), le double refusé ; ln|u| se lit,
+   l'oubli de 1/a et de 1/2 se nomme. Le premier essai refusait la correction
+   de 1/(ax + b) quand a et b étaient négatifs : les points de calcul, pris
+   entre −2,6 et 2,9, tombaient hors du domaine. */
+function primitivesJuge(w){
+  const nom = '{primitive-formules} : la primitive se juge en la dérivant — la correction de la page acceptée sur tout tirage, 2F refusée, ln|u| lu, l\'oubli de 1/a et de 1/2 nommés';
+  const present = evaluer(w, "typeof priJuger==='function' && typeof priAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice des primitives'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[];
+    for(let n=0;n<60;n++) priGen().forEach(function(q){
+      const A=priAns(q);
+      if(A.xs.length<4) vus.push(A.fPlain+' : '+A.xs.length+' point(s) de calcul');
+      if(!priJuger(A,A.FTex).ok) vus.push(A.fPlain+' : la correction '+A.FTex+' refusée');
+      if(!priJuger(A,A.FTex+'+C').ok) vus.push(A.fPlain+' : « + C » refusé');
+      if(priJuger(A,'2\\\\left('+A.FTex+'\\\\right)').ok) vus.push(A.fPlain+' : 2F acceptée');
+    });
+    const E=priAns({t:'e2',a:3,b:5,k:2}), I=priAns({t:'i1',a:-1,b:5}), U=priAns({t:'u3',u:'ln',c:2});
+    if(Math.abs((priJuger(E,'2e^{3x+5}').facteur||0)-3)>1e-3) vus.push('l\\'oubli de 1/a n\\'est pas nommé');
+    if(!priJuger(I,'-\\\\ln\\\\left|-x+5\\\\right|').ok) vus.push('ln|−x + 5| refusé');
+    if(Math.abs((priJuger(U,'(\\\\ln x)^2').facteur||0)-2)>1e-3) vus.push('l\\'oubli de 1/2 n\\'est pas nommé');
+    return vus.slice(0,5).join(' ; ');
+  })()`, v => v === '');
+}
+
 /* Corps EXACT d'une fonction : accolades appariées, en sautant tout ce qui n'en
    est pas — chaînes, gabarits et leurs ${}, commentaires, expressions
    régulières.
@@ -4863,6 +4890,7 @@ function exercices(suite){
     sommeFractions(w, P);
     lnExposantImbrique(w);
     lnResoudreEquivalentes(w);
+    primitivesJuge(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
