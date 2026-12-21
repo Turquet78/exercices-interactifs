@@ -236,3 +236,6 @@ réunion », décembre 2026, v674) : les six images de l'accueil sont remplacée
 sous les mêmes noms (aide IA comprise, qui sert aussi en tête de sa page) ;
 celle de la SNT, propre à la Seconde, n'a pas de carte en Terminale et n'est
 pas versée (elle serait orpheline dans `dessins/terminale/`).
+Et les images ne sont plus recadrées : le 16/10 en `object-fit: cover`
+coupait le haut et le bas des photos carrées (« il ne faudrait pas couper les
+photos ») ; elles s'affichent entières, à la largeur de la carte.
