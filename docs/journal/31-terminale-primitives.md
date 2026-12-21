@@ -142,7 +142,7 @@ ne sait pas trouver la bonne ligne, n'atteignait aucune question corrigée —
 et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
 
-## Trois exercices plus visuels (11.1.3 à 11.1.5, v675)
+## Trois exercices plus visuels (11.1.3 à 11.1.5, v677)
 
 Demande de Turquet (21 décembre 2026) : « as-tu des idées pour travailler les
 formules de primitives de façon plus belle et plus interactive ? ». Six pistes
