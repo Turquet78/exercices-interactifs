@@ -3068,8 +3068,12 @@ module.exports = {
     /* Les trois dérivées du 4.1 (4.1.1, 4.1.3, 4.1.4) sont SORTIES de la
        dispense en octobre 2026 (décision de Turquet, point M75 de l'audit,
        option b) : une case vide y reçoit sa correction en vert, et le contrôle
-       universel les couvre. Restent 4.4.1, 4.1.9 et 5.2.2 — hors décision. */
-    casesVides: { sans: ['etude-fonction', 'etude-quotient', 'recurrence-encadrement'] },
+       universel les couvre. Puis, en décembre 2026, les trois derniers
+       (4.4.1, 4.1.9, 5.2.2) : une copie VIDE y était peinte en rouge et
+       VERROUILLÉE avant d'être refusée — l'élève restait devant « Complète au
+       moins une case » sans plus aucune case où écrire. Elle est maintenant
+       refusée avant tout verdict, et le contrôle les couvre. */
+    casesVides: { sans: [] },
     /* L'inconnue « x » s'écrit en italique (décision de Turquet, septembre
        2026). Ces exercices sont ANTÉRIEURS à la règle : leur « x » droit est
        une dette nommée, à rembourser un par un — la liste ne grandit jamais. */

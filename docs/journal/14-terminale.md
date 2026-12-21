@@ -3810,3 +3810,23 @@ Essayé : pour CHAQUE jeu de données de chaque famille (et pour 40 tirages du
 10.5), la copie écrite avec les corrections de la page est parfaite, sans
 « NaN » ni « undefined » à l'écran. Une séance d'avant ce tirage (sa question ne
 range que son kind) reprend sur les données du document (`DVC_DOC`).
+
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v674, décembre 2026)
+
+Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
+sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
+sur « Complète au moins une case avant de vérifier »… alors que chaque case
+venait d'être désactivée (`el.disabled = ok || !isSoutien()`, faux en
+entraînement). Plus aucune case où écrire, « Vérifier » rejouait le même
+refus : l'élève était enfermé. `checkEF`, `checkEQ` (4.1.9) et `checkRC`
+(5.2.2) avaient le même ordre — le verdict posé case par case, le refus de la
+copie vide APRÈS. Ces trois exercices étaient justement les derniers dispensés
+du contrôle « aucune case laissée vide ne rougit à la vérification »
+(`casesVides.sans`) : la dispense cachait le défaut.
+
+Correctif : la copie vide est refusée AVANT tout verdict (rien peint, rien
+verrouillé), et la dispense est vidée — le contrôle universel les couvre.
+Exécuté dans Chromium : avant, 13 cases sur 13 rouges et verrouillées au
+4.4.1 (et toutes au 4.1.9 et au 5.2.2) ; après, aucune — sauf les deux
+miroirs du dénominateur du 4.1.9, en lecture seule par construction — et une
+case remplie mène bien à « Question suivante ».
