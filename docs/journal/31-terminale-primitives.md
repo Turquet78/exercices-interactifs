@@ -141,3 +141,16 @@ en vert, la question compte 0. Sans cette sortie, le banc de la pause, qui
 ne sait pas trouver la bonne ligne, n'atteignait aucune question corrigée —
 et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
+
+**Puis la page 1 a perdu son « ce n'est pas », et le coefficient est venu
+ensuite (v673).** Demande de Turquet (décembre 2026) : « pour les premières
+questions ne pas écrire “quand ce n'est pas de la forme u × v ou u/v”,
+seulement écrire quand c'est de la forme f(ax + b) ; il faudrait d'abord
+évaluer sans coefficient devant pour les primitives de la forme f(ax + b),
+puis mettre la forme avec un coefficient : c f(ax + b) ». Le titre dit
+« Quand c'est de la forme f(ax + b) » ; la séance pose e1 et i1 (ordre tiré),
+puis e2 et i2 sous le titre « Quand c'est de la forme c f(ax + b) — une
+primitive de c f(ax + b) est c F(ax + b)/a », avec SON tableau
+(`PRI_TAB['1c']` : c e^(ax+b) → c e^(ax+b)/a, c/(ax+b) → c ln(ax+b)/a), puis la
+page 2. `A.tab` nomme le tableau ; `A.partie` reste 1 pour le juge et ses
+messages. Le banc principal tient l'ordre et le tableau sur soixante tirages.

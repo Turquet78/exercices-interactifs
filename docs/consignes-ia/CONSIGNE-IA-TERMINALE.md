@@ -1883,7 +1883,9 @@ S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées 
 
 • F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
 
-• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+• Quand c’est de la forme f(ax + b) : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+
+• Avec un coefficient, c f(ax + b) : une primitive est (c F(ax + b))/a — le c reste devant.
 
 • Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
 
