@@ -143,7 +143,7 @@ et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
 
 **Puis la page 1 a perdu son « ce n'est pas », et le coefficient est venu
-ensuite (v673).** Demande de Turquet (décembre 2026) : « pour les premières
+ensuite (v674).** Demande de Turquet (décembre 2026) : « pour les premières
 questions ne pas écrire “quand ce n'est pas de la forme u × v ou u/v”,
 seulement écrire quand c'est de la forme f(ax + b) ; il faudrait d'abord
 évaluer sans coefficient devant pour les primitives de la forme f(ax + b),
