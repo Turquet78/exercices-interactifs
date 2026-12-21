@@ -154,3 +154,12 @@ primitive de c f(ax + b) est c F(ax + b)/a », avec SON tableau
 (`PRI_TAB['1c']` : c e^(ax+b) → c e^(ax+b)/a, c/(ax+b) → c ln(ax+b)/a), puis la
 page 2. `A.tab` nomme le tableau ; `A.partie` reste 1 pour le juge et ses
 messages. Le banc principal tient l'ordre et le tableau sur soixante tirages.
+
+**Puis a négatif, et le mot « Rappel » (même PR, v674).** Seconde demande de
+Turquet : « ajouter aussi des questions avec a négatif, écrire “Rappel :”
+devant la primitive de f(ax + b) est … et devant quand c'est de la forme
+u × v … ». Chaque groupe de la page 1 pose maintenant ses deux formes avec
+a > 0 (a ∈ {2 … 5}), puis les deux avec a < 0 (a ∈ {−1 … −5} ; types `e1n`,
+`i1n`, `e2n`, `i2n`) : treize questions. Les titres disent « … — Rappel : une
+primitive de f(ax + b) est … » et « Rappel : quand c'est de la forme u × v ou
+u/v ». Le banc principal tient les signes de a, question par question.

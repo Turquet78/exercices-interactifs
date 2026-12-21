@@ -30145,13 +30145,13 @@ function lnxConseilCtx(){
    · « Quand c'est de la forme f(ax + b) » — une primitive de f(ax + b) est
      F(ax + b)/a : ① e^(ax+b) → e^(ax+b)/a, ② 1/(ax+b) → ln(ax+b)/a ; d'abord
      sans coefficient (e1, i1), puis « de la forme c f(ax + b) », avec son
-     tableau c e^(ax+b) → c e^(ax+b)/a, c/(ax+b) → c ln(ax+b)/a (e2, i2),
-     a et b tirés (demande de Turquet, décembre 2026 : plus de « quand ce
+     tableau c e^(ax+b) → c e^(ax+b)/a, c/(ax+b) → c ln(ax+b)/a (e2, i2) ;
+     dans chaque groupe, a > 0 d'abord puis a < 0 (e1n, i1n, e2n, i2n), b tiré (demande de Turquet, décembre 2026 : plus de « quand ce
      n'est pas de la forme u × v ou u/v ») ;
    · « Quand c'est de la forme u × v ou u/v » : ① u′e^u → e^u, ② u′/u → ln u,
      ③ u′ × u → u²/2, ④ u′/u² → −1/u, ⑤ u′/√u → 2√u — une question par ligne
      (u1 … u5), u tiré parmi x² + c, x³ + c, −x² + c, e^x + c, e^(2x) + c, ln x.
-   La séance : les deux sans coefficient, les deux avec, puis les cinq de la partie 2, chaque groupe
+   La séance : les quatre sans coefficient, les quatre avec, puis les cinq de la partie 2, chaque groupe
    dans un ordre tiré (test.questions, distinctes()).
    LE GESTE : l'élève CLIQUE d'abord la ligne du tableau. Juste, elle se peint
    en bleu et la case « F(x) = » s'ouvre ; fausse, elle rougit, un indice dit
@@ -30183,11 +30183,11 @@ const PRI_TAB={
       {f:'f(x)=\\frac{u\'}{u^2}', F:'F(x)=\\frac{-1}{u}', fp:'f(x) = u′/u²', Fp:'F(x) = −1/u', forme:'un quotient dont le dénominateur est un CARRÉ'},
       {f:'f(x)=\\frac{u\'}{\\sqrt{u}}', F:'F(x)=2\\sqrt{u}', fp:'f(x) = u′/√u', Fp:'F(x) = 2√u', forme:'un quotient dont le dénominateur est une RACINE CARRÉE'} ]
 };
-const PRI_P1=['e1','i1'], PRI_P1C=['e2','i2'], PRI_P2=['u1','u2','u3','u4','u5'];
+const PRI_P1=['e1','i1'], PRI_P1N=['e1n','i1n'], PRI_P1C=['e2','i2'], PRI_P1CN=['e2n','i2n'], PRI_P2=['u1','u2','u3','u4','u5'];
 function priMelange(t){ const a=t.slice(); for(let i=a.length-1;i>0;i--){ const j=rand(0,i); const z=a[i]; a[i]=a[j]; a[j]=z; } return a; }
 function priGenType(t){
   if(t[0]==='e' || t[0]==='i'){
-    const q={t:t, a:pick([2,3,4,5,-1,-2,-3]), b:pick([-5,-4,-3,-2,-1,1,2,3,4,5])};
+    const q={t:t, a:(t[2]==='n'?pick([-1,-2,-3,-4,-5]):pick([2,3,4,5])), b:pick([-5,-4,-3,-2,-1,1,2,3,4,5])};
     if(t[1]==='2') q.k=pick([2,3,4,5,6]);
     return q;
   }
@@ -30198,7 +30198,7 @@ function priGenType(t){
   return {t:t, u:pick(['x2','ex','x3']), c:c};   /* u4, u5 */
 }
 function priGen(){
-  const ordre=priMelange(PRI_P1).concat(priMelange(PRI_P1C), priMelange(PRI_P2));
+  const ordre=priMelange(PRI_P1).concat(priMelange(PRI_P1N), priMelange(PRI_P1C), priMelange(PRI_P1CN), priMelange(PRI_P2));
   return distinctes(ordre.length, function(u,i){ return priGenType(ordre[i]); });
 }
 /* ---- les écritures ---- */
@@ -30331,9 +30331,9 @@ function priFormHTML(q){
   const A=priAns(q), E=priEtat();
   let h='<p class="pri-titre">'+(A.partie===1
     ?(A.tab===1
-      ?'Quand c’est de la forme <i>f</i>(<i>ax</i> + <i>b</i>) — une primitive de <i>f</i>(<i>ax</i> + <i>b</i>) est '+mlTex('\\frac{F(ax+b)}{a}','F(ax+b)/a')
-      :'Quand c’est de la forme <i>c</i> <i>f</i>(<i>ax</i> + <i>b</i>) — une primitive de <i>c</i> <i>f</i>(<i>ax</i> + <i>b</i>) est '+mlTex('\\frac{c\\,F(ax+b)}{a}','c F(ax+b)/a'))
-    :'Quand c’est de la forme <i>u</i> × <i>v</i> ou '+mlTex('\\frac{u}{v}','u/v'))+'</p>';
+      ?'Quand c’est de la forme <i>f</i>(<i>ax</i> + <i>b</i>) — <b>Rappel :</b> une primitive de <i>f</i>(<i>ax</i> + <i>b</i>) est '+mlTex('\\frac{F(ax+b)}{a}','F(ax+b)/a')
+      :'Quand c’est de la forme <i>c</i> <i>f</i>(<i>ax</i> + <i>b</i>) — <b>Rappel :</b> une primitive de <i>c</i> <i>f</i>(<i>ax</i> + <i>b</i>) est '+mlTex('\\frac{c\\,F(ax+b)}{a}','c F(ax+b)/a'))
+    :'<b>Rappel :</b> quand c’est de la forme <i>u</i> × <i>v</i> ou '+mlTex('\\frac{u}{v}','u/v'))+'</p>';
   h+='<div class="pri-f">'+mlTex('f(x)='+A.fTex, 'f(x) = '+A.fPlain)+'</div>';
   h+='<p class="tvi-instr pri-instr"><b>1.</b> Clique la ligne du tableau qui donne la formule à utiliser.</p>';
   h+='<div class="pri-tabwrap">'+priTableHTML(A)+'</div>';
