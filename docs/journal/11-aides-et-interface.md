@@ -1844,3 +1844,13 @@ par sabotage — filet coupé (le « 4/√e » du 10.3 et l'essai rougissent), c
 rétréci (les radicaux du 11.1.1 rougissent, « crochet −4 px de la barre »).
 Limite nommée : la visite voit les écrans à l'ouverture ; une explication qui
 n'apparaît qu'après la vérification n'est vue que par le filet, pas mesurée.
+Et le banc navigateur a trouvé ce que l'essai ne voyait pas : le radical, de
+1,12 d'interligne avec sa marge, grandissait de 1 à 3 px les lignes serrées
+(interligne normal ou 1,3) ; sur l'énoncé d'un devoir entier, 106 px. Or la
+relecture d'une copie réaffiche l'énoncé BRUT avant que le filet ne repasse :
+la page était un instant plus courte, et « l'élève reste où il était »
+(`dmcpRelire`) revenait 106 px trop haut. Le radical tient désormais dans la
+ligne (interligne 0,9, marge de 0,06 em) : aucune ligne ne grandit, mesuré à
+l'interligne normal, 1,3, 1,5 et 2, en Nunito et en KaTeX. Règle qui en
+découle pour tout filet : ce qu'il pose dans le texte ne change pas la
+hauteur des lignes.

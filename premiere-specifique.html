@@ -48221,9 +48221,9 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
 (function(){
   const HORS='math-field,script,style,textarea,input,code,pre,button,kbd,select,option,svg,.katex,.ML__latex,.rac-d,.prime-k,#qiaInput';
   const css=document.createElement('style'); css.id='racine-prime-css';
-  css.textContent='.rac-d{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em;white-space:nowrap;line-height:1.12}'
+  css.textContent='.rac-d{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em;white-space:nowrap;line-height:.9}'
     +'.rac-d>svg.rac-s{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible;pointer-events:none}'
-    +'.rac-d>.rac-x{display:inline-block;line-height:1.12;border-top:1.6px solid currentColor;padding:.1em .1em 0 .06em}'
+    +'.rac-d>.rac-x{display:inline-block;line-height:.9;border-top:1.6px solid currentColor;padding:.06em .1em 0 .06em}'
     +'.rac-d>.rac-x>*{border-top:0!important}'
     +'.prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}';
   (document.head||document.documentElement).appendChild(css);
