@@ -209,6 +209,7 @@
   .choice.avec-img .choice-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin:0 0 10px}
   .aideia-img{display:block;width:100%;max-width:340px;height:auto;border-radius:16px;margin:4px auto 14px}
   .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
+  .choice.grandoralmenu{border-color:#f3c6d3}.choice.grandoralmenu:hover{border-color:#c2456c}
   .choice.gosujet{border-color:#f3c6d3}.choice.gosujet:hover{border-color:#c2456c}
   .go-sujet{border-color:#f3c6d3}
   .go-sujet-aime{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
@@ -3926,33 +3927,57 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ic">🤖</span><span class="ttl">Les consignes pour que ton IA t'aide au mieux dans ton travail à la maison</span>
           <span class="ds">Un fichier à donner à ton IA avec ton devoir : elle relit ton travail avec les méthodes du site.</span>
         </button>
+        <!-- LE GRAND ORAL (Turquet, décembre 2026 : « regroupe les deux
+             boutons sur le grand oral, et ouvre une nouvelle page avec les
+             deux ») : une carte, une page (scr-grandoralmenu) qui porte « mes
+             fichiers » (#grand-oral) et « comment trouver un sujet » (#go-sujet). -->
+        <button class="choice grandoralmenu avec-img" id="goMenuCarte" onclick="ouvrirGrandOralMenu()">
+          <img class="choice-img" src="dessins/terminale/accueil-grand-oral.webp" alt="" width="520" height="520">
+          <span class="ic">🎤</span><span class="ttl">Grand oral</span>
+          <span class="ds">Trouve un sujet avec une IA, puis dépose ton travail (PDF, ODT, diaporama…) pour ton professeur.</span>
+        </button>
         <!-- LA SECONDE FAMILLE DE DEVOIRS (demande de Turquet, septembre 2026) :
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
-        <button class="choice fiche" onclick="openDevoirsEleve('fiche')">
+        <button class="choice fiche avec-img" onclick="openDevoirsEleve('fiche')">
+          <img class="choice-img" src="dessins/terminale/accueil-fiches.webp" alt="" width="520" height="520">
           <span class="ic">📝</span><span class="ttl">Fiches de travail</span>
           <span class="ds">Les fiches de travail que ton professeur te propose en plus, et tes résultats.</span>
         </button>
-        <button class="choice eleve" onclick="openThemes()">
+        <button class="choice eleve avec-img" onclick="openThemes()">
+          <img class="choice-img" src="dessins/terminale/accueil-themes.webp" alt="" width="520" height="520">
           <span class="ic">📚</span><span class="ttl">Choisir un exercice par thème</span>
           <span class="ds">Tous les thèmes et les exercices, avec ton bilan de travail.</span>
         </button>
-        <button class="choice rattrapage" onclick="openRattrapage()">
+        <button class="choice rattrapage avec-img" onclick="openRattrapage()">
+          <img class="choice-img" src="dessins/terminale/accueil-reprendre.webp" alt="" width="520" height="520">
           <span class="ic">🎯</span><span class="ttl">Reprendre les exercices à améliorer</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
         </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAND ORAL : la page des deux choix (#grand-oral, #go-sujet) -->
+  <section class="screen" id="scr-grandoralmenu">
+    <div class="card">
+      <div class="topbar">
+        <h2 class="title" style="margin:0">Grand oral</h2>
+        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+      </div>
+      <div class="choices" style="margin-top:12px">
         <!-- LE GRAND ORAL (demande de Turquet, décembre 2026) : chaque élève
              dépose ses fichiers (PDF, ODT, diaporama…) pour son professeur.
              Bucket privé « grand_oral », migration 013 ; voir #grand-oral. -->
         <button class="choice grandoral" onclick="ouvrirGrandOral()">
-          <span class="ic">🎤</span><span class="ttl">Grand oral : mes fichiers</span>
+          <span class="ic">🎤</span><span class="ttl">Mes fichiers</span>
           <span class="ds">Dépose ton travail pour le Grand oral (PDF, ODT, diaporama…) : ton professeur le reçoit.</span>
         </button>
         <!-- TROUVER UN SUJET DE GRAND ORAL (demande de Turquet, décembre 2026) :
              la carte déplie un texte à copier dans une IA ; l'élève complète
              « J'aime bien … », le texte suit (#go-sujet). -->
         <button class="choice gosujet" id="goSujetCarte" aria-expanded="false" onclick="goSujetBasculer()">
-          <span class="ic">💡</span><span class="ttl">Grand oral : comment trouver un sujet</span>
+          <span class="ic">💡</span><span class="ttl">Comment trouver un sujet</span>
           <span class="ds">Un texte à copier dans une IA pour trouver une problématique et des idées d'exercices de maths.</span>
         </button>
         <div class="ia-consignes-boite ia-consignes-accueil go-sujet" id="goSujetBoite" hidden>
@@ -3973,7 +3998,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
     <div class="card">
       <div class="topbar">
         <h2 class="title" style="margin:0">Grand oral : mes fichiers</h2>
-        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+        <button class="btn-link" onclick="ouvrirGrandOralMenu()">← Grand oral</button>
       </div>
       <p class="lead">Dépose ici ton travail pour le Grand oral. Ton professeur le reçoit dès qu'il est déposé. Pour remplacer un fichier, dépose la nouvelle version, puis supprime l'ancienne.</p>
       <div class="cours-depot">
@@ -12424,6 +12449,10 @@ function goSujetMaj(){
   const t=$('goSujetTexte'), a=$('goSujetAime'), m=$('goSujetCopie');
   if(t) t.value=goSujetTexte(a&&a.value);
   if(m) m.textContent='';
+}
+function ouvrirGrandOralMenu(){
+  show('grandoralmenu');
+  try{ window.scrollTo(0,0); }catch(e){}
 }
 function goSujetBasculer(){
   const bx=$('goSujetBoite'), c=$('goSujetCarte');

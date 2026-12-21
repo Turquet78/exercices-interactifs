@@ -211,3 +211,23 @@ dit. Le texte de Turquet est passé à la première personne (« Rappelle-moi…
 le rappel de la messagerie pédagogique est dans le texte ET sous le bouton.
 Banc navigateur, 7 ter : la carte déplie le texte, « J'aime bien » remplace
 les pointillés, « Copier » répond.
+
+**Puis les deux cartes du Grand oral n'en font plus qu'une (Terminale,
+décembre 2026, v673).** Turquet : « regroupe les deux boutons sur le grand
+oral, et ouvre une nouvelle page avec les deux ». L'accueil porte une seule
+carte « 🎤 Grand oral » (`#goMenuCarte`, classe `grandoralmenu`) qui ouvre
+`scr-grandoralmenu` (inscrit dans `ecransHorsExercice`) : « Mes fichiers »
+(`.choice.grandoral`, `ouvrirGrandOral()`, son écran revient désormais à
+« ← Grand oral ») et « Comment trouver un sujet » (`#goSujetCarte`, l'encadré
+`#goSujetBoite` déplié sur cette page). Banc navigateur, 7 ter : l'accueil n'a
+plus de carte `grandoral` ni `gosujet`, la carte ouvre la page aux deux choix,
+et les parcours du dépôt et du sujet y passent.
+Puis, le même jour, la carte prend son image (l'élève qui présente devant un
+tableau blanc, `dessins/terminale/accueil-grand-oral.webp`, 29 Ko) et la
+troisième place de l'accueil, juste après les devoirs à la maison et l'aide IA ;
+le contrôle des images de l'accueil en attend désormais trois.
+Et les trois dernières cartes de l'accueil ont reçu la leur, le même jour :
+« Fiches de travail » (`accueil-fiches.webp`), « Choisir un exercice par
+thème » (`accueil-themes.webp`), « Reprendre les exercices à améliorer »
+(`accueil-reprendre.webp`) — les six cartes de l'accueil ont désormais une
+image, et le contrôle en attend six.
