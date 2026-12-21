@@ -24848,10 +24848,10 @@ if(require.main === module) (async () => {
           q.waitForEvent('download', { timeout: 8000 }).catch(() => null),
           q.click('#iaConsignesAccueil .ia-choix button[data-ia="gemini"]') ]);
         await q.waitForTimeout(300);
-        const ia = await q.evaluate(() => ({ ouverts: window.__iaOuverts, ecran: (document.querySelector('.screen.on') || {}).id, adresse: location.pathname }));
-        verifier('« Choisis ton IA » : quatre boutons ; Gemini télécharge la consigne, ouvre gemini.google.com dans un nouvel onglet, et l\'élève reste sur le site',
+        const ia = await q.evaluate(() => ({ info: (() => { const i = document.querySelector('#iaConsignesAccueil .ia-choix-info'); return i && !i.hidden && i.getBoundingClientRect().height > 0 ? i.textContent : ''; })(), ouverts: window.__iaOuverts, ecran: (document.querySelector('.screen.on') || {}).id, adresse: location.pathname }));
+        verifier('« Choisis ton IA » : quatre boutons ; Gemini télécharge la consigne, ouvre gemini.google.com dans un nouvel onglet, l\'encadré dit de coller le message, et l\'élève reste sur le site',
           iaBoutons.join('|') === 'ChatGPT|Claude|Gemini|Le Chat' && !!telech && telech.suggestedFilename() === 'CONSIGNE-IA-TERMINALE.md'
-            && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && ia.ecran === 'scr-space' && /terminale\.html$/.test(ia.adresse),
+            && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && /colle-le/.test(ia.info) && /Demander à Gemini/.test(ia.info) && ia.ecran === 'scr-space' && /terminale\.html$/.test(ia.adresse),
           JSON.stringify({ iaBoutons, fichier: telech && telech.suggestedFilename(), ia }));
         /* le premier message : copié pour Gemini, passé dans l'adresse de ChatGPT */
         await q.click('#iaConsignesAccueil .ia-choix button[data-ia="chatgpt"]').catch(() => {});

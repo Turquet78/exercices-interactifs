@@ -3204,3 +3204,15 @@ message ») commence par le même menu, une fois jointe. Contrôle (banc
 navigateur, 7 ter) : le message copié porte les trois choix, et l'adresse de
 ChatGPT porte exactement ce message. Aucun banc ne voit si chaque IA lit
 vraiment son `?q=`, ni si elle l'envoie seule ou l'écrit seulement.
+
+**Puis « sur Gemini rien ne se passe » : l'encadré dit de coller (Terminale,
+décembre 2026, v670).** Gemini ne lit aucun `?q=` : il s'ouvre vide, le message
+n'est que dans le presse-papiers, et la phrase sous les boutons ne suffisait
+pas. Turquet a vérifié que Ctrl + V le fait bien apparaître. Le clic écrit
+donc, dans l'encadré du bouton cliqué (`.ia-choix-info`, `IA_INFO` ; il existe
+deux encadrés, page des devoirs et accueil, d'où `bouton.closest(…)` plutôt
+qu'un identifiant), un message vert : pour Gemini, « clique dans « Demander à
+Gemini » et colle-le… Connecte-toi à ton compte Google pour pouvoir joindre le
+fichier » — sans compte, Gemini peut refuser les fichiers ; pour les autres,
+« envoie-le ; s'il n'apparaît pas, colle-le ». Contrôle (banc navigateur,
+7 ter) : après le clic sur Gemini, le message est visible et dit de coller.
