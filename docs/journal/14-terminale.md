@@ -3811,7 +3811,7 @@ Essayé : pour CHAQUE jeu de données de chaque famille (et pour 40 tirages du
 « NaN » ni « undefined » à l'écran. Une séance d'avant ce tirage (sa question ne
 range que son kind) reprend sur les données du document (`DVC_DOC`).
 
-### Puis le 10.2 a gagné les tableaux du 4.4.2 et le produit en croix écrit (v674)
+### Puis le 10.2 a gagné les tableaux du 4.4.2 et le produit en croix écrit (v676 — les v674 et v675 étaient prises par les PR ouvertes avant)
 
 Trois demandes de Turquet (décembre 2026), sur le 10.2 :
 
