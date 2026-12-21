@@ -24914,7 +24914,15 @@ if(require.main === module) (async () => {
         await q.evaluate(() => { ouvrirEspace(); window.__iaOuverts = []; window.__iaCopie = []; window.open = (u, c) => { window.__iaOuverts.push(u + ' ' + c); return null; };
           try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__iaCopie.push(t); return Promise.resolve(); } } }); } catch(e) {} });
         await q.waitForTimeout(300);
+        const imgsAccueil = await q.evaluate(() => [...document.querySelectorAll('#scr-space .choice .choice-img')].map(i => i.getAttribute('src') + ':' + i.naturalWidth));
         await q.click('#iaConsignesCarte');
+        await q.waitForTimeout(300);
+        const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
+          img: (document.querySelector('#scr-aideia .aideia-img') || {}).naturalWidth || 0,
+          boutons: document.querySelectorAll('#scr-aideia .ia-choix button').length }));
+        verifier('les cartes « devoirs » et « aide IA » de l\'accueil montrent leur image, et l\'aide IA s\'ouvre sur sa page',
+          imgsAccueil.length === 2 && imgsAccueil.every(t => !/:0$/.test(t)) && pageIA.ecran === 'scr-aideia' && pageIA.img > 0 && pageIA.boutons === 4,
+          JSON.stringify({ imgsAccueil, pageIA }));
         await q.waitForTimeout(200);
         const iaBoutons = await q.evaluate(() => [...document.querySelectorAll('#iaConsignesAccueil .ia-choix button')].map(b => b.textContent.trim()));
         const [telech] = await Promise.all([
@@ -24922,9 +24930,9 @@ if(require.main === module) (async () => {
           q.click('#iaConsignesAccueil .ia-choix button[data-ia="gemini"]') ]);
         await q.waitForTimeout(300);
         const ia = await q.evaluate(() => ({ info: (() => { const i = document.querySelector('#iaConsignesAccueil .ia-choix-info'); return i && !i.hidden && i.getBoundingClientRect().height > 0 ? i.textContent : ''; })(), ouverts: window.__iaOuverts, ecran: (document.querySelector('.screen.on') || {}).id, adresse: location.pathname }));
-        verifier('« Choisis ton IA » : quatre boutons ; Gemini télécharge la consigne, ouvre gemini.google.com dans un nouvel onglet, l\'encadré dit de coller le message, et l\'élève reste sur le site',
+        verifier('« Choisis ton IA » : quatre boutons ; Gemini télécharge la consigne, ouvre gemini.google.com dans un nouvel onglet, l\'encadré dit de coller le message, et l\'élève reste sur le site (page de l\'aide IA)',
           iaBoutons.join('|') === 'ChatGPT|Claude|Gemini|Le Chat' && !!telech && telech.suggestedFilename() === 'CONSIGNE-IA-TERMINALE.md'
-            && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && /colle-le/.test(ia.info) && /Demander à Gemini/.test(ia.info) && ia.ecran === 'scr-space' && /terminale\.html$/.test(ia.adresse),
+            && ia.ouverts.length === 1 && /^https:\/\/gemini\.google\.com\/app _blank$/.test(ia.ouverts[0]) && /colle-le/.test(ia.info) && /Demander à Gemini/.test(ia.info) && ia.ecran === 'scr-aideia' && /terminale\.html$/.test(ia.adresse),
           JSON.stringify({ iaBoutons, fichier: telech && telech.suggestedFilename(), ia }));
         /* le premier message : copié pour Gemini, passé dans l'adresse de ChatGPT */
         await q.click('#iaConsignesAccueil .ia-choix button[data-ia="chatgpt"]').catch(() => {});

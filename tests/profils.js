@@ -3282,7 +3282,10 @@ module.exports = {
        RETIRÉ — le banc restait vert sur un exercice qu'il ne regardait plus.
        Déclarés en négatif exprès : ajouter un exercice ne demande rien ici,
        seul un nouvel écran de menu doit être inscrit. */
-    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral',
+    /* Les images des cartes de l'accueil (décembre 2026) : l'aide IA et les
+       devoirs à la maison, dans dessins/terminale/. */
+    dessins: { dossier: 'dessins/terminale' },
+    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral','aideia',
                         'results','teacher-login','teacher',
                         /* choix du niveau de « Signe du second degré » : un menu, pas un exercice */
                         's2lvl'],

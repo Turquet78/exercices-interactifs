@@ -3216,3 +3216,19 @@ Gemini » et colle-le… Connecte-toi à ton compte Google pour pouvoir joindre 
 fichier » — sans compte, Gemini peut refuser les fichiers ; pour les autres,
 « envoie-le ; s'il n'apparaît pas, colle-le ». Contrôle (banc navigateur,
 7 ter) : après le clic sur Gemini, le message est visible et dit de coller.
+
+**Puis des images dans les cartes de l'accueil, et l'aide IA sur sa page
+(Terminale, décembre 2026, v672).** Turquet a fourni deux images : l'élève à la
+tablette avec le robot pour l'aide IA, l'élève qui écrit dans son cahier pour
+les devoirs à la maison — « dans les boutons ». Elles vivent dans
+`dessins/terminale/` (`accueil-aide-ia.webp`, `accueil-devoirs.webp`, 520 px,
+25 et 33 Ko), le premier dossier de dessins de la Terminale : le profil le
+déclare (`dessins` dans `tests/profils.js`), sans quoi le banc principal
+rougit. Elles se posent en tête de carte (`.choice.avec-img .choice-img`,
+16/10, recadrées). Et la carte de l'aide IA n'ouvre plus l'encadré sous elle :
+« affiche le résultat dans une nouvelle page » — l'écran `scr-aideia` (inscrit
+dans `ecransHorsExercice`), l'image en tête, l'encadré recopié de
+`#iaConsignesBoite` au premier passage sous le même identifiant
+(`#iaConsignesAccueil`), « ← Accueil ». Contrôle (banc navigateur, 7 ter) : les
+deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
+image et ses quatre boutons.
