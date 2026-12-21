@@ -239,7 +239,7 @@ pas versée (elle serait orpheline dans `dessins/terminale/`).
 Et les images ne sont plus recadrées : le 16/10 en `object-fit: cover`
 coupait le haut et le bas des photos carrées (« il ne faudrait pas couper les
 photos ») ; elles s'affichent entières, à la largeur de la carte.
-Puis la série a été redonnée en 16/9 (« corrigées ») : les six images
+Puis la série a été redonnée en 16/9 (« corrigées »), puis en version « naturelles », retenue : les six images
 remplacées sous les mêmes noms, en 640 × 360, entières ; la page de l'aide IA
 montre la sienne jusqu'à 560 px de large. Et les titres des cartes de l'accueil
 et de la page Grand oral sont écrits plus gros (1,5 rem, « écris en plus gros
