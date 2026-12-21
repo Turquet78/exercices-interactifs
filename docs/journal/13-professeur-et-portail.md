@@ -226,3 +226,8 @@ Puis, le même jour, la carte prend son image (l'élève qui présente devant un
 tableau blanc, `dessins/terminale/accueil-grand-oral.webp`, 29 Ko) et la
 troisième place de l'accueil, juste après les devoirs à la maison et l'aide IA ;
 le contrôle des images de l'accueil en attend désormais trois.
+Et les trois dernières cartes de l'accueil ont reçu la leur, le même jour :
+« Fiches de travail » (`accueil-fiches.webp`), « Choisir un exercice par
+thème » (`accueil-themes.webp`), « Reprendre les exercices à améliorer »
+(`accueil-reprendre.webp`) — les six cartes de l'accueil ont désormais une
+image, et le contrôle en attend six.

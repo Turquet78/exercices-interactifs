@@ -3939,15 +3939,18 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
         <!-- LA SECONDE FAMILLE DE DEVOIRS (demande de Turquet, septembre 2026) :
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
-        <button class="choice fiche" onclick="openDevoirsEleve('fiche')">
+        <button class="choice fiche avec-img" onclick="openDevoirsEleve('fiche')">
+          <img class="choice-img" src="dessins/terminale/accueil-fiches.webp" alt="" width="520" height="520">
           <span class="ic">📝</span><span class="ttl">Fiches de travail</span>
           <span class="ds">Les fiches de travail que ton professeur te propose en plus, et tes résultats.</span>
         </button>
-        <button class="choice eleve" onclick="openThemes()">
+        <button class="choice eleve avec-img" onclick="openThemes()">
+          <img class="choice-img" src="dessins/terminale/accueil-themes.webp" alt="" width="520" height="520">
           <span class="ic">📚</span><span class="ttl">Choisir un exercice par thème</span>
           <span class="ds">Tous les thèmes et les exercices, avec ton bilan de travail.</span>
         </button>
-        <button class="choice rattrapage" onclick="openRattrapage()">
+        <button class="choice rattrapage avec-img" onclick="openRattrapage()">
+          <img class="choice-img" src="dessins/terminale/accueil-reprendre.webp" alt="" width="520" height="520">
           <span class="ic">🎯</span><span class="ttl">Reprendre les exercices à améliorer</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
         </button>

@@ -24931,8 +24931,8 @@ if(require.main === module) (async () => {
         const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
           img: (document.querySelector('#scr-aideia .aideia-img') || {}).naturalWidth || 0,
           boutons: document.querySelectorAll('#scr-aideia .ia-choix button').length }));
-        verifier('les cartes « devoirs », « aide IA » et « Grand oral » de l\'accueil montrent leur image, et l\'aide IA s\'ouvre sur sa page',
-          imgsAccueil.length === 3 && imgsAccueil.every(t => !/:0$/.test(t)) && pageIA.ecran === 'scr-aideia' && pageIA.img > 0 && pageIA.boutons === 4,
+        verifier('les six cartes de l\'accueil montrent leur image, et l\'aide IA s\'ouvre sur sa page',
+          imgsAccueil.length === 6 && imgsAccueil.every(t => !/:0$/.test(t)) && pageIA.ecran === 'scr-aideia' && pageIA.img > 0 && pageIA.boutons === 4,
           JSON.stringify({ imgsAccueil, pageIA }));
         await q.waitForTimeout(200);
         const iaBoutons = await q.evaluate(() => [...document.querySelectorAll('#iaConsignesAccueil .ia-choix button')].map(b => b.textContent.trim()));
