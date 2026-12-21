@@ -231,3 +231,16 @@ Et les trois dernières cartes de l'accueil ont reçu la leur, le même jour :
 thème » (`accueil-themes.webp`), « Reprendre les exercices à améliorer »
 (`accueil-reprendre.webp`) — les six cartes de l'accueil ont désormais une
 image, et le contrôle en attend six.
+Puis Turquet a fourni la série complète (« illustrations site maths
+réunion », décembre 2026, v676) : les six images de l'accueil sont remplacées
+sous les mêmes noms (aide IA comprise, qui sert aussi en tête de sa page) ;
+celle de la SNT, propre à la Seconde, n'a pas de carte en Terminale et n'est
+pas versée (elle serait orpheline dans `dessins/terminale/`).
+Et les images ne sont plus recadrées : le 16/10 en `object-fit: cover`
+coupait le haut et le bas des photos carrées (« il ne faudrait pas couper les
+photos ») ; elles s'affichent entières, à la largeur de la carte.
+Puis la série a été redonnée en 16/9 (« corrigées »), puis en version « naturelles », retenue : les six images
+remplacées sous les mêmes noms, en 640 × 360, entières ; la page de l'aide IA
+montre la sienne jusqu'à 560 px de large. Et les titres des cartes de l'accueil
+et de la page Grand oral sont écrits plus gros (1,5 rem, « écris en plus gros
+les titres des boutons »).
