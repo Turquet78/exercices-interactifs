@@ -85,7 +85,7 @@ soir.**
   rangent l'ordre des lignes et des propositions de chaque tableau. Sur un
   écran étroit, les tableaux passent l'un sous l'autre (`flex-wrap`).
 
-**Puis le même ordre et une case d'une seule taille (v674).** Deux demandes
+**Puis le même ordre et une case d'une seule taille (v679).** Deux demandes
 de Turquet : « mettre les formules dans le même ordre dans chaque tableau, et
 faire en sorte que les cases aient une dimension unique qui ne changera pas
 durant l'exercice ».
