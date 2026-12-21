@@ -85,6 +85,27 @@ soir.**
   rangent l'ordre des lignes et des propositions de chaque tableau. Sur un
   écran étroit, les tableaux passent l'un sous l'autre (`flex-wrap`).
 
+**Puis le même ordre et une case d'une seule taille (v674).** Deux demandes
+de Turquet : « mettre les formules dans le même ordre dans chaque tableau, et
+faire en sorte que les cases aient une dimension unique qui ne changera pas
+durant l'exercice ».
+
+- **Un seul tirage d'ordre pour les trois tableaux.** Les lignes se répondent
+  d'un tableau à l'autre (eˣ, eᵘ, u′eᵘ ; ln x, ln u, u′/u ; …) : `prmGen` tire
+  une permutation et la recopie dans `q.ro[0..2]`. `q.ro` garde un ordre par
+  tableau, si bien qu'une pause d'avant se reprend telle quelle.
+- **La case mesure 6,4 em × 3,5 em, toujours** (`box-sizing:border-box`,
+  `width`/`height` et non plus `min-width`/`min-height`) : vide, remplie,
+  juste, fausse ou corrigée, les quinze boutons gardent la même taille. Mesuré
+  dans Chromium, polices KaTeX chargées : les 60 propositions tiennent toutes
+  dedans (la plus large, u e^(u − 1) ; la plus haute, u′u²/2), et la taille ne
+  change ni au choix ni à la vérification.
+- **Le piège déjà vu, revenu à la première capture** : pour centrer le choix,
+  `.prm-btn-v` était d'abord un `flex` — le `<sup>` de eˣ tombait sur la ligne
+  (« e x ») et les espaces de « x ln x » disparaissaient, comme la cellule de
+  la fonction donnée au premier jour. Le choix reste du texte en ligne
+  (`display:block; text-align:center`).
+
 ## {primitive-formules} (11.1.2, v667) : choisir la ligne du tableau, puis écrire F
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 2 » : « en
