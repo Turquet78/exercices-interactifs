@@ -20457,7 +20457,7 @@ if(require.main === module) (async () => {
           /* un rappel qui porte un DESSIN doit le dessiner, à taille lisible —
              seul un vrai navigateur sait quelle place un SVG occupe vraiment */
           if(aDessin){
-            const svgs = hote.querySelectorAll('svg');
+            const svgs = hote.querySelectorAll('svg:not(.rac-s)');
             let minW = 1e9, minH = 1e9;
             svgs.forEach(sv => { const r = sv.getBoundingClientRect();
               minW = Math.min(minW, r.width); minH = Math.min(minH, r.height); });
@@ -24635,7 +24635,7 @@ if(require.main === module) (async () => {
       await p.click('section.screen.on .syn-sous .syn-btn'); await p.waitForTimeout(400);
       const F = await p.evaluate(() => {
         const o = document.getElementById('synLn'), pg = o && o.querySelector('.syn-page');
-        return { ouvert: !!o && !o.hidden, blocs: o ? o.querySelectorAll('.syn-bloc').length : 0, svgs: o ? o.querySelectorAll('svg').length : 0,
+        return { ouvert: !!o && !o.hidden, blocs: o ? o.querySelectorAll('.syn-bloc').length : 0, svgs: o ? o.querySelectorAll('svg:not(.rac-s)').length : 0,
           courbes: o ? o.querySelectorAll('.syn-cou svg path[stroke="#E8590C"], .syn-cou svg path[stroke="#2B50C8"]').length : 0,
           deborde: pg ? pg.scrollWidth - pg.clientWidth : -1, ln1: o ? /ln\(1\) = ln\(e0\) = 0/.test(o.textContent.replace(/\s+/g, ' ')) : false };
       });
