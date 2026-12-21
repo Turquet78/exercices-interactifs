@@ -232,7 +232,7 @@ thème » (`accueil-themes.webp`), « Reprendre les exercices à améliorer »
 (`accueil-reprendre.webp`) — les six cartes de l'accueil ont désormais une
 image, et le contrôle en attend six.
 Puis Turquet a fourni la série complète (« illustrations site maths
-réunion », décembre 2026, v674) : les six images de l'accueil sont remplacées
+réunion », décembre 2026, v675) : les six images de l'accueil sont remplacées
 sous les mêmes noms (aide IA comprise, qui sert aussi en tête de sa page) ;
 celle de la SNT, propre à la Seconde, n'a pas de carte en Terminale et n'est
 pas versée (elle serait orpheline dans `dessins/terminale/`).
