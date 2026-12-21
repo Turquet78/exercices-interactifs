@@ -3330,7 +3330,6 @@ module.exports = {
       'tvi-redaction': 'la rédaction est jugée par l\'IA (action « redaction »), que le double de Supabase du banc ne sait pas simuler',
       'equation-tangente': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
       'tangente-exp': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'etude-fonction': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
       'suite-auxiliaire-2': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
       'suite-vocabulaire': 'les réponses se cochent par groupes : le banc ne sait pas les cocher'
     } },
