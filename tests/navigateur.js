@@ -24674,6 +24674,15 @@ if(require.main === module) (async () => {
                  vide: (document.querySelector('#goListeEleve .cours-vide') || {}).textContent || '',
                  toast: document.getElementById('toast').textContent, id: String(currentEleve && currentEleve.id) };
       });
+      /* une carte « Grand oral » sur l'accueil, puis sa page à deux choix */
+      await p.click('#goMenuCarte');
+      await p.waitForTimeout(300);
+      const goMenu = await p.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
+        cartes: [...document.querySelectorAll('#scr-grandoralmenu .choice .ttl')].map(t => t.textContent),
+        accueil: document.querySelectorAll('#scr-space .choice.grandoral, #scr-space .choice.gosujet').length }));
+      verifier('l\'accueil n\'a qu\'une carte « Grand oral », qui ouvre sa page aux deux choix (mes fichiers, trouver un sujet)',
+        goMenu.ecran === 'scr-grandoralmenu' && goMenu.cartes.join('|') === 'Mes fichiers|Comment trouver un sujet' && goMenu.accueil === 0,
+        JSON.stringify(goMenu));
       await p.click('.choice.grandoral');
       await p.waitForTimeout(400);
       let g = await GO();
@@ -24884,6 +24893,8 @@ if(require.main === module) (async () => {
          remplace les pointillés ; « Copier » copie et le dit. */
       await p.evaluate(() => ouvrirEspace());
       await p.waitForTimeout(300);
+      await p.click('#goMenuCarte');
+      await p.waitForTimeout(300);
       await p.click('#goSujetCarte');
       await p.waitForTimeout(200);
       const avant = await p.evaluate(() => ({ vis: !document.getElementById('goSujetBoite').hidden,
@@ -24920,8 +24931,8 @@ if(require.main === module) (async () => {
         const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
           img: (document.querySelector('#scr-aideia .aideia-img') || {}).naturalWidth || 0,
           boutons: document.querySelectorAll('#scr-aideia .ia-choix button').length }));
-        verifier('les cartes « devoirs » et « aide IA » de l\'accueil montrent leur image, et l\'aide IA s\'ouvre sur sa page',
-          imgsAccueil.length === 2 && imgsAccueil.every(t => !/:0$/.test(t)) && pageIA.ecran === 'scr-aideia' && pageIA.img > 0 && pageIA.boutons === 4,
+        verifier('les six cartes de l\'accueil montrent leur image, et l\'aide IA s\'ouvre sur sa page',
+          imgsAccueil.length === 6 && imgsAccueil.every(t => !/:0$/.test(t)) && pageIA.ecran === 'scr-aideia' && pageIA.img > 0 && pageIA.boutons === 4,
           JSON.stringify({ imgsAccueil, pageIA }));
         await q.waitForTimeout(200);
         const iaBoutons = await q.evaluate(() => [...document.querySelectorAll('#iaConsignesAccueil .ia-choix button')].map(b => b.textContent.trim()));
