@@ -3927,6 +3927,15 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ic">🤖</span><span class="ttl">Les consignes pour que ton IA t'aide au mieux dans ton travail à la maison</span>
           <span class="ds">Un fichier à donner à ton IA avec ton devoir : elle relit ton travail avec les méthodes du site.</span>
         </button>
+        <!-- LE GRAND ORAL (Turquet, décembre 2026 : « regroupe les deux
+             boutons sur le grand oral, et ouvre une nouvelle page avec les
+             deux ») : une carte, une page (scr-grandoralmenu) qui porte « mes
+             fichiers » (#grand-oral) et « comment trouver un sujet » (#go-sujet). -->
+        <button class="choice grandoralmenu avec-img" id="goMenuCarte" onclick="ouvrirGrandOralMenu()">
+          <img class="choice-img" src="dessins/terminale/accueil-grand-oral.webp" alt="" width="520" height="520">
+          <span class="ic">🎤</span><span class="ttl">Grand oral</span>
+          <span class="ds">Trouve un sujet avec une IA, puis dépose ton travail (PDF, ODT, diaporama…) pour ton professeur.</span>
+        </button>
         <!-- LA SECONDE FAMILLE DE DEVOIRS (demande de Turquet, septembre 2026) :
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
@@ -3941,14 +3950,6 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
         <button class="choice rattrapage" onclick="openRattrapage()">
           <span class="ic">🎯</span><span class="ttl">Reprendre les exercices à améliorer</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
-        </button>
-        <!-- LE GRAND ORAL (Turquet, décembre 2026 : « regroupe les deux
-             boutons sur le grand oral, et ouvre une nouvelle page avec les
-             deux ») : une carte, une page (scr-grandoralmenu) qui porte « mes
-             fichiers » (#grand-oral) et « comment trouver un sujet » (#go-sujet). -->
-        <button class="choice grandoralmenu" id="goMenuCarte" onclick="ouvrirGrandOralMenu()">
-          <span class="ic">🎤</span><span class="ttl">Grand oral</span>
-          <span class="ds">Trouve un sujet avec une IA, puis dépose ton travail (PDF, ODT, diaporama…) pour ton professeur.</span>
         </button>
       </div>
     </div>

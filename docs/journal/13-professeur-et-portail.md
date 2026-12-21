@@ -222,3 +222,7 @@ carte « 🎤 Grand oral » (`#goMenuCarte`, classe `grandoralmenu`) qui ouvre
 `#goSujetBoite` déplié sur cette page). Banc navigateur, 7 ter : l'accueil n'a
 plus de carte `grandoral` ni `gosujet`, la carte ouvre la page aux deux choix,
 et les parcours du dépôt et du sujet y passent.
+Puis, le même jour, la carte prend son image (l'élève qui présente devant un
+tableau blanc, `dessins/terminale/accueil-grand-oral.webp`, 29 Ko) et la
+troisième place de l'accueil, juste après les devoirs à la maison et l'aide IA ;
+le contrôle des images de l'accueil en attend désormais trois.
