@@ -50125,7 +50125,7 @@ function prcConseilCtx(){
       le facteur qui ressemble à u′, et des morceaux qui ne sont ni l'un ni
       l'autre : le e d'une exponentielle, le carré d'un dénominateur). Deux
       pinceaux : u en ORANGE, u′ en VIOLET (jamais bleu : le bleu dit
-      « juste »). « Valider le coloriage » : juste, la FORME de f apparaît en
+      « juste »). « ✔ Mon coloriage est prêt » : juste, la FORME de f apparaît en
       fondu au-dessus (« f est de la forme u′ × eᵘ ») et la suite s'ouvre ;
       faux, les morceaux mal coloriés s'entourent de rouge, un indice dit où
       est u, et l'élève recommence. La première validation est une réponse
@@ -50234,7 +50234,7 @@ function pruFormHTML(q){
       +'<button type="button" class="pru-pin pru-pin-u'+(E.pinceau==='u'?' pru-pin-on':'')+'" onclick="pruPinceau(\'u\')" aria-pressed="'+(E.pinceau==='u')+'">🖌 <i>u</i> (orange)</button>'
       +'<button type="button" class="pru-pin pru-pin-d'+(E.pinceau==='d'?' pru-pin-on':'')+'" onclick="pruPinceau(\'d\')" aria-pressed="'+(E.pinceau==='d')+'">🖌 <i>u</i>′ (violet)</button>'
       +'<button type="button" class="pru-pin pru-pin-g" onclick="pruGommer()">Tout effacer</button>'
-      +'<button type="button" class="btn pru-valider" onclick="pruValider()">Valider le coloriage</button></div>';
+      +'<button type="button" class="btn pru-valider" onclick="pruValider()">✔ Mon coloriage est prêt</button></div>';
   }
   h+='<div class="pru-ind" id="pruInd" aria-live="polite"></div>';
   if(E.bon||E.sol){
@@ -50398,7 +50398,7 @@ function checkPRU(live){
        l'entraînement et l'évaluation une fois, puis montrent la correction */
     if(isSoutien() || !E.relance){
       if(!isSoutien()){ E.relance=true; autoSave(); }
-      fb.innerHTML='Colorie d’abord <i>u</i> et <i>u</i>′ dans <i>f</i>(<i>x</i>), puis clique « Valider le coloriage ».'+(isSoutien()?'':' (Vérifier encore montre la correction.)');
+      fb.innerHTML='Colorie d’abord <i>u</i> et <i>u</i>′ dans <i>f</i>(<i>x</i>), puis clique « ✔ Mon coloriage est prêt ».'+(isSoutien()?'':' (Vérifier encore montre la correction.)');
       fb.className='mp-feedback'; return;
     }
     E.sol=true; test.locked=true; autoSave();

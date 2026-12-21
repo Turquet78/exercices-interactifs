@@ -191,7 +191,7 @@ la forme eᵘ : e^(x⁴) déborde) ; le coefficient affiché m fait k = m/d
    `u`, `n`) : le facteur devant, les DEUX termes de u — la constante
    comprise —, et des morceaux qui ne sont ni l'un ni l'autre (le e de
    l'exponentielle, le carré du dénominateur). Deux pinceaux, « Tout
-   effacer », « Valider le coloriage ». Juste : la forme apparaît en fondu
+   effacer », « ✔ Mon coloriage est prêt ». Juste : la forme apparaît en fondu
    (« f est de la forme u′ × eᵘ avec u(x) = … ») et la suite s'ouvre. Faux :
    les morceaux mal coloriés s'entourent de rouge, un indice dit où est u.
    La PREMIÈRE validation est la réponse (le badge `.pru-badge.pts-case`),
@@ -201,6 +201,13 @@ la forme eᵘ : e^(x⁴) déborde) ; le coefficient affiché m fait k = m/d
    k × (SON u′) × G(u) — redessinée à chaque frappe (`pruTracer`) : « les deux
    courbes se confondent » quand l'écriture est égale à f. La figure est
    cachée en évaluation : elle donnerait k.
+
+**Le bouton du coloriage ne commence ni par « Valider » ni par « Vérifier »**
+(« ✔ Mon coloriage est prêt »). Nommé d'abord « Valider le coloriage », il
+précédait « Vérifier » dans l'écran : le banc de la pause, qui clique le
+premier bouton « Vérifier / Valider / Corriger », validait le coloriage en
+boucle et n'atteignait jamais la question corrigée — et la boîte
+#confirmer-vides l'aurait pris, elle aussi, pour la vérification.
 3. **F(x) = □**, jugée par `priJuger` (le juge du 11.1.2 : F dérivée aux
    points du domaine). L'oubli de k se nomme.
 
