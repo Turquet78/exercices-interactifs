@@ -1812,3 +1812,35 @@ règle vaut pour tout exercice nouveau : dans une écriture en police KaTeX, le
 prime s'écrit `<span class="prime-k">′</span>`. Dans le texte ordinaire
 (Nunito), le ′ du caractère est déjà haut, et reste nu. Aucun contrôle
 universel ne la tient encore.
+
+
+**Puis la racine carrée et le prime ont eu leur contrôle universel (décembre
+2026).** Turquet, devant le 11.1.1 corrigé : « oui, contrôle universel ». La
+mesure d'abord, avant d'écrire la règle : chaque exercice des trois niveaux
+ouvert dans Chromium, dans les deux modes. Les primes nus en police KaTeX :
+un seul, le grand ′ du 8.1.1 (`.edv-prime`), monté exprès — la règle accepte
+donc un prime isolé dans un élément dont la classe dit « prime ». Les √ en
+caractère : peu à l'ouverture (le 10.3 de la Terminale, « 4/√e » ; les 2.4 et
+2.10 de la Seconde, `.ens-rad`, un √ suivi d'une barre en bordure — la
+construction discontinue que la capture montrait), beaucoup plus dans les
+rappels et les explications qui ne s'ouvrent qu'après une vérification (σ =
+√V(X), ln √a, √Δ, √41…). Les réécrire à la main n'aurait rien tenu : le filet
+`#racine-prime` (fin de fichier, les trois pages), sur le modèle
+d'`italiquerX`, lit le texte affiché après chaque rendu et dessine toute
+racine qui a un radicande — chiffres, lettre, lettre suivie de « ( … ) »,
+ou l'élément qui suit le √ (avec la parenthèse qui le suit : √<i>V</i>(<i>X</i>)).
+« √( … ) », l'écriture des calculatrices, reste ; le symbole nommé (« les
+boutons σ et √ ») aussi ; les touches (`button`, `kbd`) et les listes
+(`<option>` n'a pas de balise) sont hors champ. `racDessin(h)` rend le même
+radical pour la source : le 11.1.1 et `ensRadInner` (Seconde) s'en servent.
+Deux défauts du filet vus sur un essai, avant le banc : il ne traitait que le
+premier √ de chaque texte (« √(16 + 16 + 9) = √41 » gardait le second), et le
+crochet suivait l'interligne de la ligne (2 dans une explication) quand la
+barre suivait le sien — `.rac-d` a désormais le même `line-height` que son
+radicande. Le contrôle (banc navigateur, section 9) : aucun √ en caractère
+devant un radicande, chaque radical dessiné continu (le crochet finit à
+1,5 px près sur la barre, à sa hauteur), aucun ′ nu en police KaTeX ; éprouvé
+par sabotage — filet coupé (le « 4/√e » du 10.3 et l'essai rougissent), crochet
+rétréci (les radicaux du 11.1.1 rougissent, « crochet −4 px de la barre »).
+Limite nommée : la visite voit les écrans à l'ouverture ; une explication qui
+n'apparaît qu'après la vérification n'est vue que par le filet, pas mesurée.

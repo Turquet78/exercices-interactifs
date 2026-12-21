@@ -11864,7 +11864,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=851;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=852;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -39400,7 +39400,9 @@ const ENS_SIG={
 function ensFracInner(numStr,denStr){
   return '<span class="ens-frac"><span class="n">'+numStr+'</span><span class="bar"></span><span class="d">'+denStr+'</span></span>';
 }
-function ensRadInner(n){ return '<span class="ens-rad">\u221A<span class="rad-x">'+n+'</span></span>'; }
+/* le radical d'un seul trait (#racine-prime, fin de fichier) : le glyphe √ et
+   une barre en bordure ne se rejoignaient pas (Turquet, décembre 2026) */
+function ensRadInner(n){ return '<span class="ens-rad">'+racDessin(String(n))+'</span>'; }
 function ensExactDec(p,q){
   let v=p/q, s=v.toFixed(10);
   if(s.indexOf('.')>=0){ s=s.replace(/0+$/,'').replace(/\.$/,''); }
@@ -115503,6 +115505,138 @@ POSE_DOIGT.svr={ hote:'svrGraph',
   function demarrer(){
     if(!document.body||!window.MutationObserver) return;
     if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : getComputedStyle y est très lent, et rien n'y mesure l'écriture */
+    obs=new MutationObserver(lire);
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+    noter(document.body);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',demarrer); else demarrer();
+})();
+</script>
+<script id="racine-prime">
+/* LA RACINE CARRÉE D'UN SEUL TRAIT, ET LE PRIME MONTÉ — filet de sécurité,
+   les trois niveaux (Turquet, décembre 2026, au 11.1.1 de la Terminale :
+   « les symboles racine carrée sont discontinus ou la barre du dessus n'existe
+   pas », puis « le prime est mal placé sur f, pas assez en haut », et « oui,
+   contrôle universel »).
+   · Un « √ » écrit en texte devant son radicande (√2, √e, √<i>a</i>,
+     √<span class="…">c</span>, √<i>V</i>(<i>X</i>)) n'a pas de barre, et un
+     « √ » suivi d'une barre en bordure ne la rejoint jamais : la hauteur du
+     glyphe dépend de la police. Le filet remplace le caractère par un radical
+     DESSINÉ — un crochet SVG qui finit exactement sur la barre, posée sur le
+     radicande (span.rac-d > svg + span.rac-x). « √( … ) », l'écriture des
+     calculatrices, reste telle quelle : sa parenthèse dit déjà jusqu'où va la
+     racine. racDessin(h) rend le même radical, pour l'écrire dans la source.
+   · Un « ′ » (ou « ″ ») écrit dans une police KaTeX est dessiné au niveau de
+     la ligne : KaTeX le monte lui-même en exposant ; nu, il tombe à mi-hauteur
+     de la lettre (« f′(x) » se lit « f,(x) »). Le filet l'enveloppe dans
+     span.prime-k, qui le monte. Dans le texte ordinaire, le ′ est déjà haut.
+   Hors champ : MathLive, KaTeX, le code, les champs de saisie, les touches
+   (button, kbd) et les listes (<option> n'admet pas de balise). Le banc
+   navigateur vérifie le résultat partout (section 9). */
+(function(){
+  const HORS='math-field,script,style,textarea,input,code,pre,button,kbd,select,option,svg,.katex,.ML__latex,.rac-d,.prime-k,#qiaInput';
+  const css=document.createElement('style'); css.id='racine-prime-css';
+  css.textContent='.rac-d{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em;white-space:nowrap;line-height:1.12}'
+    +'.rac-d>svg.rac-s{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible;pointer-events:none}'
+    +'.rac-d>.rac-x{display:inline-block;line-height:1.12;border-top:1.6px solid currentColor;padding:.1em .1em 0 .06em}'
+    +'.rac-d>.rac-x>*{border-top:0!important}'
+    +'.prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}';
+  (document.head||document.documentElement).appendChild(css);
+  const SVG='<svg class="rac-s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.8 11 L5.2 19.2 L9.6 0.75 L10 0.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  window.racDessin=function(h){ return '<span class="rac-d">'+SVG+'<span class="rac-x">'+h+'</span></span>'; };
+  function radical(){ const s=document.createElement('span'); s.className='rac-d'; s.innerHTML=SVG+'<span class="rac-x"></span>'; return s; }
+  function katex(p){ return /^\s*"?KaTeX/.test(getComputedStyle(p).fontFamily); }
+  /* une racine écrite dans un texte : le radicande est dans le même texte
+     (des chiffres, une lettre, une lettre suivie de « ( … ) »), ou c'est
+     l'élément qui suit — avec la parenthèse qui le suit, s'il y en a une */
+  function racine(n){
+    const t=n.nodeValue;
+    /* le premier « √ » qui a un radicande : « √( … ) » et le symbole nommé (« σ et √. ») restent */
+    let i=-1, reste='', m=null;
+    for(let j=t.indexOf('\u221A'); j>=0; j=t.indexOf('\u221A',j+1)){
+      const r2=t.slice(j+1);
+      m=r2.match(/^(\d+(?:,\d+)?|[A-Za-zΔδπ](?:\([^()]*\))?)/);
+      if(m || r2===''){ i=j; reste=r2; break; }
+    }
+    if(i<0) return false;
+    const r=radical(), x=r.lastChild;
+    if(m){
+      n.nodeValue=t.slice(0,i);
+      x.textContent=m[1];
+      const apres=document.createTextNode(reste.slice(m[1].length));
+      n.after(r); r.after(apres);
+      return apres;
+    }
+    if(reste.length) return false;
+    const e=n.nextSibling;
+    if(!e || e.nodeType!==1 || e.closest(HORS) || e.matches('br,div,p,li,table')) return false;
+    n.nodeValue=t.slice(0,i);
+    n.after(r); x.appendChild(e);
+    /* √<i>V</i>(<i>X</i>) : la parenthèse qui suit appartient au radicande */
+    let s=r.nextSibling;
+    if(s && s.nodeType===3 && /^\(/.test(s.nodeValue)){
+      let prof=0, fini=false;
+      while(s && !fini){
+        if(s.nodeType===3){
+          const v=s.nodeValue; let k=0;
+          for(; k<v.length; k++){ if(v[k]==='(') prof++; else if(v[k]===')'){ prof--; if(prof===0){ k++; fini=true; break; } } }
+          if(fini && k<v.length){ s.splitText(k); }
+        }
+        const suiv=s.nextSibling; x.appendChild(s); s=suiv;
+        if(prof===0) fini=true;
+      }
+    }
+    /* la suite du texte, après le radical, peut en porter un autre */
+    const apres=r.nextSibling;
+    return (apres && apres.nodeType===3) ? apres : false;
+  }
+  function prime(n){
+    const p=n.parentElement, t=n.nodeValue, i=t.search(/[\u2032\u2033]/);
+    if(i<0 || /prime/.test(p.className||'') || !katex(p)) return false;
+    const e=document.createElement('span'); e.className='prime-k'; e.textContent=t[i];
+    const apres=document.createTextNode(t.slice(i+1));
+    n.nodeValue=t.slice(0,i); n.after(e); e.after(apres);
+    return apres;
+  }
+  function traiter(n){
+    for(let k=0; n && k<12; k++){
+      const p=n.parentElement; if(!p || p.closest(HORS)) return;
+      const suite=(n.nodeValue.indexOf('\u221A')>=0 && racine(n)) || (/[\u2032\u2033]/.test(n.nodeValue) && prime(n));
+      if(!suite) return;
+      n=suite;
+    }
+  }
+  function dessiner(racineEl){
+    if(!racineEl) return;
+    try{
+      const noeuds=[], T=/[\u221A\u2032\u2033]/;
+      if(racineEl.nodeType===3){ if(T.test(racineEl.nodeValue)) noeuds.push(racineEl); }
+      else if(racineEl.nodeType===1){
+        const w=document.createTreeWalker(racineEl,NodeFilter.SHOW_TEXT);
+        let n; while((n=w.nextNode())){ if(T.test(n.nodeValue)) noeuds.push(n); }
+      }
+      noeuds.forEach(function(n){ if(n.isConnected) traiter(n); });
+    }catch(e){}
+  }
+  window.racinePrime=dessiner;
+  let file=[], prevu=false, obs=null;
+  function noter(r){ file.push(r); if(!prevu){ prevu=true; (window.queueMicrotask||function(f){ Promise.resolve().then(f); })(vider); } }
+  function lire(recs){
+    recs.forEach(function(r){
+      if(r.type==='characterData'){ if(r.target.parentElement) noter(r.target.parentElement); return; }
+      r.addedNodes.forEach(function(n){ if(n.nodeType===1) noter(n); else if(n.nodeType===3&&n.parentElement) noter(n.parentElement); });
+    });
+  }
+  function vider(){
+    prevu=false;
+    if(obs){ lire(obs.takeRecords()); obs.disconnect(); }
+    const rs=file; file=[];
+    rs.forEach(function(r){ if(r.isConnected) dessiner(r); });
+    if(obs) obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  function demarrer(){
+    if(!document.body||!window.MutationObserver) return;
+    if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : rien n'y mesure l'écriture */
     obs=new MutationObserver(lire);
     obs.observe(document.body,{childList:true,subtree:true,characterData:true});
     noter(document.body);

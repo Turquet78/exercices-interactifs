@@ -1326,13 +1326,7 @@
   .prm-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.92em}
   .prm-fr-n{border-bottom:max(1.5px,.075em) solid currentColor;padding:0 3px 1px}
   .prm-fr-d{padding:1px 3px 0}
-  /* LE RADICAL, D'UN SEUL TRAIT : le glyphe √ et une barre en bordure ne se
-     rejoignent jamais (la hauteur du glyphe dépend de la police) — le crochet
-     est donc un SVG qui finit exactement sur la barre (Turquet, capture du
-     11.1.1, décembre 2026 : « le symbole racine carrée est discontinu »). */
-  .prm-rc{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em}
-  .prm-rc-s{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}
-  .prm-rc-x{display:inline-block;line-height:1.12;border-top:1.6px solid currentColor;padding:.1em .1em 0 .06em}
+  /* le radical se dessine par racDessin() (#racine-prime, fin de fichier) */
   /* la case : un bouton qui montre le choix dessiné, la <select> cachée dessous */
   .prm-case{position:relative;display:inline-block;vertical-align:middle}
   #scr-prm .prm-case select.prm-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;font-size:1.05rem}
@@ -6080,7 +6074,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=670;
+const APP_VERSION=671;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -49532,7 +49526,7 @@ function cqpConseilCtx(){
 function prmHTML(s){
   let h=String(s);
   for(let k=0;k<4 && /FR\(|RC\(/.test(h);k++){
-    h=h.replace(/RC\(([^()|]*)\)/g,function(_,x){ return '<span class="prm-rc"><svg class="prm-rc-s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.8 11 L5.2 19.2 L9.6 0.75 L10 0.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><span class="prm-rc-x">'+x+'</span></span>'; })
+    h=h.replace(/RC\(([^()|]*)\)/g,function(_,x){ return racDessin(x); })
        .replace(/FR\(([^()|]*)\|([^()|]*)\)/g,function(_,n,d){ return '<span class="prm-fr"><span class="prm-fr-n">'+n+'</span><span class="prm-fr-d">'+d+'</span></span>'; });
   }
   return h.replace(/'/g,'<span class="prime-k">′</span>');
@@ -64320,6 +64314,138 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   function demarrer(){
     if(!document.body||!window.MutationObserver) return;
     if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : getComputedStyle y est très lent, et rien n'y mesure l'écriture */
+    obs=new MutationObserver(lire);
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+    noter(document.body);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',demarrer); else demarrer();
+})();
+</script>
+<script id="racine-prime">
+/* LA RACINE CARRÉE D'UN SEUL TRAIT, ET LE PRIME MONTÉ — filet de sécurité,
+   les trois niveaux (Turquet, décembre 2026, au 11.1.1 de la Terminale :
+   « les symboles racine carrée sont discontinus ou la barre du dessus n'existe
+   pas », puis « le prime est mal placé sur f, pas assez en haut », et « oui,
+   contrôle universel »).
+   · Un « √ » écrit en texte devant son radicande (√2, √e, √<i>a</i>,
+     √<span class="…">c</span>, √<i>V</i>(<i>X</i>)) n'a pas de barre, et un
+     « √ » suivi d'une barre en bordure ne la rejoint jamais : la hauteur du
+     glyphe dépend de la police. Le filet remplace le caractère par un radical
+     DESSINÉ — un crochet SVG qui finit exactement sur la barre, posée sur le
+     radicande (span.rac-d > svg + span.rac-x). « √( … ) », l'écriture des
+     calculatrices, reste telle quelle : sa parenthèse dit déjà jusqu'où va la
+     racine. racDessin(h) rend le même radical, pour l'écrire dans la source.
+   · Un « ′ » (ou « ″ ») écrit dans une police KaTeX est dessiné au niveau de
+     la ligne : KaTeX le monte lui-même en exposant ; nu, il tombe à mi-hauteur
+     de la lettre (« f′(x) » se lit « f,(x) »). Le filet l'enveloppe dans
+     span.prime-k, qui le monte. Dans le texte ordinaire, le ′ est déjà haut.
+   Hors champ : MathLive, KaTeX, le code, les champs de saisie, les touches
+   (button, kbd) et les listes (<option> n'admet pas de balise). Le banc
+   navigateur vérifie le résultat partout (section 9). */
+(function(){
+  const HORS='math-field,script,style,textarea,input,code,pre,button,kbd,select,option,svg,.katex,.ML__latex,.rac-d,.prime-k,#qiaInput';
+  const css=document.createElement('style'); css.id='racine-prime-css';
+  css.textContent='.rac-d{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em;white-space:nowrap;line-height:1.12}'
+    +'.rac-d>svg.rac-s{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible;pointer-events:none}'
+    +'.rac-d>.rac-x{display:inline-block;line-height:1.12;border-top:1.6px solid currentColor;padding:.1em .1em 0 .06em}'
+    +'.rac-d>.rac-x>*{border-top:0!important}'
+    +'.prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}';
+  (document.head||document.documentElement).appendChild(css);
+  const SVG='<svg class="rac-s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.8 11 L5.2 19.2 L9.6 0.75 L10 0.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  window.racDessin=function(h){ return '<span class="rac-d">'+SVG+'<span class="rac-x">'+h+'</span></span>'; };
+  function radical(){ const s=document.createElement('span'); s.className='rac-d'; s.innerHTML=SVG+'<span class="rac-x"></span>'; return s; }
+  function katex(p){ return /^\s*"?KaTeX/.test(getComputedStyle(p).fontFamily); }
+  /* une racine écrite dans un texte : le radicande est dans le même texte
+     (des chiffres, une lettre, une lettre suivie de « ( … ) »), ou c'est
+     l'élément qui suit — avec la parenthèse qui le suit, s'il y en a une */
+  function racine(n){
+    const t=n.nodeValue;
+    /* le premier « √ » qui a un radicande : « √( … ) » et le symbole nommé (« σ et √. ») restent */
+    let i=-1, reste='', m=null;
+    for(let j=t.indexOf('\u221A'); j>=0; j=t.indexOf('\u221A',j+1)){
+      const r2=t.slice(j+1);
+      m=r2.match(/^(\d+(?:,\d+)?|[A-Za-zΔδπ](?:\([^()]*\))?)/);
+      if(m || r2===''){ i=j; reste=r2; break; }
+    }
+    if(i<0) return false;
+    const r=radical(), x=r.lastChild;
+    if(m){
+      n.nodeValue=t.slice(0,i);
+      x.textContent=m[1];
+      const apres=document.createTextNode(reste.slice(m[1].length));
+      n.after(r); r.after(apres);
+      return apres;
+    }
+    if(reste.length) return false;
+    const e=n.nextSibling;
+    if(!e || e.nodeType!==1 || e.closest(HORS) || e.matches('br,div,p,li,table')) return false;
+    n.nodeValue=t.slice(0,i);
+    n.after(r); x.appendChild(e);
+    /* √<i>V</i>(<i>X</i>) : la parenthèse qui suit appartient au radicande */
+    let s=r.nextSibling;
+    if(s && s.nodeType===3 && /^\(/.test(s.nodeValue)){
+      let prof=0, fini=false;
+      while(s && !fini){
+        if(s.nodeType===3){
+          const v=s.nodeValue; let k=0;
+          for(; k<v.length; k++){ if(v[k]==='(') prof++; else if(v[k]===')'){ prof--; if(prof===0){ k++; fini=true; break; } } }
+          if(fini && k<v.length){ s.splitText(k); }
+        }
+        const suiv=s.nextSibling; x.appendChild(s); s=suiv;
+        if(prof===0) fini=true;
+      }
+    }
+    /* la suite du texte, après le radical, peut en porter un autre */
+    const apres=r.nextSibling;
+    return (apres && apres.nodeType===3) ? apres : false;
+  }
+  function prime(n){
+    const p=n.parentElement, t=n.nodeValue, i=t.search(/[\u2032\u2033]/);
+    if(i<0 || /prime/.test(p.className||'') || !katex(p)) return false;
+    const e=document.createElement('span'); e.className='prime-k'; e.textContent=t[i];
+    const apres=document.createTextNode(t.slice(i+1));
+    n.nodeValue=t.slice(0,i); n.after(e); e.after(apres);
+    return apres;
+  }
+  function traiter(n){
+    for(let k=0; n && k<12; k++){
+      const p=n.parentElement; if(!p || p.closest(HORS)) return;
+      const suite=(n.nodeValue.indexOf('\u221A')>=0 && racine(n)) || (/[\u2032\u2033]/.test(n.nodeValue) && prime(n));
+      if(!suite) return;
+      n=suite;
+    }
+  }
+  function dessiner(racineEl){
+    if(!racineEl) return;
+    try{
+      const noeuds=[], T=/[\u221A\u2032\u2033]/;
+      if(racineEl.nodeType===3){ if(T.test(racineEl.nodeValue)) noeuds.push(racineEl); }
+      else if(racineEl.nodeType===1){
+        const w=document.createTreeWalker(racineEl,NodeFilter.SHOW_TEXT);
+        let n; while((n=w.nextNode())){ if(T.test(n.nodeValue)) noeuds.push(n); }
+      }
+      noeuds.forEach(function(n){ if(n.isConnected) traiter(n); });
+    }catch(e){}
+  }
+  window.racinePrime=dessiner;
+  let file=[], prevu=false, obs=null;
+  function noter(r){ file.push(r); if(!prevu){ prevu=true; (window.queueMicrotask||function(f){ Promise.resolve().then(f); })(vider); } }
+  function lire(recs){
+    recs.forEach(function(r){
+      if(r.type==='characterData'){ if(r.target.parentElement) noter(r.target.parentElement); return; }
+      r.addedNodes.forEach(function(n){ if(n.nodeType===1) noter(n); else if(n.nodeType===3&&n.parentElement) noter(n.parentElement); });
+    });
+  }
+  function vider(){
+    prevu=false;
+    if(obs){ lire(obs.takeRecords()); obs.disconnect(); }
+    const rs=file; file=[];
+    rs.forEach(function(r){ if(r.isConnected) dessiner(r); });
+    if(obs) obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  function demarrer(){
+    if(!document.body||!window.MutationObserver) return;
+    if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : rien n'y mesure l'écriture */
     obs=new MutationObserver(lire);
     obs.observe(document.body,{childList:true,subtree:true,characterData:true});
     noter(document.body);
