@@ -1245,7 +1245,8 @@
   .dvc-eqg{display:grid;grid-template-columns:max-content max-content auto;align-items:center;gap:10px 6px;font-size:1.25rem;margin:6px 0 10px;justify-content:start}   /* les « = » d'un calcul alignés en colonne */
   .dvc-eqg-g{justify-self:end}
   .dvc-puiss{display:inline-flex;align-items:center;vertical-align:middle}
-  .dvc-puiss>.dvc-puiss-e{align-self:flex-start;font-size:.75em;line-height:1;margin-left:1px;vertical-align:baseline}
+  .dvc-puiss>.dvc-puiss-e{align-self:flex-start;font-size:.75em;line-height:1;margin-left:1px}
+  .dvc-puiss-e>sup{font-size:1em;vertical-align:baseline}   /* l'exposant n'est pas un item flex nu : c'est son enveloppe qui monte */
   .dvc-eqg-d{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .dvc-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 2px}
   .dvc-fr>.dvc-bar{height:2px;background:currentColor;width:100%;min-width:.8em;border-radius:1px;margin:2px 0}
@@ -43576,7 +43577,7 @@ function dvcPf(c){ return '<span class="par-case par-frac">'+c+'</span>'; }   /*
    l'exposant de (3/4)ⁿ, posé à part dans la rangée, tombait au milieu de la ligne, loin de sa parenthèse) */
 /* une ligne d'une égalité qui se poursuit : les « = » en colonne (Turquet, décembre 2026), dans un <div class="dvc-eqg"> */
 function dvcEqL(g, d, note){ return '<span class="dvc-eqg-g">'+g+'</span><span class="dvc-eqg-eq">=</span><span class="dvc-eqg-d">'+d+(note?dvcNote(note):'')+'</span>'; }
-function dvcPuiss(base, e){ return '<span class="dvc-puiss">'+base+'<sup class="dvc-puiss-e">'+e+'</sup></span>'; }
+function dvcPuiss(base, e){ return '<span class="dvc-puiss">'+base+'<span class="dvc-puiss-e"><sup>'+e+'</sup></span></span>'; }
 function dvcT(s){ return '<span class="sa2-t">'+s+'</span>'; }
 function dvcRow(){ return '<div class="sa2-row">'+Array.prototype.slice.call(arguments).join('')+'</div>'; }
 function dvcLadder(rows){ return '<div class="sa2-ladder">'+rows.join('')+'</div>'; }
