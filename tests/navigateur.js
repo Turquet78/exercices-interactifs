@@ -18148,6 +18148,7 @@ if(require.main === module) (async () => {
          « une parenthèse qui entoure une case est à sa hauteur ») */
       const parsParId = {};
       const parsFracParId = {};
+      const racParId = {};
       /* les flèches tracées sur un écran (voir « aucune flèche ne passe sur une écriture ») */
       const flechesSurEcriture = []; let nFlechesTracees = 0;
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
@@ -18777,6 +18778,59 @@ if(require.main === module) (async () => {
             if(parsFrac && parsFrac.n){
               const e = parsFracParId[id] || (parsFracParId[id] = { n: 0, basses: [] });
               e.n += parsFrac.n; e.basses.push(...parsFrac.basses);
+            }
+            /* LA RACINE CARRÉE D'UN SEUL TRAIT, ET LE PRIME MONTÉ (Turquet,
+               décembre 2026, au 11.1.1 de la Terminale : « les symboles racine
+               carrée sont discontinus ou la barre du dessus n'existe pas »,
+               « le prime est mal placé sur f, pas assez en haut », puis « oui,
+               contrôle universel »). Le filet #racine-prime (fin de fichier,
+               les trois niveaux) dessine toute racine écrite en texte et monte
+               tout prime écrit en police KaTeX ; ce contrôle vérifie ce qu'il a
+               produit : aucun « √ » resté en caractère devant un radicande
+               (« √( … ) » et le symbole nommé sont permis ; une liste visible
+               n'a pas de balise, son radicande porte la barre U+0305), chaque
+               radical dessiné continu (le crochet finit sur la barre), et aucun
+               « ′ » nu en police KaTeX hors d'un élément « …prime… ». Rien à
+               déclarer. */
+            const rac = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const HORS = 'math-field,script,style,textarea,input,code,pre,button,kbd,svg,.katex,.ML__latex,#paveNum';
+              const vis = e => !!(e && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const nu = [], primes = [], cassees = []; let nRac = 0, nPrime = 0;
+              const w = document.createTreeWalker(on, NodeFilter.SHOW_TEXT);
+              while(w.nextNode()){
+                const t = w.currentNode, el = t.parentElement; if(!el) continue;
+                const tx = t.nodeValue;
+                if(tx.indexOf('\u221A') >= 0){
+                  const sel = el.closest('select');
+                  if(sel){ if(vis(sel) && parseFloat(getComputedStyle(sel).opacity) > 0.05 && /\u221A(?!\()\s*\S(?!\u0305)/.test(tx)) nu.push('liste : « ' + tx.trim().slice(0, 24) + ' »'); continue; }
+                  if(el.closest(HORS) || !vis(el)) continue;
+                  const k = tx.indexOf('\u221A'), apres = tx.slice(k + 1);
+                  /* une racine : un radicande juste après (chiffres, lettre), ou l'élément qui suit ; « √( … ) » et le symbole nommé (« σ et √. ») n'en sont pas */
+                  const nx = t.nextSibling;
+                  if(!(/^[\dA-Za-zΔδπ]/.test(apres) || (apres === '' && nx && nx.nodeType === 1 && !/^(BR|DIV|P|LI|TABLE)$/.test(nx.tagName)))) continue;
+                  nu.push('« ' + tx.trim().slice(0, 28) + ' »');
+                }
+                if(/[\u2032\u2033]/.test(tx) && !el.closest(HORS) && vis(el)){
+                  if(/^\s*"?KaTeX/.test(getComputedStyle(el).fontFamily)){
+                    nPrime++;
+                    if(!el.closest('[class*="prime"]')) primes.push('« ' + (el.parentElement || el).textContent.trim().slice(0, 20) + ' »');
+                  }
+                }
+              }
+              on.querySelectorAll('.rac-d').forEach(r => {
+                if(!vis(r)) return; nRac++;
+                const s = r.querySelector(':scope > svg'), x = r.querySelector(':scope > .rac-x');
+                if(!s || !x){ cassees.push('radical sans crochet ou sans barre'); return; }
+                const rs = s.getBoundingClientRect(), rx = x.getBoundingClientRect(), bt = parseFloat(getComputedStyle(x).borderTopWidth);
+                if(!(bt >= 1) || Math.abs(rs.right - rx.left) > 1.5 || Math.abs(rs.top - rx.top) > 1.5 || rs.height < rx.height - 1.5)
+                  cassees.push('« ' + x.textContent.trim().slice(0, 12) + ' » : crochet ' + Math.round(rs.right - rx.left) + ' px de la barre');
+              });
+              return { nu, primes, cassees, nRac, nPrime };
+            });
+            if(rac){
+              const e = racParId[id] || (racParId[id] = { nRac: 0, nPrime: 0, nu: [], primes: [], cassees: [] });
+              e.nRac += rac.nRac; e.nPrime += rac.nPrime; e.nu.push(...rac.nu); e.primes.push(...rac.primes); e.cassees.push(...rac.cassees);
             }
             /* AUCUNE FLÈCHE NE PASSE SUR UNE ÉCRITURE (Turquet, 2 décembre
                2026, capture du 9.3 de la Seconde : la flèche du facteur
@@ -19616,6 +19670,25 @@ if(require.main === module) (async () => {
             fautifsF.length === 0, fautifsF.length + ' exercice(s) — ' + fautifsF.slice(0, 3).join(' | '));
         }
       }
+      /* LA RACINE D'UN SEUL TRAIT, LE PRIME MONTÉ : rien à déclarer ; un
+         niveau qui n'en montre aucun sur cette visite le dit. */
+      {
+        const ids = Object.keys(racParId);
+        const nRac = ids.reduce((a, i) => a + racParId[i].nRac, 0), nPrime = ids.reduce((a, i) => a + racParId[i].nPrime, 0);
+        const fr = [], fp = [];
+        for(const i of ids){
+          const e = racParId[i], num = await s.page.evaluate(x => TEST_NUM[x], i);
+          if(e.nu.length || e.cassees.length) fr.push(num + ' ' + i + ' — ' + [...new Set(e.nu.concat(e.cassees))].slice(0, 2).join(' ; '));
+          if(e.primes.length) fp.push(num + ' ' + i + ' — ' + [...new Set(e.primes)].slice(0, 2).join(' ; '));
+        }
+        const nuTotal = ids.reduce((a, i) => a + racParId[i].nu.length, 0);
+        if(nRac === 0 && nuTotal === 0) ignorer('une racine carrée s\'écrit d\'un seul trait (#racine-prime)', 'aucune racine écrite sur cette visite');
+        else verifier('une racine carrée s\'écrit d\'un seul trait (#racine-prime)',
+          fr.length === 0, fr.length ? fr.length + ' exercice(s) — ' + fr.slice(0, 3).join(' | ') : nRac + ' radical(aux) dessiné(s), tous continus');
+        if(nPrime === 0) ignorer('un prime écrit en police KaTeX est monté (#racine-prime)', 'aucun prime en police KaTeX sur cette visite');
+        else verifier('un prime écrit en police KaTeX est monté (#racine-prime)',
+          fp.length === 0, fp.length ? fp.length + ' exercice(s) — ' + fp.slice(0, 3).join(' | ') : nPrime + ' prime(s) mesuré(s)');
+      }
       /* LES FLÈCHES NE PASSENT SUR AUCUNE ÉCRITURE : un niveau sans flèche
          tracée sur cette visite se déclare non applicable ; la flèche
          ajoutée demain le réveille. */
@@ -20384,7 +20457,7 @@ if(require.main === module) (async () => {
           /* un rappel qui porte un DESSIN doit le dessiner, à taille lisible —
              seul un vrai navigateur sait quelle place un SVG occupe vraiment */
           if(aDessin){
-            const svgs = hote.querySelectorAll('svg');
+            const svgs = hote.querySelectorAll('svg:not(.rac-s)');
             let minW = 1e9, minH = 1e9;
             svgs.forEach(sv => { const r = sv.getBoundingClientRect();
               minW = Math.min(minW, r.width); minH = Math.min(minH, r.height); });
@@ -24562,7 +24635,7 @@ if(require.main === module) (async () => {
       await p.click('section.screen.on .syn-sous .syn-btn'); await p.waitForTimeout(400);
       const F = await p.evaluate(() => {
         const o = document.getElementById('synLn'), pg = o && o.querySelector('.syn-page');
-        return { ouvert: !!o && !o.hidden, blocs: o ? o.querySelectorAll('.syn-bloc').length : 0, svgs: o ? o.querySelectorAll('svg').length : 0,
+        return { ouvert: !!o && !o.hidden, blocs: o ? o.querySelectorAll('.syn-bloc').length : 0, svgs: o ? o.querySelectorAll('svg:not(.rac-s)').length : 0,
           courbes: o ? o.querySelectorAll('.syn-cou svg path[stroke="#E8590C"], .syn-cou svg path[stroke="#2B50C8"]').length : 0,
           deborde: pg ? pg.scrollWidth - pg.clientWidth : -1, ln1: o ? /ln\(1\) = ln\(e0\) = 0/.test(o.textContent.replace(/\s+/g, ' ')) : false };
       });

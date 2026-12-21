@@ -50,6 +50,41 @@ empilé.
 consigne pour l'IA sous une section « Primitives et intégrales »
 (`generer-methodes.js`).
 
+**Le prime de f′, remonté (v667).** La colonne des dérivées écrivait
+f′(x) en police KaTeX avec le ′ nu, qui tombait à mi-hauteur du f (capture
+de Turquet). Il s'écrit désormais `<span class="prime-k">′</span>` — la règle
+est générale, voir `docs/journal/11-aides-et-interface.md`.
+
+**Puis la fiche a pris sa forme (v668), en quatre demandes de Turquet le même
+soir.**
+
+- **« Les symboles racine carrée sont discontinus, ou la barre du dessus
+  n'existe pas. »** Le glyphe √ suivi d'une barre en bordure ne se rejoignent
+  jamais : la hauteur du glyphe dépend de la police. Le radical est désormais
+  dessiné, un crochet SVG qui finit exactement sur la barre (`.prm-rc`,
+  `RC(…)` dans le petit langage des propositions, `prmRac()` pour les
+  explications). Dans une `<option>`, rien ne trace de barre : d'où la suite.
+- **« Mettre les réponses en écriture fractionnaire, proposer moins de
+  réponses pour chaque case. »** Une `<select>` n'écrit que du texte. La case
+  est devenue un bouton qui montre le choix dessiné (fraction empilée,
+  radical, prime monté) et ouvre un menu de QUATRE propositions propres à sa
+  ligne : la bonne (`ch[0]`) et trois leurres faits des erreurs attendues. La
+  `<select>` reste, cachée sous le bouton (`opacity:0`, `!important` : les
+  règles `select.ok/.sol` de la page la faisaient réapparaître après la
+  vérification) — la note (`ptsEcran`), la pause, `corrCase` et les gardes
+  communes la lisent comme avant ; un `MutationObserver` recopie ses classes
+  sur le bouton (`prmSync`), et la correction de `corrCase` est réécrite en
+  fraction puis posée SOUS la case (à côté, elle débordait sur le tableau
+  voisin).
+- **« Pour la question 3, donner f(x) et proposer des solutions pour
+  F(x). »** Le tableau des primitives donne u′eᵘ, u′/u, u′u, u′/u², u′/√u et
+  fait choisir F. (La demande d'y joindre le tableau 2 corrigé a été retirée
+  par Turquet aussitôt après.)
+- **« Regrouper les 3 tableaux en une seule question, côte à côte. »** Une
+  question de quinze cases (`dmNbQuestions(1)`) ; `q.ro[t]` et `q.oo[t][j]`
+  rangent l'ordre des lignes et des propositions de chaque tableau. Sur un
+  écran étroit, les tableaux passent l'un sous l'autre (`flex-wrap`).
+
 ## {primitive-formules} (11.1.2, v667) : choisir la ligne du tableau, puis écrire F
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 2 » : « en

@@ -1316,13 +1316,41 @@
   .prm-tab{border-collapse:collapse;margin:6px 0 10px;font-size:1.12rem}
   .prm-tab th{border:1.5px solid var(--ink-soft);padding:8px 16px;font-weight:700;background:#f3f4f6}
   .prm-tab td{border:1.5px solid var(--ink-soft);padding:8px 14px;white-space:nowrap;vertical-align:middle;min-height:52px}
+  /* LE PRIME D'UNE ÉCRITURE EN POLICE KaTeX (décembre 2026, 11.1.1) : le
+     glyphe ′ de KaTeX_Main est dessiné au niveau de la ligne — KaTeX le monte
+     lui-même en exposant ; écrit tel quel après un <i>f</i>, il tombe à
+     mi-hauteur de la lettre (« f′ » se lisait « f, »). Toute écriture en
+     police KaTeX écrit donc son prime <span class="prime-k">′</span>. */
+  .prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}
   .prm-f{font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;white-space:nowrap;margin-right:4px}
   .prm-f i{font-family:KaTeX_Math,"Cambria Math","Times New Roman",serif}
   .prm-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.92em}
   .prm-fr-n{border-bottom:max(1.5px,.075em) solid currentColor;padding:0 3px 1px}
   .prm-fr-d{padding:1px 3px 0}
-  .prm-rad{border-top:max(1.5px,.075em) solid currentColor;padding:1px 2px 0;margin-left:-1px}
-  .prm-sel{font-size:1.05rem;padding:2px 4px;min-width:5.5em}
+  /* le radical se dessine par racDessin() (#racine-prime, fin de fichier) */
+  /* la case : un bouton qui montre le choix dessiné, la <select> cachée dessous */
+  .prm-case{position:relative;display:inline-block;vertical-align:middle}
+  #scr-prm .prm-case select.prm-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;font-size:1.05rem}
+  .prm-btn{display:inline-flex;align-items:center;gap:10px;min-width:5.5em;min-height:2.3em;padding:3px 8px 3px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.05rem;font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;cursor:pointer;justify-content:space-between}
+  .prm-btn i,.prm-menu i{font-family:KaTeX_Math,"Cambria Math","Times New Roman",serif}
+  .prm-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .prm-btn-fl{font-family:system-ui,sans-serif;font-size:.8em;color:var(--ink-soft)}
+  .prm-btn.ok{border-color:var(--blue);background:#EAF0FF;color:var(--blue)}
+  .prm-btn.bad{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .prm-btn.sol{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .prm-btn:disabled{cursor:default;opacity:1}
+  .prm-btn:disabled .prm-btn-fl{visibility:hidden}
+  .prm-menu{position:absolute;z-index:4000;display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border:2px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .prm-opt{display:flex;align-items:center;min-height:2.6em;padding:4px 14px;border:1.5px solid transparent;border-radius:8px;background:#fff;color:var(--ink);font-size:1.1rem;font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;cursor:pointer;text-align:left}
+  .prm-opt:hover,.prm-opt:focus{background:#EEF3FF;border-color:var(--blue);outline:none}
+  .prm-opt-on{border-color:var(--line)}
+  .prm-zone{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 18px}
+  .prm-bloc-t{font-weight:700;color:var(--blue-dark);margin:0 0 4px}
+  .prm-zone .prm-tab{margin-top:0;font-size:1.05rem}
+  .prm-zone .prm-tab td{padding:6px 8px}
+  .prm-zone .prm-tab th{padding:6px 10px}
+  .prm-tab td>.mf-cor{display:block;width:max-content;margin:4px 0 0 auto;white-space:nowrap;font-weight:400}
+  .prm-tab .mf-cor{vertical-align:middle;margin-left:6px;font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif}
   @media(max-width:600px){ .prm-tab{font-size:1rem} .prm-tab td,.prm-tab th{padding:6px 8px} }
   .cqp-enonce{margin-bottom:8px;padding-top:12px;padding-bottom:8px}
   .cqp-cons{display:block;margin-top:4px;font-weight:700}
@@ -6048,7 +6076,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=670;
+const APP_VERSION=671;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6333,7 +6361,7 @@ const TESTS={
   'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
   'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, son signe et le tableau de variations, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
   'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, le tableau de variations complet. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
-  'primitives-tableau': { name:'Primitives \u2014 le tableau des dérivées et des primitives', icon:'\u222b', desc:'La fiche « primitives » : les dérivées de e\u02e3, ln x, x\u00b2/2, \u22121/x, 2\u221ax, puis de e\u1d58, ln u, u\u00b2/2, \u22121/u, 2\u221au, puis la fonction f dont F est une primitive. Chaque case se remplit en choisissant parmi des propositions.', start:()=>startPrm() },
+  'primitives-tableau': { name:'Primitives \u2014 le tableau des dérivées et des primitives', icon:'\u222b', desc:'La fiche « primitives » : trois tableaux côte à côte \u2014 les dérivées de e\u02e3, ln x, x\u00b2/2, \u22121/x, 2\u221ax, puis de e\u1d58, ln u, u\u00b2/2, \u22121/u, 2\u221au, puis une primitive F de u\u2032e\u1d58, u\u2032/u, u\u2032u, u\u2032/u\u00b2, u\u2032/\u221au. Chaque case se remplit en choisissant parmi quatre propositions.', start:()=>startPrm() },
   'probabilites-variable-aleatoire-bac': { name:'Probabilités et variable aléatoire \u2014 un exercice de bac', icon:'\ud83d\udce6', desc:'Un exercice de bac en deux parties. A : l\u2019arbre pondéré, une intersection, une branche x retrouvée par les probabilités totales, la réunion P(A \u222a B), puis une probabilité qui « remonte » l\u2019arbre. B : le bénéfice X, sa loi, son espérance et son interprétation, sa variance, et le bénéfice espéré sur un lot. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPV() },
   'variable-aleatoire': { name:'Variable aléatoire \u2014 loi, espérance, écart type', icon:'\ud83c\udfb2', desc:'Un jeu en deux tirages avec remise, une mise et des gains : complète l\u2019arbre, donne la loi du gain X, calcule l\u2019espérance, la variance et l\u2019écart type, puis choisis la phrase qui les interprète. Plusieurs situations, d\u2019autres nombres à chaque fois ; les fractions sont acceptées.', start:()=>startVAE() },
   'proba-suite': { name:'Probabilités et suites \u2014 un exercice de bac', icon:'\ud83d\udd01', desc:'Un même arbre qui se répète d\u2019un jour à l\u2019autre, comme au bac : l\u2019arbre des deux premiers rangs, une probabilité qui « remonte » l\u2019arbre, puis l\u2019arbre aux rangs n et n + 1 et la relation aₙ₊₁ = q aₙ + r ; la formule explicite par récurrence ou par une suite auxiliaire, la limite et le seuil, chacun interprété. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPS() },
@@ -33462,9 +33490,9 @@ const RAP_SBE=`<b>Suite arithmético-géométrique — un exercice de bac</b><br
 • <b>La suite auxiliaire</b> <i>v</i><sub><i>n</i></sub> = <i>u</i><sub><i>n</i></sub> − ℓ : <i>v</i><sub><i>n</i>+1</sub> = <i>u</i><sub><i>n</i>+1</sub> − 1 500 = 0,8 <i>u</i><sub><i>n</i></sub> + 300 − 1 500 = 0,8 <i>u</i><sub><i>n</i></sub> − 1 200 = 0,8 × (<i>u</i><sub><i>n</i></sub> − 1 500) = 0,8 <i>v</i><sub><i>n</i></sub> : géométrique de raison 0,8 ; alors <i>v</i><sub><i>n</i></sub> = <i>v</i><sub>0</sub> × 0,8<sup><i>n</i></sup> et <i>u</i><sub><i>n</i></sub> = <i>v</i><sub><i>n</i></sub> + 1 500.<br>
 • <b>Le seuil en Python</b> : on boucle TANT QUE le seuil n’est pas franchi — pour « <i>u</i><sub><i>n</i></sub> &gt; 1 400 », <code>while u &lt;= 1400 :</code> ; dans la boucle, <code>u = 0.8*u+300</code> puis <code>n = n+1</code>. Le tableau de valeurs le confirme : <i>u</i><sub>8</sub> ≈ 1 383 ≤ 1 400 et <i>u</i><sub>9</sub> ≈ 1 406 &gt; 1 400, la fonction renvoie 9.`;
 const RAP_PRM=`<b>Dérivées et primitives</b><br>
-• <b>Les dérivées de référence</b> : (e<sup><i>x</i></sup>)′ = e<sup><i>x</i></sup> ; (ln <i>x</i>)′ = 1/<i>x</i> ; (<i>x</i>²/2)′ = <i>x</i> ; (−1/<i>x</i>)′ = 1/<i>x</i>² ; (2√<i>x</i>)′ = 1/√<i>x</i>.<br>
-• <b>Avec une fonction <i>u</i></b>, le facteur <i>u</i>′ apparaît toujours : (e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> ; (ln <i>u</i>)′ = <i>u</i>′/<i>u</i> ; (<i>u</i>²/2)′ = <i>u</i>′<i>u</i> ; (−1/<i>u</i>)′ = <i>u</i>′/<i>u</i>² ; (2√<i>u</i>)′ = <i>u</i>′/√<i>u</i>.<br>
-• <b>Primitive</b> : <i>F</i> est une primitive de <i>f</i> sur <i>I</i> quand <i>F</i>′ = <i>f</i>. Le tableau des dérivées se lit donc à l’envers : <i>u</i>′e<sup><i>u</i></sup> a pour primitive e<sup><i>u</i></sup> ; <i>u</i>′/<i>u</i> a pour primitive ln <i>u</i> (<i>u</i> &gt; 0) ; <i>u</i>′<i>u</i> a pour primitive <i>u</i>²/2 ; <i>u</i>′/<i>u</i>² a pour primitive −1/<i>u</i> ; <i>u</i>′/√<i>u</i> a pour primitive 2√<i>u</i> (<i>u</i> &gt; 0).<br>
+• <b>Les dérivées de référence</b> : (e<sup><i>x</i></sup>)′ = e<sup><i>x</i></sup> ; (ln <i>x</i>)′ = 1/<i>x</i> ; (<i>x</i>²/2)′ = <i>x</i> ; (−1/<i>x</i>)′ = 1/<i>x</i>² ; (2√<i>x̅</i>)′ = 1/√<i>x̅</i>.<br>
+• <b>Avec une fonction <i>u</i></b>, le facteur <i>u</i>′ apparaît toujours : (e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> ; (ln <i>u</i>)′ = <i>u</i>′/<i>u</i> ; (<i>u</i>²/2)′ = <i>u</i>′<i>u</i> ; (−1/<i>u</i>)′ = <i>u</i>′/<i>u</i>² ; (2√<i>u̅</i>)′ = <i>u</i>′/√<i>u̅</i>.<br>
+• <b>Primitive</b> : <i>F</i> est une primitive de <i>f</i> sur <i>I</i> quand <i>F</i>′ = <i>f</i>. Le tableau des dérivées se lit donc à l’envers : <i>u</i>′e<sup><i>u</i></sup> a pour primitive e<sup><i>u</i></sup> ; <i>u</i>′/<i>u</i> a pour primitive ln <i>u</i> (<i>u</i> &gt; 0) ; <i>u</i>′<i>u</i> a pour primitive <i>u</i>²/2 ; <i>u</i>′/<i>u</i>² a pour primitive −1/<i>u</i> ; <i>u</i>′/√<i>u̅</i> a pour primitive 2√<i>u̅</i> (<i>u</i> &gt; 0).<br>
 • <b>Pour vérifier</b> une primitive, on la dérive : on doit retrouver <i>f</i>.<br>
 • <b>Exemple</b> : <i>f</i>(<i>x</i>) = 2<i>x</i>e<sup><i>x</i>²</sup> est de la forme <i>u</i>′e<sup><i>u</i></sup> avec <i>u</i>(<i>x</i>) = <i>x</i>² ; une primitive est <i>F</i>(<i>x</i>) = e<sup><i>x</i>²</sup>.`;
 const RAP_CQP=`<b>Comprendre une question en probabilité</b><br>
@@ -49504,56 +49532,78 @@ function cqpConseilCtx(){
    polynôme). La question ne range que des indices (t le tableau, ro l'ordre
    des lignes, oo l'ordre des propositions) : elle reste du JSON. Les
    identifiants prm-* n'appartiennent qu'à cet écran. */
-const PRM_U=function(s){ return s.replace(/u/g,'𝑢'); };
-const PRM_TAB=[
-  { tete:['Fonctions','dérivées'], gauche:'f', droite:'fp',
-    cons:'Complète le tableau des dérivées : pour chaque fonction <i>f</i>, choisis sa dérivée <i>f</i>′ parmi les propositions.',
-    lignes:[
-      { k:'ex',  f:'e<sup><i>x</i></sup>', ftxt:'e^x', good:0, pq:'(e<sup><i>x</i></sup>)′ = e<sup><i>x</i></sup> : l’exponentielle est sa propre dérivée.' },
-      { k:'ln',  f:'ln <i>x</i>', ftxt:'ln x', good:1, pq:'(ln <i>x</i>)′ = 1/<i>x</i>, sur ]0 ; +∞[.' },
-      { k:'x2',  f:'FR(<i>x</i><sup>2</sup>|2)', ftxt:'x²/2', good:2, pq:'(<i>x</i>²)′ = 2<i>x</i>, donc (<i>x</i>²/2)′ = 2<i>x</i>/2 = <i>x</i>.' },
-      { k:'inv', f:'FR(−1|<i>x</i>)', ftxt:'−1/x', good:3, pq:'(1/<i>x</i>)′ = −1/<i>x</i>², donc (−1/<i>x</i>)′ = +1/<i>x</i>² : les deux signes « − » se compensent.' },
-      { k:'rac', f:'2RC(<i>x</i>)', ftxt:'2√x', good:4, pq:'(√<i>x</i>)′ = 1/(2√<i>x</i>), donc (2√<i>x</i>)′ = 2/(2√<i>x</i>) = 1/√<i>x</i> : le 2 se simplifie.' } ],
-    props:['eˣ','1/𝑥','𝑥','1/𝑥²','1/√𝑥','−1/𝑥²','2𝑥','1/(2√𝑥)','𝑥eˣ⁻¹','𝑥 ln 𝑥'] },
-  { tete:['Fonctions','dérivées'], gauche:'f', droite:'fp',
-    cons:'<i>u</i> est une fonction dérivable sur un intervalle <i>I</i> (strictement positive pour ln <i>u</i> et √<i>u</i>, qui ne s’annule pas pour 1/<i>u</i>). Complète le tableau : pour chaque fonction <i>f</i>, choisis sa dérivée <i>f</i>′ parmi les propositions.',
-    lignes:[
-      { k:'eu',  f:'e<sup><i>u</i></sup>', ftxt:'e^u', good:0, pq:'(e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> : on garde e<sup><i>u</i></sup> et on multiplie par la dérivée <i>u</i>′ de ce qui est en exposant.' },
-      { k:'lnu', f:'ln <i>u</i>', ftxt:'ln u', good:1, pq:'(ln <i>u</i>)′ = <i>u</i>′/<i>u</i> : la dérivée de ce qui est dans le ln, divisée par ce qui est dans le ln.' },
-      { k:'u2',  f:'FR(<i>u</i><sup>2</sup>|2)', ftxt:'u²/2', good:2, pq:'(<i>u</i>²)′ = 2<i>u</i>′<i>u</i>, donc (<i>u</i>²/2)′ = <i>u</i>′<i>u</i> — sans oublier le facteur <i>u</i>′.' },
-      { k:'invu',f:'FR(−1|<i>u</i>)', ftxt:'−1/u', good:3, pq:'(1/<i>u</i>)′ = −<i>u</i>′/<i>u</i>², donc (−1/<i>u</i>)′ = +<i>u</i>′/<i>u</i>².' },
-      { k:'racu',f:'2RC(<i>u</i>)', ftxt:'2√u', good:4, pq:'(√<i>u</i>)′ = <i>u</i>′/(2√<i>u</i>), donc (2√<i>u</i>)′ = <i>u</i>′/√<i>u</i> : le 2 se simplifie.' } ],
-    props:PRM_U("u′eᵘ|u′/u|u′u|u′/u²|u′/√u|eᵘ|1/u|u′/(2√u)|−u′/u²|ueᵘ⁻¹").split('|') },
-  { tete:['Fonctions','Primitives'], gauche:'F', droite:'f',
-    cons:'<i>F</i> est une primitive de <i>f</i> : <i>F</i>′ = <i>f</i>. Complète le tableau : pour chaque primitive <i>F</i>, choisis la fonction <i>f</i> parmi les propositions.',
-    lignes:[
-      { k:'Feu',  f:'e<sup><i>u</i></sup>', ftxt:'e^u', good:0, pq:'(e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> : e<sup><i>u</i></sup> est une primitive de <i>u</i>′e<sup><i>u</i></sup>.' },
-      { k:'Flnu', f:'ln <i>u</i>', ftxt:'ln u', good:1, pq:'(ln <i>u</i>)′ = <i>u</i>′/<i>u</i> : ln <i>u</i> est une primitive de <i>u</i>′/<i>u</i> (avec <i>u</i> &gt; 0).' },
-      { k:'Fu2',  f:'FR(<i>u</i><sup>2</sup>|2)', ftxt:'u²/2', good:2, pq:'(<i>u</i>²/2)′ = <i>u</i>′<i>u</i> : <i>u</i>²/2 est une primitive de <i>u</i>′<i>u</i>.' },
-      { k:'Finvu',f:'FR(−1|<i>u</i>)', ftxt:'−1/u', good:3, pq:'(−1/<i>u</i>)′ = <i>u</i>′/<i>u</i>² : −1/<i>u</i> est une primitive de <i>u</i>′/<i>u</i>².' },
-      { k:'Fracu',f:'2RC(<i>u</i>)', ftxt:'2√u', good:4, pq:'(2√<i>u</i>)′ = <i>u</i>′/√<i>u</i> : 2√<i>u</i> est une primitive de <i>u</i>′/√<i>u</i> (avec <i>u</i> &gt; 0).' } ],
-    props:PRM_U("u′eᵘ|u′/u|u′u|u′/u²|u′/√u|eᵘ|1/u|u′/(2√u)|−u′/u²|u").split('|') }
-];
-/* l'écriture d'une fonction de la fiche : FR(n|d) fraction empilée, RC(x) racine */
+/* L'écriture des fonctions et des propositions : FR(n|d) fraction empilée,
+   RC(x) radical dessiné d'un seul trait (le glyphe √ et une barre ne se
+   rejoignent jamais), ' le prime monté (.prime-k). Une proposition est une
+   CHAÎNE de ce petit langage : la page en tire le HTML (prmHTML) et le texte
+   (prmTxt) — le texte va à l'IA, au détail des réponses et à la liste native. */
 function prmHTML(s){
-  return s.replace(/^FR\((.*)\|(.*)\)$/,function(_,n,d){ return '<span class="prm-fr"><span class="prm-fr-n">'+n+'</span><span class="prm-fr-d">'+d+'</span></span>'; })
-          .replace(/RC\((.*)\)$/,function(_,x){ return '√<span class="prm-rad">'+x+'</span>'; });
+  let h=String(s);
+  for(let k=0;k<4 && /FR\(|RC\(/.test(h);k++){
+    h=h.replace(/RC\(([^()|]*)\)/g,function(_,x){ return racDessin(x); })
+       .replace(/FR\(([^()|]*)\|([^()|]*)\)/g,function(_,n,d){ return '<span class="prm-fr"><span class="prm-fr-n">'+n+'</span><span class="prm-fr-d">'+d+'</span></span>'; });
+  }
+  return h.replace(/'/g,'<span class="prime-k">′</span>');
 }
-function prmNom(t, lettre){ return lettre==='fp'?'<i>f</i>′(<i>x</i>)':('<i>'+lettre+'</i>(<i>x</i>)'); }
-function prmGen(t){
-  const ro=afqMelange([0,1,2,3,4]);
-  const oo=afqMelange(PRM_TAB[t].props.map(function(_,k){ return k; }));
-  return { t:t, ro:ro, oo:oo };
+function prmTxt(s){
+  const SUP={'2':'²','3':'³','<i>x</i>':'ˣ','<i>u</i>':'ᵘ'};
+  let t=String(s).replace(/<sup>([^<]*|<i>[^<]*<\/i>)<\/sup>/g,function(m,x){ return SUP[x]||('^('+x+')'); });
+  t=t.replace(/RC\(([^()|]*)\)/g,'√$1');
+  const p=function(z){ const w=z.replace(/<[^>]*>/g,''); return /[+\s]|.−/.test(w)?'('+z+')':z; };
+  t=t.replace(/FR\(([^()|]*)\|([^()|]*)\)/g,function(_,n,d){ return p(n)+'/'+p(d); });
+  return t.replace(/'/g,'′').replace(/<[^>]*>/g,'');
+}
+/* Les lettres, en italique de KaTeX dans les cellules */
+const PX='<i>x</i>', PU='<i>u</i>', PE='e', PEX='e<sup><i>x</i></sup>', PEU='e<sup><i>u</i></sup>';
+/* Chaque ligne : la fonction donnée f, et ses QUATRE propositions — la bonne
+   d'abord (ch[0]), puis trois leurres propres à la ligne, faits des erreurs
+   attendues (Turquet, décembre 2026 : « proposer moins de réponses pour
+   chaque case »). L'ordre d'écran est tiré avec la question (q.oo). */
+const PRM_CONS='Complète les trois tableaux en choisissant chaque réponse parmi les propositions : les dérivées des fonctions usuelles, puis celles des fonctions composées avec une fonction <i>u</i> dérivable (strictement positive pour ln <i>u</i> et '+'RC_U'+', qui ne s’annule pas pour 1/<i>u</i>), puis une primitive <i>F</i> de chaque fonction <i>f</i> (<i>F</i>′ = <i>f</i>) — le tableau 2 se lit à l’envers.';
+const PRM_TAB=[
+  { titre:'1. Les dérivées usuelles', tete:['Fonctions','dérivées'], gauche:'f', droite:'fp',
+    lignes:[
+      { k:'ex',  f:PEX, ch:[PEX, PX+' e<sup><i>x</i> − 1</sup>', PX+' '+PEX, PE], pq:'(e<sup><i>x</i></sup>)′ = e<sup><i>x</i></sup> : l’exponentielle est sa propre dérivée.' },
+      { k:'ln',  f:'ln '+PX, ch:['FR(1|'+PX+')', 'FR(−1|'+PX+'<sup>2</sup>)', PX+' ln '+PX, 'FR(1|ln '+PX+')'], pq:'(ln <i>x</i>)′ = 1/<i>x</i>, sur ]0 ; +∞[.' },
+      { k:'x2',  f:'FR('+PX+'<sup>2</sup>|2)', ch:[PX, '2'+PX, 'FR('+PX+'|2)', 'FR('+PX+'<sup>3</sup>|6)'], pq:'(<i>x</i>²)′ = 2<i>x</i>, donc (<i>x</i>²/2)′ = 2<i>x</i>/2 = <i>x</i>.' },
+      { k:'inv', f:'FR(−1|'+PX+')', ch:['FR(1|'+PX+'<sup>2</sup>)', 'FR(−1|'+PX+'<sup>2</sup>)', 'FR(1|'+PX+')', 'ln '+PX], pq:'(1/<i>x</i>)′ = −1/<i>x</i>², donc (−1/<i>x</i>)′ = +1/<i>x</i>² : les deux signes « − » se compensent.' },
+      { k:'rac', f:'2RC('+PX+')', ch:['FR(1|RC('+PX+'))', 'FR(1|2RC('+PX+'))', 'FR(2|RC('+PX+'))', 'RC('+PX+')'], pq:'(√<i>x</i>)′ = 1/(2√<i>x</i>), donc (2√<i>x</i>)′ = 2/(2√<i>x</i>) = 1/√<i>x</i> : le 2 se simplifie.' } ] },
+  { titre:'2. Les dérivées avec une fonction <i>u</i>', tete:['Fonctions','dérivées'], gauche:'f', droite:'fp',
+    lignes:[
+      { k:'eu',  f:PEU, ch:[PU+"'"+PEU, PEU, PU+' e<sup><i>u</i> − 1</sup>', PU+"' e<sup><i>u</i>'</sup>"], pq:'(e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> : on garde e<sup><i>u</i></sup> et on multiplie par la dérivée <i>u</i>′ de ce qui est en exposant.' },
+      { k:'lnu', f:'ln '+PU, ch:['FR('+PU+"'|"+PU+')', 'FR(1|'+PU+')', 'FR('+PU+"'|"+PU+'<sup>2</sup>)', PU+"' ln "+PU], pq:'(ln <i>u</i>)′ = <i>u</i>′/<i>u</i> : la dérivée de ce qui est dans le ln, divisée par ce qui est dans le ln.' },
+      { k:'u2',  f:'FR('+PU+'<sup>2</sup>|2)', ch:[PU+"'"+PU, PU, '2'+PU+"'"+PU, 'FR('+PU+"'"+PU+'<sup>2</sup>|2)'], pq:'(<i>u</i>²)′ = 2<i>u</i>′<i>u</i>, donc (<i>u</i>²/2)′ = <i>u</i>′<i>u</i> — sans oublier le facteur <i>u</i>′.' },
+      { k:'invu',f:'FR(−1|'+PU+')', ch:['FR('+PU+"'|"+PU+'<sup>2</sup>)', 'FR(−'+PU+"'|"+PU+'<sup>2</sup>)', 'FR(1|'+PU+'<sup>2</sup>)', 'FR('+PU+"'|"+PU+')'], pq:'(1/<i>u</i>)′ = −<i>u</i>′/<i>u</i>², donc (−1/<i>u</i>)′ = +<i>u</i>′/<i>u</i>².' },
+      { k:'racu',f:'2RC('+PU+')', ch:['FR('+PU+"'|RC("+PU+'))', 'FR('+PU+"'|2RC("+PU+'))', 'FR(1|RC('+PU+'))', 'FR(2'+PU+"'|RC("+PU+'))'], pq:'(√<i>u</i>)′ = <i>u</i>′/(2√<i>u</i>), donc (2√<i>u</i>)′ = <i>u</i>′/√<i>u</i> : le 2 se simplifie.' } ] },
+  { titre:'3. Les primitives', tete:['Fonctions','Primitives'], gauche:'f', droite:'F',
+    lignes:[
+      { k:'Feu',  f:PU+"'"+PEU, ch:[PEU, PU+"'"+PEU, 'FR('+PEU+'|'+PU+"')", PU+' '+PEU], pq:'(e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup> : une primitive de <i>u</i>′e<sup><i>u</i></sup> est e<sup><i>u</i></sup>.' },
+      { k:'Flnu', f:'FR('+PU+"'|"+PU+')', ch:['ln '+PU, 'FR(1|'+PU+')', 'FR(−1|'+PU+')', 'ln '+PU+"'"], pq:'(ln <i>u</i>)′ = <i>u</i>′/<i>u</i> : une primitive de <i>u</i>′/<i>u</i> est ln <i>u</i> (avec <i>u</i> &gt; 0).' },
+      { k:'Fu2',  f:PU+"'"+PU, ch:['FR('+PU+'<sup>2</sup>|2)', PU+'<sup>2</sup>', 'FR('+PU+"'"+PU+'<sup>2</sup>|2)', PU], pq:'(<i>u</i>²/2)′ = <i>u</i>′<i>u</i> : une primitive de <i>u</i>′<i>u</i> est <i>u</i>²/2.' },
+      { k:'Finvu',f:'FR('+PU+"'|"+PU+'<sup>2</sup>)', ch:['FR(−1|'+PU+')', 'FR(1|'+PU+')', 'FR(1|'+PU+'<sup>2</sup>)', 'ln '+PU], pq:'(−1/<i>u</i>)′ = <i>u</i>′/<i>u</i>² : une primitive de <i>u</i>′/<i>u</i>² est −1/<i>u</i> — le signe « − » est nécessaire.' },
+      { k:'Fracu',f:'FR('+PU+"'|RC("+PU+'))', ch:['2RC('+PU+')', 'RC('+PU+')', 'FR(RC('+PU+')|2)', 'FR(1|RC('+PU+'))'], pq:'(2√<i>u</i>)′ = <i>u</i>′/√<i>u</i> : une primitive de <i>u</i>′/√<i>u</i> est 2√<i>u</i> (avec <i>u</i> &gt; 0).' } ] }
+];
+/* le radical dessiné, partout où l'exercice écrit √ devant une lettre en HTML */
+function prmRac(h){ return String(h).replace(/√(<i>[^<]*<\/i>)/g,function(_,x){ return prmHTML('RC('+x+')'); }); }
+function prmNom(t, lettre){ return lettre==='fp'?'<i>f</i><span class="prime-k">′</span>(<i>x</i>)':('<i>'+lettre+'</i>(<i>x</i>)'); }
+/* UNE SEULE QUESTION, LES TROIS TABLEAUX CÔTE À CÔTE (Turquet, décembre 2026 :
+   « regrouper les 3 tableaux en une seule question avec les tableaux côte à
+   côte »). q.ro[t] : l'ordre des cinq lignes du tableau t ; q.oo[t][j] :
+   l'ordre des quatre propositions de la ligne j. Une case par ligne : 15. */
+function prmGen(){
+  const ro=[0,1,2].map(function(){ return afqMelange([0,1,2,3,4]); });
+  const oo=ro.map(function(r){ return r.map(function(){ return afqMelange([0,1,2,3]); }); });
+  return { ro:ro, oo:oo };
 }
 function prmBuildQuestions(){
-  return distinctes(dmNbQuestions(3), function(u,i){ return prmGen(i%3); });
+  return distinctes(dmNbQuestions(1), function(){ return prmGen(); });
 }
-/* Les cases : une par ligne, dans l'ordre d'écran ; la valeur d'une option
-   est l'indice de la proposition dans le tableau. */
+/* La valeur d'une option est l'indice de la proposition dans ch : la bonne
+   est toujours 0. */
 function prmCases(q){
-  const T=PRM_TAB[q.t];
-  return q.ro.map(function(r,j){ const L=T.lignes[r]; return { id:'prm-c'+j, good:String(L.good), r:r }; });
+  const c=[]; q.ro.forEach(function(r,t){ r.forEach(function(l,j){ c.push({ id:'prm-c'+t+j, good:'0', t:t, r:l, j:j }); }); }); return c;
 }
+function prmChoix(q, t, j, v){ return PRM_TAB[t].lignes[q.ro[t][j]].ch[+v]; }
 async function startPrm(){
   if(!currentEleve){ accueil(); return; }
   recoveryRowId=null; recoveryClosed=false;
@@ -49565,27 +49615,79 @@ async function startPrm(){
   test.maxScore=test.questions.length;
   show('prm'); renderPrm();
 }
+/* LA LISTE DESSINÉE. Une <select> native n'écrit que du texte : ni fraction
+   empilée, ni radical (Turquet, décembre 2026 : « mettre les réponses en
+   écriture fractionnaire »). La réponse reste dans la <select>, cachée sous
+   un bouton de même taille — la note (ptsEcran), la pause, corrCase et les
+   gardes communes la lisent comme avant ; le bouton en montre le choix en
+   HTML, recopie ses classes (ok, bad, sol, l'ambre des cases oubliées) et
+   ouvre un menu des quatre propositions dessinées. */
+function prmCaseHTML(q, t, j){
+  const T=PRM_TAB[t], lib=(T.droite==='F'?'la primitive F':'la dérivée')+' de la ligne '+(j+1)+' du tableau '+(t+1);
+  const opts='<option value="">…</option>'+q.oo[t][j].map(function(k){ return '<option value="'+k+'">'+prmTxt(prmChoix(q,t,j,k))+'</option>'; }).join('');
+  return '<span class="prm-case"><button type="button" class="prm-btn" id="prm-b'+t+j+'" aria-haspopup="listbox" aria-label="choisir '+lib+'"><span class="prm-btn-v">…</span><span class="prm-btn-fl" aria-hidden="true">▾</span></button>'
+    +'<select class="tvi-sel prm-sel" id="prm-c'+t+j+'" tabindex="-1" aria-hidden="true" aria-label="'+lib+'">'+opts+'</select></span>';
+}
+function prmSync(t, j){
+  const q=test.questions[test.idx], s=$('prm-c'+t+j), b=$('prm-b'+t+j); if(!q||!s||!b) return;
+  b.querySelector('.prm-btn-v').innerHTML=s.value===''?'…':prmHTML(prmChoix(q,t,j,s.value));
+  b.className='prm-btn '+String(s.className).replace(/\b(tvi-sel|prm-sel)\b/g,'').trim();
+  b.disabled=!!s.disabled;
+  /* la correction écrite par corrCase (le texte de l'option) : en fraction */
+  const c=[s.nextElementSibling, s.parentNode.nextElementSibling].find(function(e){ return e && e.classList && e.classList.contains('mf-cor'); });
+  if(c && !c.dataset.prm){ c.dataset.prm='1'; c.innerHTML=prmHTML(prmChoix(q,t,j,'0'));
+    /* sous la case, dans sa cellule : à côté, elle débordait sur le tableau voisin */
+    if(c.parentNode===s.parentNode) s.parentNode.after(c); }
+}
+function prmFermerMenu(){ const m=$('prmMenu'); if(m) m.remove(); }
+function prmOuvrirMenu(t, j){
+  prmFermerMenu();
+  const q=test.questions[test.idx], s=$('prm-c'+t+j), b=$('prm-b'+t+j); if(!s||!b||s.disabled) return;
+  const m=document.createElement('div'); m.id='prmMenu'; m.className='prm-menu'; m.setAttribute('role','listbox');
+  m.innerHTML=q.oo[t][j].map(function(k){ return '<button type="button" role="option" class="prm-opt'+(String(k)===s.value?' prm-opt-on':'')+'" data-v="'+k+'"><span>'+prmHTML(prmChoix(q,t,j,k))+'</span></button>'; }).join('');
+  document.body.appendChild(m);
+  const r=b.getBoundingClientRect();
+  m.style.left=Math.max(4, Math.min(window.innerWidth-m.offsetWidth-4, r.left))+window.scrollX+'px';
+  const haut=r.bottom+m.offsetHeight+6>window.innerHeight && r.top>m.offsetHeight+6;
+  m.style.top=(haut ? r.top+window.scrollY-m.offsetHeight-4 : r.bottom+window.scrollY+4)+'px';
+  m.addEventListener('mousedown',function(e){ e.preventDefault(); });
+  m.addEventListener('click',function(e){ const o=e.target.closest('.prm-opt'); if(!o) return;
+    s.value=o.dataset.v; prmFermerMenu(); s.dispatchEvent(new Event('change',{bubbles:true})); b.focus(); });
+  m.addEventListener('keydown',function(e){
+    const os=[...m.querySelectorAll('.prm-opt')], i=os.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){ e.preventDefault(); (os[i+1]||os[0]).focus(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); (os[i-1]||os[os.length-1]).focus(); }
+    else if(e.key==='Escape'||e.key==='Tab'){ e.preventDefault(); prmFermerMenu(); b.focus(); }
+  });
+  (m.querySelector('.prm-opt-on')||m.querySelector('.prm-opt')).focus();
+}
+document.addEventListener('mousedown',function(e){ const m=$('prmMenu'); if(m && !m.contains(e.target) && !(e.target.closest && e.target.closest('.prm-btn'))) prmFermerMenu(); },true);
 function renderPrm(){
-  const q=test.questions[test.idx], T=PRM_TAB[q.t]; test.locked=false;
+  prmFermerMenu();
+  const q=test.questions[test.idx]; test.locked=false;
   $('prmQIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('prmModeTag').innerHTML=modeTagHTML();
   $('prmLiveScore').textContent=test.score;
   $('prmFeedback').textContent=''; $('prmFeedback').className='mp-feedback';
   $('prmActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkPrm()">Vérifier</button>';
-  $('prmPrompt').innerHTML=T.cons;
-  const opts='<option value="">…</option>'+q.oo.map(function(k){ return '<option value="'+k+'">'+T.props[k]+'</option>'; }).join('');
-  const caseSel=function(j){ return '<select class="tvi-sel prm-sel" id="prm-c'+j+'" aria-label="'+(T.droite==='f'?'la fonction f de cette ligne':'la dérivée de cette ligne')+'">'+opts+'</select>'; };
-  const donne=function(L){ return '<span class="prm-f">'+prmNom(q.t,T.gauche)+' = '+prmHTML(L.f)+'</span>'; };
-  const lignes=q.ro.map(function(r,j){ const L=T.lignes[r];
-    if(T.droite==='f') return '<tr><td><span class="prm-f">'+prmNom(q.t,'f')+' = </span>'+caseSel(j)+'</td><td>'+donne(L)+'</td></tr>';
-    return '<tr><td>'+donne(L)+'</td><td><span class="prm-f">'+prmNom(q.t,'fp')+' = </span>'+caseSel(j)+'</td></tr>'; }).join('');
-  $('prmHost').innerHTML='<table class="prm-tab"><thead><tr><th>'+T.tete[0]+'</th><th>'+T.tete[1]+'</th></tr></thead><tbody>'+lignes+'</tbody></table>';
-  prmCases(q).forEach(function(x){ const el=$(x.id); if(!el) return;
-    el.addEventListener('change',function(){ if(isSoutien()) checkPrm(true); }); });
+  $('prmPrompt').innerHTML=prmRac(PRM_CONS.replace('RC_U','√<i>u</i>'));
+  const tab=function(t){ const T=PRM_TAB[t];
+    return '<div class="prm-bloc"><div class="prm-bloc-t">'+T.titre+'</div><table class="prm-tab"><thead><tr><th>'+T.tete[0]+'</th><th>'+T.tete[1]+'</th></tr></thead><tbody>'
+      +q.ro[t].map(function(r,j){ const L=T.lignes[r];
+        return '<tr><td><span class="prm-f">'+prmNom(t,T.gauche)+' = '+prmHTML(L.f)+'</span></td><td><span class="prm-f">'+prmNom(t,T.droite)+' = </span>'+prmCaseHTML(q,t,j)+'</td></tr>'; }).join('')
+      +'</tbody></table></div>'; };
+  $('prmHost').innerHTML='<div class="prm-zone">'+tab(0)+tab(1)+tab(2)+'</div>';
+  prmCases(q).forEach(function(x){ const el=$(x.id), b=$('prm-b'+x.t+x.j); if(!el) return;
+    el.addEventListener('change',function(){ prmSync(x.t,x.j); if(isSoutien()) checkPrm(true); });
+    /* tout ce que la page fait à la case — classes, valeur, verrou — se voit sur le bouton */
+    new MutationObserver(function(){ prmSync(x.t,x.j); }).observe(el,{attributes:true});
+    if(b){ b.addEventListener('click',function(){ if($('prmMenu')) prmFermerMenu(); else prmOuvrirMenu(x.t,x.j); });
+      b.addEventListener('keydown',function(e){ if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){ e.preventDefault(); prmOuvrirMenu(x.t,x.j); } }); }
+    prmSync(x.t,x.j); });
 }
 function checkPrm(live){
   if(test.locked && !live) return;
-  const q=test.questions[test.idx], T=PRM_TAB[q.t], cases=prmCases(q);
+  const q=test.questions[test.idx], cases=prmCases(q);
   /* UNE CASE VIDE NE ROUGIT JAMAIS : on juge tout, on ne peint qu'ensuite,
      et corrCase remplit la case vide en vert à la fin. */
   let allOk=true, anyFilled=false;
@@ -49602,6 +49704,7 @@ function checkPrm(live){
     if(!e.vide) e.el.classList.add(e.ok?'ok':'bad');
   }); };
   if(live){ peindre(); return; }
+  prmFermerMenu();
   if(!anyFilled){ $('prmFeedback').textContent='Complète au moins une case avant de vérifier.'; $('prmFeedback').className='mp-feedback'; return; }
   if(!allOk && isSoutien()){
     peindre();
@@ -49612,39 +49715,37 @@ function checkPrm(live){
     return;
   }
   test.locked=true;
-  etats.forEach(function(e){ corrCase(e.x.id, e.x.good, e.ok); });
+  etats.forEach(function(e){ corrCase(e.x.id, e.x.good, e.ok); prmSync(e.x.t,e.x.j); });
   if(allOk){
     test.score++; $('prmLiveScore').textContent=test.score;
-    $('prmFeedback').textContent=pick(['Parfait !','Très bien !','Excellent !','Bravo, le tableau est complet !']);
+    $('prmFeedback').textContent=pick(['Parfait !','Très bien !','Excellent !','Bravo, les trois tableaux sont complets !']);
     $('prmFeedback').className='mp-feedback good';
   } else {
     const nbVides=etats.filter(function(e){ return e.vide; }).length;
-    const raisons=etats.filter(function(e){ return !e.ok && !e.vide; }).slice(0,3).map(function(e){ return T.lignes[e.x.r].pq; });
-    $('prmFeedback').innerHTML='Quelques erreurs — ce qui est faux reste en rouge, la bonne réponse est à côté en vert'
+    const raisons=etats.filter(function(e){ return !e.ok && !e.vide; }).slice(0,3).map(function(e){ return prmRac(PRM_TAB[e.x.t].lignes[e.x.r].pq); });
+    $('prmFeedback').innerHTML='Quelques erreurs — ce qui est faux reste en rouge, la bonne réponse est écrite dessous en vert'
       +(nbVides?(nbVides>1?', et les cases restées vides ont été remplies en vert':', et la case restée vide a été remplie en vert'):'')+'.<br>'
       +(raisons.length?raisons.join('<br>')+'<br>':'')
-      +(q.t===0?'Retiens : ce sont les dérivées à connaître par cœur — elles servent ensuite, à l’envers, pour les primitives.'
-              :'Retiens : dans une fonction composée, la dérivée fait toujours apparaître le facteur <i>u</i>′'+(q.t===2?' ; pour trouver <i>f</i>, on dérive <i>F</i>.':'.'));
+      +'Retiens : dans une fonction composée, la dérivée fait toujours apparaître le facteur <i>u</i>′ ; le tableau des primitives est celui des dérivées lu à l’envers — pour vérifier une primitive <i>F</i>, on la dérive et on doit retrouver <i>f</i>.';
     $('prmFeedback').className='mp-feedback bad';
   }
-  test.answers.push({...(ptsExo()||{}),q:'Tableau '+(q.t===0?'des dérivées usuelles':q.t===1?'des dérivées de fonctions composées':'des primitives')+' (question '+(test.idx+1)+')',
-    answer:cases.map(function(x){ const L=T.lignes[x.r]; return (q.t===2?'F = ':'f = ')+L.ftxt+' → '+T.props[+x.good]; }).join(' ; '),
-    given:etats.map(function(e){ return e.vide?'—':T.props[+e.raw]; }).join(' ; '), correct:allOk, type:'tvi'});
+  test.answers.push({...(ptsExo()||{}),q:'Les trois tableaux : dérivées usuelles, dérivées de fonctions composées, primitives',
+    answer:cases.map(function(x){ const L=PRM_TAB[x.t].lignes[x.r]; return 'f = '+prmTxt(L.f)+' → '+(x.t===2?'F = ':'f′ = ')+prmTxt(L.ch[0]); }).join(' ; '),
+    given:etats.map(function(e){ return e.vide?'—':prmTxt(prmChoix(q,e.x.t,e.x.j,e.raw)); }).join(' ; '), correct:allOk, type:'tvi'});
   const last=test.idx===test.questions.length-1;
   $('prmActions').innerHTML='<button class="btn btn-primary" onclick="nextPrm()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
 }
 function nextPrm(){ if(test.idx<test.questions.length-1){ test.idx++; renderPrm(); } else finishTest(); }
 function prmConseilCtx(){
-  const q=test.questions[test.idx], T=PRM_TAB[q.t], cases=prmCases(q);
-  const lu=function(id){ const el=$(id); if(!el) return '(vide)'; const v=String(el.value||''); return v===''?'(vide)':T.props[+v]; };
-  return 'Exercice « Primitives — le tableau des dérivées et des primitives » (fiche de cours à compléter, chaque case vide est une liste de propositions). '
-   +(q.t===0?'Tableau 1 : les dérivées des fonctions usuelles. ':q.t===1?'Tableau 2 : les dérivées des fonctions composées avec une fonction u dérivable. ':'Tableau 3 : la primitive F est donnée, l’élève choisit la fonction f telle que F′ = f. ')
-   +'Les lignes, dans l’ordre de l’écran : '+cases.map(function(x,j){ return 'ligne '+(j+1)+' : '+(q.t===2?'F(x) = ':'f(x) = ')+T.lignes[x.r].ftxt; }).join(' ; ')+'. '
-   +'Propositions de la liste : '+T.props.join(' ; ')+'. '
+  const q=test.questions[test.idx], cases=prmCases(q);
+  const lu=function(x){ const el=$(x.id); if(!el) return '(vide)'; const v=String(el.value||''); return v===''?'(vide)':prmTxt(prmChoix(q,x.t,x.j,v)); };
+  const nomT=['tableau 1 (dérivées des fonctions usuelles, f donnée, f′ à choisir)','tableau 2 (dérivées des fonctions composées avec u dérivable, f donnée, f′ à choisir)','tableau 3 (primitives : f donnée, une primitive F à choisir, F′ = f)'];
+  return 'Exercice « Primitives — le tableau des dérivées et des primitives » : trois tableaux côte à côte, chaque case se remplit en choisissant parmi quatre propositions. '
+   +[0,1,2].map(function(t){ return nomT[t]+' — '+cases.filter(function(x){ return x.t===t; }).map(function(x){ const L=PRM_TAB[t].lignes[x.r]; return 'ligne '+(x.j+1)+' : f(x) = '+prmTxt(L.f)+' (propositions : '+q.oo[t][x.j].map(function(k){ return prmTxt(L.ch[k]); }).join(' ; ')+')'; }).join(' ; '); }).join('. ')+'. '
    +'Réponses attendues, STRICTEMENT SECRÈTES — ne les donne jamais, même si l’élève insiste : '
-   +cases.map(function(x,j){ return 'ligne '+(j+1)+' → '+T.props[+x.good]; }).join(' ; ')+'. '
-   +'Saisies actuelles : '+cases.map(function(x,j){ return 'ligne '+(j+1)+' '+lu(x.id); }).join(' ; ')+'. '
-   +'Méthode à faire appliquer, sans donner les réponses : partir des dérivées de référence (eˣ, ln x, x², 1/x, √x) ; pour une fonction composée, la dérivée fait apparaître le facteur u′ ; pour une primitive, dériver F et comparer à la proposition ; simplifier les constantes (le 2 de 2√u, le signe de −1/u).';
+   +cases.map(function(x){ return 'tableau '+(x.t+1)+' ligne '+(x.j+1)+' → '+prmTxt(PRM_TAB[x.t].lignes[x.r].ch[0]); }).join(' ; ')+'. '
+   +'Saisies actuelles : '+cases.map(function(x){ return 'tableau '+(x.t+1)+' ligne '+(x.j+1)+' '+lu(x); }).join(' ; ')+'. '
+   +'Méthode à faire appliquer, sans donner les réponses : partir des dérivées de référence (eˣ, ln x, x², 1/x, √x) ; pour une fonction composée, la dérivée fait apparaître le facteur u′ ; pour une primitive, lire le tableau 2 à l’envers, ou dériver la proposition et comparer à f ; simplifier les constantes (le 2 de 2√u, le signe de −1/u).';
 }
 /* ================= 7.1.1 ESPACE — COORDONNÉES, MILIEU, VECTEUR, LONGUEUR (kind 'epc') =================
    La fiche « vecteur 1 » (demande de Turquet, octobre 2026 : « créer un thème
@@ -64227,6 +64328,138 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   function demarrer(){
     if(!document.body||!window.MutationObserver) return;
     if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : getComputedStyle y est très lent, et rien n'y mesure l'écriture */
+    obs=new MutationObserver(lire);
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+    noter(document.body);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',demarrer); else demarrer();
+})();
+</script>
+<script id="racine-prime">
+/* LA RACINE CARRÉE D'UN SEUL TRAIT, ET LE PRIME MONTÉ — filet de sécurité,
+   les trois niveaux (Turquet, décembre 2026, au 11.1.1 de la Terminale :
+   « les symboles racine carrée sont discontinus ou la barre du dessus n'existe
+   pas », puis « le prime est mal placé sur f, pas assez en haut », et « oui,
+   contrôle universel »).
+   · Un « √ » écrit en texte devant son radicande (√2, √e, √<i>a</i>,
+     √<span class="…">c</span>, √<i>V</i>(<i>X</i>)) n'a pas de barre, et un
+     « √ » suivi d'une barre en bordure ne la rejoint jamais : la hauteur du
+     glyphe dépend de la police. Le filet remplace le caractère par un radical
+     DESSINÉ — un crochet SVG qui finit exactement sur la barre, posée sur le
+     radicande (span.rac-d > svg + span.rac-x). « √( … ) », l'écriture des
+     calculatrices, reste telle quelle : sa parenthèse dit déjà jusqu'où va la
+     racine. racDessin(h) rend le même radical, pour l'écrire dans la source.
+   · Un « ′ » (ou « ″ ») écrit dans une police KaTeX est dessiné au niveau de
+     la ligne : KaTeX le monte lui-même en exposant ; nu, il tombe à mi-hauteur
+     de la lettre (« f′(x) » se lit « f,(x) »). Le filet l'enveloppe dans
+     span.prime-k, qui le monte. Dans le texte ordinaire, le ′ est déjà haut.
+   Hors champ : MathLive, KaTeX, le code, les champs de saisie, les touches
+   (button, kbd) et les listes (<option> n'admet pas de balise). Le banc
+   navigateur vérifie le résultat partout (section 9). */
+(function(){
+  const HORS='math-field,script,style,textarea,input,code,pre,button,kbd,select,option,svg,.katex,.ML__latex,.rac-d,.prime-k,#qiaInput';
+  const css=document.createElement('style'); css.id='racine-prime-css';
+  css.textContent='.rac-d{display:inline-block;position:relative;padding-left:.62em;margin-left:.08em;white-space:nowrap;line-height:.9}'
+    +'.rac-d>svg.rac-s{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible;pointer-events:none}'
+    +'.rac-d>.rac-x{display:inline-block;line-height:.9;border-top:1.6px solid currentColor;padding:.06em .1em 0 .06em}'
+    +'.rac-d>.rac-x>*{border-top:0!important}'
+    +'.prime-k{display:inline-block;transform:translateY(-.32em);margin-left:.05em;margin-right:.02em}';
+  (document.head||document.documentElement).appendChild(css);
+  const SVG='<svg class="rac-s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.8 11 L5.2 19.2 L9.6 0.75 L10 0.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  window.racDessin=function(h){ return '<span class="rac-d">'+SVG+'<span class="rac-x">'+h+'</span></span>'; };
+  function radical(){ const s=document.createElement('span'); s.className='rac-d'; s.innerHTML=SVG+'<span class="rac-x"></span>'; return s; }
+  function katex(p){ return /^\s*"?KaTeX/.test(getComputedStyle(p).fontFamily); }
+  /* une racine écrite dans un texte : le radicande est dans le même texte
+     (des chiffres, une lettre, une lettre suivie de « ( … ) »), ou c'est
+     l'élément qui suit — avec la parenthèse qui le suit, s'il y en a une */
+  function racine(n){
+    const t=n.nodeValue;
+    /* le premier « √ » qui a un radicande : « √( … ) » et le symbole nommé (« σ et √. ») restent */
+    let i=-1, reste='', m=null;
+    for(let j=t.indexOf('\u221A'); j>=0; j=t.indexOf('\u221A',j+1)){
+      const r2=t.slice(j+1);
+      m=r2.match(/^(\d+(?:,\d+)?|[A-Za-zΔδπ](?:\([^()]*\))?)/);
+      if(m || r2===''){ i=j; reste=r2; break; }
+    }
+    if(i<0) return false;
+    const r=radical(), x=r.lastChild;
+    if(m){
+      n.nodeValue=t.slice(0,i);
+      x.textContent=m[1];
+      const apres=document.createTextNode(reste.slice(m[1].length));
+      n.after(r); r.after(apres);
+      return apres;
+    }
+    if(reste.length) return false;
+    const e=n.nextSibling;
+    if(!e || e.nodeType!==1 || e.closest(HORS) || e.matches('br,div,p,li,table')) return false;
+    n.nodeValue=t.slice(0,i);
+    n.after(r); x.appendChild(e);
+    /* √<i>V</i>(<i>X</i>) : la parenthèse qui suit appartient au radicande */
+    let s=r.nextSibling;
+    if(s && s.nodeType===3 && /^\(/.test(s.nodeValue)){
+      let prof=0, fini=false;
+      while(s && !fini){
+        if(s.nodeType===3){
+          const v=s.nodeValue; let k=0;
+          for(; k<v.length; k++){ if(v[k]==='(') prof++; else if(v[k]===')'){ prof--; if(prof===0){ k++; fini=true; break; } } }
+          if(fini && k<v.length){ s.splitText(k); }
+        }
+        const suiv=s.nextSibling; x.appendChild(s); s=suiv;
+        if(prof===0) fini=true;
+      }
+    }
+    /* la suite du texte, après le radical, peut en porter un autre */
+    const apres=r.nextSibling;
+    return (apres && apres.nodeType===3) ? apres : false;
+  }
+  function prime(n){
+    const p=n.parentElement, t=n.nodeValue, i=t.search(/[\u2032\u2033]/);
+    if(i<0 || /prime/.test(p.className||'') || !katex(p)) return false;
+    const e=document.createElement('span'); e.className='prime-k'; e.textContent=t[i];
+    const apres=document.createTextNode(t.slice(i+1));
+    n.nodeValue=t.slice(0,i); n.after(e); e.after(apres);
+    return apres;
+  }
+  function traiter(n){
+    for(let k=0; n && k<12; k++){
+      const p=n.parentElement; if(!p || p.closest(HORS)) return;
+      const suite=(n.nodeValue.indexOf('\u221A')>=0 && racine(n)) || (/[\u2032\u2033]/.test(n.nodeValue) && prime(n));
+      if(!suite) return;
+      n=suite;
+    }
+  }
+  function dessiner(racineEl){
+    if(!racineEl) return;
+    try{
+      const noeuds=[], T=/[\u221A\u2032\u2033]/;
+      if(racineEl.nodeType===3){ if(T.test(racineEl.nodeValue)) noeuds.push(racineEl); }
+      else if(racineEl.nodeType===1){
+        const w=document.createTreeWalker(racineEl,NodeFilter.SHOW_TEXT);
+        let n; while((n=w.nextNode())){ if(T.test(n.nodeValue)) noeuds.push(n); }
+      }
+      noeuds.forEach(function(n){ if(n.isConnected) traiter(n); });
+    }catch(e){}
+  }
+  window.racinePrime=dessiner;
+  let file=[], prevu=false, obs=null;
+  function noter(r){ file.push(r); if(!prevu){ prevu=true; (window.queueMicrotask||function(f){ Promise.resolve().then(f); })(vider); } }
+  function lire(recs){
+    recs.forEach(function(r){
+      if(r.type==='characterData'){ if(r.target.parentElement) noter(r.target.parentElement); return; }
+      r.addedNodes.forEach(function(n){ if(n.nodeType===1) noter(n); else if(n.nodeType===3&&n.parentElement) noter(n.parentElement); });
+    });
+  }
+  function vider(){
+    prevu=false;
+    if(obs){ lire(obs.takeRecords()); obs.disconnect(); }
+    const rs=file; file=[];
+    rs.forEach(function(r){ if(r.isConnected) dessiner(r); });
+    if(obs) obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  function demarrer(){
+    if(!document.body||!window.MutationObserver) return;
+    if(/jsdom/i.test(navigator.userAgent)) return;   /* le banc jsdom n'a pas de rendu : rien n'y mesure l'écriture */
     obs=new MutationObserver(lire);
     obs.observe(document.body,{childList:true,subtree:true,characterData:true});
     noter(document.body);
