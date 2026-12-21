@@ -205,6 +205,9 @@
   .ia-choix-info{margin:8px 0 0!important;padding:8px 12px;border-radius:10px;background:#e8f6ee;border:1.5px solid #7cc49a;color:#14532d;font-weight:700}
   .choice.consignesia{border-color:#cfd8f6}.choice.consignesia:hover{border-color:var(--blue)}
   .ia-consignes-accueil{grid-column:1/-1;margin-top:0}
+  /* les images des cartes de l'accueil (décembre 2026) */
+  .choice.avec-img .choice-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin:0 0 10px}
+  .aideia-img{display:block;width:100%;max-width:340px;height:auto;border-radius:16px;margin:4px auto 14px}
   .choice.grandoral{border-color:#f3c6d3}.choice.grandoral:hover{border-color:#c2456c}
   .choice.gosujet{border-color:#f3c6d3}.choice.gosujet:hover{border-color:#c2456c}
   .go-sujet{border-color:#f3c6d3}
@@ -3910,18 +3913,19 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
            n'existe QUE s'il y en a : sinon l'accueil reste ce qu'il était. -->
       <div class="rep-bloc" id="repProf" hidden></div>
       <div class="choices" style="margin-top:16px">
-        <button class="choice prof" onclick="openDevoirsEleve()">
+        <button class="choice prof avec-img" onclick="openDevoirsEleve()">
+          <img class="choice-img" src="dessins/terminale/accueil-devoirs.webp" alt="" width="520" height="520">
           <span class="ic">📌</span><span class="ttl">Voir les devoirs à la maison</span>
           <span class="ds">Le dernier devoir, les exercices à faire et tes résultats.</span>
         </button>
         <!-- LES CONSIGNES POUR L'IA, À CÔTÉ DES DEVOIRS (demande de Turquet,
              décembre 2026) : la carte déplie, sous elle, le même encadré que
              la page des devoirs (#iaConsignesBoite, recopié au clic). -->
-        <button class="choice consignesia" id="iaConsignesCarte" aria-expanded="false" onclick="iaConsignesAccueil()">
+        <button class="choice consignesia avec-img" id="iaConsignesCarte" onclick="iaConsignesAccueil()">
+          <img class="choice-img" src="dessins/terminale/accueil-aide-ia.webp" alt="" width="520" height="520">
           <span class="ic">🤖</span><span class="ttl">Les consignes pour que ton IA t'aide au mieux dans ton travail à la maison</span>
           <span class="ds">Un fichier à donner à ton IA avec ton devoir : elle relit ton travail avec les méthodes du site.</span>
         </button>
-        <div class="ia-consignes-boite ia-consignes-accueil" id="iaConsignesAccueil" hidden></div>
         <!-- LA SECONDE FAMILLE DE DEVOIRS (demande de Turquet, septembre 2026) :
              les fiches de travail facultatives, gérées comme les devoirs à la
              maison mais rangées à part — voir GENRE_DEVOIRS. -->
@@ -3980,6 +3984,20 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="go-allege" id="goAllege" hidden></div>
       <p class="note">PDF, ODT, ODP, ODS, Word, PowerPoint, texte ou image (photo d'une feuille, schéma) ; 20 Mo au maximum par fichier — plus lourd, la page te propose de réduire ses images. Seuls toi et ton professeur voient ces fichiers.</p>
       <div id="goListeEleve"></div>
+    </div>
+  </section>
+
+  <!-- L'AIDE IA : sa page à elle (décembre 2026, Turquet : « affiche le
+       résultat dans une nouvelle page ») — le même encadré que la page des
+       devoirs, recopié au premier passage (#iaConsignesBoite). -->
+  <section class="screen" id="scr-aideia">
+    <div class="card">
+      <div class="topbar">
+        <h2 class="title" style="margin:0">Les consignes pour que ton IA t'aide</h2>
+        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+      </div>
+      <img class="aideia-img" src="dessins/terminale/accueil-aide-ia.webp" alt="" width="520" height="520">
+      <div class="ia-consignes-boite" id="iaConsignesAccueil"></div>
     </div>
   </section>
 
@@ -6076,7 +6094,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=671;
+const APP_VERSION=672;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12428,11 +12446,11 @@ async function goSujetCopier(){
 /* La carte de l'accueil déplie l'encadré des consignes pour l'IA : le même
    contenu que la page des devoirs, recopié — un seul texte à tenir. */
 function iaConsignesAccueil(){
-  const bx=$('iaConsignesAccueil'), src=$('iaConsignesBoite'), c=$('iaConsignesCarte');
+  const bx=$('iaConsignesAccueil'), src=$('iaConsignesBoite');
   if(!bx||!src) return;
-  if(bx.hidden && !bx.innerHTML) bx.innerHTML=src.innerHTML;
-  bx.hidden=!bx.hidden;
-  if(c) c.setAttribute('aria-expanded',String(!bx.hidden));
+  if(!bx.innerHTML) bx.innerHTML=src.innerHTML;
+  show('aideia');
+  try{ window.scrollTo(0,0); }catch(e){}
 }
 async function openDevoirsEleve(genre){
   genreEleve=(genre==='fiche')?'fiche':'dm';
