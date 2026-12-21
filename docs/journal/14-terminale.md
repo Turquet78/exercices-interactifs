@@ -3811,7 +3811,7 @@ Essayé : pour CHAQUE jeu de données de chaque famille (et pour 40 tirages du
 « NaN » ni « undefined » à l'écran. Une séance d'avant ce tirage (sa question ne
 range que son kind) reprend sur les données du document (`DVC_DOC`).
 
-## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v674, décembre 2026)
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v675, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
 sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
