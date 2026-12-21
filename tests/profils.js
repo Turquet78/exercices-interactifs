@@ -3285,7 +3285,7 @@ module.exports = {
     /* Les images des cartes de l'accueil (décembre 2026) : l'aide IA et les
        devoirs à la maison, dans dessins/terminale/. */
     dessins: { dossier: 'dessins/terminale' },
-    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral','aideia',
+    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral','grandoralmenu','aideia',
                         'results','teacher-login','teacher',
                         /* choix du niveau de « Signe du second degré » : un menu, pas un exercice */
                         's2lvl'],

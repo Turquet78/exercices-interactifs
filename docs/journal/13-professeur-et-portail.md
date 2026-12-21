@@ -211,3 +211,14 @@ dit. Le texte de Turquet est passé à la première personne (« Rappelle-moi…
 le rappel de la messagerie pédagogique est dans le texte ET sous le bouton.
 Banc navigateur, 7 ter : la carte déplie le texte, « J'aime bien » remplace
 les pointillés, « Copier » répond.
+
+**Puis les deux cartes du Grand oral n'en font plus qu'une (Terminale,
+décembre 2026, v673).** Turquet : « regroupe les deux boutons sur le grand
+oral, et ouvre une nouvelle page avec les deux ». L'accueil porte une seule
+carte « 🎤 Grand oral » (`#goMenuCarte`, classe `grandoralmenu`) qui ouvre
+`scr-grandoralmenu` (inscrit dans `ecransHorsExercice`) : « Mes fichiers »
+(`.choice.grandoral`, `ouvrirGrandOral()`, son écran revient désormais à
+« ← Grand oral ») et « Comment trouver un sujet » (`#goSujetCarte`, l'encadré
+`#goSujetBoite` déplié sur cette page). Banc navigateur, 7 ter : l'accueil n'a
+plus de carte `grandoral` ni `gosujet`, la carte ouvre la page aux deux choix,
+et les parcours du dépôt et du sujet y passent.

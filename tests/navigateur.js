@@ -24674,6 +24674,15 @@ if(require.main === module) (async () => {
                  vide: (document.querySelector('#goListeEleve .cours-vide') || {}).textContent || '',
                  toast: document.getElementById('toast').textContent, id: String(currentEleve && currentEleve.id) };
       });
+      /* une carte « Grand oral » sur l'accueil, puis sa page à deux choix */
+      await p.click('#goMenuCarte');
+      await p.waitForTimeout(300);
+      const goMenu = await p.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
+        cartes: [...document.querySelectorAll('#scr-grandoralmenu .choice .ttl')].map(t => t.textContent),
+        accueil: document.querySelectorAll('#scr-space .choice.grandoral, #scr-space .choice.gosujet').length }));
+      verifier('l\'accueil n\'a qu\'une carte « Grand oral », qui ouvre sa page aux deux choix (mes fichiers, trouver un sujet)',
+        goMenu.ecran === 'scr-grandoralmenu' && goMenu.cartes.join('|') === 'Mes fichiers|Comment trouver un sujet' && goMenu.accueil === 0,
+        JSON.stringify(goMenu));
       await p.click('.choice.grandoral');
       await p.waitForTimeout(400);
       let g = await GO();
@@ -24883,6 +24892,8 @@ if(require.main === module) (async () => {
          l'accueil déplie le texte à copier dans une IA ; « J'aime bien »
          remplace les pointillés ; « Copier » copie et le dit. */
       await p.evaluate(() => ouvrirEspace());
+      await p.waitForTimeout(300);
+      await p.click('#goMenuCarte');
       await p.waitForTimeout(300);
       await p.click('#goSujetCarte');
       await p.waitForTimeout(200);
