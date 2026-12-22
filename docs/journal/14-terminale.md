@@ -3885,3 +3885,10 @@ maximum dans le tableau. La valeur exacte du maximum reste calculée dans la phr
 du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
 sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
 Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
+
+### Puis le 10.7, « Variations »
+
+Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab` : une
+ligne pour −c ln x, une pour x², celle de f′(x), les flèches ; ni limites ni
+maximum dedans. Les limites conjecturées de la question 2) restent : les
+asymptotes du 2) c. en découlent.
