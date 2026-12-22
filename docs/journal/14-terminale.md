@@ -3886,7 +3886,7 @@ du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
 sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
 Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
 
-### Puis son tableau de signes du 1) b. (v694)
+### Puis son tableau de signes du 1) b. (v696)
 
 « Faire le tableau de signe de la question 1 b comme celui du 3 c du même exercice »
 (Turquet, 22 décembre 2026). `dvcVarTab` sans `o.fleches` rend un tableau de signes
@@ -3929,9 +3929,13 @@ de… » (une liste). Restent les résolutions qui servent (1 − eˣ ⩾ 0, 1 �
 Au 10.2, `B.k += 3` garde aux cases suivantes leurs numéros : un brouillon mis en
 pause avant la v687 se reprend sans décalage (la v687 avait retiré la ligne du 4) a.
 sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
-même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
-3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
-qui justifie la question posée, sans rien à résoudre.
+même raison (la v682, en ligne, y avait sa liste en 100).
+
+« Retire aussi ces lignes au 10.6 et 10.7 » (Turquet, même jour, v693) : partent le
+« x > 0, donc f′(x) a le signe de… » du 10.6, 3) b., et le « x² > 0 et c > 0, donc
+f′(x) a le signe de [liste] » du 10.7, 1) d. — la règle vaut aussi pour une ligne
+que la page écrit elle-même. Au 10.7, `B.k++` garde leurs numéros aux cases de la
+question 2).
 
 ### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v691)
 
