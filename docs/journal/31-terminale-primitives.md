@@ -143,7 +143,7 @@ et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
 
 **Puis la page 1 a perdu son « ce n'est pas », et le coefficient est venu
-ensuite (v677).** Demande de Turquet (décembre 2026) : « pour les premières
+ensuite (v678).** Demande de Turquet (décembre 2026) : « pour les premières
 questions ne pas écrire “quand ce n'est pas de la forme u × v ou u/v”,
 seulement écrire quand c'est de la forme f(ax + b) ; il faudrait d'abord
 évaluer sans coefficient devant pour les primitives de la forme f(ax + b),
@@ -155,7 +155,7 @@ primitive de c f(ax + b) est c F(ax + b)/a », avec SON tableau
 page 2. `A.tab` nomme le tableau ; `A.partie` reste 1 pour le juge et ses
 messages. Le banc principal tient l'ordre et le tableau sur soixante tirages.
 
-**Puis a négatif, et le mot « Rappel » (même PR, v677).** Seconde demande de
+**Puis a négatif, et le mot « Rappel » (même PR, v678).** Seconde demande de
 Turquet : « ajouter aussi des questions avec a négatif, écrire “Rappel :”
 devant la primitive de f(ax + b) est … et devant quand c'est de la forme
 u × v … ». Chaque groupe de la page 1 pose maintenant ses deux formes avec
