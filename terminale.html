@@ -6272,7 +6272,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=694;
+const APP_VERSION=696;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -44613,7 +44613,7 @@ function dvc5(B, P){
        B.k++ saute l'identifiant de la case retirée — un brouillon en pause garde ses réponses en face */
     ti:'ge',
     h:dvcLgn(T(Pp('<i>X</i> &gt; '+kk)+' ='), lbiPX(T('⩾'), B.n(kk+1, {lab:'la borne'})), T('≈'), (B.k++, B.n(1-rk, {tol:0.0006, cor:dvcArr(1-rk,3), lab:'la probabilité'})), DVC_PREC),
-    aide:'<i>X</i> ne prend que des valeurs entières.'});
+    aide:'<i>X</i> ne prend que des valeurs entières. À la calculatrice : loi binomiale de paramètres '+n+' et '+pN+', calcul de <i>P</i>(<i>X</i> ⩾ …). Avec une TI : touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), puis écrire 1 − binomFRép('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
   Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.', ti:'le',
     h:dvcLadder([
       R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s, {lab:'a'}), dvcPc(')'), T('≈'), B.n(rs, {tol:0.0005, cor:ar(rs)}), T('⩽ 0,025')),

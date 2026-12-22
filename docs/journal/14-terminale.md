@@ -3904,6 +3904,10 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
+Puis l'aide a donné la méthode TI (v695, « ajouter la méthode TI dans l'aide de
+la question 4 ») : 1 − binomFRép(n ; p ; k), touches 2nde var — une TI ne
+calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complémentaire.
+
 ### Puis la ligne de justification du 4 a est partie (v687 — les v678 à v686 étaient prises par les PR ouvertes)
 
 « Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
@@ -3955,7 +3959,7 @@ nouvelle case rougit seul, la correction verte à côté.
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
 
-### Puis les questions se sont écrites plus grand et en gras (v694)
+### Puis les questions se sont écrites plus grand et en gras (v696)
 
 Turquet : « dans tous les exercices, les questions avec une taille de police plus
 grande et en gras ». `dvcConstruire` pose `.dvc-qt` (1,35 rem, graisse 800) sur
@@ -3963,7 +3967,7 @@ toute consigne NUMÉROTÉE des sept exercices ; une consigne sans numéro (les
 données des parties A et B du 10.5) n'est pas une question et reste en texte
 courant.
 
-### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v694)
+### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v696)
 
 Turquet, le même jour : « pour justifier que c'est une loi binomiale, faire comme
 pour le 6.4.3 », un bouton TI « quand on doit utiliser la calculatrice », et « les
