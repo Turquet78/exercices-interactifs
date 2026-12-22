@@ -3967,7 +3967,7 @@ nouvelle case rougit seul, la correction verte à côté.
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
 
-### Puis les questions se sont écrites plus grand et en gras (v697)
+### Puis les questions se sont écrites plus grand et en gras (v698)
 
 Turquet : « dans tous les exercices, les questions avec une taille de police plus
 grande et en gras ». `dvcConstruire` pose `.dvc-qt` (1,35 rem, graisse 800) sur
@@ -3975,7 +3975,7 @@ toute consigne NUMÉROTÉE des sept exercices ; une consigne sans numéro (les
 données des parties A et B du 10.5) n'est pas une question et reste en texte
 courant.
 
-### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v697)
+### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v698)
 
 Turquet, le même jour : « pour justifier que c'est une loi binomiale, faire comme
 pour le 6.4.3 », un bouton TI « quand on doit utiliser la calculatrice », et « les
@@ -3993,3 +3993,12 @@ résolutions comme le 6.4.3 quand c'est possible ».
 - **Les brouillons en pause** : les cases ajoutées sont numérotées à partir de dvc-300
   (`B.neuf`), les cases gardées conservent leur numéro, celles retirées sont sautées.
 - La partie B du 10.4 (loi du gain en fonction de k) et les arbres n'ont pas bougé.
+
+### Un numéro de case servait deux fois au 10.6 (v696, corrigé en v698)
+
+Le tableau du 1) b. (v696) numérotait ses cases à partir de dvc-200, là où `B.x`
+(v691) numérote les siennes : dvc-202 à dvc-206 existaient en double, le juge ne
+lisait que les premières et l'exercice ne pouvait plus être juste. Aucun banc ne
+l'a vu : une copie juste n'est pas écrite pour chaque exercice. Le tableau part de
+dvc-400. Les plages du devoir : 100 et 150 (cases déplacées), 200 (`B.x`), 300
+(`B.neuf`), 400 (ce tableau).
