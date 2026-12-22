@@ -3874,3 +3874,16 @@ case ne soit désactivée ou en lecture seule. Son bord opposé : un contrôle
 qui n'a vu aucun refus le dit.
 Éprouvé par sabotage : l'ancien `checkEF` remis dans la page, la même mesure
 trouve 13 cases verrouillées après le refus ; avec le correctif, aucune.
+
+À sa première exécution, le contrôle a relevé 17 exercices de la Terminale
+(108 refus mesurés). Douze étaient une fausse alerte du contrôle lui-même :
+MathLive pose sur une case un attribut `read-only` VIDE quand la page écrit
+`readOnly = false`, et la case reste parfaitement écrivable (vérifié en y
+tapant « 7 » après le refus, au 5.2.6, au 10.1, au 5.6.1, au 8.1.1). Une case
+MathLive se lit donc à sa propriété `readOnly`, jamais à l'attribut. Les cinq
+autres étaient le défaut du 4.4.1, en cases texte : 1.1 (`checkS1`), 4.2.1
+(`checkTG`), 4.2.2 (`checkTX`), 4.4.2 (`checkEC`) et 5.1.3 (`checkSA2`)
+désactivaient leurs cases puis refusaient la copie. Leur refus rend
+maintenant les cases (`disabled = false`), comme le faisaient déjà les 5.7.1,
+6.2.1, 8.1.1 et 10.x ; `checkS2`, de la même forme que `checkS1`, aussi. La
+Seconde et la Première : aucun refus qui verrouille.

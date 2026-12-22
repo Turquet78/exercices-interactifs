@@ -23385,7 +23385,7 @@ function checkTG(live){
     if(!((ok1||opt1)&&(ok2||opt2))) allOk=false;
   }
   if(live) return;
-  if(!anyFilled){ $('tgFeedback').textContent='Complète au moins une case avant de vérifier.'; $('tgFeedback').className='mp-feedback'; TG_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('tgFeedback').textContent='Complète au moins une case avant de vérifier.'; $('tgFeedback').className='mp-feedback'; TG_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('tgFeedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('tgFeedback').className='mp-feedback bad';
@@ -23610,7 +23610,7 @@ function checkTX(live){
     if(!(ok1&&ok2)) allOk=false;
   }
   if(live) return;
-  if(!anyFilled){ $('txFeedback').textContent='Complète au moins une case avant de vérifier.'; $('txFeedback').className='mp-feedback'; $('txForm').querySelectorAll('input').forEach(el=>el.classList.remove('ok','bad')); return; }
+  if(!anyFilled){ $('txFeedback').textContent='Complète au moins une case avant de vérifier.'; $('txFeedback').className='mp-feedback'; $('txForm').querySelectorAll('input,select').forEach(el=>{ el.classList.remove('ok','bad'); el.disabled=false; }); return; }
   if(!allOk && isSoutien()){
     $('txFeedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('txFeedback').className='mp-feedback bad';
@@ -23881,7 +23881,7 @@ async function checkEC(live){
   const rep=(ecF?String(ecF.lire()||''):'').trim();
   if(!r.anyFilled && rep.length<2){
     fb.textContent='Complète au moins une case avant de vérifier.'; fb.className='mp-feedback';
-    $('ecForm').querySelectorAll('input,select').forEach(el=>el.classList.remove('ok','bad'));
+    $('ecForm').querySelectorAll('input,select').forEach(el=>{ el.classList.remove('ok','bad'); el.disabled=false; });
     return;
   }
   if(rep.length<2){
@@ -33095,7 +33095,7 @@ function checkS1(live){
     el.classList.add(ok?'ok':'bad'); el.disabled=ok||!isSoutien();
   });
   if(live) return;
-  if(!anyFilled){ $('s1Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s1Feedback').className='mp-feedback'; S1_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('s1Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s1Feedback').className='mp-feedback'; S1_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('s1Feedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('s1Feedback').className='mp-feedback bad';
@@ -33287,7 +33287,7 @@ function checkS2(live){
     el.classList.add(ok?'ok':'bad'); el.disabled=ok||!isSoutien();
   });
   if(live) return;
-  if(!anyFilled){ $('s2Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s2Feedback').className='mp-feedback'; S2_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('s2Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s2Feedback').className='mp-feedback'; S2_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('s2Feedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('s2Feedback').className='mp-feedback bad';
@@ -37063,7 +37063,7 @@ function checkSA2(live){
   if(!anyFilled){
     $('sa2Feedback').textContent='Complète au moins une case avant de vérifier.';
     $('sa2Feedback').className='mp-feedback';
-    SA2_IDS.forEach(id=>{ const el=$(id); if(el) el.classList.remove('ok','bad','sol'); });
+    SA2_IDS.forEach(id=>{ const el=$(id); if(el){ el.classList.remove('ok','bad','sol'); if(el.tagName==='MATH-FIELD') el.readOnly=false; else el.disabled=false; } });
     return;
   }
   if(!allOk && isSoutien()){

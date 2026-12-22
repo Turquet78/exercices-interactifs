@@ -19220,8 +19220,10 @@ if(require.main === module) (async () => {
               /* les cases DÉJÀ verrouillées avant le clic (miroirs, cases
                  recopiées) : marquées, elles ne comptent pas dans le
                  contrôle du verrou ci-dessous */
+              /* une case MathLive se lit à sa propriété readOnly : MathLive
+                 pose un attribut « read-only » vide qui ne verrouille rien */
               on.querySelectorAll('input,select,textarea,math-field').forEach(e => {
-                if(e.disabled || e.readOnly || e.hasAttribute('read-only')) e.setAttribute('data-banc-verrou', '1'); });
+                if(e.disabled || e.readOnly) e.setAttribute('data-banc-verrou', '1'); });
               /* un bouton DÉSACTIVÉ (« Exécute d'abord le programme ») ne vérifie
                  rien : la boîte n'a rien à retenir */
               const attendue = !b.disabled && /^(Rev|V)érifier|^Valider/i.test(b.textContent.trim())
@@ -19302,7 +19304,7 @@ if(require.main === module) (async () => {
                   .some(b => /suivant|résultats|Terminer|Continuer/i.test(b.textContent));
                 o.refusee = !on.querySelector('.sol,.mf-cor') && !avance;
                 if(o.refusee) o.verrouillees = champs.filter(e => visible(e) && !e.hasAttribute('data-banc-verrou')
-                  && (e.disabled || e.readOnly || e.hasAttribute('read-only'))).map(e => e.id || '(sans id)');
+                  && (e.disabled || e.readOnly)).map(e => e.id || '(sans id)');
                 champs.forEach(e => e.removeAttribute('data-banc-verrou'));
                 return o;
               });
