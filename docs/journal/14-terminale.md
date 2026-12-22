@@ -3904,6 +3904,10 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
+Puis l'aide a donné la méthode TI (v695, « ajouter la méthode TI dans l'aide de
+la question 4 ») : 1 − binomFRép(n ; p ; k), touches 2nde var — une TI ne
+calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complémentaire.
+
 ### Puis la ligne de justification du 4 a est partie (v687 — les v678 à v686 étaient prises par les PR ouvertes)
 
 « Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
@@ -3921,9 +3925,13 @@ de… » (une liste). Restent les résolutions qui servent (1 − eˣ ⩾ 0, 1 �
 Au 10.2, `B.k += 3` garde aux cases suivantes leurs numéros : un brouillon mis en
 pause avant la v687 se reprend sans décalage (la v687 avait retiré la ligne du 4) a.
 sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
-même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
-3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
-qui justifie la question posée, sans rien à résoudre.
+même raison (la v682, en ligne, y avait sa liste en 100).
+
+« Retire aussi ces lignes au 10.6 et 10.7 » (Turquet, même jour, v693) : partent le
+« x > 0, donc f′(x) a le signe de… » du 10.6, 3) b., et le « x² > 0 et c > 0, donc
+f′(x) a le signe de [liste] » du 10.7, 1) d. — la règle vaut aussi pour une ligne
+que la page écrit elle-même. Au 10.7, `B.k++` garde leurs numéros aux cases de la
+question 2).
 
 ### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v691)
 
@@ -3951,7 +3959,7 @@ nouvelle case rougit seul, la correction verte à côté.
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
 
-### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v695)
+### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v697)
 
 Turquet : « dans la question 3 du 10.7 il faut résoudre une inéquation avant le
 tableau pour justifier le signe ; à retenir pour la création des prochains
