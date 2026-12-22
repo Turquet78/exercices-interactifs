@@ -3324,13 +3324,9 @@ module.exports = {
        question corrigée (le correctif, lui, est commun : snapshotTest et
        resumeTest). Une déclaration qui ne sert plus rougit. */
     pauseReprise: { minuterie: 'derivees', horsAtteinte: {
-      'signe-premier-degre': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'signe-produit': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'signe-quotient-carre': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'tvi-redaction': 'la rédaction est jugée par l\'IA (action « redaction »), que le double de Supabase du banc ne sait pas simuler',
-      'equation-tangente': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'tangente-exp': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'suite-auxiliaire-2': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
       'suite-vocabulaire': 'les réponses se cochent par groupes : le banc ne sait pas les cocher'
     } },
     /* tests/notes.js — la note enregistrée est celle qui s'affiche. La
