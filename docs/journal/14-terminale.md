@@ -3844,7 +3844,56 @@ la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
 
-### Puis le 10.5 a calculé P(X > k) sans complémentaire (v682)
+### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v682)
+
+Demande de Turquet (décembre 2026) : « dans le 10.3, 1) b), faire un tableau de
+signe et de variation comme dans l'exercice 4.4.2 ; on mettra les facteurs de
+f′(x) dans ce tableau ; supprimer le passage avec la fonction impaire et ne pas
+conjecturer les limites, donc ne pas les placer dans le tableau, comme la valeur
+des extremums. »
+
+* 1) a. dérive sur ℝ (et non plus sur [0 ; +∞[) : sans la parité, c'est le seul
+  moyen d'avoir les variations partout ;
+* 1) b. : e^(…) > 0, puis 1 − x²/m² = 0 ⟺ x² = m² ⟺ x = −m ou x = m (`dvcRes`,
+  les deux solutions dans l'ordre qu'on veut), puis `dvcVarTab` comme au 10.2 :
+  −m et m en cases, une ligne de signe par facteur, celle de f′(x), les flèches ;
+* l'ancienne question 2) (parité, limites, f(m) et f(−m), tableau complet) est
+  retirée ; la 3) sur la suite devient la 2). Rappel, question d'aide et
+  description ne parlent plus de parité ni de croissances comparées.
+
+LE BROUILLON D'AVANT : les cases sont numérotées dans l'ordre (dvc-0, dvc-1…).
+Retirer 21 cases et en mettre 18 aurait décalé toutes celles de la suite : une
+séance mise en pause avant la v682 aurait repris ses saisies dans les mauvaises
+cases. Les cases de la 1) b. partent donc de 100 et `B.k` reprend à k0 + 21. Un
+premier essai les faisait partir de 60 : la suite va jusqu'à 69, dix
+identifiants étaient en double, et la copie juste rougissait (14 cases).
+
+LES FLÈCHES FAUSSES : avec trois flèches, leurs corrections vertes s'empilaient
+au milieu du tableau (le 10.2 n'en avait qu'une, rien ne se voyait). `checkDVC`
+cale chacune à côté de sa liste, comme le 4.4.2.
+
+Exécuté dans Chromium : m = 2, 3 et 4, copie juste parfaite (67 cases, 67
+identifiants distincts), copie fausse corrigée ; bancs de la pause et des notes
+verts sur le 10.3.
+
+### Et le 10.6, « Variations », a suivi
+
+« Faire la même chose pour le 10.6 question variations » (Turquet, même jour). Le
+3) c. prend `dvcVarTab` : la valeur où f′ s'annule en case, une ligne pour
+b − a − 2 ln x, une pour x, celle de f′(x), les deux flèches ; ni limites, ni
+maximum dans le tableau. La valeur exacte du maximum reste calculée dans la phrase
+du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
+sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
+Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
+
+### Puis le 10.7, « Variations »
+
+Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab` : une
+ligne pour −c ln x, une pour x², celle de f′(x), les flèches ; ni limites ni
+maximum dedans. Les limites conjecturées de la question 2) restent : les
+asymptotes du 2) c. en découlent.
+
+### Puis le 10.5 a calculé P(X > k) sans complémentaire (v683)
 
 Demande de Turquet (décembre 2026), sur la question 4) de la partie B :
 « remplacer la résolution par P(X>20) = P(X ⩾ …) … », « sans faire de
@@ -3852,5 +3901,5 @@ complémentaire ». La ligne « 1 − P(X ⩽ □) ≈ 1 − □ ≈ □ » devi
 P(X > k) = P(X ⩾ □) ≈ □ : la borne k + 1, puis la valeur à 10⁻³ près. L'aide
 et le rappel de cours suivent. Les cases du devoir portent des identifiants
 numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
-exercice mis en pause avant la v682 retrouve ses réponses de la question 5) en
+exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
