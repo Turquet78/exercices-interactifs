@@ -361,6 +361,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Une division que l'élève écrit dans une case s'écrit en fraction empilée — tout exercice NOUVEAU** : la case est un champ MathLive, jamais un `<input>` en texte (Turquet, décembre 2026 ; aucun contrôle universel encore).
 - **La racine carrée s'écrit d'un seul trait, et le prime d'une écriture KaTeX se monte — dans TOUS les exercices** (`#racine-prime`, les trois pages, rien à déclarer ; `racDessin(h)` pour la source) : le √ en caractère n'a pas de barre ou ne la rejoint pas, le ′ de KaTeX_Main tombe au ras de la ligne (Turquet, décembre 2026, 11.1.1).
 - **Le 1 devant x n'est jamais exigé, et les « = » d'une résolution d'équation sont alignés verticalement — tout exercice NOUVEAU** : la case du nombre devant x, vide, vaut 1 (« − » seul −1) ; les lignes d'une résolution en grille, le « = » dans sa colonne (Turquet, décembre 2026 ; premier exemple le 11.16 de la Seconde, aucun contrôle universel encore).
+- **Le calcul d'une image écrit la fonction avec une case à la place de chaque x, puis continue — tout exercice NOUVEAU** : « f(0) = 3e^□/(e^□ + 1) = … » (Turquet, décembre 2026 ; premier exemple `B.x` au 10.2 de la Terminale, `docs/journal/14-terminale.md` ; aucun contrôle universel).
 
 ### Séances : pause, abandon, branchements oubliés
 

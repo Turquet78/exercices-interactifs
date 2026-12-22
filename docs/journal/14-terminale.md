@@ -3915,3 +3915,6 @@ monte (`dvcExx`, `.dvc-supx`) : à la hauteur ordinaire, « e□ » se lisait co
 un produit. Exécuté dans Chromium sur chaque jeu de données des quatre
 exercices : la copie faite des corrections est parfaite, un 7 dans chaque
 nouvelle case rougit seul, la correction verte à côté.
+
+« À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
+règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
