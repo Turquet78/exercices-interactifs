@@ -1337,9 +1337,17 @@
   /* la case : un bouton qui montre le choix dessiné, la <select> cachée dessous */
   .prm-case{position:relative;display:inline-block;vertical-align:middle}
   #scr-prm .prm-case select.prm-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;font-size:1.05rem}
-  .prm-btn{display:inline-flex;align-items:center;gap:10px;min-width:5.5em;min-height:2.3em;padding:3px 8px 3px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.05rem;font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;cursor:pointer;justify-content:space-between}
+  .prm-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;width:6.4em;height:3.5em;flex:none;overflow:visible;padding:3px 8px 3px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.05rem;font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif;cursor:pointer;justify-content:space-between}
   .prm-btn i,.prm-menu i{font-family:KaTeX_Math,"Cambria Math","Times New Roman",serif}
   .prm-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  /* UNE CASE D'UNE SEULE TAILLE, qui ne bouge pas de tout l'exercice (Turquet,
+     décembre 2026) : vide (« … ») ou remplie d'une fraction à deux étages,
+     juste, fausse ou corrigée, les quinze boutons gardent 6,4 em × 3,5 em —
+     la plus large proposition (u e^(u − 1)) et la plus haute (u′u²/2)
+     y tiennent ; le choix se centre, la flèche reste au bord. Le choix reste
+     du texte en ligne, jamais un flex : le <sup> de eˣ y tomberait sur la
+     ligne et les espaces de « x ln x » disparaîtraient. */
+  .prm-btn-v{flex:1;display:block;text-align:center;white-space:nowrap}
   .prm-btn-fl{font-family:system-ui,sans-serif;font-size:.8em;color:var(--ink-soft)}
   .prm-btn.ok{border-color:var(--blue);background:#EAF0FF;color:var(--blue)}
   .prm-btn.bad{border-color:var(--red);background:var(--red-soft);color:var(--red)}
@@ -6250,7 +6258,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=677;
+const APP_VERSION=679;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -49867,8 +49875,13 @@ function prmNom(t, lettre){ return lettre==='fp'?'<i>f</i><span class="prime-k">
    « regrouper les 3 tableaux en une seule question avec les tableaux côte à
    côte »). q.ro[t] : l'ordre des cinq lignes du tableau t ; q.oo[t][j] :
    l'ordre des quatre propositions de la ligne j. Une case par ligne : 15. */
+/* LE MÊME ORDRE DANS LES TROIS TABLEAUX (Turquet, décembre 2026 : « mettre
+   les formules dans le même ordre dans chaque tableau ») : les lignes se
+   répondent d'un tableau à l'autre — eˣ, eᵘ, u′eᵘ ; ln x, ln u, u′/u… —, un
+   seul tirage les range toutes. q.ro garde un ordre par tableau : une pause
+   d'avant se reprend telle quelle. */
 function prmGen(){
-  const ro=[0,1,2].map(function(){ return afqMelange([0,1,2,3,4]); });
+  const r=afqMelange([0,1,2,3,4]), ro=[r, r.slice(), r.slice()];
   const oo=ro.map(function(r){ return r.map(function(){ return afqMelange([0,1,2,3]); }); });
   return { ro:ro, oo:oo };
 }
