@@ -1242,6 +1242,12 @@
   .dl-vac-ex{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
   .dl-vac-ex:hover{border-color:var(--blue)}
   .dvc-q{margin:0 0 6px}
+  .dvc-eqg{display:grid;grid-template-columns:max-content max-content auto;align-items:center;gap:10px 6px;font-size:1.25rem;margin:6px 0 10px;justify-content:start}   /* les « = » d'un calcul alignés en colonne */
+  .dvc-eqg-g{justify-self:end}
+  .dvc-puiss{display:inline-flex;align-items:center;vertical-align:middle}
+  .dvc-puiss>.dvc-puiss-e{align-self:flex-start;font-size:.75em;line-height:1;margin-left:1px}
+  .dvc-puiss-e>sup{font-size:1em;vertical-align:baseline}   /* l'exposant n'est pas un item flex nu : c'est son enveloppe qui monte */
+  .dvc-eqg-d{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .dvc-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 2px}
   .dvc-fr>.dvc-bar{height:2px;background:currentColor;width:100%;min-width:.8em;border-radius:1px;margin:2px 0}
   .dvc-fr>.dvc-frn,.dvc-fr>.dvc-frd{display:block;text-align:center;padding:0 2px;white-space:nowrap}
@@ -6258,7 +6264,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=685;
+const APP_VERSION=690;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43739,6 +43745,11 @@ function dvcKind(k){ return DVC_KINDS.indexOf(k)>=0; }
 function dvcFr(n, d, cls){ return '<span class="dvc-fr'+(cls?' '+cls:'')+'"><span class="dvc-frn">'+n+'</span><span class="dvc-bar"></span><span class="dvc-frd">'+d+'</span></span>'; }
 function dvcPc(c){ return '<span class="par-case">'+c+'</span>'; }   /* une parenthèse à la hauteur de la case qu'elle entoure */
 function dvcPf(c){ return '<span class="par-case par-frac">'+c+'</span>'; }   /* … ou de la fraction */
+/* une puissance d'une parenthèse haute : l'exposant monte en haut de la parenthèse, collé à elle (Turquet, décembre 2026 :
+   l'exposant de (3/4)ⁿ, posé à part dans la rangée, tombait au milieu de la ligne, loin de sa parenthèse) */
+/* une ligne d'une égalité qui se poursuit : les « = » en colonne (Turquet, décembre 2026), dans un <div class="dvc-eqg"> */
+function dvcEqL(g, d, note){ return '<span class="dvc-eqg-g">'+g+'</span><span class="dvc-eqg-eq">=</span><span class="dvc-eqg-d">'+d+(note?dvcNote(note):'')+'</span>'; }
+function dvcPuiss(base, e){ return '<span class="dvc-puiss">'+base+'<span class="dvc-puiss-e"><sup>'+e+'</sup></span></span>'; }
 function dvcT(s){ return '<span class="sa2-t">'+s+'</span>'; }
 function dvcRow(){ return '<div class="sa2-row">'+Array.prototype.slice.call(arguments).join('')+'</div>'; }
 function dvcLadder(rows){ return '<div class="sa2-ladder">'+rows.join('')+'</div>'; }
@@ -44086,37 +44097,70 @@ function dvc1(B, P){
   Q.push({num:'b.', c:'Formuler une conjecture sur le sens de variation de cette suite.',
     h:dvcLadder([R(T('La suite ('+u(n)+') semble'), B.s(DVC_SENS,'cro'), T('.'))])});
   Q.push({p:'Partie 2 — Démonstrations'});
+  /* LA RÉCURRENCE RÉDIGÉE COMME AU {suite-bac-evolution} (demande de Turquet, décembre 2026) : une grille
+     où les « ⩽ » tombent les uns sous les autres — le rang en indice dans une petite case, les valeurs
+     dessous, puis la démonstration étape par étape, chaque étape annoncée sur sa ligne. */
+  const cel=function(r,c,html,cls,aBout){ return '<span class="svr-cel'+(cls?' '+cls:'')+'" style="grid-area:'+r+' / '+c+(aBout?' / auto / -1':'')+'">'+html+'</span>'; };
+  const leC=function(r){ return cel(r,3,'⩽','svr-le'); };
+  const egv=function(h){ return '<span class="sa2-t svr-eg">=</span>'+h; };
+  const lig=function(r,g,d,cls){ const L=cel(r,2,g)+leC(r)+cel(r,4,d); return cls ? L.replace(/class="svr-cel/g,'class="svr-cel '+cls) : L; };
+  const etape=function(r,h){ return cel(r,1,'<span class="svr-morceau">'+h+'</span>','svr-suite sbe-etape',true); };
+  const TUN=[['un','uₙ'],['un1','uₙ₊₁'],['n','n']];
+  const recH='<div class="svr-scroll"><div class="svr-grille svr-grec">'
+    +cel(1,1,'<b>Initialisation</b>'+T('— vrai pour '+n+' =')+B.n(0, {lab:'le rang de départ'})+T(' :'),'svr-lib')
+    +lig(1, B.i(['0'],false,'le rang'), B.n(0, {lab:'n remplacé par le rang'})+T('+ '+K))
+    +cel(2,2,egv(B.n(u0, {lab:'la valeur de u0'})),'svr-val')+cel(2,4,egv(B.n(K, {lab:'0 + '+K})),'svr-val')
+    +cel(2,5,T('c’est')+B.s(DVC_VF,'vrai'),'svr-suite',true)
+    +cel(3,1,'<b>Hérédité</b>'+T('— on <b>suppose</b> que c’est vrai pour '+n+' :'),'svr-lib svr-bloc')
+    +lig(3, B.i(['n'],false,'le rang'), T(n+' + '+K), 'svr-bloc')
+    +cel(4,1,T('On <b>montre</b> que c’est vrai pour '+n+' + 1 :'),'svr-lib')
+    +lig(4, B.i(['n'],true,'le rang'), B.f(function(e){ return e.n+1+K; }, 'n', 'n+1+'+K, {lab:'n remplacé par n + 1'}))
+    +'</div></div>';
+  const demoH='<div class="svr-demo"><div class="sa2-row svr-etape"><b>Démonstration</b></div><div class="svr-scroll"><div class="svr-grille svr-gdemo">'
+    +etape(1, T('D’après l’hypothèse de récurrence :'))
+    +lig(2, B.s(TUN,'un','le terme'), T(n+' + '+K))
+    +etape(3, T('On multiplie les deux membres par '+fq+' &gt; 0 : l’ordre est')+B.s([['cons','conservé'],['inv','inversé']],'cons'))
+    +lig(4, T(fq+u(n)), T(fq+dvcPc('(')+n+' + '+K+dvcPc(')')+' =')+B.f(function(e){ return q*e.n+K-1; }, 'n', qT+'n+'+(K-1), {lab:'le produit développé'}))
+    +etape(5, T('On ajoute '+fk+n+' + 1 aux deux membres :'))
+    +lig(6, T(fq+u(n)+' + '+fk+n+' + 1'), B.f(function(e){ return e.n+K; }, 'n', 'n+'+K, {lab:'le membre de droite réduit'}))
+    +etape(7, T('c’est-à-dire :'))
+    +lig(8, B.s(TUN,'un1','le terme'), T(n+' + '+K))
+    +etape(9, T('et comme '+n+' + '+K)+B.s(DVC_IN,['le','lt'])+T('('+n+' + 1) + '+K+' :'))
+    +lig(10, T(u(n1)), T('('+n+' + 1) + '+K))
+    +'</div></div></div>';
   Q.push({num:'2) a.', c:'Démontrer par récurrence que pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.',
-    h:dvcLadder([
-      dvcEtape('<b>Initialisation</b> — pour '+n+' = 0 :'),
-      R(T(u(0)+' ='), B.n(u0), T('et 0 + '+K+' ='), B.n(K), T(', donc '+u(0)+' ⩽ 0 + '+K+' est'), B.s(DVC_VF,'vrai'), T('.')),
-      dvcEtape('<b>Hérédité</b> — on <b>suppose</b> que, pour un entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+', et on <b>montre</b> que '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'),
-      R(T('On multiplie les deux membres par '+fq+' &gt; 0 : l’ordre est'), B.s([['cons','conservé'],['inv','inversé']],'cons'), T(' :')),
-      R(T(fq+u(n)+' ⩽ '+fq+' × ('+n+' + '+K+') ='), B.f(function(e){ return q*e.n+K-1; }, 'n', qT+'n+'+(K-1), {lab:'le produit développé'})),
-      R(T('On ajoute '+fk+n+' + 1 aux deux membres :')),
-      R(T(u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1 ⩽'), B.f(function(e){ return e.n+K; }, 'n', 'n+'+K, {lab:'le membre de droite réduit'})),
-      R(T('Or ('+n+' + 1) + '+K+' ='), B.f(function(e){ return e.n+K+1; }, 'n', 'n+'+(K+1)), T('et '+n+' + '+K), B.s(DVC_IN,['le','lt']), T(n+' + '+(K+1)+', donc '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'))
-    ])+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire, donc pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.</div></div>'});
+    h:recH+demoH+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire — donc, pour tout entier naturel '+n+',&nbsp; <span class="svr-nowrap">'+u(n)+' ⩽ '+n+' + '+K+'.</span></div></div>',
+    aide:'Dans les petites cases d’indice, écris le rang : 0, <i>n</i>… Dans les listes, choisis le terme. Rappel : '+u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1.'});
   Q.push({num:'b.', c:'Démontrer que pour tout entier naturel '+n+', '+u(n1)+' − '+u(n)+' = '+fk+dvcPf('(')+n+' + '+K+' − '+u(n)+dvcPf(')')+'.',
-    h:'<div class="sa-ladder">'
-      +'<div class="sa-lrow">'+T(u(n1)+' − '+u(n)+' = '+fq+u(n)+' + '+fk+n+' + 1 − '+u(n))+dvcNote('la relation de récurrence')+'</div>'
-      +'<div class="sa-lrow">'+T('=')+B.n(-1/K, {cor:'-\\frac{1}{'+K+'}', lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'le coefficient de n'})+T(n+' +')+B.n(1)+dvcNote('réduire')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+fk)+dvcPc('(')+T(n+' +')+B.n(K)+T('− '+u(n))+dvcPc(')')+dvcNote('factoriser par '+fk)+'</div></div>'});
+    h:'<div class="dvc-eqg">'
+      +dvcEqL(T(u(n1)+' − '+u(n)), T(fq+u(n)+' + '+fk+n+' + 1 − '+u(n)), 'la relation de récurrence')
+      +dvcEqL('', B.n(-1/K, {cor:'-\\frac{1}{'+K+'}', lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'le coefficient de n'})+T(n+' +')+B.n(1), 'réduire')
+      +dvcEqL('', T(fk)+dvcPc('(')+T(n+' +')+B.n(K)+T('− '+u(n))+dvcPc(')'), 'factoriser par '+fk)+'</div>'});
   Q.push({num:'c.', c:'En déduire une validation de la conjecture précédente.',
     h:dvcLadder([
-      R(T('D’après 2) a., '+n+' + '+K+' − '+u(n)), B.s(DVC_POSL,'ge'), T(', donc '+u(n1)+' − '+u(n)), B.s(DVC_POSL,'ge'), T('.')),
-      R(T('La suite ('+u(n)+') est donc'), B.s(DVC_SENS,'cro'), T(' : la conjecture est'), B.s([['val','validée'],['inv','invalidée']],'val'), T('.'))])});
+      R(T('D’après 2) a., '+u(n)), B.s(DVC_IN,'le'), T(n+' + '+K+', donc '+n+' + '+K+' − '+u(n)), B.s(DVC_POSL,'ge'), T('.')),
+      R(T('Comme '+u(n1)+' − '+u(n)+' = '+fk+dvcPf('(')+n+' + '+K+' − '+u(n)+dvcPf(')')+',&nbsp;'+u(n1)+' − '+u(n)), B.s(DVC_POSL,'ge'), T('.')),
+      R(T('Donc la suite ('+u(n)+') est'), B.s(DVC_SENS,'cro'), T(' : la conjecture est'), B.s([['val','validée'],['inv','invalidée']],'val'), T('.'))])});
   Q.push({p:'Partie 3 — Une suite auxiliaire'});
   Q.push({num:'3) a.', c:'On pose '+v(n)+' = '+u(n)+' − '+n+'. Démontrer que la suite ('+v(n)+') est une suite géométrique de raison '+fq+'.',
-    h:'<div class="sa-ladder">'
-      +'<div class="sa-lrow">'+T(v(n1)+' = '+u(n1)+' − ('+n+' + 1)')+dvcNote('la définition de ('+v(n)+')')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+fq+u(n)+' + '+fk+n+' + 1 − '+n+' − 1')+dvcNote('la relation de récurrence')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+fq+u(n)+' +')+B.n(-q, {cor:'-'+qT, lab:'le coefficient de n'})+T(n)+dvcNote('réduire')+'</div>'
-      +'<div class="sa-lrow">'+T('= '+fq)+dvcPc('(')+T(u(n)+' −')+B.n(1, {vide1:true, lab:'le coefficient de n (1 peut rester vide)'})+T(n)+dvcPc(')')+dvcNote('factoriser par '+fq)+'</div>'
-      +'<div class="sa-lrow">'+T('= '+fq+v(n))+dvcNote('c’est la forme attendue')+'</div></div>'
+    h:(function(){
+      /* les « = » alignés en colonne (demande de Turquet, décembre 2026) : les deux premières lignes
+         se choisissent parmi des propositions, les suivantes s'écrivent ; un 1 devant une lettre peut rester vide */
+      const sq=(K-1)+'/'+K, sk='1/'+K, un='uₙ', un1='uₙ₊₁';
+      const L=dvcEqL;
+      return '<div class="dvc-eqg">'
+        +L(T(v(n1)), B.s([['u','uₙ'],['u1',un1],['v','vₙ₊₁']],'u1','le premier terme')+T('−')+B.s([['n','n'],['nm','(n − 1)'],['n1','(n + 1)']],'n1','le second terme'), 'la définition de ('+v(n)+')')
+        +L('', B.s([['n1',sq+' '+un+' + '+sk+' (n + 1) + 1'],['ok',sq+' '+un+' + '+sk+' n + 1'],['u1',sq+' '+un1+' + '+sk+' n + 1'],['sans',sq+' '+un+' + 1']],'ok','ce que vaut u indice n+1')
+          +B.s([['p','− n + 1'],['n','− n'],['ok','− n − 1'],['plus','+ n + 1']],'ok','ce que devient −(n + 1)'), 'la relation de récurrence')
+        +L('', B.n(q, {cor:qT, lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(-q, {cor:'-'+qT, lab:'le coefficient de n'})+T(n), 'réduire')
+        +L('', B.n(q, {cor:qT, lab:'le facteur commun'})+dvcPc('(')+B.n(1, {vide1:true, lab:'le coefficient de u indice n (1 peut rester vide)'})+T(u(n))
+          +B.n(-1, {vide1:true, cor:'-', lab:'le coefficient de n, avec son signe (− seul vaut −1)'})+T(n)+dvcPc(')'), 'factoriser')
+        +L('', B.n(q, {cor:qT, lab:'le coefficient de v indice n'})+T(v(n)), 'c’est la forme attendue')
+        +'</div>';
+    })()
       +dvcLadder([R(T(v(0)+' = '+u(0)+' − 0 ='), B.n(u0)),
         R(T('Donc ('+v(n)+') est'), B.s([['geo','géométrique'],['ari','arithmétique']],'geo'), T('de raison'), B.n(q, {cor:qT}), T('et de premier terme '+v(0)+' calculé ci-dessus.'))])});
-  const pq=function(e){ return dvcPf('(')+fq+dvcPf(')')+'<sup>'+e+'</sup>'; }, pqT='\\left('+qT+'\\right)';
+  const pq=function(e){ return dvcPuiss(dvcPf('(')+fq+dvcPf(')'), e); }, pqT='\\left('+qT+'\\right)';
   Q.push({num:'b.', c:'En déduire que pour tout entier naturel '+n+', '+u(n)+' = '+u0+' × '+pq(n)+' + '+n+'.',
     h:dvcLadder([
       R(T(v(n)+' = '+v(0)+' × q<sup>'+n+'</sup> ='), B.f(function(e){ return u0*Math.pow(q,e.n); }, 'n', u0+'\\times'+pqT+'^{n}', {w:true})),
@@ -44124,7 +44168,7 @@ function dvc1(B, P){
   const L=dvcLim(n+'→+∞');
   Q.push({num:'c.', c:'Déterminer la limite de la suite ('+u(n)+').',
     h:dvcLadder([
-      R(T('Comme −1 &lt; '+fq+' &lt; 1,'), T(L), dvcPf('('), T(fq), dvcPf(')'), T('<sup>'+n+'</sup> ='), B.s(DVC_LIM,'0'), T(' ; et '+L+' '+n+' ='), B.s(DVC_LIM,'+inf'), T('.')),
+      R(T('Comme −1 &lt; '+fq+' &lt; 1,'), T(L), T(pq(n)+' ='), B.s(DVC_LIM,'0'), T(' ; et '+L+' '+n+' ='), B.s(DVC_LIM,'+inf'), T('.')),
       R(T('Donc, par somme, '+L+' '+u(n)+' ='), B.s(DVC_LIM,'+inf'), T('.'))])});
   Q.push({p:'Partie 4 — Une somme'});
   Q.push({num:'4) a.', c:'Pour tout entier naturel non nul '+n+', rappeler les formules de Première.',
@@ -44135,9 +44179,10 @@ function dvc1(B, P){
       R(T(dvcSum(n,'<i>k</i>=0')+' <i>k</i> = 0 + 1 + 2 + … + '+n+' ='), B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {w:true}))]),
     aide:'Dans une case, <i>q</i> et <i>n</i> s’écrivent au clavier ; une puissance avec « ^ ».'});
   Q.push({num:'b.', c:'Démontrer que '+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' = '+K+dvcPf('(')+'1 − '+pq(n1)+dvcPf(')')+'.',
-    h:dvcLadder([
-      R(T(dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' = '+dvcFr('1 − '+pq(n1), '1 − '+fq)+' ='), dvcFr('1 − '+pq(n1), B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'1 − q'}))),
-      R(T('='), B.n(K, {lab:'le facteur devant la parenthèse'}), dvcPc('('), T('1 − '+pq(n1)), dvcPc(')'), dvcNote('diviser par '+fk+', c’est multiplier par son inverse'))])});
+    h:'<div class="dvc-eqg">'
+      +dvcEqL(T(dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')), T(dvcFr('1 − '+pq(n1), '1 − '+fq)))
+      +dvcEqL('', dvcFr('1 − '+pq(n1), B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'1 − q'})))
+      +dvcEqL('', B.n(K, {lab:'le facteur devant la parenthèse'})+dvcPc('(')+T('1 − '+pq(n1))+dvcPc(')'), 'diviser par '+fk+', c’est multiplier par son inverse')+'</div>'});
   Q.push({num:'c.', c:'On pose S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+u('<i>k</i>')+' = '+u(0)+' + '+u(1)+' + … + '+u(n)+'. Exprimer S<sub>'+n+'</sub> en fonction de '+n+'.',
     h:dvcLadder([
       R(T('S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+dvcPf('(')+u0+pq('<i>k</i>')+' + <i>k</i>'+dvcPf(')')+' ='), B.n(u0), T('×'+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' + '+dvcSum(n,'<i>k</i>=0')+' <i>k</i>')),
