@@ -3893,6 +3893,17 @@ ligne pour −c ln x, une pour x², celle de f′(x), les flèches ; ni limites 
 maximum dedans. Les limites conjecturées de la question 2) restent : les
 asymptotes du 2) c. en découlent.
 
+### Puis le 10.5 a calculé P(X > k) sans complémentaire (v683)
+
+Demande de Turquet (décembre 2026), sur la question 4) de la partie B :
+« remplacer la résolution par P(X>20) = P(X ⩾ …) … », « sans faire de
+complémentaire ». La ligne « 1 − P(X ⩽ □) ≈ 1 − □ ≈ □ » devient
+P(X > k) = P(X ⩾ □) ≈ □ : la borne k + 1, puis la valeur à 10⁻³ près. L'aide
+et le rappel de cours suivent. Les cases du devoir portent des identifiants
+numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
+exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
+face des bonnes cases.
+
 ### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v685 — les v683 et v684 étaient prises par les PR ouvertes avant)
 
 Demande de Turquet (décembre 2026), sur le 10.2 et les autres exercices du
