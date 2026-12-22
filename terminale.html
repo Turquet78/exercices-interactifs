@@ -6551,7 +6551,7 @@ const TESTS={
   'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv4') },
   'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
   'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, le tableau de signes et de variations, un facteur de f\u2032(x) par ligne, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
-  'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, le tableau de signes et de variations, un facteur de f\u2032(x) par ligne. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
+  'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, l\u2019inéquation qui donne le signe de f\u2032(x), puis le tableau de signes et de variations, un facteur par ligne. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
   'primitives-cartes': { name:'Primitives\u00a0: les cartes qui se retournent', icon:'\u222b', desc:'Sur chaque carte, une fonction f\u00a0: choisir une primitive parmi quatre propositions, puis la carte se retourne et montre la dérivée qui le prouve, le facteur u\u2032 en violet. Les primitives usuelles, puis celles de la forme u\u2032 \u00d7 \u2026', start:()=>startPRC() },
   'primitive-u-facteur': { name:'Primitives\u00a0: colorier u et u\u2032, puis le facteur qui manque', icon:'\u222b', desc:'Colorier dans f(x) ce qui forme u (orange) et le facteur qui ressemble à u\u2032 (violet)\u00a0; la forme du tableau apparaît, puis écrire u\u2032(x), le facteur k qui manque \u2014 la courbe de f et celle de ton écriture se superposent \u2014, puis une primitive F.', start:()=>startPRU() },
   'primitive-courbes': { name:'Primitives\u00a0: les courbes de f et de F', icon:'\u222b', desc:'Faire glisser un point sur trois courbes candidates\u00a0: la pente de la tangente se reporte sous la courbe de f. La primitive est celle dont les pentes repeignent la courbe de f.', start:()=>startPRG() },
@@ -34035,6 +34035,7 @@ const RAP_DV6=`<b>Étude d’une fonction avec le logarithme</b><br>
 const RAP_DV7=`<b>Lecture graphique et fonction (a + b ln x)/x</b><br>
 • <b>Lire sur le graphique</b> : <i>f</i>(1) est l’ordonnée du point de la courbe d’abscisse 1 ; <i>f</i>′(1) est le coefficient directeur de la tangente en ce point (0 si elle est horizontale).<br>
 • <b>Dérivée d’un quotient</b> : \\(\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^{2}}\\), avec (ln <i>x</i>)′ = \\(\\frac{1}{x}\\).<br>
+• <b>Signe d’un facteur avec ln</b> : on résout l’inéquation « facteur ⩾ 0 ». Multiplier ou diviser par un nombre négatif change le sens de l’inégalité ; pour <i>a</i> &gt; 0, ln <i>x</i> ⩽ ln <i>a</i> ⟺ 0 &lt; <i>x</i> ⩽ <i>a</i>.<br>
 • <b>Croissances comparées</b> : \\(\\frac{\\ln x}{x}\\) tend vers 0 en +∞.<br>
 • <b>Asymptotes</b> : une limite infinie en 0 donne l’asymptote verticale <i>x</i> = 0 ; une limite 0 en +∞ donne l’asymptote horizontale <i>y</i> = 0.`;
 const RAPPELS={ prm:RAP_PRM, pri:RAP_PRI, prc:RAP_PRC, pru:RAP_PRU, prg:RAP_PRG, dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
@@ -44666,11 +44667,17 @@ function dvc7(B, P){
      n'écrit pas ses limites dans les nouvelles cases. */
   B.k=100;
   const nl='−'+(c===1?'':c+' ')+ln;
+  /* L'INÉQUATION AVANT LE TABLEAU, et non l'équation (demande de Turquet, décembre
+     2026) : c'est elle qui justifie les signes du facteur qui en change. Le sens se
+     choisit à chaque ligne ; les deux nombres gardent les cases dvc-100 et dvc-101
+     de l'équation d'avant, les deux listes prennent des numéros à part (dvc-150…). */
+  const sens=function(i, lab){ const k=B.k; B.k=150+i; const h=B.s([['le','⩽'],['ge','⩾']], 'le', lab); B.k=k; return h; };
   Q.push({num:'3)', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[.',
-    h:dvcRes([
-        ['', nl, '=', '0'],
-        ['⟺', ln, '=', B.n(0, {lab:'la valeur de ln x'})],
-        ['⟺', x, '=', B.n(1, {lab:'la solution'})]])
+    h:'<p class="tvi-instr">Résous d’abord, sur ]0 ; +∞[, l’inéquation qui donne le signe de '+nl+'&nbsp;:</p>'
+      +dvcRes([
+        ['', nl, '⩾', '0'],
+        ['⟺', ln, sens(0, 'le sens de l’inégalité sur ln x'), B.n(0, {lab:'le nombre comparé à ln x'}), c===1?'multiplier par −1':'diviser par −'+c],
+        ['⟺', x, sens(1, 'le sens de l’inégalité sur x'), B.n(1, {lab:'le nombre comparé à x'})]])
       +'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
       +dvcVarTab(B, {x:['0', B.n(1, {lab:'la valeur où f prime s’annule'}), '+∞'], fleches:['up','down'], lignes:[
         {lab:'Signe de '+nl, s:['+','-'], zero:[true]},
