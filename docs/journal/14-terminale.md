@@ -3967,7 +3967,18 @@ nouvelle case rougit seul, la correction verte à côté.
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
 
-<<<<<<< HEAD
+### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v697)
+
+Turquet : « dans la question 3 du 10.7 il faut résoudre une inéquation avant le
+tableau pour justifier le signe ; à retenir pour la création des prochains
+exercices ». L'équation −c ln x = 0 ne donnait que la racine. Elle devient
+−c ln x ⩾ 0 ⟺ ln x [⩽] [0] ⟺ x [⩽] [1] : le sens est une liste à chaque ligne
+(diviser par −c le retourne), la note dit l'opération sans dire que le sens
+change. Les deux nombres gardent leurs cases (dvc-100, dvc-101), les deux listes
+prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
+rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
+inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
+
 ## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v698, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
@@ -4011,16 +4022,3 @@ désactivaient leurs cases puis refusaient la copie. Leur refus rend
 maintenant les cases (`disabled = false`), comme le faisaient déjà les 5.7.1,
 6.2.1, 8.1.1 et 10.x ; `checkS2`, de la même forme que `checkS1`, aussi. La
 Seconde et la Première : aucun refus qui verrouille.
-=======
-### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v697)
-
-Turquet : « dans la question 3 du 10.7 il faut résoudre une inéquation avant le
-tableau pour justifier le signe ; à retenir pour la création des prochains
-exercices ». L'équation −c ln x = 0 ne donnait que la racine. Elle devient
-−c ln x ⩾ 0 ⟺ ln x [⩽] [0] ⟺ x [⩽] [1] : le sens est une liste à chaque ligne
-(diviser par −c le retourne), la note dit l'opération sans dire que le sens
-change. Les deux nombres gardent leurs cases (dvc-100, dvc-101), les deux listes
-prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
-rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
-inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
->>>>>>> origin/main
