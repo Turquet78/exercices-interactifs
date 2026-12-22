@@ -3863,3 +3863,14 @@ Exécuté dans Chromium : avant, 13 cases sur 13 rouges et verrouillées au
 4.4.1 (et toutes au 4.1.9 et au 5.2.2) ; après, aucune — sauf les deux
 miroirs du dénominateur du 4.1.9, en lecture seule par construction — et une
 case remplie mène bien à « Question suivante ».
+
+Puis la règle est devenue universelle (même jour, à la demande de Turquet) :
+**une vérification refusée ne verrouille aucune case**. Le contrôle (banc
+navigateur, section 9) se greffe sur la copie vide de « une case vide ne
+rougit jamais » : il marque les cases déjà verrouillées avant le clic
+(miroirs, recopies), puis, si la page a refusé la copie — aucune correction
+écrite (`.sol`, `.mf-cor`) ni bouton pour avancer —, exige qu'aucune autre
+case ne soit désactivée ou en lecture seule. Son bord opposé : un contrôle
+qui n'a vu aucun refus le dit.
+Éprouvé par sabotage : l'ancien `checkEF` remis dans la page, la même mesure
+trouve 13 cases verrouillées après le refus ; avec le correctif, aucune.
