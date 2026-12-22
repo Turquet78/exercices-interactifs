@@ -3892,3 +3892,26 @@ Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab`
 ligne pour −c ln x, une pour x², celle de f′(x), les flèches ; ni limites ni
 maximum dedans. Les limites conjecturées de la question 2) restent : les
 asymptotes du 2) c. en découlent.
+
+### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v681)
+
+Demande de Turquet (décembre 2026), sur le 10.2 et les autres exercices du
+devoir : « quand on calcule une image, écrire l'expression de la fonction en
+laissant une case à remplir pour les x, et on continue comme c'est déjà le
+cas ». `B.x(v)` pose cette case ; le calcul et ses cases d'avant suivent :
+
+* 10.2, 5) b. : f(0) = a e^□/(e^□ + 1), f′(0) = a e^□/(e^□ + 1)² ;
+* 10.3, 2) a. : u₁ = f(m) = □ e^(−□²/(2m²)) ;
+* 10.6, 3) c. : f(x₀) = (a + ln □)(b − ln □), en trois lignes aux « = »
+  alignés ; 4) : f(1) et f′(1) = (b − a − 2 ln □)/□ ;
+* 10.7, 1) c. : f(1) = (a + b ln □)/□, f′(1) = ((b − a) − b ln □)/□².
+
+Au 10.1 le terme précédent était déjà une case ; les 10.4 et 10.5 ne calculent
+aucune image ; f(1) lu sur le graphique (10.7, 1 a) reste une lecture.
+
+Ces cases portent des numéros à part (`dvc-200…`) : un brouillon mis en pause
+avant ce changement retrouve chaque saisie dans SA case. L'exposant à case
+monte (`dvcExx`, `.dvc-supx`) : à la hauteur ordinaire, « e□ » se lisait comme
+un produit. Exécuté dans Chromium sur chaque jeu de données des quatre
+exercices : la copie faite des corrections est parfaite, un 7 dans chaque
+nouvelle case rougit seul, la correction verte à côté.

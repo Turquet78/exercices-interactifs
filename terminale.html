@@ -1249,6 +1249,9 @@
   #scr-dvc math-field.dvc-mf{font-size:1em}   /* une case a la taille des nombres qui l'entourent */
   .sa2-row>.dvc-supw{display:inline-block;align-self:flex-start;margin-top:-10px}   /* un exposant à case : la case garde la taille des nombres, elle monte */
   .dvc-supw>sup{font-size:1em;vertical-align:baseline}
+  #scr-dvc sup.dvc-supx{vertical-align:.95em}   /* l'exposant où l'élève remplace x : la case monte franchement au-dessus de la ligne du « e » */
+  #scr-dvc sup.dvc-supx sup{vertical-align:.7em;font-size:.75em}
+  .dvc-lig{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
   .dvc-res>span>.dvc-in{display:inline;white-space:nowrap}
   .dvc-etape{margin-top:4px;font-size:1.05rem;color:var(--ink-soft)}
   .dvc-etape b{color:var(--ink)}
@@ -6258,7 +6261,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=680;
+const APP_VERSION=681;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43850,6 +43853,13 @@ function dvcB(){
     const c=nouv({t:'f', fn:fn, vars:vars, cor:cor, maj:o.maj||'', vide1:!!o.vide1, dg:o.dg, role:o.role, fq:o.fq, fqr:o.fqr});
     return '<math-field class="dexp-mf sa-mf '+(o.w?'sa-mf-w':'sa-mf-sm')+' dvc-mf" id="'+c.id+'" aria-label="'+esc(o.lab||'ton expression')+'"'+(c.vide1?' data-facultatif="1"':'')+'></math-field>';
   };
+  /* LE NOMBRE MIS À LA PLACE DE x dans le calcul d'une image (demande de Turquet,
+     décembre 2026 : « écrire l'expression de la fonction en laissant une case à
+     remplir pour les x ») : f(0) = 3e^□/(e^□ + 1), puis le calcul continue.
+     Numéros à part (dvc-200…) : les autres cases gardent le leur, un brouillon
+     mis en pause avant ce changement retrouve chaque saisie dans SA case. */
+  B.x=function(v, o){ o=o||{}; const k=B.k; B.k=200+(B.kx=(B.kx||0)+1);
+    const h=B.n(v, {cor:o.cor, cls:'dvc-mf-exp', lab:'le nombre qui remplace x'}); B.k=k; return h; };
   /* une case de RANG en indice (0, n, n+1…), comme au {suite-variation-recurrence} */
   B.i=function(goods, plus, lab){
     const c=nouv({t:'r', goods:goods});
@@ -44033,6 +44043,8 @@ function dvcBonneOption(c){ return Array.isArray(c.good) ? c.good[0] : c.good; }
 const DVC_U=function(k){ return '<i>u</i><sub>'+k+'</sub>'; }, DVC_V=function(k){ return '<i>v</i><sub>'+k+'</sub>'; };
 const DVC_n='<i>n</i>', DVC_x='<i>x</i>', DVC_k='<i>k</i>';
 function dvcEx(x){ return 'e<sup>'+x+'</sup>'; }
+function dvcExx(x){ return 'e<sup class="dvc-supx">'+x+'</sup>'; }   /* un exposant à case (B.x) */
+function dvcLig(){ return '<span class="dvc-lig">'+Array.prototype.slice.call(arguments).join('')+'</span>'; }   /* une ligne de dvcRes à cases et parenthèses hautes, centrée */
 /* les rationnels : une fraction réduite, écrite en LaTeX ou en HTML */
 function dvcPgcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a||1; }
 function dvcRat(n,d){ if(d<0){ n=-n; d=-d; } const g=dvcPgcd(n,d); return {n:n/g, d:d/g, v:n/d}; }
@@ -44160,7 +44172,7 @@ function dvcCourbe(o){
 
 /* ----- Exercice 2 : f(x) = a eˣ/(eˣ + 1) ----- */
 function dvc2(B, P){
-  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, ex=dvcEx('<i>x</i>'), e0=dvcEx('0'), a=P.a;
+  const x=DVC_x, R=dvcRow, T=dvcT, F=dvcFr, ex=dvcEx('<i>x</i>'), a=P.a;
   const fx='<i>f</i>('+x+')', fp='<i>f</i>&#8202;′', fpp='<i>f</i>&#8202;″';
   const f=function(t){ return a*Math.exp(t)/(Math.exp(t)+1); };
   const h=dvcRat(a,2), hH=dvcRH(h), hN=numFmt(a/2), s4=dvcRat(a,4), k=a-0.1, kN=numFmt(Math.round(k*10)/10);
@@ -44214,8 +44226,8 @@ function dvc2(B, P){
       ['⟺', x, '=', B.n(0), 'e<sup>0</sup> = 1 (ou appliquer ln)']])});
   Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; '+hN+') a pour coefficient directeur '+dvcRH(s4)+'.',
     h:dvcLadder([
-      R(T('<i>f</i>(0) = '+F(a+e0, e0+' + 1')+' ='), B.n(a/2, {cor:dvcRTex(h)}), T(', donc I(0 ; '+hN+') est bien sur C.')),
-      R(T(fp+'(0) = '+F(a+e0, '('+e0+' + 1)<sup>2</sup>')+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
+      R(T('<i>f</i>(0) = '+F(a+dvcExx(B.x(0)), dvcExx(B.x(0))+' + 1')+' ='), B.n(a/2, {cor:dvcRTex(h)}), T(', donc I(0 ; '+hN+') est bien sur C.')),
+      R(T(fp+'(0) = '+F(a+dvcExx(B.x(0)), dvcPc('(')+dvcExx(B.x(0))+' + 1'+dvcPc(')')+'<sup>2</sup>')+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
       R(T('Le coefficient directeur de la tangente en I est '+fp+'(0) = '+dvcRH(s4)+'.'))])});
   Q.push({p:'Convexité'});
   Q.push({num:'6) a.', c:'Déterminer la fonction dérivée seconde '+fpp+' de <i>f</i>.',
@@ -44282,7 +44294,7 @@ function dvc3(B, P){
   B.k=k0+21;
   Q.push({p:'Une suite définie par <i>f</i>'});
   Q.push({num:'2)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = '+m+' et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
-    h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>('+m+') ='), B.n(rac, {tol:0.005, cor:racT+'\\approx'+dvcArr(rac,2), lab:'u1'}))])});
+    h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>('+m+') = '+B.x(m)+'&#8201;'+dvcExx('−&#8202;'+B.x(m)+'<sup>2</sup>/'+d2)+' ='), B.n(rac, {tol:0.005, cor:racT+'\\approx'+dvcArr(rac,2), lab:'u1'}))])});
   /* LA RÉCURRENCE PRÉSENTÉE COMME AU {suite-variation-recurrence} : la grille où
      tous les « ⩽ » tombent les uns sous les autres — rangs en indice, valeurs
      dessous, f appliquée aux quatre termes, l'élargissement à cinq. */
@@ -44506,11 +44518,16 @@ function dvc6(B, P){
   B.k=k0+7;
   Q.push({num:'c.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[. Donner ensuite la valeur exacte du maximum de <i>f</i> et la valeur de '+x+' pour laquelle il est atteint.',
     h:'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'+tab
-      +dvcLadder([R(T('Le maximum de <i>f</i> est <i>f</i>('+xmH+') ='), dvcPf('('), T(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), T(b+' − '+dvcRH(hR)), dvcPf(')'), T('='), B.n(M.v, {cor:dvcRTex(M)}), T(', atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
+      +dvcRes([
+        ['', '<i>f</i>('+xmH+')', '=', dvcLig(dvcPc('('), dvcT(a+' + ln'), B.x(xm, {cor:xmT}), dvcPc(')'), dvcPc('('), dvcT(b+' − ln'), B.x(xm, {cor:xmT}), dvcPc(')')), 'remplacer '+x],
+        ['', '', '=', dvcLig(dvcPf('('), dvcT(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), dvcT(b+' − '+dvcRH(hR)), dvcPf(')'))],
+        ['', '', '=', B.n(M.v, {cor:dvcRTex(M), lab:'la valeur exacte du maximum'})]])
+      +dvcLadder([R(T('Ce nombre est le maximum de <i>f</i>, atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
   const c=a*b;
   Q.push({p:'Tangente et équation <i>f</i>(<i>x</i>) = '+c});
   Q.push({num:'4)', c:'Déterminer une équation de la tangente T à la courbe C<sub><i>f</i></sub> au point d’abscisse 1.',
-    h:dvcLadder([R(T('<i>f</i>(1) = ('+a+' + ln 1)('+b+' − ln 1) ='), B.n(c), T('et '+fp+'(1) = '+F(dba+' − 2 ln 1','1')+' ='), B.n(dba)),
+    h:dvcLadder([R(T('<i>f</i>(1) ='), dvcPc('('), T(a+' + ln'), B.x(1), dvcPc(')'), dvcPc('('), T(b+' − ln'), B.x(1), dvcPc(')'), T('='), B.n(c)),
+      R(T(fp+'(1) = '+F(dba+' − 2 ln '+B.x(1), B.x(1))+' ='), B.n(dba)),
       R(T('T : <i>y</i> = '+fp+'(1)('+x+' − 1) + <i>f</i>(1), soit <i>y</i> ='), B.f(function(e){ return dba*(e.x-1)+c; }, 'x', (dba===1?'':dba)+'x+'+(c-dba)))])});
   Q.push({num:'5) a.', c:'À l’aide du TVI, donner le nombre de solutions de l’équation '+fx+' = '+c+'.',
     h:dvcLadder([
@@ -44552,8 +44569,8 @@ function dvc7(B, P){
         apres:[F(B.f(function(e){ return e.b-(e.a+e.b*Math.log(e.x)); }, 'abx', '\\left(b-a\\right)-b\\ln x', {w:true, lab:'le numérateur réduit'}), x+'<sup>2</sup>')+dvcNote('réduire le numérateur')]}),
     aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'c.', c:'En déduire les réels <i>a</i> et <i>b</i>.',
-    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln 1','1')+' = <i>a</i> et <i>f</i>(1) = '+c+', donc <i>a</i> ='), B.n(c)),
-      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln 1','1')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(c))])});
+    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln '+B.x(1), B.x(1))+' = <i>a</i> et <i>f</i>(1) = '+c+', donc <i>a</i> ='), B.n(c)),
+      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln '+B.x(1), B.x(1)+'<sup>2</sup>')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(c))])});
   Q.push({num:'d.', c:'Montrer que '+fp+'('+x+') est du signe de −'+ln+'.',
     h:dvcLadder([R(T('Avec <i>a</i> = <i>b</i> = '+c+' : '+fp+'('+x+') ='), F(B.f(function(e){ return -c*L(e); }, 'x', (c===1?'-':'-'+c)+'\\ln x', {lab:'le numérateur'}), x+'<sup>2</sup>')),
       R(T(x+'<sup>2</sup> &gt; 0 et '+c+' &gt; 0, donc '+fp+'('+x+') a le signe de'), B.s([['mln','−ln 𝑥'],['ln','ln 𝑥'],['x','𝑥']],'mln'), T('.'))])});
