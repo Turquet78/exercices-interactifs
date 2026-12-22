@@ -3924,3 +3924,15 @@ sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
 même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
 3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
 qui justifie la question posée, sans rien à résoudre.
+
+### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v694)
+
+Turquet : « dans la question 3 du 10.7 il faut résoudre une inéquation avant le
+tableau pour justifier le signe ; à retenir pour la création des prochains
+exercices ». L'équation −c ln x = 0 ne donnait que la racine. Elle devient
+−c ln x ⩾ 0 ⟺ ln x [⩽] [0] ⟺ x [⩽] [1] : le sens est une liste à chaque ligne
+(diviser par −c le retourne), la note dit l'opération sans dire que le sens
+change. Les deux nombres gardent leurs cases (dvc-100, dvc-101), les deux listes
+prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
+rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
+inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
