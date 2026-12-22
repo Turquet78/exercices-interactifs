@@ -6264,7 +6264,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=690;
+const APP_VERSION=693;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43802,6 +43802,8 @@ function dvcVarTab(B, o){
     rows+='<tr class="vt-xr">'+r+'<td></td></tr>';
     return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
   }
+  /* sans o.fleches : un tableau de signes seul (10.6, question 1) b.) */
+  if(!o.fleches) return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
   const inner='<svg class="vt-overlay dvc-vov" viewBox="0 0 '+innerW+' '+EF_H+'" preserveAspectRatio="none"></svg>'
     +o.fleches.map(function(d, i){ return B.s(DVC_FL, d, 'sens de variation', {cls:'vt-sel2 dvc-vfl', vide:'—', attr:'style="left:'+scx(i)+'px;top:'+(EF_H/2)+'px" onchange="dvcFlechesTout()"'}); }).join('');
   rows+='<tr class="vt-fr"><td class="vlab">Variation de '+(o.var||'<i>f</i>')+'</td><td class="vfcell" colspan="'+(2*nN-1)+'" style="height:'+EF_H+'px">'+inner+'</td></tr>';
@@ -44529,12 +44531,16 @@ function dvc6(B, P){
       R(T('⟺ '+ln+' ='), B.n(-a), T('ou '+ln+' ='), B.n(b)),
       R(T('⟺ '+x+' ='), B.n(Math.exp(-a), {cor:'e^{-'+a+'}', lab:'la plus petite solution'}), T('ou '+x+' ='), B.n(Math.exp(b), {cor:'e^{'+b+'}', lab:'la plus grande solution'}), dvcNote('ln '+x+' = <i>c</i> ⟺ '+x+' = e<sup><i>c</i></sup>'))]),
     aide:'Valeurs exactes : e<sup>−'+a+'</sup> s’écrit e^(−'+a+'), sans arrondi.'});
-  const e1=dvcEx('−'+a), e2=dvcEx(String(b));
+  /* le même tableau qu'au 3) c. (demande de Turquet, décembre 2026), sans la ligne des flèches. Cases à part
+     (dvc-200…), la suite garde ses numéros : l'ancien tableau en comptait 9. */
+  const kb=B.k; B.k=200;
+  const tabS=dvcVarTab(B, {x:['0', B.n(Math.exp(-a), {cor:'e^{-'+a+'}', lab:'la plus petite valeur où f s’annule'}), B.n(Math.exp(b), {cor:'e^{'+b+'}', lab:'la plus grande valeur où f s’annule'}), '+∞'], lignes:[
+      {lab:'Signe de '+a+' + '+ln, s:['-','+','+'], zero:[true,false]},
+      {lab:'Signe de '+b+' − '+ln, s:['+','+','-'], zero:[false,true]},
+      {lab:'Signe de '+fx, s:['-','+','-'], zero:[true,true]}]});
+  B.k=kb+9;
   Q.push({num:'b.', c:'En déduire le signe de <i>f</i> sur l’intervalle ]0 ; +∞[.',
-    h:dvcTab([[x, '0', '', e1, '', e2, '', '+∞'],
-      [a+' + '+ln, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), ''],
-      [b+' − '+ln, '', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-      [fx, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), '']]),
+    h:'<p class="tvi-instr">Complète le tableau de signes de '+fx+'&nbsp;:</p>'+tabS,
     aide:a+' + ln '+x+' &gt; 0 ⟺ '+x+' &gt; e<sup>−'+a+'</sup> ; '+b+' − ln '+x+' &gt; 0 ⟺ '+x+' &lt; e<sup>'+b+'</sup>.'});
   const L0=dvcLim(x+'→0'), Lp=dvcLim(x+'→+∞');
   const x1=Math.ceil(Math.exp(b)*1.5), px=x1>60?20:(x1>25?5:(x1>12?2:1)), yb=Math.floor(Math.min(fy(x1), -3)), yh=Math.ceil(M.v+1);

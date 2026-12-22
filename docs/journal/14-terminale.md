@@ -3886,6 +3886,14 @@ du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
 sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
 Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
 
+### Puis son tableau de signes du 1) b. (v693)
+
+« Faire le tableau de signe de la question 1 b comme celui du 3 c du même exercice »
+(Turquet, 22 décembre 2026). `dvcVarTab` sans `o.fleches` rend un tableau de signes
+seul : e⁻ᵃ et eᵇ en cases sur la ligne de x (la page les écrivait), une ligne pour
+a + ln x, une pour b − ln x, celle de f(x). Cases dvc-200…, `B.k = kb + 9` : un
+brouillon d'avant retrouve ses autres réponses, le tableau seul est à refaire.
+
 ### Puis le 10.7, « Variations »
 
 Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab` : une
