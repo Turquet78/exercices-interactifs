@@ -85,6 +85,27 @@ soir.**
   rangent l'ordre des lignes et des propositions de chaque tableau. Sur un
   écran étroit, les tableaux passent l'un sous l'autre (`flex-wrap`).
 
+**Puis le même ordre et une case d'une seule taille (v679).** Deux demandes
+de Turquet : « mettre les formules dans le même ordre dans chaque tableau, et
+faire en sorte que les cases aient une dimension unique qui ne changera pas
+durant l'exercice ».
+
+- **Un seul tirage d'ordre pour les trois tableaux.** Les lignes se répondent
+  d'un tableau à l'autre (eˣ, eᵘ, u′eᵘ ; ln x, ln u, u′/u ; …) : `prmGen` tire
+  une permutation et la recopie dans `q.ro[0..2]`. `q.ro` garde un ordre par
+  tableau, si bien qu'une pause d'avant se reprend telle quelle.
+- **La case mesure 6,4 em × 3,5 em, toujours** (`box-sizing:border-box`,
+  `width`/`height` et non plus `min-width`/`min-height`) : vide, remplie,
+  juste, fausse ou corrigée, les quinze boutons gardent la même taille. Mesuré
+  dans Chromium, polices KaTeX chargées : les 60 propositions tiennent toutes
+  dedans (la plus large, u e^(u − 1) ; la plus haute, u′u²/2), et la taille ne
+  change ni au choix ni à la vérification.
+- **Le piège déjà vu, revenu à la première capture** : pour centrer le choix,
+  `.prm-btn-v` était d'abord un `flex` — le `<sup>` de eˣ tombait sur la ligne
+  (« e x ») et les espaces de « x ln x » disparaissaient, comme la cellule de
+  la fonction donnée au premier jour. Le choix reste du texte en ligne
+  (`display:block; text-align:center`).
+
 ## {primitive-formules} (11.1.2, v667) : choisir la ligne du tableau, puis écrire F
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 2 » : « en
@@ -143,7 +164,7 @@ et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
 
 **Puis la page 1 a perdu son « ce n'est pas », et le coefficient est venu
-ensuite (v678).** Demande de Turquet (décembre 2026) : « pour les premières
+ensuite (v680).** Demande de Turquet (décembre 2026) : « pour les premières
 questions ne pas écrire “quand ce n'est pas de la forme u × v ou u/v”,
 seulement écrire quand c'est de la forme f(ax + b) ; il faudrait d'abord
 évaluer sans coefficient devant pour les primitives de la forme f(ax + b),
@@ -155,7 +176,7 @@ primitive de c f(ax + b) est c F(ax + b)/a », avec SON tableau
 page 2. `A.tab` nomme le tableau ; `A.partie` reste 1 pour le juge et ses
 messages. Le banc principal tient l'ordre et le tableau sur soixante tirages.
 
-**Puis a négatif, et le mot « Rappel » (même PR, v678).** Seconde demande de
+**Puis a négatif, et le mot « Rappel » (même PR, v680).** Seconde demande de
 Turquet : « ajouter aussi des questions avec a négatif, écrire “Rappel :”
 devant la primitive de f(ax + b) est … et devant quand c'est de la forme
 u × v … ». Chaque groupe de la page 1 pose maintenant ses deux formes avec
