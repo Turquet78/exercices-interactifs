@@ -3924,3 +3924,30 @@ sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
 même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
 3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
 qui justifie la question posée, sans rien à résoudre.
+
+### Puis les questions se sont écrites plus grand et en gras (v693)
+
+Turquet : « dans tous les exercices, les questions avec une taille de police plus
+grande et en gras ». `dvcConstruire` pose `.dvc-qt` (1,35 rem, graisse 800) sur
+toute consigne NUMÉROTÉE des sept exercices ; une consigne sans numéro (les
+données des parties A et B du 10.5) n'est pas une question et reste en texte
+courant.
+
+### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v693)
+
+Turquet, le même jour : « pour justifier que c'est une loi binomiale, faire comme
+pour le 6.4.3 », un bouton TI « quand on doit utiliser la calculatrice », et « les
+résolutions comme le 6.4.3 quand c'est possible ».
+
+- **La loi** : les trois phrases à trous (`dvcLoiBin`), mots écrits par l'élève et
+  jugés par `lbiJugeMot` / `lbiJugeCompte` (fautes de frappe tolérées). Le
+  radical « victo » et non « victoire » : à quatre caractères près, « vaccinées » passait.
+- **« 🧮 Aide TI »** (`ti:'eq'|'le'|'ge'` sur la question, textes `LBI_TI`) : 10.4 A 2) b. ;
+  10.5 B 3), 4) et 5).
+- **Les calculs** : P(□ ∩ □) = □ × □ = □, P(□) = □ + □ = □, P_□(□) en fraction,
+  lettres en cases ; facteurs et lettres dans les deux ordres (`pr`) ; signe et borne
+  jugés ensemble (`evt`, palette ≤ = ≥) ; E avec une étape (`lbiJugeCalc`) ; le seuil
+  par les deux méthodes. Le 4) du 10.5 reste P(X > k) = P(X ⩾ □), sans complémentaire.
+- **Les brouillons en pause** : les cases ajoutées sont numérotées à partir de dvc-200
+  (`B.neuf`), les cases gardées conservent leur numéro, celles retirées sont sautées.
+- La partie B du 10.4 (loi du gain en fonction de k) et les arbres n'ont pas bougé.
