@@ -3911,7 +3911,21 @@ face des bonnes cases.
 même chose, facteur par facteur ; la question 4 a garde le tableau et la
 conclusion « La fonction f est donc strictement croissante sur ℝ ».
 
-## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v689, décembre 2026)
+### Puis les inéquations évidentes ont quitté le devant des tableaux (v690)
+
+Turquet : « ne pas résoudre les inéquations évidentes comme e^x > 0 […], l'élève
+mettra des + dans le tableau ». Retirés : au 10.2, 4) a., la ligne « a eˣ > 0 et
+(eˣ + 1)² > 0, donc f′(x) > 0 » (trois listes) et, 6) b., « a eˣ > 0 et (eˣ + 1)³ > 0 :
+f″(x) a le signe de 1 − eˣ » ; au 10.3, 1) b., « e^(…) > 0, donc f′(x) a le signe
+de… » (une liste). Restent les résolutions qui servent (1 − eˣ ⩾ 0, 1 − x²/m² = 0).
+Au 10.2, `B.k += 3` garde aux cases suivantes leurs numéros : un brouillon mis en
+pause avant la v687 se reprend sans décalage (la v687 avait retiré la ligne du 4) a.
+sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
+même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
+3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
+qui justifie la question posée, sans rien à résoudre.
+
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v693, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
 sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
