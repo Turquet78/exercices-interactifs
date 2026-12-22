@@ -3904,7 +3904,14 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v687, décembre 2026)
+### Puis la ligne de justification du 4 a est partie (v687 — les v678 à v686 étaient prises par les PR ouvertes)
+
+« Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
+(eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
+même chose, facteur par facteur ; la question 4 a garde le tableau et la
+conclusion « La fonction f est donc strictement croissante sur ℝ ».
+
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v689, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
 sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
