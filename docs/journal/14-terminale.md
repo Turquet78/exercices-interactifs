@@ -4015,6 +4015,50 @@ l'a vu : une copie juste n'est pas écrite pour chaque exercice. Le tableau part
 dvc-400. Les plages du devoir : 100 et 150 (cases déplacées), 200 (`B.x`), 300
 (`B.neuf`), 400 (ce tableau).
 
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v699, décembre 2026)
+
+Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
+sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
+sur « Complète au moins une case avant de vérifier »… alors que chaque case
+venait d'être désactivée (`el.disabled = ok || !isSoutien()`, faux en
+entraînement). Plus aucune case où écrire, « Vérifier » rejouait le même
+refus : l'élève était enfermé. `checkEF`, `checkEQ` (4.1.9) et `checkRC`
+(5.2.2) avaient le même ordre — le verdict posé case par case, le refus de la
+copie vide APRÈS. Ces trois exercices étaient justement les derniers dispensés
+du contrôle « aucune case laissée vide ne rougit à la vérification »
+(`casesVides.sans`) : la dispense cachait le défaut.
+
+Correctif : la copie vide est refusée AVANT tout verdict (rien peint, rien
+verrouillé), et la dispense est vidée — le contrôle universel les couvre.
+Exécuté dans Chromium : avant, 13 cases sur 13 rouges et verrouillées au
+4.4.1 (et toutes au 4.1.9 et au 5.2.2) ; après, aucune — sauf les deux
+miroirs du dénominateur du 4.1.9, en lecture seule par construction — et une
+case remplie mène bien à « Question suivante ».
+
+Puis la règle est devenue universelle (même jour, à la demande de Turquet) :
+**une vérification refusée ne verrouille aucune case**. Le contrôle (banc
+navigateur, section 9) se greffe sur la copie vide de « une case vide ne
+rougit jamais » : il marque les cases déjà verrouillées avant le clic
+(miroirs, recopies), puis, si la page a refusé la copie — aucune correction
+écrite (`.sol`, `.mf-cor`) ni bouton pour avancer —, exige qu'aucune autre
+case ne soit désactivée ou en lecture seule. Son bord opposé : un contrôle
+qui n'a vu aucun refus le dit.
+Éprouvé par sabotage : l'ancien `checkEF` remis dans la page, la même mesure
+trouve 13 cases verrouillées après le refus ; avec le correctif, aucune.
+
+À sa première exécution, le contrôle a relevé 17 exercices de la Terminale
+(108 refus mesurés). Douze étaient une fausse alerte du contrôle lui-même :
+MathLive pose sur une case un attribut `read-only` VIDE quand la page écrit
+`readOnly = false`, et la case reste parfaitement écrivable (vérifié en y
+tapant « 7 » après le refus, au 5.2.6, au 10.1, au 5.6.1, au 8.1.1). Une case
+MathLive se lit donc à sa propriété `readOnly`, jamais à l'attribut. Les cinq
+autres étaient le défaut du 4.4.1, en cases texte : 1.1 (`checkS1`), 4.2.1
+(`checkTG`), 4.2.2 (`checkTX`), 4.4.2 (`checkEC`) et 5.1.3 (`checkSA2`)
+désactivaient leurs cases puis refusaient la copie. Leur refus rend
+maintenant les cases (`disabled = false`), comme le faisaient déjà les 5.7.1,
+6.2.1, 8.1.1 et 10.x ; `checkS2`, de la même forme que `checkS1`, aussi. La
+Seconde et la Première : aucun refus qui verrouille.
+
 ### Le 10.1 (devoir de vacances, exercice 1) : trois présentations devenues règles universelles (décembre 2026)
 
 Turquet, sur le 10.1, a demandé coup sur coup : le 2) c. réécrit en trois lignes
