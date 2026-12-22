@@ -3844,7 +3844,7 @@ la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
 
-### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v680)
+### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v682)
 
 Demande de Turquet (décembre 2026) : « dans le 10.3, 1) b), faire un tableau de
 signe et de variation comme dans l'exercice 4.4.2 ; on mettra les facteurs de
@@ -3863,7 +3863,7 @@ des extremums. »
 
 LE BROUILLON D'AVANT : les cases sont numérotées dans l'ordre (dvc-0, dvc-1…).
 Retirer 21 cases et en mettre 18 aurait décalé toutes celles de la suite : une
-séance mise en pause avant la v680 aurait repris ses saisies dans les mauvaises
+séance mise en pause avant la v682 aurait repris ses saisies dans les mauvaises
 cases. Les cases de la 1) b. partent donc de 100 et `B.k` reprend à k0 + 21. Un
 premier essai les faisait partir de 60 : la suite va jusqu'à 69, dix
 identifiants étaient en double, et la copie juste rougissait (14 cases).
@@ -3893,7 +3893,7 @@ ligne pour −c ln x, une pour x², celle de f′(x), les flèches ; ni limites 
 maximum dedans. Les limites conjecturées de la question 2) restent : les
 asymptotes du 2) c. en découlent.
 
-### Puis les inéquations évidentes ont quitté le devant des tableaux (v681)
+### Puis les inéquations évidentes ont quitté le devant des tableaux (v683)
 
 Turquet : « ne pas résoudre les inéquations évidentes comme e^x > 0 […], l'élève
 mettra des + dans le tableau ». Retirés : au 10.2, 4) a., la ligne « a eˣ > 0 et
@@ -3901,6 +3901,7 @@ mettra des + dans le tableau ». Retirés : au 10.2, 4) a., la ligne « a eˣ > 
 f″(x) a le signe de 1 − eˣ » ; au 10.3, 1) b., « e^(…) > 0, donc f′(x) a le signe
 de… » (une liste). Restent les résolutions qui servent (1 − eˣ ⩾ 0, 1 − x²/m² = 0).
 Au 10.2, `B.k += 3` garde aux cases suivantes leurs numéros : un brouillon mis en
-pause avant se reprend sans décalage. Restent aussi le « x > 0, donc » du 10.6,
+pause avant se reprend sans décalage ; au 10.3, les cases partent de 101 pour la
+même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
 3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
 qui justifie la question posée, sans rien à résoudre.

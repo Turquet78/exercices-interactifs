@@ -152,11 +152,18 @@ function lnResoudreEquivalentes(w){
    de 1/(ax + b) quand a et b étaient négatifs : les points de calcul, pris
    entre −2,6 et 2,9, tombaient hors du domaine. */
 function primitivesJuge(w){
-  const nom = '{primitive-formules} : la primitive se juge en la dérivant — la correction de la page acceptée sur tout tirage, 2F refusée, ln|u| lu, l\'oubli de 1/a et de 1/2 nommés';
+  const nom = '{primitive-formules} : la primitive se juge en la dérivant — la correction de la page acceptée sur tout tirage, 2F refusée, ln|u| lu, l\'oubli de 1/a et de 1/2 nommés, les questions sans coefficient avant celles avec c f(ax + b), a > 0 puis a < 0 dans chacune';
   const present = evaluer(w, "typeof priJuger==='function' && typeof priAns==='function'");
   if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice des primitives'); return; }
   verifierEval(w, nom, `(function(){
     const vus=[];
+    for(let n=0;n<60;n++){ const G=priGen(), o=G.map(q=>q.t), ts=o.slice(0,8).sort().join(',');
+      if(ts!=='e1,e1n,e2,e2n,i1,i1n,i2,i2n') vus.push('la page 1 ne pose pas e1, i1, e2, i2, avec a > 0 puis a < 0 : '+ts);
+      if(o.slice(0,4).some(t=>t[1]!=='1') || o.slice(4,8).some(t=>t[1]!=='2')) vus.push('les questions avec coefficient ne viennent pas après celles sans : '+o.join(','));
+      [0,1,4,5].forEach(i=>{ if(!(G[i].a>0)) vus.push(o[i]+' : a = '+G[i].a+', positif attendu'); });
+      [2,3,6,7].forEach(i=>{ if(!(G[i].a<0)) vus.push(o[i]+' : a = '+G[i].a+', négatif attendu'); });
+      if(priAns(G[4]).tab!=='1c') vus.push('une question c f(ax + b) n\\'a pas son tableau');
+    }
     for(let n=0;n<60;n++) priGen().forEach(function(q){
       const A=priAns(q);
       if(A.xs.length<4) vus.push(A.fPlain+' : '+A.xs.length+' point(s) de calcul');
