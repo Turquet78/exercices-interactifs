@@ -6541,7 +6541,7 @@ const TESTS={
   'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/(2m\u00b2)) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit, le tableau de signes et de variations sur \u211d, un facteur de f\u2032(x) par ligne, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
   'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv4') },
   'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
-  'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, son signe et le tableau de variations, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
+  'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, le tableau de signes et de variations, un facteur de f\u2032(x) par ligne, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
   'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, le tableau de variations complet. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
   'primitives-cartes': { name:'Primitives\u00a0: les cartes qui se retournent', icon:'\u222b', desc:'Sur chaque carte, une fonction f\u00a0: choisir une primitive parmi quatre propositions, puis la carte se retourne et montre la dérivée qui le prouve, le facteur u\u2032 en violet. Les primitives usuelles, puis celles de la forme u\u2032 \u00d7 \u2026', start:()=>startPRC() },
   'primitive-u-facteur': { name:'Primitives\u00a0: colorier u et u\u2032, puis le facteur qui manque', icon:'\u222b', desc:'Colorier dans f(x) ce qui forme u (orange) et le facteur qui ressemble à u\u2032 (violet)\u00a0; la forme du tableau apparaît, puis écrire u\u2032(x), le facteur k qui manque \u2014 la courbe de f et celle de ton écriture se superposent \u2014, puis une primitive F.', start:()=>startPRU() },
@@ -44494,10 +44494,18 @@ function dvc6(B, P){
   Q.push({num:'b.', c:'Étudier le signe de '+fp+'('+x+') suivant les valeurs du réel '+x+'.',
     h:dvcLadder([R(T(x+' &gt; 0, donc '+fp+'('+x+') a le signe de '+dba+' − 2 '+ln+'.')),
       R(T(dba+' − 2 '+ln+' ⩾ 0 ⟺ '+ln+' ⩽'), B.n(hv, {cor:dvcRTex(hR)}), T('⟺ '+x+' ⩽'), B.n(xm, {cor:xmT, lab:'la valeur exacte'}))])});
-  Q.push({num:'c.', c:'En déduire le tableau des variations de la fonction <i>f</i>. On précisera les valeurs exactes du maximum de <i>f</i> et de la valeur de '+x+' pour laquelle il est atteint.',
-    h:dvcTab([[x, '0', '', xmH, '', '+∞'],
-        [fp+'('+x+')', '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-        ['<i>f</i>', B.s(DVC_LIM,'-inf','la limite en 0'), B.s(DVC_FL,'up','sens'), B.n(M.v, {cor:dvcRTex(M), lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.s(DVC_LIM,'-inf','la limite en +∞')]])
+  /* le tableau de signes et de variations du 4.4.2, comme au 10.3 (demande de
+     Turquet, décembre 2026) : un facteur de f′(x) par ligne, ni limites ni
+     valeur du maximum dans le tableau (elle se calcule dessous). Cases à part
+     (dvc-100…), la suite garde ses numéros : l'ancien tableau en comptait 7. */
+  const k0=B.k; B.k=100;
+  const tab=dvcVarTab(B, {x:['0', B.n(xm, {cor:xmT, lab:'la valeur où f prime s’annule'}), '+∞'], fleches:['up','down'], lignes:[
+      {lab:'Signe de '+dba+' − 2 '+ln, s:['+','-'], zero:[true]},
+      {lab:'Signe de '+x, s:['+','+'], zero:[false]},
+      {lab:'Signe de '+fp+'('+x+')', s:['+','-'], zero:[true]}]});
+  B.k=k0+7;
+  Q.push({num:'c.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[. Donner ensuite la valeur exacte du maximum de <i>f</i> et la valeur de '+x+' pour laquelle il est atteint.',
+    h:'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'+tab
       +dvcLadder([R(T('Le maximum de <i>f</i> est <i>f</i>('+xmH+') ='), dvcPf('('), T(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), T(b+' − '+dvcRH(hR)), dvcPf(')'), T('='), B.n(M.v, {cor:dvcRTex(M)}), T(', atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
   const c=a*b;
   Q.push({p:'Tangente et équation <i>f</i>(<i>x</i>) = '+c});

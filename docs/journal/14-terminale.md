@@ -3875,3 +3875,13 @@ cale chacune à côté de sa liste, comme le 4.4.2.
 Exécuté dans Chromium : m = 2, 3 et 4, copie juste parfaite (67 cases, 67
 identifiants distincts), copie fausse corrigée ; bancs de la pause et des notes
 verts sur le 10.3.
+
+### Et le 10.6, « Variations », a suivi
+
+« Faire la même chose pour le 10.6 question variations » (Turquet, même jour). Le
+3) c. prend `dvcVarTab` : la valeur où f′ s'annule en case, une ligne pour
+b − a − 2 ln x, une pour x, celle de f′(x), les deux flèches ; ni limites, ni
+maximum dans le tableau. La valeur exacte du maximum reste calculée dans la phrase
+du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
+sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
+Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
