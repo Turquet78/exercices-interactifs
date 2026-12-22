@@ -3844,7 +3844,7 @@ la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
 
-## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v678, décembre 2026)
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v681, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
 sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
