@@ -3904,7 +3904,7 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-### Puis la ligne de justification du 4 a est partie (v684 — les v678 à v683 étaient prises par les PR ouvertes)
+### Puis la ligne de justification du 4 a est partie (v687 — les v678 à v686 étaient prises par les PR ouvertes)
 
 « Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
 (eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
