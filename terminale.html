@@ -43926,17 +43926,40 @@ function dvc1(B, P){
   Q.push({num:'b.', c:'Formuler une conjecture sur le sens de variation de cette suite.',
     h:dvcLadder([R(T('La suite ('+u(n)+') semble'), B.s(DVC_SENS,'cro'), T('.'))])});
   Q.push({p:'Partie 2 — Démonstrations'});
+  /* LA RÉCURRENCE RÉDIGÉE COMME AU {suite-bac-evolution} (demande de Turquet, décembre 2026) : une grille
+     où les « ⩽ » tombent les uns sous les autres — le rang en indice dans une petite case, les valeurs
+     dessous, puis la démonstration étape par étape, chaque étape annoncée sur sa ligne. */
+  const cel=function(r,c,html,cls,aBout){ return '<span class="svr-cel'+(cls?' '+cls:'')+'" style="grid-area:'+r+' / '+c+(aBout?' / auto / -1':'')+'">'+html+'</span>'; };
+  const leC=function(r){ return cel(r,3,'⩽','svr-le'); };
+  const egv=function(h){ return '<span class="sa2-t svr-eg">=</span>'+h; };
+  const lig=function(r,g,d,cls){ const L=cel(r,2,g)+leC(r)+cel(r,4,d); return cls ? L.replace(/class="svr-cel/g,'class="svr-cel '+cls) : L; };
+  const etape=function(r,h){ return cel(r,1,'<span class="svr-morceau">'+h+'</span>','svr-suite sbe-etape',true); };
+  const TUN=[['un','uₙ'],['un1','uₙ₊₁'],['n','n']];
+  const recH='<div class="svr-scroll"><div class="svr-grille svr-grec">'
+    +cel(1,1,'<b>Initialisation</b>'+T('— vrai pour '+n+' =')+B.n(0, {lab:'le rang de départ'})+T(' :'),'svr-lib')
+    +lig(1, B.i(['0'],false,'le rang'), B.n(0, {lab:'n remplacé par le rang'})+T('+ '+K))
+    +cel(2,2,egv(B.n(u0, {lab:'la valeur de u0'})),'svr-val')+cel(2,4,egv(B.n(K, {lab:'0 + '+K})),'svr-val')
+    +cel(2,5,T('c’est')+B.s(DVC_VF,'vrai'),'svr-suite',true)
+    +cel(3,1,'<b>Hérédité</b>'+T('— on <b>suppose</b> que c’est vrai pour '+n+' :'),'svr-lib svr-bloc')
+    +lig(3, B.i(['n'],false,'le rang'), T(n+' + '+K), 'svr-bloc')
+    +cel(4,1,T('On <b>montre</b> que c’est vrai pour '+n+' + 1 :'),'svr-lib')
+    +lig(4, B.i(['n'],true,'le rang'), B.f(function(e){ return e.n+1+K; }, 'n', 'n+1+'+K, {lab:'n remplacé par n + 1'}))
+    +'</div></div>';
+  const demoH='<div class="svr-demo"><div class="sa2-row svr-etape"><b>Démonstration</b></div><div class="svr-scroll"><div class="svr-grille svr-gdemo">'
+    +etape(1, T('D’après l’hypothèse de récurrence :'))
+    +lig(2, B.s(TUN,'un','le terme'), T(n+' + '+K))
+    +etape(3, T('On multiplie les deux membres par '+fq+' &gt; 0 : l’ordre est')+B.s([['cons','conservé'],['inv','inversé']],'cons'))
+    +lig(4, T(fq+u(n)), T(fq+dvcPc('(')+n+' + '+K+dvcPc(')')+' =')+B.f(function(e){ return q*e.n+K-1; }, 'n', qT+'n+'+(K-1), {lab:'le produit développé'}))
+    +etape(5, T('On ajoute '+fk+n+' + 1 aux deux membres :'))
+    +lig(6, T(fq+u(n)+' + '+fk+n+' + 1'), B.f(function(e){ return e.n+K; }, 'n', 'n+'+K, {lab:'le membre de droite réduit'}))
+    +etape(7, T('c’est-à-dire :'))
+    +lig(8, B.s(TUN,'un1','le terme'), T(n+' + '+K))
+    +etape(9, T('et comme '+n+' + '+K)+B.s(DVC_IN,['le','lt'])+T('('+n+' + 1) + '+K+' :'))
+    +lig(10, T(u(n1)), T('('+n+' + 1) + '+K))
+    +'</div></div></div>';
   Q.push({num:'2) a.', c:'Démontrer par récurrence que pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.',
-    h:dvcLadder([
-      dvcEtape('<b>Initialisation</b> — pour '+n+' = 0 :'),
-      R(T(u(0)+' ='), B.n(u0), T('et 0 + '+K+' ='), B.n(K), T(', donc '+u(0)+' ⩽ 0 + '+K+' est'), B.s(DVC_VF,'vrai'), T('.')),
-      dvcEtape('<b>Hérédité</b> — on <b>suppose</b> que, pour un entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+', et on <b>montre</b> que '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'),
-      R(T('On multiplie les deux membres par '+fq+' &gt; 0 : l’ordre est'), B.s([['cons','conservé'],['inv','inversé']],'cons'), T(' :')),
-      R(T(fq+u(n)+' ⩽ '+fq+' × ('+n+' + '+K+') ='), B.f(function(e){ return q*e.n+K-1; }, 'n', qT+'n+'+(K-1), {lab:'le produit développé'})),
-      R(T('On ajoute '+fk+n+' + 1 aux deux membres :')),
-      R(T(u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1 ⩽'), B.f(function(e){ return e.n+K; }, 'n', 'n+'+K, {lab:'le membre de droite réduit'})),
-      R(T('Or ('+n+' + 1) + '+K+' ='), B.f(function(e){ return e.n+K+1; }, 'n', 'n+'+(K+1)), T('et '+n+' + '+K), B.s(DVC_IN,['le','lt']), T(n+' + '+(K+1)+', donc '+u(n1)+' ⩽ ('+n+' + 1) + '+K+'.'))
-    ])+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire, donc pour tout entier naturel '+n+', '+u(n)+' ⩽ '+n+' + '+K+'.</div></div>'});
+    h:recH+demoH+'<div class="s1-res svr-ccl"><div class="s1-line">Conclusion : la propriété est vraie au rang 0 et héréditaire — donc, pour tout entier naturel '+n+',&nbsp; <span class="svr-nowrap">'+u(n)+' ⩽ '+n+' + '+K+'.</span></div></div>',
+    aide:'Dans les petites cases d’indice, écris le rang : 0, <i>n</i>… Dans les listes, choisis le terme. Rappel : '+u(n1)+' = '+fq+u(n)+' + '+fk+n+' + 1.'});
   Q.push({num:'b.', c:'Démontrer que pour tout entier naturel '+n+', '+u(n1)+' − '+u(n)+' = '+fk+dvcPf('(')+n+' + '+K+' − '+u(n)+dvcPf(')')+'.',
     h:'<div class="dvc-eqg">'
       +dvcEqL(T(u(n1)+' − '+u(n)), T(fq+u(n)+' + '+fk+n+' + 1 − '+u(n)), 'la relation de récurrence')
