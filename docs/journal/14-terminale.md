@@ -3844,7 +3844,7 @@ la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
 
-### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v680)
+### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v682)
 
 Demande de Turquet (décembre 2026) : « dans le 10.3, 1) b), faire un tableau de
 signe et de variation comme dans l'exercice 4.4.2 ; on mettra les facteurs de
@@ -3863,7 +3863,7 @@ des extremums. »
 
 LE BROUILLON D'AVANT : les cases sont numérotées dans l'ordre (dvc-0, dvc-1…).
 Retirer 21 cases et en mettre 18 aurait décalé toutes celles de la suite : une
-séance mise en pause avant la v680 aurait repris ses saisies dans les mauvaises
+séance mise en pause avant la v682 aurait repris ses saisies dans les mauvaises
 cases. Les cases de la 1) b. partent donc de 100 et `B.k` reprend à k0 + 21. Un
 premier essai les faisait partir de 60 : la suite va jusqu'à 69, dix
 identifiants étaient en double, et la copie juste rougissait (14 cases).
