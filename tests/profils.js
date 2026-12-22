@@ -3096,8 +3096,12 @@ module.exports = {
     /* Les trois dérivées du 4.1 (4.1.1, 4.1.3, 4.1.4) sont SORTIES de la
        dispense en octobre 2026 (décision de Turquet, point M75 de l'audit,
        option b) : une case vide y reçoit sa correction en vert, et le contrôle
-       universel les couvre. Restent 4.4.1, 4.1.9 et 5.2.2 — hors décision. */
-    casesVides: { sans: ['etude-fonction', 'etude-quotient', 'recurrence-encadrement'] },
+       universel les couvre. Puis, en décembre 2026, les trois derniers
+       (4.4.1, 4.1.9, 5.2.2) : une copie VIDE y était peinte en rouge et
+       VERROUILLÉE avant d'être refusée — l'élève restait devant « Complète au
+       moins une case » sans plus aucune case où écrire. Elle est maintenant
+       refusée avant tout verdict, et le contrôle les couvre. */
+    casesVides: { sans: [] },
     /* L'inconnue « x » s'écrit en italique (décision de Turquet, septembre
        2026). Ces exercices sont ANTÉRIEURS à la règle : leur « x » droit est
        une dette nommée, à rembourser un par un — la liste ne grandit jamais. */
@@ -3348,14 +3352,9 @@ module.exports = {
        question corrigée (le correctif, lui, est commun : snapshotTest et
        resumeTest). Une déclaration qui ne sert plus rougit. */
     pauseReprise: { minuterie: 'derivees', horsAtteinte: {
-      'signe-premier-degre': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'signe-produit': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'signe-quotient-carre': 'la vérification est refusée tant que le tableau de signes n\'est pas complet et cohérent : le banc ne sait pas le construire',
       'tvi-redaction': 'la rédaction est jugée par l\'IA (action « redaction »), que le double de Supabase du banc ne sait pas simuler',
-      'equation-tangente': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'tangente-exp': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'etude-fonction': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
-      'suite-auxiliaire-2': 'la page refuse une copie incomplète ou faite de zéros : le banc ne sait pas la remplir',
       'suite-vocabulaire': 'les réponses se cochent par groupes : le banc ne sait pas les cocher'
     } },
     /* tests/notes.js — la note enregistrée est celle qui s'affiche. La

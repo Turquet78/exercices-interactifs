@@ -18074,6 +18074,8 @@ if(require.main === module) (async () => {
       const ids = tous.filter(id => exemptes.indexOf(id) < 0);
       const sans = [], sansMode = [], accolades = [], gabarits = [], xDroits = [], petites = [], dechires = [], tetes = [], sansClavier = [], mfNatifs = [], mfCurseurs = [], videsRouges = [], sansPlus = [], confirmVidesManque = [], coeffsDecales = [], etroits = [], surCourbe = [];
       let nConfirmVides = 0;
+      /* une vérification REFUSÉE ne verrouille aucune case (4.4.1, décembre 2026) */
+      const refusVerrouille = []; let nRefusMesures = 0;
       const remBavardes = [], remSansCase = new Set(); let nRemarques = 0;
       const passerSoutienManque = [], passerArretes = []; let nPasserSoutien = 0, nPasserCorrige = 0;
       const indicesPlats = []; let nIndicesFlex = 0;
@@ -19215,6 +19217,13 @@ if(require.main === module) (async () => {
                  est ouverte ; « Vérifier quand même » vérifie ensuite. */
               const peintes = () => on.querySelectorAll('.ok,.bad,.sol').length;
               const avant = peintes();
+              /* les cases DÉJÀ verrouillées avant le clic (miroirs, cases
+                 recopiées) : marquées, elles ne comptent pas dans le
+                 contrôle du verrou ci-dessous */
+              /* une case MathLive se lit à sa propriété readOnly : MathLive
+                 pose un attribut « read-only » vide qui ne verrouille rien */
+              on.querySelectorAll('input,select,textarea,math-field').forEach(e => {
+                if(e.disabled || e.readOnly) e.setAttribute('data-banc-verrou', '1'); });
               /* un bouton DÉSACTIVÉ (« Exécute d'abord le programme ») ne vérifie
                  rien : la boîte n'a rien à retenir */
               const attendue = !b.disabled && /^(Rev|V)érifier|^Valider/i.test(b.textContent.trim())
@@ -19278,6 +19287,33 @@ if(require.main === module) (async () => {
               if(rouges.length)
                 videsRouges.push((await s.page.evaluate(i => TEST_NUM[i], id))
                   + ' — ' + rouges.slice(0, 3).join(', '));
+              /* UNE VÉRIFICATION REFUSÉE NE VERROUILLE AUCUNE CASE (Turquet,
+                 décembre 2026 : au 4.4.1, la copie vide était peinte en rouge
+                 et chaque case désactivée, PUIS refusée — « Complète au moins
+                 une case » devant des cases où l'on ne pouvait plus écrire).
+                 Refusée = aucune correction écrite (.sol, .mf-cor) et aucun
+                 bouton pour avancer : l'élève doit alors pouvoir écrire dans
+                 toute case qui l'acceptait avant le clic. */
+              const verrou = await s.page.evaluate(() => {
+                const on = document.querySelector('section.screen.on'); if(!on) return null;
+                const visible = e => { if(!e || e.hidden) return false; const q = e.getBoundingClientRect();
+                  return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
+                const champs = [...on.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea,math-field')];
+                const o = { refusee: false, verrouillees: [] };
+                const avance = [...on.querySelectorAll('button')].filter(visible)
+                  .some(b => /suivant|résultats|Terminer|Continuer/i.test(b.textContent));
+                o.refusee = !on.querySelector('.sol,.mf-cor') && !avance;
+                if(o.refusee) o.verrouillees = champs.filter(e => visible(e) && !e.hasAttribute('data-banc-verrou')
+                  && (e.disabled || e.readOnly)).map(e => e.id || '(sans id)');
+                champs.forEach(e => e.removeAttribute('data-banc-verrou'));
+                return o;
+              });
+              if(verrou && verrou.refusee){
+                nRefusMesures++;
+                if(verrou.verrouillees.length)
+                  refusVerrouille.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' — '
+                    + verrou.verrouillees.length + ' case(s) : ' + verrou.verrouillees.slice(0, 3).join(', '));
+              }
               /* LE « + » D'UNE CASE QUI ÉCRIT UN NOMBRE AVEC SON SIGNE (une
                  élève, novembre 2026 : « je n'ai pas le signe + », 6.3 de la
                  Première). Le pavé des tablettes n'offre que « − » d'office :
@@ -19837,6 +19873,12 @@ if(require.main === module) (async () => {
       verifier('aucune case laissée vide ne rougit à la vérification',
         videsRouges.length === 0,
         videsRouges.length + ' exercice(s) : ' + videsRouges.slice(0, 6).join(' | '));
+      /* et le bord opposé : un contrôle qui n'a vu aucune copie refusée ne
+         mesure rien, et le dit */
+      verifier('une vérification refusée (« Complète au moins une case ») ne verrouille aucune case',
+        nRefusMesures > 0 && refusVerrouille.length === 0,
+        nRefusMesures === 0 ? 'aucune copie vide refusée mesurée : le contrôle ne mesure rien'
+          : nRefusMesures + ' refus mesuré(s) ; ' + refusVerrouille.length + ' exercice(s) : ' + refusVerrouille.join(' | '));
       verifier('une case qui écrit un nombre avec son signe offre la touche « + » au pavé des tablettes',
         sansPlus.length === 0,
         sansPlus.length + ' exercice(s) : ' + sansPlus.slice(0, 8).join(' | '));
