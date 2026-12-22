@@ -1855,6 +1855,8 @@ S’entraîner sur le site : 10.6 « Devoir de vacances — exercice 6 : f(x) = 
 
 • Dérivée d’un quotient : (u/v)′ = (u′v − uv′)/v², avec (ln x)′ = 1/x.
 
+• Signe d’un facteur avec ln : on résout l’inéquation « facteur ⩾ 0 ». Multiplier ou diviser par un nombre négatif change le sens de l’inégalité ; pour a > 0, ln x ⩽ ln a ⟺ 0 < x ⩽ a.
+
 • Croissances comparées : (ln x)/x tend vers 0 en +∞.
 
 • Asymptotes : une limite infinie en 0 donne l’asymptote verticale x = 0 ; une limite 0 en +∞ donne l’asymptote horizontale y = 0.
