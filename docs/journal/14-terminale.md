@@ -3904,6 +3904,13 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-Puis l'aide a donné la méthode TI (v686, « ajouter la méthode TI dans l'aide de
+Puis l'aide a donné la méthode TI (v688, « ajouter la méthode TI dans l'aide de
 la question 4 ») : 1 − binomFRép(n ; p ; k), touches 2nde var — une TI ne
 calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complémentaire.
+
+### Puis la ligne de justification du 4 a est partie (v687 — les v678 à v686 étaient prises par les PR ouvertes)
+
+« Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
+(eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
+même chose, facteur par facteur ; la question 4 a garde le tableau et la
+conclusion « La fonction f est donc strictement croissante sur ℝ ».
