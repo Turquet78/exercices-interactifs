@@ -1827,7 +1827,7 @@ S’entraîner sur le site : 10.4 « Devoir de vacances — exercice 4 : une urn
 
 • Loi binomiale ℬ(n ; p) : E(X) = np ; P(X = k) = (k parmi n) pᵏ(1 − p)ⁿ⁻ᵏ ; à la calculatrice, binomFdp pour P(X = k) et binomFRép pour P(X ⩽ k).
 
-• Strictement plus de 20 : P(X > 20) = 1 − P(X ⩽ 20).
+• Strictement plus de 20 : P(X > 20) = P(X ⩾ 21), car X ne prend que des valeurs entières.
 
 S’entraîner sur le site : 10.5 « Devoir de vacances — exercice 5 : un vaccin contre la grippe ».
 
