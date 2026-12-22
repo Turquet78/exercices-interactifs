@@ -1789,13 +1789,13 @@ S’entraîner sur le site : 10.1 « Devoir de vacances — exercice 1 : une sui
 S’entraîner sur le site : 10.2 « Devoir de vacances — exercice 2 : f(x) = aeˣ/(eˣ + 1) ».
 
 
-#### Dérivée d’un produit, parité et suite définie par une fonction
+#### Dérivée d’un produit, tableau de signes et suite définie par une fonction
 
 • Dérivées : (uv)′ = u′v + uv′ ; (eᵘ)′ = u′eᵘ, donc (e^(−x²/8))′ = −x/4e^(−x²/8).
 
-• Fonction impaire : f(−x) = −f(x) ; sa courbe est symétrique par rapport à l’origine, ses variations se lisent par symétrie.
+• Tableau de signes : une ligne par facteur de f′(x), puis la règle des signes ; une exponentielle est toujours strictement positive ; k − x² (k > 0) s’annule en −√k et en √k, et n’est positif qu’entre ces deux valeurs.
 
-• Croissances comparées : x e^(−x²/(2m²)) tend vers 0 en +∞.
+• Variations : là où f′ est positive, f est croissante ; là où f′ est négative, f est décroissante.
 
 • Suite uₙ₊₁ = f(uₙ) : si f est croissante sur un intervalle, elle conserve l’ordre : 0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ m donne f(0) ⩽ uₙ₊₂ ⩽ uₙ₊₁ ⩽ f(m).
 
