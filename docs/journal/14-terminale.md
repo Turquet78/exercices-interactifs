@@ -3925,6 +3925,32 @@ même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x
 3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
 qui justifie la question posée, sans rien à résoudre.
 
+### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v691)
+
+Demande de Turquet (décembre 2026), sur le 10.2 et les autres exercices du
+devoir : « quand on calcule une image, écrire l'expression de la fonction en
+laissant une case à remplir pour les x, et on continue comme c'est déjà le
+cas ». `B.x(v)` pose cette case ; le calcul et ses cases d'avant suivent :
+
+* 10.2, 5) b. : f(0) = a e^□/(e^□ + 1), f′(0) = a e^□/(e^□ + 1)² ;
+* 10.3, 2) a. : u₁ = f(m) = □ e^(−□²/(2m²)) ;
+* 10.6, 3) c. : f(x₀) = (a + ln □)(b − ln □), en trois lignes aux « = »
+  alignés ; 4) : f(1) et f′(1) = (b − a − 2 ln □)/□ ;
+* 10.7, 1) c. : f(1) = (a + b ln □)/□, f′(1) = ((b − a) − b ln □)/□².
+
+Au 10.1 le terme précédent était déjà une case ; les 10.4 et 10.5 ne calculent
+aucune image ; f(1) lu sur le graphique (10.7, 1 a) reste une lecture.
+
+Ces cases portent des numéros à part (`dvc-200…`) : un brouillon mis en pause
+avant ce changement retrouve chaque saisie dans SA case. L'exposant à case
+monte (`dvcExx`, `.dvc-supx`) : à la hauteur ordinaire, « e□ » se lisait comme
+un produit. Exécuté dans Chromium sur chaque jeu de données des quatre
+exercices : la copie faite des corrections est parfaite, un 7 dans chaque
+nouvelle case rougit seul, la correction verte à côté.
+
+« À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
+règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
+
 ## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v693, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
