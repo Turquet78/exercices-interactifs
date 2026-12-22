@@ -3904,6 +3904,6 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-Puis l'aide a donné la méthode TI (v684, « ajouter la méthode TI dans l'aide de
+Puis l'aide a donné la méthode TI (v686, « ajouter la méthode TI dans l'aide de
 la question 4 ») : 1 − binomFRép(n ; p ; k), touches 2nde var — une TI ne
 calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complémentaire.
