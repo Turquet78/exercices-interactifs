@@ -1854,3 +1854,12 @@ ligne (interligne 0,9, marge de 0,06 em) : aucune ligne ne grandit, mesuré à
 l'interligne normal, 1,3, 1,5 et 2, en Nunito et en KaTeX. Règle qui en
 découle pour tout filet : ce qu'il pose dans le texte ne change pas la
 hauteur des lignes.
+
+**Une inéquation évidente ne se résout pas devant un tableau de signes — dans tout exercice nouveau.**
+Demande de Turquet (décembre 2026), sur le devoir de vacances de la Terminale :
+« devant les tableaux de signes, ne pas résoudre les inéquations évidentes comme
+e^x > 0 ou x^2 > 0 ou (e^x + 1)^3 > 0, l'élève mettra des + dans le tableau ; à
+retenir pour les futures créations d'exercices ». Le facteur toujours positif
+garde sa ligne dans le tableau : c'est là que l'élève dit son signe. Seul un
+facteur qui change de signe se résout avant. Une ligne qui annonce déjà « e^x > 0,
+donc f′ a le signe de… » donne la réponse des cases « + » du dessous.

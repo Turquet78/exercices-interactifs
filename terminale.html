@@ -6258,7 +6258,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=680;
+const APP_VERSION=681;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43832,7 +43832,6 @@ const DVC_VF=[['vrai','vrai'],['faux','faux']];
 const DVC_LIM=[['-inf','−∞'],['0','0'],['1','1'],['2','2'],['+inf','+∞']];
 const DVC_SG=[['+','+'],['-','−']];
 const DVC_FL=[['up','↗'],['down','↘']];
-const DVC_POS=[['gt','&gt; 0'],['lt','&lt; 0'],['eq','= 0']];
 const DVC_POSL=[['ge','≥ 0'],['le','≤ 0']];
 const DVC_IN=[['le','≤'],['lt','&lt;'],['ge','≥'],['gt','&gt;']];
 /* ---- le constructeur : chaque case est enregistrée dans l'ordre où elle s'écrit ---- */
@@ -44185,9 +44184,12 @@ function dvc2(B, P){
         apres:[F(B.f(function(e){ return a*ex1(e); }, 'x', a+'e^{x}', {lab:'le numérateur réduit'}), '('+ex+' + 1)<sup>2</sup>')+dvcNote('développer et réduire le numérateur')]})
       +dvcLadder([R(T(F(fx, ex+' + 1')+' = '+F(a+ex, ex+' + 1')+' × '+F('1', ex+' + 1')+' ='), B.f(function(e){ return a*ex1(e)/Math.pow(ex1(e)+1,2); }, 'x', '\\frac{'+a+'e^{x}}{\\left(e^{x}+1\\right)^{2}}', {w:true}), T('= '+fp+'('+x+').'))])});
   /* le tableau de signes et de variations du 4.4.2, question c (décembre 2026) */
+  /* une inéquation évidente (eˣ > 0, (eˣ + 1)² > 0) ne se résout pas devant un tableau
+     de signes : l'élève écrit les « + » dans le tableau (Turquet, décembre 2026). Les
+     trois listes retirées laissent leurs numéros : un brouillon d'avant se reprend juste. */
+  B.k+=3;
   Q.push({num:'4) a.', c:'Montrer que la fonction <i>f</i> est croissante sur ℝ.',
-    h:dvcLadder([R(T('Pour tout réel '+x+' : '+a+ex), B.s(DVC_POS,'gt'), T('et ('+ex+' + 1)<sup>2</sup>'), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+')'), B.s(DVC_POS,'gt'), T('.'))])
-      +'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
+    h:'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
       +dvcVarTab(B, {x:['−∞','+∞'], fleches:['up'], lignes:[
         {lab:'Signe de '+a+ex, s:['+']},
         {lab:'Signe de ('+ex+' + 1)<sup>2</sup>', s:['+']},
@@ -44225,8 +44227,7 @@ function dvc2(B, P){
           F(a+ex+'(1 − '+ex+')', '('+ex+' + 1)<sup>'+B.n(3, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup>')+dvcNote('simplifier par '+ex+' + 1')]}),
     aide:'La dérivée de ('+ex+' + 1)<sup>2</sup> est 2'+ex+'('+ex+' + 1).'});
   Q.push({num:'b.', c:'En déduire la convexité de la fonction <i>f</i>.',
-    h:dvcLadder([R(T(a+ex+' &gt; 0 et ('+ex+' + 1)<sup>3</sup> &gt; 0 : '+fpp+'('+x+') a le signe de 1 − '+ex+'.')),
-      R(T('1 − '+ex+' ⩾ 0 ⟺ '+ex+' ⩽ 1 ⟺ '+x+' ⩽'), B.n(0))])
+    h:dvcLadder([R(T('1 − '+ex+' ⩾ 0 ⟺ '+ex+' ⩽ 1 ⟺ '+x+' ⩽'), B.n(0))])
       /* le tableau de signes COMPLET de f″, un facteur par ligne, présenté comme celui de f′ au 4 a (décembre 2026) */
       +'<p class="tvi-instr">Complète le tableau de signes de '+fpp+'('+x+') et la convexité de <i>f</i>&nbsp;:</p>'
       +dvcVarTab(B, {x:['−∞', B.n(0, {lab:'la valeur où f seconde s’annule'}), '+∞'], conv:['vex','cave'], lignes:[
@@ -44267,8 +44268,7 @@ function dvc3(B, P){
   const k0=B.k; B.k=100;
   const f2='1 − '+F(x+'<sup>2</sup>', m2);
   Q.push({num:'b.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ℝ.',
-    h:dvcLadder([R(T('Pour tout réel '+x+' : '+eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de '+f2+'.')),
-      R(T('On cherche les valeurs où '+f2+' s’annule :'))])
+    h:dvcLadder([R(T('On cherche les valeurs où '+f2+' s’annule :'))])
       +dvcRes([
         ['', f2, '=', '0'],
         ['⟺', x+'<sup>2</sup>', '=', B.n(m2, {lab:'la valeur de x au carré'})],
