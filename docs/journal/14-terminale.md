@@ -3843,3 +3843,10 @@ Exécuté dans Chromium : les trois questions, une copie fausse (le signe rougit
 la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
+
+### Puis la ligne de justification du 4 a est partie (v678)
+
+« Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
+(eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
+même chose, facteur par facteur ; la question 4 a garde le tableau et la
+conclusion « La fonction f est donc strictement croissante sur ℝ ».
