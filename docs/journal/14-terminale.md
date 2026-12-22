@@ -3979,7 +3979,7 @@ prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
 rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
 inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
 
-## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v698, décembre 2026)
+## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v699, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
 sur une copie vide peignait TOUTES les cases en rouge, puis la page s'arrêtait
