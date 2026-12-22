@@ -3904,7 +3904,7 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-Puis l'aide a donné la méthode TI (v688, « ajouter la méthode TI dans l'aide de
+Puis l'aide a donné la méthode TI (v692, « ajouter la méthode TI dans l'aide de
 la question 4 ») : 1 − binomFRép(n ; p ; k), touches 2nde var — une TI ne
 calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complémentaire.
 
@@ -3914,3 +3914,17 @@ calcule pas P(X ⩾ …) directement. La ligne à compléter reste sans complém
 (eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
 même chose, facteur par facteur ; la question 4 a garde le tableau et la
 conclusion « La fonction f est donc strictement croissante sur ℝ ».
+
+### Puis les inéquations évidentes ont quitté le devant des tableaux (v690)
+
+Turquet : « ne pas résoudre les inéquations évidentes comme e^x > 0 […], l'élève
+mettra des + dans le tableau ». Retirés : au 10.2, 4) a., la ligne « a eˣ > 0 et
+(eˣ + 1)² > 0, donc f′(x) > 0 » (trois listes) et, 6) b., « a eˣ > 0 et (eˣ + 1)³ > 0 :
+f″(x) a le signe de 1 − eˣ » ; au 10.3, 1) b., « e^(…) > 0, donc f′(x) a le signe
+de… » (une liste). Restent les résolutions qui servent (1 − eˣ ⩾ 0, 1 − x²/m² = 0).
+Au 10.2, `B.k += 3` garde aux cases suivantes leurs numéros : un brouillon mis en
+pause avant la v687 se reprend sans décalage (la v687 avait retiré la ligne du 4) a.
+sans réserver ces trois numéros) ; au 10.3, les cases partent de 101 pour la
+même raison (la v682, en ligne, y avait sa liste en 100). Restent aussi le « x > 0, donc » du 10.6,
+3) b., et le « x² > 0 et c > 0, donc » du 10.7, 1) d. : du texte écrit par la page,
+qui justifie la question posée, sans rien à résoudre.
