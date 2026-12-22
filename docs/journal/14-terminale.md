@@ -3904,7 +3904,7 @@ numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
 exercice mis en pause avant la v683 retrouve ses réponses de la question 5) en
 face des bonnes cases.
 
-### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v685 — les v683 et v684 étaient prises par les PR ouvertes avant)
+### Puis le calcul d'une image montre la fonction, une case à la place de chaque x (v687)
 
 Demande de Turquet (décembre 2026), sur le 10.2 et les autres exercices du
 devoir : « quand on calcule une image, écrire l'expression de la fonction en
