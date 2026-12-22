@@ -6258,7 +6258,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=679;
+const APP_VERSION=682;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -33991,7 +33991,7 @@ const RAP_DV5=`<b>Probabilités conditionnelles et loi binomiale</b><br>
 • <b>Probabilités totales</b> : <i>P</i>(<i>G</i>) = <i>P</i>(<i>V</i> ∩ <i>G</i>) + <i>P</i>(<span class="dvc-bar-ev"><i>V</i></span> ∩ <i>G</i>).<br>
 • <b>Conditionnelle</b> : <i>P</i><sub><i>G</i></sub>(<i>V</i>) = \\(\\frac{P(V\\cap G)}{P(G)}\\).<br>
 • <b>Loi binomiale</b> ℬ(<i>n</i> ; <i>p</i>) : <i>E</i>(<i>X</i>) = <i>np</i> ; <i>P</i>(<i>X</i> = <i>k</i>) = \\(\\binom{n}{k}\\) <i>p</i><sup><i>k</i></sup>(1 − <i>p</i>)<sup><i>n</i>−<i>k</i></sup> ; à la calculatrice, binomFdp pour <i>P</i>(<i>X</i> = <i>k</i>) et binomFRép pour <i>P</i>(<i>X</i> ⩽ <i>k</i>).<br>
-• <b>Strictement plus de 20</b> : <i>P</i>(<i>X</i> &gt; 20) = 1 − <i>P</i>(<i>X</i> ⩽ 20).`;
+• <b>Strictement plus de 20</b> : <i>P</i>(<i>X</i> &gt; 20) = <i>P</i>(<i>X</i> ⩾ 21), car <i>X</i> ne prend que des valeurs entières.`;
 const RAP_DV6=`<b>Étude d’une fonction avec le logarithme</b><br>
 • <b>Équations</b> : ln <i>x</i> = <i>a</i> ⟺ <i>x</i> = e<sup><i>a</i></sup> ; un produit est nul si l’un de ses facteurs est nul.<br>
 • <b>Signe</b> : <i>a</i> + ln <i>x</i> &gt; 0 ⟺ <i>x</i> &gt; e<sup>−<i>a</i></sup> ; un tableau de signes donne le signe d’un produit.<br>
@@ -44437,8 +44437,10 @@ function dvc5(B, P){
     h:dvcLadder([R(T(Pp('<i>X</i> = '+kk)+' ='), binom, T('× '+pN), '<span class="dvc-supw"><sup>'+B.n(kk, {cls:'dvc-mf-exp', lab:'l’exposant de p'})+'</sup></span>', T('× '+qN), '<span class="dvc-supw"><sup>'+B.n(n-kk, {cls:'dvc-mf-exp', lab:'l’exposant de 1 − p'})+'</sup></span>', T('≈'), B.n(pk, {tol:0.0005, cor:ar(pk)}))]),
     aide:'À la calculatrice : binomFdp('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
   Q.push({num:'4)', c:'Quelle est la probabilité que strictement plus de '+kk+' personnes aient contracté la grippe dans cet échantillon ?',
-    h:dvcLadder([R(T(Pp('<i>X</i> &gt; '+kk)+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(kk, {lab:'la borne'}), dvcPc(')'), T('≈ 1 −'), B.n(rk, {tol:0.0005, cor:ar(rk)}), T('≈'), B.n(1-rk, {tol:0.0006, cor:ar(1-rk)}))]),
-    aide:'À la calculatrice : binomFRép('+n+' ; '+pN+' ; '+kk+') donne <i>P</i>(<i>X</i> ⩽ '+kk+').'});
+    /* sans complémentaire (Turquet, décembre 2026) : X est entier, X > k ⟺ X ⩾ k + 1 ;
+       B.k++ saute l'identifiant de la case retirée — un brouillon en pause garde ses réponses en face */
+    h:dvcLadder([R(T(Pp('<i>X</i> &gt; '+kk)+' = <i>P</i>'), dvcPc('('), T('<i>X</i> ⩾'), B.n(kk+1, {lab:'la borne'}), dvcPc(')'), T('≈'), (B.k++, B.n(1-rk, {tol:0.0006, cor:ar(1-rk), lab:'la probabilité'})))]),
+    aide:'<i>X</i> ne prend que des valeurs entières. À la calculatrice : loi binomiale de paramètres '+n+' et '+pN+', calcul de <i>P</i>(<i>X</i> ⩾ …). Une valeur à 10<sup>−3</sup> près suffit.'});
   Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.',
     h:dvcLadder([
       R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s, {lab:'a'}), dvcPc(')'), T('≈'), B.n(rs, {tol:0.0005, cor:ar(rs)}), T('⩽ 0,025')),

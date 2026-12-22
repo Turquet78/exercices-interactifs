@@ -3843,3 +3843,14 @@ Exécuté dans Chromium : les trois questions, une copie fausse (le signe rougit
 la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
+
+### Puis le 10.5 a calculé P(X > k) sans complémentaire (v682)
+
+Demande de Turquet (décembre 2026), sur la question 4) de la partie B :
+« remplacer la résolution par P(X>20) = P(X ⩾ …) … », « sans faire de
+complémentaire ». La ligne « 1 − P(X ⩽ □) ≈ 1 − □ ≈ □ » devient
+P(X > k) = P(X ⩾ □) ≈ □ : la borne k + 1, puis la valeur à 10⁻³ près. L'aide
+et le rappel de cours suivent. Les cases du devoir portent des identifiants
+numérotés dans l'ordre : `B.k++` saute celui de la case retirée, pour qu'un
+exercice mis en pause avant la v682 retrouve ses réponses de la question 5) en
+face des bonnes cases.
