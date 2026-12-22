@@ -3844,7 +3844,7 @@ la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
 
-### Puis la ligne de justification du 4 a est partie (v680 — les v678 et v679 étaient prises par les PR ouvertes)
+### Puis la ligne de justification du 4 a est partie (v681 — les v678 à v680 étaient prises par les PR ouvertes)
 
 « Supprime cette ligne dans le 10.2 » : « Pour tout réel x : a eˣ [> 0] et
 (eˣ + 1)² [> 0], donc f′(x) [> 0]. » Le tableau de signes qui la suit dit la
