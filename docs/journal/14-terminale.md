@@ -4015,6 +4015,19 @@ l'a vu : une copie juste n'est pas écrite pour chaque exercice. Le tableau part
 dvc-400. Les plages du devoir : 100 et 150 (cases déplacées), 200 (`B.x`), 300
 (`B.neuf`), 400 (ce tableau).
 
+### Au 10.1, 4) c., chaque somme est au-dessus de la case qui la remplace (v702)
+
+Turquet, sur une capture de tablette : « il faudrait que l'élève comprenne mieux
+à quelle expression du dessus correspondent les deux cases, avec des flèches et
+des accolades, en alignant le signe + ». La question tient dans une grille
+(`.dvc-corr`) : la grande somme seule sur sa ligne, puis □ × Σ qᵏ et Σ k en deux
+colonnes, une accolade à la largeur de chaque terme et une flèche vers sa case
+(`dvcCorr`), « formule du b. » et « formule du a. » à côté (gardés par Turquet,
+qui a vu la maquette avant la mise en ligne). Les « + » et les « = » sont en
+colonne. Les trois cases gardent leur numéro et leur juge. Une première case
+fausse élargit sa colonne pour loger la correction, l'accolade suit. Sur un
+téléphone debout la grille est plus large que l'écran : elle glisse.
+
 ## Une copie VIDE verrouillait le 4.4.1, le 4.1.9 et le 5.2.2 (v699, décembre 2026)
 
 Signalé par Turquet sur le 4.4.1 ({etude-fonction}) : en entraînement, « Vérifier »
