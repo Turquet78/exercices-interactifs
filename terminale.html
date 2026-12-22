@@ -44517,7 +44517,7 @@ function dvc5(B, P){
     /* sans complémentaire (Turquet, décembre 2026) : X est entier, X > k ⟺ X ⩾ k + 1 ;
        B.k++ saute l'identifiant de la case retirée — un brouillon en pause garde ses réponses en face */
     h:dvcLadder([R(T(Pp('<i>X</i> &gt; '+kk)+' = <i>P</i>'), dvcPc('('), T('<i>X</i> ⩾'), B.n(kk+1, {lab:'la borne'}), dvcPc(')'), T('≈'), (B.k++, B.n(1-rk, {tol:0.0006, cor:ar(1-rk), lab:'la probabilité'})))]),
-    aide:'<i>X</i> ne prend que des valeurs entières. À la calculatrice : loi binomiale de paramètres '+n+' et '+pN+', calcul de <i>P</i>(<i>X</i> ⩾ …). Une valeur à 10<sup>−3</sup> près suffit.'});
+    aide:'<i>X</i> ne prend que des valeurs entières. À la calculatrice : loi binomiale de paramètres '+n+' et '+pN+', calcul de <i>P</i>(<i>X</i> ⩾ …). Avec une TI : touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), puis écrire 1 − binomFRép('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
   Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.',
     h:dvcLadder([
       R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s, {lab:'a'}), dvcPc(')'), T('≈'), B.n(rs, {tol:0.0005, cor:ar(rs)}), T('⩽ 0,025')),
