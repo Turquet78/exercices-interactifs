@@ -1264,6 +1264,23 @@
   .dvc-sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 2px}
   .dvc-sum small{font-size:.6em}
   .dvc-sum .dvc-sig{font-size:1.35em;line-height:1}
+  /* 10.1, 4) c. : chaque terme de la somme au-dessus de la case qui le remplace, les « = » et les « + » en colonne */
+  .dvc-corr{display:grid;grid-template-columns:repeat(5,max-content);align-items:center;gap:6px 10px;font-size:1.25rem;margin:6px 0 10px;overflow-x:auto}
+  .dvc-corr-tout{grid-column:3 / -1}
+  .dvc-corr-t{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .dvc-corr-l{display:block;align-self:start}
+  .dvc-corr-1{color:#7C3AED} .dvc-corr-2{color:#B45309}
+  .dvc-acc{display:grid;grid-template-columns:1fr 10px 10px 1fr;grid-template-rows:9px 9px}
+  .dvc-acc>i{box-sizing:border-box;border:0 solid currentColor}
+  .dvc-acc>i:nth-child(1){grid-area:1/1;border-width:0 0 2px 2px;border-bottom-left-radius:9px}
+  .dvc-acc>i:nth-child(2){grid-area:2/2;margin-top:-2px;border-width:2px 2px 0 0;border-top-right-radius:9px;margin-right:-1px}
+  .dvc-acc>i:nth-child(3){grid-area:2/3;margin-top:-2px;border-width:2px 0 0 2px;border-top-left-radius:9px;margin-left:-1px}
+  .dvc-acc>i:nth-child(4){grid-area:1/4;border-width:0 2px 2px 0;border-bottom-right-radius:9px}
+  .dvc-corr-f{position:relative;display:flex;justify-content:center;margin-top:-2px}
+  .dvc-corr-f path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .dvc-corr-n{position:absolute;left:calc(50% + 14px);top:50%;transform:translateY(-50%);font-size:.8em;font-weight:700;white-space:nowrap}
+  #scr-dvc .dvc-corr math-field.sa-mf-w{flex:none;width:310px;max-width:none}
+  #scr-dvc .dvc-corr>.dvc-corr-t:last-child math-field{flex:none;width:190px;max-width:none}
   .dvc-res{display:grid;grid-template-columns:repeat(5,max-content);justify-content:start;align-items:center;gap:10px 8px;font-size:1.25rem;margin:6px 0}
   .dvc-res>span{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .dvc-res>.dvc-rg{justify-content:flex-end}
@@ -6267,7 +6284,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=697;
+const APP_VERSION=698;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -43761,6 +43778,9 @@ function dvcEtape(t){ return '<div class="dvc-etape">'+t+'</div>'; }
 function dvcNote(t){ return '<span class="sa-lnote">'+t+'</span>'; }
 function dvcLim(sous){ return '<span class="tcl-lim">lim<small>'+sous+'</small></span>'; }
 function dvcSum(haut, bas){ return '<span class="dvc-sum"><small>'+haut+'</small><span class="dvc-sig">∑</span><small>'+bas+'</small></span>'; }
+/* sous un terme : une accolade à sa largeur, puis une flèche vers la case qui le remplace (10.1, 4) c.) */
+function dvcCorr(txt, i){ return '<span class="dvc-corr-l dvc-corr-'+i+'"><span class="dvc-acc" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
+  +'<span class="dvc-corr-f"><svg width="14" height="34" viewBox="0 0 14 34" aria-hidden="true"><path d="M7 1V31M2 25l5 7 5-7"/></svg><span class="dvc-corr-n">'+txt+'</span></span></span>'; }
 /* LA RÉSOLUTION EN GRILLE : [lien, gauche, relation, droite, note] — les « = » (ou ≤, ≥) l'un sous l'autre */
 function dvcRes(lignes){
   return '<div class="dvc-res">'+lignes.map(function(l){
@@ -44199,9 +44219,12 @@ function dvc1(B, P){
       +dvcEqL('', dvcFr('1 − '+pq(n1), B.n(1/K, {cor:'\\frac{1}{'+K+'}', lab:'1 − q'})))
       +dvcEqL('', B.n(K, {lab:'le facteur devant la parenthèse'})+dvcPc('(')+T('1 − '+pq(n1))+dvcPc(')'), 'diviser par '+fk+', c’est multiplier par son inverse')+'</div>'});
   Q.push({num:'c.', c:'On pose S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+u('<i>k</i>')+' = '+u(0)+' + '+u(1)+' + … + '+u(n)+'. Exprimer S<sub>'+n+'</sub> en fonction de '+n+'.',
-    h:dvcLadder([
-      R(T('S<sub>'+n+'</sub> = '+dvcSum(n,'<i>k</i>=0')+' '+dvcPf('(')+u0+pq('<i>k</i>')+' + <i>k</i>'+dvcPf(')')+' ='), B.n(u0), T('×'+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>')+' + '+dvcSum(n,'<i>k</i>=0')+' <i>k</i>')),
-      R(T('S<sub>'+n+'</sub> ='), B.f(function(e){ return u0*K*(1-Math.pow(q,e.n+1)); }, 'n', (u0*K)+'\\left(1-'+pqT+'^{n+1}\\right)', {w:true, lab:'la première somme multipliée'}), T('+'), B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {lab:'la seconde somme'}))])});
+    h:'<div class="dvc-corr">'
+      +'<span class="dvc-corr-g">'+T('S<sub>'+n+'</sub>')+'</span><span>=</span><span class="dvc-corr-tout">'+T(dvcSum(n,'<i>k</i>=0')+' '+dvcPf('(')+u0+pq('<i>k</i>')+' + <i>k</i>'+dvcPf(')'))+'</span>'
+      +'<span></span><span>=</span><span class="dvc-corr-t">'+B.n(u0, {lab:'le facteur devant la première somme'})+T('× '+dvcSum(n,'<i>k</i>=0')+' '+pq('<i>k</i>'))+'</span><span>+</span><span class="dvc-corr-t">'+T(dvcSum(n,'<i>k</i>=0')+' <i>k</i>')+'</span>'
+      +'<span></span><span></span>'+dvcCorr('formule du b.', 1)+'<span></span>'+dvcCorr('formule du a.', 2)
+      +'<span></span><span>=</span><span class="dvc-corr-t">'+B.f(function(e){ return u0*K*(1-Math.pow(q,e.n+1)); }, 'n', (u0*K)+'\\left(1-'+pqT+'^{n+1}\\right)', {w:true, lab:'la première somme multipliée'})+'</span><span>+</span><span class="dvc-corr-t">'
+      +B.f(function(e){ return e.n*(e.n+1)/2; }, 'n', '\\frac{n(n+1)}{2}', {lab:'la seconde somme'})+'</span></div>'});
   return {enonce:E, Q:Q};
 }
 
