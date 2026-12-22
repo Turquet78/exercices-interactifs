@@ -152,11 +152,18 @@ function lnResoudreEquivalentes(w){
    de 1/(ax + b) quand a et b étaient négatifs : les points de calcul, pris
    entre −2,6 et 2,9, tombaient hors du domaine. */
 function primitivesJuge(w){
-  const nom = '{primitive-formules} : la primitive se juge en la dérivant — la correction de la page acceptée sur tout tirage, 2F refusée, ln|u| lu, l\'oubli de 1/a et de 1/2 nommés';
+  const nom = '{primitive-formules} : la primitive se juge en la dérivant — la correction de la page acceptée sur tout tirage, 2F refusée, ln|u| lu, l\'oubli de 1/a et de 1/2 nommés, les questions sans coefficient avant celles avec c f(ax + b), a > 0 puis a < 0 dans chacune';
   const present = evaluer(w, "typeof priJuger==='function' && typeof priAns==='function'");
   if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice des primitives'); return; }
   verifierEval(w, nom, `(function(){
     const vus=[];
+    for(let n=0;n<60;n++){ const G=priGen(), o=G.map(q=>q.t), ts=o.slice(0,8).sort().join(',');
+      if(ts!=='e1,e1n,e2,e2n,i1,i1n,i2,i2n') vus.push('la page 1 ne pose pas e1, i1, e2, i2, avec a > 0 puis a < 0 : '+ts);
+      if(o.slice(0,4).some(t=>t[1]!=='1') || o.slice(4,8).some(t=>t[1]!=='2')) vus.push('les questions avec coefficient ne viennent pas après celles sans : '+o.join(','));
+      [0,1,4,5].forEach(i=>{ if(!(G[i].a>0)) vus.push(o[i]+' : a = '+G[i].a+', positif attendu'); });
+      [2,3,6,7].forEach(i=>{ if(!(G[i].a<0)) vus.push(o[i]+' : a = '+G[i].a+', négatif attendu'); });
+      if(priAns(G[4]).tab!=='1c') vus.push('une question c f(ax + b) n\\'a pas son tableau');
+    }
     for(let n=0;n<60;n++) priGen().forEach(function(q){
       const A=priAns(q);
       if(A.xs.length<4) vus.push(A.fPlain+' : '+A.xs.length+' point(s) de calcul');
@@ -169,6 +176,46 @@ function primitivesJuge(w){
     if(!priJuger(I,'-\\\\ln\\\\left|-x+5\\\\right|').ok) vus.push('ln|−x + 5| refusé');
     if(Math.abs((priJuger(U,'(\\\\ln x)^2').facteur||0)-2)>1e-3) vus.push('l\\'oubli de 1/2 n\\'est pas nommé');
     return vus.slice(0,5).join(' ; ');
+  })()`, v => v === '');
+}
+
+/* 11.1.3 à 11.1.5 de la Terminale (décembre 2026) : les cartes, le coloriage
+   de u et u′ avec le facteur qui manque, les courbes de f et de F. Sur des
+   centaines de tirages : chaque carte a sa bonne réponse en tête et quatre
+   propositions DISTINCTES ; la correction du 11.1.4 (u′, k, F) est acceptée
+   par ses propres juges, 2F et un k faux refusés, l'oubli de k nommé ; le
+   coloriage juste est le seul juste ; au 11.1.5, une seule candidate a pour
+   dérivée f. */
+function primitivesInteractives(w){
+  const nom = '{primitives-cartes}, {primitive-u-facteur}, {primitive-courbes} : les juges acceptent la correction de la page et elle seule';
+  const present = evaluer(w, "typeof pruAns==='function' && typeof prcGen==='function' && typeof prgCands==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas ces exercices des primitives'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[];
+    PRC_PAQUETS.forEach(function(P,t){ P.cartes.forEach(function(C,i){
+      const tx=C.ch.map(prmTxt); if(new Set(tx).size!==4) vus.push('paquet '+t+' carte '+i+' : propositions en double');
+      if(/\\bUP\\b/.test(prmTxt(C.der).replace(/UP/g,'u′'))) vus.push('dérivation mal écrite'); }); });
+    for(let n=0;n<60;n++) pruGen().forEach(function(q){
+      const A=pruAns(q);
+      if(A.xs.length<4) vus.push(A.fPlain+' : '+A.xs.length+' point(s) de calcul');
+      if(!priJuger(A,A.FTex).ok) vus.push(A.fPlain+' : la primitive '+A.FTex+' refusée');
+      if(priJuger(A,'2\\\\left('+A.FTex+'\\\\right)').ok) vus.push(A.fPlain+' : 2F acceptée');
+      if(pruVaut(A.duTex,A.du,A.xs)!==true) vus.push(A.fPlain+' : u′ = '+A.duTex+' refusée');
+      if(pruVaut(A.kTex,function(){ return A.k; },[0.5])!==true) vus.push(A.fPlain+' : k = '+A.kTex+' refusé');
+      if(pruVaut(String(A.k+1),function(){ return A.k; },[0.5])===true) vus.push(A.fPlain+' : un k faux accepté');
+      const E={col:{}}; A.pieces.forEach(function(p,i){ if(p[1]!=='n') E.col[i]=p[1]; });
+      if(!pruColoriageJuste(A,E)) vus.push(A.fPlain+' : le bon coloriage refusé');
+      const E2={col:Object.assign({},E.col)}; E2.col[0]='u';
+      if(pruColoriageJuste(A,E2)) vus.push(A.fPlain+' : u′ colorié en u accepté');
+    });
+    for(let n=0;n<60;n++) prgGen().forEach(function(q){
+      const C=prgCands(q), bons=C.filter(function(c){ return [-3.1,-1.2,0.4,2.7].every(function(x){ return Math.abs(c.d(x)-prgPoly(q.c,x))<1e-9; }); });
+      if(bons.length!==1 || !bons[0].bon) vus.push('courbes '+q.c.join(',')+' : '+bons.length+' candidate(s) de dérivée f');
+    });
+    const A=pruAns({fo:1,u:'x2',c:3,m:1});
+    const J=priJuger(A,'e^{x^2+3}'); if(!(J.facteur!=null && Math.abs(J.facteur-2)<1e-3)) vus.push('l\\'oubli de k = 1/2 n\\'est pas vu');
+    if(pruVaut('\\\\frac{2}{4}=\\\\frac{1}{2}',function(){ return 0.5; },[0.5])!==true) vus.push('« 2/4 = 1/2 » refusé');
+    return vus.slice(0,6).join(' ; ');
   })()`, v => v === '');
 }
 
@@ -4891,6 +4938,7 @@ function exercices(suite){
     lnExposantImbrique(w);
     lnResoudreEquivalentes(w);
     primitivesJuge(w);
+    primitivesInteractives(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);

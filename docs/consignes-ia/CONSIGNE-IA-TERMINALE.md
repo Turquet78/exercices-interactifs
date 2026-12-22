@@ -1883,7 +1883,9 @@ S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées 
 
 • F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
 
-• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+• Quand c’est de la forme f(ax + b) : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+
+• Avec un coefficient, c f(ax + b) : une primitive est (c F(ax + b))/a — le c reste devant.
 
 • Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
 
@@ -1892,3 +1894,42 @@ S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées 
 • Exemples : f(x) = 2e³ˣ⁺⁵ → F(x) = 2e³ˣ⁺⁵/3 ; f(x) = 2x/(x² + 1) → F(x) = ln(x² + 1).
 
 S’entraîner sur le site : 11.1.2 « Primitives : choisir la formule dans le tableau ».
+
+
+#### Les cartes des primitives
+
+• F est une primitive de f si F ′(x) = f(x) : pour VÉRIFIER une primitive, on la dérive et on doit retrouver f.
+
+• Les primitives usuelles : eˣ → eˣ ; 1/x → ln x ; x → x²/2 ; 1/x² → −1/x ; 1/√x → 2√x.
+
+• De la forme u′ × … : u′eᵘ → eᵘ ; u′/u → ln u ; u′u → u²/2 ; u′/u² → −1/u ; u′/√u → 2√u.
+
+• Pourquoi : en dérivant une fonction composée, le facteur u′ apparaît — (eᵘ)′ = u′eᵘ. Le signe de −1/u et le 2 de 2√u sont là pour compenser ceux que la dérivation fait apparaître.
+
+S’entraîner sur le site : 11.1.3 « Primitives : les cartes qui se retournent ».
+
+
+#### Primitives : reconnaître u et u′, le facteur qui manque
+
+• Repérer u : c’est TOUT ce qui est en exposant de e, au dénominateur, dans la parenthèse, sous le carré ou sous la racine — la constante comprise. Le facteur qui reste devant doit ressembler à u′.
+
+• Le facteur qui manque : si f(x) = x e^(x² + 3), alors u(x) = x² + 3, u′(x) = 2x, et f(x) = 1/2 × 2x e^(x² + 3) : k = 1/2.
+
+• La primitive : une primitive de k × u′eᵘ est k eᵘ — ici F(x) = 1/2e^(x² + 3). Même règle pour u′/u, u′u, u′/u², u′/√u.
+
+• Vérifier : on dérive F, on doit retrouver f.
+
+S’entraîner sur le site : 11.1.4 « Primitives : colorier u et u′, puis le facteur qui manque ».
+
+
+#### Primitives : les courbes de f et de F
+
+• F est une primitive de f si F ′ = f : en chaque point, la pente de la tangente à la courbe de F vaut f(x).
+
+• Là où f(x) > 0, F est croissante ; là où f(x) < 0, F est décroissante ; là où f s’annule en changeant de signe, F a un extremum (tangente horizontale).
+
+• Deux primitives de f diffèrent d’une constante : leurs courbes se déduisent l’une de l’autre par une translation verticale.
+
+• Attention : la courbe de f′ n’est pas celle d’une primitive — dériver et primitiver vont en sens contraires.
+
+S’entraîner sur le site : 11.1.5 « Primitives : les courbes de f et de F ».
