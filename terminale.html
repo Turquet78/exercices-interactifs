@@ -43597,6 +43597,62 @@ function dvcTab(lignes){
     return '<tr'+(i===0?' class="dvc-tab-x"':'')+'><th>'+l[0]+'</th>'+l.slice(1).map(function(c){ return '<td>'+(c==null?'':c)+'</td>'; }).join('')+'</tr>';
   }).join('')+'</table></div>';
 }
+/* LE TABLEAU DE SIGNES ET DE VARIATIONS DU {etude-exponentielle}, question c
+   (demande de Turquet, décembre 2026 : « dans le 10.2, faire un tableau de
+   signe et de variation pour le 4 a, comme dans l'exercice 4.4.2 question c ») :
+   la même table (lv-vartbl2, mêmes largeurs EF_WN/EF_WS/EF_H), une ligne de
+   signe par facteur de f′(x), puis celle de f′(x), et la ligne des variations
+   où chaque flèche se CHOISIT dans une liste posée au milieu de son
+   intervalle, puis se DESSINE (dvcFlechesTout, comme efArrowChange) — mais
+   ses cases sont celles du devoir de vacances (B.s), jugées et corrigées par
+   lui : les ids ef-* restent à l'écran du 4.4.2.
+   o : x (les valeurs de x en HTML, bornes comprises : les racines entre
+   elles), lignes [{lab, s:[signes attendus '+' | '-'], zero:[true|false entre
+   deux intervalles]}], fleches ['up' | 'down'], var (le nom de la fonction). */
+function dvcVarTab(B, o){
+  const nN=o.x.length, nS=nN-1, innerW=nN*EF_WN+nS*EF_WS;
+  const scx=function(i){ return i*(EF_WN+EF_WS)+EF_WN+EF_WS/2; };
+  let xr='<td class="vlab" style="width:176px"><i>x</i></td>';
+  o.x.forEach(function(v, j){ if(j) xr+='<td class="vax" style="width:'+EF_WS+'px"></td>'; xr+='<td class="vnx" style="width:'+EF_WN+'px">'+v+'</td>'; });
+  let rows='<tr class="vt-xr">'+xr+'</tr>';
+  o.lignes.forEach(function(L){
+    let r='<td class="vlab">'+L.lab+'</td><td></td>';
+    for(let i=0;i<nS;i++){
+      r+='<td>'+B.s(DVC_SG, L.s[i], 'signe', {cls:'tvi-sel dvc-sel'})+'</td>';
+      if(i<nS-1) r+='<td class="ef-node">'+((L.zero||[])[i]?'<b>0</b>':'')+'</td>';
+    }
+    rows+='<tr class="vt-xr">'+r+'<td></td></tr>';
+  });
+  /* o.conv : la dernière ligne dit la CONVEXITÉ (une liste par intervalle) au lieu des flèches */
+  if(o.conv){
+    let r='<td class="vlab">Convexité de '+(o.var||'<i>f</i>')+'</td><td></td>';
+    o.conv.forEach(function(g, i){ r+='<td style="padding:7px 0">'+B.s([['vex','convexe'],['cave','concave']], g, 'convexe ou concave', {cls:'tvi-sel dvc-sel', attr:'style="width:'+(EF_WS-4)+'px;max-width:none;font-size:.86rem;padding-left:4px;padding-right:2px"'})+'</td>'; if(i<nS-1) r+='<td class="ef-node"></td>'; });
+    rows+='<tr class="vt-xr">'+r+'<td></td></tr>';
+    return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
+  }
+  const inner='<svg class="vt-overlay dvc-vov" viewBox="0 0 '+innerW+' '+EF_H+'" preserveAspectRatio="none"></svg>'
+    +o.fleches.map(function(d, i){ return B.s(DVC_FL, d, 'sens de variation', {cls:'vt-sel2 dvc-vfl', vide:'—', attr:'style="left:'+scx(i)+'px;top:'+(EF_H/2)+'px" onchange="dvcFlechesTout()"'}); }).join('');
+  rows+='<tr class="vt-fr"><td class="vlab">Variation de '+(o.var||'<i>f</i>')+'</td><td class="vfcell" colspan="'+(2*nN-1)+'" style="height:'+EF_H+'px">'+inner+'</td></tr>';
+  return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
+}
+/* les flèches de chaque tableau de variations du devoir, dessinées d'après leurs listes (efArrowChange) */
+function dvcFlechesTout(){
+  document.querySelectorAll('#scr-dvc .dvc-vtab').forEach(function(t){
+    const ov=t.querySelector('.dvc-vov'); if(!ov) return;
+    const dirs=Array.prototype.map.call(t.querySelectorAll('select.dvc-vfl'), function(s){ return s.value||''; });
+    const nA=dirs.length, ncx=function(j){ return j*(EF_WN+EF_WS)+EF_WN/2; };
+    let g='';
+    for(let i=0;i<nA;i++){ if(!dirs[i]) continue;
+      g+=svArrowSVG(ncx(i), dirs[i]==='up'?EF_B:EF_T, ncx(i+1), dirs[i]==='up'?EF_T:EF_B); }
+    for(let j=0;j<=nA;j++){
+      const right=dirs[j]||'', left=(j>0?dirs[j-1]:'')||'';
+      let y=(EF_T+EF_B)/2;
+      if(right==='up') y=EF_B; else if(right==='down') y=EF_T; else if(left==='up') y=EF_T; else if(left==='down') y=EF_B;
+      g+='<circle class="vt-node" cx="'+ncx(j)+'" cy="'+y+'" r="4.5"/>';
+    }
+    ov.innerHTML=g;
+  });
+}
 /* l'arbre pondéré à deux niveaux : deux branches, puis deux sous chacune */
 function dvcArbre(n1, n2){
   const W=560, H=250, y1=[62,188], y2=[24,100,150,226], x0=14, x1=250, x2=520;
@@ -43648,9 +43704,10 @@ function dvcB(){
     const c=nouv({t:'r', goods:goods});
     return '<span class="svr-uw"><i>u</i><span class="svr-sub"><input class="sa2-in sa2-mot" id="'+c.id+'" type="text" autocomplete="off" aria-label="'+esc(lab||'le rang')+'" oninput="sa2Ajuster(this)">'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
   };
-  B.s=function(opts, good, lab){
+  /* x (facultatif) : cls (les classes de la liste), attr (ses attributs en plus), vide (le texte de l'option vide) */
+  B.s=function(opts, good, lab, x){ x=x||{};
     const c=nouv({t:'s', good:good, opts:opts});
-    return '<select class="tvi-sel svr-sel dvc-sel" id="'+c.id+'" aria-label="'+esc(lab||'à choisir')+'"><option value="">…</option>'
+    return '<select class="'+(x.cls||'tvi-sel svr-sel dvc-sel')+'" id="'+c.id+'" aria-label="'+esc(lab||'à choisir')+'"'+(x.attr?' '+x.attr:'')+'><option value="">'+(x.vide||'…')+'</option>'
       +opts.map(function(o){ return '<option value="'+esc(o[0])+'">'+o[1]+'</option>'; }).join('')+'</select>';
   };
   return B;
@@ -43987,9 +44044,15 @@ function dvc2(B, P){
         tex:{u:a+'e^{x}', v:'e^{x}+1', du:a+'e^{x}', dv:'e^{x}'}, den:{fn:function(e){ return Math.pow(ex1(e)+1,2); }, cor:'\\left(e^{x}+1\\right)^{2}'},
         apres:[F(B.f(function(e){ return a*ex1(e); }, 'x', a+'e^{x}', {lab:'le numérateur réduit'}), '('+ex+' + 1)<sup>2</sup>')+dvcNote('développer et réduire le numérateur')]})
       +dvcLadder([R(T(F(fx, ex+' + 1')+' = '+F(a+ex, ex+' + 1')+' × '+F('1', ex+' + 1')+' ='), B.f(function(e){ return a*ex1(e)/Math.pow(ex1(e)+1,2); }, 'x', '\\frac{'+a+'e^{x}}{\\left(e^{x}+1\\right)^{2}}', {w:true}), T('= '+fp+'('+x+').'))])});
+  /* le tableau de signes et de variations du 4.4.2, question c (décembre 2026) */
   Q.push({num:'4) a.', c:'Montrer que la fonction <i>f</i> est croissante sur ℝ.',
-    h:dvcLadder([R(T('Pour tout réel '+x+' : '+a+ex), B.s(DVC_POS,'gt'), T('et ('+ex+' + 1)<sup>2</sup>'), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+')'), B.s(DVC_POS,'gt'), T('.')),
-      R(T('La fonction <i>f</i> est donc'), B.s([['scro','strictement croissante'],['sdec','strictement décroissante'],['cst','constante']],'scro'), T('sur ℝ.'))])});
+    h:dvcLadder([R(T('Pour tout réel '+x+' : '+a+ex), B.s(DVC_POS,'gt'), T('et ('+ex+' + 1)<sup>2</sup>'), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+')'), B.s(DVC_POS,'gt'), T('.'))])
+      +'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
+      +dvcVarTab(B, {x:['−∞','+∞'], fleches:['up'], lignes:[
+        {lab:'Signe de '+a+ex, s:['+']},
+        {lab:'Signe de ('+ex+' + 1)<sup>2</sup>', s:['+']},
+        {lab:'Signe de '+fp+'('+x+')', s:['+']}]})
+      +dvcLadder([R(T('La fonction <i>f</i> est donc'), B.s([['scro','strictement croissante'],['sdec','strictement décroissante'],['cst','constante']],'scro'), T('sur ℝ.'))])});
   Q.push({num:'b.', c:'Démontrer que l’équation '+fx+' = '+kN+' admet une unique solution sur ℝ.',
     h:dvcLadder([
       R(T('<i>f</i> est'), B.s([['cont','continue'],['disc','discontinue']],'cont'), T('et'), B.s([['scro','strictement croissante'],['sdec','strictement décroissante']],'scro'), T('sur ℝ ;')),
@@ -44001,8 +44064,13 @@ function dvc2(B, P){
   Q.push({num:'5) a.', c:'Résoudre l’équation '+fx+' = '+hH+' dans ℝ.',
     h:dvcRes([
       ['', F(a+ex, ex+' + 1'), '=', hH],
-      ['⟺', a+ex, '=', B.f(function(e){ return a/2*(ex1(e)+1); }, 'x', dvcRTex(h)+'\\left(e^{x}+1\\right)', {w:true}), 'multiplier par '+ex+' + 1 &gt; 0'],
-      ['⟺', ex, '=', B.n(1), 'regrouper les '+ex+', puis diviser'],
+      /* le produit en croix ÉCRIT, puis développé et regroupé en cases (demande
+         de Turquet, décembre 2026) — les « = » l'un sous l'autre (dvcRes) */
+      ['⟺', a+ex+' × '+h.d, '=', h.n+' × ('+ex+' + 1)', 'avec le produit en croix'],
+      ['⟺', B.f(function(e){ return h.d*a*ex1(e); }, 'x', (h.d*a)+'e^{x}', {lab:'le membre de gauche développé'}), '=',
+        B.f(function(e){ return h.n*(ex1(e)+1); }, 'x', h.n+'e^{x}+'+h.n, {w:true, lab:'le membre de droite développé'}), 'en développant'],
+      ['⟺', B.n(h.d*a-h.n, {lab:'le coefficient de e puissance x'})+dvcT(ex), '=', B.n(h.n, {lab:'le membre de droite'}), 'regrouper les '+ex],
+      ['⟺', ex, '=', B.n(1), 'diviser'],
       ['⟺', x, '=', B.n(0), 'e<sup>0</sup> = 1 (ou appliquer ln)']])});
   Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; '+hN+') a pour coefficient directeur '+dvcRH(s4)+'.',
     h:dvcLadder([
@@ -44019,8 +44087,13 @@ function dvc2(B, P){
   Q.push({num:'b.', c:'En déduire la convexité de la fonction <i>f</i>.',
     h:dvcLadder([R(T(a+ex+' &gt; 0 et ('+ex+' + 1)<sup>3</sup> &gt; 0 : '+fpp+'('+x+') a le signe de 1 − '+ex+'.')),
       R(T('1 − '+ex+' ⩾ 0 ⟺ '+ex+' ⩽ 1 ⟺ '+x+' ⩽'), B.n(0))])
-      +dvcTab([[x, '−∞', '', '0', '', '+∞'], [fpp+'('+x+')', '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-        ['<i>f</i>', '', B.s([['vex','convexe'],['cave','concave']],'vex'), '', B.s([['vex','convexe'],['cave','concave']],'cave'), '']])});
+      /* le tableau de signes COMPLET de f″, un facteur par ligne, présenté comme celui de f′ au 4 a (décembre 2026) */
+      +'<p class="tvi-instr">Complète le tableau de signes de '+fpp+'('+x+') et la convexité de <i>f</i>&nbsp;:</p>'
+      +dvcVarTab(B, {x:['−∞', B.n(0, {lab:'la valeur où f seconde s’annule'}), '+∞'], conv:['vex','cave'], lignes:[
+        {lab:'Signe de '+a+ex, s:['+','+'], zero:[false]},
+        {lab:'Signe de 1 − '+ex, s:['+','-'], zero:[true]},
+        {lab:'Signe de ('+ex+' + 1)<sup>3</sup>', s:['+','+'], zero:[false]},
+        {lab:'Signe de '+fpp+'('+x+')', s:['+','-'], zero:[true]}]})});
   Q.push({num:'c.', c:'Justifier alors que le point I est un point d’inflexion de la courbe de <i>f</i>.',
     h:dvcLadder([R(T(fpp+' s’annule en'), B.n(0), B.s([['chg','en changeant de signe'],['nchg','sans changer de signe']],'chg'),
       T(', donc le point I(0 ; '+hN+') est un point'), B.s([['infl','d’inflexion'],['max','maximum'],['min','minimum']],'infl'), T('de la courbe C.'))])});
@@ -44402,7 +44475,7 @@ function renderDVC(){
   if(window.mlDexp) window.mlDexp.upgrade($('dvcCorps'));
   dvcAjusterTout(); setTimeout(dvcAjusterTout, 0);
 }
-function dvcAjusterTout(){ document.querySelectorAll('#scr-dvc .sa2-in').forEach(sa2Ajuster); }
+function dvcAjusterTout(){ document.querySelectorAll('#scr-dvc .sa2-in').forEach(sa2Ajuster); dvcFlechesTout(); }   /* et les flèches des tableaux de variations suivent leurs listes */
 function dvcJugerTout(live){
   const A=dvcA(test.kind), J=dvcVerdicts(A, live);
   let allOk=true, anyFilled=false;
@@ -44452,6 +44525,7 @@ function checkDVC(live){
       if(c.t==='r'){ corrCase(c.id, c.goods[0], ok); sa2Ajuster(el); return; }
       const tex=dvcCorTex(c); apcCorrCase(c.id, tex, dvcClair(tex), ok); el.readOnly=true;
     });
+    dvcFlechesTout();   /* une flèche corrigée se dessine */
   }
   test.answers.push(Object.assign({}, ptsExo()||{}, {
     q:dvcPlain(test.kind), answer:dvcReponseTxt(test.kind), given:J.allOk?'✓':'incomplet', correct:J.allOk, type:test.kind}));

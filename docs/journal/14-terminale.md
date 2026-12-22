@@ -3810,3 +3810,36 @@ Essayé : pour CHAQUE jeu de données de chaque famille (et pour 40 tirages du
 10.5), la copie écrite avec les corrections de la page est parfaite, sans
 « NaN » ni « undefined » à l'écran. Une séance d'avant ce tirage (sa question ne
 range que son kind) reprend sur les données du document (`DVC_DOC`).
+
+### Puis le 10.2 a gagné les tableaux du 4.4.2 et le produit en croix écrit (v677 — les v674 à v676 étaient prises par les PR ouvertes avant)
+
+Trois demandes de Turquet (décembre 2026), sur le 10.2 :
+
+* « Pour le 4 a, faire un tableau de signe et de variation comme dans
+  l'exercice 4.4.2 question c. » `dvcVarTab(B, o)` dessine LA MÊME table que
+  `efTableHTML` (`lv-vartbl2`, largeurs `EF_WN`/`EF_WS`/`EF_H`) : une ligne de
+  signe par facteur de f′(x) — a eˣ, (eˣ + 1)² —, puis f′(x), puis la ligne
+  des variations, où la flèche se choisit dans une liste au milieu de son
+  intervalle et se DESSINE (`dvcFlechesTout`, la géométrie d'`efArrowChange`).
+  Ses cases sont celles du devoir (`B.s`), jugées, corrigées et reprises par
+  lui : les ids `ef-*` restent à l'écran du 4.4.2, et `efArrowChange` n'est pas
+  touché. La flèche suit sa liste au rendu, à la reprise (`dvcAjusterTout`), au
+  changement et après la correction. `B.s` prend un quatrième argument
+  (classes, attributs, texte de l'option vide).
+* « Dans la 5 a, écrire le produit en croix … × … = … × … sans cases, “avec le
+  produit en croix” ; puis … = … en cases, “en développant” ; puis … eˣ = … en
+  cases ; puis continuer ; les = alignés. » La grille `dvcRes` garde les « = »
+  en colonne ; le produit en croix s'écrit sur la fraction réduite a/2 = n/d
+  (a eˣ × d = n × (eˣ + 1)), les deux membres développés sont des cases
+  d'expression (toute écriture équivalente), puis le coefficient de eˣ et le
+  second membre (n eˣ = n), eˣ = 1, x = 0.
+* « Pour le 6 b, un tableau de signe complet pour f″, tous ses facteurs un
+  par ligne, présenté comme celui de f′. » `dvcVarTab` avec `conv` : la
+  dernière ligne dit la convexité (convexe / concave, une liste par
+  intervalle) au lieu des flèches ; la racine 0 est une case de la ligne des x,
+  comme au 4.4.2 ; lignes a eˣ, 1 − eˣ (0 en 0), (eˣ + 1)³, f″(x) (0 en 0).
+
+Exécuté dans Chromium : les trois questions, une copie fausse (le signe rougit,
+la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
+des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
+champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
