@@ -3843,3 +3843,35 @@ Exécuté dans Chromium : les trois questions, une copie fausse (le signe rougit
 la correction verte, la flèche juste bleue et dessinée) ; bancs de la pause et
 des notes verts sur le 10.2. Le banc du signe restreint au 10.2 dit « hors
 champ » sur `main` comme sur la branche — la porte ne s'y applique pas.
+
+### Puis le 10.3 a gagné le tableau du 4.4.2, sans parité, sans limites, sans valeurs (v680)
+
+Demande de Turquet (décembre 2026) : « dans le 10.3, 1) b), faire un tableau de
+signe et de variation comme dans l'exercice 4.4.2 ; on mettra les facteurs de
+f′(x) dans ce tableau ; supprimer le passage avec la fonction impaire et ne pas
+conjecturer les limites, donc ne pas les placer dans le tableau, comme la valeur
+des extremums. »
+
+* 1) a. dérive sur ℝ (et non plus sur [0 ; +∞[) : sans la parité, c'est le seul
+  moyen d'avoir les variations partout ;
+* 1) b. : e^(…) > 0, puis 1 − x²/m² = 0 ⟺ x² = m² ⟺ x = −m ou x = m (`dvcRes`,
+  les deux solutions dans l'ordre qu'on veut), puis `dvcVarTab` comme au 10.2 :
+  −m et m en cases, une ligne de signe par facteur, celle de f′(x), les flèches ;
+* l'ancienne question 2) (parité, limites, f(m) et f(−m), tableau complet) est
+  retirée ; la 3) sur la suite devient la 2). Rappel, question d'aide et
+  description ne parlent plus de parité ni de croissances comparées.
+
+LE BROUILLON D'AVANT : les cases sont numérotées dans l'ordre (dvc-0, dvc-1…).
+Retirer 21 cases et en mettre 18 aurait décalé toutes celles de la suite : une
+séance mise en pause avant la v680 aurait repris ses saisies dans les mauvaises
+cases. Les cases de la 1) b. partent donc de 100 et `B.k` reprend à k0 + 21. Un
+premier essai les faisait partir de 60 : la suite va jusqu'à 69, dix
+identifiants étaient en double, et la copie juste rougissait (14 cases).
+
+LES FLÈCHES FAUSSES : avec trois flèches, leurs corrections vertes s'empilaient
+au milieu du tableau (le 10.2 n'en avait qu'une, rien ne se voyait). `checkDVC`
+cale chacune à côté de sa liste, comme le 4.4.2.
+
+Exécuté dans Chromium : m = 2, 3 et 4, copie juste parfaite (67 cases, 67
+identifiants distincts), copie fausse corrigée ; bancs de la pause et des notes
+verts sur le 10.3.

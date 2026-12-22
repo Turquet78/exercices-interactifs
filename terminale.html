@@ -6250,7 +6250,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=677;
+const APP_VERSION=680;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6530,7 +6530,7 @@ const TESTS={
   'suite-bac-evolution': { name:'Suites \u2014 un exercice de bac', icon:'\ud83c\udf93', desc:'Le modèle d\u2019un sujet de bac blanc, sur d\u2019autres situations\u00a0: une quantité perd un pourcentage et en gagne une part fixe à chaque étape. Justifier uₙ₊₁ = q uₙ + r, calculer et interpréter u₁ et u₂, construire les termes en escalier et conjecturer\u00a0; démontrer l\u2019encadrement par récurrence, la convergence et la limite\u00a0; la suite auxiliaire géométrique, la formule explicite, puis le seuil avec un programme Python à compléter. Chaque question reprend l\u2019exercice qui la traite déjà.', start:()=>startSBE() },
   'vacances-suite': { name:'Devoir de vacances \u2014 exercice 1 : une suite et sa somme', icon:'\ud83c\udfd6\ufe0f', desc:'u\u2099\u208a\u2081 = q u\u2099 + (1 \u2212 q)n + 1, de nouvelles données à chaque séance\u00a0: les premiers termes et la conjecture, la récurrence u\u2099 \u2264 n + K pas à pas, u\u2099\u208a\u2081 \u2212 u\u2099 et le sens de variation, la suite auxiliaire v\u2099 = u\u2099 \u2212 n géométrique, la limite, puis les formules de Première et la somme S\u2099. Chaque question en étapes à cases, comme au {suite-bac-evolution}.', start:()=>startDVC('dv1') },
   'vacances-exp-croissante': { name:'Devoir de vacances \u2014 exercice 2 : f(x) = ae\u02e3/(e\u02e3 + 1)', icon:'\ud83c\udfd6\ufe0f', desc:'Les limites et les asymptotes conjecturées sur la courbe, la dérivée d\u2019un quotient par u, u\u2032, v, v\u2032, la croissance, le TVI pour f(x) = 1,9, l\u2019équation f(x) = 1 et la tangente en I, la dérivée seconde, la convexité et le point d\u2019inflexion. Chaque question en étapes à cases, comme au {etude-fonction-bac}.', start:()=>startDVC('dv2') },
-  'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/(2m\u00b2)) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit et son signe, la parité, les limites et le tableau de variations complet sur \u211d, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
+  'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/(2m\u00b2)) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit, le tableau de signes et de variations sur \u211d, un facteur de f\u2032(x) par ligne, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
   'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv4') },
   'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
   'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, son signe et le tableau de variations, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
@@ -33967,10 +33967,10 @@ const RAP_DV2=`<b>Étude d’une fonction avec l’exponentielle</b><br>
 • <b>TVI</b> : <i>f</i> continue et strictement monotone sur un intervalle, <i>k</i> compris entre les limites (ou valeurs) aux bornes : l’équation <i>f</i>(<i>x</i>) = <i>k</i> a une unique solution.<br>
 • <b>Tangente</b> : son coefficient directeur au point d’abscisse <i>a</i> est <i>f</i>′(<i>a</i>).<br>
 • <b>Convexité</b> : <i>f</i>″ ≥ 0 : convexe ; <i>f</i>″ ≤ 0 : concave ; <i>f</i>″ s’annule en changeant de signe : point d’inflexion.`;
-const RAP_DV3=`<b>Dérivée d’un produit, parité et suite définie par une fonction</b><br>
+const RAP_DV3=`<b>Dérivée d’un produit, tableau de signes et suite définie par une fonction</b><br>
 • <b>Dérivées</b> : (<i>uv</i>)′ = <i>u</i>′<i>v</i> + <i>uv</i>′ ; (e<sup><i>u</i></sup>)′ = <i>u</i>′e<sup><i>u</i></sup>, donc (e<sup>−<i>x</i>²/8</sup>)′ = −\\(\\frac{x}{4}\\)e<sup>−<i>x</i>²/8</sup>.<br>
-• <b>Fonction impaire</b> : <i>f</i>(−<i>x</i>) = −<i>f</i>(<i>x</i>) ; sa courbe est symétrique par rapport à l’origine, ses variations se lisent par symétrie.<br>
-• <b>Croissances comparées</b> : <i>x</i> e<sup>−<i>x</i>²/(2<i>m</i>²)</sup> tend vers 0 en +∞.<br>
+• <b>Tableau de signes</b> : une ligne par facteur de <i>f</i>′(<i>x</i>), puis la règle des signes ; une exponentielle est toujours strictement positive ; <i>k</i> − <i>x</i><sup>2</sup> (<i>k</i> &gt; 0) s’annule en −√<i>k</i> et en √<i>k</i>, et n’est positif qu’entre ces deux valeurs.<br>
+• <b>Variations</b> : là où <i>f</i>′ est positive, <i>f</i> est croissante ; là où <i>f</i>′ est négative, <i>f</i> est décroissante.<br>
 • <b>Suite <i>u</i><sub><i>n</i>+1</sub> = <i>f</i>(<i>u</i><sub><i>n</i></sub>)</b> : si <i>f</i> est croissante sur un intervalle, elle conserve l’ordre : 0 ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>u</i><sub><i>n</i></sub> ⩽ <i>m</i> donne <i>f</i>(0) ⩽ <i>u</i><sub><i>n</i>+2</sub> ⩽ <i>u</i><sub><i>n</i>+1</sub> ⩽ <i>f</i>(<i>m</i>).<br>
 • <b>Limite</b> : une suite décroissante et minorée converge ; si <i>f</i> est continue, sa limite ℓ vérifie <i>f</i>(ℓ) = ℓ.`;
 const RAP_DV4=`<b>Arbre pondéré, loi binomiale et espérance</b><br>
@@ -44244,28 +44244,36 @@ function dvc3(B, P){
       extra:function(mx,my){ return '<text class="dvc-nomc" x="'+(mx(2.2*m)+4)+'" y="'+(my(fy(2.2*m))-10)+'">C<tspan font-size="11" dy="4">f</tspan></text>'; }});
   const Q=[];
   Q.push({p:'Étude de <i>f</i>'});
-  Q.push({num:'1) a.', c:'On se place sur [0 ; +∞[ et on note '+fp+' la fonction dérivée de <i>f</i>. Pour tout '+x+' ∈ [0 ; +∞[, calculer '+fp+'('+x+').',
+  Q.push({num:'1) a.', c:'On note '+fp+' la fonction dérivée de <i>f</i>. Pour tout réel '+x+', calculer '+fp+'('+x+').',
     h:dvcDerivee(B, {vars:'x', x:x, nom:'<i>f</i>', U:function(e){ return e.x; }, V:g, DU:function(){ return 1; }, DV:function(e){ return -e.x/m2*g(e); },
         tex:{u:'x', v:egT, du:'1', dv:'-\\frac{x}{'+m2+'}'+egT},
         apres:[dvcPc('(')+B.f(function(e){ return 1-e.x*e.x/m2; }, 'x', '1-\\frac{x^{2}}{'+m2+'}', {lab:'le facteur devant l’exponentielle'})+dvcPc(')')+dvcT(eg)+dvcNote('factoriser par '+eg)]}),
     aide:'La dérivée de e<sup><i>u</i></sup> est <i>u</i>′e<sup><i>u</i></sup> ; dans une case, l’exposant s’écrit avec « ^ » et une fraction avec « / ».'});
-  Q.push({num:'b.', c:'Déterminer le signe de '+fp+'('+x+') sur [0 ; +∞[.',
-    h:dvcLadder([R(T(eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de 1 − '+F(x+'<sup>2</sup>', m2)+'.')),
-      R(T('Sur [0 ; +∞[ : 1 − '+F(x+'<sup>2</sup>', m2)+' ⩾ 0 ⟺ '+x+'<sup>2</sup> ⩽ '+m2+' ⟺ '+x+' ⩽'), B.n(m)),
-      R(T(fp+'('+x+')'), B.s(DVC_POSL,'ge'), T('sur [0 ; '+m+'] et '+fp+'('+x+')'), B.s(DVC_POSL,'le'), T('sur ['+m+' ; +∞[.'))])});
-  const Lp=dvcLim(x+'→+∞'), Lm=dvcLim(x+'→−∞');
-  Q.push({num:'2)', c:'Construire le tableau de variations complet de <i>f</i> sur ℝ.',
-    h:dvcLadder([
-      R(T('Pour tout réel '+x+', <i>f</i>(−'+x+') ='), B.f(function(e){ return -e.x*g(e); }, 'x', '-x'+egT, {w:true, lab:'f(−x)'}), T('= −'+fx+' : <i>f</i> est'), B.s([['imp','impaire'],['pai','paire'],['ni','ni paire ni impaire']],'imp'), T(' ;')),
-      R(T('sa courbe est symétrique par rapport à'), B.s([['O','l’origine O'],['oy','l’axe des ordonnées']],'O'), T('.')),
-      R(T('D’après la courbe, il semble que '+Lp+' '+fx+' ='), B.s(DVC_LIM,'0'), T('et que '+Lm+' '+fx+' ='), B.s(DVC_LIM,'0'), T('(conjectures).')),
-      R(T('<i>f</i>('+m+') ='), B.n(rac, {cor:racT, lab:'f(m), valeur exacte'}), T('et <i>f</i>(−'+m+') ='), B.n(-rac, {cor:'-'+racT, lab:'f(−m), valeur exacte'}), T('(valeurs exactes).'))])
-      +dvcTab([[x, '−∞', '', '−'+m, '', String(m), '', '+∞'],
-        [fp+'('+x+')', '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-        ['<i>f</i>', B.n(0, {lab:'la limite en −∞'}), B.s(DVC_FL,'down','sens'), B.n(-rac, {cor:'-'+racT, lab:'le minimum'}), B.s(DVC_FL,'up','sens'), B.n(rac, {cor:racT, lab:'le maximum'}), B.s(DVC_FL,'down','sens'), B.n(0, {lab:'la limite en +∞'})]]),
-    aide:'Exacte : '+racH+' s’écrit '+m+'e^(−1/2) — ou '+m+'/√e.'});
+  /* LE TABLEAU DE SIGNES ET DE VARIATIONS DU {etude-exponentielle}, question c
+     (demande de Turquet, décembre 2026) : une ligne par facteur de f′(x), sur ℝ.
+     Ni parité, ni limites, ni valeurs des extremums : l'ancienne question 2)
+     qui les demandait est retirée. Les cases de la question portent des numéros
+     à part (dvc-100…) et la suite garde les siens : un brouillon mis en pause
+     avant ce changement retrouve chaque saisie dans SA case (l'ancien passage
+     en comptait 21). */
+  const k0=B.k; B.k=100;
+  const f2='1 − '+F(x+'<sup>2</sup>', m2);
+  Q.push({num:'b.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ℝ.',
+    h:dvcLadder([R(T('Pour tout réel '+x+' : '+eg), B.s(DVC_POS,'gt'), T(', donc '+fp+'('+x+') a le signe de '+f2+'.')),
+      R(T('On cherche les valeurs où '+f2+' s’annule :'))])
+      +dvcRes([
+        ['', f2, '=', '0'],
+        ['⟺', x+'<sup>2</sup>', '=', B.n(m2, {lab:'la valeur de x au carré'})],
+        ['⟺', x, '=', B.n(-m, {set:'rac', lab:'une solution'})+'<span class="sa2-t" style="margin:0 8px">ou '+x+' =</span>'+B.n(m, {set:'rac', lab:'l’autre solution'})]])
+      +'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
+      +dvcVarTab(B, {x:['−∞', B.n(-m, {lab:'la plus petite valeur où f prime s’annule'}), B.n(m, {lab:'la plus grande valeur où f prime s’annule'}), '+∞'],
+        fleches:['down','up','down'], lignes:[
+        {lab:'Signe de '+f2, s:['-','+','-'], zero:[true,true]},
+        {lab:'Signe de '+eg, s:['+','+','+'], zero:[false,false]},
+        {lab:'Signe de '+fp+'('+x+')', s:['-','+','-'], zero:[true,true]}]})});
+  B.k=k0+21;
   Q.push({p:'Une suite définie par <i>f</i>'});
-  Q.push({num:'3)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = '+m+' et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
+  Q.push({num:'2)', c:'On définit la suite ('+u(n)+') par '+u(0)+' = '+m+' et, pour tout entier naturel '+n+', '+u(n1)+' = <i>f</i>('+u(n)+').<br><b>a.</b> Donner une valeur approchée à 10<sup>−2</sup> près de '+u(1)+'.',
     h:dvcLadder([R(T(u(1)+' = <i>f</i>('+u(0)+') = <i>f</i>('+m+') ='), B.n(rac, {tol:0.005, cor:racT+'\\approx'+dvcArr(rac,2), lab:'u1'}))])});
   /* LA RÉCURRENCE PRÉSENTÉE COMME AU {suite-variation-recurrence} : la grille où
      tous les « ⩽ » tombent les uns sous les autres — rangs en indice, valeurs
@@ -44656,6 +44664,13 @@ function checkDVC(live){
       if(c.t==='s'){ corrCase(c.id, dvcBonneOption(c), ok); return; }
       if(c.t==='r'){ corrCase(c.id, c.goods[0], ok); sa2Ajuster(el); return; }
       const tex=dvcCorTex(c); apcCorrCase(c.id, tex, dvcClair(tex), ok); el.readOnly=true;
+    });
+    /* le badge vert d'une flèche fausse se cale à côté de SA liste : dans le
+       flux de la cellule, ils s'empilent tous au milieu du tableau (le 4.4.2) */
+    document.querySelectorAll('#scr-dvc select.dvc-vfl').forEach(function(el){
+      const b=el.nextElementSibling;
+      if(b && b.classList.contains('mf-cor')){ b.style.position='absolute'; b.style.left='calc('+el.style.left+' + 28px)';
+        b.style.top=el.style.top; b.style.transform='translateY(-50%)'; b.style.zIndex=4; }
     });
     dvcFlechesTout();   /* une flèche corrigée se dessine */
   }
@@ -62787,7 +62802,7 @@ try{
 const QIA_SUGG={
   dv1:["Faire un rappel de cours pour cet exercice.","Comment calculer u₁ à partir de u₀ ?","Comment rédiger l’hérédité de la récurrence ?","Comment montrer que (vₙ) est géométrique ?","Quelle est la formule de 1 + q + … + qⁿ ?"],
   dv2:["Faire un rappel de cours pour cet exercice.","Comment conjecturer une limite sur la courbe ?","Comment dériver un quotient ?","Comment appliquer le théorème des valeurs intermédiaires ?","Comment trouver un point d’inflexion ?"],
-  dv3:["Faire un rappel de cours pour cet exercice.","Comment dériver une exponentielle e^(u(x)) ?","Qu’est-ce qu’une fonction impaire ?","Comment démontrer un encadrement par récurrence avec une fonction croissante ?","Comment trouver la limite ℓ de la suite ?"],
+  dv3:["Faire un rappel de cours pour cet exercice.","Comment dériver une exponentielle e^(u(x)) ?","Comment étudier le signe de f′(x) quand c’est un produit ?","Comment démontrer un encadrement par récurrence avec une fonction croissante ?","Comment trouver la limite ℓ de la suite ?"],
   dv4:["Faire un rappel de cours pour cet exercice.","Comment remplir l’arbre avec un tirage avec remise ?","Pourquoi X suit-elle une loi binomiale ?","Comment résoudre qⁿ ≤ 0,01 avec ln ?","Comment calculer l’espérance de Yₖ ?"],
   dv5:["Faire un rappel de cours pour cet exercice.","Comment calculer P(G) avec l’arbre ?","Comment calculer P_G(V) ?","Comment calculer P(X = k) à la calculatrice ?","Comment trouver le plus grand a tel que P(X ≤ a) ≤ 0,025 ?"],
   dv6:["Faire un rappel de cours pour cet exercice.","Comment résoudre ln x = −a ?","Comment faire le tableau de signes d’un produit ?","Comment dériver un produit avec ln x ?","Pourquoi poser X = ln x ?"],
