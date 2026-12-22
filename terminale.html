@@ -6272,7 +6272,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=698;
+const APP_VERSION=699;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -20712,6 +20712,11 @@ function renderEF(){
 function checkEF(live){
   if(test.locked && !live) return;
   const c=test.questions[test.idx], cases=efCases(c);
+  /* une copie VIDE est refusée AVANT tout verdict : peinte en rouge et
+     verrouillée, elle laissait l'élève devant « Complète au moins une case »
+     sans plus aucune case où écrire (4.4.1, décembre 2026) */
+  if(!live && !cases.some(x=>{ const el=$(x.id); return !!el && String(el.value||'').trim()!==''; })){
+    $('efFeedback').textContent='Compl\u00e8te au moins une case avant de v\u00e9rifier.'; $('efFeedback').className='mp-feedback'; return; }
   let allOk=true, anyFilled=false;
   cases.forEach(x=>{
     const el=$(x.id); if(!el) return;
@@ -21025,7 +21030,12 @@ function eqLiveMf(id){
 }
 function checkEQ(live){
   if(test.locked && !live) return;
-  const c=test.questions[test.idx], cases=eqCases(c), r=eqVerdicts(c);
+  const c=test.questions[test.idx], cases=eqCases(c);
+  /* une copie VIDE est refusée avant tout verdict — sinon rouge et verrouillée (voir checkEF) */
+  if(!live && !cases.some(x=>{ const el=$(x.id); if(!el) return false;
+      return (x.type==='mf'?dexpCellValue(x.id):String(el.value||'')).trim()!==''; })){
+    $('eqFeedback').textContent='Compl\u00e8te au moins une case avant de v\u00e9rifier.'; $('eqFeedback').className='mp-feedback'; return; }
+  const r=eqVerdicts(c);
   let allOk=true, anyFilled=false;
   /* la valeur interdite −d/c écrite en fraction : « 2/−2 » pour « −2/2 » est juste (racineFracOk) */
   const efn=$('eq-fn'), efd=$('eq-fd');
@@ -21286,6 +21296,10 @@ function rcLiveMf(id){
 function checkRC(live){
   if(test.locked && !live) return;
   const c=test.questions[test.idx], cases=rcCases(c);
+  /* une copie VIDE est refusée avant tout verdict — sinon rouge et verrouillée (voir checkEF) */
+  if(!live && !cases.some(x=>{ const el=$(x.id); if(!el) return false;
+      return String((x.type==='sel')?String(el.value||''):dexpCellValue(x.id)).trim()!==''; })){
+    $('rcFeedback').textContent='Compl\u00e8te au moins une case avant de v\u00e9rifier.'; $('rcFeedback').className='mp-feedback'; return; }
   let allOk=true, anyFilled=false;
   cases.forEach(x=>{
     const el=$(x.id); if(!el) return;
@@ -23385,7 +23399,7 @@ function checkTG(live){
     if(!((ok1||opt1)&&(ok2||opt2))) allOk=false;
   }
   if(live) return;
-  if(!anyFilled){ $('tgFeedback').textContent='Complète au moins une case avant de vérifier.'; $('tgFeedback').className='mp-feedback'; TG_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('tgFeedback').textContent='Complète au moins une case avant de vérifier.'; $('tgFeedback').className='mp-feedback'; TG_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('tgFeedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('tgFeedback').className='mp-feedback bad';
@@ -23610,7 +23624,7 @@ function checkTX(live){
     if(!(ok1&&ok2)) allOk=false;
   }
   if(live) return;
-  if(!anyFilled){ $('txFeedback').textContent='Complète au moins une case avant de vérifier.'; $('txFeedback').className='mp-feedback'; $('txForm').querySelectorAll('input').forEach(el=>el.classList.remove('ok','bad')); return; }
+  if(!anyFilled){ $('txFeedback').textContent='Complète au moins une case avant de vérifier.'; $('txFeedback').className='mp-feedback'; $('txForm').querySelectorAll('input,select').forEach(el=>{ el.classList.remove('ok','bad'); el.disabled=false; }); return; }
   if(!allOk && isSoutien()){
     $('txFeedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('txFeedback').className='mp-feedback bad';
@@ -23881,7 +23895,7 @@ async function checkEC(live){
   const rep=(ecF?String(ecF.lire()||''):'').trim();
   if(!r.anyFilled && rep.length<2){
     fb.textContent='Complète au moins une case avant de vérifier.'; fb.className='mp-feedback';
-    $('ecForm').querySelectorAll('input,select').forEach(el=>el.classList.remove('ok','bad'));
+    $('ecForm').querySelectorAll('input,select').forEach(el=>{ el.classList.remove('ok','bad'); el.disabled=false; });
     return;
   }
   if(rep.length<2){
@@ -33104,7 +33118,7 @@ function checkS1(live){
     el.classList.add(ok?'ok':'bad'); el.disabled=ok||!isSoutien();
   });
   if(live) return;
-  if(!anyFilled){ $('s1Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s1Feedback').className='mp-feedback'; S1_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('s1Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s1Feedback').className='mp-feedback'; S1_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('s1Feedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('s1Feedback').className='mp-feedback bad';
@@ -33296,7 +33310,7 @@ function checkS2(live){
     el.classList.add(ok?'ok':'bad'); el.disabled=ok||!isSoutien();
   });
   if(live) return;
-  if(!anyFilled){ $('s2Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s2Feedback').className='mp-feedback'; S2_IDS.forEach(id=>{const el=$(id); if(el) el.classList.remove('ok','bad');}); return; }
+  if(!anyFilled){ $('s2Feedback').textContent='Complète au moins une case avant de vérifier.'; $('s2Feedback').className='mp-feedback'; S2_IDS.forEach(id=>{const el=$(id); if(el){ el.classList.remove('ok','bad'); el.disabled=false; }}); return; }
   if(!allOk && isSoutien()){
     $('s2Feedback').textContent='Presque ! Corrige les cases en rouge et complète celles qui manquent, puis revérifie.';
     $('s2Feedback').className='mp-feedback bad';
@@ -37074,7 +37088,7 @@ function checkSA2(live){
   if(!anyFilled){
     $('sa2Feedback').textContent='Complète au moins une case avant de vérifier.';
     $('sa2Feedback').className='mp-feedback';
-    SA2_IDS.forEach(id=>{ const el=$(id); if(el) el.classList.remove('ok','bad','sol'); });
+    SA2_IDS.forEach(id=>{ const el=$(id); if(el){ el.classList.remove('ok','bad','sol'); if(el.tagName==='MATH-FIELD') el.readOnly=false; else el.disabled=false; } });
     return;
   }
   if(!allOk && isSoutien()){
