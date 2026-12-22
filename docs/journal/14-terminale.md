@@ -3886,6 +3886,14 @@ du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
 sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
 Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
 
+### Puis son tableau de signes du 1) b. (v696)
+
+« Faire le tableau de signe de la question 1 b comme celui du 3 c du même exercice »
+(Turquet, 22 décembre 2026). `dvcVarTab` sans `o.fleches` rend un tableau de signes
+seul : e⁻ᵃ et eᵇ en cases sur la ligne de x (la page les écrivait), une ligne pour
+a + ln x, une pour b − ln x, celle de f(x). Cases dvc-200…, `B.k = kb + 9` : un
+brouillon d'avant retrouve ses autres réponses, le tableau seul est à refaire.
+
 ### Puis le 10.7, « Variations »
 
 Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab` : une
@@ -3958,6 +3966,54 @@ nouvelle case rougit seul, la correction verte à côté.
 
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
+
+### Puis le 10.7, question 3), a résolu une inéquation avant son tableau (v697)
+
+Turquet : « dans la question 3 du 10.7 il faut résoudre une inéquation avant le
+tableau pour justifier le signe ; à retenir pour la création des prochains
+exercices ». L'équation −c ln x = 0 ne donnait que la racine. Elle devient
+−c ln x ⩾ 0 ⟺ ln x [⩽] [0] ⟺ x [⩽] [1] : le sens est une liste à chaque ligne
+(diviser par −c le retourne), la note dit l'opération sans dire que le sens
+change. Les deux nombres gardent leurs cases (dvc-100, dvc-101), les deux listes
+prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
+rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
+inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
+
+### Puis les questions se sont écrites plus grand et en gras (v698)
+
+Turquet : « dans tous les exercices, les questions avec une taille de police plus
+grande et en gras ». `dvcConstruire` pose `.dvc-qt` (1,35 rem, graisse 800) sur
+toute consigne NUMÉROTÉE des sept exercices ; une consigne sans numéro (les
+données des parties A et B du 10.5) n'est pas une question et reste en texte
+courant.
+
+### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v698)
+
+Turquet, le même jour : « pour justifier que c'est une loi binomiale, faire comme
+pour le 6.4.3 », un bouton TI « quand on doit utiliser la calculatrice », et « les
+résolutions comme le 6.4.3 quand c'est possible ».
+
+- **La loi** : les trois phrases à trous (`dvcLoiBin`), mots écrits par l'élève et
+  jugés par `lbiJugeMot` / `lbiJugeCompte` (fautes de frappe tolérées). Le
+  radical « victo » et non « victoire » : à quatre caractères près, « vaccinées » passait.
+- **« 🧮 Aide TI »** (`ti:'eq'|'le'|'ge'` sur la question, textes `LBI_TI`) : 10.4 A 2) b. ;
+  10.5 B 3), 4) et 5).
+- **Les calculs** : P(□ ∩ □) = □ × □ = □, P(□) = □ + □ = □, P_□(□) en fraction,
+  lettres en cases ; facteurs et lettres dans les deux ordres (`pr`) ; signe et borne
+  jugés ensemble (`evt`, palette ≤ = ≥) ; E avec une étape (`lbiJugeCalc`) ; le seuil
+  par les deux méthodes. Le 4) du 10.5 reste P(X > k) = P(X ⩾ □), sans complémentaire.
+- **Les brouillons en pause** : les cases ajoutées sont numérotées à partir de dvc-300
+  (`B.neuf`), les cases gardées conservent leur numéro, celles retirées sont sautées.
+- La partie B du 10.4 (loi du gain en fonction de k) et les arbres n'ont pas bougé.
+
+### Un numéro de case servait deux fois au 10.6 (v696, corrigé en v698)
+
+Le tableau du 1) b. (v696) numérotait ses cases à partir de dvc-200, là où `B.x`
+(v691) numérote les siennes : dvc-202 à dvc-206 existaient en double, le juge ne
+lisait que les premières et l'exercice ne pouvait plus être juste. Aucun banc ne
+l'a vu : une copie juste n'est pas écrite pour chaque exercice. Le tableau part de
+dvc-400. Les plages du devoir : 100 et 150 (cases déplacées), 200 (`B.x`), 300
+(`B.neuf`), 400 (ce tableau).
 
 ### Le 10.1 (devoir de vacances, exercice 1) : trois présentations devenues règles universelles (décembre 2026)
 

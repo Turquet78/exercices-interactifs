@@ -1242,6 +1242,11 @@
   .dl-vac-ex{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
   .dl-vac-ex:hover{border-color:var(--blue)}
   .dvc-q{margin:0 0 6px}
+  #scr-dvc .apf-cons.dvc-qt{font-size:1.35rem;font-weight:800;line-height:1.45;margin:22px 0 8px}   /* la question posée : plus grande et en gras (Turquet, décembre 2026) — une donnée sans numéro reste en texte courant */
+  .dvc-q>.lbi-defile{padding-top:10px}   /* un exposant à case monte au-dessus de sa ligne : le défilement le coupait */
+  #scr-dvc math-field.lbi-mf-rel{min-width:2em}
+  #scr-dvc math-field.dvc-mf-calc{min-width:8em}
+  .dvc-q>.lbi-defile>.lbi-ligne,.dvc-q>.lbi-chaine .lbi-ligne{font-size:1.25rem}
   .dvc-eqg{display:grid;grid-template-columns:max-content max-content auto;align-items:center;gap:10px 6px;font-size:1.25rem;margin:6px 0 10px;justify-content:start}   /* les « = » d'un calcul alignés en colonne */
   .dvc-eqg-g{justify-self:end}
   .dvc-puiss{display:inline-flex;align-items:center;vertical-align:middle}
@@ -6267,7 +6272,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=695;
+const APP_VERSION=698;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6548,10 +6553,10 @@ const TESTS={
   'vacances-suite': { name:'Devoir de vacances \u2014 exercice 1 : une suite et sa somme', icon:'\ud83c\udfd6\ufe0f', desc:'u\u2099\u208a\u2081 = q u\u2099 + (1 \u2212 q)n + 1, de nouvelles données à chaque séance\u00a0: les premiers termes et la conjecture, la récurrence u\u2099 \u2264 n + K pas à pas, u\u2099\u208a\u2081 \u2212 u\u2099 et le sens de variation, la suite auxiliaire v\u2099 = u\u2099 \u2212 n géométrique, la limite, puis les formules de Première et la somme S\u2099. Chaque question en étapes à cases, comme au {suite-bac-evolution}.', start:()=>startDVC('dv1') },
   'vacances-exp-croissante': { name:'Devoir de vacances \u2014 exercice 2 : f(x) = ae\u02e3/(e\u02e3 + 1)', icon:'\ud83c\udfd6\ufe0f', desc:'Les limites et les asymptotes conjecturées sur la courbe, la dérivée d\u2019un quotient par u, u\u2032, v, v\u2032, la croissance, le TVI pour f(x) = 1,9, l\u2019équation f(x) = 1 et la tangente en I, la dérivée seconde, la convexité et le point d\u2019inflexion. Chaque question en étapes à cases, comme au {etude-fonction-bac}.', start:()=>startDVC('dv2') },
   'vacances-exp-suite': { name:'Devoir de vacances \u2014 exercice 3 : f(x) = xe^(\u2212x\u00b2/(2m\u00b2)) et une suite', icon:'\ud83c\udfd6\ufe0f', desc:'La dérivée d\u2019un produit, le tableau de signes et de variations sur \u211d, un facteur de f\u2032(x) par ligne, puis la suite u\u2099\u208a\u2081 = f(u\u2099)\u00a0: u\u2081, l\u2019encadrement par récurrence, le sens de variation, la convergence et la limite. Chaque question en étapes à cases.', start:()=>startDVC('dv3') },
-  'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv4') },
-  'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {arbre-probabilites} et au {loi-binomiale}.', start:()=>startDVC('dv5') },
+  'vacances-urne': { name:'Devoir de vacances \u2014 exercice 4 : une urne et un jeu', icon:'\ud83c\udfd6\ufe0f', desc:'Deux tirages avec remise\u00a0: l\u2019arbre pondéré, la probabilité de gagner, la loi binomiale de 5 parties, au moins une victoire et le nombre minimal de parties par ln\u00a0; puis, k boules noires, l\u2019arbre en fonction de k, la loi du gain, l\u2019espérance et les valeurs de k qui rendent le jeu favorable. Comme au {loi-binomiale-synthese}.', start:()=>startDVC('dv4') },
+  'vacances-vaccin': { name:'Devoir de vacances \u2014 exercice 5 : un vaccin contre la grippe', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019arbre pondéré, les probabilités totales et une probabilité conditionnelle, puis la loi binomiale\u00a0: l\u2019espérance, P(X = k), P(X > k) et le plus grand a tel que P(X \u2264 a) \u2264 0,025. De nouvelles données à chaque séance. Comme au {loi-binomiale-synthese}.', start:()=>startDVC('dv5') },
   'vacances-ln-produit': { name:'Devoir de vacances \u2014 exercice 6 : f(x) = (a + ln x)(b \u2212 ln x)', icon:'\ud83c\udfd6\ufe0f', desc:'L\u2019équation f(x) = 0 et le tableau de signes, les limites en 0 et en +\u221e, la dérivée d\u2019un produit, le tableau de signes et de variations, un facteur de f\u2032(x) par ligne, la tangente en 1, le nombre de solutions de f(x) = 2 par le TVI et leurs valeurs exactes. Comme au {ln-etude-produit}.', start:()=>startDVC('dv6') },
-  'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, le tableau de signes et de variations, un facteur de f\u2032(x) par ligne. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
+  'vacances-ln-quotient': { name:'Devoir de vacances \u2014 exercice 10 : f(x) = (a + b ln x)/x', icon:'\ud83c\udfd6\ufe0f', desc:'f(1) et f\u2032(1) lus sur le graphique, la dérivée d\u2019un quotient avec a et b, les valeurs de a et b, le signe de f\u2032, les limites et les asymptotes, l\u2019inéquation qui donne le signe de f\u2032(x), puis le tableau de signes et de variations, un facteur par ligne. Comme au {ln-etude-quotient}.', start:()=>startDVC('dv7') },
   'primitives-cartes': { name:'Primitives\u00a0: les cartes qui se retournent', icon:'\u222b', desc:'Sur chaque carte, une fonction f\u00a0: choisir une primitive parmi quatre propositions, puis la carte se retourne et montre la dérivée qui le prouve, le facteur u\u2032 en violet. Les primitives usuelles, puis celles de la forme u\u2032 \u00d7 \u2026', start:()=>startPRC() },
   'primitive-u-facteur': { name:'Primitives\u00a0: colorier u et u\u2032, puis le facteur qui manque', icon:'\u222b', desc:'Colorier dans f(x) ce qui forme u (orange) et le facteur qui ressemble à u\u2032 (violet)\u00a0; la forme du tableau apparaît, puis écrire u\u2032(x), le facteur k qui manque \u2014 la courbe de f et celle de ton écriture se superposent \u2014, puis une primitive F.', start:()=>startPRU() },
   'primitive-courbes': { name:'Primitives\u00a0: les courbes de f et de F', icon:'\u222b', desc:'Faire glisser un point sur trois courbes candidates\u00a0: la pente de la tangente se reporte sous la courbe de f. La primitive est celle dont les pentes repeignent la courbe de f.', start:()=>startPRG() },
@@ -34021,6 +34026,7 @@ const RAP_DV6=`<b>Étude d’une fonction avec le logarithme</b><br>
 const RAP_DV7=`<b>Lecture graphique et fonction (a + b ln x)/x</b><br>
 • <b>Lire sur le graphique</b> : <i>f</i>(1) est l’ordonnée du point de la courbe d’abscisse 1 ; <i>f</i>′(1) est le coefficient directeur de la tangente en ce point (0 si elle est horizontale).<br>
 • <b>Dérivée d’un quotient</b> : \\(\\left(\\frac{u}{v}\\right)'=\\frac{u'v-uv'}{v^{2}}\\), avec (ln <i>x</i>)′ = \\(\\frac{1}{x}\\).<br>
+• <b>Signe d’un facteur avec ln</b> : on résout l’inéquation « facteur ⩾ 0 ». Multiplier ou diviser par un nombre négatif change le sens de l’inégalité ; pour <i>a</i> &gt; 0, ln <i>x</i> ⩽ ln <i>a</i> ⟺ 0 &lt; <i>x</i> ⩽ <i>a</i>.<br>
 • <b>Croissances comparées</b> : \\(\\frac{\\ln x}{x}\\) tend vers 0 en +∞.<br>
 • <b>Asymptotes</b> : une limite infinie en 0 donne l’asymptote verticale <i>x</i> = 0 ; une limite 0 en +∞ donne l’asymptote horizontale <i>y</i> = 0.`;
 const RAPPELS={ prm:RAP_PRM, pri:RAP_PRI, prc:RAP_PRC, pru:RAP_PRU, prg:RAP_PRG, dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
@@ -43756,6 +43762,20 @@ function dvcPuiss(base, e){ return '<span class="dvc-puiss">'+base+'<span class=
 function dvcT(s){ return '<span class="sa2-t">'+s+'</span>'; }
 function dvcRow(){ return '<div class="sa2-row">'+Array.prototype.slice.call(arguments).join('')+'</div>'; }
 function dvcLadder(rows){ return '<div class="sa2-ladder">'+rows.join('')+'</div>'; }
+/* une ligne du 6.4.3, et la remarque de ses cases qui en ont une (data-rem) */
+function dvcLgn(){
+  const h=Array.prototype.slice.call(arguments).join('');
+  return lbiLigne(h)+(h.match(/id="dvc-\d+" data-rem/g)||[]).map(function(m){ return lbiRem(m.slice(4,-10)); }).join('');
+}
+/* « Expliquer pourquoi X suit une loi binomiale », les phrases à trous du 6.4.3 */
+function dvcLoiBin(B, n, p, succ, C){
+  const T=dvcT;
+  return B.neuf(function(){ return dvcLgn(T('On répète'), B.n(n,{lab:'nombre de répétitions'}), T('fois la'), B.m('même',{re:/mem|identi|pareil/, mots:['meme','identique','pareille'], lab:'la … expérience'}), T('<b>expérience</b> de façon'),
+      B.m('indépendante',{re:/independ/, mots:['independante','independamment'], lab:'de façon …'}), T('.'))
+    +dvcLgn(T('<i>X</i> compte'), B.m(succ,{C:C, lab:'X compte …'}), T('donc <i>p</i> ='), B.n(p,{lab:'p'}))
+    +dvcLgn(T('Donc <i>X</i> suit une loi'), B.m('binomiale',{re:/binomi/, mots:['binomiale'], lab:'une loi …'}), T('de paramètres <i>n</i> ='), B.n(n,{lab:'paramètre n'}), T('et <i>p</i> ='), B.n(p,{lab:'paramètre p'}), T('.')); });
+}
+const DVC_PREC='<span class="sa2-t">(à 10<sup>−3</sup> près)</span>';
 function dvcEtape(t){ return '<div class="dvc-etape">'+t+'</div>'; }
 function dvcNote(t){ return '<span class="sa-lnote">'+t+'</span>'; }
 function dvcLim(sous){ return '<span class="tcl-lim">lim<small>'+sous+'</small></span>'; }
@@ -43805,6 +43825,8 @@ function dvcVarTab(B, o){
     rows+='<tr class="vt-xr">'+r+'<td></td></tr>';
     return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
   }
+  /* sans o.fleches : un tableau de signes seul (10.6, question 1) b.) */
+  if(!o.fleches) return '<div class="lv-tblwrap dvc-vtab"><table class="lv-vartbl2" style="width:'+(176+innerW)+'px"><tbody>'+rows+'</tbody></table></div>';
   const inner='<svg class="vt-overlay dvc-vov" viewBox="0 0 '+innerW+' '+EF_H+'" preserveAspectRatio="none"></svg>'
     +o.fleches.map(function(d, i){ return B.s(DVC_FL, d, 'sens de variation', {cls:'vt-sel2 dvc-vfl', vide:'—', attr:'style="left:'+scx(i)+'px;top:'+(EF_H/2)+'px" onchange="dvcFlechesTout()"'}); }).join('');
   rows+='<tr class="vt-fr"><td class="vlab">Variation de '+(o.var||'<i>f</i>')+'</td><td class="vfcell" colspan="'+(2*nN-1)+'" style="height:'+EF_H+'px">'+inner+'</td></tr>';
@@ -43860,12 +43882,15 @@ const DVC_POSL=[['ge','≥ 0'],['le','≤ 0']];
 const DVC_IN=[['le','≤'],['lt','&lt;'],['ge','≥'],['gt','&gt;']];
 /* ---- le constructeur : chaque case est enregistrée dans l'ordre où elle s'écrit ---- */
 function dvcB(){
-  const B={k:0, cases:[]};
+  const B={k:0, k2:300, cases:[]};
+  /* des cases AJOUTÉES à un exercice en ligne : numérotées à part (dvc-300…), les autres gardent
+     leur numéro — un brouillon en pause retrouve ses réponses en face des bonnes cases */
+  B.neuf=function(f){ if(B.dedans) return f(); B.dedans=true; const k=B.k; B.k=B.k2; const h=f(); B.k2=B.k; B.k=k; B.dedans=false; return h; };
   const nouv=function(c){ c.id='dvc-'+(B.k++); B.cases.push(c); return c; };
   /* une case de nombre : o.tol (arrondi), o.cor (LaTeX de la correction), o.vide1 (un 1 qui peut rester vide),
      o.set (ensemble sans ordre), o.grp/o.role (une fraction n/d jugée par son quotient) */
   B.n=function(v, o){ o=o||{};
-    const c=nouv({t:'n', v:v, tol:o.tol, cor:o.cor, vide1:!!o.vide1, set:o.set, grp:o.grp, role:o.role, q:o.q});
+    const c=nouv({t:'n', v:v, tol:o.tol, cor:o.cor, vide1:!!o.vide1, set:o.set, grp:o.grp, role:o.role, q:o.q, pr:o.pr, evt:o.evt});
     return '<math-field class="dexp-mf sa-mf sa-mf-sm dvc-mf'+(o.cls?' '+o.cls:'')+'" id="'+c.id+'" aria-label="'+esc(o.lab||'ta réponse')+'"'+(c.vide1?' data-facultatif="1"':'')+'></math-field>';
   };
   /* une case d'expression : fn(env) la valeur attendue, vars les lettres ('x', 'n', 'k', 'qn', 'abx'), cor le LaTeX de la correction */
@@ -43880,6 +43905,27 @@ function dvcB(){
      mis en pause avant ce changement retrouve chaque saisie dans SA case. */
   B.x=function(v, o){ o=o||{}; const k=B.k; B.k=200+(B.kx=(B.kx||0)+1);
     const h=B.n(v, {cor:o.cor, cls:'dvc-mf-exp', lab:'le nombre qui remplace x'}); B.k=k; return h; };
+  /* LES CASES DU {loi-binomiale-synthese} (6.4.3 — demande de Turquet, décembre 2026), sur ses juges :
+     un mot (o.re, o.mots), ou « le nombre de … » (o.C) ; la lettre d'un événement ; le signe d'un
+     événement, avec sa palette, jugé avec sa borne (o.evt) ; un calcul suivi de son résultat.
+     o.pr : deux cases qui se jugent ensemble, dans les deux ordres (facteurs, lettres d'une intersection). */
+  B.m=function(txt, o){
+    const c=nouv({t:'m', cor:txt, re:o.re, mots:o.mots, C:o.C});
+    return '<input class="sa2-in sa2-mot lbi-mot" id="'+c.id+'"'+(o.C?' data-rem="1"':'')+' type="text" autocomplete="off" aria-label="'+esc(o.lab)+'" style="min-width:'+(txt.length+1.2)+'ch" oninput="sa2Ajuster(this)">';
+  };
+  B.l=function(v, o){
+    const c=nouv({t:'l', v:v, cor:v, pr:o.pr});
+    const i='<input class="sa2-in lbt-let" id="'+c.id+'" type="text" autocomplete="off" autocapitalize="characters" maxlength="3" aria-label="'+esc(o.lab)+'" oninput="sa2Ajuster(this)">';
+    return o.barre ? '<span class="lbt-barre">'+i+'</span>' : i;
+  };
+  B.rel=function(v, evt){
+    const c=nouv({t:'rel', v:v, cor:v==='≤'?'\\le':v==='≥'?'\\ge':v, evt:evt});
+    return '<math-field class="dexp-mf dvc-mf lbi-mf-rel" id="'+c.id+'" aria-label="signe de l’événement"></math-field>';
+  };
+  B.calc=function(v, nom, vars, cor){
+    const c=nouv({t:'calc', v:v, nom:nom, vars:vars, cor:cor});
+    return '<math-field class="dexp-mf dvc-mf dvc-mf-calc" id="'+c.id+'" data-rem="1" aria-label="'+nom+', avec une étape de calcul"></math-field>';
+  };
   /* une case de RANG en indice (0, n, n+1…), comme au {suite-variation-recurrence} */
   B.i=function(goods, plus, lab){
     const c=nouv({t:'r', goods:goods});
@@ -43948,11 +43994,16 @@ function dvcExprOk(raw, c){
 }
 /* le verdict de toutes les cases : V[id] = true | false, et les cases vides */
 function dvcVerdicts(A, live){
-  const V={}, lu={};
+  const V={}, lu={}, rem={};
   A.cases.forEach(function(c){ lu[c.id]=dvcLu($(c.id)); });
   A.cases.forEach(function(c){
     const r=lu[c.id];
     if(c.t==='s'){ V[c.id]=r!=='' && (Array.isArray(c.good) ? c.good.indexOf(r)>=0 : r===c.good); return; }
+    if(c.t==='m' || c.t==='calc'){
+      const j=c.t==='calc' ? lbiJugeCalc(lbiLu(c.id), c.v, c.nom, c.vars) : c.C ? lbiJugeCompte(r, c.C) : lbiJugeMot(r, c.re, c.mots);
+      V[c.id]=!!j.ok; if(j.rem) rem[c.id]=j.rem; return; }
+    if(c.t==='l'){ V[c.id]=dvcLettre(r)===c.v; return; }
+    if(c.t==='rel'){ V[c.id]=r!=='' && lbiRel(r)===c.v; return; }
     if(c.t==='r'){ const t=r.replace(/\s+/g,'').replace(/[−–]/g,'-').toLowerCase(); V[c.id]=c.goods.indexOf(t)>=0; return; }
     if(r===''){ V[c.id]=(!live && c.vide1 && (c.t==='n' ? c.v===1 : true)); return; }
     if(c.t==='f'){ V[c.id]=dvcExprOk(r, c); return; }
@@ -43960,6 +44011,23 @@ function dvcVerdicts(A, live){
     if(c.vide1 && c.v===-1 && /^-$/.test(r)){ V[c.id]=true; return; }
     if(c.set) return;   /* plus bas */
     V[c.id]=dvcNumOk(r, c);
+  });
+  /* deux cases qui se jugent ensemble, dans les deux ordres (LBT_PAIRES du 6.4.3) */
+  const prs={};
+  A.cases.forEach(function(c){ if(c.pr) (prs[c.pr]=prs[c.pr]||[]).push(c); });
+  Object.keys(prs).forEach(function(k){
+    const a=prs[k][0], b=prs[k][1]; if(!b) return;
+    const un=function(c, d){ const r=lu[c.id]; return r!=='' && (c.t==='l' ? dvcLettre(r)===d.v : dvcNumOk(r, d)); };
+    const ua=un(a,a), ub=un(b,b), ca=un(a,b), cb=un(b,a);
+    if((ua&&ub) || (ca&&cb)) V[a.id]=V[b.id]=true;
+    else { V[a.id]=ua||ca; V[b.id]=(ub||cb) && !V[a.id]; }   /* la même réponse deux fois : la seconde est fausse */
+  });
+  /* un signe et sa borne : X > 0 vaut X ≥ 1 */
+  const evts={};
+  A.cases.forEach(function(c){ if(c.evt) (evts[c.evt]=evts[c.evt]||[]).push(c); });
+  Object.keys(evts).forEach(function(k){
+    const a=evts[k][0], b=evts[k][1], r=lbiRel(lu[a.id]), v=lbiJugeEntier(lu[b.id]);
+    if(r && !isNaN(v) && lbiMemeEvt(r, v, a.v, b.v, 200)) V[a.id]=V[b.id]=true;
   });
   /* les ensembles : chaque case vaut l'une des réponses restantes */
   const sets={};
@@ -44033,7 +44101,14 @@ function dvcVerdicts(A, live){
     if(!G.q){ const R2=essai(P2); if(R2.filter(Boolean).length>R.filter(Boolean).length) R=R2; }
     S.forEach(function(c,i){ V[c.id]=R[i]; });
   });
-  return {V:V, lu:lu};
+  return {V:V, lu:lu, rem:rem};
+}
+/* la lettre d'un événement : « n1 » et « N₁ » valent N1 */
+function dvcLettre(raw){ return lbtLettre(raw).replace(/₁/g,'1').replace(/₂/g,'2'); }
+/* la remarque d'une case (« X compte un NOMBRE », « écris une étape »), à son départ et à la vérification */
+function dvcRemarquer(id){
+  if(!$(id+'-rem') || currentMode==='eval' || !dvcKind(test.kind)) return;
+  lbiMontrerRem(id, dvcVerdicts(dvcA(test.kind), true).rem[id]||'');
 }
 /* ---- la correction écrite ---- */
 function dvcCorTex(c){
@@ -44043,7 +44118,7 @@ function dvcCorTex(c){
   return '';
 }
 function dvcClair(tex){
-  return String(tex).replace(/\\left|\\right/g,'').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\approx/g,' ≈ ')
+  return String(tex).replace(/\\left|\\right/g,'').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\approx/g,' ≈ ').replace(/^\\ge$/,'≥').replace(/^\\le$/,'≤')
     .replace(/\\times/g,' × ').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\ln/g,'ln').replace(/\{,\}/g,',').replace(/\^\{([^{}]*)\}/g,'^($1)')
     .replace(/[{}\\]/g,'').replace(/-/g,'−').replace(/\s+/g,' ').trim();
 }
@@ -44412,32 +44487,49 @@ function dvc4(B, P){
     +N(1)+' : « le joueur tire une boule noire au premier tirage » ; '+Bl(1)+' : « … une boule blanche au premier tirage » ; '+N(2)+' et '+Bl(2)+' : de même au deuxième tirage.';
   Q.push({p:'Partie A — On pose '+k+' = '+kA+' : l’urne contient '+w+' boules blanches et '+kA+' boules noires'});
   const p=function(v, lab){ return B.n(v, {lab:lab}); };
+  /* P(□ ∩ □) = □ × □ = □, la question 3 du 6.4.3 */
+  const inter=function(g, e1, e2, f){
+    return dvcLgn(B.neuf(function(){ return lbtPP(B.l(e1,{pr:g+'l', lab:'première lettre'})+T('∩')+B.l(e2,{pr:g+'l', lab:'seconde lettre'})); }), T('='),
+      B.n(f[0],{pr:g+'f', lab:'premier facteur'}), T('×'), B.n(f[1],{pr:g+'f', lab:'second facteur'}), T('='), B.n(f[0]*f[1],{lab:'le produit'}));
+  };
+  /* le seuil par les deux méthodes du 6.4.3 : la calculatrice, puis l'inéquation ligne à ligne */
+  const seuil=function(){
+    B.k+=3;   /* trois cases d'avant */
+    const m1=B.neuf(function(){ return dvcLgn(T('1 −'), B.n(qg,{lab:'1 − p'}), lbiSupN('x'), T('='), B.n(0.99,{lab:'le seuil'}))
+      +dvcLgn(T('on obtient : <i>x</i> ≈'), B.n(r,{tol:0.01, cor:dvcArr(r,2), lab:'x au centième'}), T('(arrondi au centième)'))
+      +dvcLgn(T('donc <i>n</i> est supérieur ou égal à l’entier'), B.n(nmin,{lab:'l’entier'})); });
+    const eqv='<span class="sa2-t lbi-eqv">⟺</span>', q=function(){ return B.n(qg,{lab:'1 − p'}); }, s=function(){ return B.n(0.01,{lab:'1 − le seuil'}); };
+    const ln=function(h){ return T('ln')+lbiP('(')+h+lbiP(')'); };
+    const m2=B.neuf(function(){ return dvcLgn(T('1 −'), q(), lbiSupN('n'), T('≥'), B.n(0.99,{lab:'le seuil'}), eqv, T('1 −'), B.n(0.99,{lab:'le seuil, à gauche'}), T('≥'), q(), lbiSupN('n'))
+      +dvcLgn(eqv, q(), lbiSupN('n'), T('≤'), s())
+      +dvcLgn(eqv, ln(q()+lbiSupN('n')), T('≤'), ln(s()), T('car ln <i>x</i> est'), B.s(LBI_SENS_LN.map(function(o){ return [o,o]; }),'strictement croissante','ln x est … sur ]0 ; +∞['), T('sur ]0 ; +∞['))
+      +dvcLgn(eqv, T('<i>n</i>'), ln(q()), T('≤'), ln(s()))
+      +dvcLgn(eqv, T('<i>n</i> ≥'), sa2Frac(ln(s()), ln(q())), T('car'), ln(q()), T('&lt; 0')); });
+    return '<p class="lbi-meth"><b>1<sup>re</sup> méthode :</b> avec la calculatrice, on résout l’équation</p>'+m1
+      +'<p class="lbi-meth"><b>2<sup>e</sup> méthode :</b> on résout l’inéquation</p><div class="lbi-chaine">'+m2
+      +dvcLgn(eqv, T('<i>n</i> ≥'), B.n(r, {tol:0.01, cor:dvcArr(r,2), lab:'n ≥ … au centième'}), T('(arrondi au centième)'))+'</div>'
+      +dvcLgn(T('donc le nombre minimal de parties est l’entier'), B.n(nmin,{lab:'l’entier'}));
+  };
   Q.push({num:'1) a.', c:'Construire un arbre pondéré représentant la situation.',
     h:dvcArbre([{lab:N(1), p:p(pN,'P(N1)')}, {lab:Bl(1), p:p(pB,'P(B1)')}],
       [[{lab:N(2), p:p(pN,'P sachant N1 de N2')}, {lab:Bl(2), p:p(pB,'P sachant N1 de B2')}], [{lab:N(2), p:p(pN,'P sachant B1 de N2')}, {lab:Bl(2), p:p(pB,'P sachant B1 de B2')}]]),
     aide:'Le tirage se fait avec remise : la composition de l’urne est la même au second tirage.'});
   Q.push({num:'b.', c:'Calculer la probabilité que le joueur tire une boule noire au premier tirage et une boule blanche au second tirage.',
-    h:dvcLadder([R(T(Pp(N(1)+' ∩ '+Bl(2))+' = '+Pp(N(1))+' × '+Pc(N(1),Bl(2))+' ='), B.n(pN), T('×'), B.n(pB), T('='), B.n(pN*pB))])});
+    h:inter('i1','N1','B2',[pN,pB]),
+    aide:'Dans une case, écris N1 pour '+N(1)+', B2 pour '+Bl(2)+'.'});
   Q.push({num:'c.', c:'On note <i>p</i> la probabilité que le joueur gagne la partie (deux boules de couleurs différentes). Démontrer que <i>p</i> = '+dvcN(pg)+'.',
-    h:dvcLadder([R(T('<i>p</i> = '+Pp(N(1)+' ∩ '+Bl(2))+' + '+Pp(Bl(1)+' ∩ '+N(2))+' ='), B.n(pN*pB), T('+'), B.n(pN*pB, {lab:'P(B1 ∩ N2)'}), T('='), B.n(pg))])});
+    h:B.neuf(function(){ return inter('i2','B1','N2',[pB,pN]); })
+      +dvcLgn(T('<i>p</i> = '+Pp(N(1)+' ∩ '+Bl(2))+' + '+Pp(Bl(1)+' ∩ '+N(2))+' ='), B.n(pN*pB,{lab:'premier terme'}), T('+'), B.n(pN*pB, {lab:'second terme'}), T('='), B.n(pg,{lab:'la somme'}))});
   Q.push({num:'2) a.', c:'Un joueur joue '+np+' parties identiques et indépendantes. <i>X</i> compte le nombre de parties gagnées. Expliquer pourquoi <i>X</i> suit une loi binomiale de paramètres <i>n</i> = '+np+' et <i>p</i> = '+dvcN(pg)+'.',
-    h:dvcLadder([
-      R(T('On répète'), B.n(np), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve à deux issues (épreuve de'), B.s([['bern','Bernoulli'],['gauss','Gauss'],['laplace','Laplace']],'bern'), T(')')),
-      R(T('dont le succès « gagner la partie » a pour probabilité'), B.n(pg), T('.')),
-      R(T('<i>X</i> compte le nombre de succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('de paramètres <i>n</i> ='), B.n(np), T('et <i>p</i> ='), B.n(pg), T('.'))])});
+    h:dvcLoiBin(B, np, pg, 'le nombre de parties gagnées', {stem:['gagne','succes','victo']})});
+  B.k+=7;   /* les sept cases d'avant */
   const pn=1-Math.pow(qg,np), pnA=Math.round(pn*1000)/1000;
-  Q.push({num:'b.', c:'On note <i>p</i><sub>'+np+'</sub> la probabilité que le joueur gagne au moins une fois au cours des '+np+' parties. Montrer que <i>p</i><sub>'+np+'</sub> ≈ '+numFmt(pnA)+'.',
-    h:dvcLadder([R(T('<i>p</i><sub>'+np+'</sub> = '+Pp('<i>X</i> ⩾ 1')+' = 1 − <i>P</i>'), dvcPc('('), T('<i>X</i> ='), B.n(0, {lab:'la valeur de X'}), dvcPc(')'), T('= 1 −'), B.n(qg, {lab:'1 − p'}),
-      '<span class="dvc-supw"><sup>'+B.n(np, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</sup></span>', T('≈'), B.n(pn, {tol:0.0005, cor:dvcArr(pn,3)}))])});
+  Q.push({num:'b.', c:'On note <i>p</i><sub>'+np+'</sub> la probabilité que le joueur gagne au moins une fois au cours des '+np+' parties. Montrer que <i>p</i><sub>'+np+'</sub> ≈ '+numFmt(pnA)+'.', ti:'ge',
+    h:dvcLgn(T('<i>p</i><sub>'+np+'</sub> ='), B.neuf(function(){ return lbiPX(B.rel('≥','e1'), B.n(1,{evt:'e1', lab:'borne de l’événement'})); }), T('= 1 −'), lbiPX(T('='), B.n(0, {lab:'la valeur de X'})), T('= 1 −'), B.n(qg, {lab:'1 − p'}),
+      '<span class="lbi-exp">'+B.n(np, {cls:'dvc-mf-exp', lab:'l’exposant'})+'</span>', T('≈'), B.n(pn, {tol:0.0005, cor:dvcArr(pn,3), lab:'la probabilité'}), DVC_PREC)});
   const r=Math.log(0.01)/Math.log(qg), nmin=Math.ceil(r), qN=numFmt(qg);
   Q.push({num:'c.', c:'Déterminer le nombre minimal de parties que le joueur doit jouer afin que la probabilité de gagner au moins une fois soit supérieure à 99 %.',
-    h:'<p class="apf-cons">Pour <i>n</i> parties, la probabilité de gagner au moins une fois est 1 − '+qN+'<sup><i>n</i></sup>.</p>'
-      +dvcRes([
-        ['', '1 − '+qN+'<sup><i>n</i></sup>', '⩾', '0,99'],
-        ['⟺', qN+'<sup><i>n</i></sup>', B.s(DVC_IN,'le','le sens de l’inégalité'), B.n(0.01), 'isoler '+qN+'<sup><i>n</i></sup>'],
-        ['⟺', '<i>n</i> ln('+qN+')', '⩽', 'ln(0,01)', 'la fonction ln est croissante'],
-        ['⟺', '<i>n</i>', B.s(DVC_IN,'ge','le sens de l’inégalité'), F('ln(0,01)','ln('+qN+')'), 'diviser par ln('+qN+') &lt; 0']])
-      +dvcLadder([R(T(F('ln(0,01)','ln('+qN+')')+' ≈'), B.n(r, {tol:0.01, cor:dvcArr(r,2)}), T(', donc le nombre minimal de parties est'), B.n(nmin), T('.'))])});
+    h:'<p class="apf-cons">Pour <i>n</i> parties, <i>P</i>(<i>X</i> ⩾ 1) = 1 − <i>P</i>(<i>X</i> = 0) = 1 − '+qN+'<sup><i>n</i></sup>. On veut que : <i>P</i>(<i>X</i> ⩾ 1) ⩾ 0,99.</p>'+seuil()});
   Q.push({p:'Partie B — '+k+' est un entier naturel supérieur ou égal à 2'});
   const pk=function(f, cor, lab){ return B.f(f, 'k', cor, {lab:lab}); };
   const PN=function(e){ return e.k/(e.k+w); }, PB=function(e){ return w/(e.k+w); };
@@ -44482,41 +44574,50 @@ function dvc5(B, P){
   Q.push({p:'Partie A'});
   Q.push({num:'', c:'Une étude menée à l’issue de la période hivernale a montré que '+pc(pv)+' de la population est vaccinée ; '+pc(a)+' des personnes vaccinées et '+pc(b)+' des personnes non vaccinées ont contracté la grippe. '
     +'On choisit une personne au hasard ; '+V+' : « la personne est vaccinée », '+G+' : « la personne a contracté la grippe ».'});
+  /* P(□ ∩ □) = □ × □ = □, les questions 3 et 4 du 6.4.3 (la barre est dessinée) */
+  const inter=function(g, barre, f, v){
+    return dvcLgn(B.neuf(function(){ return lbtPP(B.l('V',{pr:barre?'':g+'l', barre:barre, lab:'première lettre'})+T('∩')+B.l('G',{pr:barre?'':g+'l', lab:'seconde lettre'})); }), T('='),
+      B.n(f[0],{pr:g+'f', lab:'premier facteur'}), T('×'), B.n(f[1],{pr:g+'f', lab:'second facteur'}), T('='), B.neuf(function(){ return B.n(v,{lab:'le produit'}); }));
+  };
   Q.push({num:'1)', c:'Représenter la situation par un arbre pondéré.',
     h:dvcArbre([{lab:V, p:B.n(pv, {lab:'P(V)'})}, {lab:nV, p:B.n(R6(1-pv), {lab:'P(V barre)'})}],
       [[{lab:G, p:B.n(a, {lab:'P sachant V de G'})}, {lab:nG, p:B.n(R6(1-a), {lab:'P sachant V de G barre'})}],
        [{lab:G, p:B.n(b, {lab:'P sachant V barre de G'})}, {lab:nG, p:B.n(R6(1-b), {lab:'P sachant V barre de G barre'})}]]),
     aide:'Un pourcentage s’écrit en nombre décimal : '+pc(a)+' = '+dvcN(a)+'.'});
   Q.push({num:'2)', c:'Déterminer la probabilité que la personne choisie ait contracté la grippe.',
-    h:dvcLadder([R(T(Pp(G)+' = '+Pp(V+' ∩ '+G)+' + '+Pp(nV+' ∩ '+G)+' (formule des probabilités totales)')),
-      R(T(Pp(G)+' ='), B.n(pv), T('×'), B.n(a), T('+'), B.n(R6(1-pv)), T('×'), B.n(b)),
-      R(T('='), B.n(vg), T('+'), B.n(ng), T('='), B.n(pg))])});
+    h:inter('v1', false, [pv,a], vg)+inter('v2', true, [R6(1-pv),b], ng)
+      +dvcLgn(B.neuf(function(){ return lbtPP(B.l('G',{lab:'la lettre'})); }), T('='), B.n(vg,{pr:'s1', lab:'premier terme'}), T('+'), B.n(ng,{pr:'s1', lab:'second terme'}), T('='), B.n(pg,{lab:'la somme'}))});
   Q.push({num:'3)', c:'La personne choisie a contracté la grippe. Déterminer la probabilité qu’elle soit vaccinée'+(exact?'':', arrondie à 10<sup>−3</sup>')+'.',
-    h:dvcLadder([R(T(Pc(G,V)+' = '+F(Pp(V+' ∩ '+G), Pp(G))+' ='), F(B.n(vg, {grp:'g3', role:'n', q:pgv, lab:'le numérateur'}), B.n(pg, {grp:'g3', role:'d', q:pgv, lab:'le dénominateur'})), T(exact?'=':'≈'), B.n(pgv, {tol:exact?undefined:0.0006, cor:exact?dvcTex(pgv):dvcArr(pgv,3)}))])});
+    h:dvcLgn(B.neuf(function(){ return lbtPc(B.l('G',{lab:'la condition'}), B.l('V',{lab:'l’événement'}))+T('=')
+        +sa2Frac(lbtPP(B.l('V',{pr:'cl', lab:'numérateur, première lettre'})+T('∩')+B.l('G',{pr:'cl', lab:'numérateur, seconde lettre'})), lbtPP(B.l('G',{lab:'dénominateur, la lettre'}))); }), T('='),
+      sa2Frac(B.n(vg, {grp:'g3', role:'n', q:pgv, lab:'le numérateur'}), B.n(pg, {grp:'g3', role:'d', q:pgv, lab:'le dénominateur'})), T(exact?'=':'≈'), B.n(pgv, {tol:exact?undefined:0.0006, cor:exact?dvcTex(pgv):dvcArr(pgv,3), lab:'la probabilité'}))});
   const n=P.n, p=P.p, kk=Math.round(n*p), pN=numFmt(p), qN=numFmt(R6(1-p));
   Q.push({p:'Partie B'});
   Q.push({num:'', c:'On admet qu’une personne prise au hasard a une probabilité <i>p</i> = '+pN+' d’avoir contracté la grippe. Un laboratoire constitue un échantillon de '+n+' personnes tirées au hasard (tirage assimilé à un tirage avec remise). <i>X</i> compte le nombre de personnes ayant contracté la grippe dans cet échantillon.'});
   Q.push({num:'1)', c:'Déterminer la loi de probabilité de <i>X</i>. Justifier.',
-    h:dvcLadder([
-      R(T('On répète'), B.n(n), T('fois, de manière'), B.s([['ind','identique et indépendante'],['dep','dépendante']],'ind'), T(', une épreuve de Bernoulli')),
-      R(T('dont le succès « la personne a eu la grippe » a pour probabilité'), B.n(p), T('.')),
-      R(T('<i>X</i> compte les succès : <i>X</i> suit la loi'), B.s([['bin','binomiale'],['geo','géométrique'],['uni','uniforme']],'bin'), T('ℬ'), dvcPc('('), B.n(n, {lab:'n'}), T(';'), B.n(p, {lab:'p'}), dvcPc(')'), T('.'))])});
+    h:dvcLoiBin(B, n, p, 'le nombre de personnes ayant contracté la grippe', {stem:['gripp','contracte','malad','succes']})});
   Q.push({num:'2)', c:'Calculer l’espérance <i>E</i>(<i>X</i>) de <i>X</i>.',
-    h:dvcLadder([R(T('<i>E</i>(<i>X</i>) = <i>np</i> ='), B.n(n), T('×'), B.n(p), T('='), B.n(n*p))])});
+    h:B.neuf(function(){ return dvcLgn(T('<b><i>E</i></b> ='), B.calc(R6(n*p), 'E', {n:n, p:p}, n+'\\times '+dvcTex(p)+'='+dvcTex(R6(n*p)))); }),
+    aide:'Écris au moins une étape de calcul, puis le résultat.'});
+  B.k+=9;   /* les neuf cases d'avant (la loi, l'espérance) */
   const pk=dvcBin(n,p,kk), rk=dvcRep(n,p,kk);
   let s=0; while(dvcRep(n,p,s+1)<=0.025) s++;
   const rs=dvcRep(n,p,s), rs1=dvcRep(n,p,s+1);
-  const binom='<span class="par-case par-frac">(</span><span class="dvc-binom"><span>'+n+'</span><span>'+kk+'</span></span><span class="par-case par-frac">)</span>';
   const ar=function(v){ return dvcArr(v,4); };
   Q.push({num:'3)', c:'Quelle est la probabilité que '+kk+' personnes exactement aient contracté la grippe dans cet échantillon ?',
-    h:dvcLadder([R(T(Pp('<i>X</i> = '+kk)+' ='), binom, T('× '+pN), '<span class="dvc-supw"><sup>'+B.n(kk, {cls:'dvc-mf-exp', lab:'l’exposant de p'})+'</sup></span>', T('× '+qN), '<span class="dvc-supw"><sup>'+B.n(n-kk, {cls:'dvc-mf-exp', lab:'l’exposant de 1 − p'})+'</sup></span>', T('≈'), B.n(pk, {tol:0.0005, cor:ar(pk)}))]),
-    aide:'À la calculatrice : binomFdp('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
+    ti:'eq',
+    h:dvcLgn(B.neuf(function(){ return lbiPX(T('='), B.n(kk,{lab:'P(X = …)'}))+T('=')
+        +'<span class="par-case lbi-par-binom" aria-hidden="true">(</span><span class="lbi-binom"><span>'+B.n(n,{lab:'coefficient binomial, en haut'})+'</span><span>'+B.n(kk,{lab:'coefficient binomial, en bas'})+'</span></span><span class="par-case lbi-par-binom" aria-hidden="true">)</span>'
+        +T('×')+B.n(p,{lab:'p'}); }), '<span class="lbi-exp">'+B.n(kk, {cls:'dvc-mf-exp', lab:'l’exposant de p'})+'</span>',
+      T('×'), B.neuf(function(){ return B.n(R6(1-p),{lab:'1 − p'}); }), '<span class="lbi-exp">'+B.n(n-kk, {cls:'dvc-mf-exp', lab:'l’exposant de 1 − p'})+'</span>',
+      T('≈'), B.n(pk, {tol:0.0005, cor:dvcArr(pk,3), lab:'la probabilité'}), DVC_PREC)});
   Q.push({num:'4)', c:'Quelle est la probabilité que strictement plus de '+kk+' personnes aient contracté la grippe dans cet échantillon ?',
     /* sans complémentaire (Turquet, décembre 2026) : X est entier, X > k ⟺ X ⩾ k + 1 ;
        B.k++ saute l'identifiant de la case retirée — un brouillon en pause garde ses réponses en face */
-    h:dvcLadder([R(T(Pp('<i>X</i> &gt; '+kk)+' = <i>P</i>'), dvcPc('('), T('<i>X</i> ⩾'), B.n(kk+1, {lab:'la borne'}), dvcPc(')'), T('≈'), (B.k++, B.n(1-rk, {tol:0.0006, cor:ar(1-rk), lab:'la probabilité'})))]),
+    ti:'ge',
+    h:dvcLgn(T(Pp('<i>X</i> &gt; '+kk)+' ='), lbiPX(T('⩾'), B.n(kk+1, {lab:'la borne'})), T('≈'), (B.k++, B.n(1-rk, {tol:0.0006, cor:dvcArr(1-rk,3), lab:'la probabilité'})), DVC_PREC),
     aide:'<i>X</i> ne prend que des valeurs entières. À la calculatrice : loi binomiale de paramètres '+n+' et '+pN+', calcul de <i>P</i>(<i>X</i> ⩾ …). Avec une TI : touches <kbd>2nde</kbd> <kbd>var</kbd> (distrib), puis écrire 1 − binomFRép('+n+' ; '+pN+' ; '+kk+'). Une valeur à 10<sup>−3</sup> près suffit.'});
-  Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.',
+  Q.push({num:'5)', c:'À l’aide de la calculatrice, déterminer le plus grand nombre entier <i>a</i> tel que '+Pp('<i>X</i> ⩽ <i>a</i>')+' ⩽ 0,025.', ti:'le',
     h:dvcLadder([
       R(T('<i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s, {lab:'a'}), dvcPc(')'), T('≈'), B.n(rs, {tol:0.0005, cor:ar(rs)}), T('⩽ 0,025')),
       R(T('et <i>P</i>'), dvcPc('('), T('<i>X</i> ⩽'), B.n(s+1, {lab:'a + 1'}), dvcPc(')'), T('≈'), B.n(rs1, {tol:0.0005, cor:ar(rs1)}), T('&gt; 0,025,')),
@@ -44541,12 +44642,16 @@ function dvc6(B, P){
       R(T('⟺ '+ln+' ='), B.n(-a), T('ou '+ln+' ='), B.n(b)),
       R(T('⟺ '+x+' ='), B.n(Math.exp(-a), {cor:'e^{-'+a+'}', lab:'la plus petite solution'}), T('ou '+x+' ='), B.n(Math.exp(b), {cor:'e^{'+b+'}', lab:'la plus grande solution'}), dvcNote('ln '+x+' = <i>c</i> ⟺ '+x+' = e<sup><i>c</i></sup>'))]),
     aide:'Valeurs exactes : e<sup>−'+a+'</sup> s’écrit e^(−'+a+'), sans arrondi.'});
-  const e1=dvcEx('−'+a), e2=dvcEx(String(b));
+  /* le même tableau qu'au 3) c. (demande de Turquet, décembre 2026), sans la ligne des flèches. Cases à part
+     (dvc-200…), la suite garde ses numéros : l'ancien tableau en comptait 9. */
+  const kb=B.k; B.k=400;   /* pas 200 : B.x y numérote ses cases (dvc-201…), deux cases auraient le même identifiant */
+  const tabS=dvcVarTab(B, {x:['0', B.n(Math.exp(-a), {cor:'e^{-'+a+'}', lab:'la plus petite valeur où f s’annule'}), B.n(Math.exp(b), {cor:'e^{'+b+'}', lab:'la plus grande valeur où f s’annule'}), '+∞'], lignes:[
+      {lab:'Signe de '+a+' + '+ln, s:['-','+','+'], zero:[true,false]},
+      {lab:'Signe de '+b+' − '+ln, s:['+','+','-'], zero:[false,true]},
+      {lab:'Signe de '+fx, s:['-','+','-'], zero:[true,true]}]});
+  B.k=kb+9;
   Q.push({num:'b.', c:'En déduire le signe de <i>f</i> sur l’intervalle ]0 ; +∞[.',
-    h:dvcTab([[x, '0', '', e1, '', e2, '', '+∞'],
-      [a+' + '+ln, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), ''],
-      [b+' − '+ln, '', B.s(DVC_SG,'+','signe'), '', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), ''],
-      [fx, '', B.s(DVC_SG,'-','signe'), '0', B.s(DVC_SG,'+','signe'), '0', B.s(DVC_SG,'-','signe'), '']]),
+    h:'<p class="tvi-instr">Complète le tableau de signes de '+fx+'&nbsp;:</p>'+tabS,
     aide:a+' + ln '+x+' &gt; 0 ⟺ '+x+' &gt; e<sup>−'+a+'</sup> ; '+b+' − ln '+x+' &gt; 0 ⟺ '+x+' &lt; e<sup>'+b+'</sup>.'});
   const L0=dvcLim(x+'→0'), Lp=dvcLim(x+'→+∞');
   const x1=Math.ceil(Math.exp(b)*1.5), px=x1>60?20:(x1>25?5:(x1>12?2:1)), yb=Math.floor(Math.min(fy(x1), -3)), yh=Math.ceil(M.v+1);
@@ -44646,11 +44751,17 @@ function dvc7(B, P){
      n'écrit pas ses limites dans les nouvelles cases. */
   B.k=100;
   const nl='−'+(c===1?'':c+' ')+ln;
+  /* L'INÉQUATION AVANT LE TABLEAU, et non l'équation (demande de Turquet, décembre
+     2026) : c'est elle qui justifie les signes du facteur qui en change. Le sens se
+     choisit à chaque ligne ; les deux nombres gardent les cases dvc-100 et dvc-101
+     de l'équation d'avant, les deux listes prennent des numéros à part (dvc-150…). */
+  const sens=function(i, lab){ const k=B.k; B.k=150+i; const h=B.s([['le','⩽'],['ge','⩾']], 'le', lab); B.k=k; return h; };
   Q.push({num:'3)', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[.',
-    h:dvcRes([
-        ['', nl, '=', '0'],
-        ['⟺', ln, '=', B.n(0, {lab:'la valeur de ln x'})],
-        ['⟺', x, '=', B.n(1, {lab:'la solution'})]])
+    h:'<p class="tvi-instr">Résous d’abord, sur ]0 ; +∞[, l’inéquation qui donne le signe de '+nl+'&nbsp;:</p>'
+      +dvcRes([
+        ['', nl, '⩾', '0'],
+        ['⟺', ln, sens(0, 'le sens de l’inégalité sur ln x'), B.n(0, {lab:'le nombre comparé à ln x'}), c===1?'multiplier par −1':'diviser par −'+c],
+        ['⟺', x, sens(1, 'le sens de l’inégalité sur x'), B.n(1, {lab:'le nombre comparé à x'})]])
       +'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'
       +dvcVarTab(B, {x:['0', B.n(1, {lab:'la valeur où f prime s’annule'}), '+∞'], fleches:['up','down'], lignes:[
         {lab:'Signe de '+nl, s:['+','-'], zero:[true]},
@@ -44663,9 +44774,10 @@ const DVC_FN={ dv1:dvc1, dv2:dvc2, dv3:dvc3, dv4:dvc4, dv5:dvc5, dv6:dvc6, dv7:d
 function dvcConstruire(kind, P){
   const B=dvcB(), S=DVC_FN[kind](B, P);
   let h='';
-  S.Q.forEach(function(q){
+  S.Q.forEach(function(q, i){
     if(q.p){ h+='<p class="sbe-partie"><b>'+q.p+'</b></p>'; return; }
-    h+='<div class="dvc-q">'+(q.c?'<p class="apf-cons">'+(q.num?'<b>'+q.num+'</b> ':'')+q.c+'</p>':'')+(q.h||'')+(q.aide?'<p class="dexp-hint">'+q.aide+'</p>':'')+'</div>';
+    h+='<div class="dvc-q">'+(q.c?'<p class="apf-cons'+(q.num?' dvc-qt':'')+'">'+(q.num?'<b>'+q.num+'</b> ':'')+q.c+(q.ti?' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="dvc-ti-'+i+'" onclick="lbiBascule(this)">🧮 Aide TI</button>':'')+'</p>':'')
+      +(q.ti?'<div class="lbi-aide lbi-aide-ti" id="dvc-ti-'+i+'" hidden>'+LBI_TI[q.ti]+'</div>':'')+(q.h||'')+(q.aide?'<p class="dexp-hint">'+q.aide+'</p>':'')+'</div>';
   });
   return {enonce:S.enonce, html:h, cases:B.cases, Q:S.Q, dgs:B.dgs||[]};
 }
@@ -44692,6 +44804,7 @@ async function startDVC(kind){
 }
 function dvcBrancher(el){
   if(isSoutien()) el.addEventListener(el.tagName==='SELECT' ? 'change' : 'input', function(){ checkDVC(true); });
+  if(el.hasAttribute('data-rem')) el.addEventListener('change', function(){ dvcRemarquer(el.id); });
   /* Entrée dans un champ MathLive : la case suivante, puis le bouton Vérifier (le {suite-bac-evolution}) */
   if(el.tagName==='MATH-FIELD') el.addEventListener('keydown', function(e){
     if(e.key!=='Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -44736,6 +44849,7 @@ function checkDVC(live){
   if(!dvcKind(test.kind)) return;
   const A=dvcA(test.kind), J=dvcJugerTout(live);
   if(live) return;
+  A.cases.forEach(function(c){ dvcRemarquer(c.id); });
   const fb=$('dvcFeedback');
   if(!J.anyFilled){
     fb.textContent='Fais au moins un choix ou complète une case avant de vérifier.';
@@ -44762,6 +44876,7 @@ function checkDVC(live){
       const ok=J.V[c.id]===true;
       if(c.t==='s'){ corrCase(c.id, dvcBonneOption(c), ok); return; }
       if(c.t==='r'){ corrCase(c.id, c.goods[0], ok); sa2Ajuster(el); return; }
+      if(c.t==='m' || c.t==='l'){ corrCase(c.id, c.cor, ok); sa2Ajuster(el); return; }
       const tex=dvcCorTex(c); apcCorrCase(c.id, tex, dvcClair(tex), ok); el.readOnly=true;
     });
     /* le badge vert d'une flèche fausse se cale à côté de SA liste : dans le
