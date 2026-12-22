@@ -212,7 +212,7 @@ const THEMES = [
   ['### Étude de fonction : dérivée, limites, TVI, tangente, convexité', ['RAP_DER', 'RAP_DEXP', 'RAP_DEXPQ', 'RAP_LR', 'RAP_LIM',
     'RAP_DHV', 'RAP_SV', 'RAP_EF', 'RAP_EQ', 'RAP_S1', 'RAP_S2', 'RAP_SP', 'RAP_SPC', 'RAP_TG', 'RAP_TX', 'RAP_TVI', 'RAP_TVICE',
     'RAP_TVINS', 'RAP_TVG', 'RAP_ASG', 'RAP_ECV', 'RAP_EFB', 'RAP_EAV', 'RAP_EC']],
-  ['### Primitives et intégrales', ['RAP_PRM'], 'fin'],
+  ['### Primitives et intégrales', ['RAP_PRM', 'RAP_PRC', 'RAP_PRU', 'RAP_PRG'], 'fin'],
   ['### Sujets de synthèse (devoir de vacances)', ['RAP_DV1', 'RAP_DV2', 'RAP_DV3', 'RAP_DV4', 'RAP_DV5', 'RAP_DV6', 'RAP_DV7'], 'fin'],
 ];
 for (const [entete, liste, ou] of THEMES) {

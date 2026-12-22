@@ -141,3 +141,102 @@ en vert, la question compte 0. Sans cette sortie, le banc de la pause, qui
 ne sait pas trouver la bonne ligne, n'atteignait aucune question corrigée —
 et un élève qui ne la trouvait pas non plus n'avait d'autre geste que de
 cliquer les lignes une à une.
+
+## Trois exercices plus visuels (11.1.3 à 11.1.5, v677)
+
+Demande de Turquet (21 décembre 2026) : « as-tu des idées pour travailler les
+formules de primitives de façon plus belle et plus interactive ? ». Six pistes
+ont été proposées ; Turquet en a retenu quatre — 1, 2, 3 et 5. Les pistes 1
+(colorier u et u′) et 2 (le facteur qui manque) forment un seul exercice, le
+11.1.4. Les trois exercices viennent après le 11.1.2, dans la partie
+« Primitives » : aucun numéro existant ne bouge.
+
+**Une couleur pour u, une pour u′, et aucune n'est bleue.** u est en ORANGE,
+u′ en VIOLET : le bleu dit « juste » depuis août 2026, et un u′ bleu à côté
+d'une case juste aurait dit autre chose (même raison que le liseré violet de
+{croiser-denominateurs}).
+
+### {primitives-cartes} (11.1.3, kind `prc`) : les cartes qui se retournent
+
+Deux paquets de cinq cartes, un par question (`dmNbQuestions(2)`) : les
+primitives usuelles (eˣ, 1/x, x, 1/x², 1/√x), puis celles de la forme u′ × …
+(les cinq lignes du tableau 3 du 11.1.1). Le recto montre f et quatre
+propositions dessinées, dans le petit langage du 11.1.1 (`prmHTML` : FR, RC,
+le prime monté) ; un clic RETOURNE la carte (rotation 3D, `.prc-ret`, coupée
+par `prefers-reduced-motion`). Le verso montre le choix — bleu et ✓ s'il est
+juste, rouge et ✗ sinon, la bonne réponse en vert dessous — et la
+DÉRIVATION qui le prouve (« car (−1/u)′ = u′/u² »), u′ en violet (`UP` dans
+la chaîne `der`, remplacé après `prmHTML`).
+
+La carte est la réponse (`.pts-case`, ok / bad / sol). En entraînement et en
+évaluation, le choix est définitif ; en soutien, une carte rouge porte
+« ↺ Réessayer », et la question ne passe qu'avec cinq cartes justes.
+« Vérifier » retourne en vert les cartes restées faces cachées : une copie
+vide se valide, comme le veut le banc des notes. La question ne range que des
+indices (`t`, `ro`, `oo`) ; les choix vivent dans `test.prcEtat`.
+
+**Vu en ouvrant la page** : dans un bouton `display:flex`, « ln <i>x</i> »
+s'écrivait « lnx » — le texte devient un élément flex anonyme dont l'espace
+final est retiré. Le contenu de chaque proposition est enveloppé d'un
+`<span>` (comme les options du 11.1.1).
+
+### {primitive-u-facteur} (11.1.4, kind `pru`) : colorier u et u′, le facteur qui manque
+
+Six questions, les cinq formes (u′eᵘ, u′/u, u′u, u′/u², u′/√u) dans un ordre
+tiré, puis une au hasard. u parmi x² + c, x³ + c, x⁴ + c, eˣ + c (x⁴ écarté de
+la forme eᵘ : e^(x⁴) déborde) ; le coefficient affiché m fait k = m/d
+(f = x e^(x² + 3) : k = 1/2 ; f = 6x e^(x² + 3) : k = 3).
+
+1. **Colorier.** f est écrite en morceaux cliquables (`A.pieces`, rôles `d`,
+   `u`, `n`) : le facteur devant, les DEUX termes de u — la constante
+   comprise —, et des morceaux qui ne sont ni l'un ni l'autre (le e de
+   l'exponentielle, le carré du dénominateur). Deux pinceaux, « Tout
+   effacer », « ✔ Mon coloriage est prêt ». Juste : la forme apparaît en fondu
+   (« f est de la forme u′ × eᵘ avec u(x) = … ») et la suite s'ouvre. Faux :
+   les morceaux mal coloriés s'entourent de rouge, un indice dit où est u.
+   La PREMIÈRE validation est la réponse (le badge `.pru-badge.pts-case`),
+   comme la première ligne cliquée du 11.1.2.
+2. **Le facteur.** u′(x) = □, puis f(x) = □ × u′(x) × …(u(x)). Sous la ligne,
+   la courbe de f et, en pointillés violets, celle de l'écriture de l'élève —
+   k × (SON u′) × G(u) — redessinée à chaque frappe (`pruTracer`) : « les deux
+   courbes se confondent » quand l'écriture est égale à f. La figure est
+   cachée en évaluation : elle donnerait k.
+
+**Le bouton du coloriage ne commence ni par « Valider » ni par « Vérifier »**
+(« ✔ Mon coloriage est prêt »). Nommé d'abord « Valider le coloriage », il
+précédait « Vérifier » dans l'écran : le banc de la pause, qui clique le
+premier bouton « Vérifier / Valider / Corriger », validait le coloriage en
+boucle et n'atteignait jamais la question corrigée — et la boîte
+#confirmer-vides l'aurait pris, elle aussi, pour la vérification.
+3. **F(x) = □**, jugée par `priJuger` (le juge du 11.1.2 : F dérivée aux
+   points du domaine). L'oubli de k se nomme.
+
+Les cases u′ et k acceptent un calcul suivi de son résultat (« 2/4 = 1/2 »),
+chaque membre jugé (`pruVaut`). Vérifier sans coloriage juste : le soutien le
+redemande toujours, l'entraînement et l'évaluation une fois, puis montrent
+tout en vert (la sortie du 11.1.2, sans laquelle le banc de la pause
+n'atteint aucune question corrigée).
+
+### {primitive-courbes} (11.1.5, kind `prg`) : les courbes de f et de F
+
+Cinq questions. f est un polynôme de degré 1 ou 2 à racines entières
+(f = s(x − r₁)(x − r₂)), sa courbe en bas. En haut, trois candidates, une à la
+fois (onglets ① ② ③ dans trois couleurs) : F + C, et deux leurres tirés
+parmi −F (le sens renversé), f′ (dériver au lieu de primitiver — degré 2
+seulement), F(x − 1) (la bonne forme au mauvais endroit) et f elle-même.
+L'élève fait GLISSER le point sur la candidate (`pointerdown`/`pointermove`,
+`touch-action:none`) : la tangente se trace et un point de la couleur de la
+candidate se pose en bas, à la hauteur de la pente. Les points laissés
+PEIGNENT la dérivée de la candidate ; celle qui repeint exactement la courbe
+de f est la primitive. « ▶ Parcourir » fait le geste en 2,6 s. Deux listes :
+la courbe de F, et le sens de variation de F là où f > 0. Après la
+vérification, la bonne courbe se montre et ses pentes se peignent en entier.
+
+La question ne range que des nombres (coefficients de f, C, leurres, ordre) ;
+les traces ne se gardent pas à la pause — elles se refont d'un geste.
+
+**Le banc principal** les tient sur soixante séances tirées
+(« {primitives-cartes}, {primitive-u-facteur}, {primitive-courbes} : les juges
+acceptent la correction de la page et elle seule ») : quatre propositions
+distinctes par carte, u′, k et F de la page acceptés, 2F et un k faux
+refusés, le seul bon coloriage juste, une seule candidate de dérivée f.
