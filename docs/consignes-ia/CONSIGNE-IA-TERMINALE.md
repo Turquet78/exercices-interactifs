@@ -1789,13 +1789,13 @@ S’entraîner sur le site : 10.1 « Devoir de vacances — exercice 1 : une sui
 S’entraîner sur le site : 10.2 « Devoir de vacances — exercice 2 : f(x) = aeˣ/(eˣ + 1) ».
 
 
-#### Dérivée d’un produit, parité et suite définie par une fonction
+#### Dérivée d’un produit, tableau de signes et suite définie par une fonction
 
 • Dérivées : (uv)′ = u′v + uv′ ; (eᵘ)′ = u′eᵘ, donc (e^(−x²/8))′ = −x/4e^(−x²/8).
 
-• Fonction impaire : f(−x) = −f(x) ; sa courbe est symétrique par rapport à l’origine, ses variations se lisent par symétrie.
+• Tableau de signes : une ligne par facteur de f′(x), puis la règle des signes ; une exponentielle est toujours strictement positive ; k − x² (k > 0) s’annule en −√k et en √k, et n’est positif qu’entre ces deux valeurs.
 
-• Croissances comparées : x e^(−x²/(2m²)) tend vers 0 en +∞.
+• Variations : là où f′ est positive, f est croissante ; là où f′ est négative, f est décroissante.
 
 • Suite uₙ₊₁ = f(uₙ) : si f est croissante sur un intervalle, elle conserve l’ordre : 0 ⩽ uₙ₊₁ ⩽ uₙ ⩽ m donne f(0) ⩽ uₙ₊₂ ⩽ uₙ₊₁ ⩽ f(m).
 
@@ -1827,7 +1827,7 @@ S’entraîner sur le site : 10.4 « Devoir de vacances — exercice 4 : une urn
 
 • Loi binomiale ℬ(n ; p) : E(X) = np ; P(X = k) = (k parmi n) pᵏ(1 − p)ⁿ⁻ᵏ ; à la calculatrice, binomFdp pour P(X = k) et binomFRép pour P(X ⩽ k).
 
-• Strictement plus de 20 : P(X > 20) = 1 − P(X ⩽ 20).
+• Strictement plus de 20 : P(X > 20) = P(X ⩾ 21), car X ne prend que des valeurs entières.
 
 S’entraîner sur le site : 10.5 « Devoir de vacances — exercice 5 : un vaccin contre la grippe ».
 
@@ -1883,7 +1883,9 @@ S’entraîner sur le site : 11.1.1 « Primitives — le tableau des dérivées 
 
 • F est une primitive de f si F ′(x) = f(x) ; on peut toujours ajouter une constante.
 
-• Quand ce n’est pas de la forme u × v ou u/v : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+• Quand c’est de la forme f(ax + b) : une primitive de f(ax + b) est F(ax + b)/a. ① f(x) = eᵃˣ⁺ᵇ → F(x) = eᵃˣ⁺ᵇ/a ; ② f(x) = 1/(ax + b) → F(x) = (ln (ax + b))/a.
+
+• Avec un coefficient, c f(ax + b) : une primitive est (c F(ax + b))/a — le c reste devant.
 
 • Quand c’est de la forme u × v ou u/v : ① u′eᵘ → eᵘ ; ② u′/u → ln u ; ③ u′ × u → u²/2 ; ④ u′/u² → −1/u ; ⑤ u′/√u → 2√u.
 
