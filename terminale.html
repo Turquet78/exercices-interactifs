@@ -6272,7 +6272,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=698;
+const APP_VERSION=699;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -44359,7 +44359,7 @@ function dvc2(B, P){
   Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; '+hN+') a pour coefficient directeur '+dvcRH(s4)+'.',
     h:dvcLadder([
       R(T('<i>f</i>(0) = '+F(a+dvcExx(B.x(0)), dvcExx(B.x(0))+' + 1')+' ='), B.n(a/2, {cor:dvcRTex(h)}), T(', donc I(0 ; '+hN+') est bien sur C.')),
-      R(T(fp+'(0) = '+F(a+dvcExx(B.x(0)), dvcPc('(')+dvcExx(B.x(0))+' + 1'+dvcPc(')')+'<sup>2</sup>')+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
+      R(T(fp+'(0) = '+F(a+dvcExx(B.x(0)), dvcPuiss(dvcPc('(')+dvcExx(B.x(0))+' + 1'+dvcPc(')'), '2'))+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
       R(T('Le coefficient directeur de la tangente en I est '+fp+'(0) = '+dvcRH(s4)+'.'))])});
   Q.push({p:'Convexité'});
   Q.push({num:'6) a.', c:'Déterminer la fonction dérivée seconde '+fpp+' de <i>f</i>.',

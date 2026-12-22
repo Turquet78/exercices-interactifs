@@ -4065,3 +4065,10 @@ tirés). `PRESDETAIL=fichier.json` vide les mesures exercice par exercice.
 Un piège du conteneur, vu en lançant le banc : la version de Playwright du dépôt
 ne trouve pas le Chromium de `/opt/pw-browsers` (rangé sous `chrome-linux64`, que
 `chercherChromium()` ne cherche pas) — `CHROMIUM=/opt/pw-browsers/chromium`.
+
+À la première exécution dans l'action, le contrôle de l'exposant a trouvé un vrai
+défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 1)², le
+« 2 » posé après la `.par-case` à mi-hauteur de la parenthèse. Corrigé par
+`dvcPuiss` (v699). Le banc navigateur de la Seconde, bloqué deux fois dans le
+conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
+pour ce niveau, ni pour la Première.
