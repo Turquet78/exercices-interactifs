@@ -3886,6 +3886,14 @@ du dessous : le TVI de la 5) a. s'en sert. La question 2) (limites conjecturées
 sur la courbe) est une autre question, et le TVI s'appuie sur elle : elle reste.
 Même précaution qu'au 10.3 pour les brouillons (cases dvc-100…, `B.k = k0 + 7`).
 
+### Puis son tableau de signes du 1) b. (v696)
+
+« Faire le tableau de signe de la question 1 b comme celui du 3 c du même exercice »
+(Turquet, 22 décembre 2026). `dvcVarTab` sans `o.fleches` rend un tableau de signes
+seul : e⁻ᵃ et eᵇ en cases sur la ligne de x (la page les écrivait), une ligne pour
+a + ln x, une pour b − ln x, celle de f(x). Cases dvc-200…, `B.k = kb + 9` : un
+brouillon d'avant retrouve ses autres réponses, le tableau seul est à refaire.
+
 ### Puis le 10.7, « Variations »
 
 Même demande, même jour. Le 3) résout d'abord −c ln x = 0, puis `dvcVarTab` : une
@@ -3959,7 +3967,7 @@ nouvelle case rougit seul, la correction verte à côté.
 « À retenir pour les futures créations d'exercices » (Turquet, le même jour) : la
 règle est dans l'index de `CLAUDE.md`, pour tout exercice nouveau.
 
-### Puis les questions se sont écrites plus grand et en gras (v696)
+### Puis les questions se sont écrites plus grand et en gras (v697)
 
 Turquet : « dans tous les exercices, les questions avec une taille de police plus
 grande et en gras ». `dvcConstruire` pose `.dvc-qt` (1,35 rem, graisse 800) sur
@@ -3967,7 +3975,7 @@ toute consigne NUMÉROTÉE des sept exercices ; une consigne sans numéro (les
 données des parties A et B du 10.5) n'est pas une question et reste en texte
 courant.
 
-### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v696)
+### Et les probabilités du 10.4 et du 10.5 se sont rédigées comme au 6.4.3 (v697)
 
 Turquet, le même jour : « pour justifier que c'est une loi binomiale, faire comme
 pour le 6.4.3 », un bouton TI « quand on doit utiliser la calculatrice », et « les
