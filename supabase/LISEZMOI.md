@@ -1048,7 +1048,7 @@ exécutez-le. **Collez le fichier ENTIER.** Le dernier tableau affiché doit dir
 « Migration 013 en place : bucket « grand_oral » privé, 5 politiques ».
 
 Demande de Turquet (décembre 2026) : sur l'accueil de la Terminale, la carte
-**« 🎤 Grand oral : mes fichiers »** ; l'élève y dépose son travail (PDF, ODT,
+**« 🎤 Déposer mon Grand oral »** ; l'élève y dépose son travail (PDF, ODT,
 ODP, ODS, Word, PowerPoint, texte ; 20 Mo par fichier), le relit et le
 supprime. Le professeur le retrouve dans l'onglet **« Grand oral »** du tableau
 de bord, une ligne par élève.
