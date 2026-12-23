@@ -3985,7 +3985,7 @@ prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
 rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
 inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
 
-### Puis le 10.7, 1) c., n'a plus écrit le résultat des deux images (v708)
+### Puis le 10.7, 1) c., n'a plus écrit le résultat des deux images (v710)
 
 Turquet (23 décembre 2026) : « rajouter des étapes pour le calcul de l'image f(1),
 ne pas donner la réponse a ; pour f′(1), ne pas donner la réponse b − a, puis
