@@ -24,7 +24,9 @@ const POSER = () => {
   const lire = () => {
     if(!R.exo) return;
     document.querySelectorAll('section.screen.on input, section.screen.on textarea, section.screen.on [contenteditable="true"]').forEach(e => {
-      if(vues.has(e) || HORS.test(e.type || '') || e.readOnly || e.closest('math-field')) return;
+      /* une case née verrouillée (une correction écrite par la page) n'est pas
+         une case où l'élève écrit ; déverrouillée, elle sera relue */
+      if(vues.has(e) || HORS.test(e.type || '') || e.readOnly || e.disabled || e.closest('math-field')) return;
       vues.add(e); R.n++;
       if(!R.sansListe && (e.matches(PAVE_CASES) || e.hasAttribute('data-pave'))) return;
       /* le nom de la case : ses classes d'écriture, sans les classes d'état */
@@ -37,7 +39,7 @@ const POSER = () => {
     });
   };
   R.lire = lire;
-  new MutationObserver(lire).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(lire).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'readonly'] });
 };
 
 const decls = P => P.clavierAppareil || [];

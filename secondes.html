@@ -43906,7 +43906,7 @@ function pwiCaseHTML(k, it, j){
   if(it.type==='choix')
     return '<select class="py-sel pwi-sel" id="'+id+'" aria-label="'+aria+'"><option value="" selected>…</option>'
       +it.opts.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join('')+'</select>';
-  return '<input class="pwi-in'+(it.type==='nombre'?' pwi-nb':'')+'" id="'+id+'" type="text" inputmode="'+(it.type==='nombre'?'decimal" data-pave-plus=".':'text')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="'+aria+'">';
+  return '<input class="pwi-in'+(it.type==='nombre'?' pwi-nb':'')+'" id="'+id+'" type="text" inputmode="'+(it.type==='nombre'?'decimal" data-pave-plus=".':'text'+(it.touches?'" data-pave-plus="'+it.touches:''))+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="'+aria+'">';
 }
 function pwiRender(){
   const k=test.kind, C=PW[k], q=test.questions[test.idx], S=pwS(k, q); test.locked=false;
@@ -44420,7 +44420,10 @@ const PW={
       const r=[];
       S.e.forEach(function(e){
         const att=pwyValeur(S, e), ty=pwyType(S, e);
-        r.push({lab:'<code class="pwi-code">print('+esc(e)+')</code> affiche', type:'texte', att:att, dit:function(n){
+        r.push({lab:'<code class="pwi-code">print('+esc(e)+')</code> affiche', type:'texte',
+          /* les MÊMES touches aux deux cases de la question : le clavier ne
+             dit pas laquelle affiche un texte */
+          touches:/"/.test(S.l.join('')) ? '. a b' : '.', att:att, dit:function(n){
           if(/\/\//.test(e) && n.indexOf('.')>=0) return '// donne le quotient ENTIER de la division : avec deux int, c’est un int, sans virgule.';
           return '';
         }});
@@ -46467,7 +46470,7 @@ function pfvAHTML(q){
   const L=function(n, html){ return '<div class="pyx-ligne"><span class="pyx-num">'+n+'</span><span class="pch-l">'+html+'</span></div>'; };
   return pfvEtapeHTML(q, 'a',
     '<div class="pyx-prog pch-prog">'
-    +L(1, 'for nombre in range ( <input class="pch-in pfv-in" id="pfv-a" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ce qu’il faut écrire entre les parenthèses de range" placeholder="…"> ):')
+    +L(1, 'for nombre in range ( <input class="pch-in pfv-in" id="pfv-a" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ce qu’il faut écrire entre les parenthèses de range" placeholder="…"> ):')
     +L(2, '   '+pyColorie('print ( "valeur=" , nombre )'))
     +'</div>'
     +'<div class="py-runrow"><button class="btn btn-primary" id="pfvRunA" type="button" onclick="pfvExecA()">▶ Exécuter le programme</button></div>'
