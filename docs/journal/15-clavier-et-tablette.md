@@ -2087,3 +2087,32 @@ Et la largeur est montée de 680 à 760 px : sur la machine de l'action, dont
 les polices de repli sont plus larges que celles du conteneur, « espace »
 débordait encore de sa touche de 86 px en Première. Une marge mesurée sur une
 seule machine n'est pas une marge.
+
+**Une case de rang, de signe ou de calcul ouvrait le clavier de l'appareil —
+dans une vingtaine d'exercices.** Signalé par Turquet au 10.1 de la Terminale
+(décembre 2026) : sur tablette, la petite case d'indice « u□ » de la récurrence
+ouvrait le clavier de la tablette, pas celui de l'exercice, puis « vérifie
+qu'il ne se retrouve pas dans d'autres exercices ». Le moteur du pavé ne
+servait que `inputmode="numeric"`. Trois sortes de cases lui échappaient, sans
+aucune erreur :
+le champ de texte nu (les rangs en indice des 5.1.3, 5.2.5, 5.2.6, 5.4.3,
+5.7.1, 10.1 et 10.3, les cases des 2.1, 3.5, 5.3.2, 5.5.1 et 5.5.2 de la
+Terminale, le 3.2.5 et le 6.2.6 de la Seconde), la case `inputmode="text"`
+(1.4 et 1.5 de la Terminale, 5.11 de la Seconde, 9.13 de la Première), et la
+case `decimal` (nombres des exercices Python, ordonnée à l'origine des 11.12,
+11.14 et 11.15). La case de signe du 9.4 de la Seconde nommait même ses touches
+(`data-pave-plus="+ × ÷"`) : elles ne s'affichaient jamais.
+Le moteur (`paveBrancher`, le même texte dans les trois pages) sert désormais
+aussi toute case `decimal` et toute case qui NOMME ses touches ; une case
+rendue au clavier de l'appareil par « abc », et les notes du professeur
+(`.dm-noteinput`), restent dehors. `sa2In(id, true)` est une case de rang
+(« n », « + ») ; `sa2In(id, 'u < > = .')` nomme ses touches. Un nombre décimal
+de Python a la touche « . ».
+Les 599 exercices des trois niveaux ont été ouverts un par un en tactile, avant
+et après : seuls gardent le clavier de l'appareil les mots, les phrases, les
+noms de points et de vecteurs, et le code Python en Seconde.
+Tenu par « le pavé numérique compact… » (banc principal : case décimale, case
+qui nomme ses touches, et les deux qui restent dehors) et par « 11 duotricies »
+du banc navigateur, le geste au doigt sur les cases de `pave.casesTexte`
+(`tests/profils.js`), le clavier MathLive déjà déployé. Joué sur les pages
+d'avant, il rougit sur chacune des seize cases.
