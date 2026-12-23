@@ -1863,3 +1863,14 @@ retenir pour les futures créations d'exercices ». Le facteur toujours positif
 garde sa ligne dans le tableau : c'est là que l'élève dit son signe. Seul un
 facteur qui change de signe se résout avant. Une ligne qui annonce déjà « e^x > 0,
 donc f′ a le signe de… » donne la réponse des cases « + » du dessous.
+
+**Les cinq cartes de l'accueil de la Seconde sont des boutons en image.**
+Demande de Turquet (décembre 2026, v854) : « mettre ces boutons sur la page
+d'accueil des secondes uniquement et quand il y a un bouton correspondant ».
+Cinq images 3D pastel, détourées (les originaux avaient des coins blancs), dans
+`decor/boutons/` ; « grand oral » et « IA » n'ont pas de carte à cet accueil et
+ne sont pas dans le dépôt. L'image porte le titre ; `.ttl` et `.ds` restent dans
+la page, hors de vue (lecteur d'écran, bancs qui lisent `textContent`), et
+reviennent si l'image ne se charge pas. « Reprendre les exercices à améliorer »
+devient « … les plus ratés », le texte de l'image. Sans marge intérieure
+(`padding:0`), `#cadres-marqueur` ne trace pas de cadre autour.
