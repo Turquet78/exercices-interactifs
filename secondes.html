@@ -178,6 +178,17 @@
   .choice.rattrapage{border-color:#f1d199}.choice.rattrapage:hover{border-color:#d98f2a}
   .choice.fiche{border-color:#dccdf0}.choice.fiche:hover{border-color:#8d5fb8}
   .choice.snt{border-color:#cde6ef}.choice.snt:hover{border-color:#2a8fb0}
+  /* LES BOUTONS EN IMAGE DE L'ACCUEIL (demande de Turquet, décembre 2026, la
+     Seconde seulement) : chaque carte de #scr-space montre son bouton 3D
+     pastel (decor/boutons/), qui porte déjà son titre. Le titre et la
+     description restent dans la page, hors de vue : un lecteur d'écran les
+     lit, et ils reviennent si l'image ne se charge pas (onerror). Sans marge
+     intérieure, #cadres-marqueur ne trace aucun cadre autour. */
+  #scr-space .choice.choice-img{position:relative;display:block;align-self:center;padding:0;border:0;border-radius:18px;background:none;transition:transform .14s,filter .14s}
+  #scr-space .choice.choice-img:hover{box-shadow:none;filter:drop-shadow(0 8px 10px rgba(30,42,74,.22))}
+  #scr-space .choice.choice-img:active{transform:translateY(1px)}
+  .choice-img>img{display:block;width:100%;height:auto}
+  .choice-img>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   /* La CARTE d'un thème sur la page « Exercices par thème » : sa pastille
      porte le NUMÉRO du thème, comme en Première et en Terminale — le même
      dessin des trois côtés, sans quoi le même écran se lirait autrement
@@ -6765,24 +6776,24 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
            n'existe QUE s'il y en a : sinon l'accueil reste ce qu'il était. -->
       <div class="rep-bloc" id="repProf" hidden></div>
       <div class="choices" style="margin-top:16px">
-        <button class="choice prof" onclick="openDevoirsEleve()">
-          <span class="ic">📌</span><span class="ttl">Voir les devoirs à la maison</span>
+        <button class="choice prof choice-img" onclick="openDevoirsEleve()">
+          <img src="decor/boutons/devoir-maison.webp" width="953" height="345" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📌</span><span class="ttl">Voir les devoirs à la maison</span>
           <span class="ds">Le dernier devoir, les exercices à faire et tes résultats.</span>
         </button>
-        <button class="choice fiche" onclick="openDevoirsEleve('fiche')">
-          <span class="ic">📝</span><span class="ttl">Fiches de travail en classe</span>
+        <button class="choice fiche choice-img" onclick="openDevoirsEleve('fiche')">
+          <img src="decor/boutons/fiche-classe.webp" width="952" height="342" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📝</span><span class="ttl">Fiches de travail en classe</span>
           <span class="ds">Les fiches d&rsquo;exercices &agrave; faire en classe, et tes r&eacute;sultats.</span>
         </button>
-        <button class="choice snt" onclick="openDevoirsEleve('snt')">
-          <span class="ic">💻</span><span class="ttl">SNT</span>
+        <button class="choice snt choice-img" onclick="openDevoirsEleve('snt')">
+          <img src="decor/boutons/snt.webp" width="927" height="526" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">💻</span><span class="ttl">SNT</span>
           <span class="ds">Sciences Num&eacute;riques et Technologie : les fiches SNT &agrave; faire, et tes r&eacute;sultats.</span>
         </button>
-        <button class="choice eleve" onclick="openThemes()">
-          <span class="ic">📚</span><span class="ttl">Choisir un exercice par thème</span>
+        <button class="choice eleve choice-img" onclick="openThemes()">
+          <img src="decor/boutons/exercices-theme.webp" width="952" height="499" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📚</span><span class="ttl">Choisir un exercice par thème</span>
           <span class="ds">Tous les thèmes et les exercices, avec ton bilan de travail.</span>
         </button>
-        <button class="choice rattrapage" onclick="openRattrapage()">
-          <span class="ic">🎯</span><span class="ttl">Reprendre les exercices à améliorer</span>
+        <button class="choice rattrapage choice-img" onclick="openRattrapage()">
+          <img src="decor/boutons/exercices-rates.webp" width="936" height="528" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">🎯</span><span class="ttl">Reprendre les exercices les plus ratés</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
         </button>
       </div>
@@ -11864,7 +11875,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=856;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=857;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
