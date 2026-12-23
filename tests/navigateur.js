@@ -23533,6 +23533,75 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 tertricies. Au doigt, un toucher ouvre toujours la case ----
+       Signalé par Turquet au 10.2 de la Terminale (décembre 2026) : « la case
+       de u′ ne s'ouvre pas sur tablette ». Un appui un peu long, clavier fermé,
+       est pour Android un « contextmenu » : MathLive ouvrait son menu sous un
+       voile transparent, et les touchers suivants s'y perdaient. Le Chromium
+       du banc n'envoie pas cet événement à l'appui long : on le livre soi-même,
+       comme Android, 300 ms après le toucher. Puis le FILET (#case-souvre) :
+       une ouverture du clavier perdue, et un curseur parti sans que MathLive
+       l'apprenne — chaque fois, le toucher finit par ouvrir la case. Éprouvé à
+       l'envers en retirant le script. */
+    titre('11 tertricies. AU DOIGT, UN TOUCHER OUVRE TOUJOURS LA CASE');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
+      await connecter(s.page);
+      const pret = await s.page.evaluate(async () => {
+        const sc = document.querySelector('section.screen.on'); if(!sc || !window.mlDexp) return false;
+        const d = document.createElement('div');
+        d.innerHTML = ['bancO1', 'bancO2'].map(i => '<p style="margin:14px 0"><math-field id="' + i + '" class="dexp-mf" style="min-width:8em;display:inline-block"></math-field></p>').join('');
+        sc.insertBefore(d, sc.firstChild); window.mlDexp.upgrade(d); d.scrollIntoView({ block: 'center' });
+        await new Promise(r => setTimeout(r, 500));
+        return true;
+      });
+      if(!pret){
+        verifier('au doigt, un toucher ouvre la case', false, 'aucun écran où poser les cases');
+      } else {
+        const cdp = await s.page.context().newCDPSession(s.page);
+        const toucher = async (id, menu) => {
+          const c = await s.page.evaluate(i => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, id);
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [c] });
+          if(menu){
+            await s.page.waitForTimeout(150);
+            menu = await s.page.evaluate(({ i, x, y }) => { const f = document.getElementById(i).shadowRoot.querySelector('[part=content]');
+              if(!f) return false;
+              f.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, clientX: x, clientY: y, button: 0, pointerId: 2, pointerType: 'touch' })); return true; }, { i: id, ...c });
+          }
+          /* après un appui long, Android ne livre aucun clic : touchCancel, là où touchEnd en ferait un
+             — ce clic-là refermait le menu, et le contrôle restait vert sans le script */
+          await cdp.send('Input.dispatchTouchEvent', { type: menu ? 'touchCancel' : 'touchEnd', touchPoints: [] });
+          return menu;
+        };
+        const etat = id => s.page.evaluate(i => { const m = document.getElementById(i), a = m.shadowRoot.activeElement;
+          return { curseur: document.activeElement === m && !!a && a.classList.contains('ML__keyboard-sink'),
+                   clavier: !!window.mathVirtualKeyboard.visible, voile: !!m.shadowRoot.querySelector('[role=presentation]') }; }, id);
+        const fermer = async () => { await s.page.evaluate(() => { window.mathVirtualKeyboard.hide(); const a = document.activeElement; if(a) a.blur(); }); await s.page.waitForTimeout(700); };
+        const ouvert = e => e.curseur && e.clavier && !e.voile;
+        const livre = await toucher('bancO1', true); await s.page.waitForTimeout(1200);
+        const e1 = await etat('bancO1');
+        verifier('un appui long (contextmenu d\'Android) sur une case, clavier fermé, l\'ouvre sans menu ni voile', livre && ouvert(e1), livre ? JSON.stringify(e1) : 'événement non livré');
+        await toucher('bancO2'); await s.page.waitForTimeout(1200);
+        const e2 = await etat('bancO2');
+        verifier('… et le toucher suivant ouvre la case voisine', ouvert(e2), JSON.stringify(e2));
+        await fermer();
+        await s.page.evaluate(() => { const vk = window.mathVirtualKeyboard, v = vk.show.bind(vk); vk.show = function(){ vk.show = v; window.__perdue = true; }; });
+        await toucher('bancO1'); await s.page.waitForTimeout(1500);
+        const e3 = await etat('bancO1'), perdue = await s.page.evaluate(() => !!window.__perdue);
+        verifier('une ouverture du clavier perdue est rattrapée : le toucher ouvre la case', perdue && ouvert(e3), perdue ? JSON.stringify(e3) : 'aucune ouverture n\'a été retenue');
+        /* le curseur part 200 ms après le toucher, sans qu'aucun « blur » n'arrive à MathLive */
+        await toucher('bancO2'); await s.page.waitForTimeout(200);
+        const parti = await s.page.evaluate(() => { const m = document.getElementById('bancO2'), t = ['blur', 'focusout'], tait = e => e.stopImmediatePropagation();
+          t.forEach(n => window.addEventListener(n, tait, true)); const a = m.shadowRoot.activeElement; if(a) a.blur();
+          t.forEach(n => window.removeEventListener(n, tait, true)); return !m.shadowRoot.activeElement && m.hasFocus(); });
+        await s.page.waitForTimeout(1300);
+        const e4 = await etat('bancO2');
+        verifier('un curseur parti sans que MathLive l\'apprenne est ramené : le toucher ouvre la case', parti && ouvert(e4), parti ? JSON.stringify(e4) : 'le curseur n\'est pas parti en silence');
+        verifier('toucher ces cases ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 vicies. La touche « < » d'un clavier AZERTY écrit « < » ----
        Signalé par Turquet sur le 8.1 de la Première (novembre 2026) : « quand
        je tape "<" juste après la fraction il affiche "\" ». Sur un clavier
