@@ -5282,7 +5282,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=558;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=559;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -26727,6 +26727,9 @@ function suiPoseJuger(){
 })();
 function renderSuiTest(){
   const q=test.questions[test.idx]; test.locked=false;
+  /* même raison dans l'autre sens (voir renderSuil) — sauf en coup de pouce, où la
+     rédaction déjà écrite attend l'élève sur l'écran du 7.2 */
+  if(test.kind!=='suil'){ const sl=$('suilHost'); if(sl) sl.innerHTML=''; }
   const v=suiVals(q), c=v.c;
   $('suiIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagSui').innerHTML=modeTagHTML();
@@ -26986,8 +26989,11 @@ function renderSuil(){
     /* 7.3 : le coup de pouce montre la question sur l'écran du 7.1 */
     if(suiActif()){ show('sui'); renderSuiTest(); suipRetourSuivre(); return; }
     show('suil');
-    const sh=$('suiHost'); if(sh) sh.innerHTML='';   /* aucune case du 7.1 ne reste cachée derrière, ni dans la pause */
   }
+  /* aucune case du 7.1 ne reste cachée derrière, ni dans la pause : la question 1
+     porte les mêmes sui-t1 et sui-t2. Le 7.2 le faisait au seul retour du coup de
+     pouce : ouvert après un 7.1 quitté à sa question 1, il lisait les cases du 7.1. */
+  const sh=$('suiHost'); if(sh) sh.innerHTML='';
   const v=suiVals(q), c=v.c;
   $('suilIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
   $('modeTagSuil').innerHTML=modeTagHTML();
