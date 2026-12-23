@@ -4129,3 +4129,34 @@ défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 
 `dvcPuiss` (v699). Le banc navigateur de la Seconde, bloqué deux fois dans le
 conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
 pour ce niveau, ni pour la Première.
+
+### Les menus déroulants s'écrivent en mathématiques (v706, décembre 2026)
+
+Turquet, sur une capture d'iPad du 10.1, 3) a. : « uₙ₊₁, l'indice n+1 est mal
+fait », « il faudrait que les écritures soient en mode fractionnaire », « à
+retenir pour les prochaines fois ». Une `<select>` native n'écrit que du texte :
+« 4/5 uₙ + 1/5 n + 1 » n'y a pas de trait de fraction, et l'iPad compose
+« ₙ₊₁ » sur deux niveaux d'indice.
+
+`#menus-dessines` (fin de fichier) lit les options de chaque liste d'un
+exercice : une division, un indice « n+1 », une puissance « ^( … ) » ou un
+« n + 1 », et le menu se DESSINE, case fermée et liste ouverte. Rien à déclarer
+— on écrit les options en texte (« 4/5 uₙ₊₁ »). Dix exercices en profitent :
+5.2.5, 5.2.6, 5.4.2, 5.4.3, 5.4.4, 5.4.6, 5.5.2, 5.7.1, 10.1 et 10.3.
+
+* La `<select>` reste la case (numéro, valeur, verrou, classes) : aucun juge
+  touché. Son texte est transparent ; une façade posée dessus l'écrit, dans une
+  ombre (shadow root) que ni `textContent` ni `cloneNode` ne voient — l'aide IA
+  et la copie papier lisent toujours l'option.
+* La page écrit souvent `el.value` sans événement (correction, reprise) : la
+  façade écoute la propriété elle-même.
+* Au doigt, la `<select>` ne reçoit jamais `focus()` : l'iPad ouvrirait en plus
+  sa propre liste.
+* La correction à côté d'une case fausse (`corrCase`) et la copie corrigée
+  (`dmCorrigeQ`) prennent la même écriture par `menuDessin()`.
+* Hors champ : le code Python (police à chasse fixe), le 11.1.1, qui a son menu.
+
+Les listes de `.dvc-eqg` ont pris au passage la taille des nombres voisins.
+Exécuté dans Chromium : les dix exercices, au doigt, à la souris, au clavier, en
+soutien et après correction. Pas essayé sur un vrai iPad ; aucun contrôle
+universel encore, et la Seconde et la Première n'ont pas ce filet.
