@@ -24728,6 +24728,68 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 quinquagies. Au 9.14 (Seconde), la fiche du 9.6 de moins en moins aidée ----
+       Demande de Turquet (décembre 2026). Le contrôle mène la séance : les cases
+       demandées à chaque question, les trois indices (jamais la réponse), un
+       calcul suivi de son résultat, un calcul laissé en plan, une case fausse. */
+    titre('11 quinquagies. AU 9.14, LA FICHE DU 9.6 DE MOINS EN MOINS AIDÉE, ET SES TROIS INDICES');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 900 } });
+      const present = await s.page.evaluate(() => typeof TESTS !== 'undefined' && !!TESTS['equation-moins-aide']);
+      if(!present){
+        ignorer('au 9.14, l\'aide diminue de question en question', 'ce niveau n\'a pas le 9.14 (Seconde)');
+      } else {
+        const p = s.page;
+        await connecter(p);
+        await p.evaluate(() => openTest('equation-moins-aide')); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForTimeout(900);
+        const R = []; let souci = '';
+        const ecrire = (id, v) => p.evaluate(a => { const el = document.getElementById(a.id); el.value = a.v; el.dispatchEvent(new Event('input', { bubbles: true })); }, { id, v });
+        try{
+          for(let i = 0; i < 5; i++){
+            const cs = await p.evaluate(() => eqhCases(test.questions[test.idx]).map(c => ({ id: c.id, r: c.r, bon: c.bon, t: eqhSol(c).replace(/−/g, '-') })));
+            const r = { cases: await p.evaluate(() => document.querySelectorAll('#eqhHost math-field').length), prevues: cs.length, indices: [] };
+            await p.waitForTimeout(500);
+            r.fleches = await p.evaluate(() => document.querySelectorAll('#eqhHost svg.eqb-fleche path[stroke-dasharray]').length);
+            if(i === 0) for(let k = 0; k < 3; k++){ await p.click('#eqhIndBtn'); r.indices.push(await p.evaluate(() => document.getElementById('eqhIndice').innerText)); }
+            for(const c of cs){
+              let v = c.t;
+              if(i === 1 && c.r === 'C') v = (c.bon - 1) + '+1=' + c.bon;      /* un calcul suivi de son résultat : juste */
+              if(i === 2 && c.r === 'C') v = (c.bon - 1) + '+1';               /* un calcul laissé en plan : faux */
+              if(i === 3 && c.r === 'c') v = c.t.replace(/^[+-]/, '');         /* le signe oublié : faux */
+              if(i === 4 && c.r === 's') continue;                             /* une case oubliée */
+              await ecrire(c.id, v);
+            }
+            r.rate = await p.evaluate(() => { const b = document.getElementById('eqh-C'); return b && b.tagName === 'MATH-FIELD' ? eqhLu('C') : null; });
+            await p.click('#eqhActions .btn-primary'); await p.waitForTimeout(250);
+            Object.assign(r, await p.evaluate(() => ({ ok: document.querySelectorAll('#eqhHost math-field.ok').length, bad: [...document.querySelectorAll('#eqhHost math-field.bad')].map(e => e.id),
+              sol: document.querySelectorAll('#eqhHost math-field.sol').length, dit: document.getElementById('eqhFeedback').textContent, score: test.score, max: test.maxScore })));
+            R.push(r);
+            await p.click('#eqhNext'); await p.waitForTimeout(300);
+          }
+        }catch(e){ souci = e.message; }
+        const dit = souci || JSON.stringify(R), r = R.length === 5 && !souci;
+        verifier('au 9.14, l\'aide diminue : 2, 4, 5, 6 puis 6 cases à écrire, et la dernière question n\'a plus de flèche',
+          r && R.map(x => x.cases).join() === '2,4,5,6,6' && R.slice(0, 4).every(x => x.fleches === 3) && R[4].fleches === 0, dit);
+        verifier('au 9.14, « Indice » donne trois indices différents sur la même case',
+          r && new Set(R[0].indices).size === 3 && R[0].indices.every((t, k) => t.indexOf('Indice ' + (k + 1) + ' / 3 — le dénominateur') >= 0), dit);
+        verifier('au 9.14, une copie juste est parfaite, un calcul suivi de son résultat compris', r && R[0].ok === 2 && R[1].ok === 4 && !R[1].bad.length, dit);
+        verifier('au 9.14, un calcul laissé en plan ou un signe oublié rougit seul, et le message le dit',
+          r && R[2].bad.join() === 'eqh-C' && /Va au bout du calcul/.test(R[2].dit) && R[3].bad.join() === 'eqh-c' && /Écris le signe/.test(R[3].dit), dit);
+        verifier('au 9.14, la case oubliée reçoit la correction sans rougir, et la note compte les cases justes', r && !R[4].bad.length && R[4].sol === 1 && R[4].score === 20 && R[4].max === 23, dit);
+        const fuite = await p.evaluate(() => { let n = 0; const mal = [];
+          for(let k = 0; k < 300; k++){ const q = eqbGen(); q.niv = 4; test.questions = [q]; test.idx = 0; test.kind = 'eqh'; test.locked = false; renderEqhTest();
+            for(const c of eqhCases(q)){ n++; const sol = eqhSol(c).replace(/^\+/, '+ ').replace(/^−/, '− ');
+              if((c.t !== 'num') && eqhIndices(q, c).some(t => t.indexOf('« ' + sol + ' »') >= 0)) mal.push(c.r + ' ' + eqbEquationTxt(q));
+              if(c.t === 'num' && eqhIndices(q, c).some(t => /= −?\d/.test(t))) mal.push(c.r + ' ' + eqbEquationTxt(q)); } }
+          return { n, mal: mal.slice(0, 3) }; });
+        verifier('au 9.14, aucun indice n\'écrit la réponse de sa case (300 équations tirées)', fuite.n === 1800 && !fuite.mal.length, JSON.stringify(fuite));
+        verifier('le 9.14 ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 untricies. Au 11.17 (Seconde), le point d'intersection par le
        calcul, rédigé dans un seul champ, et la photo qui le recopie ----
        Demande de Turquet (décembre 2026) : « sans tracer de droite, juste
