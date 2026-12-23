@@ -2136,6 +2136,10 @@ deux oublis que le recensement à l'ouverture avait laissés, en Seconde : le
 6.6.3 (« range ( … ) » attend un entier) et le 6.1.15 (ce qu'affiche un print).
 Au 6.1.15, une situation affiche un texte (`"ab" * 3`) : ses DEUX cases
 offrent « a » et « b », sans quoi le clavier dirait laquelle.
+La section 9, qui EXÉCUTE les programmes Python, a ensuite trouvé les cases
+d'`input()` que le banc des notes n'ouvre pas : aux 6.3.5 et 6.3.7, une question
+qui attend un nombre ouvre le pavé (« . » pour un décimal) ; celles qui
+acceptent n'importe quel texte sont déclarées.
 Une case née verrouillée est une correction, pas une case : elle ne compte pas
 tant que la page ne la déverrouille pas. Une déclaration sans case relevée est
 signalée, sans rougir (les énoncés sont tirés). Ce qui reste hors champ : les

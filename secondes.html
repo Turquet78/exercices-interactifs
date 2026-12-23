@@ -65148,7 +65148,9 @@ function piiCHTML(q){
 function piiDemande(consId, q, fini){
   const c=$(consId); if(!c) return;
   c.classList.remove('pyx-err','pyx-vide'); c.classList.add('py-exec');
-  c.innerHTML=esc(piiC(q).invite)+'<input class="pii-in" id="'+consId+'In" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ta réponse à la question du programme">'
+  /* un nombre demandé : le pavé de la page (« . » pour un décimal, « abc » rend les lettres) ; un prénom, une ville : le clavier de l'appareil */
+  const clav=q.vis==='texte'?'':(q.vis==='int'||q.vis==='sansint'?' inputmode="numeric"':' inputmode="decimal" data-pave-plus="."');
+  c.innerHTML=esc(piiC(q).invite)+'<input class="pii-in" id="'+consId+'In" type="text"'+clav+' autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ta réponse à la question du programme">'
     +'<button class="pii-entree" id="'+consId+'Ok" type="button">⏎ Entrée</button>';
   const inp=$(consId+'In'), ok=$(consId+'Ok');
   const envoyer=function(){ const v=inp.value; if(v.trim()===''){ inp.focus(); return; } fini(v); };
