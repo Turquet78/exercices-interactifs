@@ -244,3 +244,8 @@ remplacées sous les mêmes noms, en 640 × 360, entières ; la page de l'aide I
 montre la sienne jusqu'à 560 px de large. Et les titres des cartes de l'accueil
 et de la page Grand oral sont écrits plus gros (1,5 rem, « écris en plus gros
 les titres des boutons »).
+Puis une série « réunion robot 3D » (décembre 2026, v709) : des photos sans
+texte, en 4/3, avec un pictogramme 3D par rubrique. Les six images sont
+remplacées, entières, en 800 × 600 et sous des noms neufs
+(`accueil-*-2.webp`, le cache de GitHub Pages gardant les anciens dix
+minutes) ; celle de la SNT n'est toujours pas versée.
