@@ -4129,3 +4129,13 @@ défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 
 `dvcPuiss` (v699). Le banc navigateur de la Seconde, bloqué deux fois dans le
 conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
 pour ce niveau, ni pour la Première.
+
+### Au 10.6, 3) c., √e s'écrit e^0,5 et l'élève écrit 0,5 (v708)
+
+Turquet : « écrire f(√e) = f(e^0,5) = et laisser l'élève compléter les cases avec
+e^0,5, puis 0,5 à l'étape suivante ». La ligne « = (a + ½)(b − ½) » était écrite
+par la page : elle a maintenant deux cases, où l'élève met la valeur de
+ln(e^0,5). Même forme pour e^(3/2) = e^1,5 ; pour e, rien à récrire, les cases
+attendent e puis 1. Les corrections sont écrites en décimal (e^0,5, 0,5) ; √e,
+e^(1/2) et 1/2 restent justes, le juge compare les valeurs. Les deux cases
+nouvelles passent par `B.neuf` (dvc-300…) : les autres gardent leur numéro.
