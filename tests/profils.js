@@ -921,6 +921,7 @@ module.exports = {
       { champ: '.pyx-in', nature: 'code', quoi: 'une ligne ou un calcul d’un programme' },
       { champ: '.pyv-in', nature: 'code', quoi: 'le nom d’une variable' },
       { champ: '.pnv-in', nature: 'code', quoi: 'le nom d’une variable' },
+      { champ: '.pfo-exp', nature: 'mots', quoi: 'l’explication rédigée' },
       { champ: '.pch-in', nature: 'mots', quoi: 'un prénom, un nom, un morceau de texte dans un programme' },
       { champ: '.py-entree', nature: 'mots', quoi: 'la réponse à un input() : un prénom, un sport, n’importe quel texte' },
       { champ: '.pyi-rep', nature: 'mots', quoi: 'la réponse à un input() d’un programme que l’élève écrit ; celle qui attend un nombre porte inputmode' },
