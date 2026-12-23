@@ -759,3 +759,35 @@ Turquet, sur une capture du 9.3 : la flèche du « 2 » entouré passait sur le
 mesure toute flèche de tout écran — voir
 `docs/journal/11-aides-et-interface.md`, « Une flèche ne passe jamais sur une
 écriture ».
+
+## {equation-moins-aide} — la fiche du 9.6, de moins en moins aidée (Seconde, 9.14, décembre 2026, v858)
+
+**D'où il vient.** Demande de Turquet : « fais un exercice en seconde comme le
+9.6 avec le plug-in 1 » — une bibliothèque de méthodes pédagogiques, non
+installée ce jour-là. Deux de ses méthodes, montrées à Turquet sur un exemple,
+sont appliquées sans elle : les étapes qui disparaissent et les indices
+progressifs. L'erreur à trouver n'est pas reprise, le 9.9 la fait déjà. Kind
+`eqh`, ajouté en fin de thème : rien n'est renuméroté.
+
+**L'aide diminue** (`q.niv`, `EQH_DEMANDE`). La fiche est celle du 9.6, lignes,
+flèches, accolades et miroirs. À écrire : 1. la fraction et la solution, chaque
+ligne déjà faite portant sa raison à droite (cachée sous 900 px) ; 2. + les
+membres regroupés ; 3. + le terme en x ; 4. + le nombre, soit les six cases du
+9.6 ; 5. les mêmes, sans terme entouré, flèche ni accolade. Un devoir qui
+change le nombre de questions garde les deux bouts de l'échelle (`eqhNiv`). Le
+nombre devant x est positif aux trois premiers niveaux. 23 cases sur cinq
+questions.
+
+**Les indices** (`eqhIndices`) : une question, la règle, puis le calcul à finir.
+Jamais la réponse, aucun point retiré ; `q.ind` les compte (la pause les garde)
+et le professeur lit « indices lus : n ». L'indice porte sur la case où l'élève
+écrit, ou sur la première case VIDE d'avant — jamais sur « la première fausse »,
+ce serait la désigner. Le calcul du troisième reprend ce que l'élève a écrit
+au-dessus : il ne révèle pas la réponse d'une autre case.
+
+**Le juge.** Des champs MathLive lus par `driLire()` (11.16) : « 15+1=16 » est
+juste, « 15+1 » demande d'aller au bout. Le message de la case fausse est celui
+du 9.6 (`eqbPourquoi`), les flèches aussi (`eqbTracer`, qui prend un hôte).
+
+**Vu au premier essai** : sur téléphone, la fiche dépassait de 36 px et « Donc : »
+était coupé ; sous 480 px il s'efface et les cases maigrissent.
