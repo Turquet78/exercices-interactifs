@@ -25916,7 +25916,7 @@ function paveNumerique(w, P){
   verifierEval(w, 'le pavé numérique compact : tactile seulement, et il écrit vraiment', `(function(){
     const vus=[];
     const gaine=document.createElement('div');
-    gaine.innerHTML='<input id="pv-essai" inputmode="numeric"><input id="pv-libre" type="text"><button id="pv-bouton" type="button">ailleurs</button>';
+    gaine.innerHTML='<input id="pv-essai" inputmode="numeric"><input id="pv-libre" type="text"><input id="pv-dec" type="text" inputmode="decimal"><input id="pv-plus" type="text" inputmode="text" data-pave-plus="n +"><input id="pv-prof" class="dm-noteinput" type="text" inputmode="decimal"><input id="pv-abc" type="text" inputmode="text" data-pave-plus="n" data-pave-abc="1"><button id="pv-bouton" type="button">ailleurs</button>';
     document.body.appendChild(gaine);
     const essai=document.getElementById('pv-essai'), libre=document.getElementById('pv-libre');
 
@@ -25938,6 +25938,12 @@ function paveNumerique(w, P){
     if(!pave){ document.body.removeChild(gaine); return 'le pavé n\\'est pas construit en tactile'; }
     if(essai.getAttribute('inputmode')!=='none') vus.push('la case numérique garde le clavier du système (inputmode='+essai.getAttribute('inputmode')+')');
     if(!essai.hasAttribute('data-pave')) vus.push('la case numérique n\\'est pas marquée data-pave');
+    /* une case décimale, ou qui NOMME ses touches, gardait le clavier de
+       l'appareil (10.1 de la Terminale, 9.4 de la Seconde, décembre 2026) */
+    ['pv-dec','pv-plus'].forEach(function(id){ const e=document.getElementById(id);
+      if(!e.hasAttribute('data-pave') || e.getAttribute('inputmode')!=='none') vus.push('la case '+id+' garde le clavier de l\\'appareil : une case décimale, ou qui nomme ses touches (data-pave-plus), prend le pavé'); });
+    if(document.getElementById('pv-prof').hasAttribute('data-pave')) vus.push('la case de note du professeur prend le pavé');
+    if(document.getElementById('pv-abc').hasAttribute('data-pave')) vus.push('une case rendue au clavier de l\\'appareil par « abc » est reprise par le pavé');
     if(libre.hasAttribute('data-pave')) vus.push('un champ de TEXTE reçoit le pavé — il deviendrait inutilisable sur tablette');
 
     essai.focus();

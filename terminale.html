@@ -6290,7 +6290,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=704;
+const APP_VERSION=705;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -14931,7 +14931,7 @@ function renderTVG(){
   $('tvgGraph').innerHTML=tvgSVG(c);
   $('tvgConsignes').innerHTML='<span class="aide-ecran"><b>a)</b> Clique sur la courbe le ou les <b>points</b> (ronds) vérifiant <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+'.<br><b>b)</b> Clique sur les solutions de l’axe des abscisses de <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+' (carrés).<br></span>'
     +'<span class="papier-seul"><b>a)</b> Marque sur la courbe le ou les points vérifiant <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+'.<br><b>b)</b> Marque sur l’axe des abscisses les solutions de <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+'.<br></span><b>c)</b> Écris les solutions de l’équation <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+' en les séparant par un point-virgule s’il y en a plusieurs.';
-  $('tvgSolZone').innerHTML='<span class="tvg-sollbl"><i>x</i>&nbsp;=</span><input class="tvg-solin" id="tvgSol" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><button type="button" class="tvg-vide" onclick="tvgVide()" title="Aucune solution (∅) — raccourci clavier : tape vid">∅</button><span class="tvg-hint">raccourci clavier : <kbd>vid</kbd></span>';
+  $('tvgSolZone').innerHTML='<span class="tvg-sollbl"><i>x</i>&nbsp;=</span><input class="tvg-solin" id="tvgSol" type="text" inputmode="numeric" data-pave-plus="; ∅" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><button type="button" class="tvg-vide" onclick="tvgVide()" title="Aucune solution (∅) — raccourci clavier : tape vid">∅</button><span class="tvg-hint">raccourci clavier : <kbd>vid</kbd></span>';
   const si=$('tvgSol');
   si.oninput=function(){ const av=this.value; if(/vid/i.test(av)){ const p=this.selectionStart||0; const nv=av.replace(/vid/gi,'∅'); this.value=nv; const d2=av.length-nv.length; try{ this.setSelectionRange(Math.max(0,p-d2),Math.max(0,p-d2)); }catch(err){} } };
 }
@@ -15145,8 +15145,8 @@ function renderDHV(){
   $('dhvPrompt').innerHTML='Dans le repère ci-dessous, deux droites <b>horizontales</b> — (AB) et <i>d</i><sub>1</sub> — et deux droites <b>verticales</b> — (CD) et <i>d</i><sub>2</sub> — sont tracées.'
     +papierSeul('<b>a)</b> Lis les coordonnées de A et de B, puis donne l’équation de la droite (AB).<br><b>b)</b> Lis les coordonnées de C et de D, puis donne l’équation de la droite (CD).<br><b>c)</b> Donne l’équation de la droite <i>d</i><sub>1</sub>.<br><b>d)</b> Donne l’équation de la droite <i>d</i><sub>2</sub>.');
   $('dhvGraph').innerHTML=dhvSVG(c);
-  const inp=id=>'<input class="dhv-in" id="'+id+'" type="text" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false">';
-  const inpV=id=>'<input class="dhv-in dhv-var" id="'+id+'" type="text" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  const inp=id=>'<input class="dhv-in" id="'+id+'" type="text" inputmode="numeric" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  const inpV=id=>'<input class="dhv-in dhv-var" id="'+id+'" type="text" inputmode="numeric" data-pave-plus="x y" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false">';
   $('dhvBlocs').innerHTML=
     '<div class="dhv-q"><b>a)</b> Complète : A ( '+inp('dhv-xa')+' ; '+inp('dhv-ya')+' ) et B ( '+inp('dhv-xb')+' ; '+inp('dhv-yb')+' )<br>'
     +'L’équation de la droite <b>horizontale</b> (AB) : <span class="dhv-eqgrp"><i>y</i> = '+inp('dhv-ab')+'</span></div>'
@@ -34631,7 +34631,7 @@ function spResAHTML(q){
     +'<div class="rec-ligne" style="margin-bottom:2px">On doit r\u00e9soudre&nbsp;:</div>'
     +'<div class="sp-eqcols">'+col(0)+'<span class="sp-ou">'+(q.quo?'et':'ou')+'</span>'+(q.carre?colCar():(q.quo?colDen():col(1)))+'</div>';
 }
-function spBoxN(id){ return '<input type="text" inputmode="text" autocomplete="off" class="s1-in sm" id="'+id+'">'; }
+function spBoxN(id){ return '<input type="text" inputmode="numeric" autocomplete="off" class="s1-in sm" id="'+id+'">'; }
 function spColFact(q,k){
   if(q.quo) return k;   /* quotient : colonne 0 = numerateur, colonne 1 = denominateur */
   const m0=spMatchFact(q, mfPlainClean('sp-f0')), m1=spMatchFact(q, mfPlainClean('sp-f1'));
@@ -36935,7 +36935,7 @@ function sa2Libelle(type, attendu, q){
   return (attendu>0?'+':'')+SA.fmtH(attendu);
 }
 
-/* Une case : un nombre (clavier numérique sur tablette) ou un mot (clavier du système).
+/* Une case : un nombre, ou un rang en indice — le pavé de la page sur tablette.
    Elle est ÉTROITE au repos et GRANDIT sous la frappe (demande de Turquet, août
    2026) : une case large laisse croire qu'on attend un long calcul, et une case
    fixe couperait « 10 000 » ou « −3800 ». La largeur se règle en JavaScript —
@@ -36960,9 +36960,13 @@ function sa2Ajuster(el){
   el.style.width=Math.max(mini, n+1.2)+'ch';
 }
 function sa2AjusterTout(){ SA2_IDS.forEach(function(id){ const e=$(id); if(e&&e.tagName==='INPUT') sa2Ajuster(e); }); }
+/* mot : une case d'INDICE (true — le pavé y ajoute « n » et « + »), ou les
+   touches que la case demande au pavé. Sans elles, la tablette ouvrait le
+   clavier de l'appareil (signalé par Turquet, décembre 2026). */
+const SA2_PAVE_RANG='n +', SA2_PAVE_PY='u n + * ( ) .';
 function sa2In(id, mot){
-  return '<input class="sa2-in'+(mot?' sa2-mot':'')+'" id="'+id+'" type="text" autocomplete="off"'
-    + (mot?'':' inputmode="numeric"') + ' oninput="sa2Ajuster(this)">';
+  return '<input class="sa2-in'+(mot?' sa2-mot':'')+'" id="'+id+'" type="text" autocomplete="off" inputmode="numeric"'
+    + (mot?' data-pave-plus="'+(mot===true?SA2_PAVE_RANG:mot)+'"':'') + ' oninput="sa2Ajuster(this)">';
 }
 function sa2Frac(hautHTML, basHTML){
   return '<span class="sa2-frac"><span class="num">'+hautHTML+'</span><span class="bar"></span><span class="den">'+basHTML+'</span></span>';
@@ -37751,9 +37755,9 @@ function sagCodeHTML(q){
   return '<div class="sag-ligne">def suite():</div>'
     +'<div class="sag-ligne sag-ind1">n = 0</div>'
     +'<div class="sag-ligne sag-ind1">u = '+sagPyNum(q.u0)+'</div>'
-    +'<div class="sag-ligne sag-ind1">while '+sa2In('sag-cond',true)+' :</div>'
-    +'<div class="sag-ligne sag-ind2">n = '+sa2In('sag-supd',true)+'</div>'
-    +'<div class="sag-ligne sag-ind2">u = '+sa2In('sag-uupd',true)+'</div>'
+    +'<div class="sag-ligne sag-ind1">while '+sa2In('sag-cond','u < > = .')+' :</div>'
+    +'<div class="sag-ligne sag-ind2">n = '+sa2In('sag-supd',SA2_PAVE_PY)+'</div>'
+    +'<div class="sag-ligne sag-ind2">u = '+sa2In('sag-uupd',SA2_PAVE_PY)+'</div>'
     +'<div class="sag-ligne sag-ind1">return n</div>';
 }
 function sagLadderCHTML(){
@@ -38415,11 +38419,11 @@ TCM4.sap={ pre:'sap', check:'checkSAP', next:'nextSAP',
     const partA=tcm4Row(tcm4T('En passant à la limite dans la relation de récurrence : <i>ℓ</i> =')+sa2In('sap-lim'));
     const code='<div class="sag-code">'
       +'<div class="sag-ligne">def approx():</div>'
-      +'<div class="sag-ligne sag-ind1">u = '+sa2In('sap-u0',true)+'</div>'
+      +'<div class="sag-ligne sag-ind1">u = '+sa2In('sap-u0','.')+'</div>'
       +'<div class="sag-ligne sag-ind1">n = 0</div>'
-      +'<div class="sag-ligne sag-ind1">while abs(u - '+sa2In('sap-l',true)+') '+tclSel('sap-op',SAP_OPT_OP)+' '+sa2In('sap-eps',true)+' :</div>'
-      +'<div class="sag-ligne sag-ind2">u = '+sa2In('sap-upd',true)+'</div>'
-      +'<div class="sag-ligne sag-ind2">n = '+sa2In('sap-n1',true)+'</div>'
+      +'<div class="sag-ligne sag-ind1">while abs(u - '+sa2In('sap-l','.')+') '+tclSel('sap-op',SAP_OPT_OP)+' '+sa2In('sap-eps','. * ( )')+' :</div>'
+      +'<div class="sag-ligne sag-ind2">u = '+sa2In('sap-upd',SA2_PAVE_PY)+'</div>'
+      +'<div class="sag-ligne sag-ind2">n = '+sa2In('sap-n1',SA2_PAVE_PY)+'</div>'
       +'<div class="sag-ligne sag-ind1">return n</div></div>';
     const partC=tabla
       +tcm4Row(tcm4T('Le programme renvoie <i>n</i> =')+sa2In('sap-N'))
@@ -43573,9 +43577,9 @@ function sbeCorpsHTML(q){
     +'<div class="sag-ligne">def seuil():</div>'
     +'<div class="sag-ligne sag-ind1">n = 0</div>'
     +'<div class="sag-ligne sag-ind1">u = '+sagPyNum(q.u0)+'</div>'
-    +'<div class="sag-ligne sag-ind1">while '+sa2In('sbe-py-c',true)+' :</div>'
-    +'<div class="sag-ligne sag-ind2">u = '+sa2In('sbe-py-u',true)+'</div>'
-    +'<div class="sag-ligne sag-ind2">n = '+sa2In('sbe-py-n',true)+'</div>'
+    +'<div class="sag-ligne sag-ind1">while '+sa2In('sbe-py-c','u < > = .')+' :</div>'
+    +'<div class="sag-ligne sag-ind2">u = '+sa2In('sbe-py-u',SA2_PAVE_PY)+'</div>'
+    +'<div class="sag-ligne sag-ind2">n = '+sa2In('sbe-py-n',SA2_PAVE_PY)+'</div>'
     +'<div class="sag-ligne sag-ind1">return n</div></div>'
     +'<p class="dexp-hint">En Python, un nombre décimal s’écrit avec un <b>point</b> et la multiplication avec <b>*</b>.</p>';
   h+='<p class="apf-cons"><b>b)</b> À l’aide de la calculatrice ou de Python, déterminer la valeur renvoyée par <code>seuil()</code>.</p>'
@@ -43968,7 +43972,7 @@ function dvcB(){
   /* une case de RANG en indice (0, n, n+1…), comme au {suite-variation-recurrence} */
   B.i=function(goods, plus, lab){
     const c=nouv({t:'r', goods:goods});
-    return '<span class="svr-uw"><i>u</i><span class="svr-sub"><input class="sa2-in sa2-mot" id="'+c.id+'" type="text" autocomplete="off" aria-label="'+esc(lab||'le rang')+'" oninput="sa2Ajuster(this)">'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
+    return '<span class="svr-uw"><i>u</i><span class="svr-sub"><input class="sa2-in sa2-mot" id="'+c.id+'" type="text" inputmode="numeric" data-pave-plus="'+SA2_PAVE_RANG+'" autocomplete="off" aria-label="'+esc(lab||'le rang')+'" oninput="sa2Ajuster(this)">'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
   };
   /* x (facultatif) : cls (les classes de la liste), attr (ses attributs en plus), vide (le texte de l'option vide) */
   B.s=function(opts, good, lab, x){ x=x||{};
@@ -57477,10 +57481,10 @@ function rfrLibelle(x){
   return rfrLinStr(x[2], x[2]*x[1]);
 }
 function rfrIn(id, texte){
-  /* les expressions en n prennent le clavier du système (il faut la lettre n) ;
-     les nombres, le pavé numérique — sa2Ajuster règle la largeur, comme au 6.3 */
-  return '<input class="sa2-in rfr-in" id="'+id+'" type="text" autocomplete="off"'
-    + (texte?'':' inputmode="numeric"') + ' oninput="sa2Ajuster(this)">';
+  /* le pavé numérique partout ; les expressions en n y ajoutent la lettre n,
+     le « + » et les parenthèses — sa2Ajuster règle la largeur, comme au 6.3 */
+  return '<input class="sa2-in rfr-in" id="'+id+'" type="text" autocomplete="off" inputmode="numeric"'
+    + (texte?' data-pave-plus="n + ( )"':'') + ' oninput="sa2Ajuster(this)">';
 }
 function rfrAjusterTout(){ RFR_IDS.forEach(function(id){ const e=$(id); if(e&&e.tagName==='INPUT') sa2Ajuster(e); }); }
 function rfrFrHTML(q){ return q.b===1 ? String(q.a) : sa2Frac(String(q.a), String(q.b)); }
@@ -64021,7 +64025,7 @@ function paveSup(el){
     /* la touche « ^ » se dessine comme celle du clavier à l'écran : une case
        et son exposant (le dessin de KB_EXP), « exposant » pour qui ne voit pas */
     if(t==='^') return '<button type="button" class="pave-t pave-plus" data-t="^" aria-label="exposant">□<sup>□</sup></button>';
-    return '<button type="button" class="pave-t pave-plus" data-t="'+t+'">'+t.replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
+    return '<button type="button" class="pave-t pave-plus" data-t="'+t.replace(/</g,'&lt;')+'">'+t.replace(/</g,'&lt;').replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
   if(s.innerHTML!==h) s.innerHTML=h;
   const p=document.getElementById('paveNum');
   if(p) p.classList.toggle('pave-2r', l.length>0);
@@ -64258,7 +64262,14 @@ function paveBrancher(){
   const vk=window.mathVirtualKeyboard;
   if(vk && !vk.__paveLie){ vk.__paveLie=true;
     try{ vk.addEventListener('virtual-keyboard-toggle', function(){ setTimeout(paveMontrer,0); }); }catch(e){} }
-  document.querySelectorAll('input[inputmode="numeric"]').forEach(function(el){
+  /* une case numérique, une case décimale, ou une case qui NOMME ses touches
+     (data-pave-plus) : les deux dernières gardaient le clavier de l'appareil,
+     et la case de signe du 9.4 (Seconde) nommait ses touches pour rien
+     (signalé par Turquet, décembre 2026, au 10.1 de la Terminale). Une case
+     rendue au clavier de l'appareil par « abc » y reste ; les cases de note
+     du professeur ne sont pas des cases d'exercice. */
+  document.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]').forEach(function(el){
+    if(el.hasAttribute('data-pave') || el.hasAttribute('data-pave-abc')) return;
     el.setAttribute('data-pave','1'); el.setAttribute('inputmode','none');
   });
   if(PAVE_MF){ document.querySelectorAll(PAVE_MF).forEach(function(el){

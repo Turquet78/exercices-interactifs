@@ -11864,7 +11864,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=853;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=854;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -24249,7 +24249,7 @@ function renderTVG(){
      '<div class="tvg-cons pts-case" id="tvg-ca"><b>a)</b> Clique sur la courbe le ou les <b>points</b> (ronds) vérifiant <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+'.</div>'
     +'<div class="tvg-cons pts-case" id="tvg-cb"><b>b)</b> Clique sur l’axe des abscisses les <b>solutions</b> de <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+' (carrés).</div>'
     +'<div class="tvg-cons" id="tvg-cc"><b>c)</b> Écris les solutions de l’équation <i>'+c.fname+'</i>(<i>x</i>) = '+c.kL+', séparées par un point-virgule s’il y en a plusieurs — ou ∅ s’il n’y en a aucune.</div>'
-    +'<div class="tvg-solzone" id="tvgSolZone"><span class="tvg-sollbl"><i>x</i>&nbsp;=</span><input class="tvg-solin" id="tvgSol" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><button type="button" class="tvg-vide" onclick="tvgVide()" title="Aucune solution (∅) — raccourci clavier : tape vid">∅</button><span class="tvg-hint">raccourci clavier : <kbd>vid</kbd></span></div>';
+    +'<div class="tvg-solzone" id="tvgSolZone"><span class="tvg-sollbl"><i>x</i>&nbsp;=</span><input class="tvg-solin" id="tvgSol" type="text" inputmode="numeric" data-pave-plus="; ∅" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"><button type="button" class="tvg-vide" onclick="tvgVide()" title="Aucune solution (∅) — raccourci clavier : tape vid">∅</button><span class="tvg-hint">raccourci clavier : <kbd>vid</kbd></span></div>';
   const si=$('tvgSol');
   si.oninput=function(){ recoveryDirty=true; const av=this.value; if(/vid/i.test(av)){ const p=this.selectionStart||0; const nv=av.replace(/vid/gi,'∅'); this.value=nv; const d2=av.length-nv.length; try{ this.setSelectionRange(Math.max(0,p-d2),Math.max(0,p-d2)); }catch(err){} } };
   $('tvgFeedback').textContent=''; $('tvgFeedback').className='mp-feedback';
@@ -42809,6 +42809,7 @@ function pmyPas(){
     inp.type='text'; inp.id='pmy-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -43905,7 +43906,7 @@ function pwiCaseHTML(k, it, j){
   if(it.type==='choix')
     return '<select class="py-sel pwi-sel" id="'+id+'" aria-label="'+aria+'"><option value="" selected>…</option>'
       +it.opts.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join('')+'</select>';
-  return '<input class="pwi-in'+(it.type==='nombre'?' pwi-nb':'')+'" id="'+id+'" type="text" inputmode="'+(it.type==='nombre'?'decimal':'text')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="'+aria+'">';
+  return '<input class="pwi-in'+(it.type==='nombre'?' pwi-nb':'')+'" id="'+id+'" type="text" inputmode="'+(it.type==='nombre'?'decimal" data-pave-plus=".':'text')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="'+aria+'">';
 }
 function pwiRender(){
   const k=test.kind, C=PW[k], q=test.questions[test.idx], S=pwS(k, q); test.locked=false;
@@ -45014,6 +45015,7 @@ function prcPas(){
     inp.type='text'; inp.id='prc-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -45310,6 +45312,7 @@ function pcfPas(){
     inp.type='text'; inp.id='pcf-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -46204,6 +46207,7 @@ function pmnPas(){
     inp.type='text'; inp.id='pmn-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -48035,6 +48039,7 @@ function pisPas(){
     inp.type='text'; inp.id='pis-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -48318,6 +48323,7 @@ function pkgPas(){
     inp.type='text'; inp.id='pkg-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -50858,7 +50864,7 @@ function renderPFX(){
     +'<pre class="py-console" id="pfxConsole"></pre></div>'
     +'<div id="pfxModele"></div>'
     +'<div class="pyn-etape" id="pfxEtapeB"><p class="pyn-titre">✏️ <b>b)</b> Exécute ton programme pour trouver l’image de '+String(xb).replace('-','−')+' par <i>f</i>.</p>'
-    +'<p class="pfx-ligne"><i>f</i>('+String(xb).replace('-','−')+') = <input class="ppr-in pfx-in" id="pfx-val" type="text" inputmode="decimal" autocomplete="off" aria-label="l’image de '+xb+' par f"></p></div>'
+    +'<p class="pfx-ligne"><i>f</i>('+String(xb).replace('-','−')+') = <input class="ppr-in pfx-in" id="pfx-val" type="text" inputmode="decimal" data-pave-plus="." autocomplete="off" aria-label="l’image de '+xb+' par f"></p></div>'
     +'</div>';
   const ta=$('pfx-prog'); ta.value=q.prog||'';
   ta.addEventListener('input', function(){ if(test.locked) return; q.prog=ta.value; ta.classList.remove('bad'); const c=$('pfxConsole'); if(c){ c.textContent=''; c.classList.remove('py-exec','pyx-err','pyx-vide'); } pzSauver(); });
@@ -51853,6 +51859,7 @@ function pytPas(consoleId, repId, src, reps, mode, suite){
     inp.type='text'; inp.id=repId; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode', mode);
+    if(mode==='decimal') inp.setAttribute('data-pave-plus','.');
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -54931,6 +54938,7 @@ function pgtPas(){
     inp.type='text'; inp.id='pgt-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -59267,6 +59275,7 @@ function pvoPas(){
     inp.type='text'; inp.id='pvo-rep'; inp.className='pyi-rep'; inp.autocomplete='off';
     inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false;
     inp.setAttribute('inputmode','decimal');
+    inp.setAttribute('data-pave-plus','.');   /* un nombre décimal s'écrit avec un point en Python */
     inp.setAttribute('aria-label','ta réponse à la question du programme');
     inp.addEventListener('keydown', function(e){
       if(e.key!=='Enter') return;
@@ -62901,7 +62910,7 @@ function ptvEnonceHTML(q){
 function ptvProgHTML(q){
   return '<div class="pyx-prog">'
     +'<div class="pyx-ligne"><span class="pyx-num">1</span><span class="pyx-l1 ptv-lx">'+pyColorie('x = ')+'</span>'
-      +'<input class="ptv-x" id="ptv-x" type="text" inputmode="decimal" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="valeur de x dans le programme"></div>'
+      +'<input class="ptv-x" id="ptv-x" type="text" inputmode="decimal" data-pave-plus="." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="valeur de x dans le programme"></div>'
     +'<div class="pyx-ligne"><span class="pyx-num">2</span><span class="pyx-l1">'+pyColorie('fonction = '+ptvExpr(q))+'</span></div>'
     +'<div class="pyx-ligne"><span class="pyx-num">3</span><span class="pyx-l1">'+pyColorie('print(fonction)')+'</span></div>'
     +'</div>';
@@ -62910,7 +62919,7 @@ function ptvTabHTML(q){
   return '<div class="ptv-wrap"><table class="ptv-tab"><tbody>'
     +'<tr><th><i>x</i></th>'+q.ns.map(function(n){ return '<td>'+ptvXfr(n)+'</td>'; }).join('')+'</tr>'
     +'<tr><th>'+esc(ptvMaths(q))+'</th>'
-    +ptvCases(q).map(function(c,i){ return '<td><input class="ptv-in" id="'+c.id+'" type="text" inputmode="decimal" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="valeur pour x = '+ptvXfr(q.ns[i])+'" disabled></td>'; }).join('')
+    +ptvCases(q).map(function(c,i){ return '<td><input class="ptv-in" id="'+c.id+'" type="text" inputmode="decimal" data-pave-plus="." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="valeur pour x = '+ptvXfr(q.ns[i])+'" disabled></td>'; }).join('')
     +'</tr></tbody></table></div>';
 }
 
@@ -67855,7 +67864,7 @@ function renderPPMDeviner(q){
     '<div class="py-cell">'
     +'<p class="py-label">Le programme</p>'+papProgHTML(q, -1)
     +'<p class="pap-ligne"><b>Devine</b>&nbsp;: une fois ce programme terminé, que contiendra la case <b>l</b>&nbsp;?</p>'
-    +'<div class="pap-wrap"><input class="pap-val" id="ppm-guess" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ta prédiction pour la case l" value="'+esc(test.ppmGuessVal)+'"></div>'
+    +'<div class="pap-wrap"><input class="pap-val" id="ppm-guess" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="ta prédiction pour la case l" value="'+esc(test.ppmGuessVal)+'"></div>'
     +'</div>';
   const ve=$('ppm-guess');
   ve.addEventListener('input', ppmGuessModifiee);
@@ -95448,7 +95457,7 @@ function rvfLabel(q){
 /* Une case-input isolée, enveloppée comme rvf-num/rvf-den : c'est cette
    enveloppe (.sf-case) qui reçoit le badge de correction hors du flux. */
 function rvfCaseHTML(id, cls, lab){
-  return '<span class="sf-case"><input class="'+cls+'" id="'+id+'" type="text" inputmode="text" autocomplete="off" aria-label="'+lab+'"></span>';
+  return '<span class="sf-case"><input class="'+cls+'" id="'+id+'" type="text" inputmode="numeric" autocomplete="off" aria-label="'+lab+'"></span>';
 }
 function rvfFracHTML(idn, idd){
   return '<span class="f-frac-input">'+rvfCaseHTML(idn,'f-num','numérateur')+'<span class="f-fbar"></span>'+rvfCaseHTML(idd,'f-den','dénominateur')+'</span>';
@@ -99462,7 +99471,7 @@ function fafSolTexte(q,c){
 }
 /* ---- les cases ---- */
 function fafIn(id, label, cls, plus){
-  return '<input class="rel-in faf-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="'+(/faf-expr/.test(cls||'')?'text':'numeric')+'" data-pave-plus="'+(plus||(/faf-eq/.test(cls||'')?'+ / =':(/faf-expr/.test(cls||'')?'x +':'+')))+'"'
+  return '<input class="rel-in faf-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="numeric" data-pave-plus="'+(plus||(/faf-eq/.test(cls||'')?'+ / =':(/faf-expr/.test(cls||'')?'x +':'+')))+'"'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(label)+'">';
 }
 function fafSel(id, label, opts, cls){
@@ -107375,7 +107384,7 @@ function eqmNb(c){
   if(c.m==='p') return '<span class="eqm-prod">'+eqmNb(c.a)+'<span class="eqm-fois">×</span>'+eqmNb(c.b)+'</span>';
   const lab={copie:'le nombre recopié de l’équation', op:'le signe de l’opération', k:'le nombre par lequel on multiplie', inv:'un nombre de l’inverse', calc:'le résultat du calcul'}[c.role]||'un nombre';
   return '<span class="eqm-c"><input class="rel-in eqm-in'+(c.role==='op'?' eqm-op':'')+'" id="'+c.id+'" type="text"'
-    +(c.role==='op'?' data-pave-plus="+ × ÷"':' inputmode="numeric"')
+    +(c.role==='op'?' inputmode="numeric" data-pave-plus="+ × ÷"':' inputmode="numeric"')
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(lab)+'"></span>';
 }
 function eqmTok(t){
@@ -113211,7 +113220,7 @@ function paveSup(el){
     /* la touche « ^ » se dessine comme celle du clavier à l'écran : une case
        et son exposant (le dessin de KB_EXP), « exposant » pour qui ne voit pas */
     if(t==='^') return '<button type="button" class="pave-t pave-plus" data-t="^" aria-label="exposant">□<sup>□</sup></button>';
-    return '<button type="button" class="pave-t pave-plus" data-t="'+t+'">'+t.replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
+    return '<button type="button" class="pave-t pave-plus" data-t="'+t.replace(/</g,'&lt;')+'">'+t.replace(/</g,'&lt;').replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
   if(s.innerHTML!==h) s.innerHTML=h;
   const p=document.getElementById('paveNum');
   if(p) p.classList.toggle('pave-2r', l.length>0);
@@ -113448,7 +113457,14 @@ function paveBrancher(){
   const vk=window.mathVirtualKeyboard;
   if(vk && !vk.__paveLie){ vk.__paveLie=true;
     try{ vk.addEventListener('virtual-keyboard-toggle', function(){ setTimeout(paveMontrer,0); }); }catch(e){} }
-  document.querySelectorAll('input[inputmode="numeric"]').forEach(function(el){
+  /* une case numérique, une case décimale, ou une case qui NOMME ses touches
+     (data-pave-plus) : les deux dernières gardaient le clavier de l'appareil,
+     et la case de signe du 9.4 (Seconde) nommait ses touches pour rien
+     (signalé par Turquet, décembre 2026, au 10.1 de la Terminale). Une case
+     rendue au clavier de l'appareil par « abc » y reste ; les cases de note
+     du professeur ne sont pas des cases d'exercice. */
+  document.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]').forEach(function(el){
+    if(el.hasAttribute('data-pave') || el.hasAttribute('data-pave-abc')) return;
     el.setAttribute('data-pave','1'); el.setAttribute('inputmode','none');
   });
   if(PAVE_MF){ document.querySelectorAll(PAVE_MF).forEach(function(el){

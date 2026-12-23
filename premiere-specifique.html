@@ -5282,7 +5282,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=559;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=560;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -13454,7 +13454,7 @@ function eqoEnonceT(q){
 }
 /* ---- les cases ---- */
 function eqoIn(id, label, plus, cls){
-  return '<input class="rel-in faf-in eqo-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="'+(/[a-z]/.test(plus||'')?'text':'numeric')+'" data-pave-plus="'+(plus||'+')+'"'
+  return '<input class="rel-in faf-in eqo-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="numeric" data-pave-plus="'+(plus||'+')+'"'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(label)+'">';
 }
 /* t : 'xt' un terme en lettre (« −3x ») ; 'sg' un nombre écrit avec son signe ;
@@ -37948,7 +37948,7 @@ function paveSup(el){
     /* la touche « ^ » se dessine comme celle du clavier à l'écran : une case
        et son exposant (le dessin de KB_EXP), « exposant » pour qui ne voit pas */
     if(t==='^') return '<button type="button" class="pave-t pave-plus" data-t="^" aria-label="exposant">□<sup>□</sup></button>';
-    return '<button type="button" class="pave-t pave-plus" data-t="'+t+'">'+t.replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
+    return '<button type="button" class="pave-t pave-plus" data-t="'+t.replace(/</g,'&lt;')+'">'+t.replace(/</g,'&lt;').replace(/^x/,'<i>x</i>')+'</button>'; }).join('');
   if(s.innerHTML!==h) s.innerHTML=h;
   const p=document.getElementById('paveNum');
   if(p) p.classList.toggle('pave-2r', l.length>0);
@@ -38185,7 +38185,14 @@ function paveBrancher(){
   const vk=window.mathVirtualKeyboard;
   if(vk && !vk.__paveLie){ vk.__paveLie=true;
     try{ vk.addEventListener('virtual-keyboard-toggle', function(){ setTimeout(paveMontrer,0); }); }catch(e){} }
-  document.querySelectorAll('input[inputmode="numeric"]').forEach(function(el){
+  /* une case numérique, une case décimale, ou une case qui NOMME ses touches
+     (data-pave-plus) : les deux dernières gardaient le clavier de l'appareil,
+     et la case de signe du 9.4 (Seconde) nommait ses touches pour rien
+     (signalé par Turquet, décembre 2026, au 10.1 de la Terminale). Une case
+     rendue au clavier de l'appareil par « abc » y reste ; les cases de note
+     du professeur ne sont pas des cases d'exercice. */
+  document.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]').forEach(function(el){
+    if(el.hasAttribute('data-pave') || el.hasAttribute('data-pave-abc')) return;
     el.setAttribute('data-pave','1'); el.setAttribute('inputmode','none');
   });
   if(PAVE_MF){ document.querySelectorAll(PAVE_MF).forEach(function(el){
@@ -42417,7 +42424,7 @@ function fafSolTexte(q,c){
 }
 /* ---- les cases ---- */
 function fafIn(id, label, cls, plus){
-  return '<input class="rel-in faf-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="'+(/faf-expr/.test(cls||'')?'text':'numeric')+'" data-pave-plus="'+(plus||(/faf-eq/.test(cls||'')?'+ / =':(/faf-expr/.test(cls||'')?'x +':'+')))+'"'
+  return '<input class="rel-in faf-in'+(cls?' '+cls:'')+'" id="'+id+'" type="text" inputmode="numeric" data-pave-plus="'+(plus||(/faf-eq/.test(cls||'')?'+ / =':(/faf-expr/.test(cls||'')?'x +':'+')))+'"'
     +' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(label)+'">';
 }
 function fafSel(id, label, opts, cls){

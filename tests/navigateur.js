@@ -23454,6 +23454,51 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 duotricies. Une case de rang, de signe ou de calcul ouvre le pavé de la page ----
+       Signalé par Turquet (décembre 2026) au 10.1 de la Terminale : sur
+       tablette, la petite case d'indice « u□ » ouvrait le clavier de
+       l'appareil. Elle n'était qu'un champ de texte nu ; ailleurs, une case
+       « decimal », ou qui nommait ses touches sans inputmode, avait le même
+       défaut. Le geste est joué au doigt sur chaque case déclarée
+       (tests/profils.js, pave.casesTexte), après un toucher sur une case
+       MathLive quand l'écran en a une — son clavier est alors déployé. */
+    titre('11 duotricies. SUR TABLETTE, UNE CASE DE RANG, DE SIGNE OU DE CALCUL OUVRE LE PAVÉ DE LA PAGE');
+    if(!(P.pave && P.pave.casesTexte)){
+      ignorer('au doigt, la case ouvre le pavé de la page et s\'y remplit', 'ce fichier ne déclare aucune case de ce genre');
+    } else {
+      s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
+      await connecter(s.page);
+      await s.page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+      for(const c of P.pave.casesTexte){
+        let r;
+        try{
+          await s.page.evaluate(i => { show('space'); openTest(i); }, c.exercice);
+          await s.page.waitForTimeout(300);
+          await s.page.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+          await s.page.waitForSelector('section.screen.on ' + c.champ, { timeout: 8000 });
+          await s.page.waitForTimeout(400);
+          const mf = await s.page.$('section.screen.on math-field');
+          if(mf && await mf.isVisible()){ await mf.tap(); await s.page.waitForTimeout(500); }
+          const el = await s.page.$('section.screen.on ' + c.champ);
+          await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(150);
+          await el.tap();
+          await s.page.waitForFunction(() => { const p = document.getElementById('paveNum'); return p && !p.hidden; }, null, { timeout: 3000 }).catch(() => {});
+          await s.page.waitForTimeout(400);
+          const ouvert = await el.evaluate(e => { const p = document.getElementById('paveNum'), q = p.getBoundingClientRect();
+            return { mode: e.getAttribute('inputmode'), focus: document.activeElement === e, pave: !p.hidden && q.height > 0,
+                     dehors: [...p.querySelectorAll('.pave-t')].map(b => b.getBoundingClientRect()).filter(b => b.width && (b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)).length,
+                     dernier: (e.getAttribute('data-pave-plus') || '').split(' ').pop() }; });
+          const touches = c.frappe.map(t => t === '@' ? ouvert.dernier : t);   /* « @ » : la lettre de l'exercice, tirée avec la question */
+          if(ouvert.pave) for(const t of touches) await s.page.tap('#paveNum .pave-t[data-t="' + t + '"]', { timeout: 2000 });
+          r = Object.assign(ouvert, { lu: await el.evaluate(e => e.value), attendu: touches.join('').replace(/−/g, '-') });
+        }catch(e){ r = { souci: String(e.message).split('\n')[0] }; }
+        verifier('au doigt, la case ' + c.champ + ' de « ' + c.exercice + ' » ouvre le pavé de la page, jamais le clavier de l\'appareil, et s\'y remplit',
+          !r.souci && r.mode === 'none' && r.focus && r.pave && r.dehors === 0 && r.lu === r.attendu, r.souci || JSON.stringify(r));
+      }
+      verifier('remplir ces cases au pavé ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 vicies. La touche « < » d'un clavier AZERTY écrit « < » ----
        Signalé par Turquet sur le 8.1 de la Première (novembre 2026) : « quand
        je tape "<" juste après la fraction il affiche "\" ». Sur un clavier

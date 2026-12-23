@@ -673,6 +673,11 @@ module.exports = {
                                   les lettres et leurs majuscules (banc navigateur, « 11 duodevicies »). */
                                partout: { exercice: 'synthese-augmentations-libre', champ: '#salSheet math-field' } } },
     pave: { exercice: 'multiplication-posee', champ: '.mp-box', frappe: ['5'], attendu: '5',
+            /* les cases en texte qui gardaient le clavier de l'appareil (décembre 2026) :
+               le geste au doigt, « 11 duotricies » du banc navigateur */
+            casesTexte: [
+              { exercice: 'equation-deux-offres', champ: '#eqo-l1g', frappe: ['−', '2', '@'] },
+            ],
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','\u232b','\u23ce','\u2190','\u2192'],
             /* LE PAVÉ A LA FORME DU CLAVIER MATHÉMATIQUE (demande de Turquet,
                octobre 2026 : « remplacer par ce clavier pour les tablettes et
@@ -1558,6 +1563,15 @@ module.exports = {
                                /* les lettres partout (novembre 2026) : le témoin d'un écran de CALCUL */
                                partout: { exercice: 'somme-fractions-libre', champ: '#sflSheet math-field' } } },
     pave: { exercice: 'image-nombre', champ: '#img-c', frappe: ['5', ',', '5'], attendu: '5,5',
+            /* les cases en texte qui gardaient le clavier de l'appareil (décembre 2026) :
+               le geste au doigt, « 11 duotricies » du banc navigateur */
+            casesTexte: [
+              { exercice: 'equation-fractions-modeles', champ: '.eqm-op', frappe: ['+'] },
+              { exercice: 'revision-fractions', champ: '#rvf-num', frappe: ['1', '2'] },
+              { exercice: 'expression-affine-fractions', champ: '#eag-b', frappe: ['+', '2'] },
+              { exercice: 'python-accumulateur', champ: '#pwa-0', frappe: ['2', '.', '5'] },
+              { exercice: 'solutions-graphique', champ: '#tvgSol', frappe: ['−', '1', ';', '2'] },
+            ],
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','\u232b','\u23ce','\u2190','\u2192'],
             /* LE PAVÉ A LA FORME DU CLAVIER MATHÉMATIQUE (demande de Turquet,
                octobre 2026 : « remplacer par ce clavier pour les tablettes et
@@ -2944,6 +2958,20 @@ module.exports = {
        perdrait sa couleur fait monter ce compte, et le banc le NOMME. */
     verdictSansCouleur: 4,
     pave: { exercice: 'equation-tangente', champ: '#tg-fa', frappe: ['5', ',', '5'], attendu: '5,5',
+            /* les cases en texte qui gardaient le clavier de l'appareil (décembre 2026) :
+               le geste au doigt, « 11 duotricies » du banc navigateur */
+            casesTexte: [
+              { exercice: 'vacances-suite', champ: '.sa2-mot', frappe: ['n'] },
+              { exercice: 'vacances-exp-suite', champ: '.sa2-mot', frappe: ['n', '+', '1'] },
+              { exercice: 'suite-auxiliaire-2', champ: '#sa2-i1', frappe: ['n', '+', '1'] },
+              { exercice: 'suite-variation-recurrence', champ: '#svr-i1', frappe: ['0'] },
+              { exercice: 'suite-bac-evolution', champ: '#sbe-i1', frappe: ['0'] },
+              { exercice: 'recurrence-fractions', champ: '#rfr-m1', frappe: ['n', '+', '1'] },
+              { exercice: 'suite-algo-seuil', champ: '#sag-cond', frappe: ['u', '<', '5', '.', '5'] },
+              { exercice: 'signe-produit', champ: '#sp-n0', frappe: ['−', '3'] },
+              { exercice: 'equation-droite-h-v', champ: '#dhv-v1', frappe: ['y'] },
+              { exercice: 'tvi-lecture-graphique', champ: '#tvgSol', frappe: ['−', '1', ';', '2'] },
+            ],
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','/','\u232b','\u23ce'],
             /* LE PAVÉ EST AUSSI LARGE QUE L'ÉCRAN LE PERMET en paysage
                (demande de Turquet, septembre 2026) : ses touches grandissent
