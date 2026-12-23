@@ -6290,7 +6290,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=710;
+const APP_VERSION=711;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -44781,8 +44781,25 @@ function dvc7(B, P){
         apres:[F(B.f(function(e){ return e.b-(e.a+e.b*Math.log(e.x)); }, 'abx', '\\left(b-a\\right)-b\\ln x', {w:true, lab:'le numérateur réduit'}), x+'<sup>2</sup>')+dvcNote('réduire le numérateur')]}),
     aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'c.', c:'En déduire les réels <i>a</i> et <i>b</i>.',
-    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln '+B.x(1), B.x(1))+' = <i>a</i> et <i>f</i>(1) = '+c+', donc <i>a</i> ='), B.n(c)),
-      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln '+B.x(1), B.x(1)+'<sup>2</sup>')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(c))])});
+    /* le résultat de chaque image n'est plus écrit par la page (Turquet, décembre 2026) : ln 1 remplacé,
+       puis « a » et « b − a » à trouver, puis b − a = 0. Cases ajoutées à part (B.neuf). */
+    h:(function(){
+      const A='<i>a</i>', b='<i>b</i>', f1='<i>f</i>(1)', d1=fp+'(1)', bma='('+b+' − '+A+')';
+      const nf=function(v, lab){ return B.neuf(function(){ return B.n(v, {lab:lab}); }); };
+      const ex=function(fn, cor, lab){ return B.neuf(function(){ return B.f(fn, 'ab', cor, {lab:lab}); }); };
+      const g=function(l){ return '<div class="dvc-eqg">'+l.join('')+'</div>'; };
+      return g([
+          dvcEqL(f1, F(A+' + '+b+' ln '+B.x(1), B.x(1))),
+          dvcEqL('', F(A+' + '+b+' × '+nf(0,'la valeur de ln 1'), nf(1,'le dénominateur'))),
+          dvcEqL('', ex(function(e){ return e.a; }, 'a', 'f(1) en fonction de a et b'))])
+        +dvcLadder([R(T('Or '+f1+' = '+c+', donc '+A+' ='), B.n(c))])
+        +g([
+          dvcEqL(d1, F(bma+' − '+b+' ln '+B.x(1), B.x(1)+'<sup>2</sup>')),
+          dvcEqL('', F(bma+' − '+b+' × '+nf(0,'la valeur de ln 1'), nf(1,'le dénominateur'))),
+          dvcEqL('', ex(function(e){ return e.b-e.a; }, 'b-a', 'f′(1) en fonction de a et b'))])
+        +dvcLadder([R(T('Or '+d1+' = 0, donc '+b+' − '+A+' ='), nf(0,'la valeur de b − a'), T(', donc '+b+' ='), B.n(c))]);
+    })(),
+    aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'d.', c:'Montrer que '+fp+'('+x+') est du signe de −'+ln+'.',
     h:dvcLadder([R(T('Avec <i>a</i> = <i>b</i> = '+c+' : '+fp+'('+x+') ='), F(B.f(function(e){ return -c*L(e); }, 'x', (c===1?'-':'-'+c)+'\\ln x', {lab:'le numérateur'}), x+'<sup>2</sup>'))])});
   B.k++;   /* la liste « x² > 0 et c > 0, donc f′(x) a le signe de… » retirée (Turquet, décembre 2026) : un brouillon d'avant garde ses cases */
