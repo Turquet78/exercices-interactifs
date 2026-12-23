@@ -24952,9 +24952,10 @@ if(require.main === module) (async () => {
       await p.waitForTimeout(300);
       const goMenu = await p.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
         cartes: [...document.querySelectorAll('#scr-grandoralmenu .choice .ttl')].map(t => t.textContent),
+        img: (document.querySelector('#scr-grandoralmenu .aideia-img') || {}).naturalWidth || 0,
         accueil: document.querySelectorAll('#scr-space .choice.grandoral, #scr-space .choice.gosujet').length }));
-      verifier('l\'accueil n\'a qu\'une carte « Grand oral », qui ouvre sa page aux deux choix (mes fichiers, trouver un sujet)',
-        goMenu.ecran === 'scr-grandoralmenu' && goMenu.cartes.join('|') === 'Mes fichiers|Comment trouver un sujet' && goMenu.accueil === 0,
+      verifier('l\'accueil n\'a qu\'une carte « Grand oral », qui ouvre sa page aux deux choix (déposer mon Grand oral, trouver un sujet), son image en tête',
+        goMenu.ecran === 'scr-grandoralmenu' && goMenu.cartes.join('|') === 'Déposer mon Grand oral|Comment trouver un sujet' && goMenu.img > 0 && goMenu.accueil === 0,
         JSON.stringify(goMenu));
       await p.click('.choice.grandoral');
       await p.waitForTimeout(400);
@@ -25174,7 +25175,7 @@ if(require.main === module) (async () => {
         h: document.getElementById('goSujetBoite').getBoundingClientRect().height,
         t: document.getElementById('goSujetTexte').value }));
       verifier('la carte « Grand oral : comment trouver un sujet » déplie le texte à copier, pointillés compris',
-        avant.vis && avant.h > 100 && /J'aime bien \.{10,}/.test(avant.t) && /loi binomiale/.test(avant.t) && /messagerie pédagogique/.test(avant.t),
+        avant.vis && avant.h > 100 && /J'aime bien \.{10,}/.test(avant.t) && /loi binomiale/.test(avant.t) && /via le site de maths/.test(avant.t) && !/messagerie/.test(avant.t),
         JSON.stringify(avant).slice(0, 160));
       await p.fill('#goSujetAime', 'le basket');
       await p.click('#goSujetCarte ~ #goSujetBoite button.btn-primary');
