@@ -131,6 +131,9 @@ module.exports = {
        texte : ils sont NOMMÉS, pas dispensés en silence — un exercice ajouté
        demain est mesuré sans rien déclarer, et un exercice d'ici corrigé fait
        rougir sa déclaration, pour qu'on l'en retire (banc navigateur, section 9). */
+    /* aucune case de mots ni de code à ce niveau : toutes ouvrent le clavier de
+       la page (tests/clavier-cases.js ; le format est dans la Seconde) */
+    clavierAppareil: [],
     parenthesesCases: { anterieurs: ['evolutions-successives','lire-image-animation','tracer-droite'] },
     /* Le sous-thème 1.2 « Nombres relatifs » (décembre 2026) : les 1.9 à 1.12
        et 7.1 à 7.4, 7.7 de la Seconde, portés avec leurs contrôles jsdom
@@ -909,6 +912,32 @@ module.exports = {
     boutonsImage: 5,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
+    /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
+       2026 ; tests/clavier-cases.js) — sauf celles-ci, où l'élève écrit des
+       mots ou du code. « champ » est un sélecteur ; une case de nombre, de
+       signe, de rang ou de calcul ne se déclare jamais : elle nomme ses
+       touches (data-pave-plus) ou porte inputmode="numeric". */
+    clavierAppareil: [
+      { champ: '.def-text', nature: 'mots', quoi: 'la définition rédigée' },
+      { champ: '.pyc-in', nature: 'code', quoi: 'la suite d’un programme' },
+      { champ: '.pyp-edit', nature: 'code', quoi: 'le programme de l’élève, ou sa réponse rédigée' },
+      { champ: '.pyx-in', nature: 'code', quoi: 'une ligne ou un calcul d’un programme' },
+      { champ: '.pyv-in', nature: 'code', quoi: 'le nom d’une variable' },
+      { champ: '.pnv-in', nature: 'code', quoi: 'le nom d’une variable' },
+      { champ: '.pfo-exp', nature: 'mots', quoi: 'l’explication rédigée' },
+      { champ: '.pch-in', nature: 'mots', quoi: 'un prénom, un nom, un morceau de texte dans un programme' },
+      { champ: '.py-entree', nature: 'mots', quoi: 'la réponse à un input() : un prénom, un sport, n’importe quel texte' },
+      { champ: '.pyi-rep', nature: 'mots', quoi: 'la réponse à un input() d’un programme que l’élève écrit ; celle qui attend un nombre porte inputmode' },
+      { champ: '.pii-in', nature: 'mots', quoi: 'un prénom, une ville ; une question qui attend un nombre porte inputmode' },
+      { champ: '.psf-in', nature: 'mots', quoi: 'le texte d’un input ou d’un print' },
+      { champ: '.ppr-in:not(.pfx-in)', nature: 'mots', quoi: 'ce qu’affiche un print, texte compris' },
+      { champ: '.pkp-in', nature: 'mots', quoi: 'la phrase affichée par un print' },
+      { champ: '.vtr-in', nature: 'mots', quoi: 'le nom d’un point' },
+      { champ: '.veg-in', nature: 'mots', quoi: 'le nom d’un vecteur, d’un point, ou une démonstration' },
+      { champ: '.vcp-nom', nature: 'mots', quoi: 'le nom d’un quadrilatère' },
+      { champ: '.grf-ens', nature: 'mots', quoi: 'les sommets d’un graphe' },
+      { champ: '.snh-in', nature: 'mots', quoi: 'les réponses rédigées de SNT' },
+    ],
     parenthesesCases: { anterieurs: ['image-nombre','placer-image','antecedent-nombre','synthese-evolutions','evolutions-successives',
       'schema-evolution','evolutions-successives-coef','evolutions-successives-phrases','python-input-sport','python-for-renommer',
       'python-for-depart-fin','coordonnees-vecteur-quatrieme-point','coordonnees-vecteur-quatrieme-point-choisi',
@@ -1574,6 +1603,8 @@ module.exports = {
               { exercice: 'expression-affine-fractions', champ: '#eag-b', frappe: ['+', '2'] },
               { exercice: 'python-accumulateur', champ: '#pwa-0', frappe: ['2', '.', '5'] },
               { exercice: 'solutions-graphique', champ: '#tvgSol', frappe: ['−', '1', ';', '2'] },
+              { exercice: 'python-type-resultat', champ: '#pwy-0', frappe: ['3', '.', '5'] },
+              { exercice: 'python-for-renommer', champ: '#pfv-a', frappe: ['1', '2'] },
             ],
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','\u232b','\u23ce','\u2190','\u2192'],
             /* LE PAVÉ A LA FORME DU CLAVIER MATHÉMATIQUE (demande de Turquet,
@@ -2785,6 +2816,16 @@ module.exports = {
        demain est mesuré sans rien déclarer. */
     egalitesAlignees: { anterieurs: ['tvi-alpha-signe','derivee-exp','derivee-exp-3','equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac','suite-variation-difference','arbre-probabilites-fiche','proba-suite','probabilites-variable-aleatoire-bac','ln-etude-fonction','ln-etude-carre','ln-etude-produit','ln-etude-fonction-carre-redigee','ln-etude-quotient-redigee','ln-etude-carre-redigee','ln-bac-ln-x-sur-x','ln-equation-produit','vacances-exp-suite','vacances-vaccin','vacances-ln-produit'] },
     recurrenceGrille: { anterieurs: ['recurrence-encadrement','recurrence-complete','recurrence-redaction','recurrence-formule','recurrence-fractions','suite-synthese-variations','suite-croissante-non-majoree','suite-somme-majoree','recurrence-limite','proba-suite'] },
+    /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
+       2026 ; tests/clavier-cases.js) — sauf celles-ci, où l'élève écrit des
+       mots ou du code. « champ » est un sélecteur ; une case de nombre, de
+       signe, de rang ou de calcul ne se déclare jamais : elle nomme ses
+       touches (data-pave-plus) ou porte inputmode="numeric". */
+    clavierAppareil: [
+      { champ: '.lbi-mot', nature: 'mots', quoi: 'la phrase à trous qui justifie la loi binomiale' },
+      { champ: '.lbi-phrase', nature: 'mots', quoi: 'l’interprétation rédigée, l’événement contraire en phrase' },
+      { champ: '.lbt-let', nature: 'mots', quoi: 'les lettres des événements' },
+    ],
     parenthesesCases: { anterieurs: ['equation-droite-h-v','tvi-alpha-signe','derivee-exp','derivee-exp-3','derivee-exp-quotient',
       'equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac',
       'suite-auxiliaire-2','recurrence-encadrement','suite-variation-difference','recurrence-formule','suite-algo-approx',

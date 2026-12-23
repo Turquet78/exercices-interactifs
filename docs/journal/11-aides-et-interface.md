@@ -1865,7 +1865,7 @@ facteur qui change de signe se résout avant. Une ligne qui annonce déjà « e^
 donc f′ a le signe de… » donne la réponse des cases « + » du dessous.
 
 **Les cinq cartes de l'accueil de la Seconde sont des boutons en image.**
-Demande de Turquet (décembre 2026, v855) : « mettre ces boutons sur la page
+Demande de Turquet (décembre 2026, v857) : « mettre ces boutons sur la page
 d'accueil des secondes uniquement et quand il y a un bouton correspondant ».
 Cinq images 3D pastel, détourées (les originaux avaient des coins blancs), dans
 `decor/boutons/` ; « grand oral » et « IA » n'ont pas de carte à cet accueil et

@@ -68,6 +68,7 @@
    ========================================================================== */
 const { mathlive } = require('./mathlive-cache');
 const { ouvrir, connecter, CIBLE, P } = require('./navigateur');
+const clavierCases = require('./clavier-cases');
 
 const DM = 'dm_controle_des_notes';
 /* Le plafond du soutien que le devoir du banc règle : ni le défaut (5), ni le
@@ -343,8 +344,11 @@ function juger(id, modeFin, lu, plafond){
     Object.keys(SANS_PARTIEL).filter(x => !tous.includes(x)).map(x => x + ' (sansCreditPartiel)'),
     Object.keys(SANS_SEANCE).filter(x => !tous.includes(x)).map(x => x + ' (sansSeance)'));
   const debut = Date.now();
+  /* toute case de chaque question ouvre le clavier de la page (tests/clavier-cases.js) */
+  await clavierCases.poser(s.page, P);
   for(let i = 0; i < ids.length; i++){
     const id = ids[i], modeFin = MODES[i % MODES.length];
+    await clavierCases.suivre(s.page, id);
     const num = await s.page.evaluate(x => TEST_NUM[x], id);
     const k = await s.page.evaluate(() => { window.__notesBanc = null; return window.__faux.journal.length; });
     let raison;
@@ -422,6 +426,7 @@ function juger(id, modeFin, lu, plafond){
     partielsMesures ? partielsManques.length + ' exercice(s) :\n        ' + partielsManques.join('\n        ') : 'aucune note mesurée : rien n\'a été vérifié');
   verifier('aucune dispense morte : un exercice dispensé du crédit partiel ne le compte pas',
     partielsMorts.length === 0, partielsMorts.join(', '));
+  await clavierCases.juger(s.page, P, verifier);
   verifier('aucune erreur JavaScript pendant les séances', s.erreurs.length === 0, s.erreurs.slice(0, 5).join(' | '));
   await s.nav.close().catch(() => {});
 

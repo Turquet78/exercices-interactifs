@@ -58418,7 +58418,8 @@ function convexiteTangente(w, P){
       Object.keys(test).forEach(function(k){ delete test[k]; });
       Object.assign(test,{kind:'cvt', questions:[q], idx:0, score:0, answers:[], startTime:Date.now(), locked:false});
       show('cvt'); renderCvt();
-      const pr=document.getElementById('cvtPrompt').innerHTML;
+      const prB=document.getElementById('cvtPrompt').cloneNode(true); prB.querySelectorAll('span').forEach(function(x){ x.replaceWith(...x.childNodes); });   /* les égalités insécables : une enveloppe, pas du texte */
+      const pr=prB.innerHTML;
       const m=pr.match(/par <i>f<\\/i>\\(<i>x<\\/i>\\) = (.*?)\\. On admet[^]*?avec <i>f<\\/i> ′\\(<i>x<\\/i>\\) = (.*?) et <i>f<\\/i> ″\\(<i>x<\\/i>\\) = (.*?)\\. On note[^]*?d’abscisse (\\S+?)\\. /);
       if(!m){ vus.push(ou+' : l\\'énoncé ne se relit pas : '+pr.slice(0,160)); return; }
       let F, Fp, Fpp; try{ F=fn(m[1]); Fp=fn(m[2]); Fpp=fn(m[3]); }catch(e){ vus.push(ou+' : une expression affichée ne se lit pas : '+m[1]+' | '+m[2]+' | '+m[3]); return; }
