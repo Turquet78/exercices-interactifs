@@ -6290,7 +6290,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=705;
+const APP_VERSION=706;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -64493,6 +64493,7 @@ function buildKbTerm(vars, court, limites, lettres){
       integ: {latex:"\\smallint",insert:"\\int_{#?}^{#?}#?\\,dx"},
       pi: {latex:"\\pi"}, dans: {latex:"\\in"},
       inf: {latex:"\\infty"}, vers: {latex:"\\longrightarrow"},
+      vn: {latex:"n"}, vx: {latex:"x"},
       sin: {label:"sin",insert:"\\sin\\left(#0\\right)"},
       cos: {label:"cos",insert:"\\cos\\left(#0\\right)"},
       tan: {label:"tan",insert:"\\tan\\left(#0\\right)"},
@@ -64520,14 +64521,24 @@ function buildKbTerm(vars, court, limites, lettres){
          4 5 6 / 1 2 3 —, la rangee du haut prend ce qui construit une ecriture
          (fraction, e, racine, parentheses, exposant), celle du milieu les
          operations et les fleches, celle du bas le 0, la virgule et les
-         commandes. */
+         commandes.
+         ET LE CLAVIER A EST REMPLI (demande de Turquet, decembre 2026 : « mettre
+         la touche n dans le clavier A, il faudrait le remplir avec les touches
+         les plus utiles, x, infini et indice »). Sa 1re et sa 3e rangees avaient
+         chacune deux places vides a cote de « clavier C » : indice et ∞ au bout
+         de la premiere, n et x dans la troisieme — aucune touche n'a retreci. Le
+         clavier B garde les siennes. Sur les limites, ∞ et la rangee des
+         variables sont deja la : n ou x vient a cote d'elles s'il y manque, ou au
+         bout de la 1re rangee quand la 3e en porte deja trois. */
+      const manque = [K.vn, K.vx].filter(k => !V.some(v => v.latex === k.latex));
+      const place = Math.max(0, 3 - V.length);
       if(limites) return {
         label: "Terminale",
         layers: [
           { id: "term-base", rows: [
-            [ K.n("7"),K.n("8"),K.n("9"),K.frac,K.e,K.rac,K.po,K.pf,KB_EXP,K.inf,K.eff ],
+            [ K.n("7"),K.n("8"),K.n("9"),K.frac,K.e,K.rac,K.po,K.pf,KB_EXP,KB_IDX,K.inf ].concat(manque.slice(place), [ K.eff ]),
             [ K.n("4"),K.n("5"),K.n("6"),K.fois,K.ln,K.moins,K.plus,K.egal,K.vers,K.gauche,K.droite ],
-            [ K.n("1"),K.n("2"),K.n("3"),K.n("0"),K.virg ].concat(V, [ K.espace,K.entree,K.versB ]) ]},
+            [ K.n("1"),K.n("2"),K.n("3"),K.n("0"),K.virg ].concat(V, manque.slice(0, place), [ K.espace,K.entree,K.versB ]) ]},
           { id: "term-fn", rows: [
             [ K.integ,K.pi,K.dans,KB_IDX,K.sin,K.cos,K.tan,K.espace,K.eff ],
             [ K.arcsin,K.arccos,K.arctan,K.versA,K.gauche,K.droite,K.entree ]
@@ -64538,9 +64549,9 @@ function buildKbTerm(vars, court, limites, lettres){
         label: "Terminale",
         layers: [
           { id: "term-base", rows: [
-            [ K.n("7"),K.n("8"),K.n("9"),K.frac,K.e,K.rac,K.po,K.pf,KB_EXP,K.eff ],
+            [ K.n("7"),K.n("8"),K.n("9"),K.frac,K.e,K.rac,K.po,K.pf,KB_EXP,KB_IDX,K.inf,K.eff ],
             [ K.n("4"),K.n("5"),K.n("6"),K.fois,K.ln,K.moins,K.plus,K.egal,K.gauche,K.droite ],
-            [ K.n("1"),K.n("2"),K.n("3"),K.n("0"),K.virg,K.espace,K.entree,K.versB ]
+            [ K.n("1"),K.n("2"),K.n("3"),K.n("0"),K.virg,K.vn,K.vx,K.espace,K.entree,K.versB ]
           ]},
           { id: "term-fn", rows: [
             V.concat([ K.inf,K.vers,K.eff ]),
