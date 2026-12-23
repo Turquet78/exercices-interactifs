@@ -521,3 +521,10 @@ parties 1 et 2 (erreurs fréquentes, calculatrice, rédactions à trous) restent
   exercices que dans un seul ordre : un doublon entre deux écrans se voit quand le
   second s'ouvre, et la correction vaut dans les deux sens. Le 7.3 garde exprès la
   rédaction du 7.2 derrière son coup de pouce : `renderSuiTest` ne la vide pas.
+
+**`decode()` attend sans fin une image « lazy » qui n'est pas à l'écran (décembre
+2026).** La visite de la section 9 restait bloquée au 10.2.2 de la Seconde, sans
+un mot, sur un Chromium plus récent que celui de l'action : ses dessins portent
+`loading="lazy"`. Les deux relevés de dessins les passent en `eager` avant de les
+attendre, et l'attente est bornée à 10 s — un dessin absent est toujours signalé,
+par son `naturalWidth` nul.
