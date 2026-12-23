@@ -54,6 +54,10 @@ branche SANS PR (aucun contrôle ne part), dit à Turquet « travail prêt, en
 attente d'une place », puis se réveille **toutes les 30 minutes**
 (`send_later`) pour recompter, et ouvre sa PR dès qu'une place se libère. Un
 message « reprends » d'une session qui orchestre la file vaut place libre.
+**Un réveil devenu inutile ne se supprime pas** (`delete_trigger` : jamais, sauf
+demande de Turquet) : l'application lui demandait son accord à chaque fois
+(décision de Turquet, décembre 2026). Le réveil sonne une fois ; s'il n'y a plus
+rien à faire, Claude s'arrête là, sans en programmer un autre.
 **Les trois places se répartissent entre les niveaux** (même décision) : deux
 PR actives ne touchent pas le même niveau (le niveau d'une PR est celui que
 lui donne `outils/perimetre.js`). Deux PR du même niveau visent le même
