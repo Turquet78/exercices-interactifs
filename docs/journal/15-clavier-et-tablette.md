@@ -2140,3 +2140,18 @@ Une case née verrouillée est une correction, pas une case : elle ne compte pas
 tant que la page ne la déverrouille pas. Une déclaration sans case relevée est
 signalée, sans rougir (les énoncés sont tirés). Ce qui reste hors champ : les
 cases des fenêtres d'aide, hors de l'écran de l'exercice.
+
+**Sur tablette, le clavier A de la Terminale porte aussi n, x, ∞ et indice.**
+Demande de Turquet (décembre 2026) : « mettre la touche n dans le clavier A, il
+faudrait le remplir avec les touches les plus utiles, x, infini et indice ». La
+demande de septembre (« faire passer U, n, inf, --> et l'intégrale sur le
+clavier B ») avait vidé le clavier A ; la touche « clavier C », ajoutée ensuite à
+la 2e rangée, l'avait porté à douze unités quand les deux autres en faisaient
+dix. Les quatre touches prennent ces quatre places : indice et ∞ après
+l'exposant, n et x après la virgule. Aucune touche ne rétrécit, aucune rangée ne
+s'ajoute, et le clavier B garde les siennes. Sur un exercice sur les limites, où
+∞ et les variables étaient déjà sur A, viennent l'indice et celle de n ou x que
+l'exercice ne nomme pas (`manque`), à côté de ses variables. Le téléphone debout et la fenêtre de
+l'ordinateur gardent leur forme. Tenu par `couches.courte.utilesA`
+(`tests/profils.js`) : chaque touche y est une fois et une seule, avec quatre jeux
+de variables ; et par « 11 sexies » du banc navigateur, sur la couche rendue.

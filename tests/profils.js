@@ -3055,7 +3055,16 @@ module.exports = {
                                   la forme COURTE, et non « celle du portrait ». Le
                                   partage des couches, lui, ne bouge pas : surA et surB
                                   valent pour toutes les formes. */
-                               courte: { rangeesA: 3, rangeesB: 3, unitesMax: 10 },
+                               /* PUIS LE CLAVIER A DE LA TABLETTE A ÉTÉ REMPLI (Turquet,
+                                  décembre 2026 : « mettre la touche n dans le clavier A, il
+                                  faudrait le remplir avec les touches les plus utiles, x,
+                                  infini et indice ») : « utilesA » y sont, une fois chacune,
+                                  et ∞ n'est donc plus réservé au B sur cette forme. Douze
+                                  unités : la largeur que « clavier C » donnait déjà à la
+                                  2e rangée — aucune touche n'a rétréci. */
+                               courte: { rangeesA: 3, rangeesB: 3, unitesMax: 12,
+                                         utilesA: ['n', 'x', '\\infty', 'IDX'],
+                                         surB: ['\\longrightarrow', '\\smallint'] },
                                surB: ['\\infty', '\\longrightarrow', '\\smallint'],
                                surA: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '=', ','],
                                /* UN EXERCICE SUR LES LIMITES rend la rangée des variables
@@ -3080,7 +3089,7 @@ module.exports = {
                                                       'suite-tcm-limite'],
                                           hors: ['derivee-exp-2', 'suite-auxiliaire', 'tvi'],
                                           rangeesA: 4, rangeesB: 3, unitesMax: 9,
-                                          courte: { rangeesA: 3, rangeesB: 2, unitesMax: 12 },
+                                          courte: { rangeesA: 3, rangeesB: 2, unitesMax: 13 },   /* 13 : la 2e rangée avec « clavier C » */
                                           surA: ['\\infty', '\\longrightarrow'],
                                           surB: ['\\smallint'] } },
                     /* LE CLAVIER C — les lettres, l'espace et « : » (demande de
