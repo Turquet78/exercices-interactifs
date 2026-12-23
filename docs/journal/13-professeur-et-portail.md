@@ -250,7 +250,7 @@ remplacées, entières, en 800 × 600 et sous des noms neufs
 (`accueil-*-2.webp`, le cache de GitHub Pages gardant les anciens dix
 minutes) ; celle de la SNT n'est toujours pas versée.
 Puis la page Grand oral montre à son tour l'image de sa carte, en tête, comme
-celle de l'aide IA (décembre 2026, v711), et « Mes fichiers » s'appelle
+celle de l'aide IA (décembre 2026, v712), et « Mes fichiers » s'appelle
 « Déposer mon Grand oral », « pour que ton professeur puisse valider ton
 sujet » (Turquet) — la carte, le titre de son écran et l'onglet du professeur.
 Seuls les mots changent : aucune validation n'est enregistrée dans la page.
