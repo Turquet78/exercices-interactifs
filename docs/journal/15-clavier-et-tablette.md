@@ -2117,6 +2117,34 @@ du banc navigateur, le geste au doigt sur les cases de `pave.casesTexte`
 (`tests/profils.js`), le clavier MathLive déjà déployé. Joué sur les pages
 d'avant, il rougit sur chacune des seize cases.
 
+**Puis c'est devenu une règle valable partout : toute case d'un exercice ouvre
+le clavier de la page.** Demande de Turquet, le lendemain (« Oui, fais-en une
+règle valable partout », décembre 2026). Le contrôle au doigt ne surveillait
+que seize cases nommées ; une case ajoutée demain sans `inputmode` serait
+repassée au travers.
+Le moteur du pavé lit désormais la liste de ses cases dans UNE constante,
+`PAVE_CASES` (la même dans les trois pages), et le banc relit cette
+constante-là. `tests/clavier-cases.js` pose un relevé dans la page : chaque
+case en texte qui apparaît sur l'écran d'un exercice et que `PAVE_CASES` ne
+sert pas doit être déclarée dans `tests/profils.js` (`clavierAppareil` : un
+sélecteur, sa nature — mots ou code — et ce que l'élève y écrit). Deux bancs
+le portent : la section 9 du banc navigateur (les deux modes), et le banc des
+notes, parce qu'il mène chaque exercice à sa fin : une case qui n'arrive qu'à
+la dernière partie n'existe pas à l'ouverture.
+Sa première exécution (4 767 cases relevées sur les trois niveaux) a trouvé
+deux oublis que le recensement à l'ouverture avait laissés, en Seconde : le
+6.6.3 (« range ( … ) » attend un entier) et le 6.1.15 (ce qu'affiche un print).
+Au 6.1.15, une situation affiche un texte (`"ab" * 3`) : ses DEUX cases
+offrent « a » et « b », sans quoi le clavier dirait laquelle.
+La section 9, qui EXÉCUTE les programmes Python, a ensuite trouvé les cases
+d'`input()` que le banc des notes n'ouvre pas : aux 6.3.5 et 6.3.7, une question
+qui attend un nombre ouvre le pavé (« . » pour un décimal) ; celles qui
+acceptent n'importe quel texte sont déclarées.
+Une case née verrouillée est une correction, pas une case : elle ne compte pas
+tant que la page ne la déverrouille pas. Une déclaration sans case relevée est
+signalée, sans rougir (les énoncés sont tirés). Ce qui reste hors champ : les
+cases des fenêtres d'aide, hors de l'écran de l'exercice.
+
 **Sur tablette, le clavier A de la Terminale porte aussi n, x, ∞ et indice.**
 Demande de Turquet (décembre 2026) : « mettre la touche n dans le clavier A, il
 faudrait le remplir avec les touches les plus utiles, x, infini et indice ». La
