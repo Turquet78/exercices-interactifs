@@ -44682,6 +44682,9 @@ function dvc6(B, P){
   const hR=dvcRat(b-a,2), hv=(b-a)/2, xm=Math.exp(hv), M=dvcRat((a+b)*(a+b),4), dba=b-a;
   const xmH=hv===0.5 ? '√e' : (hv===1 ? 'e' : 'e<sup>'+(hR.d===1?String(hR.n):hR.n+'/'+hR.d)+'</sup>');
   const xmT=hv===1 ? 'e' : 'e^{'+dvcRTex(hR)+'}'+(hv===0.5?'=\\sqrt{e}':'');
+  /* au 3) c. (demande de Turquet, décembre 2026) : √e s'y écrit e^0,5, puis l'élève écrit 0,5 à la place de ln(e^0,5) */
+  const xmD=hv===1 ? 'e' : 'e^{'+dvcTex(hv)+'}';
+  const lnm=function(){ return B.neuf(function(){ return B.n(hv, {cor:dvcTex(hv), cls:'dvc-mf-exp', lab:'la valeur du logarithme'}); }); };
   const fy=function(t){ const l=Math.log(t); return (a+l)*(b-l); };
   const E='On considère la fonction <i>f</i> définie et dérivable sur l’intervalle ]0 ; +∞[ par '+fx+' = ('+a+' + '+ln+')('+b+' − '+ln+'). On note C<sub><i>f</i></sub> sa courbe représentative.';
   Q.push({p:'Signe et limites'});
@@ -44729,8 +44732,8 @@ function dvc6(B, P){
   Q.push({num:'c.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[. Donner ensuite la valeur exacte du maximum de <i>f</i> et la valeur de '+x+' pour laquelle il est atteint.',
     h:'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'+tab
       +dvcRes([
-        ['', '<i>f</i>('+xmH+')', '=', dvcLig(dvcPc('('), dvcT(a+' + ln'), B.x(xm, {cor:xmT}), dvcPc(')'), dvcPc('('), dvcT(b+' − ln'), B.x(xm, {cor:xmT}), dvcPc(')')), 'remplacer '+x],
-        ['', '', '=', dvcLig(dvcPf('('), dvcT(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), dvcT(b+' − '+dvcRH(hR)), dvcPf(')'))],
+        ['', '<i>f</i>('+xmH+')'+(hv===1?'':' = <i>f</i>(e<sup>'+dvcN(hv)+'</sup>)'), '=', dvcLig(dvcPc('('), dvcT(a+' + ln'), B.x(xm, {cor:xmD}), dvcPc(')'), dvcPc('('), dvcT(b+' − ln'), B.x(xm, {cor:xmD}), dvcPc(')')), 'remplacer '+x],
+        ['', '', '=', dvcLig(dvcPc('('), dvcT(a+' +'), lnm(), dvcPc(')'), dvcPc('('), dvcT(b+' −'), lnm(), dvcPc(')')), 'ln(e<sup><i>k</i></sup>) = <i>k</i>'],
         ['', '', '=', B.n(M.v, {cor:dvcRTex(M), lab:'la valeur exacte du maximum'})]])
       +dvcLadder([R(T('Ce nombre est le maximum de <i>f</i>, atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
   const c=a*b;
@@ -44779,8 +44782,25 @@ function dvc7(B, P){
         apres:[F(B.f(function(e){ return e.b-(e.a+e.b*Math.log(e.x)); }, 'abx', '\\left(b-a\\right)-b\\ln x', {w:true, lab:'le numérateur réduit'}), x+'<sup>2</sup>')+dvcNote('réduire le numérateur')]}),
     aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'c.', c:'En déduire les réels <i>a</i> et <i>b</i>.',
-    h:dvcLadder([R(T('<i>f</i>(1) = '+F('<i>a</i> + <i>b</i> ln '+B.x(1), B.x(1))+' = <i>a</i> et <i>f</i>(1) = '+c+', donc <i>a</i> ='), B.n(c)),
-      R(T(fp+'(1) = '+F('(<i>b</i> − <i>a</i>) − <i>b</i> ln '+B.x(1), B.x(1)+'<sup>2</sup>')+' = <i>b</i> − <i>a</i> et '+fp+'(1) = 0, donc <i>b</i> ='), B.n(c))])});
+    /* le résultat de chaque image n'est plus écrit par la page (Turquet, décembre 2026) : ln 1 remplacé,
+       puis « a » et « b − a » à trouver, puis b − a = 0. Cases ajoutées à part (B.neuf). */
+    h:(function(){
+      const A='<i>a</i>', b='<i>b</i>', f1='<i>f</i>(1)', d1=fp+'(1)', bma='('+b+' − '+A+')';
+      const nf=function(v, lab){ return B.neuf(function(){ return B.n(v, {lab:lab}); }); };
+      const ex=function(fn, cor, lab){ return B.neuf(function(){ return B.f(fn, 'ab', cor, {lab:lab}); }); };
+      const g=function(l){ return '<div class="dvc-eqg">'+l.join('')+'</div>'; };
+      return g([
+          dvcEqL(f1, F(A+' + '+b+' ln '+B.x(1), B.x(1))),
+          dvcEqL('', F(A+' + '+b+' × '+nf(0,'la valeur de ln 1'), nf(1,'le dénominateur'))),
+          dvcEqL('', ex(function(e){ return e.a; }, 'a', 'f(1) en fonction de a et b'))])
+        +dvcLadder([R(T('Or '+f1+' = '+c+', donc '+A+' ='), B.n(c))])
+        +g([
+          dvcEqL(d1, F(bma+' − '+b+' ln '+B.x(1), B.x(1)+'<sup>2</sup>')),
+          dvcEqL('', F(bma+' − '+b+' × '+nf(0,'la valeur de ln 1'), nf(1,'le dénominateur'))),
+          dvcEqL('', ex(function(e){ return e.b-e.a; }, 'b-a', 'f′(1) en fonction de a et b'))])
+        +dvcLadder([R(T('Or '+d1+' = 0, donc '+b+' − '+A+' ='), nf(0,'la valeur de b − a'), T(', donc '+b+' ='), B.n(c))]);
+    })(),
+    aide:'Dans une case, <i>a</i> et <i>b</i> s’écrivent au clavier.'});
   Q.push({num:'d.', c:'Montrer que '+fp+'('+x+') est du signe de −'+ln+'.',
     h:dvcLadder([R(T('Avec <i>a</i> = <i>b</i> = '+c+' : '+fp+'('+x+') ='), F(B.f(function(e){ return -c*L(e); }, 'x', (c===1?'-':'-'+c)+'\\ln x', {lab:'le numérateur'}), x+'<sup>2</sup>'))])});
   B.k++;   /* la liste « x² > 0 et c > 0, donc f′(x) a le signe de… » retirée (Turquet, décembre 2026) : un brouillon d'avant garde ses cases */
