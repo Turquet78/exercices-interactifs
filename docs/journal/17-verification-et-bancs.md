@@ -504,3 +504,20 @@ par sabotage : le nom du 5.3.1 changé dans `TESTS`, `--verif` sort en 1
 (« CONSIGNE-IA-TERMINALE.md n'est pas à jour ») ; la page remise, il passe. Les
 parties 1 et 2 (erreurs fréquentes, calculatrice, rédactions à trous) restent
 écrites à la main : aucun contrôle ne dit qu'un thème nouveau y manque.
+
+- **Un identifiant ne sert qu'une fois dans tout le document (décembre 2026).** Le
+  10.6 de la Terminale est resté faux de la v696 à la v697 : cinq cases de son
+  tableau de signes portaient le numéro de cinq cases « à la place de x », deux
+  modifications croisées que rien ne reliait. Aucun banc ne l'a vu, une copie juste
+  n'étant pas écrite pour chaque exercice. Turquet a demandé le contrôle :
+  `releverDoublons()` compare, sur chaque exercice et dans les deux modes, les
+  identifiants de l'écran ouvert à ceux de TOUT le document, à l'ouverture puis en
+  fin de visite, une fois la question vérifiée. Il a trouvé cinq doublons déjà en
+  place : le 7.2 de la Première (`sui-t1`, `sui-t2` : ouvert après un 7.1 quitté à sa
+  question 1, il lisait les cases du 7.1 — réellement compté faux), les pointes de
+  flèche de deux tableaux de variation partagés (`tviSVG`, `tvi3SVG`, suffixe par
+  écran), celle du schéma du 8.4.10 de la Seconde (`ArrSch`), et le bouton
+  `dvdNext` partagé par deux écrans du développement. La visite n'ouvre les
+  exercices que dans un seul ordre : un doublon entre deux écrans se voit quand le
+  second s'ouvre, et la correction vaut dans les deux sens. Le 7.3 garde exprès la
+  rédaction du 7.2 derrière son coup de pouce : `renderSuiTest` ne la vide pas.

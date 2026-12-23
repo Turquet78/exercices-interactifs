@@ -18113,6 +18113,35 @@ if(require.main === module) (async () => {
          tranche ensuite. Un exercice ajouté demain est couvert sans rien
          déclarer. */
       const dessinsCasses = []; let nDessins = 0; const dessinsVus = new Set(), srcCassesVisite = new Set();
+      /* JAMAIS DEUX CASES SOUS LE MÊME NUMÉRO (demande de Turquet, décembre
+         2026). La page retrouve une case par son identifiant, et
+         getElementById rend la PREMIÈRE du document : la seconde n'est jamais
+         lue, et une copie juste est comptée fausse (10.6 de la Terminale,
+         v696 à v697 : cinq cases du tableau de signes et cinq cases « à la
+         place de x »). La première peut aussi vivre sur l'écran CACHÉ d'un
+         exercice quitté (7.2 de la Première, qui lisait les cases du 7.1) :
+         on compare donc l'écran ouvert à TOUT le document. Tout élément à
+         identifiant compte, pas seulement les cases : une pointe de flèche en
+         double prend la couleur ou la taille de l'autre. */
+      const doublons = []; let nIdsVus = 0;
+      const releverDoublons = async (id, mode, moment) => {
+        const d = await s.page.evaluate(() => {
+          const on = document.querySelector('section.screen.on'); if(!on) return null;
+          const par = new Map();
+          document.querySelectorAll('[id]').forEach(e => { if(par.has(e.id)) par.get(e.id).push(e); else par.set(e.id, [e]); });
+          const dits = [];
+          par.forEach((l, k) => {
+            if(l.length < 2 || !l.some(e => on.contains(e))) return;
+            const ailleurs = l.map(e => e.closest('section.screen')).filter(x => x && x !== on).map(x => x.id);
+            dits.push((l.some(e => e.matches('input,select,textarea,math-field')) ? 'case ' : l[0].tagName.toLowerCase() + ' ') + k + ' × ' + l.length
+              + (ailleurs.length ? ' (dont ' + [...new Set(ailleurs)].join(', ') + ', caché)' : ''));
+          });
+          return { dits, n: on.querySelectorAll('[id]').length };
+        });
+        if(!d) return;
+        nIdsVus += d.n;
+        if(d.dits.length) doublons.push((await s.page.evaluate(i => TEST_NUM[i], id)) + ' ' + id + ' (' + mode + ', ' + moment + ') — ' + d.dits.slice(0, 4).join(', '));
+      };
       const releverDessins = async (id, mode, moment) => {
         const vus = await s.page.evaluate(async () => {
           const on = document.querySelector('section.screen.on');
@@ -18226,6 +18255,7 @@ if(require.main === module) (async () => {
             await s.page.waitForTimeout(700);
           }
           await releverDessins(id, mode, 'après les écrans de départ');
+          await releverDoublons(id, mode, 'à l\'ouverture');
           const vu = await s.page.evaluate(xKatex => {
             const on = document.querySelector('section.screen.on');
             if(!on) return {ia: false, ecran: '(aucun)'};
@@ -19708,6 +19738,7 @@ if(require.main === module) (async () => {
               }
             }
           }
+          await releverDoublons(id, mode, 'après la vérification');
         }
       }
       /* les deux bords : aucune case ne coupe son contenu, ET le filet a eu
@@ -20088,6 +20119,9 @@ if(require.main === module) (async () => {
       verifier('aucune cellule de tableau d\'un exercice n\'est transparente (fond blanc)',
         nTdVus > 0 && tdTransparentes.length === 0,
         tdTransparentes.length ? tdTransparentes.length + ' écran(s) — ' + tdTransparentes.slice(0, 4).join(' | ') : (nTdVus ? nTdVus + ' cellule(s) relues' : 'aucun tableau visible : rien mesuré'));
+      verifier('jamais deux cases sous le même numéro (identifiant unique dans tout le document)',
+        nIdsVus > 0 && doublons.length === 0,
+        doublons.length ? doublons.length + ' relevé(s) — ' + doublons.slice(0, 5).join(' | ') : nIdsVus + ' identifiants relus');
       /* La correction verte d'un exercice Python ne se sélectionne ni ne se
          copie — le texte de l'énoncé, si. Un niveau à thème Python qui n'a
          relu aucune correction n'a rien mesuré, et le dit. */

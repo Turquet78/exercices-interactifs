@@ -11875,7 +11875,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=854;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=855;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -72405,7 +72405,7 @@ function checkDvdAnswer(live){
     answer:L.nom+' = '+L.produits+' = '+L.developpe+' = '+L.reduiteTxt,
     given:subs.map(function(s,i){ return s.c.id.replace(P+'-','')+' : '+(saisi[i]||'?'); }).join(' ; ')});
   const last=test.idx===test.questions.length-1;
-  $(P+'Actions').innerHTML='<button class="btn btn-primary" id="dvdNext" onclick="nextDvdQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+  $(P+'Actions').innerHTML='<button class="btn btn-primary" id="'+P+'Next" onclick="nextDvdQuestion()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
   const nb=$(P+'Next'); if(nb) nb.focus();
 }
 function nextDvdQuestion(){ if(test.idx<test.questions.length-1){ test.idx++; renderDvdTest(); autoSave(); } else finishTest(); }
@@ -80005,7 +80005,7 @@ function vpgSchemaHTML(o){
   return '<div class="vpg-schema"><div class="vpg-sch-t">Schéma : place '+L.slice(0,3).join(', ')+' et '+L[3]+'</div>'
     +'<div class="vpg-sch-fig" style="width:'+(VPG_SCH.w+2*VPG_SCH.x)+'px;height:'+(VPG_SCH.h+2*VPG_SCH.y+12)+'px">'
     +'<svg viewBox="0 0 '+VPG_SCH.w+' '+VPG_SCH.h+'" class="vpg-sch-svg" style="left:'+VPG_SCH.x+'px;top:'+VPG_SCH.y+'px;width:'+VPG_SCH.w+'px;height:'+VPG_SCH.h+'px" role="img" aria-label="Le parallélogramme du schéma, et les vecteurs choisis">'
-    +'<defs>'+pointe(pre+'Arr1','var(--vpg-1)')+pointe(pre+'Arr2','var(--vpg-2)')+pointe(pre+'ArrS','var(--green)')+'</defs>'
+    +'<defs>'+pointe(pre+'Arr1','var(--vpg-1)')+pointe(pre+'Arr2','var(--vpg-2)')+pointe(pre+'ArrSch','var(--green)')+'</defs>'
     +'<polygon points="'+VPG_COINS.map(function(p){ return p.join(','); }).join(' ')+'"/><g id="'+pre+'Corr"></g><g id="'+pre+'Fl"></g></svg>'
     +sel(0,'en haut à gauche')+sel(1,'en haut à droite')+sel(2,'en bas à droite')+sel(3,'en bas à gauche')
     +'</div></div>';
@@ -80124,7 +80124,7 @@ function vpgFinal(q,subs){
   subs.forEach(function(s){ corrChoix(s.el, s.bon, s.ok); });
   vpgMaj();
   let h='';
-  if(!noms.every(function(s){ return s.ok; })){ const c=vpgCoinsDe(S); h=vpgFleche(c,E[0],'vpg-sol','vpgArrS')+vpgFleche(c,E[1],'vpg-sol','vpgArrS'); }
+  if(!noms.every(function(s){ return s.ok; })){ const c=vpgCoinsDe(S); h=vpgFleche(c,E[0],'vpg-sol','vpgArrSch')+vpgFleche(c,E[1],'vpg-sol','vpgArrSch'); }
   const c=$('vpgCorr'); if(c) c.innerHTML=h;
 }
 function renderVpg(){
@@ -80688,7 +80688,7 @@ function vqsFinal(q,subs){
   document.querySelectorAll('#vqsGraph .vec-t').forEach(function(el){ el.classList.add('off'); el.classList.remove('sel'); });
   vqsMaj(); vqsMajOutils(q);
   let h='';
-  if(!noms.every(function(s){ return s.ok; })){ const c=vpgCoinsDe(S); h=vpgFleche(c,E[0],'vpg-sol','vqsArrS',true)+vpgFleche(c,E[1],'vpg-sol','vqsArrS',true); }
+  if(!noms.every(function(s){ return s.ok; })){ const c=vpgCoinsDe(S); h=vpgFleche(c,E[0],'vpg-sol','vqsArrSch',true)+vpgFleche(c,E[1],'vpg-sol','vqsArrSch',true); }
   const sc=$('vqsCorr'); if(sc) sc.innerHTML=h;
   const c=$('vqsCorr2'); if(c) c.innerHTML=vcmMJuste(q)?'':vcmQuad(q,'vcm-quad')+vcmCroix(q, 3, vcmM(q), 's');
 }
