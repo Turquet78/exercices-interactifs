@@ -1941,7 +1941,11 @@ if(require.main === module) (async () => {
        * le trait reste dans la marge intérieure, sans toucher le contenu, et la
          carte n'est pas repositionnée (le piège du décor d'Halloween) ;
        * pendant le décor d'Halloween, rien n'est tracé : le décor garde ses
-         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit. */
+         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit ;
+       * une carte EN IMAGE (.choice-img, l'accueil de la Seconde, décembre
+         2026) n'a pas de cadre : l'image en tient lieu. Leur nombre est déclaré
+         au profil (« boutonsImage ») ; on y tient l'inverse — aucun trait,
+         l'image chargée sur toute la carte, le titre resté dans la page. */
     titre('5 bis. LES CADRES AU MARQUEUR');
     s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
     const decorAllume = await s.page.evaluate(() => document.body.classList.contains('halloween'));
@@ -1958,10 +1962,21 @@ if(require.main === module) (async () => {
       const carte = ecran && ecran.querySelector(':scope > .card');
       const cartes = [carte].concat([...(ecran ? ecran.querySelectorAll('.choices > .choice') : [])]
         .filter(c => c.offsetWidth > 0)).filter(Boolean);
-      const defauts = [];
+      const defauts = []; let images = 0;
       for(const el of cartes){
         const nom = el === carte ? 'le cadre de ' + ecran.id : 'la carte « ' + el.innerText.trim().split('\n').slice(-2, -1).join('').slice(0, 30) + ' »';
         const cs = getComputedStyle(el);
+        if(el.classList.contains('choice-img')){
+          images++;
+          const im = el.querySelector(':scope > img'), t = el.querySelector('.ttl');
+          if(!im || !im.complete || !im.naturalWidth) defauts.push(nom + ' : son image n\'est pas chargée');
+          else if(Math.abs(im.offsetWidth - el.offsetWidth) > 1 || Math.abs(im.offsetHeight - el.offsetHeight) > 1 || im.offsetHeight < 60
+            || Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05)
+            defauts.push(nom + ' : image de ' + im.offsetWidth + '×' + im.offsetHeight + ' dans une carte de ' + el.offsetWidth + '×' + el.offsetHeight);
+          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte en image porte un cadre');
+          if(!t || !t.textContent.trim()) defauts.push(nom + ' : une carte en image sans titre dans la page');
+          continue;
+        }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
         if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
         if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
@@ -1982,7 +1997,7 @@ if(require.main === module) (async () => {
           try { await img.decode(); } catch(e){ defauts.push(nom + ', coup ' + (i + 1) + ' : l\'image ne se décode pas'); }
         }
       }
-      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
+      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, images, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
     });
     const vus = [];
     const mesurerCadres = async () => { await s.page.waitForTimeout(500); vus.push(await lireCadres()); };
@@ -2000,6 +2015,9 @@ if(require.main === module) (async () => {
     const defautsCadres = vus.flatMap(v => v.defauts);
     verifier('chaque cadre et chaque carte de menu est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu',
       defautsCadres.length === 0, defautsCadres.slice(0, 4).join(' | '));
+    const nImages = vus.reduce((a, v) => a + v.images, 0);
+    verifier('les cartes en image sont celles que le profil déclare (' + (P.boutonsImage || 0) + ')',
+      nImages === (P.boutonsImage || 0), nImages + ' carte(s) en image : ' + vus.map(v => v.ecran + ' ' + v.images).join(', '));
     verifier('aucune erreur JavaScript en traçant les cadres', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     await s.nav.close(); s = null;
 

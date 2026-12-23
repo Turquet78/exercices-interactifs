@@ -1874,3 +1874,6 @@ la page, hors de vue (lecteur d'écran, bancs qui lisent `textContent`), et
 reviennent si l'image ne se charge pas. « Reprendre les exercices à améliorer »
 devient « … les plus ratés », le texte de l'image. Sans marge intérieure
 (`padding:0`), `#cadres-marqueur` ne trace pas de cadre autour.
+Le banc « 5 bis » exigeait un trait sur chaque carte de menu : il a rougi, à
+raison. Les cartes en image se déclarent au profil (`boutonsImage: 5`) et sont
+tenues à l'inverse : pas de cadre, image chargée à ses proportions, titre présent.
