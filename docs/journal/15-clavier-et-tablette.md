@@ -2116,3 +2116,19 @@ qui nomme ses touches, et les deux qui restent dehors) et par « 11 duotricies �
 du banc navigateur, le geste au doigt sur les cases de `pave.casesTexte`
 (`tests/profils.js`), le clavier MathLive déjà déployé. Joué sur les pages
 d'avant, il rougit sur chacune des seize cases.
+
+**Au doigt, une formule se copie et se colle — dans TOUTE case MathLive.**
+Signalé par Turquet (décembre 2026) : « en mode tablette, quand je veux copier
+une formule déjà rentrée dans une case, je peux la sélectionner mais je
+n'arrive pas à la copier ». Trois portes fermées à la fois : les boutons
+« copier » de MathLive vivent dans `.MLK__toolbar`, que la page masque ; son
+menu demande un clic droit ; et le clavier du système étant coupé
+(`inputmode="none"`), la bulle « Copier » de la tablette ne vient pas.
+`#copier-doigt` (fin de fichier, les trois niveaux) pose une barre au-dessus de
+la case (dessous s'il n'y a pas la place) : « Copier », « Tout sélectionner »,
+et « Coller » dès qu'une formule est copiée. Au doigt ou au stylet seulement.
+La formule reste dans une variable de la page, sans le presse-papiers du
+système : aucune permission à accorder, mais rien ne passe d'une page à l'autre.
+**Pas de « Couper »** : le contrôle l'a montré à sa première exécution — le
+numérateur seul sélectionné, MathLive copie « 3x+1 » mais efface la fraction
+entière. Tenu par « 11 vicies ter » du banc navigateur, joué au doigt.

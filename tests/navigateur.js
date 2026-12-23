@@ -23553,6 +23553,78 @@ if(require.main === module) (async () => {
       }
       await s.nav.close(); s = null;
     }
+    /* ---- 11 vicies ter. Au doigt, une formule sélectionnée se copie et se colle ----
+       Signalé par Turquet (décembre 2026) : « en mode tablette, je peux
+       sélectionner une formule mais je n'arrive pas à la copier ». Le script
+       #copier-doigt (fin de fichier, les trois niveaux) montre une barre
+       « Copier / Tout sélectionner / Coller » à côté de la case. Le geste est joué au
+       doigt : glisser sur la formule, toucher « Copier », toucher une autre
+       case, toucher « Coller ». À la souris, aucune barre. */
+    titre('11 vicies ter. AU DOIGT, UNE FORMULE SÉLECTIONNÉE SE COPIE ET SE COLLE');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 1280, height: 800 }, hasTouch: true });
+      await connecter(s.page);
+      const p = s.page;
+      const pret = await p.evaluate(async () => {
+        const sc = document.querySelector('section.screen.on'); if(!sc) return false;
+        const d = document.createElement('div'); d.style.padding = '70px 20px';
+        const c = i => '<math-field id="' + i + '" class="dexp-mf" style="min-width:12em;display:inline-block;font-size:26px;margin:6px"></math-field>';
+        d.innerHTML = c('bancCopA') + c('bancCopB');
+        sc.insertBefore(d, sc.firstChild);
+        if(window.mlDexp) window.mlDexp.upgrade(d);
+        await new Promise(r => setTimeout(r, 700));
+        document.getElementById('bancCopA').value = '\\frac{3x+1}{2}+5';
+        window.__copInput = 0;
+        document.getElementById('bancCopB').addEventListener('input', () => { window.__copInput++; });
+        return true;
+      });
+      const boutons = () => p.evaluate(() => { const b = document.getElementById('barreCopier');
+        return b && !b.hidden ? [...b.querySelectorAll('button')].filter(x => !x.hidden).map(x => x.textContent).join(' ') : ''; });
+      const val = i => p.evaluate(k => document.getElementById(k).getValue('latex').replace(/\s+/g, ''), i);
+      const cdp = await p.context().newCDPSession(p);
+      const doigt = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const glisser = async () => {
+        const b = await p.locator('#bancCopA').boundingBox(), y = b.y + b.height / 2;
+        await doigt('touchStart', b.x + 14, y);
+        for(let i = 1; i <= 12; i++){ await doigt('touchMove', b.x + 14 + i * 13, y); await p.waitForTimeout(20); }
+        await doigt('touchEnd'); await p.waitForTimeout(350);
+      };
+      if(!pret) verifier('au doigt, une formule se copie et se colle', false, 'aucun écran ouvert');
+      else {
+        const formule = await val('bancCopA');
+        await p.tap('#bancCopA'); await p.waitForTimeout(350);
+        verifier('rien de sélectionné, rien de copié : aucune barre', await boutons() === '', await boutons());
+        await glisser();
+        verifier('une formule sélectionnée au doigt montre « Copier » et « Tout sélectionner »', await boutons() === 'Copier Tout sélectionner', '« ' + await boutons() + ' »');
+        if(await boutons()){
+          const pos = await p.evaluate(() => { const r = document.getElementById('barreCopier').getBoundingClientRect(), a = document.getElementById('bancCopA').getBoundingClientRect();
+            return { vue: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, dessus: r.bottom > a.top && r.top < a.bottom }; });
+          verifier('…la barre tient dans l\'écran et ne couvre pas la case', pos.vue && !pos.dessus, JSON.stringify(pos));
+          await p.tap('#barreCopier [data-geste="copier"]'); await p.waitForTimeout(250);
+          verifier('« Copier » laisse la formule en place', await val('bancCopA') === formule, await val('bancCopA'));
+          await p.tap('#bancCopB'); await p.waitForTimeout(350);
+          verifier('toucher une autre case propose « Coller »', await boutons() === 'Coller', '« ' + await boutons() + ' »');
+          await p.tap('#barreCopier [data-geste="coller"]'); await p.waitForTimeout(250);
+          verifier('« Coller » y écrit la même formule', await val('bancCopB') === formule, '« ' + await val('bancCopB') + ' » pour « ' + formule + ' »');
+          verifier('…comme une frappe : la page en est prévenue (événement input), la case garde le focus',
+            await p.evaluate(() => window.__copInput > 0 && document.activeElement.id === 'bancCopB'));
+          await p.tap('#bancCopB'); await p.waitForTimeout(350);
+          await p.keyboard.type('7'); await p.waitForTimeout(150);
+          verifier('à la première frappe, la barre se retire', await boutons() === '', await boutons());
+          await glisser();
+          await p.tap('#barreCopier [data-geste="tout"]'); await p.waitForTimeout(250);
+          const tout = await p.evaluate(() => { const m = document.getElementById('bancCopA'); return m.getValue(m.selection, 'latex').replace(/\s+/g, ''); });
+          verifier('« Tout sélectionner » prend la formule entière, et la barre reste', tout === formule && /Copier/.test(await boutons()), '« ' + tout + ' », barre « ' + await boutons() + ' »');
+        }
+        await p.evaluate(() => { document.getElementById('bancCopA').value = '3x+1'; });
+        const b = await p.locator('#bancCopA').boundingBox();
+        await p.mouse.move(b.x + 12, b.y + b.height / 2); await p.mouse.down();
+        await p.mouse.move(b.x + 150, b.y + b.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(350);
+        verifier('à la souris, aucune barre (Ctrl+C et Ctrl+V marchent)', await boutons() === '', await boutons());
+        verifier('la barre ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }
+      await s.nav.close(); s = null;
+    }
     /* ---- 11 vicies bis. Une touche à l'écran qui porte un exposant l'écrit en exposant ----
        Signalé par Turquet sur le 5.3 de la Première (novembre 2026) : « sur
        une tablette ou un téléphone, la touche x^2 du clavier virtuel affiche

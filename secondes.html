@@ -11864,7 +11864,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=854;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=855;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -114800,6 +114800,115 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   window.toucheInferieurNettoyer=nettoyer;
   document.addEventListener('focusin', function(e){ nettoyer(e.target); }, true);
   document.addEventListener('keydown', function(e){ if(e.code==='IntlBackslash') nettoyer(e.target); }, true);
+})();
+</script>
+<script id="copier-doigt">
+/* COPIER ET COLLER UNE FORMULE AU DOIGT — dans TOUTE case MathLive, les
+   trois niveaux (signalé par Turquet, décembre 2026 : « en mode tablette, je
+   peux sélectionner une formule mais je n'arrive pas à la copier »).
+   La sélection au doigt marchait, mais aucun bouton ne la copiait : ceux de
+   MathLive vivent dans la barre du clavier (.MLK__toolbar), que la page
+   masque, et son menu demande un clic droit. Le clavier du système étant
+   coupé (inputmode="none"), la bulle « Copier » de la tablette ne vient pas.
+   Une petite barre paraît donc à côté de la case : « Copier » et « Tout
+   sélectionner » quand une partie de la formule est sélectionnée ; « Coller »
+   dès qu'une formule est copiée, au toucher d'une case, et elle se retire à
+   la première frappe. Pas de « Couper » : le numérateur seul sélectionné,
+   MathLive copie le numérateur mais efface la fraction entière. La formule copiée reste DANS la page (une variable) : aucune
+   permission du presse-papiers à accorder. Au doigt ou au stylet seulement —
+   à la souris, Ctrl+C et Ctrl+V marchent. Rien à déclarer. Banc navigateur :
+   « 11 vicies ter ». */
+(function(){
+  var copie='', champ=null, barre=null, appuye=false, doigt=false, minuterie=0;
+  var css=document.createElement('style');
+  css.textContent='#barreCopier{position:fixed;z-index:9600;display:flex;gap:2px;padding:4px;border-radius:12px;background:#1f2a44;'
+    +'box-shadow:0 4px 14px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none;touch-action:manipulation}'
+    +'#barreCopier[hidden],#barreCopier button[hidden]{display:none!important}'
+    +'#barreCopier button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#fff;font:700 16px Nunito,sans-serif;cursor:pointer}'
+    +'#barreCopier button:active{background:#3b4a70}'
+    +'@media print{#barreCopier{display:none!important}}';
+  document.head.appendChild(css);
+
+  function plage(mf){
+    try{ var r=mf.selection.ranges[0]; return r && r[0]!==r[1] ? mf.selection : null; }catch(e){ return null; }
+  }
+  function modifiable(mf){ return !mf.readOnly && !mf.disabled && !mf.hasAttribute('read-only') && !mf.hasAttribute('disabled'); }
+  function monter(){
+    if(barre) return;
+    barre=document.createElement('div');
+    barre.id='barreCopier'; barre.hidden=true;
+    barre.setAttribute('role','toolbar'); barre.setAttribute('aria-label','Copier et coller une formule');
+    [['copier','Copier'],['tout','Tout sélectionner'],['coller','Coller']].forEach(function(b){
+      var x=document.createElement('button');
+      x.type='button'; x.tabIndex=-1; x.textContent=b[1]; x.setAttribute('data-geste',b[0]);
+      barre.appendChild(x);
+    });
+    /* la case garde le focus, sa sélection et son clavier */
+    ['pointerdown','mousedown'].forEach(function(t){
+      barre.addEventListener(t,function(e){ e.preventDefault(); e.stopPropagation(); });
+    });
+    barre.addEventListener('click',function(e){
+      var b=e.target.closest('button'); e.stopPropagation();
+      if(b) geste(b.getAttribute('data-geste'));
+    });
+    document.body.appendChild(barre);
+  }
+  function cacher(){ if(barre) barre.hidden=true; }
+  function placer(){
+    var r=champ.getBoundingClientRect(), b=barre.getBoundingClientRect(), W=document.documentElement.clientWidth;
+    var y=r.top-b.height-8;
+    if(y<4) y=r.bottom+8;                         /* pas la place au-dessus : dessous */
+    barre.style.top=Math.round(y)+'px';
+    barre.style.left=Math.round(Math.max(4, Math.min(r.left, W-b.width-4)))+'px';
+  }
+  function montrer(){
+    if(!doigt || appuye || !champ || !champ.isConnected || document.activeElement!==champ){ cacher(); return; }
+    var sel=!!plage(champ), ecrit=modifiable(champ);
+    if(!sel && !(copie && ecrit)){ cacher(); return; }
+    monter();
+    var b=barre.children;
+    b[0].hidden=!sel; b[1].hidden=!sel; b[2].hidden=!(copie && ecrit);
+    barre.hidden=false; placer();
+  }
+  function bientot(){ clearTimeout(minuterie); minuterie=setTimeout(montrer,60); }
+  function geste(g){
+    var mf=champ; if(!mf || !mf.isConnected) return;
+    var sel=plage(mf);
+    if(g==='coller'){
+      if(copie && modifiable(mf)) mf.insert(copie,{format:'latex',insertionMode:'replaceSelection',selectionMode:'after'});
+      cacher();
+    }else if(g==='tout'){
+      mf.executeCommand('selectAll'); bientot();
+    }else if(sel){
+      copie=mf.getValue(sel,'latex');
+      cacher();
+      if(typeof toast==='function') toast('Formule copiée : touche une case, puis « Coller ».');
+    }
+    try{ mf.focus(); }catch(e){}
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(barre && barre.contains(e.target)) return;
+    doigt=e.pointerType!=='mouse';
+    appuye=true;
+    champ=e.target.closest ? e.target.closest('math-field') : null;
+    cacher();
+  },true);
+  ['pointerup','pointercancel'].forEach(function(t){
+    window.addEventListener(t,function(e){
+      if(barre && barre.contains(e.target)) return;
+      appuye=false; if(champ) bientot();
+    },true);
+  });
+  /* une sélection étendue sans toucher la case (double toucher, clavier) */
+  document.addEventListener('selection-change',function(e){
+    if(e.target===champ && plage(champ)) bientot();
+  },true);
+  /* à la frappe, la barre se retire */
+  document.addEventListener('input',function(e){ if(e.target===champ){ clearTimeout(minuterie); cacher(); } },true);
+  document.addEventListener('focusout',function(e){ if(e.target===champ) bientot(); },true);
+  function suivre(){ if(barre && !barre.hidden){ if(champ && champ.isConnected) placer(); else cacher(); } }
+  window.addEventListener('scroll',suivre,true);
+  window.addEventListener('resize',suivre);
 })();
 </script>
 <script id="entree-coupe-ligne">
