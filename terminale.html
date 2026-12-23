@@ -44681,6 +44681,9 @@ function dvc6(B, P){
   const hR=dvcRat(b-a,2), hv=(b-a)/2, xm=Math.exp(hv), M=dvcRat((a+b)*(a+b),4), dba=b-a;
   const xmH=hv===0.5 ? '√e' : (hv===1 ? 'e' : 'e<sup>'+(hR.d===1?String(hR.n):hR.n+'/'+hR.d)+'</sup>');
   const xmT=hv===1 ? 'e' : 'e^{'+dvcRTex(hR)+'}'+(hv===0.5?'=\\sqrt{e}':'');
+  /* au 3) c. (demande de Turquet, décembre 2026) : √e s'y écrit e^0,5, puis l'élève écrit 0,5 à la place de ln(e^0,5) */
+  const xmD=hv===1 ? 'e' : 'e^{'+dvcTex(hv)+'}';
+  const lnm=function(){ return B.neuf(function(){ return B.n(hv, {cor:dvcTex(hv), cls:'dvc-mf-exp', lab:'la valeur du logarithme'}); }); };
   const fy=function(t){ const l=Math.log(t); return (a+l)*(b-l); };
   const E='On considère la fonction <i>f</i> définie et dérivable sur l’intervalle ]0 ; +∞[ par '+fx+' = ('+a+' + '+ln+')('+b+' − '+ln+'). On note C<sub><i>f</i></sub> sa courbe représentative.';
   Q.push({p:'Signe et limites'});
@@ -44728,8 +44731,8 @@ function dvc6(B, P){
   Q.push({num:'c.', c:'Dresser le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i> sur ]0 ; +∞[. Donner ensuite la valeur exacte du maximum de <i>f</i> et la valeur de '+x+' pour laquelle il est atteint.',
     h:'<p class="tvi-instr">Complète le tableau de signes de '+fp+'('+x+') et de variations de <i>f</i>&nbsp;:</p>'+tab
       +dvcRes([
-        ['', '<i>f</i>('+xmH+')', '=', dvcLig(dvcPc('('), dvcT(a+' + ln'), B.x(xm, {cor:xmT}), dvcPc(')'), dvcPc('('), dvcT(b+' − ln'), B.x(xm, {cor:xmT}), dvcPc(')')), 'remplacer '+x],
-        ['', '', '=', dvcLig(dvcPf('('), dvcT(a+' + '+dvcRH(hR)), dvcPf(')'), dvcPf('('), dvcT(b+' − '+dvcRH(hR)), dvcPf(')'))],
+        ['', '<i>f</i>('+xmH+')'+(hv===1?'':' = <i>f</i>(e<sup>'+dvcN(hv)+'</sup>)'), '=', dvcLig(dvcPc('('), dvcT(a+' + ln'), B.x(xm, {cor:xmD}), dvcPc(')'), dvcPc('('), dvcT(b+' − ln'), B.x(xm, {cor:xmD}), dvcPc(')')), 'remplacer '+x],
+        ['', '', '=', dvcLig(dvcPc('('), dvcT(a+' +'), lnm(), dvcPc(')'), dvcPc('('), dvcT(b+' −'), lnm(), dvcPc(')')), 'ln(e<sup><i>k</i></sup>) = <i>k</i>'],
         ['', '', '=', B.n(M.v, {cor:dvcRTex(M), lab:'la valeur exacte du maximum'})]])
       +dvcLadder([R(T('Ce nombre est le maximum de <i>f</i>, atteint en '+x+' ='), B.n(xm, {cor:xmT}), T('.'))])});
   const c=a*b;
