@@ -21665,7 +21665,7 @@ if(require.main === module) (async () => {
                    plaque: Math.round((plaque || kb).getBoundingClientRect().height),
                    uniteA: [large(de('7')), large(de('1'))],
                    debord: Math.round(Math.max(0, ...caps.map(c => c.getBoundingClientRect().right)) - window.innerWidth),
-                   inf: !!de('∞'), integ: !!de('∫'), n: !!de('n'), cinqLa: !!cinq,
+                   inf: !!de('∞'), indice: caps.some(c => c.getAttribute('data-tooltip') === 'indice' || (c.querySelector('svg rect[y="16.5"]') && !c.querySelector('svg text'))), integ: !!de('∫'), n: !!de('n'), cinqLa: !!cinq,
                    f: !!de('f'), x: !!de('x'), vers: !!de('\\longrightarrow'),
                    versA: info(de(versA)), versB: info(de(versB)) };
         };
@@ -21680,15 +21680,19 @@ if(require.main === module) (async () => {
             : 'touche « 5 » : ' + cA.touche.w + '×' + cA.touche.h + ' px (plafond ' + KT.hauteurMax + '), police '
               + cA.police + ' px (plafond ' + KT.policeMax + ')'
               + (cA.debord > 1 ? ', DÉBORDE de ' + cA.debord + ' px à droite' : ''));
-        verifier('les touches ∞, ∫ et la variable n ont quitté le clavier A',
-          !cA.inf && !cA.integ && !cA.n && cA.cinqLa,
+        /* n, x, ∞ et indice y sont REVENUS (Turquet, décembre 2026 : « mettre la
+           touche n dans le clavier A, il faudrait le remplir avec les touches les
+           plus utiles ») ; l'intégrale, elle, reste sur le clavier B. */
+        verifier('sur une tablette, n, x, ∞ et indice sont sur le clavier A, ∫ sur le clavier B',
+          cA.inf && cA.n && cA.x && cA.indice && !cA.integ && cA.cinqLa,
           !cA.cinqLa ? 'le clavier A n\'a même plus ses chiffres'
-            : 'encore sur le clavier A : ' + [cA.inf ? '∞' : '', cA.integ ? '∫' : '', cA.n ? 'n' : ''].filter(Boolean).join(' '));
+            : cA.integ ? 'l\'intégrale est sur le clavier A'
+            : 'manque sur le clavier A : ' + [cA.n ? '' : 'n', cA.x ? '' : 'x', cA.inf ? '' : '∞', cA.indice ? '' : 'indice'].filter(Boolean).join(' '));
         /* et on les trouve sur le clavier B, cliqué pour de vrai */
         let cB = null;
         if(cA.versB){ await s.page.mouse.click(cA.versB.x, cA.versB.y); await s.page.waitForTimeout(400);
           cB = await s.page.evaluate(mesurerCouche, { versA: K.versA, versB: K.versB }); }
-        verifier('elles sont sur le clavier B, qui tient sur ' + attB + ' rangées',
+        verifier('∞, ∫ et n sont aussi sur le clavier B, qui tient sur ' + attB + ' rangées',
           !!cB && cB.inf && cB.integ && cB.n && !cB.cinqLa && cB.rangees === attB && cB.debord <= 1,
           !cA.versB ? 'aucune touche « ' + K.versB +' » sur le clavier A'
             : !cB ? 'la seconde couche ne se rend pas'
