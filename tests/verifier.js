@@ -24850,7 +24850,8 @@ function clavierCouches(w, P){
       try{ normale = bk(V, false, lim); }catch(e){ pbs.push('buildKbTerm (normale' + suffixe + ') échoue : ' + e.message); }
       try{ courte  = bk(V, true,  lim); }catch(e){ pbs.push('buildKbTerm (courte' + suffixe + ') échoue : ' + e.message); }
       const cN = normale && mesurer(normale, 'normale' + suffixe, attN, surA, surB, varsSurA);
-      const cC = (courte && attC) && mesurer(courte, 'courte' + suffixe, attC, surA, surB, varsSurA);
+      const cC = (courte && attC) && mesurer(courte, 'courte' + suffixe, attC, surA, attC.surB || surB, varsSurA);
+      const utiles = (C.courte && C.courte.utilesA) || [];
       if(!lim) normaleBase = normale;
       if(cN && cC){
         if(attC.rangeesA >= attN.rangeesA)
@@ -24858,7 +24859,17 @@ function clavierCouches(w, P){
         const sig = k => JSON.stringify([k.latex || '', k.key || '', k.insert || '', k.label || '', k.width || 1, k.command || '']);
         const toutes = d => [].concat.apply([], (d.layers || []).map(l => [].concat.apply([], (l.rows || [])))).map(sig);
         const sn = toutes(normale), sc = toutes(courte);
-        const perdues = sn.filter(x => sc.indexOf(x) === -1), ajoutees = sc.filter(x => sn.indexOf(x) === -1);
+        const perdues = sn.filter(x => sc.indexOf(x) === -1), ajoutees = sc.filter(x => sn.indexOf(x) === -1
+          && !utiles.some(t => x === sig({ latex: t })));   /* n et x : écrites d'office sur la tablette, sur le clavier C ailleurs */
+        /* LES TOUCHES UTILES du clavier A de la tablette (Turquet, décembre
+           2026) : chacune y est, et UNE fois — que l'exercice les nomme déjà
+           dans ses variables ou non. */
+        [V, [{latex:'f'}, {latex:'x'}], [{latex:'USQ'}, {latex:'n'}], [{latex:'n'}, {latex:'q'}, {latex:'x'}]].forEach(vars => {
+          const A = dedans(bk(vars, true, lim).layers[0]);
+          utiles.forEach(t => { const nb = A.filter(x => x === t).length;
+            if(nb !== 1) pbs.push('la touche « ' + t + ' » est ' + nb + ' fois sur le clavier A de la tablette' + suffixe
+              + ' (variables ' + vars.map(v => v.latex).join(', ') + ')'); });
+        });
         if(perdues.length) pbs.push('touche(s) absente(s) de la forme courte' + suffixe + ' : ' + perdues.join(', '));
         if(ajoutees.length) pbs.push('touche(s) de la forme courte' + suffixe + ' absente(s) de la normale : ' + ajoutees.join(', '));
       }
