@@ -3985,6 +3985,20 @@ prennent dvc-150 et dvc-151 : un brouillon d'avant se reprend sans décalage. Le
 rappel de cours gagne la règle du sens. C'est l'autre moitié de la règle des
 inéquations évidentes : on ne résout que ce qui change de signe, mais on le résout.
 
+### Puis le 10.7, 1) c., n'a plus écrit le résultat des deux images (v711)
+
+Turquet (23 décembre 2026) : « rajouter des étapes pour le calcul de l'image f(1),
+ne pas donner la réponse a ; pour f′(1), ne pas donner la réponse b − a, puis
+afficher plus loin b − a = …, donc b = … ». La page écrivait « = a » et
+« = b − a » : l'élève n'avait plus qu'à recopier c. Chaque image tient
+maintenant en trois lignes aux « = » alignés : la fonction avec ses cases à la
+place de x, ln 1 remplacé par sa valeur, puis le résultat en a et b. Ensuite
+« Or f(1) = c, donc a = □ » et « Or f′(1) = 0, donc b − a = □, donc b = □ ».
+Les sept cases ajoutées sont numérotées à part (`B.neuf`, dvc-300…) : un
+brouillon d'avant garde ses réponses. Exécuté dans Chromium pour c = 1, 3 et 4 :
+la copie faite des corrections est parfaite, un 7 dans chaque nouvelle case
+rougit seul.
+
 ### Puis les questions se sont écrites plus grand et en gras (v698)
 
 Turquet : « dans tous les exercices, les questions avec une taille de police plus
@@ -4135,3 +4149,13 @@ défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 
 `dvcPuiss` (v699). Le banc navigateur de la Seconde, bloqué deux fois dans le
 conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
 pour ce niveau, ni pour la Première.
+
+### Au 10.6, 3) c., √e s'écrit e^0,5 et l'élève écrit 0,5 (v710)
+
+Turquet : « écrire f(√e) = f(e^0,5) = et laisser l'élève compléter les cases avec
+e^0,5, puis 0,5 à l'étape suivante ». La ligne « = (a + ½)(b − ½) » était écrite
+par la page : elle a maintenant deux cases, où l'élève met la valeur de
+ln(e^0,5). Même forme pour e^(3/2) = e^1,5 ; pour e, rien à récrire, les cases
+attendent e puis 1. Les corrections sont écrites en décimal (e^0,5, 0,5) ; √e,
+e^(1/2) et 1/2 restent justes, le juge compare les valeurs. Les deux cases
+nouvelles passent par `B.neuf` (dvc-300…) : les autres gardent leur numéro.
