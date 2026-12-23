@@ -1250,6 +1250,7 @@
   .dvc-eqg{display:grid;grid-template-columns:max-content max-content auto;align-items:center;gap:10px 6px;font-size:1.25rem;margin:6px 0 10px;justify-content:start}   /* les « = » d'un calcul alignés en colonne */
   .dvc-eqg-g{justify-self:end}
   .dvc-puiss{display:inline-flex;align-items:center;vertical-align:middle}
+  .dvc-puiss-b{display:inline-block;vertical-align:middle;white-space:nowrap}
   .dvc-puiss>.dvc-puiss-e{align-self:flex-start;font-size:.75em;line-height:1;margin-left:1px}
   .dvc-puiss-e>sup{font-size:1em;vertical-align:baseline}   /* l'exposant n'est pas un item flex nu : c'est son enveloppe qui monte */
   .dvc-eqg-d{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -43793,7 +43794,7 @@ function dvcPf(c){ return '<span class="par-case par-frac">'+c+'</span>'; }   /*
    l'exposant de (3/4)ⁿ, posé à part dans la rangée, tombait au milieu de la ligne, loin de sa parenthèse) */
 /* une ligne d'une égalité qui se poursuit : les « = » en colonne (Turquet, décembre 2026), dans un <div class="dvc-eqg"> */
 function dvcEqL(g, d, note){ return '<span class="dvc-eqg-g">'+g+'</span><span class="dvc-eqg-eq">=</span><span class="dvc-eqg-d">'+d+(note?dvcNote(note):'')+'</span>'; }
-function dvcPuiss(base, e){ return '<span class="dvc-puiss">'+base+'<span class="dvc-puiss-e"><sup>'+e+'</sup></span></span>'; }
+function dvcPuiss(base, e){ return '<span class="dvc-puiss"><span class="dvc-puiss-b">'+base+'</span><span class="dvc-puiss-e"><sup>'+e+'</sup></span></span>'; }   /* la base dans son enveloppe : un exposant qu'elle porte (e^□) ne devient pas un item flex nu */
 function dvcT(s){ return '<span class="sa2-t">'+s+'</span>'; }
 function dvcRow(){ return '<div class="sa2-row">'+Array.prototype.slice.call(arguments).join('')+'</div>'; }
 function dvcLadder(rows){ return '<div class="sa2-ladder">'+rows.join('')+'</div>'; }
@@ -44400,7 +44401,7 @@ function dvc2(B, P){
   Q.push({num:'b.', c:'Montrer que la tangente à la courbe C au point I(0 ; '+hN+') a pour coefficient directeur '+dvcRH(s4)+'.',
     h:dvcLadder([
       R(T('<i>f</i>(0) = '+F(a+dvcExx(B.x(0)), dvcExx(B.x(0))+' + 1')+' ='), B.n(a/2, {cor:dvcRTex(h)}), T(', donc I(0 ; '+hN+') est bien sur C.')),
-      R(T(fp+'(0) = '+F(a+dvcExx(B.x(0)), dvcPc('(')+dvcExx(B.x(0))+' + 1'+dvcPc(')')+'<sup>2</sup>')+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
+      R(T(fp+'(0) = '+F(a+dvcExx(B.x(0)), dvcPuiss(dvcPc('(')+dvcExx(B.x(0))+' + 1'+dvcPc(')'), '2'))+' ='), F(B.n(a, {grp:'g5', role:'n', q:a/4, lab:'le numérateur'}), B.n(4, {grp:'g5', role:'d', q:a/4, lab:'le dénominateur'})), T('='), B.n(a/4, {cor:dvcRTex(s4)})),
       R(T('Le coefficient directeur de la tangente en I est '+fp+'(0) = '+dvcRH(s4)+'.'))])});
   Q.push({p:'Convexité'});
   Q.push({num:'6) a.', c:'Déterminer la fonction dérivée seconde '+fpp+' de <i>f</i>.',

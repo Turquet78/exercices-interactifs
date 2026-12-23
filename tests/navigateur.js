@@ -18151,6 +18151,7 @@ if(require.main === module) (async () => {
       const parsParId = {};
       const parsFracParId = {};
       const racParId = {};
+      const presParId = {};   /* « = » alignés, exposant d'une parenthèse, récurrence en grille */
       /* les flèches tracées sur un écran (voir « aucune flèche ne passe sur une écriture ») */
       const flechesSurEcriture = []; let nFlechesTracees = 0;
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
@@ -18780,6 +18781,98 @@ if(require.main === module) (async () => {
             if(parsFrac && parsFrac.n){
               const e = parsFracParId[id] || (parsFracParId[id] = { n: 0, basses: [] });
               e.n += parsFrac.n; e.basses.push(...parsFrac.basses);
+            }
+            /* LES « = » D'UNE ÉGALITÉ QUI SE POURSUIT SONT ALIGNÉS, L'EXPOSANT
+               D'UNE PARENTHÈSE HAUTE EST COLLÉ EN HAUT DE CELLE-CI, ET UNE
+               RÉCURRENCE À CASES SE POSE DANS LA GRILLE DU 5.7.1 DE LA
+               TERMINALE (Turquet, décembre 2026, au 10.1 de la Terminale :
+               « le signe = doit être aligné verticalement quand on passe à la
+               ligne et que c'est la même égalité », « l'exposant n est mal
+               placé », « rédiger la récurrence comme dans le 5.7.1 », puis
+               « oui, fais-en des règles avec un contrôle universel »).
+               - « = » : une ligne qui COMMENCE par « = » (rien de visible à sa
+                 gauche sur la même ligne) et dont la ligne juste au-dessus
+                 porte un « = » est la suite d'une égalité : son « = » tombe
+                 sous l'un de ceux du dessus, à 4 px près.
+               - exposant : un exposant (sup) qui suit une parenthèse haute
+                 (.par-case « ) ») a son bas dans la moitié haute de la
+                 parenthèse, et en est à moins de 8 px.
+               - récurrence : un « Initialisation » en gras posé sur une ligne
+                 qui porte des cases vit dans une grille .svr-grille.
+               Les exercices antérieurs se déclarent (tests/profils.js,
+               egalitesAlignees.anterieurs, recurrenceGrille.anterieurs) ; un
+               exercice ajouté demain est couvert sans rien déclarer. */
+            const pres = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on) return null;
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0';
+              const HORS = 'svg,math-field,select,option,button,script,style,textarea,sup,sub,.svr-val,.katex-mathml,[hidden],[aria-hidden="true"],.rappel,.dexp-hint,.aide-ecran,#paveNum,.pave,.mf-cor,.sol,.lbr-cor';
+              /* les morceaux d'écriture visibles : lignes de texte et cases */
+              const items = [], egaux = [];
+              const w = document.createTreeWalker(on, NodeFilter.SHOW_TEXT);
+              while(w.nextNode()){
+                const t = w.currentNode, p = t.parentElement;
+                if(!t.textContent.trim() || !p || p.closest('svg,script,style,option,select,[hidden]') || !vis(p)) continue;
+                /* mesuré sans les blancs de bord : « ␣= 1 » commence au « = » */
+                const tx0 = t.textContent, d0 = tx0.search(/\S/), f0 = tx0.length - tx0.split('').reverse().join('').search(/\S/);
+                const r = document.createRange(); r.setStart(t, d0); r.setEnd(t, f0);
+                for(const q of r.getClientRects()) if(q.width > 0.5 && q.height > 4) items.push(q);
+                if(p.closest(HORS)) continue;
+                const tx = t.textContent;
+                for(let i = 0; i < tx.length; i++){
+                  if(tx[i] !== '=') continue;
+                  const rr = document.createRange(); rr.setStart(t, i); rr.setEnd(t, i + 1);
+                  const g = rr.getBoundingClientRect(); if(g.width > 0 && g.height > 4) egaux.push(g);
+                }
+              }
+              on.querySelectorAll('input,math-field,select,img,textarea').forEach(e => { if(vis(e)){ const q = e.getBoundingClientRect(); if(q.width && q.height) items.push(q); } });
+              const recouvre = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.3 * Math.min(a.height, b.height);
+              let nSuites = 0; const decales = [];
+              egaux.forEach(g => {
+                if(items.some(q => q.left < g.left - 1 && recouvre(q, g))) return;   /* une écriture qui commence à sa gauche : pas une ligne de suite */
+                const cy = g.top + g.height / 2, h = Math.max(g.height, 14);
+                const dessus = egaux.filter(e => { const c = e.top + e.height / 2; return c < cy - 0.5 * h && c > cy - 3.2 * h; });
+                if(!dessus.length) return;
+                const yMax = Math.max(...dessus.map(e => e.top + e.height / 2));
+                /* une ligne sans « = » plus proche que celle du dessus : ce n'est pas la même égalité */
+                if(items.some(q => { const c = q.top + q.height / 2; return c > yMax + 0.5 * h && c < cy - 0.5 * h; })) return;
+                const ligne = dessus.filter(e => e.top + e.height / 2 > yMax - 0.4 * h);
+                nSuites++;
+                const cx = g.left + g.width / 2, dx = Math.min(...ligne.map(e => Math.abs(e.left + e.width / 2 - cx)));
+                if(dx > 4) decales.push('« = » à ' + Math.round(dx) + ' px de celui de la ligne du dessus');
+              });
+              /* l'exposant d'une parenthèse haute */
+              let nExp = 0; const expBas = [];
+              on.querySelectorAll('.par-case').forEach(pc => {
+                if(!vis(pc) || pc.textContent.trim() !== ')') return;
+                const rp = pc.getBoundingClientRect(); if(rp.height < 14) return;
+                const tw = document.createTreeWalker(on, NodeFilter.SHOW_TEXT); tw.currentNode = pc;
+                let n = null; while(tw.nextNode()){ if(pc.contains(tw.currentNode)) continue; if(tw.currentNode.textContent.trim()){ n = tw.currentNode; break; } }
+                if(!n || !n.parentElement) return;
+                const sp = n.parentElement.closest('sup'); if(!sp || !vis(sp)) return;
+                const rs = sp.getBoundingClientRect();
+                if(rs.left - rp.right > 30) return;
+                nExp++;
+                const ecart = rs.left - rp.right;
+                if(rs.bottom > rp.top + 0.55 * rp.height || ecart > 8)
+                  expBas.push('exposant « ' + sp.textContent.trim().slice(0, 8) + ' » ' + (ecart > 8 ? 'à ' + Math.round(ecart) + ' px de sa parenthèse' : 'posé à mi-hauteur de sa parenthèse'));
+              });
+              /* la récurrence à cases */
+              let nRec = 0; const recHors = [];
+              on.querySelectorAll('b,strong').forEach(b => {
+                if(!/^Initialisation\b/.test(b.textContent.trim()) || !vis(b) || b.closest('.rappel,.dexp-hint,.aide-ecran,.enonce,details')) return;
+                let ligne = b.parentElement, k = 0;
+                while(ligne && ligne !== on && k < 3 && !ligne.querySelector('input,math-field,select')){ ligne = ligne.parentElement; k++; }
+                if(!ligne || ligne === on || !ligne.querySelector('input,math-field,select')) return;
+                nRec++;
+                if(!b.closest('.svr-grille')) recHors.push('« Initialisation » posé hors de la grille du 5.7.1 (.svr-grille)');
+              });
+              return { nSuites, decales, nExp, expBas, nRec, recHors };
+            });
+            if(pres){
+              const e = presParId[id] || (presParId[id] = { nSuites: 0, decales: [], nExp: 0, expBas: [], nRec: 0, recHors: [] });
+              e.nSuites += pres.nSuites; e.decales.push(...pres.decales);
+              e.nExp += pres.nExp; e.expBas.push(...pres.expBas);
+              e.nRec += pres.nRec; e.recHors.push(...pres.recHors);
             }
             /* LA RACINE CARRÉE D'UN SEUL TRAIT, ET LE PRIME MONTÉ (Turquet,
                décembre 2026, au 11.1.1 de la Terminale : « les symboles racine
@@ -19704,6 +19797,31 @@ if(require.main === module) (async () => {
           if(nF === 0) ignorer('une parenthèse qui entoure une fraction est à sa hauteur (.par-case)', 'aucune parenthèse collée à une fraction sur cette visite');
           else verifier('une parenthèse qui entoure une fraction est à sa hauteur (.par-case)',
             fautifsF.length === 0, fautifsF.length + ' exercice(s) — ' + fautifsF.slice(0, 3).join(' | '));
+        }
+      }
+      /* LES « = » ALIGNÉS, L'EXPOSANT D'UNE PARENTHÈSE, LA RÉCURRENCE EN
+         GRILLE : un exercice ajouté demain est couvert sans rien déclarer ; un
+         exercice antérieur à la règle (décembre 2026) se déclare, et celui qui
+         ne montre plus le défaut sur cette visite est signalé sans rougir. */
+      {
+        const ids = Object.keys(presParId);
+        if(process.env.PRESDETAIL) fs.writeFileSync(process.env.PRESDETAIL, JSON.stringify(presParId, null, 1));
+        const regles = [
+          ['les « = » d\'une égalité qui se poursuit à la ligne sont alignés', 'egalitesAlignees', 'nSuites', 'decales', 'aucune ligne qui commence par « = » sous une autre égalité'],
+          ['l\'exposant d\'une parenthèse haute est collé en haut de celle-ci', 'exposantParenthese', 'nExp', 'expBas', 'aucun exposant après une parenthèse haute'],
+          ['une récurrence à cases se pose dans la grille du 5.7.1 (.svr-grille)', 'recurrenceGrille', 'nRec', 'recHors', 'aucune récurrence à cases']
+        ];
+        for(const [nom, cle, cN, cF, rien] of regles){
+          const ant = ((P[cle] || {}).anterieurs) || [];
+          const n = ids.reduce((a, i) => a + presParId[i][cN], 0), fautifs = [], corriges = [];
+          for(const i of ids){
+            const e = presParId[i], num = await s.page.evaluate(x => TEST_NUM[x], i);
+            if(e[cF].length && ant.indexOf(i) < 0) fautifs.push(num + ' ' + i + ' — ' + [...new Set(e[cF])].slice(0, 2).join(' ; '));
+            if(!e[cF].length && e[cN] && ant.indexOf(i) >= 0) corriges.push(num + ' ' + i);
+          }
+          if(n === 0 && !fautifs.length) ignorer(nom, rien + ' sur cette visite');
+          else verifier(nom, fautifs.length === 0, fautifs.length ? fautifs.length + ' exercice(s) — ' + fautifs.slice(0, 3).join(' | ') : n + ' mesure(s)');
+          if(corriges.length) console.log('   ℹ ' + cle + ' : ' + corriges.length + ' exercice(s) déclaré(s) antérieur(s) sans défaut sur cette visite — à vérifier sur plusieurs tirages avant de les retirer : ' + corriges.slice(0, 6).join(', '));
         }
       }
       /* LA RACINE D'UN SEUL TRAIT, LE PRIME MONTÉ : rien à déclarer ; un
