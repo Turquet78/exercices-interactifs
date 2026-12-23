@@ -907,6 +907,9 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'secondes.html': {
+    /* les cartes de l'accueil qui sont des boutons en image, sans cadre au
+       marqueur (demande de Turquet, décembre 2026) — banc navigateur, « 5 bis » */
+    boutonsImage: 5,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre

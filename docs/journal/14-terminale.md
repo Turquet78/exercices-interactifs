@@ -4136,7 +4136,7 @@ défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 
 conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
 pour ce niveau, ni pour la Première.
 
-### Au 10.6, 3) c., √e s'écrit e^0,5 et l'élève écrit 0,5 (v708)
+### Au 10.6, 3) c., √e s'écrit e^0,5 et l'élève écrit 0,5 (v710)
 
 Turquet : « écrire f(√e) = f(e^0,5) = et laisser l'élève compléter les cases avec
 e^0,5, puis 0,5 à l'étape suivante ». La ligne « = (a + ½)(b − ½) » était écrite
