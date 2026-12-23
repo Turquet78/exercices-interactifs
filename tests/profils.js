@@ -2762,6 +2762,12 @@ module.exports = {
        texte : ils sont NOMMÉS, pas dispensés en silence — un exercice ajouté
        demain est mesuré sans rien déclarer, et un exercice d'ici corrigé fait
        rougir sa déclaration, pour qu'on l'en retire (banc navigateur, section 9). */
+    /* LES « = » ALIGNÉS ET LA RÉCURRENCE EN GRILLE (Turquet, décembre 2026,
+       au 10.1) : les exercices écrits avant la règle, relevés par deux visites
+       du banc navigateur (énoncés tirés : l'union des deux). Un exercice ajouté
+       demain est mesuré sans rien déclarer. */
+    egalitesAlignees: { anterieurs: ['tvi-alpha-signe','derivee-exp','derivee-exp-3','equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac','suite-variation-difference','arbre-probabilites-fiche','proba-suite','probabilites-variable-aleatoire-bac','ln-etude-fonction','ln-etude-carre','ln-etude-produit','ln-etude-fonction-carre-redigee','ln-etude-quotient-redigee','ln-etude-carre-redigee','ln-bac-ln-x-sur-x','ln-equation-produit','vacances-exp-suite','vacances-vaccin','vacances-ln-produit'] },
+    recurrenceGrille: { anterieurs: ['recurrence-encadrement','recurrence-complete','recurrence-redaction','recurrence-formule','recurrence-fractions','suite-synthese-variations','suite-croissante-non-majoree','suite-somme-majoree','recurrence-limite','proba-suite'] },
     parenthesesCases: { anterieurs: ['equation-droite-h-v','tvi-alpha-signe','derivee-exp','derivee-exp-3','derivee-exp-quotient',
       'equation-tangente','tangente-exp','etude-convexite','etude-algo-convexite','etude-exponentielle','etude-fonction-bac',
       'suite-auxiliaire-2','recurrence-encadrement','suite-variation-difference','recurrence-formule','suite-algo-approx',

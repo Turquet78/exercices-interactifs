@@ -4071,3 +4071,61 @@ désactivaient leurs cases puis refusaient la copie. Leur refus rend
 maintenant les cases (`disabled = false`), comme le faisaient déjà les 5.7.1,
 6.2.1, 8.1.1 et 10.x ; `checkS2`, de la même forme que `checkS1`, aussi. La
 Seconde et la Première : aucun refus qui verrouille.
+
+### Le 10.1 (devoir de vacances, exercice 1) : trois présentations devenues règles universelles (décembre 2026)
+
+Turquet, sur le 10.1, a demandé coup sur coup : le 2) c. réécrit en trois lignes
+(uₙ ⩽ n + K, donc n + K − uₙ ⩾ 0 ; comme uₙ₊₁ − uₙ = 1/K (n + K − uₙ),
+uₙ₊₁ − uₙ ⩾ 0 ; donc croissante, conjecture validée) ; le 3) a. aux « = »
+alignés, ses deux premières lignes à propositions (vₙ₊₁ = [uₙ₊₁] − [(n + 1)],
+puis [q uₙ + 1/K n + 1] [− n − 1]), les suivantes en cases où un 1 devant une
+lettre peut rester vide et « − » seul vaut −1 ; l'exposant de (3/4)ⁿ collé en
+haut de sa parenthèse « dans tout l'exercice » ; la récurrence du 2) a. « comme
+dans le 7.5.1 » — il n'y a pas de 7.5.1 en Terminale : c'est le 5.7.1
+{suite-bac-evolution}, que le devoir cite déjà comme modèle. Puis : « à retenir
+pour les futures créations d'exercice », et « oui, fais-en des règles avec un
+contrôle universel ».
+
+**La grille des « = »** : `dvcEqL(g, d, note)` dans un `.dvc-eqg` (membre de
+gauche calé à droite | « = » | membre de droite). Elle sert aussi le 2) b. et le
+4) b., les deux autres égalités du 10.1 qui se poursuivaient à la ligne.
+
+**L'exposant** : `dvcPuiss(base, e)`. Posé à part dans une rangée flex, le
+`<sup>` tombait au milieu de la ligne. Premier correctif, un `<sup>` enfant direct
+d'un `inline-flex` aligné en haut : le banc l'a rougi (« aucun indice ne remonte
+sur la ligne de sa lettre » — un sub/sup nu dans un flex perd son
+`vertical-align`). C'est donc une ENVELOPPE `.dvc-puiss-e` qui monte
+(`align-self:flex-start`), le `<sup>` dedans, en `vertical-align:baseline`.
+
+**La récurrence** : la grille `.svr-grille.svr-grec` du 5.7.1 (rang en indice
+par `B.i`, valeurs dessous, « c'est [vrai] »), puis la démonstration dans
+`.svr-gdemo`, chaque étape annoncée sur sa ligne.
+
+**Les trois contrôles universels** (banc navigateur, section 9, mode
+entraînement, à côté des parenthèses) :
+- « les « = » d'une égalité qui se poursuit à la ligne sont alignés » : un « = »
+  sans rien de visible à sa gauche sur sa ligne, dont la ligne juste au-dessus
+  (à moins de 3,2 hauteurs, aucune ligne sans « = » entre les deux) porte un
+  « = », doit tomber à 4 px de l'un d'eux. Hors champ : exposants, indices,
+  cases, listes, SVG, rappels, corrections écrites (`.sol`, `.mf-cor`).
+- « l'exposant d'une parenthèse haute est collé en haut de celle-ci » : le
+  premier texte qui suit une `.par-case` « ) » est-il dans un `<sup>` ? Alors son
+  bas est dans la moitié haute de la parenthèse, à moins de 8 px d'elle.
+- « une récurrence à cases se pose dans la grille du 5.7.1 (.svr-grille) » : un
+  « Initialisation » en gras sur une ligne qui porte des cases (hors rappel,
+  aide, énoncé).
+Les exercices antérieurs se déclarent dans `tests/profils.js`
+(`egalitesAlignees`, `exposantParenthese`, `recurrenceGrille`, `.anterieurs`) ;
+un antérieur qui ne montre plus le défaut est signalé sans rougir (énoncés
+tirés). `PRESDETAIL=fichier.json` vide les mesures exercice par exercice.
+
+Un piège du conteneur, vu en lançant le banc : la version de Playwright du dépôt
+ne trouve pas le Chromium de `/opt/pw-browsers` (rangé sous `chrome-linux64`, que
+`chercherChromium()` ne cherche pas) — `CHROMIUM=/opt/pw-browsers/chromium`.
+
+À la première exécution dans l'action, le contrôle de l'exposant a trouvé un vrai
+défaut, arrivé avec `main` le même jour : au 10.2, f′(0) = 6e^□/(e^□ + 1)², le
+« 2 » posé après la `.par-case` à mi-hauteur de la parenthèse. Corrigé par
+`dvcPuiss` (v699). Le banc navigateur de la Seconde, bloqué deux fois dans le
+conteneur de la session, est passé vert dans l'action : aucun exercice à déclarer
+pour ce niveau, ni pour la Première.
