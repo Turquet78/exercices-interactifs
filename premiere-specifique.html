@@ -5282,7 +5282,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=561;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=562;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -38135,6 +38135,11 @@ function paveMontrer(){
     paveSup(a); pave.classList.toggle('pave-sans-abc', !paveAbcVisible(a)); pave.hidden=false; paveCale(true);
   } else if(!(a && pave.contains(a))){ pave.hidden=true; paveCale(false); }
 }
+/* LES CASES QUE LE PAVÉ SERT — la seule liste : le banc relit la même
+   (tests/clavier-cases.js). Règle de Turquet (décembre 2026) : toute case d'un
+   exercice ouvre le clavier de la page ; celles où l'élève écrit des mots ou
+   du code se déclarent dans tests/profils.js (« clavierAppareil »). */
+var PAVE_CASES='input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]';
 function paveBrancher(){
   if(!paveActif()) return;
   /* la page SAIT qu'elle est sur un écran tactile : une classe sur body, que
@@ -38191,7 +38196,7 @@ function paveBrancher(){
      (signalé par Turquet, décembre 2026, au 10.1 de la Terminale). Une case
      rendue au clavier de l'appareil par « abc » y reste ; les cases de note
      du professeur ne sont pas des cases d'exercice. */
-  document.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]').forEach(function(el){
+  document.querySelectorAll(PAVE_CASES).forEach(function(el){
     if(el.hasAttribute('data-pave') || el.hasAttribute('data-pave-abc')) return;
     el.setAttribute('data-pave','1'); el.setAttribute('inputmode','none');
   });
