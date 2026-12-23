@@ -20358,9 +20358,11 @@ function renderCvt(){
   $('cvtLiveScore').textContent=test.score;
   $('cvtFeedback').textContent=''; $('cvtFeedback').className='mp-feedback';
   $('cvtActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkCvt()">Vérifier</button>';
-  const def='Soit <i>f</i> la fonction définie sur <i>I</i> = '+A.I+' par <i>f</i>(<i>x</i>) = '+A.f
-    +'. On admet que <i>f</i> est deux fois dérivable sur <i>I</i>, avec <i>f</i> ′(<i>x</i>) = '+A.fp
-    +' et <i>f</i> ″(<i>x</i>) = '+A.fpp+'. On note <i>T</i> la tangente à sa courbe au point d’abscisse '+numFmt(A.a)+'. ';
+  /* une égalité ne se coupe pas à la ligne : « f ″(x) » en bout de ligne et « = … » dessous */
+  const eg=function(h){ return '<span style="white-space:nowrap">'+h+'</span>'; };
+  const def='Soit <i>f</i> la fonction définie sur '+eg('<i>I</i> = '+A.I)+' par '+eg('<i>f</i>(<i>x</i>) = '+A.f)
+    +'. On admet que <i>f</i> est deux fois dérivable sur <i>I</i>, avec '+eg('<i>f</i> ′(<i>x</i>) = '+A.fp)
+    +' et '+eg('<i>f</i> ″(<i>x</i>) = '+A.fpp)+'. On note <i>T</i> la tangente à sa courbe au point d’abscisse '+numFmt(A.a)+'. ';
   $('cvtPrompt').innerHTML=def+(q.v===1
     ? '<b>Démontre que, pour tout réel <i>x</i> de <i>I</i>, '+A.f+' '+(A.ineg==='>='?'≥':'≤')+' '+cvtT(A)+'.</b> Complète la démonstration.'
     : '<b>Étudie la convexité de <i>f</i> sur <i>I</i>, détermine <i>T</i>, puis déduis-en une inégalité.</b> Complète la démonstration.');
@@ -64215,6 +64217,11 @@ function paveMontrer(){
     paveSup(a); pave.classList.toggle('pave-sans-abc', !paveAbcVisible(a)); pave.hidden=false; paveCale(true);
   } else if(!(a && pave.contains(a))){ pave.hidden=true; paveCale(false); }
 }
+/* LES CASES QUE LE PAVÉ SERT — la seule liste : le banc relit la même
+   (tests/clavier-cases.js). Règle de Turquet (décembre 2026) : toute case d'un
+   exercice ouvre le clavier de la page ; celles où l'élève écrit des mots ou
+   du code se déclarent dans tests/profils.js (« clavierAppareil »). */
+var PAVE_CASES='input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]';
 function paveBrancher(){
   if(!paveActif()) return;
   /* la page SAIT qu'elle est sur un écran tactile : une classe sur body, que
@@ -64271,7 +64278,7 @@ function paveBrancher(){
      (signalé par Turquet, décembre 2026, au 10.1 de la Terminale). Une case
      rendue au clavier de l'appareil par « abc » y reste ; les cases de note
      du professeur ne sont pas des cases d'exercice. */
-  document.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]:not(.dm-noteinput),input[data-pave-plus]').forEach(function(el){
+  document.querySelectorAll(PAVE_CASES).forEach(function(el){
     if(el.hasAttribute('data-pave') || el.hasAttribute('data-pave-abc')) return;
     el.setAttribute('data-pave','1'); el.setAttribute('inputmode','none');
   });

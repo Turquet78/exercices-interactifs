@@ -2864,6 +2864,12 @@ trois premières cases soient a, a, b et que la ligne réduite soit la dérivée
 de f (différences finies) ; « −1 » à la place de b, « 3 » à la place de −3
 rougissent seuls.
 
+**Puis l'énoncé du 4.3.6 ne coupe plus ses égalités (v707, décembre 2026).**
+Selon la fonction tirée, la ligne se coupait entre « f ″(x) » et « = » : 8
+énoncés sur 70 à 1280 px, 2 à 390 px, et le contrôle des « = » alignés rougissait
+au hasard des tirages. Chaque égalité de l'énoncé est insécable ; mesuré sur les
+70 questions possibles, à trois largeurs.
+
 **{convexite-tangente} (4.3.6, v390) : UNE INÉGALITÉ PAR UNE TANGENTE, LA
 DÉMONSTRATION À TROUS.** Demande de Turquet (octobre 2026), après une liste
 d'idées pour compléter la partie Convexité : « crée l'exercice 7 sur les

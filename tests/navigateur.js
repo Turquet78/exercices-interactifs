@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const PROFILS = require('./profils');
 const { mathlive } = require('./mathlive-cache');   /* le cache, et pourquoi il ne se lit qu'entier */
+const clavierCases = require('./clavier-cases');
 
 const RACINE = path.resolve(__dirname, '..');
 
@@ -18151,7 +18152,10 @@ if(require.main === module) (async () => {
             const src = i.getAttribute('src') || '';
             if(/^data:image/i.test(src)){ out.push({ src: src.slice(0, 24) + '…', etat: 'embarqué en base64 au lieu d’un fichier' }); continue; }
             if(!/^dessins\//.test(src)) continue;
-            try { await i.decode(); } catch(e){ /* fichier absent : naturalWidth restera 0 */ }
+            /* une image « lazy » encore hors de l'écran n'est pas chargée, et decode() l'attend
+               sans fin (la visite restait bloquée au 10.2.2 de la Seconde, décembre 2026) */
+            i.loading = 'eager';
+            try { await Promise.race([i.decode(), new Promise(r => setTimeout(r, 10000))]); } catch(e){ /* fichier absent : naturalWidth restera 0 */ }
             out.push({ src, etat: (i.complete && i.naturalWidth > 0) ? '' : 'non chargé (fichier absent ?)' });
           }
           return out;
@@ -18184,7 +18188,11 @@ if(require.main === module) (async () => {
       /* les flèches tracées sur un écran (voir « aucune flèche ne passe sur une écriture ») */
       const flechesSurEcriture = []; let nFlechesTracees = 0;
       const casesTexteCoupees = []; let nCasesTexte = 0, nCasesTexteGrandies = 0;
+      /* TOUTE CASE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre 2026) : le
+         relevé suit la visite, exercice par exercice (tests/clavier-cases.js) */
+      await clavierCases.poser(s.page, P);
       for(const id of ids){
+        await clavierCases.suivre(s.page, id);
         for(const mode of ['train', 'soutien']){
           /* La rangée GÉNÉRIQUE survit aux redessins d'un écran PARTAGÉ : le
              2.1 la posait pour toute la famille des dérivées, et le 2.2 —
@@ -19914,7 +19922,10 @@ if(require.main === module) (async () => {
           const imgs = [...document.querySelectorAll('img[src^="dessins/"]')], casses = [];
           let charges = 0;
           for(const i of imgs){
-            try { await i.decode(); } catch(e){ /* fichier absent : naturalWidth restera 0 */ }
+            /* une image « lazy » encore hors de l'écran n'est pas chargée, et decode() l'attend
+               sans fin (la visite restait bloquée au 10.2.2 de la Seconde, décembre 2026) */
+            i.loading = 'eager';
+            try { await Promise.race([i.decode(), new Promise(r => setTimeout(r, 10000))]); } catch(e){ /* fichier absent : naturalWidth restera 0 */ }
             if(i.complete && i.naturalWidth > 0) charges++; else casses.push(i.getAttribute('src'));
           }
           return { charges, casses: [...new Set(casses)] };
@@ -20028,6 +20039,7 @@ if(require.main === module) (async () => {
         nRefusMesures > 0 && refusVerrouille.length === 0,
         nRefusMesures === 0 ? 'aucune copie vide refusée mesurée : le contrôle ne mesure rien'
           : nRefusMesures + ' refus mesuré(s) ; ' + refusVerrouille.length + ' exercice(s) : ' + refusVerrouille.join(' | '));
+      await clavierCases.juger(s.page, P, verifier);
       verifier('une case qui écrit un nombre avec son signe offre la touche « + » au pavé des tablettes',
         sansPlus.length === 0,
         sansPlus.length + ' exercice(s) : ' + sansPlus.slice(0, 8).join(' | '));
