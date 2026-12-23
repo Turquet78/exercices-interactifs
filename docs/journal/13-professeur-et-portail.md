@@ -244,6 +244,6 @@ remplacées sous les mêmes noms, en 640 × 360, entières ; la page de l'aide I
 montre la sienne jusqu'à 560 px de large. Et les titres des cartes de l'accueil
 et de la page Grand oral sont écrits plus gros (1,5 rem, « écris en plus gros
 les titres des boutons »).
-Puis la série « postures » (v708) : les mêmes scènes, les élèves redressés (plus
+Puis la série « postures » (v709) : les mêmes scènes, les élèves redressés (plus
 de tête appuyée sur la main) ; mêmes noms, même format, et toujours pas de
 carte SNT en Terminale.
