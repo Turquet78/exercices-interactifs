@@ -2116,3 +2116,26 @@ qui nomme ses touches, et les deux qui restent dehors) et par « 11 duotricies �
 du banc navigateur, le geste au doigt sur les cases de `pave.casesTexte`
 (`tests/profils.js`), le clavier MathLive déjà déployé. Joué sur les pages
 d'avant, il rougit sur chacune des seize cases.
+
+**Au doigt, une case MathLive ne s'ouvrait pas — un appui un peu long ouvrait
+le menu de MathLive sous un voile invisible (décembre 2026).** Signalé par
+Turquet au 10.2, question 3, de la Terminale : « la case de u′ ne s'ouvre pas
+sur tablette », et d'autres cases, d'autres exercices. Un toucher ordinaire
+l'ouvre toujours dans un Chromium tactile (portrait, paysage, processeur
+ralenti six fois, gestes au hasard, soutien et entraînement) : la case n'a rien
+de particulier. Ce qui la fermait : sur Android, un doigt posé 400 ms environ
+envoie un `contextmenu`. MathLive 0.110 ouvre alors son menu (Couper, Copier…)
+avec un voile transparent en `position:fixed` sur toute la page, et `overflow:
+hidden` sur le corps. Il ne l'évite que si son clavier est DÉJÀ à l'écran, et
+le clavier met 360 ms au moins à venir, davantage sur une tablette lente : le
+défaut dépend d'une course, d'où « certaines cases ». Remède, aux trois
+niveaux : `#case-souvre`, fin de fichier. Au doigt, le `contextmenu` d'une case
+est arrêté en capture sur la fenêtre (le clic droit de la souris garde le
+menu) ; et un filet, 550 ms après un toucher, rouvre une case qui n'a pas le
+curseur ou dont le clavier n'est pas venu — par un aller-retour du focus sur le
+sink, car `mf.focus()` ne fait rien quand MathLive se croit déjà actif.
+Tenu par « 11 tertricies » du banc navigateur ; sans le script, ses quatre
+gestes rougissent. Un piège du banc : après un appui long, Android ne livre pas
+de clic, mais `touchEnd` en livre un dans Chromium, qui refermait le voile ; le
+contrôle restait vert sans le correctif — d'où `touchCancel`. Ce qu'aucun banc
+ne voit : la tablette de Turquet elle-même.

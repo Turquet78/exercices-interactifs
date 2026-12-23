@@ -6290,7 +6290,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=705;
+const APP_VERSION=707;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -65331,6 +65331,81 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   window.toucheInferieurNettoyer=nettoyer;
   document.addEventListener('focusin', function(e){ nettoyer(e.target); }, true);
   document.addEventListener('keydown', function(e){ if(e.code==='IntlBackslash') nettoyer(e.target); }, true);
+})();
+</script>
+<script id="case-souvre">
+/* AU DOIGT, UN TOUCHER OUVRE TOUJOURS LA CASE — toute case MathLive, les trois
+   niveaux (signalé par Turquet au 10.2, question 3, de la Terminale, décembre
+   2026 : « la case de u′ ne s'ouvre pas sur tablette », et d'autres cases,
+   d'autres exercices).
+   1. Un appui un peu long (400 ms environ) sur une case, clavier fermé, est
+      pour Android un « contextmenu » : MathLive ouvrait SON menu (Couper,
+      Copier…) sous un voile transparent qui couvre toute la page. Le clavier
+      ne venait pas, la page ne défilait plus, et les touchers suivants
+      partaient dans le voile. Au doigt, ce menu ne s'ouvre plus ; le clic
+      droit de la souris le garde.
+   2. Un filet : une demi-seconde après un toucher, si la case n'a pas le
+      curseur ou si le clavier à l'écran n'est pas venu, on défait l'état où
+      MathLive se croit (il ne reprend pas le focus d'un champ qu'il croit déjà
+      actif) et on ouvre. Un glisser, un second toucher, un focus parti dans
+      une autre case ou un bouton : on ne touche à rien.
+   Rien à déclarer. Banc navigateur : « 11 tertricies ». */
+(function(){
+  const DELAI=550, BOUGE=12;
+  let depart=null, attente=0, dernierDoigt=0;
+  function champ(e){
+    const t=e.target;
+    return t && t.tagName==='MATH-FIELD' && t.closest && t.closest('section.screen') ? t : null;
+  }
+  function sink(mf){ return mf.shadowRoot && mf.shadowRoot.querySelector('.ML__keyboard-sink'); }
+  function curseurDans(mf){ return document.activeElement===mf && !!mf.shadowRoot && mf.shadowRoot.activeElement===sink(mf); }
+  function clavierAttendu(mf){
+    return mf.mathVirtualKeyboardPolicy==='auto' && !window.__kbFloating
+      && typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches;
+  }
+  function ouverte(mf){
+    const vk=window.mathVirtualKeyboard;
+    return curseurDans(mf) && (!vk || vk.visible || !clavierAttendu(mf));
+  }
+  function ouvrir(mf){
+    if(!mf.isConnected || mf.readOnly || mf.disabled || !mf.getClientRects().length || ouverte(mf)) return;
+    const a=document.activeElement;
+    if(a && a!==mf && a!==document.body && a!==document.documentElement && a.tagName!=='MATH-FIELD') return;
+    if(!curseurDans(mf)){
+      /* un vrai aller-retour du focus sur la zone de frappe remet MathLive
+         d'accord avec le navigateur ; mf.focus() seul ne ferait rien */
+      const s=sink(mf);
+      try{ if(s){ s.focus({preventScroll:true}); s.blur(); } }catch(e){}
+      try{ mf.focus(); }catch(e){}
+    }
+    setTimeout(function(){
+      const vk=window.mathVirtualKeyboard;
+      if(vk && !vk.visible && curseurDans(mf) && clavierAttendu(mf)){ try{ vk.show({animate:true}); }catch(e){} }
+    }, 120);
+  }
+  window.addEventListener('pointerdown', function(e){
+    clearTimeout(attente);
+    if(e.pointerType==='mouse'){ depart=null; return; }
+    dernierDoigt=Date.now();
+    const mf=champ(e);
+    depart=mf ? { mf:mf, x:e.clientX, y:e.clientY } : null;
+  }, true);
+  function leve(e){
+    const d=depart; depart=null;
+    if(e.pointerType!=='mouse') dernierDoigt=Date.now();
+    if(!d || e.type==='pointercancel') return;
+    if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>BOUGE) return;
+    clearTimeout(attente);
+    attente=setTimeout(function(){ ouvrir(d.mf); }, DELAI);
+  }
+  window.addEventListener('pointerup', leve, true);
+  window.addEventListener('pointercancel', leve, true);
+  window.addEventListener('contextmenu', function(e){
+    if(!champ(e)) return;
+    const doigt=e.pointerType ? e.pointerType!=='mouse' : Date.now()-dernierDoigt<1500;
+    if(!doigt) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
 })();
 </script>
 <script id="entree-coupe-ligne">
