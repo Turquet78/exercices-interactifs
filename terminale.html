@@ -13576,7 +13576,10 @@ function genTVI(){
 }
 
 /* Tableau de variation en SVG, dans l'esprit du document. */
-function tviSVG(c){
+/* suf : le suffixe de la pointe de flèche — deux écrans dessinent ce tableau, deux
+   pointes ne portent pas le même identifiant (« jamais deux fois le même numéro »). */
+function tviSVG(c,suf){
+  const mk='tviAh'+(suf||'');
   const y1 = c.croissante ? 118 : 60;
   const y2 = c.croissante ? 60 : 118;
   const xL=116, xR=314, xMid=215;
@@ -13584,7 +13587,7 @@ function tviSVG(c){
   const vgY = c.croissante ? 133 : 53;
   const vdY = c.croissante ? 53  : 133;
   return `<svg viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg" class="tvi-svg">
-    <defs><marker id="tviAh" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--blue)"/></marker></defs>
+    <defs><marker id="${mk}" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--blue)"/></marker></defs>
     <line x1="96" y1="6" x2="96" y2="148" stroke="var(--line)" stroke-width="1.5"/>
     <line x1="2" y1="40" x2="338" y2="40" stroke="var(--line)" stroke-width="1.5"/>
     <text x="48" y="28" class="tvi-t tvi-it" text-anchor="middle">${c.v}</text>
@@ -13594,7 +13597,7 @@ function tviSVG(c){
     <text x="48" y="92" class="tvi-t tvi-vr" text-anchor="middle">Variation</text>
     <text x="48" y="106" class="tvi-t tvi-vr" text-anchor="middle">de <tspan class="mth">${c.fname}(${c.v})</tspan></text>
     <line x1="${xMid}" y1="40" x2="${xMid}" y2="${yMid.toFixed(1)}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="3 3"/>
-    <line x1="${xL}" y1="${y1}" x2="${xR-4}" y2="${y2}" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#tviAh)"/>
+    <line x1="${xL}" y1="${y1}" x2="${xR-4}" y2="${y2}" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#${mk})"/>
     <text x="${xL}" y="${vgY}" class="tvi-t tvi-v" text-anchor="middle">${c.vGL}</text>
     <text x="${xR}" y="${vdY}" class="tvi-t tvi-v" text-anchor="middle">${c.vDL}</text>
     <text x="${xMid}" y="${(yMid+17).toFixed(1)}" class="tvi-t tvi-k" text-anchor="middle">${c.kL}</text>
@@ -13806,8 +13809,9 @@ function tvi3Base(c){
 }
 /* Tableau de variation SVG : monotone, en V/Λ, ou avec double barre (valeur interdite).
    Cas « saut » : les images à gauche et à droite de la barre ne sont PAS écrites. */
-function tvi3SVG(c){
-  const fleche=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#tvi3Ah)"/>`;
+function tvi3SVG(c,suf){
+  const mk='tvi3Ah'+(suf||'');
+  const fleche=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#${mk})"/>`;
   const t=(x,y,txt,cls,anc)=>`<text x="${x}" y="${y}" class="tvi-t ${cls||''}" text-anchor="${anc||'middle'}">${txt}</text>`;
   let corps='';
   if(c.shape==='mono'){
@@ -13831,7 +13835,7 @@ function tvi3SVG(c){
       +t(116,53,c.vGL,'tvi-v')+t(314,133,c.vDL,'tvi-v');
   }
   return `<svg viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg" class="tvi-svg">
-    <defs><marker id="tvi3Ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--blue)"/></marker></defs>
+    <defs><marker id="${mk}" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--blue)"/></marker></defs>
     <line x1="96" y1="6" x2="96" y2="148" stroke="var(--line)" stroke-width="1.5"/>
     <line x1="2" y1="40" x2="338" y2="40" stroke="var(--line)" stroke-width="1.5"/>
     <text x="48" y="28" class="tvi-t tvi-it" text-anchor="middle">${c.v}</text>
@@ -14474,7 +14478,7 @@ function renderTVINS(){
   $('tvinsActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkTVINS()">Vérifier mes réponses</button>';
   $('tvinsPrompt').innerHTML=`Soit <i>${c.fname}</i> définie sur ${esc(tvi3Intervalle(c))}, dont le tableau de variation est donné ci-dessous.`
     +papierSeul('Donne le nombre de solutions de chacune des équations '+c.eqs.map(function(e){ return '<i>'+c.fname+'</i>('+c.v+') = '+e.k; }).join(' ; ')+'.');
-  $('tvinsTable').innerHTML=tvi3SVG(c);
+  $('tvinsTable').innerHTML=tvi3SVG(c,'n');
   $('tvinsEqs').innerHTML=c.eqs.map((e,i)=>
     `<div class="tvins-eq"><span class="eqn"><i>${c.fname}</i>(${c.v}) = ${e.k}</span><span class="lbl">nombre de solutions&nbsp;:</span><select class="tvi-sel" id="tvins-eq${i}"><option value="">—</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>`
   ).join('');
@@ -16296,7 +16300,7 @@ function renderTVI2(){
   $('tvi2Check').innerHTML=''; $('tvi2Feedback').textContent=''; $('tvi2Feedback').className='mp-feedback';
   $('tvi2Actions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkTVI2()">V\u00e9rifier ma justification</button>';
   $('tvi2Prompt').innerHTML=`D\u00e9montrer que l\u2019\u00e9quation <i>${c.fname}</i>(${c.v}) = ${c.kL} admet une <b>unique</b> solution, not\u00e9e \u03b1, sur ${esc(tvi2Intervalle(c))}.`;
-  $('tvi2Table').innerHTML=tviSVG(c);
+  $('tvi2Table').innerHTML=tviSVG(c,'2');
   tviFeuilles.tvi2=mlFeuille({ conteneur:'tvi2Sheet', mode:'redaction' });   /* le clavier C (les lettres) s'y ouvre, comme au 3.5 */
   ['tvi2InfBtn','tvi2AlphaBtn','tvi2AppBtn'].forEach(id=>{ const ib=$(id); if(ib) ib.disabled=false; });
 }
