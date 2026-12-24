@@ -3,7 +3,26 @@
     "allow": [
       "mcp__claude-code-remote__update_trigger",
       "mcp__claude-code-remote__delete_trigger",
-      "Bash(gh api -X PUT repos/turquet78/exercices-interactifs/pulls/:*)"
+      "Bash(gh api -X PUT repos/turquet78/exercices-interactifs/pulls/:*)",
+      "Bash(npm install)",
+      "Bash(npm test)",
+      "Bash(npm run test:*)",
+      "Bash(node tests/*)",
+      "Bash(node docs/consignes-ia/generer-methodes.js *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push -u origin claude/*)"
+    ],
+    "ask": [
+      "Bash(git push *main*)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push *--delete*)"
     ]
   }
 }
