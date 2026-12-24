@@ -307,3 +307,5 @@ l'accueil vivent dans la section « 5 ter » du banc navigateur, aux trois nivea
 Et la page s'est élargie (« Élargis aussi les accueils des Premières et des
 Secondes ») : `.wrap` restait à 780 px à ces deux niveaux, 1 200 en Terminale ;
 l'accueil seul (`body:has(#scr-space.on)`) prend 1 200 px à partir de 1 080.
+Deux contrôles de « 6 decies » exigeaient un accueil étroit : ils tiennent
+maintenant 1 200 px à l'accueil, et la colonne de lecture sur la liste des devoirs.

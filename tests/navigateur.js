@@ -6649,9 +6649,15 @@ if(require.main === module) (async () => {
     } else {
       s = await ouvrir(chromium, ml, { viewport: { width: 1400, height: 1000 } });
       await connecter(s.page);
-      /* le menu, lui, garde sa colonne : c'est du texte, et une ligne de
-         1400 px ne se lit pas */
+      /* L'ACCUEIL prend 1 200 px, comme en Terminale (« Élargis aussi les
+         accueils », Turquet, décembre 2026) — pas plus ; les écrans de TEXTE
+         (la liste des devoirs) gardent leur colonne : une ligne de 1400 px ne
+         se lit pas. */
+      const accueil = await s.page.evaluate(() => Math.round(document.querySelector('.wrap').getBoundingClientRect().width));
+      verifier('l\'accueil de l\'élève prend 1 200 px sur un grand écran, jamais toute la largeur',
+        accueil === 1200, 'wrap ' + accueil + ' px');
       const menu = await s.page.evaluate(() => {
+        show('devoirs');
         const w = document.querySelector('.wrap');
         return { large: Math.round(w.getBoundingClientRect().width),
                  plein: document.body.classList.contains('plein-ecran') };
@@ -6713,15 +6719,15 @@ if(require.main === module) (async () => {
           ? 'aucun écran d\'exercices à 4 cartes ou plus n\'a été atteint'
           : mauvaisesColonnes.map(e => e.appel + ' : ' + e.colonnes + ' colonne(s) pour '
               + e.enfants + ' carte(s)').join(' ; '));
-      /* et en revenant à l'accueil, la colonne de lecture revient */
+      /* et en revenant à l'accueil, sa largeur à lui revient : 1 200 px */
       const retour = await s.page.evaluate(() => {
         show('space');
         const w = document.querySelector('.wrap');
         return { large: Math.round(w.getBoundingClientRect().width),
                  menuLarge: document.body.classList.contains('menu-large') };
       });
-      verifier('revenir à l\'accueil rend la colonne de lecture',
-        !retour.menuLarge && retour.large < 900,
+      verifier('revenir à l\'accueil rend sa largeur de 1 200 px',
+        !retour.menuLarge && retour.large === 1200,
         'wrap ' + retour.large + ' px, menu-large:' + retour.menuLarge);
       /* ET « RETOUR » DEPUIS UN EXERCICE REVIENT SUR LA PAGE D'OÙ IL VIENT —
          la page de son thème, ou celle de sa partie là où le niveau en
