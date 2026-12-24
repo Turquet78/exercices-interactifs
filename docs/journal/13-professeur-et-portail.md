@@ -258,7 +258,7 @@ Et « Comment trouver un sujet » ne renvoie plus à la messagerie pédagogique 
 le texte pour l'IA et le point 3 disent d'envoyer le sujet « via le site ».
 
 **Puis l'accueil de la Terminale s'est resserré : trois cartes par rangée, une
-liste compacte sur téléphone, des titres courts (décembre 2026, v715).** Six
+liste compacte sur téléphone, des titres courts (décembre 2026, v716).** Six
 cartes de même poids sur trois rangées demandaient de longs défilements. Deux
 comparaisons ont été montrées à Turquet, qui a dit oui. À partir de 861 px,
 trois cartes par rangée ; jusqu'à 560 px, l'image à gauche et le titre à droite
