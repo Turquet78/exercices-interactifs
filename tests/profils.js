@@ -3018,7 +3018,7 @@ module.exports = {
                texte ouvre le clavier mathématique (#clavier-unique). Les cases
                ci-dessus y sont remplies au doigt, et ces écrans mêlent les deux
                sortes de cases : toutes ouvrent le même. */
-            clavierUnique: { ecrans: ['vacances-suite', 'vacances-exp-croissante', 'vacances-exp-suite', 'suite-bac-evolution'] },
+            clavierUnique: { ecrans: ['vacances-suite', 'vacances-exp-croissante', 'vacances-exp-suite', 'arbre-probabilites-fiche'] },
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','/','\u232b','\u23ce'],
             /* LE PAVÉ EST AUSSI LARGE QUE L'ÉCRAN LE PERMET en paysage
                (demande de Turquet, septembre 2026) : ses touches grandissent

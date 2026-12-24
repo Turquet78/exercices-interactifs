@@ -23501,9 +23501,9 @@ if(require.main === module) (async () => {
     const toucherClavier = async (page, t) => {
       const trouver = () => page.evaluateHandle(x => [...document.querySelectorAll('.MLK__layer.is-visible .MLK__keycap')]
         .find(b => { const r = b.getBoundingClientRect(); if(!r.width || r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return false;
-          const c = b.cloneNode(true); c.querySelectorAll('aside').forEach(a => a.remove()); return c.textContent.replace(/[\s\u200b]/g, '').replace('-', '−') === x; }), t);
+          const c = b.cloneNode(true); c.querySelectorAll('aside').forEach(a => a.remove()); const d = c.textContent.replace(/[\s\u200b]/g, '').replace('-', '−'); return d === x || (/^[a-z]$/.test(x) && d === x + x.toUpperCase()); }), t);   /* « uU » : la lettre et sa majuscule sous ⇧ */
       for(const couche of ['', 'clavierA', 'clavierB', 'clavierA', 'clavierC']){
-        if(couche){ const k = (await page.evaluateHandle(x => [...document.querySelectorAll('.MLK__layer.is-visible .MLK__keycap')].find(b => b.textContent.replace(/\s/g, '') === x), couche)).asElement(); if(!k) continue; await k.tap(); await page.waitForTimeout(200); }
+        if(couche){ const k = (await page.evaluateHandle(x => [...document.querySelectorAll('.MLK__layer.is-visible .kb-couche')].find(b => b.textContent.replace(/\s/g, '') === x), couche)).asElement(); if(!k) continue; await k.tap(); await page.waitForTimeout(200); }
         const k = (await trouver()).asElement();
         if(k){ await k.tap(); await page.waitForTimeout(150); return true; }
       }
@@ -23575,6 +23575,8 @@ if(require.main === module) (async () => {
           n++; if(!v.c || v.p) mal.push(await el.evaluate(e => e.id || e.className));
         }
         verifier('au doigt, toutes les cases de « ' + id + ' » ouvrent le même clavier', n > 0 && !mal.length, n + ' case(s), autrement : ' + mal.slice(0, 6).join(', '));
+        /* on quitte la case avant de quitter l'écran, comme un élève : MathLive lève une erreur interne sinon */
+        await s.page.evaluate(() => { const a = document.activeElement; if(a) a.blur(); }); await s.page.waitForTimeout(500);
       }
       verifier('remplir ces cases au pavé ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;

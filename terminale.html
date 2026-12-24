@@ -67472,8 +67472,9 @@ function choisirReprise(mode){
    déjà (clavierVersCase). Rien à déclarer. Le pavé reste pour le code de
    connexion, et en secours tant que MathLive n'est pas chargé ; son moteur, le
    même dans les trois niveaux, n'est pas touché : paveMontrer est enveloppée.
-   Une touche que la case nomme et que le clavier n'a pas (« ∅ », « . ») vient
-   s'y ajouter (kbTouchesCases). Les bancs du pavé coupent ce script par
+   Une touche que la case nomme et que le clavier n'a pas (« ∅ », « . »), ou
+   seulement parmi les lettres (« u », « y », « < », « ; »), rejoint les touches
+   de l'exercice (kbTouchesCases). Les bancs du pavé coupent ce script par
    window.clavierUniqueActif=false. */
 (function(){
   var pave0=window.paveMontrer, s1KB0=window.s1KB, ouvert=false, minuterie=null;
@@ -67531,13 +67532,13 @@ function choisirReprise(mode){
     if(vk.visible){ window.__kbFermer=true; try{ vk.hide(); } finally{ window.__kbFermer=false; } return; }
     var el=s1Cible(); if(el){ el.focus(); window.paveMontrer(); }
   };
-  /* les touches nommées par une case (data-pave-plus) que le clavier n'a nulle part */
+  /* les touches nommées par une case (data-pave-plus) qui manquent aux claviers A et B */
   window.kbTouchesCases=function(){
     var L=[]; if(!clavier()) return L;
     document.querySelectorAll('section.screen.on input[data-pave-plus]').forEach(function(el){
       el.getAttribute('data-pave-plus').split(' ').forEach(function(t){
-        if(!/^[∅.]$/.test(t) || L.some(function(v){ return v.label===t; })) return;
-        L.push({label:t, insert:t, tooltip:t==='.' ? 'point décimal (Python)' : 'ensemble vide'});
+        if(!/^[∅.;<>uy]$/.test(t) || L.some(function(v){ return v.label===t; })) return;
+        L.push({label:t, insert:t, tooltip:t==='.' ? 'point décimal (Python)' : t==='∅' ? 'ensemble vide' : t});
       });
     });
     return L;
