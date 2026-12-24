@@ -715,10 +715,13 @@
   .sig-repzone{margin-top:8px}
   .rep-bloc{margin-top:16px;border:1.5px solid var(--blue);border-radius:12px;padding:12px 14px;background:#f4f8ff;text-align:left}
   .rep-bloc h3{margin:0 0 10px;font-size:1rem;color:var(--blue)}
-  /* Le bilan de l'accueil : toutes les notes des devoirs à la maison et des
-     fiches de travail, une famille par colonne quand la largeur le permet. */
-  .bilan-acc{margin-top:18px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);text-align:left}
-  .bilan-acc h3{margin:0 0 10px;font-size:1.05rem;color:var(--ink)}
+  /* MON BILAN (Turquet, décembre 2026) : la page des notes, trimestre par
+     trimestre, une famille par colonne quand la largeur le permet. */
+  .choice.bilannotes{border-color:#bcd3ee}.choice.bilannotes:hover{border-color:var(--blue)}
+  .bn-trim{margin-top:18px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;text-align:left}
+  .bn-trim.courant{border-color:var(--blue)}
+  .bn-trim h3{margin:0 0 10px;font-size:1.15rem;color:var(--ink)}
+  .bn-dates{font-size:.86rem;font-weight:600;color:var(--ink-soft);margin-left:6px}
   .ba-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
   .ba-fam h4{margin:0 0 4px;font-size:.95rem;color:var(--blue)}
   .ba-moy{font-family:"Fredoka";font-weight:600;font-size:1rem;color:var(--ink);margin:0 0 8px}
@@ -730,10 +733,9 @@
   .ba-titre{color:var(--ink-soft);font-size:.86rem}
   .ba-note{flex:none;font-family:"Fredoka";font-weight:600;white-space:nowrap}
   .ba-note small{color:var(--ink-soft);font-weight:500}
-  .ba-afaire{color:var(--ink-soft);font-weight:500}
   .ba-tag{font-size:.75rem;font-weight:700;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px}
-  .ba-vide{color:var(--ink-soft);font-size:.9rem}
-  .ba-leg{margin:10px 0 0;font-size:.8rem;color:var(--ink-soft)}
+  .ba-vide{color:var(--ink-soft);font-size:.9rem;margin:0}
+  .ba-leg{margin:12px 0 0;font-size:.8rem;color:var(--ink-soft)}
   .rep-item{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
   .rep-item:first-of-type{border-top:0;padding-top:0;margin-top:0}
   .rep-exo{font-size:.78rem;font-weight:700;color:#fff;background:var(--blue);padding:3px 10px;border-radius:999px}
@@ -6805,15 +6807,27 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
           <img src="decor/boutons/exercices-rates.webp" width="936" height="528" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">🎯</span><span class="ttl">Reprendre les exercices les plus ratés</span>
           <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
         </button>
+        <!-- MON BILAN (Turquet, décembre 2026) : les notes par trimestre, scr-bilannotes -->
+        <button class="choice bilannotes" onclick="ouvrirBilanNotes()">
+          <span class="ic">📊</span><span class="ttl">Mon bilan de notes</span>
+          <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail et SNT.</span>
+        </button>
       </div>
-      <!-- Le bilan : toutes les notes des devoirs à la maison et des fiches de
-           travail en classe. Posé par chargerBilanAccueil() ; caché tant qu'il
-           n'y a rien à montrer. -->
-      <div class="bilan-acc" id="bilanAccueil" hidden></div>
     </div>
   </section>
 
   <!-- CHOIX DU TEST -->
+  <!-- MON BILAN : les notes par trimestre (ouvrirBilanNotes) -->
+  <section class="screen" id="scr-bilannotes">
+    <div class="card">
+      <div class="topbar">
+        <h2 class="title" style="margin:0">📊 Mon bilan de notes</h2>
+        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+      </div>
+      <div id="bilanNotes"></div>
+    </div>
+  </section>
+
   <section class="screen" id="scr-rattrapage">
     <div class="card">
       <div class="topbar">
@@ -11787,6 +11801,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
           </div>
           <label class="lab" for="dmTitre" style="margin-top:14px">Titre</label>
           <input class="text-input" id="dmTitre" maxlength="80" placeholder="Devoir à la maison" autocomplete="off">
+          <div id="dmReglBilan"></div>
           <label class="lab" for="dmCours" style="margin-top:14px">Cours <span style="font-weight:600;color:var(--ink-soft)">(laisse vide pour n'afficher que les exercices)</span></label>
           <textarea class="dm-area" id="dmCours" rows="7" placeholder="Rappels, consignes…"></textarea>
           <label class="lab" style="margin-top:16px" id="dmExosLbl">Exercices du devoir <span style="font-weight:600;color:var(--ink-soft)">(coche les modes proposés à l'élève)</span></label>
@@ -11898,7 +11913,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=858;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=859;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12491,8 +12506,8 @@ const GENRE_DEVOIRS={
              2026). Lu par dmAbs(). */
           nn:{ nums:[1,2,3,5], seuil:10 },
           /* « zero » : aux devoirs n°4 et 6, un devoir PAS FAIT s'écrit 0
-             partout où sa note s'écrit — bilan du devoir chez le professeur,
-             bilan de l'accueil de l'élève — et compte 0 dans la moyenne du
+             dans le bilan du devoir chez le professeur, et compte 0 dans la
+             moyenne du
              devoir, comme il comptait déjà 0 dans le carnet (demande de
              Turquet, novembre 2026). Lu par dmZeroPasFait(). */
           zero:{ nums:[4,6] } },
@@ -12572,7 +12587,9 @@ function ensureDevoir(d,i){
        configuration est relue à chaque ouverture de l'onglet, et tout champ
        qu'elle ne recopie pas disparaît SANS erreur. */
     notes: (d.notes && typeof d.notes==='object' && !Array.isArray(d.notes)) ? d.notes : {}
-  }, d.archive ? {archive:true} : {});
+  }, d.archive ? {archive:true} : {},
+     /* le bilan de l'élève : obligatoire ou non, et son trimestre */
+     typeof d.obligatoire==='boolean' ? {obligatoire:d.obligatoire} : {}, [1,2,3].indexOf(d.trimestre)>=0 ? {trimestre:d.trimestre} : {});
 }
 /* Garantit une LISTE de devoirs et migre l'ancien format « devoir » unique le cas échéant. */
 function normalizeCfg(cfg){
@@ -18086,6 +18103,7 @@ function rouvrirEcran(nom, dm){
   if(nom==='devoirs') return (dm && dm!==true) ? ouvrirDevoirDetail(dm) : openDevoirsEleve(genreEleve);
   if(nom==='choose') return openThemes();
   if(nom==='rattrapage') return openRattrapage();
+  if(nom==='bilannotes') return ouvrirBilanNotes();
   if(nom==='theme' && currentThemeNum!=null){ const th=currentThemeNum; return openThemes().then(()=>{ openTheme(th); }); }
   if(nom==='soustheme' && currentThemeNum!=null && currentSousNum!=null){ const th=currentThemeNum, sous=currentSousNum; return openThemes().then(()=>{ openTheme(th); openSousTheme(th,sous); }); }
   show(nom);
@@ -18298,7 +18316,7 @@ function show(name){
   }
   $('testCtrls').hidden=!surExercice;
   const pill=$('userPill');
-  if((name==='space'||name==='choose'||name==='mode'||name==='lv'||name==='test'||name==='mtest'||name==='ftest'||name==='ptest'||name==='mdtest'||name==='utest'||name==='atest'||name==='dtest'||name==='ens'||name==='def'||name==='pge'||name==='itv'||name==='itq'||name==='ing'||name==='eqg'||name==='ifg'||name==='eig'||name==='tsg'||name==='cfx'||name==='tvg'||name==='app'||name==='sf'||name==='sfl'||name==='plc'||name==='results') && currentEleve){
+  if((name==='space'||name==='bilannotes'||name==='choose'||name==='mode'||name==='lv'||name==='test'||name==='mtest'||name==='ftest'||name==='ptest'||name==='mdtest'||name==='utest'||name==='atest'||name==='dtest'||name==='ens'||name==='def'||name==='pge'||name==='itv'||name==='itq'||name==='ing'||name==='eqg'||name==='ifg'||name==='eig'||name==='tsg'||name==='cfx'||name==='tvg'||name==='app'||name==='sf'||name==='sfl'||name==='plc'||name==='results') && currentEleve){
     pill.hidden=false;
     pill.innerHTML=`${esc(currentEleve.prenom)} <button onclick="logout()">Se déconnecter</button>`;
   }else if(name==='teacher'){
@@ -18890,7 +18908,6 @@ function ouvrirEspaceSuite(){
   /* Les réponses du professeur, s'il y en a. Lancée sans attendre : l'accueil
      ne doit pas patienter sur une lecture, et le panneau se pose ensuite. */
   chargerReponsesProf();
-  chargerBilanAccueil();
   /* « ?page=themes » dans l'adresse (le favori d'un élève, demande de Turquet,
      novembre 2026) : la connexion mène tout droit aux « Exercices par
      thème ». UNE fois par ouverture de la page — « ← Accueil » repasse par
@@ -18902,103 +18919,142 @@ function ouvrirEspaceSuite(){
    demande. Une valeur inconnue ne mène nulle part : l'accueil reste. */
 var pageDuLienFaite=false;
 function pageDuLien(){ try{ return String(new URLSearchParams(location.search).get('page')||'').trim().toLowerCase(); }catch(e){ return ''; } }
-/* ======================= LE BILAN DE L'ACCUEIL =======================
-   Demande de Turquet, novembre 2026 : « en seconde, faire un bilan sur la
-   première page de l'élève avec toutes les notes de DM et toutes les notes
-   de fiches de travail ». Chaque devoir et chaque fiche, sa note, et la
-   moyenne de la famille SUR 20.
-   AUCUN CALCUL NEUF : la note d'un devoir sort de dmNoteDevoir() — l'entonnoir
-   du carnet du professeur (meilleur essai, brouillon provisoire, note posée,
-   bonus) —, son affichage de dmNoteAff() — celui de la liste des devoirs —, et
-   la moyenne suit la règle de dmMoyennes() : chaque note ramenée sur 20, un
-   devoir pas fait compte 0, sauf ce que dmAbs() écrit « abs » ou « nn », qui
-   sort de la moyenne. Deux calculs auraient fini par donner deux moyennes à
-   l'élève et au professeur.
-   QUELS DEVOIRS : ceux que l'élève voit (actifs, non archivés), et ceux où il
-   a une note — un devoir retiré garde ainsi les notes qu'il a produites. Le
-   carnet du professeur, lui, garde aussi un devoir retiré où un AUTRE élève a
-   une note ; l'élève ne lit que ses propres lignes et ne peut pas le savoir :
-   c'est le seul écart possible, et il est nommé. */
-const BILAN_ACC_GENRES=['dm','fiche'];
-let bilanAccJeton=0;
-/* dmAbs() lit la famille dans dmGenre (l'onglet du professeur) et son texte
-   est le même dans les trois fichiers — un banc le compare. On le prête ici,
-   le temps d'un appel, plutôt que d'en écrire une seconde copie. */
+/* ======================= MON BILAN DE NOTES =======================
+   Demande de Turquet, décembre 2026, les trois niveaux : un bouton de l'accueil
+   ouvre les notes de l'élève, trimestre par trimestre — devoirs maison
+   obligatoires, devoirs maison non obligatoires, fiches de travail, et les
+   fiches SNT en Seconde. Ni évaluation, ni exercice libre. Il remplace le
+   bilan que la Seconde affichait au bas de l'accueil (novembre 2026).
+   AUCUN CALCUL NEUF : la note sort de dmNoteDevoir() — l'entonnoir du carnet du
+   professeur —, affichée sur 20 ou en points bruts comme dans sa famille, les mots « abs » et « nn » de
+   dmAbs(), et la moyenne suit dmMoyennes() : sur 20, un devoir obligatoire pas
+   fait compte 0, « abs » et « nn » ne comptent pas.
+   QUELS DEVOIRS : ceux que l'élève voit (actifs, non archivés), et ceux où il a
+   une note. MÊME TEXTE DANS LES TROIS FICHIERS — un contrôle les compare. */
+const BILAN_TRIMESTRES=[
+  { n:1, titre:'1er trimestre', dates:'d’août au 10 novembre' },
+  { n:2, titre:'2e trimestre',  dates:'du 11 novembre au 15 mars' },
+  { n:3, titre:'3e trimestre',  dates:'du 16 mars au 30 juin' }
+];
+const BILAN_FAMILLES=[
+  { genre:'dm', fac:false, titre:'Devoirs maison obligatoires' },
+  { genre:'dm', fac:true,  titre:'Devoirs maison non obligatoires' },
+  { genre:'fiche', titre:'Fiches de travail' },
+  { genre:'snt',   titre:'SNT' }
+];
+/* Juillet se range avec le 3e trimestre : l'année scolaire commence en août. */
+function bilanTrimestreDe(date){
+  const j=(date.getMonth()+1)*100+date.getDate();
+  return (j>=801 && j<=1110) ? 1 : (j>=1111 || j<=315) ? 2 : 3;
+}
+function bilanAnneeDe(date){ return date.getMonth()>=7 ? date.getFullYear() : date.getFullYear()-1; }
+/* UN DEVOIR NE PORTE AUCUNE DATE, mais son identifiant porte celle de sa
+   création (newDevoirId). Le tout premier, « dm_1 », n'en a pas : la première
+   note de l'élève, à défaut rien. */
+function bilanDateDevoir(dev, rows){
+  const m=/^[a-z]+_([0-9a-z]{8})[0-9a-z]{0,3}$/.exec(String((dev&&dev.id)||''));
+  const t=m ? parseInt(m[1],36) : NaN;
+  if(t>Date.UTC(2025,0,1) && t<Date.UTC(2060,0,1)) return new Date(t);
+  let premiere=null;
+  (rows||[]).forEach(function(r){
+    const dt=r.details; if(!dt || Array.isArray(dt) || dt.dm!==dev.id) return;
+    const q=new Date(r.created_at); if(!isNaN(q.getTime()) && (!premiere || q<premiere)) premiere=q;
+  });
+  return premiere;
+}
+/* Le trimestre réglé par le professeur prime ; sinon celui de la date ; sans
+   date, le premier : c'est le devoir de départ de l'année. */
+function bilanTrimestreDevoir(dev, rows){
+  if(dev && [1,2,3].indexOf(dev.trimestre)>=0) return dev.trimestre;
+  const d=bilanDateDevoir(dev, rows);
+  return d ? bilanTrimestreDe(d) : 1;
+}
+/* dmAbs() lit la famille dans dmGenre, l'onglet du professeur : on le lui
+   prête le temps d'un appel plutôt que d'en écrire une seconde copie. */
 function dmAbsDe(genre, fait, sur20, dev){
   const avant=dmGenre; dmGenre=genre;
   try{ return dmAbs(fait, sur20, dev); } finally{ dmGenre=avant; }
 }
-function bilanAccueilDonnees(devoirs, eleveId, rows){
-  return BILAN_ACC_GENRES.map(function(g){
-    let total=0, nb=0;
-    const lignes=(devoirs||[])
-      .filter(function(d){ return d && (d.genre||'dm')===g && dmNbExos(d)>0; })
-      .map(function(d){ return { dev:d, n:dmNoteDevoir(d, eleveId, rows) }; })
-      .filter(function(x){ return (x.dev.actif && !dmEstArchive(x.dev)) || x.n.fait; })
-      .sort(function(a,b){ return (a.dev.num||0)-(b.dev.num||0); })
-      .map(function(x){
-        const sur20 = x.n.totMax>0 ? x.n.somme/x.n.totMax*20 : 0;
-        const abs=dmAbsDe(g, x.n.fait, sur20, x.dev);
-        if(!abs){ total+=sur20; nb++; }
-        return { dev:x.dev, fait:x.n.fait, sur20:sur20, abs:abs, zero:dmZeroPasFait(x.dev, g),
-                 ouvert:!!(x.dev.actif && !dmEstArchive(x.dev)),
-                 aff:dmNoteAff(g, x.n.somme, x.n.totMax) };
-      });
-    return { genre:g, lignes:lignes, moyenne: nb ? total/nb : null };
+function bilanNotesDonnees(devoirs, eleveId, rows, maintenant){
+  const quand=maintenant||new Date(), annee=bilanAnneeDe(quand), courant=bilanTrimestreDe(quand);
+  const lignes=(devoirs||[])
+    .filter(function(d){ return d && dmNbExos(d)>0; })
+    .filter(function(d){ const q=bilanDateDevoir(d, rows); return !q || bilanAnneeDe(q)===annee; })
+    .map(function(d){ return { dev:d, genre:d.genre||'dm', n:dmNoteDevoir(d, eleveId, rows) }; })
+    .filter(function(x){ return (x.dev.actif && !dmEstArchive(x.dev)) || x.n.fait; })
+    .sort(function(a,b){ return (a.dev.num||0)-(b.dev.num||0); })
+    .map(function(x){
+      const sur20=x.n.totMax>0 ? x.n.somme/x.n.totMax*20 : 0;
+      return { dev:x.dev, genre:x.genre, fac:dmFacultatif(x.dev, x.genre), trimestre:bilanTrimestreDevoir(x.dev, rows),
+               fait:x.n.fait, sur20:sur20, abs:dmAbsDe(x.genre, x.n.fait, sur20, x.dev),
+               ouvert:!!(x.dev.actif && !dmEstArchive(x.dev)), 
+               aff:(GENRE_DEVOIRS[x.genre].sur20 && x.n.totMax>0) ? { note:sur20, sur:20 } : { note:x.n.somme, sur:x.n.totMax } };
+    });
+  return BILAN_TRIMESTRES.map(function(T){
+    const familles=BILAN_FAMILLES.map(function(F){
+      const l=lignes.filter(function(x){ return x.trimestre===T.n && x.genre===F.genre && (F.fac===undefined || x.fac===F.fac); });
+      const comptees=l.filter(function(x){ return !x.abs; });
+      return { genre:F.genre, fac:F.fac, titre:F.titre, lignes:l,
+               moyenne: comptees.length ? comptees.reduce(function(a,x){ return a+x.sur20; },0)/comptees.length : null };
+    }).filter(function(F){ return F.lignes.length; });
+    return { n:T.n, titre:T.titre, dates:T.dates, courant:T.n===courant, avenir:T.n>courant, familles:familles };
   });
 }
-function bilanAccueilHTML(D){
-  const titres={ dm:'Devoirs à la maison', fiche:'Fiches de travail en classe' };
-  let marques=false, zeros=false;
-  const cols=D.map(function(F){
-    const G=GENRE_DEVOIRS[F.genre];
-    const moy='<p class="ba-moy">Moyenne : '+(F.moyenne==null?'—':fmtNote(F.moyenne)+' / 20')+'</p>';
-    const corps=F.lignes.length ? '<ul class="ba-list">'+F.lignes.map(function(L){
-      let note;
-      if(!L.fait && L.zero && !L.abs){
-        note='0 / '+L.aff.sur+(L.aff.sur!==20?' <small>(0 / 20)</small>':'')
-            +'<span class="ba-tag">'+(G.fem?'pas faite':'pas fait')+'</span>';
-      }
-      else if(!L.fait) note='<span class="ba-afaire">'+(G.fem?'Pas faite':'Pas fait')+'</span>';
-      else{
-        note=fmtNote(L.aff.note)+' / '+L.aff.sur;
-        if(L.aff.sur!==20) note+=' <small>('+fmtNote(L.sur20)+' / 20)</small>';
-      }
-      if(L.abs){ marques=true; note+='<span class="ba-tag">'+L.abs+'</span>'; }
-      else if(!L.fait) zeros=true;
-      const nom='<span class="ba-nom">'+G.badge+' n°'+esc(String(L.dev.num))
-               +(L.dev.titre?' <span class="ba-titre">· '+esc(L.dev.titre)+'</span>':'')+'</span>';
-      const inner=nom+'<span class="ba-note">'+note+'</span>';
-      return '<li>'+(L.ouvert
-        ? '<button type="button" class="ba-ligne" onclick="ouvrirDevoirDetail(\''+escJS(L.dev.id)+'\')">'+inner+'</button>'
-        : '<div class="ba-ligne">'+inner+'</div>')+'</li>';
-    }).join('')+'</ul>' : '<p class="ba-vide">'+G.vide+'</p>';
-    return '<div class="ba-fam"><h4>'+titres[F.genre]+'</h4>'+moy+corps+'</div>';
-  }).join('');
-  return '<h3>📊 Mon bilan</h3><div class="ba-cols">'+cols+'</div>'
-    +'<p class="ba-leg">Chaque note est ramenée sur 20 pour la moyenne.'
-    +(zeros?' Ce qui n’est pas fait compte 0.':'')
-    +(marques?' « abs » et « nn » (non noté) ne comptent pas dans la moyenne.':'')+'</p>';
+/* La note d'une ligne. Un travail non obligatoire pas fait ne s'écrit jamais 0 :
+   « nn » seul ; un devoir obligatoire pas fait s'écrit 0, comme il compte. */
+function bilanNoteHTML(L){
+  const fem=(L.genre!=='dm');
+  const mot=L.abs==='nn' ? '<span class="ba-tag" title="Non noté — ne compte pas dans la moyenne">nn</span>'
+          : L.abs ? '<span class="ba-tag" title="Ne compte pas dans la moyenne">'+L.abs+'</span>' : '';
+  if(L.abs && !(L.sur20>0)) return mot;
+  const note=fmtNote(L.aff.note)+' / '+L.aff.sur+(L.aff.sur!==20 ? ' <small>('+fmtNote(L.sur20)+' / 20)</small>' : '');
+  return note+(L.fait ? mot : '<span class="ba-tag">'+(fem?'pas faite':'pas fait')+'</span>');
 }
-async function chargerBilanAccueil(){
-  const hote=$('bilanAccueil'); if(!hote) return;
-  hote.hidden=true; hote.innerHTML='';
-  if(!currentEleve||!currentEleve.id) return;
-  const jeton=++bilanAccJeton, eleveId=currentEleve.id;
-  let devoirs, rows;
+function bilanNotesHTML(D){
+  const mots={}; let zero=false;
+  const corps=D.map(function(T){
+    const cols=T.familles.map(function(F){
+      const G=GENRE_DEVOIRS[F.genre];
+      return '<div class="ba-fam"><h4>'+F.titre+(G.facultatif?' (non obligatoires)':'')+'</h4>'
+        +'<p class="ba-moy">Moyenne : '+(F.moyenne==null?'—':fmtNote(F.moyenne)+' / 20')+'</p>'
+        +'<ul class="ba-list">'+F.lignes.map(function(L){
+          if(L.abs) mots[L.abs]=true; else if(!L.fait) zero=true;
+          const inner='<span class="ba-nom">'+G.badge+' n°'+esc(String(L.dev.num))
+            +(L.dev.titre?' <span class="ba-titre">· '+esc(L.dev.titre)+'</span>':'')+'</span>'
+            +'<span class="ba-note">'+bilanNoteHTML(L)+'</span>';
+          return '<li>'+(L.ouvert
+            ? '<button type="button" class="ba-ligne" onclick="ouvrirDevoirDetail(\''+escJS(L.dev.id)+'\')">'+inner+'</button>'
+            : '<div class="ba-ligne">'+inner+'</div>')+'</li>';
+        }).join('')+'</ul></div>';
+    }).join('');
+    return '<div class="bn-trim'+(T.courant?' courant':'')+'" data-trimestre="'+T.n+'"><h3>'+T.titre+' <span class="bn-dates">'+T.dates
+      +(T.courant?' · en cours':'')+'</span></h3>'
+      +(cols?'<div class="ba-cols">'+cols+'</div>':'<p class="ba-vide">'+(T.avenir?'À venir.':'Aucune note.')+'</p>')+'</div>';
+  }).join('');
+  return corps+'<p class="ba-leg">Chaque note est ramenée sur 20 pour la moyenne.'
+    +(zero?' Un devoir obligatoire pas fait compte 0.':'')
+    +(mots.nn?' <b>nn</b> : non noté, ne compte pas dans la moyenne.':'')
+    +(mots.abs?' <b>abs</b> : travail en classe pas fait, ne compte pas dans la moyenne.':'')+'</p>';
+}
+let bilanNotesJeton=0;
+async function ouvrirBilanNotes(){
+  if(!currentEleve){ accueil(); return; }
+  currentDM=null;
+  show('bilannotes');
+  const hote=$('bilanNotes'), jeton=++bilanNotesJeton, eleveId=currentEleve.id;
+  hote.innerHTML='<p class="muted">Chargement…</p>';
+  let D=null;
   try{
-    devoirs=famillesDevoirs(await loadConfig());
-    if(CONFIG_ERREUR) return;                      /* une configuration par défaut n'est pas la vraie liste */
-    const {data,error}=await lireToutes(()=>sb.from('resultats_2nde').select('*').eq('eleve_id',eleveId));
-    if(error) return;                              /* sans les résultats, chaque note dirait 0 : rien plutôt qu'un faux bilan */
-    rows=data||[];
-  }catch(e){ return; }
-  /* l'élève a pu changer d'écran, ou un autre se connecter, pendant la lecture */
-  if(jeton!==bilanAccJeton||!currentEleve||currentEleve.id!==eleveId) return;
-  const D=bilanAccueilDonnees(devoirs, eleveId, rows);
-  if(!D.some(function(F){ return F.lignes.length; })) return;
-  hote.innerHTML=bilanAccueilHTML(D);
-  hote.hidden=false;
+    const devoirs=famillesDevoirs(await loadConfig());
+    if(CONFIG_ERREUR) throw CONFIG_ERREUR;            /* une configuration par défaut n'est pas la vraie liste */
+    const {data,error}=await lireToutes(()=>sb.from(dmTableResultats()).select('*').eq('eleve_id',eleveId));
+    if(error) throw error;                           /* sans les résultats, chaque note dirait 0 */
+    D=bilanNotesDonnees(devoirs, eleveId, data||[]);
+  }catch(e){ D=null; }
+  /* un autre élève a pu se connecter pendant la lecture */
+  if(jeton!==bilanNotesJeton || !currentEleve || currentEleve.id!==eleveId) return;
+  hote.innerHTML=D ? bilanNotesHTML(D)
+    : '<div class="empty">Tes notes n’ont pas pu être lues. Vérifie ta connexion, puis <button class="btn-link" onclick="ouvrirBilanNotes()">réessaie</button>.</div>';
 }
 /* ======================= SIGNALER UN PROBLÈME =======================
    Trois pannes sont passées en production sans qu'un seul contrôle ne rougisse,
@@ -28668,6 +28724,7 @@ function renderDevoirEditor(){
   const sbt=$('dmSaveBtn'); if(sbt) sbt.textContent=fiche?'Enregistrer cette fiche':'Enregistrer ce devoir';
   $('dmNum').value=dev.num; $('dmActif').checked=!!dev.actif;
   $('dmTitre').value=dev.titre||''; $('dmCours').value=dev.cours||'';
+  $('dmReglBilan').innerHTML=dmReglBilanHTML(dev);
   const byId={}, byNbQ={}, bySmax={}, byBonus={};
   (dev.exercices||[]).forEach(e=>{ byId[e.id]=e.modes||[]; byNbQ[e.id]=e.nbQ; bySmax[e.id]=e.smax; byBonus[e.id]=dmEstBonus(e); });
   $('dmExos').innerHTML=TEST_ORDER.length?dmArbre(id=>{
@@ -28721,6 +28778,7 @@ function readEditorIntoDevoir(){
   dev.actif=$('dmActif').checked;
   dev.titre=val('dmTitre').trim()||GENRE_DEVOIRS[dmGenre].defTitre;
   dev.cours=$('dmCours').value;
+  dmReglBilanLire(dev);
   const nbqs={}, smaxs={}, bonus={};
   document.querySelectorAll('#dmExos select[data-nbq]').forEach(s=>{ const n=parseInt(s.value,10); if(Number.isFinite(n)&&n>=1&&n<=DM_NBQ_MAX) nbqs[s.dataset.nbq]=n; });
   document.querySelectorAll('#dmExos select[data-smax]').forEach(s=>{ const n=parseInt(s.value,10); if(n>=6&&n<=10) smaxs[s.dataset.smax]=n; });   /* 5 = le défaut, ne s'écrit pas */
@@ -29052,20 +29110,53 @@ function dmMoyennes(devoirs, eleves, rows){
    de ces numéros-là, et cette note SORT de la moyenne, comme « abs ». Il faut
    alors le devoir (son numéro) et la note SUR 20 — jamais les points bruts.
    dmAbs rend le MOT à écrire, ou '' : « abs », « nn », ou rien. */
+/* « PAS OBLIGATOIRE » (demande de Turquet, décembre 2026) : la case « Devoir
+   obligatoire » de l'éditeur, écrite (« obligatoire:true/false ») seulement
+   quand elle change le défaut. Le défaut : un devoir maison est obligatoire,
+   sauf les numéros « nn » de la Seconde ; une famille « facultatif:true » (les
+   fiches de travail de la Terminale) ne l'est jamais. */
+function dmFacultatif(dev, genre){
+  const nom=genre||(dev&&dev.genre)||'dm', g=GENRE_DEVOIRS[nom];
+  if(!dev || !g) return false;
+  if(g.facultatif) return true;
+  if(nom!=='dm') return false;
+  if(typeof dev.obligatoire==='boolean') return !dev.obligatoire;
+  return !!(g.nn && g.nn.nums.indexOf(Number(dev.num))>=0);
+}
+/* Les deux réglages du bilan de l'élève dans l'éditeur d'un devoir, et leur
+   lecture. Le défaut ne s'écrit jamais dans le JSON. */
+function dmReglBilanHTML(dev){
+  if(GENRE_DEVOIRS[dmGenre].eval) return '';
+  const auto=BILAN_TRIMESTRES[bilanTrimestreDevoir(Object.assign({},dev,{trimestre:0}),[])-1].titre;
+  return '<div class="dm-reglbilan" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px">'
+    +(dmGenre==='dm' ? '<label class="dm-switch"><input type="checkbox" id="dmOblig"'+(dmFacultatif(dev,'dm')?'':' checked')+'><span class="track"></span><span class="sw-lbl">Devoir obligatoire</span></label>' : '')
+    +'<label class="dm-mode">Trimestre du bilan <select id="dmTrim"><option value="">automatique ('+auto+')</option>'
+    +BILAN_TRIMESTRES.map(function(T){ return '<option value="'+T.n+'"'+(dev.trimestre===T.n?' selected':'')+'>'+T.titre+'</option>'; }).join('')
+    +'</select></label></div>'
+    +'<p class="note" style="margin:2px 0 0">'+(dmGenre==='dm'?'Pas obligatoire : '+(GENRE_DEVOIRS.dm.nn?'une note sous '+GENRE_DEVOIRS.dm.nn.seuil+' / 20, ou un devoir pas fait,':'un devoir pas fait')+' s’écrit « nn » (non noté) au lieu de 0, et ne compte pas dans la moyenne. ':'')
+    +'Le trimestre automatique est celui de la création.</p>';
+}
+function dmReglBilanLire(dev){
+  const o=$('dmOblig'), t=$('dmTrim');
+  if(o && dmGenre==='dm'){ delete dev.obligatoire; if(o.checked===dmFacultatif(dev,'dm')) dev.obligatoire=o.checked; }
+  if(t){ const n=parseInt(t.value,10); if([1,2,3].indexOf(n)>=0) dev.trimestre=n; else delete dev.trimestre; }
+}
 function dmAbs(fait, note, dev){
   const g=(typeof GENRE_DEVOIRS!=='undefined' && typeof dmGenre!=='undefined') ? GENRE_DEVOIRS[dmGenre] : null;
   if(!g) return '';
   if(g.abs && (!fait || !(note>0))) return 'abs';
-  if(g.nn && dev && g.nn.nums.indexOf(Number(dev.num))>=0 && (!fait || !(note>=g.nn.seuil))) return 'nn';
+  if(dmFacultatif(dev, dmGenre) && (!fait || !(note>0) || (g.nn && note<g.nn.seuil))) return 'nn';
   return '';
 }
 /* La phrase qui dit au professeur quels devoirs s'écrivent « nn ». */
-function dmNnPhrase(){
+function dmNnPhrase(colonnes){
   const g=(typeof GENRE_DEVOIRS!=='undefined' && typeof dmGenre!=='undefined') ? GENRE_DEVOIRS[dmGenre] : null;
-  if(!g || !g.nn) return '';
-  const n=g.nn.nums.slice();
-  const liste=n.length>1 ? n.slice(0,-1).join(', ')+' et '+n[n.length-1] : String(n[0]);
-  return 'Pour les devoirs n°'+liste+', une note sous '+g.nn.seuil+' / 20 (0 compris, ou devoir pas fait) s’écrit <b>nn</b> (non noté) et ne compte pas dans la moyenne. ';
+  if(!g || g.facultatif) return '';
+  const n=(colonnes||[]).filter(function(d){ return dmFacultatif(d, dmGenre); }).map(function(d){ return d.num; });
+  if(!n.length) return '';
+  const liste=n.length>1 ? 'les devoirs non obligatoires (n°'+n.slice(0,-1).join(', ')+' et '+n[n.length-1]+')' : 'le devoir non obligatoire (n°'+n[0]+')';
+  return 'Pour '+liste+', '+(g.nn ? 'une note sous '+g.nn.seuil+' / 20 (0 compris, ou devoir pas fait)' : 'une note nulle, ou un devoir pas fait,')
+    +' s’écrit <b>nn</b> (non noté) et ne compte pas dans la moyenne. ';
 }
 
 function dmMoyFamille(){
@@ -29112,10 +29203,10 @@ function dmMoyennesHTML(b){
     +'<div class="topbar" style="margin-bottom:4px"><h3 style="margin:0">Moyennes de la classe</h3>'
     +'<button class="btn btn-ghost btn-sm" onclick="dmMoyennesCSV()">⤓ Télécharger en CSV</button></div>'
     +'<p class="note" style="margin:0 0 10px">Chaque note est ramenée <b>sur 20</b>, et un'+F.accord+' '+F.singulier
-    +(dmAbs(false,0)
-      ? ' pas encore fait'+F.accord+', ou noté'+F.accord+' 0, s’écrit <b>abs</b> et ne compte pas dans la moyenne — la colonne « faits » dit combien ont été rendus. '
+    +(dmAbs(false,0,{num:0})
+      ? ' pas encore fait'+F.accord+', ou noté'+F.accord+' 0, s’écrit <b>'+dmAbs(false,0,{num:0})+'</b> et ne compte pas dans la moyenne — la colonne « faits » dit combien ont été rendus. '
       : ' pas encore fait'+F.accord+' compte <b>0</b> — la colonne « faits » dit combien ont été rendus. ')
-    +dmNnPhrase()
+    +dmNnPhrase(b.colonnes)
     +'Un'+F.accord+' '+F.singulier+' entre dans le tableau dès qu’il est affiché aux élèves, '
     +'ou dès qu’un élève y a une note.</p>'
     +'<div class="dm-moywrap"><table class="tbl"><thead><tr><th>Élève</th>'+th

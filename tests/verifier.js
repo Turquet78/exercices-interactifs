@@ -3617,7 +3617,9 @@ function branchements(w){
      exercices par exercicesDevoir(), la Terminale ajoute la note POSÉE par le
      professeur — et renderDmMoyennes(), qui nomme les tables du niveau. Les
      nommer est ce qui empêche la liste de se vider en silence. */
-  const MOTEUR_MOYENNES = ['dmMeilleur','dmMoyennes','dmAbs','dmNnPhrase','dmMoyFamille','dmMoyennesHTML',
+  const MOTEUR_MOYENNES = ['bilanTrimestreDe','bilanAnneeDe','bilanDateDevoir','bilanTrimestreDevoir','dmAbsDe','bilanNotesDonnees',
+                           'bilanNoteHTML','bilanNotesHTML','ouvrirBilanNotes','dmFacultatif','dmReglBilanHTML','dmReglBilanLire',
+                           'dmMeilleur','dmMoyennes','dmAbs','dmNnPhrase','dmMoyFamille','dmMoyennesHTML',
                            'csvTelecharger','dmMoyennesCSV','dmEnColonnes'];
   if(src.indexOf('function dmMoyennes(') >= 0){
     const absentes = MOTEUR_MOYENNES.filter(n => corpsDe(src, n) === null);
@@ -32368,7 +32370,8 @@ function moyennesDevoirs(w, apres){
      la mesure. Dans un devoir : 12|0|0, moyenne 4, moyennes de classe
      16|10|10, générale 12. Dans une fiche : 12|abs|abs, moyenne 12, moyennes
      de classe 16|20|20, générale 16 — au tableau comme au fichier. La
-     Terminale n'a aucune famille « abs ».
+     Terminale n'a aucune famille « abs » : ses fiches, pas obligatoires,
+     s'écrivent « nn » (décembre 2026).
      « nn » — NON NOTÉ — aux devoirs à la maison n°1, 2, 3 et 5 de la Seconde
      (demande de Turquet, novembre 2026) : une note sous 10 / 20, 0 compris,
      pas fait compris, s'écrit « nn » et sort de la moyenne. Les trois
@@ -32421,73 +32424,80 @@ function moyennesDevoirs(w, apres){
     const nn = '12|nn|nn ; csv 12|nn|nn ; moy 12/12 ; classe 16|20|20 ; générale 16';
     /* seuil : 9,99 → nn ; 10 → note ; 0 → nn ; pas fait → nn ; 15 → note ;
        n°4, n°6, sans devoir → note */
-    const attendu = { dm: CIBLE === 'secondes.html' ? nn : zero, fiche: CIBLE === 'terminale.html' ? zero : absent, snt: absent };
+    const attendu = { dm: CIBLE === 'secondes.html' ? nn : zero, fiche: CIBLE === 'terminale.html' ? nn : absent, snt: absent };
     if(CIBLE === 'secondes.html') attendu.seuil = 'nn-nnnn----';
     const ecarts = Object.keys(o).filter(g => o[g] !== attendu[g]).map(g => g + ' → ' + o[g] + ' (attendu ' + attendu[g] + ')');
     if(attendu.seuil && !('seuil' in o)) ecarts.push('seuil non mesuré : GENRE_DEVOIRS.dm.nn manque');
-    verifier('une note nulle s’écrit « abs » dans les fiches (Seconde, Première), 0 dans un devoir — « nn » sous 10 / 20 aux devoirs n°1, 2, 3, 5 de la Seconde — et ni « abs » ni « nn » ne comptent dans les moyennes',
+    verifier('une note nulle s’écrit « abs » dans les fiches (Seconde, Première), « nn » dans celles de la Terminale, 0 dans un devoir — « nn » sous 10 / 20 aux devoirs n°1, 2, 3, 5 de la Seconde — et ni « abs » ni « nn » ne comptent dans les moyennes',
       abs.ok && Object.keys(o).length >= 2 && !ecarts.length,
       souci || (Object.keys(o).length < 2 ? 'aucune famille mesurée : le contrôle ne mesure rien' : ecarts.join(' ; ')));
   }
-  /* LE BILAN DE L'ACCUEIL DE L'ÉLÈVE (Seconde, demande de Turquet, novembre
-     2026) : toutes ses notes de devoirs et de fiches, et la moyenne de chaque
-     famille. Il ne calcule RIEN de neuf — et c'est ce qu'on mesure : sur les
-     mêmes notes, sa moyenne doit être celle que le carnet du professeur
-     (dmMoyennes) donne au même élève, « abs » et « nn » compris ; un devoir
-     archivé où l'élève n'a rien n'y paraît pas, un devoir archivé noté oui ;
-     et dmGenre, l'onglet du professeur, prêté le temps de dmAbs, est rendu. */
+  /* « MON BILAN DE NOTES » (demande de Turquet, décembre 2026, les trois
+     niveaux) : les notes de l'élève par trimestre. On mesure :
+     · les bornes des trimestres, jour par jour (10 et 11 novembre, 15 et 16 mars) ;
+     · le rangement par la date de création que porte l'identifiant, le réglage
+       du professeur qui prime, l'année scolaire passée écartée ;
+     · le devoir pas obligatoire pas fait : « nn », jamais 0, et hors de la
+       moyenne ; l'obligatoire pas fait : 0, compté ;
+     · la moyenne de chaque famille, celle du carnet (dmMoyennes) ;
+     · les familles : ni évaluation, ni devoir archivé sans note ;
+     · les deux réglages survivent à ensureDevoir(). */
   const bilan = evaluer(w, `(function(){
-    if(typeof bilanAccueilDonnees!=='function') return null;
     const garde=dmGenre, vraiNote=dmNoteDevoir, out={};
     try{
-      const notes={ x1:[6,true], x2:[0,true], x3:[0,false], x4:[8,true], x5:[0,false] };
+      const J=function(a,m,j,h){ return new Date(a,m-1,j,h||12); };
+      out.bornes=[J(2026,8,1,0),J(2026,11,10,23),J(2026,11,11,0),J(2026,12,31),J(2027,1,1),J(2027,3,15,23),J(2027,3,16,0),J(2027,6,30,23)].map(bilanTrimestreDe).join('');
+      const id=function(p,d){ return p+'_'+d.getTime().toString(36)+'abc'; };
+      const ex=[{id:Object.keys(TESTS)[0],modes:['train']}], notes={};
+      const D=function(p,g,num,date,somme,fait,plus){
+        const d=Object.assign({id:id(p,date),num:num,genre:g,titre:'T'+num,actif:true,exercices:ex},plus||{});
+        notes[d.id]=[somme,fait]; return d; };
+      const t1=J(2026,9,20), t2=J(2026,12,1), h=60000;
+      const devs=[
+        D('dm','dm',11,new Date(+t1+h),8,true), D('dm','dm',12,new Date(+t1+2*h),0,false),
+        D('dm','dm',13,new Date(+t1+3*h),0,false,{obligatoire:false}), D('dm','dm',14,new Date(+t1+4*h),6,true,{obligatoire:false}),
+        D('fc','fiche',1,new Date(+t1+5*h),0,false), D('fc','fiche',2,new Date(+t1+6*h),7,true),
+        D('dm','dm',15,new Date(+t2+h),5,true), D('dm','dm',16,new Date(+t1+7*h),9,true,{trimestre:3}),
+        D('dm','dm',17,J(2026,5,1),10,true),
+        D('dm','dm',18,new Date(+t1+8*h),0,false,{actif:false,archive:true}),
+        D('ev','eval',1,new Date(+t1+9*h),10,true), D('snt','snt',1,new Date(+t2+2*h),4,true) ]
+        .filter(function(d){ return GENRE_DEVOIRS[d.genre]; });
       dmNoteDevoir=function(d){ const n=notes[d.id];
         return { somme:n[0], totMax:10, nbFait:n[1]?1:0, nbExos:1, fait:n[1], exd:[] }; };
-      const ex=[{id:Object.keys(TESTS)[0],modes:['train']}];
-      const devs=[{id:'x1',num:1,actif:true},{id:'x2',num:2,actif:true},{id:'x3',num:4,actif:true},
-                  {id:'x4',num:7,actif:false,archive:true},{id:'x5',num:8,actif:false,archive:true}]
-        .map(function(d){ return Object.assign({titre:'T',exercices:ex},d); });
-      /* le carnet garde un devoir retiré où quelqu'un a une note : x4 y entre
-         donc, et x5 (personne) non — le prof le voit « actif » faute de lignes */
-      const carnet=devs.slice(0,4).map(function(d){ return Object.assign({},d,{actif:true}); });
-      dmGenre='snt';
-      ['dm','fiche'].forEach(function(g){
-        const tag=devs.map(function(d){ return Object.assign({genre:g},d); });
-        const F=bilanAccueilDonnees(tag,'e',[]).filter(function(f){ return f.genre===g; })[0];
-        const avant=dmGenre; dmGenre=g;
-        const prof=dmMoyennes(carnet,[{id:'e',prenom:'E'}],[]).lignes[0].moyenne;
-        dmGenre=avant;
-        out[g]={ bilan:F.moyenne, prof:prof, nums:F.lignes.map(function(l){ return l.dev.num+(l.abs||''); }).join(',') };
-      });
-      out.genreRendu=(dmGenre==='snt');
-      const div=document.createElement('div'); div.innerHTML=bilanAccueilHTML(bilanAccueilDonnees(devs,'e',[]));
-      out.texte=div.textContent;
-      /* « zero » : aux devoirs n°4 et 6 de la Seconde, le PAS FAIT s'écrit 0 */
-      out.zero=[[4,'dm'],[6,'dm'],[5,'dm'],[1,'dm'],[4,'fiche']].map(function(t){
-        return dmZeroPasFait({num:t[0]},t[1])?'0':'-'; }).join('');
+      dmGenre='fiche';
+      const B=bilanNotesDonnees(devs,'e',[],J(2026,12,24));
+      out.genreRendu=(dmGenre==='fiche');
+      out.familles=B.map(function(T){ return T.n+(T.courant?'*':'')+'['+T.familles.map(function(F){
+        return F.genre+(F.fac?'-':'')+':'+F.lignes.map(function(l){ return l.dev.num+(l.abs||''); }).join(',')+'='+(F.moyenne==null?'—':fmtNote(F.moyenne)); }).join(' ')+']'; }).join(' ');
+      /* la même moyenne que le carnet du professeur, sur les mêmes devoirs */
+      out.carnet=[]; B.forEach(function(T){ T.familles.forEach(function(F){
+        dmGenre=F.genre; const p=dmMoyennes(F.lignes.map(function(l){ return l.dev; }),[{id:'e',prenom:'E'}],[]).lignes[0].moyenne;
+        if(p!==F.moyenne && !(p!=null&&F.moyenne!=null&&Math.abs(p-F.moyenne)<1e-9)) out.carnet.push(T.n+F.genre+' '+p+' ≠ '+F.moyenne); }); });
+      const div=document.createElement('div'); div.innerHTML=bilanNotesHTML(B); out.texte=div.textContent;
+      out.lignes=[].slice.call(div.querySelectorAll('.ba-ligne')).map(function(l){ return l.textContent.replace(/\\s+/g,' '); });
+      const e=ensureDevoir({id:'dm_1',num:1,obligatoire:false,trimestre:2},0), e0=ensureDevoir({id:'dm_1',num:1},0);
+      out.garde=[e.obligatoire,e.trimestre,'obligatoire' in e0,'trimestre' in e0].join();
     } finally { dmGenre=garde; dmNoteDevoir=vraiNote; }
     return out;
   })()`);
-  if(bilan.ok && bilan.valeur === null){
-    ignorer('le bilan de l’accueil de l’élève donne la moyenne du carnet du professeur', 'ce niveau n’a pas de bilan à l’accueil');
-  } else {
-    const o = bilan.ok ? bilan.valeur : {};
-    const eg = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-9;
-    const ecarts = [];
+  {
+    const o = bilan.ok ? bilan.valeur : {}, ecarts = [];
     if(!bilan.ok) ecarts.push('erreur JavaScript : ' + bilan.erreur);
     else {
-      /* devoirs : 12 | nn | 0 | 16 → 28/3 ; fiches : 12 | abs | abs | 16 → 14 */
-      const attendu = { dm: [28/3, '1,2nn,4,7'], fiche: [14, '1,2abs,4abs,7'] };
-      ['dm','fiche'].forEach(g => { const f = o[g] || {};
-        if(!eg(f.bilan, f.prof) || !eg(f.bilan, attendu[g][0])) ecarts.push(g + ' : bilan ' + f.bilan + ', carnet ' + f.prof + ', attendu ' + attendu[g][0]);
-        if(f.nums !== attendu[g][1]) ecarts.push(g + ' : lignes ' + f.nums + ' (attendu ' + attendu[g][1] + ')'); });
+      const egal = (nom, vu, voulu) => { if(vu !== voulu) ecarts.push(nom + ' : ' + vu + ' (attendu ' + voulu + ')'); };
+      egal('trimestres', o.bornes, '11222233');
+      const seconde = CIBLE === 'secondes.html', term = CIBLE === 'terminale.html';
+      egal('familles', o.familles, '1[dm:11,12=8 dm-:13nn,14=12 fiche:1' + (term ? 'nn' : 'abs') + ',2=14] '
+        + '2*[dm:15=10' + (seconde ? ' snt:1=8' : '') + '] 3[dm:16=18]');
       if(!o.genreRendu) ecarts.push('dmGenre n’est pas rendu après le bilan');
-      /* le n°4 (x3), pas fait, s'écrit « 0 / 10 » dans le bilan de l'élève */
-      if(o.zero !== '00---') ecarts.push('devoirs « zero » : ' + o.zero + ' (attendu 00---)');
-      if(!/n°4[^n]*0 \/ 10/.test(o.texte || '')) ecarts.push('le n°4 pas fait ne s’écrit pas 0 : ' + o.texte);
-      if(/[{}]/.test(o.texte || '') || !/Moyenne/.test(o.texte || '')) ecarts.push('texte affiché : ' + o.texte);
+      if(o.carnet.length) ecarts.push('moyenne différente du carnet : ' + o.carnet.join(' ; '));
+      const ligne = n => (o.lignes || []).find(l => l.indexOf('Devoir n°' + n + ' ') === 0) || '';
+      if(!/^Devoir n°12 · T12\s*0 \/ 10.*pas fait/.test(ligne(12))) ecarts.push('obligatoire pas fait : « ' + ligne(12) + ' »');
+      if(!/^Devoir n°13 · T13\s*nn$/.test(ligne(13))) ecarts.push('non obligatoire pas fait : « ' + ligne(13) + ' »');
+      egal('réglages après ensureDevoir', o.garde, 'false,2,false,false');
+      if(/undefined|NaN|[{}]/.test(o.texte || '')) ecarts.push('texte affiché : ' + o.texte);
     }
-    verifier('le bilan de l’accueil de l’élève donne la moyenne du carnet du professeur (« abs », « nn » et archives compris) — et un devoir n°4 ou 6 pas fait s’y écrit 0',
+    verifier('« Mon bilan de notes » range les devoirs par trimestre, sépare les obligatoires, écrit « nn » (jamais 0) pour un travail non obligatoire pas fait, et donne les moyennes du carnet',
       !ecarts.length, ecarts.join(' ; '));
   }
   const src = lire(CIBLE);

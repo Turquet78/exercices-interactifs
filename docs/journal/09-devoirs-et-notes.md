@@ -1882,6 +1882,36 @@ s'écrit « 0 / 10 »). Exécuté dans Chromium (double de Supabase, deux élèv
 au n°4, Anna 14 / 20 et Bob 0 / 20, moyenne du devoir 7 / 20 ; au n°7, Bob
 « — / 10 » et moyenne 5 / 10, inchangés.
 
+**« Mon bilan de notes » : un bouton 📊 de l'accueil, les notes par trimestre
+— les trois niveaux (demande de Turquet, décembre 2026).** « Un bouton dans la
+page d'accueil du niveau qui propose le bilan des notes […] les 3 trimestres
+[…] que les devoirs maison, les fiches de travail et la SNT. On séparera les
+devoirs maison obligatoires des autres. Quand ce n'est pas obligatoire ne pas
+mettre 0 mais non noté avec nn. » Trimestres : août → 10 novembre, 11 novembre
+→ 15 mars, 16 mars → 30 juin (juillet se range avec le 3e). La page
+`scr-bilannotes` (`ouvrirBilanNotes`) remplace l'encadré que la Seconde avait
+au bas de l'accueil ; la règle « aucun calcul neuf » décrite plus haut reste.
+
+*Obligatoire ou pas* : rien ne le disait. L'éditeur d'un devoir a une case
+« Devoir obligatoire » ; `dmFacultatif()` la lit. Défaut : obligatoire, sauf
+les n°1, 2, 3 et 5 de la Seconde (la liste « nn » existante) ; les fiches de
+travail de la Terminale ne le sont jamais (`facultatif:true`). Seul l'écart au
+défaut s'écrit (`obligatoire:true/false`). `dmAbs()` rend « nn » pour un
+travail non obligatoire pas fait ou nul — le MÊME mot dans le carnet du
+professeur, sinon l'élève et lui liraient deux moyennes : en Terminale, une
+fiche pas faite ne compte donc plus 0 dans le carnet des fiches.
+
+*Le trimestre* : un devoir ne porte pas de date, mais son identifiant porte
+celle de sa CRÉATION (`newDevoirId`). « dm_1 » n'en a pas : première note de
+l'élève, sinon 1er trimestre. Un devoir préparé en avance se corrige dans
+l'éditeur (« Trimestre du bilan », `trimestre:1|2|3`). Une année scolaire
+passée ne s'affiche plus.
+
+Contrôles : banc principal (« Mon bilan de notes » range… : bornes, familles,
+moyennes égales à `dmMoyennes`, réglages gardés par `ensureDevoir`), textes
+identiques dans les trois fichiers (`MOTEUR_MOYENNES`), banc navigateur
+« 6 quinquies quater » (l'éditeur du professeur, puis le bouton de l'élève).
+
 **Les ÉVALUATIONS sont la troisième famille de la Première — à l'aveugle,
 une tentative, la copie corrigée publiée par le professeur (v382, demande de
 Turquet, novembre 2026).** « En première je veux pouvoir créer des

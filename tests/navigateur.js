@@ -3177,6 +3177,63 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ===== 6 quinquies quater. « Mon bilan de notes » (Turquet, décembre 2026) =====
+       Le vrai chemin, aux trois niveaux : le professeur décoche « Devoir
+       obligatoire » et règle un trimestre dans l'éditeur, enregistre ; l'élève
+       clique la carte 📊 de l'accueil et lit ses notes par trimestre — « nn »,
+       jamais 0, pour le devoir pas obligatoire. */
+    titre('6 quinquies quater. MON BILAN DE NOTES, DE L\'ÉDITEUR DU PROFESSEUR À LA PAGE DE L\'ÉLÈVE');
+    {
+      const TC = { 'secondes.html': 'parametres_2nde', 'premiere-specifique.html': 'parametres_1ere' }[CIBLE] || 'parametres';
+      s = await ouvrir(chromium, ml, {});
+      const espace = await connecter(s.page);
+      const TP = await s.page.evaluate(a => {
+        const id = (p, k) => p + '_' + (Date.now() - k * 1000).toString(36) + 'abc';
+        const ex = [{ id: TEST_ORDER[0], modes: ['train'] }];
+        const v = { devoirs: [ { id: id('dm', 3), num: 21, actif: true, titre: 'Fait', exercices: ex },
+                               { id: id('dm', 2), num: 22, actif: true, titre: 'Oublié', exercices: ex },
+                               { id: id('dm', 1), num: 23, actif: true, titre: 'En plus', exercices: ex } ],
+                    fiches: [ { id: id('fc', 4), num: 1, actif: true, titre: 'Fiche', exercices: ex } ],
+                    snt: [ { id: id('snt', 5), num: 1, actif: true, titre: 'Réseaux', exercices: ex } ] };
+        const L = window.__faux.lignes(a.c);
+        if(L[0]) L[0].valeurs = Object.assign({}, L[0].valeurs, v); else L.push({ id: 1, valeurs: v });
+        window.__faux.lignes(a.t).push({ id: 990001, eleve_id: currentEleve.id, created_at: new Date().toISOString(), score: 8, total: 10, percent: 80,
+          details: { test: ex[0].id, mode: 'train', dm: v.devoirs[0].id, note: 8, answers: [] } });
+        return { eleve: currentEleve, hors: v.devoirs[2].id, prevu: bilanTrimestreDe(new Date()) };
+      }, { t: P.tableResultats || 'resultats_1ere', c: TC });
+      /* le professeur : le n°23 n'est pas obligatoire, et passe au 3e trimestre */
+      await s.page.evaluate(p => sb.auth.signInWithPassword({ email: p.c, password: p.m }), { c: (fs.readFileSync(path.join(RACINE, CIBLE), 'utf8').match(/const COURRIEL_PROF\s*=\s*"([^"]+)"/) || [])[1], m: MDP_PROF });
+      await s.page.evaluate(() => { show('teacher'); teacherTab(document.getElementById('pane-devoirs') ? 'devoirs' : 'devoir'); }); await s.page.waitForTimeout(700);
+      await s.page.click('.dm-tabs .dm-tab:has-text("n°23")', { timeout: 5000 }); await s.page.waitForTimeout(500);
+      const coche = await s.page.evaluate(() => document.getElementById('dmOblig').checked);
+      await s.page.click('label:has(> #dmOblig)'); await s.page.selectOption('#dmTrim', '3');
+      await s.page.click('#dmEditor .btn-primary >> nth=0'); await s.page.waitForTimeout(700);
+      const range = await s.page.evaluate(i => { const d = window.__faux.lignes(i)[0].valeurs.devoirs;
+        return d.map(x => x.num + ':' + x.obligatoire + ':' + x.trimestre).join(' '); }, TC);
+      verifier('l\'éditeur range « pas obligatoire » et le trimestre sur le seul devoir réglé (le défaut ne s\'écrit pas)',
+        coche === true && range === '21:undefined:undefined 22:undefined:undefined 23:false:3', coche + ' · ' + range);
+      /* l'élève, par le bouton de l'accueil */
+      for(const vp of [{ width: 1280, height: 900 }, { width: 390, height: 780 }]){
+        await s.page.setViewportSize(vp);
+        await s.page.evaluate(e => { currentEleve = e; show('space'); }, TP.eleve);
+        await s.page.click('#scr-space .choice.bilannotes'); await s.page.waitForTimeout(700);
+        const B = await s.page.evaluate(() => ({ ecran: (document.querySelector('section.screen.on') || {}).id,
+          pastille: !document.getElementById('userPill').hidden,
+          deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          t: [...document.querySelectorAll('#bilanNotes .bn-trim')].map(t => ({ n: t.dataset.trimestre, courant: t.classList.contains('courant'),
+            f: [...t.querySelectorAll('.ba-fam')].map(f => f.querySelector('h4').textContent + ' | ' + f.querySelector('.ba-moy').textContent + ' | '
+              + [...f.querySelectorAll('.ba-ligne')].map(l => l.textContent.replace(/\s+/g, ' ')).join(' ¦ ')) })) }));
+        const cour = B.t.find(t => t.courant) || { f: [] }, trois = B.t.find(t => t.n === '3') || { f: [] };
+        const ok = B.ecran === 'scr-bilannotes' && B.pastille && B.deborde <= 1 && B.t.length === 3 && +cour.n === TP.prevu
+          && /^Devoirs maison obligatoires \| Moyenne : 8 \/ 20 \| Devoir n°21 · Fait8 \/ 10 \(16 \/ 20\) ¦ Devoir n°22 · Oublié0 \/ 10.*pas fait$/.test(cour.f[0] || '')
+          && cour.f.some(f => /^Fiches de travail/.test(f)) && cour.f.some(f => /^SNT/.test(f)) === (CIBLE === 'secondes.html')
+          && trois.f.some(f => /^Devoirs maison non obligatoires \| Moyenne : — \| Devoir n°23 · En plusnn$/.test(f));
+        verifier('le bouton 📊 de l\'accueil ouvre les notes par trimestre, « nn » et jamais 0 pour le devoir pas obligatoire (' + vp.width + ' px)',
+          espace === 'scr-space' && ok, JSON.stringify(B));
+      }
+      await s.nav.close(); s = null;
+    }
+
     /* ===== 6 sexies. le devoir à la maison arrive-t-il jusqu'à l'élève ? ===== */
     titre('6 sexies. LE DEVOIR À LA MAISON, DU PROFESSEUR À L\'ÉLÈVE');
     if(!P.devoirsEleve){
