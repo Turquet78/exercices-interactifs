@@ -64763,12 +64763,12 @@ function kbLimites(id){
    clavier A), elle ne retire rien. On exige toujours l'exercice COURANT. */
 function kbLettres(id){
   if(!id) return false;
-  try{ return id === currentTestId && !!document.querySelector('.screen.on math-field'); }catch(e){ return false; }
+  try{ return id === currentTestId && !!document.querySelector('.screen.on math-field, .screen.on input[data-pave]'); }catch(e){ return false; }
 }
 function applyKbLayout(){
   const vk = window.mathVirtualKeyboard; if(!vk) return;
   let id = null; try { id = currentTestId; } catch(e) {}   /* variable globale du script principal */
-  const vars = kbVarsFor(id);
+  const vars = kbVarsFor(id).concat((window.kbTouchesCases && window.kbTouchesCases()) || []);   /* + celles que les cases en texte nomment (#clavier-unique) */
   const court = kbTablette(), limites = kbLimites(id), lettres = kbLettres(id);
   const key = JSON.stringify([court, limites, lettres, vars.map(v => v.insert || v.latex || v.label)]);
   if(key === __kbVarsKey) return;   /* déjà appliqué pour ce contexte */
@@ -67461,6 +67461,94 @@ function choisirReprise(mode){
     if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
   }
   window.photoTelephoneFermer=fermer;
+})();
+</script>
+<script id="clavier-unique">
+/* UN SEUL CLAVIER SUR TABLETTE (demande de Turquet, décembre 2026 : « je
+   souhaite avoir ce clavier pour tous les exercices de Terminale »). Au doigt,
+   une case en texte ouvrait le petit pavé, une case MathLive le clavier
+   mathématique : deux claviers sur le même écran. Ici, toute case que le pavé
+   servait (data-pave) ouvre le clavier mathématique — ses touches s'y écrivent
+   déjà (clavierVersCase). Rien à déclarer. Le pavé reste pour le code de
+   connexion, et en secours tant que MathLive n'est pas chargé ; son moteur, le
+   même dans les trois niveaux, n'est pas touché : paveMontrer est enveloppée.
+   Une touche que la case nomme et que le clavier n'a pas (« ∅ », « . ») vient
+   s'y ajouter (kbTouchesCases). Les bancs du pavé coupent ce script par
+   window.clavierUniqueActif=false. */
+(function(){
+  var pave0=window.paveMontrer, s1KB0=window.s1KB, ouvert=false, minuterie=null;
+  function clavier(){
+    if(window.clavierUniqueActif===false || window.__kbFloating || window.__paveManuel || !paveActif()) return null;
+    var vk=window.mathVirtualKeyboard;
+    return vk && window.mlDexp && window.mlDexp.upgrade ? vk : null;
+  }
+  function servie(el){ return !!(el && el.hasAttribute && el.hasAttribute('data-pave') && caseTexteServie(el) && !el.closest('#scr-login')); }
+  function champ(el){ return !!(el && el.tagName==='MATH-FIELD'); }
+  /* la case reste au-dessus du clavier */
+  function montrer(el){
+    var vk=window.mathVirtualKeyboard;
+    if(!el.isConnected || document.activeElement!==el || !vk.visible) return;
+    var h=(vk.boundingRect && vk.boundingRect.height) || 0, r=el.getBoundingClientRect(), bas=window.innerHeight-h-14;
+    if(r.bottom>bas) window.scrollBy(0, Math.ceil(r.bottom-bas));
+    else if(r.top<56) window.scrollBy(0, Math.floor(r.top-56));   /* les commandes sont montées en haut */
+  }
+  /* MathLive replie son clavier 300 ms après avoir perdu le focus : jamais sous
+     une case en texte qui s'en sert. Une fermeture voulue (⌨️) lâche la case. */
+  function lier(vk){
+    if(vk.__unique) return; vk.__unique=true;
+    var cacher=vk.hide;
+    vk.hide=function(){
+      var a=document.activeElement;
+      if(clavier() && servie(a)){ if(!window.__kbFermer) return; a.blur(); }
+      return cacher.apply(vk, arguments);
+    };
+  }
+  window.paveMontrer=function(){
+    var a=document.activeElement, vk=clavier(), pave=document.getElementById('paveNum');
+    if(!vk){ pave0(); return; }
+    if(servie(a)){
+      if(pave && !pave.hidden){ pave.hidden=true; paveCale(false); }
+      clearTimeout(minuterie); minuterie=null;
+      try{ window.mlDexp.upgrade(document.createElement('div')); }catch(e){}   /* pose le clavier de CET exercice */
+      lier(vk); ouvert=true;
+      if(!vk.visible) vk.show();
+      setTimeout(function(){ montrer(a); }, 60); setTimeout(function(){ montrer(a); }, 400);
+      return;
+    }
+    pave0();
+    if(ouvert && !minuterie) minuterie=setTimeout(function(){
+      minuterie=null; var b=document.activeElement;
+      if(servie(b)) return;
+      ouvert=false;
+      if(!champ(b) && vk.visible) vk.hide();
+    }, 300);
+  };
+  /* ⏎ et « Vérifier » verrouillent la case sans qu'elle perde le focus */
+  document.addEventListener('keydown', function(e){ if(ouvert && e.key==='Enter') setTimeout(window.paveMontrer, 400); });
+  /* le bouton ⌨️ des écrans à cases en texte (s1KB) commande le même clavier */
+  window.s1KB=function(){
+    var vk=clavier(); if(!vk) return s1KB0();
+    if(vk.visible){ window.__kbFermer=true; try{ vk.hide(); } finally{ window.__kbFermer=false; } return; }
+    var el=s1Cible(); if(el){ el.focus(); window.paveMontrer(); }
+  };
+  /* les touches nommées par une case (data-pave-plus) que le clavier n'a nulle part */
+  window.kbTouchesCases=function(){
+    var L=[]; if(!clavier()) return L;
+    document.querySelectorAll('section.screen.on input[data-pave-plus]').forEach(function(el){
+      el.getAttribute('data-pave-plus').split(' ').forEach(function(t){
+        if(!/^[∅.]$/.test(t) || L.some(function(v){ return v.label===t; })) return;
+        L.push({label:t, insert:t, tooltip:t==='.' ? 'point décimal (Python)' : 'ensemble vide'});
+      });
+    });
+    return L;
+  };
+  /* une ligne de Python garde son « * » : la touche × y écrit « * » */
+  document.addEventListener('input', function(e){
+    var el=e.target; if(!el || el.tagName!=='INPUT') return;
+    var l=(el.getAttribute('data-pave-plus')||'').split(' ');
+    if(l.indexOf('*')<0 || l.indexOf('×')>=0 || el.value.indexOf('×')<0) return;
+    var p=el.selectionStart; el.value=el.value.replace(/×/g,'*'); try{ el.setSelectionRange(p,p); }catch(x){}
+  }, true);
 })();
 </script>
 </body>

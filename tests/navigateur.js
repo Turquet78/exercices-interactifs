@@ -11092,7 +11092,7 @@ if(require.main === module) (async () => {
       const ditsP = [];
       s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
       await connecter(s.page);
-      await s.page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+      await s.page.evaluate(() => { window.__paveForce = true; window.clavierUniqueActif = false; paveObserver(); });
       await s.page.evaluate(id => openTest(id), P.ecrireSolutions.exercice);
       await s.page.waitForTimeout(400);
       await prendreMode(s.page, 'train');
@@ -11146,7 +11146,7 @@ if(require.main === module) (async () => {
       const ditsL = [];
       s = await ouvrir(chromium, ml, { viewport: { width: 1180, height: 820 }, hasTouch: true });
       await connecter(s.page);
-      await s.page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+      await s.page.evaluate(() => { window.__paveForce = true; window.clavierUniqueActif = false; paveObserver(); });
       await s.page.evaluate(id => openTest(id), P.ecrireSolutions.exercice);
       await s.page.waitForTimeout(400);
       await prendreMode(s.page, 'train');
@@ -20772,7 +20772,7 @@ if(require.main === module) (async () => {
       /* ouvre l'exercice par le vrai chemin, en entraînement, et franchit son
          écran de départ s'il en a un */
       const ouvrirExoPave = async (page, exercice) => {
-        await page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+        await page.evaluate(() => { window.__paveForce = true; window.clavierUniqueActif = false; paveObserver(); });
         await page.evaluate(i => openTest(i), exercice);
         await page.waitForTimeout(300);
         await page.evaluate(() => {
@@ -20854,7 +20854,7 @@ if(require.main === module) (async () => {
              attend la liste, on force le pavé, on clique le prénom de l'élève
              d'essai, puis on pose le focus */
           await sc.page.waitForSelector('#nameChips .chip', { timeout: 15000 }).catch(() => {});
-          await sc.page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+          await sc.page.evaluate(() => { window.__paveForce = true; window.clavierUniqueActif = false; paveObserver(); });
           if(!await cliquerPastille(sc.page, PRENOM_CONTROLE)){
             verifier('à ' + w + ' px en portrait, le pavé du code tient dans la largeur de l\'écran, replié sans défiler', false,
               'aucune pastille « ' + PRENOM_CONTROLE + ' » à cliquer : la case du code n\'est pas atteignable');
@@ -22693,7 +22693,7 @@ if(require.main === module) (async () => {
             if(b) b.click();
           });
           await s.page.waitForTimeout(800);
-          await s.page.evaluate(() => { window.__paveForce = true; window.__appForce = true; paveObserver(); modeAppSuivre(); });
+          await s.page.evaluate(() => { window.__paveForce = true; window.clavierUniqueActif = false; window.__appForce = true; paveObserver(); modeAppSuivre(); });
           await s.page.click(CP.champ);
           await s.page.waitForTimeout(500);
           pv = await s.page.evaluate(mesurer, B.px);
@@ -23497,12 +23497,26 @@ if(require.main === module) (async () => {
        (tests/profils.js, pave.casesTexte), après un toucher sur une case
        MathLive quand l'écran en a une — son clavier est alors déployé. */
     titre('11 duotricies. SUR TABLETTE, UNE CASE DE RANG, DE SIGNE OU DE CALCUL OUVRE LE PAVÉ DE LA PAGE');
+    /* une touche du clavier mathématique, cherchée sur ses couches comme le ferait l'élève */
+    const toucherClavier = async (page, t) => {
+      const trouver = () => page.evaluateHandle(x => [...document.querySelectorAll('.MLK__layer.is-visible .MLK__keycap')]
+        .find(b => { const r = b.getBoundingClientRect(); if(!r.width || r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return false;
+          const c = b.cloneNode(true); c.querySelectorAll('aside').forEach(a => a.remove()); return c.textContent.replace(/[\s\u200b]/g, '').replace('-', '−') === x; }), t);
+      for(const couche of ['', 'clavierA', 'clavierB', 'clavierA', 'clavierC']){
+        if(couche){ const k = (await page.evaluateHandle(x => [...document.querySelectorAll('.MLK__layer.is-visible .MLK__keycap')].find(b => b.textContent.replace(/\s/g, '') === x), couche)).asElement(); if(!k) continue; await k.tap(); await page.waitForTimeout(200); }
+        const k = (await trouver()).asElement();
+        if(k){ await k.tap(); await page.waitForTimeout(150); return true; }
+      }
+      return false;
+    };
     if(!(P.pave && P.pave.casesTexte)){
       ignorer('au doigt, la case ouvre le pavé de la page et s\'y remplit', 'ce fichier ne déclare aucune case de ce genre');
     } else {
       s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
       await connecter(s.page);
-      await s.page.evaluate(() => { window.__paveForce = true; paveObserver(); });
+      await s.page.evaluate(() => { window.__paveForce = true; paveObserver(); });   /* le clavier unique du niveau, s'il en a un, est actif */
+      const UNIQUE = P.pave.clavierUnique;
+      const CLAVIER_VU = () => !!(window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible && document.querySelector('.MLK__layer.is-visible .MLK__keycap'));
       for(const c of P.pave.casesTexte){
         let r;
         try{
@@ -23516,6 +23530,23 @@ if(require.main === module) (async () => {
           const el = await s.page.$('section.screen.on ' + c.champ);
           await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await s.page.waitForTimeout(150);
           await el.tap();
+          if(UNIQUE){
+            await s.page.waitForFunction(CLAVIER_VU, null, { timeout: 4000 }).catch(() => {});
+            await s.page.waitForTimeout(700);   /* MathLive replie le sien 300 ms après avoir perdu le focus */
+            const u = await s.page.evaluate(() => { const p = document.getElementById('paveNum'), a = document.activeElement, r = a.getBoundingClientRect(), k = document.querySelector('.MLK__plate').getBoundingClientRect();
+              return { clavier: window.mathVirtualKeyboard.visible, pave: !!p && !p.hidden, mode: a.getAttribute('inputmode'), cachee: r.bottom > k.top + 1 || r.top < 0, dernier: (a.getAttribute('data-pave-plus') || '').split(' ').pop() }; });
+            u.focus = await el.evaluate(e => document.activeElement === e);
+            const voulu = c.frappe.map(t => t === '@' ? u.dernier : t);
+            if(u.clavier) for(const t of voulu) await toucherClavier(s.page, t);
+            r = Object.assign(u, { lu: await el.evaluate(e => e.value), attendu: voulu.join('').replace(/−/g, '-') });
+            verifier('au doigt, la case ' + c.champ + ' de « ' + c.exercice + ' » ouvre le clavier mathématique, pas le pavé, et s\'y remplit',
+              u.clavier && !u.pave && u.mode === 'none' && u.focus && !u.cachee && r.lu === r.attendu, JSON.stringify(r));
+            /* quittée pour rien d'autre, elle referme le clavier */
+            await el.evaluate(e => e.blur()); await s.page.waitForTimeout(800);
+            const reste = await s.page.evaluate(() => window.mathVirtualKeyboard.visible);
+            if(reste) verifier('la case quittée referme le clavier (' + c.exercice + ')', false, 'le clavier reste déployé');
+            continue;
+          }
           await s.page.waitForFunction(() => { const p = document.getElementById('paveNum'); return p && !p.hidden; }, null, { timeout: 3000 }).catch(() => {});
           await s.page.waitForTimeout(400);
           const ouvert = await el.evaluate(e => { const p = document.getElementById('paveNum'), q = p.getBoundingClientRect();
@@ -23528,6 +23559,22 @@ if(require.main === module) (async () => {
         }catch(e){ r = { souci: String(e.message).split('\n')[0] }; }
         verifier('au doigt, la case ' + c.champ + ' de « ' + c.exercice + ' » ouvre le pavé de la page, jamais le clavier de l\'appareil, et s\'y remplit',
           !r.souci && r.mode === 'none' && r.focus && r.pave && r.dehors === 0 && r.lu === r.attendu, r.souci || JSON.stringify(r));
+      }
+      if(UNIQUE) for(const id of UNIQUE.ecrans){
+        await s.page.evaluate(i => { show('space'); openTest(i); }, id);
+        await s.page.waitForTimeout(300);
+        await s.page.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await s.page.waitForTimeout(1200);
+        const cases = (await s.page.$$('section.screen.on math-field, section.screen.on input[type=text]'));
+        const mal = []; let n = 0;
+        for(const el of cases){
+          if(!await el.isVisible() || await el.evaluate(e => e.disabled || e.readOnly)) continue;
+          await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await el.tap();
+          await s.page.waitForFunction(CLAVIER_VU, null, { timeout: 3000 }).catch(() => {});
+          const v = await s.page.evaluate(() => { const p = document.getElementById('paveNum'); return { c: window.mathVirtualKeyboard.visible, p: !!p && !p.hidden }; });
+          n++; if(!v.c || v.p) mal.push(await el.evaluate(e => e.id || e.className));
+        }
+        verifier('au doigt, toutes les cases de « ' + id + ' » ouvrent le même clavier', n > 0 && !mal.length, n + ' case(s), autrement : ' + mal.slice(0, 6).join(', '));
       }
       verifier('remplir ces cases au pavé ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
       await s.nav.close(); s = null;
