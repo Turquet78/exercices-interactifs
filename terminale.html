@@ -44283,12 +44283,15 @@ function dvc1(B, P){
          se choisissent parmi des propositions, les suivantes s'écrivent ; un 1 devant une lettre peut rester vide */
       const sq=(K-1)+'/'+K, sk='1/'+K, un='uₙ', un1='uₙ₊₁';
       const L=dvcEqL;
+      /* devant uₙ, une fois factorisé, le nombre est 1 : pas de case (Turquet, décembre 2026).
+         Son numéro est sauté : un brouillon d'avant se reprend juste. */
+      const sansCase=function(){ B.k++; return ''; };
       return '<div class="dvc-eqg">'
         +L(T(v(n1)), B.s([['u','uₙ'],['u1',un1],['v','vₙ₊₁']],'u1','le premier terme')+T('−')+B.s([['n','n'],['nm','(n − 1)'],['n1','(n + 1)']],'n1','le second terme'), 'la définition de ('+v(n)+')')
         +L('', B.s([['n1',sq+' '+un+' + '+sk+' (n + 1) + 1'],['ok',sq+' '+un+' + '+sk+' n + 1'],['u1',sq+' '+un1+' + '+sk+' n + 1'],['sans',sq+' '+un+' + 1']],'ok','ce que vaut u indice n+1')
           +B.s([['p','− n + 1'],['n','− n'],['ok','− n − 1'],['plus','+ n + 1']],'ok','ce que devient −(n + 1)'), 'la relation de récurrence')
         +L('', B.n(q, {cor:qT, lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(-q, {cor:'-'+qT, lab:'le coefficient de n'})+T(n), 'réduire')
-        +L('', B.n(q, {cor:qT, lab:'le facteur commun'})+dvcPc('(')+B.n(1, {vide1:true, lab:'le coefficient de u indice n (1 peut rester vide)'})+T(u(n))
+        +L('', B.n(q, {cor:qT, lab:'le facteur commun'})+dvcPc('(')+sansCase()+T(u(n))
           +B.n(-1, {vide1:true, cor:'-', lab:'le coefficient de n, avec son signe (− seul vaut −1)'})+T(n)+dvcPc(')'), 'factoriser')
         +L('', B.n(q, {cor:qT, lab:'le coefficient de v indice n'})+T(v(n)), 'c’est la forme attendue')
         +'</div>';

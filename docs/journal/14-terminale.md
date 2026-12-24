@@ -4159,3 +4159,12 @@ ln(e^0,5). Même forme pour e^(3/2) = e^1,5 ; pour e, rien à récrire, les case
 attendent e puis 1. Les corrections sont écrites en décimal (e^0,5, 0,5) ; √e,
 e^(1/2) et 1/2 restent justes, le juge compare les valeurs. Les deux cases
 nouvelles passent par `B.neuf` (dvc-300…) : les autres gardent leur numéro.
+
+### Au 10.1, 3) a., plus de case devant uₙ quand le nombre est 1 (v713)
+
+Turquet : « quand on a factorisé, inutile de mettre une case devant uₙ si c'est le
+nombre 1 ». La ligne « = q(□uₙ □n) » devient « = q(uₙ □n) ». Le numéro de la case
+retirée est sauté (`B.k++`) : un brouillon mis en pause retrouve ses réponses.
+
+La case de rang en indice de ce devoir a changé de clavier le même jour : voir
+`docs/journal/15-clavier-et-tablette.md`, « un seul clavier sur tablette ».
