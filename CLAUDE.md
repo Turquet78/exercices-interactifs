@@ -68,7 +68,7 @@ places prises par trois PR touchant la Seconde). Une place se libère donc pour
 le niveau qui n'en a pas : Claude n'ouvre sa PR que si aucune PR active ne
 touche son niveau, sinon il attend comme ci-dessus. Une PR qui touche les trois
 niveaux (banc partagé, `outils/`) passe seule ; une PR de documentation seule
-(`.md`, `docs/`) ne lance aucun banc lourd et ne bloque aucun niveau. Une
+(`.md`, `docs/`) ou de réglages de Claude (`.claude/`) ne lance aucun banc lourd et ne bloque aucun niveau. Une
 session qui orchestre la file envoie « reprends », de préférence, à un niveau
 absent des places occupées. **L'action tient la règle** (`outils/file-pr.js`,
 travail `file`) : un lancement dont le niveau est déjà tenu par un lancement

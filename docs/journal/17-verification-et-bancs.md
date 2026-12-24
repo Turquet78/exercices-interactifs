@@ -487,6 +487,15 @@ quand la Terminale est touchée, le banc jsdom de la Première rejoue aussi
 Seconde, sans ses 45 minutes. Une PR de Seconde ou de Première seule n'en a pas
 besoin : son propre banc compare déjà sa page à la Terminale.
 
+**Les réglages de Claude Code ne prennent plus la file (24 décembre 2026).** #1509
+et #1511 ne touchaient que `.claude/settings.json`, fichier
+« inconnu » du périmètre : les trois niveaux rejoués, une heure chacune, et les
+trois accueils (#1510) attendant derrière. `.claude/` compte maintenant comme la
+documentation. Le même jour, la règle de fusion de ce fichier ne jouait pas :
+`pulls/:*` vaut `pulls/ *` (une espace exigée), et ne reconnaît pas
+`pulls/1510/merge`. Elle s'écrit `pulls/*/merge *`, et la fusion se lance seule,
+jamais au milieu d'autres commandes. Cinq cas d'essai de plus (`--essai`).
+
 **La consigne pour l'IA suit les exercices — et l'action le tient (Terminale,
 décembre 2026).** Question de Turquet : « quand je rajoute des exercices sur le
 site en Terminale, il faudra mettre à jour les consignes, non ? » Oui : la
