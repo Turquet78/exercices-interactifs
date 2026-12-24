@@ -18380,7 +18380,10 @@ if(require.main === module) (async () => {
             const cases = [];
             for(const mf of [...on.querySelectorAll('math-field')].filter(visible)){
               const r = mf.getBoundingClientRect();
+              /* une case d'INDICE (u□) est petite exprès : elle se compare à ce qui partage son indice (« +1 ») */
+              const indice = mf.closest('.svr-sub');
               const voisins = chiffres.filter(x => {
+                if(indice && !indice.contains(x)) return false;
                 const q = x.getBoundingClientRect();
                 if(Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) <= Math.min(r.height, q.height) * 0.5) return false;
                 return Math.max(0, Math.max(r.left, q.left) - Math.min(r.right, q.right)) <= 120;
@@ -23454,6 +23457,7 @@ if(require.main === module) (async () => {
       if(await connecter(s.page) !== 'scr-space'){
         ignorer('le pavé porte « abc », qui rend à la case le clavier de l\'appareil', 'connexion impossible');
       } else {
+        await s.page.evaluate(() => { window.clavierUniqueActif = false; });   /* on mesure le pavé lui-même */
         await s.page.evaluate(i => openTest(i), P.pave.exercice);
         await s.page.waitForTimeout(300);
         await s.page.evaluate(() => {

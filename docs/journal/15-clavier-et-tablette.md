@@ -2160,7 +2160,7 @@ l'ordinateur gardent leur forme. Tenu par `couches.courte.utilesA`
 (`tests/profils.js`) : chaque touche y est une fois et une seule, avec quatre jeux
 de variables ; et par « 11 sexies » du banc navigateur, sur la couche rendue.
 
-### En Terminale, un seul clavier sur tablette (v713)
+### En Terminale, un seul clavier sur tablette (v714)
 
 Turquet, sur le devoir de vacances (10.1 et 10.3) : « quand on clique sur une
 case qui représente un indice, le clavier virtuel n'est pas le même que pour les
