@@ -1972,3 +1972,26 @@ devenu juste ; il dit maintenant « donne la valeur EXACTE ».
 deux décimales, « = 0,9 » ne vaut pas 0,85, le résultat erroné reste exact ».
 Exécuté dans Chromium sur les vraies feuilles du 6.4.7 : « P_T(M) = 0,43 » juste,
 « P_T(M) = 0,45 » faux, « P(E) = 0,19 » refusé, la copie exacte juste.
+
+## 6.4.2, 6.4.6 et 6.4.7 — « au moins k » sans l'étape 1 − P(X ≤ k − 1) (v715, décembre 2026)
+
+Demande de Turquet : « dans les exercices du devoir maison, quand on doit calculer
+une probabilité au moins, si ce n'est pas exigé, ne pas mettre l'étape
+1 − P(X ≤ …) », puis « le retenir pour les prochaines créations d'exercice ». Il
+l'avait déjà demandé pour « strictement plus de k » au 10.5 (v683).
+
+- **Corrections** (`lbrCorrection` d, `lbeCorrection` k2, k3, k5) :
+  P(X ≥ k) ≈ valeur, avec la touche entre parenthèses (1 − binomFRép(…)), comme
+  pour « au plus ». Une TI ne calcule pas P(X ≥ k) directement : la touche reste.
+- **Indices et remarques** : ils ne disent plus « passe par l'événement
+  contraire », mais quoi taper à la calculatrice.
+- **Photo relue par l'IA** (`LBR_PHOTO_REGLES`, `LBE_PHOTO_REGLES`) : l'étape
+  n'est pas exigée, ne jamais la réclamer.
+- **Rien ne change dans les juges** : ils acceptaient déjà les deux rédactions,
+  et un contraire faux reste une faute.
+- **Gardé** : P(X ≥ 1) = 1 − P(X = 0) = 1 − (1 − p)ⁿ en fonction de n, où
+  l'étape est le calcul lui-même ; le rappel de cours et la fiche de synthèse.
+  Les 6.4.1 et 6.4.3, en cases, ne demandaient déjà pas l'étape.
+
+**Contrôle** (banc principal) : « loi binomiale rédigée : « au moins k » se corrige
+sans l'étape 1 − P(X ≤ k − 1), et les deux rédactions sont justes ».
