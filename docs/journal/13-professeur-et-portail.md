@@ -310,6 +310,6 @@ l'accueil seul (`body:has(#scr-space.on)`) prend 1 200 px à partir de 1 080.
 Deux contrôles de « 6 decies » exigeaient un accueil étroit : ils tiennent
 maintenant 1 200 px à l'accueil, et la colonne de lecture sur la liste des devoirs.
 
-**Puis la carte des devoirs de l'accueil s'est appelée « Mes devoirs maison » en
-Terminale (décembre 2026, v718)**, à la demande de Turquet ; la Première et la
-Seconde gardent « Mes devoirs ».
+**Puis la carte des devoirs de l'accueil s'est appelée « Mes devoirs maison »,
+aux trois niveaux (décembre 2026, v718, v564 et v860)**, à la demande de Turquet ;
+en Première, la phrase de l'espace professeur qui cite la carte a suivi.
