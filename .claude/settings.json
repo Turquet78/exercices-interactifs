@@ -1,6 +1,8 @@
 {
   "permissions": {
     "allow": [
+      "mcp__claude-code-remote__update_trigger",
+      "mcp__claude-code-remote__delete_trigger",
       "Bash(gh api -X PUT repos/turquet78/exercices-interactifs/pulls/:*)"
     ]
   }
