@@ -1877,3 +1877,5 @@ devient « … les plus ratés », le texte de l'image. Sans marge intérieure
 Le banc « 5 bis » exigeait un trait sur chaque carte de menu : il a rougi, à
 raison. Les cartes en image se déclarent au profil (`boutonsImage: 5`) et sont
 tenues à l'inverse : pas de cadre, image chargée à ses proportions, titre présent.
+(Remplacés en v859 par les cartes colorées de la Terminale :
+`docs/journal/13-professeur-et-portail.md`.)
