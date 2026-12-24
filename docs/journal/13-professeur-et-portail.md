@@ -256,3 +256,9 @@ sujet » (Turquet) — la carte, le titre de son écran et l'onglet du professeu
 Seuls les mots changent : aucune validation n'est enregistrée dans la page.
 Et « Comment trouver un sujet » ne renvoie plus à la messagerie pédagogique :
 le texte pour l'IA et le point 3 disent d'envoyer le sujet « via le site ».
+Puis la Première a reçu les images de l'accueil de la Terminale (Turquet,
+décembre 2026, « mettre aussi ces images sur l'accueil de la Première », v562) :
+devoirs, fiches, thèmes, exercices à améliorer, copiées dans `dessins/premiere/`
+(chaque niveau a son dossier, déclaré au profil). La carte « Évaluations » n'a
+pas d'image : la série n'en contient pas. Le banc « 5 bis » vérifie que l'image
+posée en tête d'une carte est chargée et entière, aux trois niveaux.

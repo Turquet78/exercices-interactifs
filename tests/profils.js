@@ -125,6 +125,9 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'premiere-specifique.html': {
+    /* les images des cartes de l'accueil (décembre 2026), copies de celles de
+       la Terminale */
+    dessins: { dossier: 'dessins/premiere' },
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
        « appliquer cette consigne pour tous les nouveaux exercices du site »).
        Ces exercices existaient avant la règle et gardent la parenthèse du
