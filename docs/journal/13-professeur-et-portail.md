@@ -289,8 +289,9 @@ et v859).** « Fais pareil pour l'accueil des Premières et des Secondes » : le
 cartes colorées, trois par rangée, la liste compacte sur téléphone, les titres
 courts et le bandeau du dernier devoir à la maison. Les images communes sont
 celles de la Terminale, COPIÉES dans `dessins/premiere/` et `dessins/secondes/`
-(un dossier par niveau, comme tout dessin) ; « Évaluations » (Première) et
-« SNT » (Seconde) prennent la salle informatique du portail. Les cinq boutons 3D
+(un dossier par niveau, comme tout dessin) ; « Évaluations » (Première) prend
+la salle informatique du portail ; « SNT » (Seconde) a sa propre image, donnée par
+Turquet en 4:3 : elle est entière, ses bords prolongés en flou jusqu'au 16:9. Les cinq boutons 3D
 de la Seconde et leur dossier `decor/boutons/` sont partis, avec le contrôle qui
 les recevait (`boutonsImage`). « Mon bilan » reste sous les cartes en Seconde.
 Une différence compte en Première : le bandeau relit les résultats, donc il
