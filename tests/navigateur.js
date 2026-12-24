@@ -25152,6 +25152,69 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 tertricies. Le devoir de vacances de la Terminale : un 💡 par case ----
+       Demande de Turquet (décembre 2026) : un bouton indice pour chaque case des
+       sept exercices, qui dépend de ce que l'élève a écrit ; la case rougit si
+       elle est fausse, la note n'y perd rien. Pour chaque exercice : la table des
+       indices a un indice par case sur trente tirages ; chaque case a son bouton
+       visible ; vide, l'indice ne colore rien ; fausse, la case rougit et le
+       cadre le dit ; juste, elle bleuit ; écrire dans la case lève tout ; une
+       copie juste vaut 100 % après tous les indices, le compte rangé à part ;
+       corrigée, la page n'a plus de bouton. Et sur téléphone, le cadre tient. */
+    titre('11 tertricies. LE DEVOIR DE VACANCES (TERMINALE) : UN BOUTON INDICE PAR CASE, HORS DE LA NOTE');
+    for(const largeur of [1100, 390]){
+      s = await ouvrir(chromium, ml, { viewport: { width: largeur, height: 900 } });
+      if(!await s.page.evaluate(() => typeof dvciOuvrir === 'function')){
+        ignorer('chaque case du devoir de vacances a son bouton indice', 'ce niveau n\'a pas le devoir de vacances (Terminale)');
+        await s.nav.close(); s = null; break;
+      }
+      const p = s.page;
+      await connecter(p);
+      const ids = await p.evaluate(() => Object.keys(TESTS).filter(i => /^vacances-/.test(i)));
+      const defauts = []; let nb = 0;
+      for(const id of ids){
+        await p.evaluate(i => openTest(i), id); await p.waitForTimeout(300);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('#modeChoices button')].find(x => (x.getAttribute('onclick') || '').indexOf('train') >= 0); if(b) b.click(); });
+        await p.waitForFunction(() => !!document.querySelector('#scr-dvc.on .dvci-b')).catch(() => {});
+        await p.waitForTimeout(500);
+        const r = await p.evaluate(async telephone => {
+          const F = [], kind = test.kind, attendre = ms => new Promise(f => setTimeout(f, ms));
+          if(!dvcKind(kind)) return { F: ['l\'exercice ne s\'est pas ouvert'], n: 0 };
+          for(let i = 0; i < 30; i++){ const P = dvcTirer(kind), A = dvcConstruire(kind, P), I = DVCI[kind](P); let j = 0;
+            A.Q.forEach(q => { const n = (String(q.h || '').match(/ id="dvc-\d+"/g) || []).length; if(!n) return;
+              const L = I[j++] || []; if(L.length !== n || L.some(h => !h[0] || !h[1].length || /undefined|NaN/.test(h[0] + h[1].join()))) F.push('table ' + q.num + ' : ' + n + ' cases, ' + L.length + ' indices'); });
+            if(I.length !== j) F.push(j + ' questions, ' + I.length + ' listes'); if(F.length) break; }
+          const A = dvcA(kind), met = (c, v) => { const e = document.getElementById(c.id); if(e.tagName === 'MATH-FIELD') e.setValue(v); else e.value = v; return e; };
+          const clic = id => { dvciFermer(); const b = document.querySelector('.dvci-b[data-dvci="' + id + '"]'); if(b) b.click(); const p = document.querySelector('.dvci-p'); return { t: p ? p.textContent : '', p }; };
+          const a = e => e.classList.contains('bad') ? 'bad' : e.classList.contains('ok') ? 'ok' : '';
+          for(const c of A.cases){
+            const e = document.getElementById(c.id), b = document.querySelector('.dvci-b[data-dvci="' + c.id + '"]');
+            e.scrollIntoView({ block: 'center', inline: 'center' }); for(let z = e.closest('.dvc-q'); z; z = z.parentElement) z.scrollLeft = 0; if(telephone) await attendre(20); dvciPlacer();
+            if(!b || b.hidden || !b.offsetWidth){ F.push(c.id + ' sans bouton'); continue; }
+            let k = clic(c.id); if(!/Une étape à faire/.test(k.t) || a(e)) F.push(c.id + ' vide : ' + a(e) + ' ' + k.t.slice(0, 40));
+            if(telephone){ const q = k.p.getBoundingClientRect(); if(q.right > innerWidth + 1 || q.left < -1 || k.p.scrollWidth > k.p.clientWidth + 1) F.push(c.id + ' : le cadre sort de l\'écran'); }
+            const faux = c.t === 's' ? c.opts.map(o => o[0]).find(o => { if(!o) return false; met(c, o); return !dvcVerdicts(A, true).V[c.id]; }) : c.t === 'rel' ? '=' : c.t === 'r' ? 'q' : c.t === 'l' || c.t === 'm' ? 'z' : '-7777';
+            met(c, faux); k = clic(c.id); if(!/Cette case est fausse/.test(k.t) || a(e) !== 'bad') F.push(c.id + ' fausse (' + faux + ') : ' + a(e) + ' ' + k.t.slice(0, 40));
+            e.dispatchEvent(new Event('input', { bubbles: true })); if(a(e) || document.querySelector('.dvci-p')) F.push(c.id + ' : écrire ne lève pas l\'indice');
+            met(c, c.t === 's' ? dvcBonneOption(c) : c.t === 'r' ? c.goods[0] : c.t === 'm' || c.t === 'l' ? c.cor : dvcCorTex(c));
+          }
+          A.cases.forEach(c => { const k = clic(c.id); if(!/Cette case est juste/.test(k.t) || a(document.getElementById(c.id)) !== 'ok') F.push(c.id + ' juste refusée : ' + k.t.slice(0, 60)); });
+          if(document.documentElement.scrollWidth > innerWidth + 1) F.push('la page déborde');
+          checkDVC(); await attendre(150);
+          if([...document.querySelectorAll('.dvci-b')].some(b => b.offsetWidth) || document.querySelector('.dvci-p')) F.push('corrigée, la page garde des indices');
+          nextDVC(); await attendre(250);
+          const R = window.__faux.tables.resultats, d = R[R.length - 1];
+          if(!d || d.percent !== 100 || d.details.indices !== A.cases.length) F.push('note ' + (d && d.percent) + ' %, ' + (d && d.details.indices) + ' indices pour ' + A.cases.length + ' cases');
+          return { F, n: A.cases.length };
+        }, largeur < 700);
+        nb += r.n; r.F.slice(0, 4).forEach(d => defauts.push(id + ' — ' + d));
+      }
+      verifier('(' + largeur + ' px) chaque case du devoir de vacances a son bouton indice : vide il n\'accuse pas, faux il rougit la case, juste il la bleuit, et la note n\'y perd rien',
+        ids.length === 7 && nb > 350 && defauts.length === 0, nb + ' cases ; ' + defauts.slice(0, 8).join(' | '));
+      verifier('(' + largeur + ' px) les indices du devoir de vacances ne lèvent aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      await s.nav.close(); s = null;
+    }
+
     /* ===== 7 ter. le Grand oral : l'élève dépose ses fichiers, le professeur les voit =====
        Demande de Turquet, décembre 2026 (#grand-oral, migration 013) : la
        Terminale seule. Le geste entier, dans un vrai Chromium : la carte de

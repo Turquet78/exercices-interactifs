@@ -1298,6 +1298,25 @@
   .dl-vac-ex:hover{border-color:var(--blue)}
   .dvc-q{margin:0 0 6px}
   #scr-dvc .apf-cons.dvc-qt{font-size:1.35rem;font-weight:800;line-height:1.45;margin:22px 0 8px}   /* la question posée : plus grande et en gras (Turquet, décembre 2026) — une donnée sans numéro reste en texte courant */
+  /* le devoir de vacances : le bouton 💡 au coin de chaque case, et le cadre de son indice */
+  #scr-dvc .ise-vise{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+  #dvcCorps{position:relative}
+  #dvcCorps .svr-scroll,#dvcCorps .dvc-corr{padding-top:6px;padding-bottom:6px}   /* le contour de la case visée n'est pas coupé */
+  .dvci-b{position:absolute;width:21px;height:21px;padding:0;border:1.5px solid #f59e0b;border-radius:50%;background:#fffbeb;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:5}
+  .dvci-b[hidden]{display:none}
+  .dvci-b::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+  .dvci-b.petit{width:17px;height:17px;font-size:9px}
+  .dvci-b.petit::after{inset:-3px}
+  .dvci-b:hover,.dvci-b.on{background:#f59e0b}
+  .dvci-p{--c:#f59e0b;position:relative;margin:12px 0;max-width:720px;border:1.5px solid var(--c);border-radius:12px;background:#fffbeb;font-size:1.02rem;line-height:1.6;white-space:normal;color:var(--ink);z-index:4}
+  .dvci-p.faux{--c:#dc2626;background:#fef2f2} .dvci-p.juste{--c:#2563eb;background:#eff6ff}
+  .dvci-p.dvci-fl::before{content:"";position:absolute;top:-8px;left:var(--x,20px);width:13px;height:13px;box-sizing:border-box;background:inherit;border:solid var(--c);border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}
+  .dvci-p.dvci-g{grid-column:1/-1;justify-self:start;margin:2px 0}   /* une ligne de la grille, qui n'élargit aucune colonne */
+  .dvci-in{padding:10px 38px 12px 14px}
+  .dvci-t{display:block} .faux .dvci-t{color:#b91c1c} .juste .dvci-t{color:#1d4ed8}
+  .dvci-x{position:absolute;top:3px;right:5px;width:32px;height:32px;border:0;background:none;font-size:1.25rem;color:var(--ink-soft);cursor:pointer}
+  .dvci-plus{margin-top:7px;padding:4px 12px;border:1.5px solid var(--c);border-radius:9px;background:#fff;font:inherit;font-size:.95rem;font-weight:700;color:#92400e;cursor:pointer} .faux .dvci-plus{color:#b91c1c}
+  .dvci-p ol{margin:7px 0 0;padding-left:1.4em}
   .dvc-q>.lbi-defile{padding-top:10px}   /* un exposant à case monte au-dessus de sa ligne : le défilement le coupait */
   #scr-dvc math-field.lbi-mf-rel{min-width:2em}
   #scr-dvc math-field.dvc-mf-calc{min-width:8em}
@@ -13740,6 +13759,7 @@ async function finishTest(){
   const misses=test.answers.filter(a=>!a.correct).map(a=>({q:a.q,donne:a.given,bon:a.answer}));
   const fdetails={test:currentTestId,mode:currentMode,misses,note:note,parfaits:score};
   if(currentDM) fdetails.dm=currentDM;
+  if(dvcKind(test.kind)) fdetails.indices=Object.keys(test.indVus||{}).length;   /* les cases où un 💡 a été ouvert : lu par le professeur, hors de la note */
   try{
     const {error}=await sb.from('resultats').insert({eleve_id:currentEleve.id,score,total,percent:pct,duration_sec:durationSec,details:fdetails});
     if(error) toast('R\u00e9sultat non enregistr\u00e9 : '+(error.message||'erreur'),'err');
@@ -45131,7 +45151,7 @@ async function startDVC(kind){
   cfg=await loadConfig();
   currentTestId=DVC_ID[kind]; test.kind=kind;
   test.questions=[{ex:kind, p:dvcTirer(kind)}];   /* un exercice du document par séance, sur de nouvelles données (dvcTirer) */
-  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false; test.indVus=null;
   test.maxScore=test.questions.length;
   show('dvc'); renderDVC();
 }
@@ -45159,6 +45179,7 @@ function renderDVC(){
   $('dvcCorps').querySelectorAll('select, math-field, input').forEach(dvcBrancher);
   if(window.mlDexp) window.mlDexp.upgrade($('dvcCorps'));
   dvcAjusterTout(); setTimeout(dvcAjusterTout, 0);
+  dvciPoser();
 }
 function dvcAjusterTout(){ document.querySelectorAll('#scr-dvc .sa2-in').forEach(sa2Ajuster); dvcFlechesTout(); }   /* et les flèches des tableaux de variations suivent leurs listes */
 function dvcJugerTout(live){
@@ -45182,6 +45203,7 @@ function checkDVC(live){
   if(!dvcKind(test.kind)) return;
   const A=dvcA(test.kind), J=dvcJugerTout(live);
   if(live) return;
+  dvciFermer(); dvciPlacerBientot();   /* les indices se taisent ; corrigé, l'écran n'a plus de 💡 */
   A.cases.forEach(function(c){ dvcRemarquer(c.id); });
   const fb=$('dvcFeedback');
   if(!J.anyFilled){
@@ -45254,6 +45276,620 @@ function dvcConseilCtx(){
   });
   return 'Exercice de Terminale tiré du devoir de vacances 2026-2027 de la classe, présenté question par question en étapes à cases (chaque case juge un nombre, une expression équivalente ou un choix dans une liste). '
     +dvcPlain(kind)+' État des réponses de l’élève : '+lignes.join(' ; ')+'.';
+}
+/* ---- UN INDICE PAR CASE (demande de Turquet, décembre 2026 : « mettre un bouton
+   indice pour chaque case, qui dépend de ce qu'a mis l'élève ; on mettra en rouge
+   si la case est fausse ; on ne donnera que l'idée d'une étape à faire, ou on
+   expliquera les différentes étapes ») ----
+   DVCI[kind](P) rend, question par question (celles qui ont des cases), un indice
+   par case DANS L'ORDRE DE L'ÉCRAN : [idée, étapes, erreurs reconnues]. Une erreur
+   reconnue est [ce que l'élève a écrit, ce qu'on lui dit] : un nombre, une fonction
+   de env (case d'expression), le texte d'une case ou la valeur d'une liste.
+   JAMAIS LA RÉPONSE dans un texte. L'indice ne touche pas à la note : rien ne part
+   au juge, seul le nombre de cases où un indice a été ouvert se range
+   (details.indices). Chronique : docs/journal/14-terminale.md. */
+/* une dérivée posée (dvcDerivee) : u, v, u′, v′, puis les quatre facteurs de la formule (et v²) */
+function dvciDer(q, o){
+  const u='<i>u</i>', v='<i>v</i>', rec=function(n){ return ['Recopie ici ce que tu as écrit dans la case '+n+'.',
+    ['Regarde la formule écrite juste au-dessus : repère la place de '+n+'.','Recopie ce que tu as trouvé pour '+n+' plus haut.','Si cette case reste fausse, vérifie d’abord '+n+' avec son 💡.']]; };
+  const L=[o.u, o.v, o.du, o.dv, rec(u+'′'), rec(v), rec(u), rec(v+'′')];
+  if(q) L.push(['C’est le dénominateur de la formule : '+v+'<sup>2</sup>.',['Reprends ce que tu as écrit pour '+v+'.','Mets-le entre parenthèses.','Écris l’exposant 2 après la parenthèse, sans développer.'], o.v2||[]]);
+  return L;
+}
+/* un tableau (dvcVarTab) : les cases de la ligne de x, une idée par ligne de signes, puis les flèches.
+   o : x [indices], ex [un nombre d'essai par intervalle], lig [l'idée de chaque facteur], n (le nom de la dernière ligne), fl (la fonction, s'il y a des flèches) */
+function dvciTab(o){
+  const L=o.x.slice(), n=o.ex.length;
+  o.lig.forEach(function(t){ o.ex.forEach(function(e){
+    L.push([t,['Choisis un nombre dans cet intervalle, par exemple '+DVC_x+' = '+e+'.','Remplace '+DVC_x+' par ce nombre dans l’expression écrite au début de la ligne.','Regarde si le résultat est positif ou négatif.']]); }); });
+  for(let i=0;i<n;i++) L.push(['Utilise la règle des signes, avec les signes écrits au-dessus dans la <b>même colonne</b>.',['Regarde les signes de la colonne, au-dessus de cette case.','Compte les signes « − ».','Un seul « − » : le résultat est négatif. Aucun ou deux : il est positif.']]);
+  if(o.fl) for(let i=0;i<n;i++) L.push(['Regarde le signe de '+o.n+' juste au-dessus.',['Lis le signe de '+o.n+' dans la même colonne.','Si la dérivée est positive, la fonction monte.','Si la dérivée est négative, la fonction descend.']]);
+  return L;
+}
+/* une récurrence : la case d'un rang en indice */
+function dvciRang(t, e, d){ return [t, e||['Lis au début de la ligne pour quel rang on écrit la propriété.','Remplace <i>n</i> par ce rang dans l’indice.'], d||[]]; }
+/* les trois phrases de la loi binomiale (dvcLoiBin) */
+function dvciLoi(n, p, quoi){
+  const X='<i>X</i>', N=['Combien de fois répète-t-on l’expérience ? Cherche ce nombre dans l’énoncé.',['Relis la question.','Cherche le nombre de répétitions.','Écris ce nombre.'],[[p,'Tu as écrit la probabilité <i>p</i>. Ici, on veut le <b>nombre</b> de répétitions.']]];
+  const Pr=['<i>p</i> est la probabilité du succès, pour <b>une</b> seule répétition.',['Repère le succès : '+quoi+'.','Cherche sa probabilité dans l’énoncé.','Écris-la en nombre décimal.'],[[1-p,'Tu as écrit la probabilité de l’<b>échec</b>. Il faut celle du succès.'],[n,'Tu as écrit le nombre de répétitions. Ici, on veut une probabilité.']]];
+  return [N,
+    ['À chaque répétition, est-ce que l’expérience change ?',['On refait l’expérience dans les mêmes conditions.','Cherche l’adjectif qui dit que rien ne change.']],
+    ['Est-ce qu’une répétition a un effet sur les autres ?',['Le résultat d’une répétition ne change pas les suivantes.','Cherche l’adjectif du cours qui dit cela.']],
+    [X+' compte un nombre. Le nombre de quoi ? Relis l’énoncé.',['Trouve dans l’énoncé la phrase « '+X+' compte… ».','Commence ta réponse par « le nombre de… ».','Termine avec le succès de l’expérience.']],
+    Pr,
+    ['C’est le nom de la loi du cours. Elle compte les succès.',['On répète une expérience à deux issues : succès ou échec.','Les répétitions sont identiques et indépendantes.','Cherche dans ton cours le nom de cette loi.']],
+    N, Pr];
+}
+const DVCI={
+dv1:function(P){
+  const K=P.K, u0=P.u0, q=(K-1)/K, F=dvcFr, U=DVC_U, V=DVC_V, n=DVC_n, n1='<i>n</i>+1', fq=dvcRH(dvcRat(K-1,K)), fk=dvcRH(dvcRat(1,K));
+  const u=[u0]; for(let k=0;k<4;k++) u.push(q*u[k]+k/K+1);
+  const Q=[], un=U(n), un1=U(n1), rel=un1+' = '+fq+un+' + '+fk+n+' + 1';
+  const a=[];
+  for(let k=0;k<4;k++){
+    a.push(['Pour calculer '+U(k+1)+', il faut le terme juste avant : '+U(k)+'.',['On cherche '+U(k+1)+'.','Le terme juste avant est '+U(k)+'.',k?'Sa valeur est le résultat de la ligne du dessus : recopie-la.':'Sa valeur est donnée dans l’énoncé.'],
+      [[k,'Tu as écrit le <b>rang</b> '+k+'. Ici, il faut la <b>valeur</b> de '+U(k)+'.'],[u[k+1],'C’est la valeur de '+U(k+1)+', le terme que l’on cherche. Il faut celle du terme d’<b>avant</b>.']].concat(k>1?[[u[k-1],'C’est la valeur de '+U(k-1)+'. Il faut le terme juste avant '+U(k+1)+'.']]:[])]);
+    a.push(['Cette case remplace '+n+' dans la formule. Quel est le rang du terme de <b>départ</b> ?',['La formule donne '+un1+' à partir de '+un+'.','On cherche '+U(k+1)+', donc '+n+' + 1 = '+(k+1)+'.','Trouve '+n+', puis écris-le.'],
+      [[k+1,'Tu as écrit '+(k+1)+' : c’est le rang du terme <b>cherché</b>. Dans la formule, '+n+' est le rang du terme de <b>départ</b>.'],[u[k],'Tu as écrit la valeur de '+U(k)+'. Ici, il faut son <b>rang</b>.']]]);
+    a.push(['Commence par les multiplications, puis fais les additions.',['Calcule '+fq+' × '+U(k)+'.','Calcule '+fk+' × '+k+'.','Additionne les deux résultats, puis ajoute 1.'],
+      [[u[k+1]-1,'As-tu pensé au « <b>+ 1</b> » à la fin du calcul ?'],[u[k+1]+1/K,'Vérifie la valeur de '+n+' : tu as pris le rang suivant.'],[u[k+1]-k/K,'As-tu pensé à ajouter '+fk+' × '+k+' ?'],[u[k]+k/K+1,'As-tu multiplié '+U(k)+' par '+fq+' ?']]]);
+  }
+  Q.push(a);
+  Q.push([['Compare les valeurs trouvées à la question précédente.',['Écris '+U(0)+', '+U(1)+', '+U(2)+', '+U(3)+' et '+U(4)+' dans l’ordre.','Regarde si chaque terme est plus grand ou plus petit que celui d’avant.','Choisis le mot qui correspond.']]]);
+  const cinq=[['faux','Compare les deux nombres écrits dans les cases de cette ligne : l’inégalité est-elle respectée ?']];
+  Q.push([
+    ['Une récurrence commence au <b>premier</b> rang de la suite.',['L’énoncé dit « pour tout entier naturel '+n+' ».','Cherche le plus petit entier naturel.'],[[1,'La suite commence avant : regarde le premier terme donné dans l’énoncé.']]],
+    dvciRang('Écris le rang de l’initialisation, comme dans la case précédente.'),
+    ['Remplace '+n+' par le rang de l’initialisation.',['La propriété est '+un+' ⩽ '+n+' + '+K+'.','À droite, remplace '+n+' par le premier rang.'],[[u0,'Tu as écrit la valeur de '+U(0)+'. À droite, on remplace '+n+' par le <b>rang</b>.']]],
+    ['La valeur de '+U(0)+' est donnée dans l’énoncé.',['Relis l’énoncé.','Cherche « '+U(0)+' = … ».'],[[0,'Tu as écrit le rang. Il faut la <b>valeur</b> de '+U(0)+'.']]],
+    ['Fais l’addition écrite juste au-dessus.',['Regarde la case du dessus.','Ajoute '+K+' à ce nombre.']],
+    ['Compare les deux nombres de cette ligne.',['Regarde le nombre de gauche, puis celui de droite.','Le premier est-il plus petit ou égal au second ?'],cinq],
+    dvciRang('On <b>suppose</b> que la propriété est vraie au rang '+n+'. Quel est l’indice de <i>u</i> ?',null,[['n+1','C’est ce qu’on veut <b>montrer</b>. Ici, on écrit ce qu’on <b>suppose</b>.']]),
+    dvciRang('On veut la propriété au rang '+n+' + 1. Le « +1 » est déjà écrit à côté de la case.',['On doit lire <i>u</i> avec l’indice du rang suivant.','Le « +1 » est déjà là : écris seulement ce qui vient avant.'],[['n+1','Le « +1 » est déjà écrit à côté de la case : ne l’écris pas une seconde fois.']]),
+    ['Dans '+n+' + '+K+', remplace '+n+' par '+n+' + 1.',['La propriété au rang '+n+' est '+un+' ⩽ '+n+' + '+K+'.','Au rang suivant, chaque '+n+' devient ('+n+' + 1).','Fais ce changement à droite de ⩽.'],[[function(e){ return e.n+K; },'C’est le membre de droite au rang '+n+'. Il faut celui du rang '+n+' + 1.']]],
+    ['Recopie l’hypothèse de récurrence : la ligne « on suppose ».',['Remonte à la ligne « Hérédité — on suppose ».','Regarde le terme à gauche de ⩽.'],[['un1','C’est le terme qu’on veut obtenir <b>à la fin</b>. On part de l’hypothèse.'],['n','Il faut un terme de la suite, pas son rang.']]],
+    ['Regarde le signe du nombre par lequel on multiplie.',['On multiplie par '+fq+'.','Est-ce un nombre positif ou négatif ?','Le sens d’une inégalité change seulement si on multiplie par un nombre négatif.']],
+    ['Développe : multiplie '+fq+' par chaque terme de la parenthèse.',['Calcule '+fq+' × '+n+'.','Calcule '+fq+' × '+K+'.','Additionne les deux résultats.'],[[function(e){ return q*e.n+K; },'Tu as multiplié '+n+' par '+fq+', mais pas '+K+'.']]],
+    ['Ajoute '+fk+n+' + 1 au résultat de la ligne précédente, puis réduis.',['Regroupe les termes en '+n+' : '+fq+n+' + '+fk+n+'.','Regroupe les nombres.','Écris la somme des deux.'],[[function(e){ return e.n+K-1; },'As-tu ajouté le « + 1 » aux nombres ?'],[function(e){ return q*e.n+K; },'As-tu ajouté '+fk+n+' ?']]],
+    ['Dans l’énoncé, à quoi est égal '+fq+un+' + '+fk+n+' + 1 ?',['Relis la définition de la suite dans l’énoncé.','Compare avec le membre de gauche de la ligne du dessus.'],[['un','Relis l’énoncé : ce calcul donne le terme <b>suivant</b>.'],['n','Il faut un terme de la suite, pas son rang.']]],
+    ['Compare '+n+' et '+n+' + 1.',['Développe à droite : ('+n+' + 1) + '+K+'.','Lequel des deux nombres est le plus grand ?','Choisis le signe qui va avec.']]
+  ]);
+  Q.push([
+    ['Regroupe les termes en '+un+' : '+fq+un+' − '+un+'.',['Dans la ligne du dessus, repère les deux termes en '+un+'.','Écris '+un+' comme '+F(K,K)+un+'.','Soustrais les deux fractions.'],[[1/K,'Vérifie le signe : on enlève '+un+' tout entier à '+fq+un+'.'],[q,'As-tu pensé au « − '+un+' » ?']]],
+    ['Regarde le terme en '+n+' dans la ligne du dessus : il n’y en a qu’un.',['Repère le terme en '+n+'.','Recopie le nombre écrit devant '+n+'.']],
+    ['Quel nombre seul reste-t-il dans la ligne du dessus ?',['Cherche le terme sans '+un+' et sans '+n+'.','Recopie-le.']],
+    ['On met '+fk+' en facteur : par quoi faut-il multiplier '+fk+' pour retrouver 1 ?',['La ligne du dessus se termine par « + 1 ».','Cherche le nombre qui vérifie '+fk+' × … = 1.'],[[1,'Si tu développes, '+fk+' × 1 ne donne pas 1. Cherche un autre nombre.'],[1/K,'C’est le facteur déjà sorti de la parenthèse.']]]
+  ]);
+  Q.push([
+    ['Recopie le résultat démontré au 2) a.',['Remonte à la conclusion du 2) a.','Regarde le signe entre '+un+' et '+n+' + '+K+'.']],
+    ['Si '+un+' est plus petit que '+n+' + '+K+', quel est le signe de leur différence ?',['On enlève '+un+' à un nombre plus grand ou égal.','Le résultat est-il positif ou négatif ?']],
+    ['Regarde le signe des deux facteurs.',[fk+' est-il positif ou négatif ?','Le signe de la parenthèse vient d’être trouvé.','Applique la règle des signes.']],
+    ['Si '+un1+' − '+un+' ⩾ 0, lequel des deux termes est le plus grand ?',['Compare '+un1+' et '+un+'.','Le terme suivant est-il plus grand ou plus petit ?','Choisis le mot du cours.']],
+    ['Compare avec ta réponse au 1) b.',['Relis ta conjecture.','Dit-elle la même chose que ce que tu viens de démontrer ?']]
+  ]);
+  Q.push([
+    ['Dans '+V(n)+' = '+un+' − '+n+', remplace '+n+' par '+n+' + 1.',['On cherche '+V(n1)+'.','Partout, '+n+' devient '+n+' + 1, aussi dans l’indice de <i>u</i>.'],[['u','Tu as gardé l’indice '+n+'. On cherche '+V(n1)+' : l’indice change aussi.'],['v','C’est ce qu’on cherche. Il faut l’écrire avec la suite <i>u</i>.']]],
+    ['Ici aussi, '+n+' est remplacé par '+n+' + 1.',['Dans la définition, on enlève le rang.','Au rang '+n+' + 1, qu’est-ce qu’on enlève ?'],[['n','Tu as gardé '+n+'. Pour '+V(n1)+', le rang change.'],['nm','On passe au rang <b>suivant</b>, pas au rang d’avant.']]],
+    ['Remplace '+un1+' par la formule de l’énoncé.',['Relis dans l’énoncé : '+un1+' = …','Compare chaque proposition, terme par terme.'],[['n1','Dans l’énoncé, le terme en '+n+' est '+fk+n+', pas '+fk+'('+n+' + 1).'],['u1','Dans l’énoncé, c’est '+un+' à droite.'],['sans','Il manque le terme en '+n+'.']]],
+    ['Enlève la parenthèse : le signe « − » change le signe de chaque terme.',['On a − ('+n+' + 1).','Change le signe de '+n+'.','Change aussi le signe de 1.'],[['p','Le « − » change aussi le signe du 1.'],['n','Il manque le 1 de la parenthèse.'],['plus','Le « − » devant la parenthèse change les signes.']]],
+    ['Regarde le terme en '+un+' dans la ligne du dessus.',['Il n’y a qu’un terme en '+un+'.','Recopie le nombre écrit devant.']],
+    ['Regroupe les termes en '+n+' : '+fk+n+' − '+n+'.',['Écris '+n+' comme '+F(K,K)+n+'.','Soustrais les deux fractions.','Fais attention au signe du résultat.'],[[q,'Vérifie le signe : on enlève '+n+' tout entier à '+fk+n+'.'],[1/K,'As-tu pensé au « − '+n+' » ?']]],
+    ['Quel nombre se trouve dans les <b>deux</b> termes de la ligne du dessus ?',['Regarde le nombre devant '+un+'.','Regarde le nombre devant '+n+', sans son signe.','Mets ce nombre commun en facteur.']],
+    ['Une fois le facteur sorti, que reste-t-il devant '+n+' ? N’oublie pas le signe.',['Divise le nombre devant '+n+' par le facteur commun.','Garde le signe.','« − » tout seul veut dire −1.'],[[1,'Vérifie le signe : regarde celui du terme en '+n+' au-dessus.'],[-q,'Le nombre est déjà en facteur devant la parenthèse.']]],
+    ['La parenthèse '+un+' − '+n+' est égale à '+V(n)+'. Que reste-t-il devant ?',['Reconnais '+V(n)+' dans la parenthèse de la ligne du dessus.','Recopie le nombre écrit devant la parenthèse.']],
+    ['Calcule '+U(0)+' − 0.',['La valeur de '+U(0)+' est dans l’énoncé.','Enlève 0.']],
+    ['Tu as trouvé '+V(n1)+' = un nombre × '+V(n)+'. Quel type de suite est-ce ?',['On passe d’un terme au suivant en multipliant toujours par le même nombre.','Cherche dans le cours le nom de ces suites.']],
+    ['La raison est le nombre par lequel on multiplie '+V(n)+'.',['Regarde la dernière ligne du calcul : '+V(n1)+' = … × '+V(n)+'.','Recopie ce nombre.']]
+  ]);
+  Q.push([
+    ['Utilise la formule écrite : premier terme × raison<sup>'+n+'</sup>.',['Retrouve '+V(0)+' à la question d’avant.','Retrouve la raison.','Écris '+V(0)+' × (raison)<sup>'+n+'</sup>, avec la raison entre parenthèses.'],[[function(e){ return Math.pow(q,e.n); },'As-tu pensé au premier terme '+V(0)+' ?'],[function(e){ return u0*q*e.n; },'La raison est à la <b>puissance</b> '+n+', elle n’est pas multipliée par '+n+'.'],[function(e){ return u0+q*e.n; },'C’est la formule d’une suite <b>arithmétique</b>. Ici, la suite est géométrique.'],[function(e){ return Math.pow(u0*q,e.n); },'La puissance porte seulement sur la raison, pas sur '+V(0)+'.']]],
+    ['Ajoute '+n+' à l’expression de '+V(n)+' trouvée juste au-dessus.',['Recopie l’expression de '+V(n)+'.','Ajoute '+n+' à la fin.'],[[function(e){ return u0*Math.pow(q,e.n); },'C’est '+V(n)+'. Il manque « + '+n+' ».'],[function(e){ return u0*Math.pow(q,e.n)-e.n; },'Vérifie le signe : '+un+' = '+V(n)+' <b>+</b> '+n+'.']]]
+  ]);
+  Q.push([
+    ['Quand on multiplie sans arrêt par un nombre compris entre −1 et 1, que devient le résultat ?',['Calcule quelques puissances de '+fq+' à la calculatrice : 10, 50, 100.','Vers quel nombre vont-elles ?']],
+    ['Que devient '+n+' quand il est de plus en plus grand ?',['On prend '+n+' = 10, 100, 1 000…','Ce nombre s’arrête-t-il de grandir ?']],
+    ['Additionne les deux limites que tu viens de trouver.',['Le premier morceau va vers un nombre.','Le second est la limite de '+n+'.','Utilise la règle de la limite d’une somme.'],[['0','Tu as gardé seulement le premier morceau. N’oublie pas « + '+n+' ».']]]
+  ]);
+  Q.push([
+    ['C’est la formule de la somme des puissances de <i>q</i>. Attention à l’exposant.',['Le numérateur commence par « 1 − ».','Compte les termes de 1 = <i>q</i><sup>0</sup> à <i>q</i><sup>'+n+'</sup>.','L’exposant est ce nombre de termes.'],[[function(e){ return 1-Math.pow(e.q,e.n); },'Vérifie l’exposant : de 0 à '+n+', combien y a-t-il de termes ?']]],
+    ['Le dénominateur commence comme le numérateur, mais sans puissance.',['Il commence par « 1 − ».','Il contient seulement <i>q</i>.'],[[function(e){ return e.q-1; },'Vérifie l’ordre : la soustraction commence par 1, comme au numérateur.']]],
+    ['C’est la formule de la somme des entiers de 1 à '+n+'.',['Multiplie le dernier nombre par le nombre suivant.','Divise le produit par 2.','Vérifie avec '+n+' = 3 : tu dois trouver 1 + 2 + 3 = 6.'],[[function(e){ return e.n*(e.n+1); },'As-tu divisé par 2 ?'],[function(e){ return e.n*e.n/2; },'Un des deux facteurs n’est pas le bon : ce sont deux nombres qui se <b>suivent</b>.'],[function(e){ return e.n*(e.n-1)/2; },'Vérifie avec '+n+' = 3 : la somme 1 + 2 + 3 fait 6.']]]
+  ]);
+  Q.push([
+    ['Calcule 1 − '+fq+'.',['Écris 1 comme '+F(K,K)+'.','Soustrais les numérateurs.','Garde le dénominateur '+K+'.'],[[q,'Tu as recopié '+fq+'. Il faut calculer 1 <b>moins</b> cette fraction.']]],
+    ['Diviser par une fraction, c’est multiplier par son inverse.',['Regarde la fraction du dénominateur, au-dessus.','Échange son numérateur et son dénominateur.'],[[1/K,'Tu as recopié le dénominateur. Il faut son <b>inverse</b>.']]]
+  ]);
+  Q.push([
+    ['Dans la première somme, quel nombre multiplie toutes les puissances ?',['Regarde ce qui est écrit devant la puissance dans la ligne du dessus.','Ce nombre ne dépend pas de <i>k</i> : il sort de la somme.'],[[q,'C’est la raison : elle reste dans la somme, à la puissance <i>k</i>.']]],
+    ['Remplace la somme des puissances par la formule du b., et garde le nombre qui est devant.',['Recopie le nombre écrit devant la somme.','Multiplie-le par le résultat du b.','Tu peux laisser la parenthèse.'],[[function(e){ return K*(1-Math.pow(q,e.n+1)); },'As-tu multiplié par le nombre qui est devant la somme ?'],[function(e){ return u0*(1-Math.pow(q,e.n+1)); },'Il manque le facteur trouvé à la question b.'],[function(e){ return u0*K*(1-Math.pow(q,e.n)); },'Vérifie l’exposant dans la formule du b.']]],
+    ['Remplace la somme des <i>k</i> par la formule du a.',['Remonte à la question 4) a.','Prends la deuxième formule.','Recopie-la.'],[[function(e){ return e.n*(e.n+1); },'As-tu divisé par 2 ?']]]
+  ]);
+  return Q;
+},
+dv2:function(P){
+  const a=P.a, x=DVC_x, ex=dvcEx('<i>x</i>'), F=dvcFr, h=dvcRat(a,2), hN=numFmt(a/2), hH=dvcRH(h), fp='<i>f</i>&#8202;′', X=function(e){ return Math.exp(e.x); }, Q=[];
+  const lim=function(cote, bas){ return ['Suis la courbe avec le doigt vers la <b>'+cote+'</b>. De quelle hauteur se rapproche-t-elle ?',['Place ton doigt sur la courbe.','Va le plus loin possible vers la '+cote+'.','Lis la hauteur sur l’axe vertical.'],[['h','C’est la hauteur au milieu, pour '+x+' = 0. Va beaucoup plus loin vers la '+cote+'.'],[bas?'a':'0','Tu regardes de l’autre côté. Ici, il faut aller vers la '+cote+'.'],['+inf','La courbe reste entre deux hauteurs : elle ne monte pas sans fin.'],['-inf','La courbe reste entre deux hauteurs : elle ne descend pas sans fin.']]]; };
+  const asy=['La courbe s’aplatit : elle se rapproche d’une droite. Comment est cette droite ?',['La hauteur de la courbe ne change presque plus.','Une droite de hauteur constante est-elle debout ou couchée ?']];
+  const eq=['Utilise la limite que tu viens de trouver.',['Une droite horizontale a une équation de la forme <i>y</i> = un nombre.','Ce nombre est la limite trouvée au-dessus.'],[['x0','C’est l’équation d’une droite <b>verticale</b>.'],['yh','Ce n’est pas la limite trouvée au-dessus.']]];
+  Q.push([lim('gauche',true),asy,eq]); Q.push([lim('droite',false),asy,eq]);
+  const expo=['La dérivée de '+ex+' est '+ex+'. Le nombre qui multiplie reste devant.',['Regarde ce que tu as écrit pour <i>u</i>.','Garde le nombre '+a+'.','Dérive '+ex+'.'],[[function(e){ return X(e); },'Il manque le nombre qui multiplie '+ex+'.'],[function(e){ return a; },'Tu as dérivé '+ex+' comme '+x+'. La dérivée de '+ex+' est '+ex+'.'],[function(e){ return a*e.x*X(e); },'L’exposant ne descend pas devant pour une exponentielle.']]];
+  Q.push(dvciDer(true,{
+    u:['<i>u</i> est le numérateur de <i>f</i>.',['Relis '+'<i>f</i>('+x+') dans l’énoncé.','Recopie ce qui est au-dessus du trait de fraction.'],[[function(e){ return X(e)+1; },'C’est le dénominateur : il va dans <i>v</i>.']]],
+    v:['<i>v</i> est le dénominateur de <i>f</i>.',['Relis <i>f</i>('+x+') dans l’énoncé.','Recopie ce qui est sous le trait de fraction.'],[[function(e){ return a*X(e); },'C’est le numérateur : il va dans <i>u</i>.']]],
+    du:expo,
+    dv:['Dérive '+ex+' + 1 terme par terme.',['La dérivée de '+ex+' est '+ex+'.','La dérivée d’un nombre seul est 0.'],[[function(e){ return X(e)+1; },'La dérivée de 1 n’est pas 1.']]],
+    v2:[[function(e){ return X(e)+1; },'Il manque le carré.'],[function(e){ return X(e)*X(e)+1; },'Le carré porte sur toute la parenthèse, pas seulement sur '+ex+'.']]
+  }).concat([
+    ['Développe les deux produits du numérateur, puis réduis.',['Développe '+a+ex+'('+ex+' + 1).','Calcule '+a+ex+' × '+ex+'.','Soustrais : deux termes s’annulent.'],[[function(e){ return 2*a*X(e)*X(e)+a*X(e); },'Vérifie le signe entre les deux produits : c’est une <b>soustraction</b>.'],[function(e){ return a; },'Il reste un terme avec '+ex+'.']]],
+    ['Multiplie les numérateurs entre eux, et les dénominateurs entre eux.',['En haut : '+a+ex+' × 1.','En bas : ('+ex+' + 1) × ('+ex+' + 1).','Écris la fraction avec la touche « / ».'],[[function(e){ return a*X(e)/(X(e)+1); },'As-tu multiplié aussi les dénominateurs ?']]]
+  ]));
+  const posE='Une exponentielle est-elle parfois négative ?';
+  Q.push(dvciTab({x:[],ex:['0'],lig:[posE+' Et '+a+' est-il positif ?','Le carré d’un nombre est-il parfois négatif ?'],n:fp+'('+x+')',fl:true}).concat([
+    ['Regarde la flèche du tableau.',['Le signe de '+fp+' est le même sur tout ℝ.','La flèche monte-t-elle ou descend-elle ?']]]));
+  Q.push([
+    ['<i>f</i> est dérivable sur ℝ. Que peut-on dire de sa courbe : a-t-elle une coupure ?',['Une fonction dérivable est toujours…','Le TVI a besoin de cette propriété.']],
+    ['Tu l’as démontré à la question 4) a.',['Relis la dernière ligne du 4) a.','Recopie le sens de variation.']],
+    ['Recopie la limite trouvée à la question 1).',['On regarde ici en −∞.','Remonte à la question 1).'],[[a,'C’est la limite de l’autre côté, en +∞.']]],
+    ['Recopie la limite trouvée à la question 2).',['On regarde ici en +∞.','Remonte à la question 2).'],[[0,'C’est la limite de l’autre côté, en −∞.']]],
+    ['Ce nombre est-il entre les deux limites ?',['Compare-le à 0.','Compare-le à '+a+'.']],
+    ['Quel théorème donne l’existence d’une <b>solution</b> d’une équation ?',['On a : fonction continue, strictement monotone, et une valeur entre les deux limites.','Cherche dans ton cours le théorème qui utilise ces trois conditions.'],[['tcm','Ce théorème parle des <b>suites</b>.'],['gend','Ce théorème sert à trouver une <b>limite</b>.']]],
+    ['La fonction est strictement monotone : combien de fois passe-t-elle par cette valeur ?',['La courbe monte sans jamais redescendre.','Combien de fois coupe-t-elle une droite horizontale ?']]
+  ]);
+  const d=h.d, hn=h.n;
+  Q.push([
+    ['Calcule '+a+ex+' × '+d+'.',['Multiplie les deux nombres.','Garde '+ex+'.']],
+    ['Développe '+hn+' × ('+ex+' + 1).',['Multiplie '+hn+' par '+ex+'.','Multiplie aussi '+hn+' par 1.','Additionne.'],[[function(e){ return hn*X(e)+1; },'Tu as multiplié '+ex+', mais pas le 1.']]],
+    ['Passe les termes en '+ex+' à gauche, puis regroupe-les.',['Soustrais le terme en '+ex+' de droite aux deux membres.','Compte combien il reste de '+ex+' à gauche.'],[[d*a+hn,'Quand le terme passe de l’autre côté, il se <b>soustrait</b>.'],[d*a,'As-tu enlevé les '+ex+' du membre de droite ?']]],
+    ['Quel nombre seul reste à droite ?',['Regarde la ligne du dessus.','Les termes en '+ex+' sont partis à gauche : garde le nombre seul.']],
+    ['Divise les deux membres par le nombre écrit devant '+ex+'.',['Regarde la ligne du dessus.','Divise le nombre de droite par celui qui est devant '+ex+'.'],[[0,'Un nombre non nul divisé par lui-même ne donne pas 0.']]],
+    ['Quelle puissance de e donne ce résultat ?',['Cherche '+x+' avec '+ex+' = le nombre de la ligne du dessus.','Aide-toi de la note à droite de la ligne.'],[[1,'e<sup>1</sup> vaut environ 2,72. Cherche un autre exposant.']]]
+  ]);
+  const rx=['I est le point (0 ; '+hN+'). Par quel nombre remplace-t-on '+x+' ?',['On calcule l’image de l’abscisse de I.','L’abscisse est le premier nombre des coordonnées.'],[[a/2,'C’est l’<b>ordonnée</b> de I. Il faut son abscisse.']]];
+  Q.push([rx,rx,
+    ['Remplace e<sup>0</sup> par sa valeur, puis calcule la fraction.',['e<sup>0</sup> = 1.','Calcule le numérateur, puis le dénominateur.','Simplifie la fraction.'],[[0,'e<sup>0</sup> ne vaut pas 0. Un nombre non nul à la puissance 0 vaut 1.'],[a,'Vérifie le dénominateur : e<sup>0</sup> + 1.']]],
+    rx,rx,
+    ['Calcule '+a+' × e<sup>0</sup>.',['e<sup>0</sup> = 1.','Multiplie par '+a+'.'],[[0,'e<sup>0</sup> ne vaut pas 0.']]],
+    ['Calcule (e<sup>0</sup> + 1)<sup>2</sup>.',['Remplace e<sup>0</sup> par 1.','Fais l’addition dans la parenthèse.','Mets le résultat au carré.'],[[2,'As-tu mis la parenthèse au carré ?'],[1,'Vérifie e<sup>0</sup> : il vaut 1, et on ajoute encore 1.']]],
+    ['Simplifie la fraction juste avant, ou calcule-la en décimal.',['Regarde la fraction à gauche.','Divise le haut et le bas par le même nombre, ou fais la division.']]
+  ]);
+  Q.push(dvciDer(true,{
+    u:['On dérive maintenant '+fp+'. <i>u</i> est le numérateur de '+fp+'.',['Relis le résultat de la question 3).','Recopie ce qui est au-dessus du trait de fraction.']],
+    v:['<i>v</i> est le dénominateur de '+fp+'.',['Relis le résultat de la question 3).','Recopie ce qui est sous le trait, avec le carré.'],[[function(e){ return X(e)+1; },'Il manque le carré.']]],
+    du:expo,
+    dv:['Utilise la phrase écrite sous cette question, ou la formule ( <i>w</i><sup>2</sup> )′ = 2 × <i>w</i>′ × <i>w</i>.',['Pose <i>w</i> = '+ex+' + 1.','Calcule <i>w</i>′.','Écris 2 × <i>w</i>′ × <i>w</i>.'],[[function(e){ return 2*(X(e)+1); },'Il manque la dérivée de l’intérieur : <i>w</i>′.'],[function(e){ return X(e)*(X(e)+1); },'Il manque le 2 du carré.']]],
+    v2:[[function(e){ return Math.pow(X(e)+1,2); },'C’est <i>v</i>. Il faut encore le mettre au carré.'],[function(e){ return Math.pow(X(e)+1,3); },'(<i>w</i><sup>2</sup>)<sup>2</sup> : on multiplie les exposants.']]
+  }).concat([
+    ['On a sorti '+a+ex+'('+ex+' + 1). Que reste-t-il dans la dernière parenthèse ?',['Dans le premier produit, il reste ('+ex+' + 1).','Dans le second, il reste 2'+ex+'.','Soustrais, puis réduis.'],[[function(e){ return 1+X(e); },'As-tu soustrait 2'+ex+' ?'],[function(e){ return 1+3*X(e); },'Vérifie le signe : on <b>soustrait</b> 2'+ex+'.'],[function(e){ return X(e)-1; },'Vérifie l’ordre de la soustraction.']]],
+    ['On simplifie par ('+ex+' + 1) : combien en reste-t-il en bas ?',['En bas, il y a 4 facteurs ('+ex+' + 1).','On en enlève un, avec celui du haut.'],[[4,'As-tu simplifié par un facteur ('+ex+' + 1) ?'],[2,'On simplifie par <b>un seul</b> facteur.']]]
+  ]));
+  Q.push([['Applique ln aux deux membres de '+ex+' ⩽ 1.',['ln('+ex+') = '+x+'.','Calcule ln(1).'],[[1,'Tu as gardé le 1. Il faut calculer ln(1).']]]].concat(dvciTab({
+    x:[['C’est le nombre trouvé juste au-dessus du tableau.',['Relis la ligne « 1 − '+ex+' ⩾ 0 ⟺ … ».','Recopie le nombre comparé à '+x+'.']]], ex:['−1','1'],
+    lig:[posE+' Et '+a+' est-il positif ?','Utilise l’inéquation résolue juste au-dessus du tableau.',ex+' + 1 est-il parfois négatif ?'], n:'f″'})).concat([0,1].map(function(){
+      return ['Regarde le signe de <i>f</i>&#8202;″ juste au-dessus.',['Lis le signe de <i>f</i>&#8202;″ dans la même colonne.','Si <i>f</i>&#8202;″ est positive, la courbe est tournée vers le haut, comme un bol.','Si <i>f</i>&#8202;″ est négative, elle est tournée vers le bas. Choisis le mot du cours.']]; })));
+  Q.push([
+    ['Regarde dans le tableau où se trouve le « 0 » de <i>f</i>&#8202;″.',['Remonte au tableau du 6) b.','Lis la valeur de '+x+' au-dessus du 0.']],
+    ['Regarde les signes de <i>f</i>&#8202;″ de chaque côté du 0.',['Lis le signe à gauche du 0, puis à droite.','Sont-ils identiques ?']],
+    ['La courbe change de convexité en ce point. Comment appelle-t-on ce point ?',['La courbe passe de convexe à concave.','Cherche le mot du cours : relis aussi la question.']]
+  ]);
+  return Q;
+},
+dv3:function(P){
+  const m=P.m, m2=m*m, d2=2*m2, x=DVC_x, n=DVC_n, U=DVC_U, F=dvcFr, fp='<i>f</i>&#8202;′', eg=dvcEx('−'+x+'²/'+d2), g=function(e){ return Math.exp(-e.x*e.x/d2); }, Q=[];
+  const rac=m*Math.exp(-.5), f2='1 − '+F(x+'<sup>2</sup>',m2), un=U(n), un1=U('<i>n</i>+1');
+  Q.push(dvciDer(false,{
+    u:['<i>f</i>('+x+') est un produit de deux facteurs. Écris l’un des deux.',['Relis <i>f</i>('+x+') dans l’énoncé.','Repère les deux morceaux multipliés.','Écris le premier ici, l’autre dans <i>v</i>.']],
+    v:['Écris l’<b>autre</b> facteur du produit.',['Regarde ce que tu as écrit dans <i>u</i>.','Écris ici le morceau de <i>f</i>('+x+') qui reste.']],
+    du:['Dérive ce que <b>tu</b> as écrit dans <i>u</i>.',['Regarde ta case <i>u</i>.','Si c’est '+x+', sa dérivée est un nombre.','Si c’est l’exponentielle, utilise ( e<sup><i>w</i></sup> )′ = <i>w</i>′ × e<sup><i>w</i></sup>.'],[[function(){ return 0; },'La dérivée de '+x+' n’est pas 0.']]],
+    dv:['Dérive ce que <b>tu</b> as écrit dans <i>v</i>. Pour une exponentielle : ( e<sup><i>w</i></sup> )′ = <i>w</i>′ × e<sup><i>w</i></sup>.',['Pour l’exponentielle, <i>w</i> = '+'−'+F(x+'<sup>2</sup>',d2)+'.','Calcule <i>w</i>′ : la dérivée de '+x+'<sup>2</sup> est 2'+x+'.','Simplifie, puis multiplie par l’exponentielle.'],
+      [[g,'Il manque la dérivée de l’exposant devant l’exponentielle.'],[function(e){ return e.x/m2*g(e); },'Vérifie le signe : l’exposant commence par « − ».'],[function(e){ return -e.x/d2*g(e); },'La dérivée de '+x+'<sup>2</sup> est 2'+x+' : il manque le 2.'],[function(e){ return -2*e.x*g(e); },'As-tu gardé la division par '+d2+' ?']]]
+  }).concat([
+    ['Mets '+eg+' en facteur. Que reste-t-il de chaque produit ?',['Dans un produit, il reste 1 devant l’exponentielle.','Dans l’autre, multiplie '+x+' par ce qui est devant l’exponentielle.','Additionne les deux restes.'],[[function(e){ return 1+e.x*e.x/m2; },'Vérifie le signe du second terme.'],[function(e){ return 1-e.x/m2; },'Dans le second produit, il y a encore un '+x+' à multiplier.'],[function(e){ return -e.x*e.x/m2; },'Il manque le reste du premier produit.']]]
+  ]));
+  const sol=['Quels nombres, au carré, donnent le résultat de la ligne du dessus ? Il y en a <b>deux</b>.',['Cherche un nombre positif dont le carré convient.','Son opposé convient aussi.','Écris les deux solutions, dans l’ordre que tu veux.'],[[m2,'C’est la valeur de '+x+'<sup>2</sup>, pas celle de '+x+'.'],[m2/2,'Il ne faut pas diviser par 2 : cherche un nombre dont le <b>carré</b> convient.']]];
+  Q.push([
+    ['Passe '+F(x+'<sup>2</sup>',m2)+' de l’autre côté, puis multiplie par '+m2+'.',['On obtient '+F(x+'<sup>2</sup>',m2)+' = 1.','Multiplie les deux membres par '+m2+'.'],[[-m2,'Vérifie le signe : un carré n’est jamais négatif.'],[1,'As-tu multiplié les deux membres par '+m2+' ?']]],
+    sol, sol
+  ].concat(dvciTab({x:[
+      ['Recopie la <b>plus petite</b> des deux solutions trouvées au-dessus.',['Dans un tableau, les valeurs de '+x+' vont du plus petit au plus grand.','Compare les deux solutions.'],[[m,'C’est la plus grande des deux. Dans le tableau, on commence par la plus petite.']]],
+      ['Recopie la <b>plus grande</b> des deux solutions trouvées au-dessus.',['Dans un tableau, les valeurs de '+x+' vont du plus petit au plus grand.','Compare les deux solutions.'],[[-m,'C’est la plus petite des deux.']]]],
+    ex:['−'+(m+1),'0',String(m+1)], lig:['Remplace '+x+' par un nombre de l’intervalle dans '+f2+'.','Une exponentielle est-elle parfois négative ?'], n:fp+'('+x+')', fl:true})));
+  const rx=['On calcule <i>f</i>('+U(0)+'). Quelle est la valeur de '+U(0)+' ?',['Relis la question : '+U(0)+' = …','Remplace chaque '+x+' par ce nombre.']];
+  Q.push([rx,rx,
+    ['Simplifie d’abord l’exposant, puis utilise la calculatrice.',['Calcule l’exposant : − (le nombre)<sup>2</sup> ÷ '+d2+'.','Calcule l’exponentielle à la calculatrice.','Multiplie par le nombre qui est devant, puis arrondis à 10<sup>−2</sup>.'],[[Math.exp(-.5),'As-tu multiplié par le nombre qui est devant l’exponentielle ?'],[m*Math.exp(.5),'Vérifie le signe de l’exposant : il commence par « − ».'],[m*Math.exp(-m2),'As-tu divisé l’exposant par '+d2+' ?']]]
+  ]);
+  const plus='Le « +1 » est déjà écrit à côté de la case.', deja='Le « +1 » est déjà écrit à côté de la case : ne l’écris pas une seconde fois.';
+  const cal=['Fais l’addition dans l’indice de la ligne du dessus.',['Regarde la case juste au-dessus.','Ajoute 1 si « +1 » est écrit à côté.']];
+  const ordre='Relis la propriété : 0 ⩽ '+un1+' ⩽ '+un+' ⩽ '+m+'.';
+  const T=function(i,e,d){ return [i,e,d||[]]; };
+  const fT=function(s){ return T('Recopie dans <i>f</i> le terme écrit juste au-dessus, dans la même place.',['On applique <i>f</i> à chaque terme de la ligne du dessus.','Regarde le '+s+' terme de cette ligne.']); };
+  const im='Calcule l’image du terme écrit juste au-dessus. Rappel : '+un1+' = <i>f</i>('+un+').';
+  Q.push([
+    T('Une récurrence commence au <b>premier</b> rang de la suite.',['L’énoncé dit « pour tout '+n+' ∈ ℕ ».','Cherche le plus petit entier naturel.'],[[1,'La suite commence avant : regarde le premier terme donné.']]),
+    dvciRang(ordre+' Remplace '+n+' par le rang de l’initialisation. '+plus,null,[['1',deja],['0+1',deja]]),
+    dvciRang(ordre+' Remplace '+n+' par le rang de l’initialisation.'),
+    dvciRang(cal[0],cal[1],[['0','C’est le terme le plus à <b>gauche</b> : au-dessus, il y a un « +1 ».']]), dvciRang(cal[0],cal[1],[['1','Au-dessus de cette case, il n’y a pas de « +1 ».']]),
+    T('Compare les nombres de la ligne, de gauche à droite.',['Remplis d’abord les valeurs juste en dessous.','Vérifie chaque ⩽ l’un après l’autre.']),
+    T('Tu as calculé cette valeur à la question 2) a.',['Remonte à la question a.','Recopie la valeur de '+U(1)+'.'],[[m,'C’est la valeur de '+U(0)+'. Ici, c’est '+U(1)+'.']]),
+    T('Cette valeur est donnée au début de la question 2).',['Cherche « '+U(0)+' = … ».'],[[0,'Tu as écrit le rang. Il faut la <b>valeur</b> du terme.'],[rac,'C’est la valeur de '+U(1)+'. Ici, c’est '+U(0)+'.']]),
+    dvciRang('On suppose la propriété au rang '+n+'. '+plus,['Recopie la propriété, avec '+n+' tel quel.',plus],[['n+1',deja]]),
+    dvciRang('On suppose la propriété au rang '+n+'.',['Recopie la propriété, avec '+n+' tel quel.'],[['n+1','C’est l’indice du terme de gauche. Relis la propriété.']]),
+    dvciRang('Remplace '+n+' par '+n+' + 1. '+plus,['Recopie la propriété.','À la place de '+n+', écris le rang <b>suivant</b>.',plus],[['n','C’est la propriété au rang '+n+'. Ici, chaque '+n+' devient '+n+'+1.'],['n+2',deja]]),
+    dvciRang('Remplace '+n+' par '+n+' + 1 dans la propriété.',['Recopie la propriété.','À la place de '+n+', écris le rang <b>suivant</b>.'],[['n','C’est la propriété au rang '+n+'. Ici, chaque '+n+' devient '+n+'+1.']]),
+    dvciRang(cal[0],cal[1],[['n+1','N’oublie pas le « +1 » écrit à côté de la case du dessus.']]), dvciRang(cal[0],cal[1],[['n+2','Au-dessus de cette case, il n’y a pas de « +1 » en plus.']]),
+    T('Recopie l’hypothèse de récurrence : la ligne « on suppose ».',['Remonte à la ligne « Hérédité — on suppose ».','Regarde le <b>deuxième</b> terme.'],[['un','Vérifie l’ordre : lequel des deux est écrit à gauche dans l’hypothèse ?']]),
+    T('Recopie l’hypothèse de récurrence : la ligne « on suppose ».',['Remonte à la ligne « Hérédité — on suppose ».','Regarde le <b>troisième</b> terme.'],[['un1','Vérifie l’ordre : lequel des deux est écrit à droite dans l’hypothèse ?']]),
+    fT('premier'), fT('deuxième'), fT('troisième'), fT('dernier'),
+    T('Les inégalités gardent leur sens quand on applique <i>f</i>. Comment doit être <i>f</i> ?',['Regarde le tableau de variations du 1) b., au milieu.','Une fonction qui garde l’ordre est…']),
+    T('Sur quel intervalle sont tous les termes ? Prends la borne de gauche.',['Regarde le premier terme de l’hypothèse.','C’est le plus petit nombre de la ligne.']),
+    T('Sur quel intervalle sont tous les termes ? Prends la borne de droite.',['Regarde le dernier terme de l’hypothèse.','C’est le plus grand nombre de la ligne.']),
+    T('Calcule <i>f</i>(0).',['Remplace '+x+' par 0 dans <i>f</i>('+x+').','0 multiplié par un nombre donne…']),
+    T(im,['Regarde le terme écrit dans <i>f</i> juste au-dessus.','<i>f</i> donne le terme <b>suivant</b> de la suite.'],[['un1','<i>f</i> donne le terme <b>suivant</b> : ajoute 1 à l’indice.']]),
+    T(im,['Regarde le terme écrit dans <i>f</i> juste au-dessus.','<i>f</i> donne le terme <b>suivant</b> de la suite.'],[['un','<i>f</i> donne le terme <b>suivant</b> : ajoute 1 à l’indice.']]),
+    T('C’est <i>f</i>('+m+') : tu l’as calculé à la question 2) a.',['Remplace '+x+' par '+m+' dans <i>f</i>('+x+').','Simplifie l’exposant.','Choisis l’écriture qui correspond.'],[['m','C’est '+U(0)+'. Ici, on veut son image par <i>f</i>.']]),
+    T('Il faut finir la ligne comme dans la propriété : par quel nombre se termine-t-elle ?',['Relis ce qu’on veut montrer.','Regarde le dernier nombre à droite.'])
+  ]);
+  Q.push([
+    ['Utilise le résultat de la question b.',['Relis : 0 ⩽ '+un1+' ⩽ '+un+' ⩽ '+m+'.','Garde seulement la partie du milieu.']],
+    ['Chaque terme est-il plus grand ou plus petit que celui d’avant ?',['Regarde l’inégalité que tu viens d’écrire.','Le terme suivant est-il plus petit ou plus grand ?']]
+  ]);
+  Q.push([
+    ['Recopie le résultat de la question c.',['Remonte à la question c.','Recopie le sens de variation.']],
+    ['Les termes restent-ils au-dessus d’un nombre, ou en dessous ? Pense à ce qui est utile ici.',['La suite descend.','Pour qu’elle s’arrête de descendre, il faut une limite <b>en bas</b>.','Choisis le mot du cours.'],[['maj','C’est vrai aussi, mais la suite descend : c’est une borne <b>en bas</b> qui est utile.']]],
+    ['Quel nombre est plus petit que tous les termes ?',['Relis l’inégalité de la question b.','Prends le nombre le plus à gauche.'],[[m,'C’est la borne du haut. Il faut celle du bas.']]],
+    ['La suite est décroissante et minorée. Quel théorème du cours l’utilise ?',['Cherche un théorème sur les <b>suites</b>.','Il parle du sens de variation et d’une borne.'],[['tvi','Ce théorème parle des fonctions et des équations.'],['gend','Ce théorème demande un encadrement par deux suites de même limite.']]],
+    ['Que dit la conclusion de ce théorème ?',['La suite a-t-elle une limite finie ?','Relis aussi la question posée.']],
+    ['On met ℓ en facteur : que reste-t-il du « − ℓ » ?',['À gauche, on a ℓ × (l’exponentielle) − ℓ.','ℓ = ℓ × …'],[[0,'Si tu développes, ℓ × 0 ne redonne pas ℓ.']]],
+    ['Le second facteur est nul : à quoi est égale l’exponentielle ?',['La parenthèse de la ligne du dessus vaut 0.','Passe le nombre de l’autre côté.'],[[0,'Une exponentielle ne vaut jamais 0.'],[-1,'Une exponentielle n’est jamais négative.']]],
+    ['L’exposant doit être nul. Que vaut alors ℓ<sup>2</sup> ?',['Une exponentielle vaut 1 quand son exposant vaut 0.','L’exposant est −ℓ<sup>2</sup>/'+d2+'.','Trouve ℓ<sup>2</sup>.'],[[1,'C’est l’exponentielle qui vaut 1, pas ℓ<sup>2</sup>.']]],
+    ['Quel nombre a pour carré le résultat du dessus ?',['Regarde les deux possibilités de la ligne du dessus.','Elles donnent la même valeur.'],[[m,'Vérifie dans l’équation <i>f</i>(ℓ) = ℓ : est-ce que ça marche ?']]]
+  ]);
+  return Q;
+},
+dv4:function(P){
+  const w=P.w, kA=10-w, np=P.np, pN=kA/10, pB=w/10, pg=2*pN*pB, qg=Math.round((1-pg)*100)/100, k=DVC_k, F=dvcFr, Q=[];
+  const N=function(i){ return 'N<sub>'+i+'</sub>'; }, Bl=function(i){ return 'B<sub>'+i+'</sub>'; }, r=Math.log(.01)/Math.log(qg), nmin=Math.ceil(r);
+  const br=function(noire, deux){ const c=noire?'noires':'blanches';
+    return ['Compte les boules '+c+' et divise par le nombre total de boules.'+(deux?' Le tirage est <b>avec remise</b> : l’urne n’a pas changé.':''),['Compte les boules '+c+' dans l’urne.','Compte toutes les boules.','Divise le premier nombre par le second.'],
+      [[noire?pB:pN,'Tu as pris la probabilité de l’autre couleur. Regarde la lettre au bout de la branche.'],[noire?kA:w,'C’est le nombre de boules. Il faut diviser par le total.']].concat(deux?[[(noire?kA-1:w-1)/9,'Le tirage est <b>avec remise</b> : la première boule est remise dans l’urne.'],[(noire?kA:w)/9,'Le tirage est <b>avec remise</b> : il y a toujours le même nombre de boules.']]:[])]; };
+  Q.push([br(true),br(true,1),br(false,1),br(false),br(true,1),br(false,1)]);
+  const let_=function(t){ return [t,['Lis la question : quel événement au premier tirage ?','Lis ensuite l’événement du second tirage.','Écris la lettre de la couleur, puis le numéro du tirage : 1 ou 2.']]; };
+  const fac=['Lis la probabilité sur une branche de ce chemin.',['Repère le chemin sur l’arbre.','Il passe par deux branches.','Recopie le nombre écrit sur l’une des deux.'],[[pN*pB,'C’est déjà le produit. Ici, il faut un seul nombre de l’arbre.']]];
+  const prod=['Multiplie les deux nombres écrits à gauche.',['Le long d’un chemin, on multiplie.','Fais la multiplication à la calculatrice.'],[[1,'Tu as additionné. Le long d’un chemin, on <b>multiplie</b>.']]];
+  Q.push([let_('Quel événement a lieu au premier tirage ? Relis la question.'),let_('Quel événement a lieu au second tirage ? Relis la question.'),fac,fac,prod]);
+  const terme=['Recopie la probabilité de ce chemin.',['Un chemin a été calculé au b., l’autre juste au-dessus.','Recopie le résultat du produit.']];
+  Q.push([let_('Il y a deux chemins pour avoir deux couleurs différentes. Écris l’<b>autre</b> chemin que celui du b.'),let_('Il y a deux chemins pour avoir deux couleurs différentes. Écris l’<b>autre</b> chemin que celui du b.'),fac,fac,prod,terme,terme,
+    ['Additionne les probabilités des deux chemins.',['Deux chemins donnent des couleurs différentes.','Additionne les deux nombres de gauche.'],[[pN*pB*pN*pB,'Entre deux chemins, on <b>additionne</b>.']]]]);
+  Q.push(dvciLoi(np,pg,'« le joueur gagne la partie »'));
+  const unp=['Calcule la probabilité de <b>ne pas</b> gagner une partie.',['La probabilité de gagner est <i>p</i>.','Gagner et ne pas gagner sont des événements contraires.','Calcule 1 − <i>p</i>.'],[[pg,'C’est la probabilité de <b>gagner</b>. Il faut celle de l’événement contraire.']]];
+  Q.push([
+    ['« Au moins une fois » : le nombre de parties gagnées est-il plus petit ou plus grand que 1 ?',['« Au moins un » veut dire 1, ou 2, ou 3…','Choisis le signe qui donne tous ces nombres.'],[['<','« Au moins » veut dire « ou plus ».'],['≤','« Au moins » veut dire « ou plus ».'],['=','« Au moins une fois » : le joueur peut aussi gagner plusieurs fois.']]],
+    ['« Au moins <b>une</b> fois » : à partir de quel nombre ?',['Écris les valeurs possibles de <i>X</i>.','Prends la plus petite.']],
+    ['Quel est le contraire de « gagner au moins une fois » ?',['Si le joueur ne gagne pas au moins une fois, combien de parties gagne-t-il ?','Écris ce nombre.'],[[1,'Le contraire de « au moins une » est « aucune ».']]],
+    unp,
+    ['Le joueur perd <b>toutes</b> les parties. Combien y en a-t-il ?',['La probabilité de ne pas gagner est multipliée par elle-même à chaque partie.','Compte le nombre de parties.']],
+    ['Calcule la puissance, puis soustrais-la à 1.',['Calcule la puissance à la calculatrice.','Fais 1 − ce résultat.','Arrondis à 10<sup>−3</sup>.'],[[Math.pow(qg,np),'C’est la probabilité de perdre toutes les parties. As-tu fait « 1 − » ?'],[1-Math.pow(pg,np),'Tu as pris <i>p</i> au lieu de 1 − <i>p</i> dans la puissance.']]]
+  ]);
+  const s1=['Écris 99 % en nombre décimal.',['99 % veut dire 99 divisé par 100.','Fais la division.'],[[99,'Il faut un nombre décimal, entre 0 et 1.'],[.01,'C’est 1 − 0,99. Ici, on veut le nombre du départ.']]],
+    s2=['Calcule 1 − (le nombre donné par 99 %).',['Écris 99 % en nombre décimal.','Soustrais-le à 1.'],[[.99,'As-tu fait « 1 − » ce nombre ?'],[1,'C’est 1 % : écris-le en nombre décimal.']]],
+    qn=['C’est la probabilité de ne pas gagner une partie : 1 − <i>p</i>.',['Relis la phrase au-dessus : <i>P</i>(<i>X</i> ⩾ 1) = 1 − …','Recopie le nombre qui porte la puissance.'],[[pg,'C’est la probabilité de <b>gagner</b>. Il faut 1 − <i>p</i>.']]],
+    ent=['<i>n</i> doit être un entier, et plus grand que le nombre trouvé.',['Regarde le nombre arrondi au centième.','Cherche le premier entier au-dessus.'],[[nmin-1,'Cet entier est <b>avant</b> le nombre trouvé. Il faut dépasser ce nombre.']]],
+    xs=['Résous l’équation avec le solveur de ta calculatrice, ou calcule avec ln.',['Isole la puissance.','Applique ln : <i>x</i> = ln(…) ÷ ln(…).','Calcule, puis arrondis au centième.'],[[-r,'Vérifie les signes : les deux ln sont négatifs.'],[1/r,'Tu as fait la division dans l’autre sens.']]];
+  Q.push([qn,s1,xs,ent, qn,s1,s1,qn, qn,s2, qn,s2,
+    ['Regarde la courbe de ln : monte-t-elle ou descend-elle ?',['On applique ln aux deux membres.','L’inégalité garde son sens. Comment est donc ln ?']],
+    qn,s2, s2,qn, qn,
+    ['Calcule le quotient de la ligne du dessus à la calculatrice.',['Tape ln du numérateur, divisé par ln du dénominateur.','Ferme bien chaque parenthèse.','Arrondis au centième.'],xs[2]], ent]);
+  const kn=function(e){ return e.k/(e.k+w); }, kb=function(e){ return w/(e.k+w); }, tot=k+' + '+w;
+  const bk=function(noire, deux){ const c=noire?'noires':'blanches';
+    return ['Écris le nombre de boules '+c+' sur le nombre total de boules.'+(deux?' Le tirage est <b>avec remise</b>.':''),['Combien y a-t-il de boules '+c+' ? Relis l’énoncé.','Combien y a-t-il de boules en tout, en fonction de '+k+' ?','Écris la fraction avec la touche « / ».'],
+      [[noire?kb:kn,'C’est la probabilité de l’autre couleur. Regarde la lettre au bout de la branche.'],[function(e){ return noire?e.k/10:w/10; },'Dans cette partie, le nombre de boules noires est '+k+' : le total n’est plus 10.'],[function(e){ return noire?e.k/w:w/e.k; },'Au dénominateur, il faut <b>toutes</b> les boules.']]]; };
+  Q.push([bk(true),bk(true,1),bk(false,1),bk(false),bk(true,1),bk(false,1)]);
+  const y5=['Multiplie les numérateurs entre eux, et les dénominateurs entre eux.',['En haut : 2 × '+k+' × '+w+'.','En bas : ('+tot+') × ('+tot+').','Écris la fraction.'],[[function(e){ return w*e.k/Math.pow(e.k+w,2); },'As-tu multiplié par 2 ? Il y a deux chemins.'],[function(e){ return 2*w*e.k/(e.k+w); },'As-tu multiplié aussi les dénominateurs ?']]];
+  Q.push([y5]);
+  const deux=function(noire){ return ['Ce gain correspond à deux boules '+(noire?'noires':'blanches')+'. Quel chemin de l’arbre est-ce ?',['Relis la règle du jeu pour trouver l’issue.','Suis le chemin sur l’arbre.','Multiplie les deux fractions.'],[[noire?kn:kb,'C’est une seule branche. Il faut <b>deux</b> tirages.'],[noire?function(e){ return kb(e)*kb(e); }:function(e){ return kn(e)*kn(e); },'C’est le chemin de l’autre couleur. Relis la règle du jeu.']]]; };
+  Q.push([deux(false),deux(true),['Tu as calculé cette probabilité à la question b.',['Remonte à la question b.','Recopie la fraction.']]]);
+  const c1=10*w, c0=9*w*w, D=c1*c1-4*c0;
+  Q.push([
+    ['Les trois fractions ont le même dénominateur : additionne les numérateurs.',['Calcule −9 × '+(w*w)+'.','Calcule −1 × '+k+'<sup>2</sup>.','Calcule 5 × '+(2*w)+k+', puis écris la somme.'],[[function(e){ return -e.k*e.k+c1*e.k+c0; },'Vérifie le signe du nombre seul : le joueur <b>perd</b> 9 euros.'],[function(e){ return e.k*e.k+c1*e.k-c0; },'Vérifie le signe du terme en '+k+'<sup>2</sup> : le joueur <b>perd</b> 1 euro.']]],
+    ['Calcule le discriminant avec les nombres écrits à gauche.',['Calcule '+c1+'<sup>2</sup>.','Calcule 4 × (−1) × (−'+c0+').','Soustrais.'],[[c1*c1+4*c0,'Vérifie les signes : deux signes « − » dans le produit donnent un nombre positif, que l’on soustrait.']]],
+    ['Utilise la formule des racines avec Δ, puis garde la plus petite.',['Calcule la racine carrée de Δ.','Calcule '+F('−<i>b</i> − √(Δ)','2<i>a</i>')+' et '+F('−<i>b</i> + √(Δ)','2<i>a</i>')+', avec <i>a</i> = −1.','Garde la plus petite des deux.'],[[9*w,'C’est la plus grande des deux racines.'],[-w,'Vérifie le signe : on divise par 2<i>a</i> = −2.']]],
+    ['Utilise la formule des racines avec Δ, puis garde la plus grande.',['Calcule la racine carrée de Δ.','Calcule '+F('−<i>b</i> − √(Δ)','2<i>a</i>')+' et '+F('−<i>b</i> + √(Δ)','2<i>a</i>')+', avec <i>a</i> = −1.','Garde la plus grande des deux.'],[[w,'C’est la plus petite des deux racines.'],[-9*w,'Vérifie le signe : on divise par 2<i>a</i> = −2.']]],
+    ['<i>a</i> est négatif : la parabole est-elle tournée vers le haut ou vers le bas ?',['Dessine une parabole tournée vers le bas.','Place les deux racines sur l’axe.','Où la courbe est-elle au-dessus de l’axe ?']],
+    ['L’espérance doit être <b>strictement</b> positive. Prends le premier entier après la petite racine.',['À la petite racine, l’espérance vaut 0.','Il faut donc un entier un peu plus grand.'],[[w,'Pour cette valeur, l’espérance vaut 0. On la veut <b>strictement</b> positive.']]],
+    ['L’espérance doit être <b>strictement</b> positive. Prends le dernier entier avant la grande racine.',['À la grande racine, l’espérance vaut 0.','Il faut donc un entier un peu plus petit.'],[[9*w,'Pour cette valeur, l’espérance vaut 0. On la veut <b>strictement</b> positive.']]]
+  ]);
+  return Q;
+},
+dv5:function(P){
+  const R6=function(v){ return Math.round(v*1e6)/1e6; }, pv=P.pv, a=P.a, b=P.b, n=P.n, p=P.p, kk=Math.round(n*p), vg=R6(pv*a), ng=R6((1-pv)*b), pg=R6(vg+ng), Q=[];
+  const V='<i>V</i>', G='<i>G</i>', nV='<span class="dvc-bar-ev"><i>V</i></span>', nG='<span class="dvc-bar-ev"><i>G</i></span>', X='<i>X</i>';
+  const lu=function(v, t, d){ return [t,['Relis l’énoncé de la partie A.','Trouve le pourcentage qui correspond.','Divise-le par 100 pour l’écrire en décimal.'],[[v*100,'Écris le pourcentage en nombre <b>décimal</b> : divise par 100.'],[1-v,'C’est la probabilité de l’événement contraire.']].concat(d||[])]; };
+  const co=function(v){ return ['Les deux branches qui partent du même point ont pour somme 1.',['Regarde le nombre de l’autre branche.','Calcule 1 − ce nombre.'],[[v,'C’est le nombre de l’autre branche. Calcule 1 moins ce nombre.']]]; };
+  Q.push([lu(pv,'Quel pourcentage de la population est vacciné ?'),lu(a,'Parmi les personnes <b>vaccinées</b>, quel pourcentage a eu la grippe ?',[[b,'C’est le pourcentage pour les personnes <b>non</b> vaccinées.']]),co(a),co(pv),
+    lu(b,'Parmi les personnes <b>non vaccinées</b>, quel pourcentage a eu la grippe ?',[[a,'C’est le pourcentage pour les personnes vaccinées.']]),co(b)]);
+  const li=function(t){ return [t,['Il y a deux chemins qui mènent à '+G+'.','L’un passe par '+V+', l’autre par '+nV+'.','Lis les deux lettres du chemin.']]; };
+  const fac=['Lis la probabilité sur une branche de ce chemin.',['Repère le chemin sur l’arbre.','Il passe par deux branches.','Recopie le nombre écrit sur l’une des deux.'],[[pv*a,'C’est déjà un produit. Ici, il faut un seul nombre de l’arbre.'],[(1-pv)*b,'C’est déjà un produit. Ici, il faut un seul nombre de l’arbre.']]];
+  const prod=function(s){ return ['Multiplie les deux nombres écrits à gauche.',['Le long d’un chemin, on multiplie.','Fais la multiplication à la calculatrice.'],[[s,'Tu as additionné. Le long d’un chemin, on <b>multiplie</b>.']]]; };
+  const terme=['Recopie la probabilité d’un des deux chemins calculés au-dessus.',['Les deux lignes du dessus donnent les deux chemins.','Recopie un résultat ici, l’autre dans la case voisine.']];
+  Q.push([li('Premier chemin vers la grippe : la personne est vaccinée <b>et</b> a eu la grippe.'),li('Premier chemin vers la grippe : la personne est vaccinée <b>et</b> a eu la grippe.'),fac,fac,prod(pv+a),
+    li('Second chemin : la personne n’est <b>pas</b> vaccinée. La barre est déjà écrite sur la lettre.'),li('Second chemin : la personne n’est pas vaccinée <b>et</b> a eu la grippe.'),fac,fac,prod(1-pv+b),
+    ['On cherche la probabilité d’avoir contracté la grippe. Quelle est la lettre de cet événement ?',['Relis la définition des événements.','Écris la lettre.'],[['V','C’est l’événement « être vacciné ».']]],
+    terme,terme,['Additionne les probabilités des deux chemins.',['Deux chemins mènent à la grippe.','Additionne les deux nombres de gauche.'],[[vg*ng,'Entre deux chemins, on <b>additionne</b>.'],[a+b,'Il faut additionner les <b>produits</b>, pas les nombres de l’arbre.']]]]);
+  Q.push([
+    ['Qu’est-ce qu’on <b>sait déjà</b> sur la personne ? C’est la condition, en bas.',['Relis la première phrase de la question.','La condition est ce qui est déjà connu.'],[['V','C’est ce qu’on <b>cherche</b>. En bas, on écrit ce qu’on sait déjà.']]],
+    ['Qu’est-ce qu’on <b>cherche</b> sur la personne ?',['Relis la fin de la question.','Écris la lettre de cet événement.'],[['G','C’est ce qu’on <b>sait déjà</b>. Ici, on écrit ce qu’on cherche.']]],
+    ['En haut, on met la probabilité des <b>deux</b> événements en même temps.',['La formule est : probabilité des deux, divisée par la probabilité de la condition.','Écris l’une des deux lettres.']],
+    ['En haut, on met la probabilité des <b>deux</b> événements en même temps.',['Regarde la lettre de l’autre case.','Écris l’autre lettre.']],
+    ['En bas, on met la probabilité de la <b>condition</b>.',['Regarde la lettre écrite en petit, à gauche du signe =.','Recopie-la.'],[['V','La condition est ce qu’on <b>sait déjà</b> sur la personne.']]],
+    ['Tu as calculé cette probabilité à la question 2), sur le premier chemin.',['Remonte à la question 2).','Prends le résultat du chemin « vaccinée et grippe ».'],[[ng,'C’est le chemin des personnes <b>non</b> vaccinées.'],[a,'C’est un nombre de l’arbre. Il faut le <b>produit</b> le long du chemin.'],[pg,'Ce nombre va en bas.']]],
+    ['C’est le résultat final de la question 2).',['Remonte à la question 2).','Prends la probabilité d’avoir contracté la grippe.'],[[pv,'C’est la probabilité d’être vacciné. Regarde la lettre du dénominateur.'],[vg,'Ce nombre va en haut.']]],
+    ['Divise le nombre du haut par celui du bas.',['Fais la division à la calculatrice.','Arrondis à 10<sup>−3</sup> si la question le demande.'],[[pg/vg,'Tu as fait la division dans l’autre sens.'],[a,'Ce n’est pas la même condition : on sait que la personne a eu la grippe.'],[ng/pg,'Tu as pris le chemin des personnes non vaccinées.']]]
+  ]);
+  Q.push(dvciLoi(n,p,'« la personne a contracté la grippe »'));
+  Q.push([['L’espérance d’une loi binomiale est le produit des deux paramètres.',['Retrouve <i>n</i> et <i>p</i> à la question 1).','Écris le produit <i>n</i> × <i>p</i> avec les nombres.','Écris « = », puis le résultat.'],[[n*p*(1-p),'C’est la <b>variance</b>. Pour l’espérance, on multiplie seulement <i>n</i> par <i>p</i>.']]]]);
+  const kq=['Relis la question : combien de personnes exactement ?',['Cherche le nombre écrit avant « personnes exactement ».','Recopie-le.']];
+  Q.push([kq,
+    ['En haut, on met le nombre total de répétitions.',['Combien de personnes y a-t-il dans l’échantillon ?','Écris ce nombre.'],[[kk,'Ce nombre va en bas : c’est le nombre de succès.']]],
+    ['En bas, on met le nombre de succès voulu.',['Combien de personnes doivent avoir contracté la grippe ?','Écris ce nombre.'],[[n,'Ce nombre va en haut : c’est le nombre total.']]],
+    ['Ce nombre est la probabilité du succès.',['Relis le début de la partie B.','Cherche la valeur de <i>p</i>.'],[[1-p,'C’est la probabilité de l’échec : elle vient après.']]],
+    ['L’exposant de <i>p</i> est le nombre de <b>succès</b>.',['Combien de personnes ont contracté la grippe dans cette question ?','Écris ce nombre.'],[[n-kk,'C’est le nombre d’<b>échecs</b>.']]],
+    ['C’est la probabilité de l’échec.',['Prends <i>p</i>.','Calcule 1 − <i>p</i>.'],[[p,'C’est la probabilité du succès : elle est déjà écrite avant.']]],
+    ['L’exposant est le nombre d’<b>échecs</b>.',['Il y a '+n+' personnes en tout.','Enlève le nombre de succès.'],[[kk,'C’est le nombre de <b>succès</b>. Il faut le nombre d’échecs.'],[n,'Il faut enlever les succès du nombre total.']]],
+    ['Utilise la calculatrice : ouvre « 🧮 Aide TI » à côté de la question.',['Choisis binomFdp (et pas binomFRép).','Entre <i>n</i>, puis <i>p</i>, puis le nombre de succès.','Arrondis à 10<sup>−3</sup>.'],[[dvcRep(n,p,kk),'C’est la probabilité d’avoir <b>au plus</b> ce nombre. Utilise binomFdp, pas binomFRép.']]]
+  ]);
+  Q.push([
+    [X+' est un entier. Quel est le premier entier <b>strictement</b> plus grand que '+kk+' ?',['Le nombre '+kk+' ne compte pas.','Prends l’entier juste après.'],[[kk,'« Strictement plus de '+kk+' » : ce nombre lui-même ne compte pas.'],[kk-1,'Il faut un entier plus grand, pas plus petit.']]],
+    ['Utilise la calculatrice : ouvre « 🧮 Aide TI » à côté de la question.',['La calculatrice donne <i>P</i>('+X+' ⩽ …).','On veut tout le reste : fais 1 − ce résultat.','Arrondis à 10<sup>−3</sup>.'],[[dvcRep(n,p,kk),'C’est la probabilité d’avoir <b>au plus</b> '+kk+' personnes. Fais 1 − ce nombre.'],[1-dvcRep(n,p,kk-1),'Tu as compté aussi '+kk+'. On veut <b>strictement</b> plus.'],[dvcBin(n,p,kk),'C’est la probabilité d’en avoir exactement '+kk+'.']]]
+  ]);
+  let s=0; while(dvcRep(n,p,s+1)<=.025) s++;
+  const fA=['Fais défiler le tableau de la calculatrice : cherche la <b>dernière</b> valeur qui ne dépasse pas 0,025.',['Fais afficher le tableau de binomFRép.','Descends jusqu’à dépasser 0,025.','Reviens une ligne plus haut et lis <i>a</i>.'],[[s+1,'Pour cette valeur, la probabilité dépasse déjà 0,025.'],[s-1,'La valeur suivante convient encore : on veut la plus <b>grande</b>.']]];
+  Q.push([fA,
+    ['Lis dans le tableau la probabilité en face de ta valeur de <i>a</i>.',['Repère la ligne de <i>a</i>.','Recopie la probabilité, avec 4 décimales.'],[[dvcRep(n,p,s+1),'C’est la valeur de la ligne suivante.'],[dvcBin(n,p,s),'Utilise binomFRép (« au plus »), pas binomFdp.']]],
+    ['Prends l’entier juste après <i>a</i>.',['Ajoute 1 à la valeur de la ligne du dessus.'],[[s,'C’est encore <i>a</i>. Ici, il faut l’entier suivant.']]],
+    ['Lis la probabilité de la ligne suivante du tableau.',['Descends d’une ligne dans le tableau.','Recopie la probabilité, avec 4 décimales.','Elle doit dépasser 0,025.'],[[dvcRep(n,p,s),'C’est la valeur de la ligne d’avant.'],[dvcBin(n,p,s+1),'Utilise binomFRép (« au plus »), pas binomFdp.']]],
+    ['Parmi les deux entiers essayés, lequel vérifie encore ⩽ 0,025 ?',['Regarde les deux lignes du dessus.','Garde l’entier de celle qui ne dépasse pas 0,025.'],[[s+1,'Pour cet entier, la probabilité dépasse 0,025.']]]
+  ]);
+  return Q;
+},
+dv6:function(P){
+  const a=P.a, b=P.b, d=b-a, hv=d/2, c=a*b, xm=Math.exp(hv), M=(a+b)*(a+b)/4, x=DVC_x, ln='ln '+x, F=dvcFr, fp='<i>f</i>&#8202;′', L=function(e){ return Math.log(e.x); }, X='<i>X</i>', Q=[];
+  Q.push([
+    ['Résous '+a+' + '+ln+' = 0 : isole '+ln+'.',['Passe '+a+' de l’autre côté.','Son signe change.'],[[a,'Quand '+a+' passe de l’autre côté, son signe change.'],[b,'C’est la solution de l’autre équation.']]],
+    ['Résous '+b+' − '+ln+' = 0 : isole '+ln+'.',['Ajoute '+ln+' aux deux membres.','Lis la valeur de '+ln+'.'],[[-b,'Vérifie le signe : si tu ajoutes '+ln+' aux deux membres, '+b+' ne bouge pas.'],[-a,'C’est la solution de l’autre équation.']]],
+    ['Utilise la règle : '+ln+' = <i>c</i> ⟺ '+x+' = e<sup><i>c</i></sup>, avec la première valeur trouvée.',['Reprends la première valeur de '+ln+'.','Mets-la en exposant de e.','Garde la valeur exacte.'],[[-a,'C’est la valeur de '+ln+'. Il faut encore passer à l’exponentielle.'],[Math.exp(a),'Vérifie le signe de l’exposant.'],[-Math.exp(a),'Le signe « − » est dans l’exposant, pas devant e.']]],
+    ['Utilise la même règle avec la seconde valeur de '+ln+'.',['Reprends la seconde valeur de '+ln+'.','Mets-la en exposant de e.','Garde la valeur exacte.'],[[b,'C’est la valeur de '+ln+'. Il faut encore passer à l’exponentielle.'],[Math.exp(-b),'Vérifie le signe de l’exposant.']]]
+  ]);
+  Q.push(dvciTab({x:[
+      ['Recopie la <b>plus petite</b> des deux solutions du 1) a.',['Compare les deux solutions du 1) a.','Dans un tableau, on va du plus petit au plus grand.'],[[Math.exp(b),'C’est la plus grande des deux solutions.'],[-a,'C’est la valeur de '+ln+'. Il faut celle de '+x+'.']]],
+      ['Recopie la <b>plus grande</b> des deux solutions du 1) a.',['Compare les deux solutions du 1) a.','Dans un tableau, on va du plus petit au plus grand.'],[[Math.exp(-a),'C’est la plus petite des deux solutions.'],[b,'C’est la valeur de '+ln+'. Il faut celle de '+x+'.']]]],
+    ex:['0,001','1','1 000'], lig:['Ce facteur s’annule pour la plus petite des deux valeurs de '+x+'. Es-tu avant ou après ?','Ce facteur s’annule pour la plus grande des deux valeurs de '+x+'. Es-tu avant ou après ?'], n:'<i>f</i>('+x+')'}));
+  const lim=function(t, e){ return [t,e,[['0','Regarde la <b>hauteur</b> de la courbe, pas la valeur de '+x+'.'],['+inf','Vérifie le sens : la courbe monte-t-elle ou descend-elle ?']]]; };
+  Q.push([lim('Regarde la courbe tout près de l’axe vertical. Où va-t-elle ?',['Place ton doigt sur la courbe.','Va vers la gauche, vers '+x+' = 0.','Regarde si la courbe monte ou descend sans fin.']),
+    lim('Regarde la courbe très loin à droite. Où va-t-elle ?',['Place ton doigt sur la courbe.','Va le plus loin possible à droite.','La courbe descend lentement : s’arrête-t-elle ?'])]);
+  Q.push(dvciDer(false,{
+    u:['<i>f</i>('+x+') est un produit de deux parenthèses. Écris l’une des deux.',['Relis <i>f</i>('+x+') dans l’énoncé.','Écris la première parenthèse ici.','L’autre ira dans <i>v</i>.']],
+    v:['Écris l’<b>autre</b> parenthèse du produit.',['Regarde ce que tu as écrit dans <i>u</i>.','Écris ici la parenthèse qui reste.']],
+    du:['Dérive ce que <b>tu</b> as écrit dans <i>u</i>, terme par terme.',['La dérivée d’un nombre seul est 0.','La dérivée de '+ln+' est '+F('1',x)+'.','Garde le signe qui est devant '+ln+'.']],
+    dv:['Dérive ce que <b>tu</b> as écrit dans <i>v</i>. Attention au signe devant '+ln+'.',['La dérivée d’un nombre seul est 0.','La dérivée de '+ln+' est '+F('1',x)+'.','Garde le signe qui est devant '+ln+'.'],[[function(e){ return 1/e.x; },'Vérifie le signe devant '+ln+' dans ta case <i>v</i>.']]]
+  }).concat([['Mets les deux produits sur '+x+', puis réduis le numérateur.',['Au numérateur : ('+b+' − '+ln+') − ('+a+' + '+ln+').','Enlève les parenthèses : le « − » change les signes.','Regroupe les nombres, puis les '+ln+'.'],[[function(){ return d; },'Les deux '+ln+' ne s’annulent pas : ils ont le même signe.'],[function(e){ return a+b-2*L(e); },'Le « − » devant la parenthèse change aussi le signe de '+a+'.'],[function(e){ return d-L(e); },'Compte les '+ln+' : il y en a deux.'],[function(e){ return d+2*L(e); },'Vérifie le signe des '+ln+'.']]]]));
+  Q.push([
+    ['Isole '+ln+' dans '+d+' − 2 '+ln+' ⩾ 0.',['Ajoute 2 '+ln+' aux deux membres.','Divise les deux membres par 2.'],[[d,'As-tu divisé par 2 ?'],[-hv,'Vérifie le signe.'],[2*d,'Il faut <b>diviser</b> par 2, pas multiplier.']]],
+    ['Applique l’exponentielle aux deux membres.',['Reprends le nombre de la case précédente.','Mets-le en exposant de e.','Garde la valeur exacte.'],[[hv,'C’est la valeur comparée à '+ln+'. Il faut encore passer à l’exponentielle.'],[Math.exp(d),'Reprends le nombre de la case précédente : il a été divisé par 2.']]]
+  ]);
+  const rx=['Recopie la valeur de '+x+' écrite dans <i>f</i>( … ), à gauche du signe =.',['On calcule l’image de ce nombre.','Remplace '+x+' par ce nombre dans chaque parenthèse.'],[[hv,'C’est déjà le logarithme de ce nombre. Ici, il faut le nombre qui remplace '+x+'.']]];
+  const lv=['Calcule le logarithme avec la règle ln(e<sup><i>k</i></sup>) = <i>k</i>.',['Regarde l’exposant de e à la ligne du dessus.','ln et e se simplifient : il reste l’exposant.'],[[xm,'ln et e se simplifient : il reste seulement l’<b>exposant</b>.'],[1,'Regarde bien l’exposant de e.']]];
+  const mv=['Recopie la valeur de '+x+' trouvée à la question b.',['Remonte à la question b.','C’est la valeur où '+d+' − 2 '+ln+' s’annule.'],[[hv,'C’est la valeur de '+ln+'. Il faut celle de '+x+'.'],[M,'C’est la <b>valeur</b> du maximum. Ici, on veut le nombre '+x+' où il est atteint.']]];
+  Q.push(dvciTab({x:[mv],ex:['0,5','1 000'],lig:['Utilise l’inéquation résolue à la question b.','On travaille sur ]0 ; +∞[. Quel est le signe de '+x+' ?'],n:fp+'('+x+')',fl:true}).concat([rx,rx,lv,lv,
+    ['Calcule chaque parenthèse, puis multiplie les deux résultats.',['Fais l’addition dans la première parenthèse.','Fais la soustraction dans la seconde.','Multiplie. Écris une fraction ou un décimal exact.'],[[a+b,'Entre les deux parenthèses, il y a une <b>multiplication</b>.']]],mv]));
+  const un=['On calcule au point d’abscisse 1. Par quel nombre remplace-t-on '+x+' ?',['Relis la question.','Prends l’abscisse du point.']];
+  Q.push([un,un,
+    ['Remplace ln 1 par sa valeur, puis calcule.',['Que vaut ln 1 ? Cherche dans le cours.','Calcule chaque parenthèse.','Multiplie les deux résultats.'],[[(a+1)*(b-1),'ln 1 ne vaut pas 1. Quelle puissance de e donne 1 ?'],[a+b,'Entre les deux parenthèses, il y a une <b>multiplication</b>.'],[0,'ln 1 s’ajoute à '+a+' : la parenthèse n’est pas nulle.']]],
+    un,un,
+    ['Remplace ln 1 par sa valeur, puis calcule la fraction.',['Que vaut ln 1 ?','Calcule le numérateur.','Divise par 1.'],[[d-2,'ln 1 ne vaut pas 1. Quelle puissance de e donne 1 ?']]],
+    ['Remplace '+fp+'(1) et <i>f</i>(1) par leurs valeurs, puis développe.',['Écris '+fp+'(1) × ('+x+' − 1) + <i>f</i>(1) avec les nombres trouvés.','Développe la parenthèse.','Regroupe les nombres seuls.'],[[function(e){ return d*e.x+c; },'As-tu multiplié aussi le « − 1 » de la parenthèse ?'],[function(e){ return c*(e.x-1)+d; },'Tu as échangé <i>f</i>(1) et '+fp+'(1).'],[function(e){ return d*(e.x-1); },'Il manque « + <i>f</i>(1) ».']]]
+  ]);
+  const v1=['Regarde la première flèche du tableau de variations.',['Remonte au tableau du 3) c.','Avant le maximum, la fonction monte-t-elle ou descend-elle ?']], v2=['Regarde la seconde flèche du tableau de variations.',['Remonte au tableau du 3) c.','Après le maximum, la fonction monte-t-elle ou descend-elle ?']];
+  const so=['La fonction est continue et strictement monotone, et '+c+' est dans l’intervalle des images. Que dit le TVI ?',['Vérifie que '+c+' est plus petit que le maximum.','La courbe passe-t-elle par la hauteur '+c+' ? Combien de fois ?']];
+  Q.push([v1,so,v2,so,['Additionne le nombre de solutions des deux intervalles.',['Compte les solutions sur le premier intervalle.','Ajoute celles du second.'],[[1,'Il y a deux intervalles : compte les solutions de chacun.']]]]);
+  Q.push([
+    ['Développe avec la double distributivité.',['Multiplie '+a+' par chaque terme de la seconde parenthèse.','Multiplie '+X+' par chaque terme de la seconde parenthèse.','Regroupe les termes en '+X+'.'],[[function(e){ return c-e.x*e.x; },'Il manque les deux produits en '+X+'.'],[function(e){ return e.x*e.x+d*e.x+c; },'Vérifie le signe de '+X+' × (−'+X+').'],[function(e){ return -e.x*e.x+(a+b)*e.x+c; },'Vérifie le signe de '+a+' × (−'+X+').']]],
+    ['Regarde le terme en '+X+' dans la ligne du dessus.',['On a enlevé '+c+' aux deux membres.','Le nombre devant '+X+' n’a pas changé : recopie-le.',d===1?'Un 1 devant une lettre peut rester vide.':'Garde son signe.'],[[-d,'Le « + » est déjà écrit devant la case. Vérifie le signe.']]],
+    ['Mets '+X+' en facteur : que reste-t-il de chaque terme ?',['− '+X+'<sup>2</sup> = '+X+' × (…)','Fais pareil avec le second terme.','Écris la somme des deux restes.'],[[function(e){ return d+e.x; },'Vérifie le signe : le terme en '+X+'<sup>2</sup> est négatif.'],[function(e){ return e.x-d; },'Vérifie les signes : développe pour contrôler.']]],
+    ['Un produit est nul si l’un de ses facteurs est nul.',['Le premier facteur est '+X+' : quand est-il nul ?','Le second est la parenthèse : quand est-elle nulle ?','Écris les deux solutions, dans l’ordre que tu veux.'],[[-d,'Vérifie le signe : remplace '+X+' par ce nombre dans la parenthèse.']]],
+    ['Un produit est nul si l’un de ses facteurs est nul.',['Le premier facteur est '+X+' : quand est-il nul ?','Le second est la parenthèse : quand est-elle nulle ?','Écris les deux solutions, dans l’ordre que tu veux.'],[[-d,'Vérifie le signe : remplace '+X+' par ce nombre dans la parenthèse.']]]
+  ]);
+  const so2=['Applique la règle : '+ln+' = <i>c</i> ⟺ '+x+' = e<sup><i>c</i></sup>.',['Prends une des deux valeurs de '+ln+' écrites à gauche.','Mets-la en exposant de e.','Garde la valeur exacte, et simplifie si tu peux.'],[[0,'C’est une valeur de '+ln+'. Il faut encore passer à l’exponentielle.'],[d,'C’est une valeur de '+ln+'. Il faut encore passer à l’exponentielle.']]];
+  Q.push([so2,so2]);
+  return Q;
+},
+dv7:function(P){
+  const c=P.c, x=DVC_x, ln='ln '+x, F=dvcFr, A='<i>a</i>', b='<i>b</i>', fp='<i>f</i>&#8202;′', L=function(e){ return Math.log(e.x); }, Q=[];
+  Q.push([
+    ['Cherche sur la courbe le point d’abscisse 1 et lis sa hauteur.',['Repère '+x+' = 1 sur l’axe horizontal.','Monte jusqu’à la courbe : c’est le point B.','Lis son ordonnée.'],[[1,'C’est l’abscisse de B. Il faut son <b>ordonnée</b>.'],[0,'C’est l’ordonnée du point A, qui n’est pas sur la courbe.']]],
+    [fp+'(1) est le coefficient directeur de la tangente en B. Est-elle inclinée ?',['La tangente en B est la droite (BC).','Compare les ordonnées de B et de C.','Quelle est la pente de cette droite ?'],[[c,'C’est la <b>hauteur</b> du point B. Il faut la <b>pente</b> de la tangente.'],[1,'Une pente de 1 monte. Regarde la droite (BC).']]],
+    ['B et C sont-ils à la même hauteur ?',['Lis les ordonnées de B et de C dans l’énoncé.','Comment est une droite qui passe par deux points de même hauteur ?']]
+  ]);
+  Q.push(dvciDer(true,{
+    u:['<i>u</i> est le numérateur de <i>f</i>.',['Relis <i>f</i>('+x+') dans l’énoncé.','Recopie ce qui est au-dessus du trait de fraction.'],[[function(e){ return e.x; },'C’est le dénominateur : il va dans <i>v</i>.']]],
+    v:['<i>v</i> est le dénominateur de <i>f</i>.',['Relis <i>f</i>('+x+') dans l’énoncé.','Recopie ce qui est sous le trait de fraction.']],
+    du:['Dérive '+A+' + '+b+' '+ln+' terme par terme. '+A+' et '+b+' sont des nombres.',[A+' est un nombre seul : sa dérivée est 0.','La dérivée de '+ln+' est '+F('1',x)+'.','Multiplie par '+b+'.'],[[function(e){ return 1/e.x; },'Il manque le nombre '+b+' qui multiplie '+ln+'.'],[function(e){ return e.a+e.b/e.x; },A+' est un nombre seul : sa dérivée est 0.']]],
+    dv:['Quelle est la dérivée de '+x+' ?',['C’est une dérivée du cours.','Le résultat est un nombre.'],[[function(){ return 0; },'0 est la dérivée d’un nombre seul, pas celle de '+x+'.'],[function(e){ return e.x; },'Tu as recopié <i>v</i>. Il faut sa dérivée.']]],
+    v2:[[function(e){ return e.x; },'Il manque le carré.'],[function(e){ return 2*e.x; },'Le carré n’est pas le double.']]
+  }).concat([['Simplifie le premier produit, puis enlève les parenthèses du second.',['Calcule '+F(b,x)+' × '+x+'.','Le « − » change le signe de '+A+' et de '+b+' '+ln+'.','Écris la somme.'],[[function(e){ return e.b-e.a+e.b*L(e); },'Le « − » change aussi le signe de '+b+' '+ln+'.'],[function(e){ return e.b+e.a+e.b*L(e); },'La formule contient une <b>soustraction</b>.'],[function(e){ return e.b+e.a-e.b*L(e); },'Le « − » change aussi le signe de '+A+'.']]]]));
+  const un=function(f){ return ['On calcule '+f+'. Par quel nombre remplace-t-on '+x+' ?',['Regarde le nombre entre parenthèses à gauche.','Recopie-le à la place de '+x+'.']]; };
+  const l1=['Que vaut ln 1 ?',['Cherche la puissance de e qui donne 1.','C’est une valeur du cours.'],[[1,'ln e vaut 1. Mais ln 1 a une autre valeur.']]], dn=['Calcule le dénominateur de la ligne du dessus.',['Regarde le nombre sous le trait.','Fais le calcul s’il y a une puissance.']];
+  const f1='<i>f</i>(1)', d1=fp+'(1)';
+  Q.push([un(f1),un(f1),l1,dn,
+    [b+' est multiplié par la valeur de ln 1. Que reste-t-il ?',['Calcule '+b+' × (la valeur de ln 1).','Garde le reste du numérateur.','Divise par le dénominateur.'],[[function(e){ return e.a+e.b; },'Vérifie la valeur de ln 1, puis le produit avec '+b+'.']]],
+    ['Utilise la valeur de '+f1+' lue sur le graphique au 1) a.',['Tu as trouvé '+f1+' en fonction de '+A+'.','La phrase donne aussi la valeur de '+f1+'.','Compare les deux.']],
+    un(d1),un(d1),l1,dn,
+    [b+' est multiplié par la valeur de ln 1. Que reste-t-il au numérateur ?',['Calcule '+b+' × (la valeur de ln 1).','Garde la parenthèse.','Divise par le dénominateur.'],[[function(e){ return e.a-e.b; },'Vérifie l’ordre de la soustraction.'],[function(e){ return -e.a; },'Vérifie la valeur de ln 1, puis le produit avec '+b+'.']]],
+    ['La phrase donne la valeur de '+d1+'. Et '+d1+' est égal à '+b+' − '+A+'.',['Lis la valeur de '+d1+' au début de la ligne.','Écris que '+b+' − '+A+' est égal à ce nombre.']],
+    ['Si la différence '+b+' − '+A+' vaut ce nombre, comment sont '+A+' et '+b+' ?',['Regarde la case précédente.','Remplace '+A+' par sa valeur.','Trouve '+b+'.'],[[0,'C’est la valeur de '+b+' − '+A+'. Il faut celle de '+b+'.'],[-c,'Vérifie le signe : ajoute '+A+' aux deux membres.']]]
+  ]);
+  Q.push([['Remplace '+A+' et '+b+' par leurs valeurs dans le numérateur du 1) b.',['Le numérateur est ('+b+' − '+A+') − '+b+' '+ln+'.','Calcule '+b+' − '+A+'.','Remplace '+b+' devant '+ln+'.'],[[function(e){ return c*L(e); },'Vérifie le signe devant '+b+' '+ln+'.'],[function(e){ return c-c*L(e); },'Calcule d’abord '+b+' − '+A+'.'],[function(e){ return -L(e); },'Il manque la valeur de '+b+' devant '+ln+'.']]]]);
+  Q.push([['Regarde la courbe tout près de l’axe vertical, à droite de 0. Où va-t-elle ?',['Place ton doigt sur la courbe.','Va vers la gauche, vers '+x+' = 0.','Regarde si elle monte ou descend sans fin.'],[['+inf','Vérifie le sens : tout près de 0, la courbe plonge-t-elle ou monte-t-elle ?'],['0','Regarde la <b>hauteur</b> de la courbe, pas la valeur de '+x+'.']]]]);
+  Q.push([['Regarde la courbe très loin à droite. De quelle hauteur se rapproche-t-elle ?',['Place ton doigt sur la courbe.','Va vers la droite.','Lis la hauteur sur l’axe vertical. Tu peux aussi calculer <i>f</i>(1 000) à la calculatrice.'],[['-inf','Après B, la courbe descend, mais elle reste au-dessus de l’axe.'],['+inf','Après B, la courbe descend.']]]]);
+  Q.push([
+    ['Une droite <b>verticale</b> a une équation de la forme '+x+' = un nombre.',['Utilise la limite du 2) a. : elle est en quel nombre ?','Écris '+x+' = ce nombre.']],
+    ['Une droite <b>horizontale</b> a une équation de la forme <i>y</i> = un nombre.',['Utilise la limite du 2) b.','Ce nombre est la limite trouvée.'],[['x0','C’est l’équation d’une droite verticale.'],['yc','C’est la tangente en B, pas l’asymptote. Regarde très loin à droite.']]]
+  ]);
+  const nl='−'+(c===1?'':c+' ')+ln;
+  Q.push([
+    [c===1?'On multiplie par −1. Que devient le sens de l’inégalité ?':'On divise par −'+c+'. Que devient le sens de l’inégalité ?',['Le nombre est négatif.','Quand on multiplie ou divise par un nombre négatif, regarde ce que dit le cours.'],[['ge','Le nombre est <b>négatif</b> : le sens de l’inégalité change.']]],
+    ['Calcule le membre de droite.',['À droite, il y a 0.',c===1?'Multiplie 0 par −1.':'Divise 0 par −'+c+'.']],
+    ['L’exponentielle garde le sens des inégalités.',['On applique l’exponentielle aux deux membres.','Elle est croissante : recopie le sens de la ligne du dessus.'],[['ge','L’exponentielle est croissante : le sens ne change pas.']]],
+    ['Applique l’exponentielle au membre de droite de la ligne du dessus.',['Prends le nombre de la ligne du dessus.','Mets-le en exposant de e, puis calcule.'],[[0,'e<sup>0</sup> ne vaut pas 0.'],[Math.E,'Regarde l’exposant : c’est le nombre de la ligne du dessus.']]]
+  ].concat(dvciTab({x:[['Recopie le nombre trouvé dans l’inéquation au-dessus.',['Regarde la dernière ligne de l’inéquation.','Recopie le nombre comparé à '+x+'.'],[[0,'C’est la valeur de '+ln+'. Il faut celle de '+x+'.']]]],ex:['0,5','2'],lig:['Utilise l’inéquation résolue au-dessus du tableau.','Le carré d’un nombre est-il parfois négatif ?'],n:fp+'('+x+')',fl:true})));
+  return Q;
+}
+};
+/* « 💡 5 indices » à côté d'une séance, dans le détail d'un élève (professeur) */
+function indicesLigne(r){ const n=Number(r && r.details && r.details.indices)||0; return n?' · 💡 '+n+' indice'+(n>1?'s':''):''; }
+/* ---- le bouton 💡 de chaque case ----
+   Les boutons vivent dans UNE couche posée par-dessus le corps de l'exercice, jamais
+   dans les lignes : ni une grille de « = », ni une fraction, ni la correction (qui
+   s'écrit juste après sa case) ne bougent. dvciPlacer() les remet au coin de leur
+   case à chaque changement de taille. */
+let __dvci={corps:null, ids:null, vise:null, obs:null, raf:0};
+function dvciPar(A, P){   /* id de case → son indice */
+  if(A.ind) return A.ind;
+  const I=DVCI[test.kind](P), par={}; let i=0;
+  A.Q.forEach(function(q){
+    const ids=(String(q.h||'').match(/ id="dvc-\d+"/g)||[]).map(function(s){ return s.slice(5,-1); }); if(!ids.length) return;
+    const L=I[i++]||[]; ids.forEach(function(id, j){ if(L[j]) par[id]=L[j]; });
+  });
+  A.ind=par; return par;
+}
+function dvciPoser(){
+  const c=$('dvcCorps'); if(!c || currentMode==='eval' || REJEU) return;
+  const A=dvcA(test.kind), par=dvciPar(A, dvcParams(test.kind));
+  const L=document.createElement('div'); L.className='dvci';
+  A.cases.forEach(function(k){
+    const el=$(k.id); if(!el || !par[k.id]) return;
+    const b=document.createElement('button');
+    b.type='button'; b.className='dvci-b'; b.tabIndex=-1; b.setAttribute('data-dvci', k.id); b.textContent='💡';
+    b.setAttribute('aria-label','Indice pour la case « '+(el.getAttribute('aria-label')||'à compléter')+' »');
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });   /* le curseur reste dans la case */
+    b.addEventListener('click', function(){ dvciOuvrir(k.id); });
+    L.appendChild(b);
+    /* il écrit : le rouge et le texte ne parlent plus de ce que la case contient */
+    el.addEventListener('input', function(){
+      if(__dvci.vise===k.id) dvciFermer();
+      if(!test.locked && !isSoutien()) el.classList.remove('ok','bad');
+    });
+  });
+  c.appendChild(L);
+  if(__dvci.obs) __dvci.obs.disconnect();
+  if(typeof ResizeObserver==='function'){
+    __dvci.obs=new ResizeObserver(dvciPlacerBientot);
+    __dvci.obs.observe(c); A.cases.forEach(function(k){ const el=$(k.id); if(el) __dvci.obs.observe(el); });
+  }
+  __dvci.vise=null; dvciPlacer();
+}
+function dvciPlacerBientot(){ if(__dvci.raf) return; __dvci.raf=requestAnimationFrame(function(){ __dvci.raf=0; dvciPlacer(); }); }
+function dvciPlacer(){
+  const c=$('dvcCorps'), L=c && c.querySelector('.dvci'); if(!L) return;
+  L.hidden=!!test.locked; if(test.locked){ dvciFermer(); return; }
+  const R=c.getBoundingClientRect(), pos=[];
+  /* ce qu'un bouton ne doit pas couvrir : les autres cases et les exposants */
+  const gene=Array.prototype.map.call(c.querySelectorAll('input,select,math-field,sup'), function(e){ return [e, e.getBoundingClientRect()]; });
+  const couvre=function(el, x, y, d){ let s=0; gene.forEach(function(g){ if(g[0]===el) return; const q=g[1];
+    s+=Math.max(0, Math.min(x+d,q.right)-Math.max(x,q.left))*Math.max(0, Math.min(y+d,q.bottom)-Math.max(y,q.top)); }); return s; };
+  L.querySelectorAll('.dvci-b').forEach(function(b){
+    const el=$(b.getAttribute('data-dvci')); if(!el){ pos.push([b]); return; }
+    const r=el.getBoundingClientRect(), fige=el.tagName==='MATH-FIELD' ? el.readOnly : el.disabled;
+    if(!r.width || fige){ pos.push([b]); return; }
+    /* dans un cadre qui défile (téléphone), le bouton suit la partie VISIBLE de sa case ; sortie du cadre, elle l'emporte */
+    const z=el.closest('.svr-scroll,.lbi-defile,.dvc-tabw,.lv-tblwrap,.dvc-arbre-w,.dvc-corr'), s=z && z.getBoundingClientRect();
+    const xd=s ? Math.min(r.right, s.right) : r.right, xg=s ? Math.max(r.left, s.left) : r.left;
+    if(xd-xg<Math.min(28, r.width-1)){ pos.push([b]); return; }
+    const petit=r.width<50, d=petit?17:21, a=d*(petit?.25:.42), b2=d*(petit?.8:.6);
+    /* le coin en haut à droite, sauf s'il couvre un exposant ou une autre case : en bas à droite, puis à gauche */
+    let x=0, y=0, m=1e9; [[xd-a,r.top-b2],[xd-a,r.bottom-d+b2],[xg-d+a,r.top-b2],[xg-d+a,r.bottom-d+b2]].forEach(function(p, i){
+      const g=couvre(el, p[0], p[1], d)+i*40; if(g<m){ m=g; x=p[0]; y=p[1]; } });
+    pos.push([b, x-R.left, y-R.top, petit]);
+  });
+  pos.forEach(function(p){ p[0].hidden=p.length<2; if(p.length<2) return;
+    p[0].classList.toggle('petit', p[3]); p[0].style.left=p[1].toFixed(1)+'px'; p[0].style.top=p[2].toFixed(1)+'px'; });
+}
+window.addEventListener('scroll', function(e){ if(e.target && e.target.closest && e.target.closest('#dvcCorps')) dvciPlacerBientot(); }, true);
+function dvciFermer(){
+  document.querySelectorAll('#scr-dvc .dvci-p').forEach(function(p){ p.remove(); });
+  document.querySelectorAll('#scr-dvc .ise-vise').forEach(function(e){ e.classList.remove('ise-vise'); });
+  document.querySelectorAll('#scr-dvc .dvci-b.on').forEach(function(e){ e.classList.remove('on'); });
+  __dvci.vise=null;
+}
+/* l'erreur reconnue dans ce que l'élève a écrit, '' sinon */
+function dvciDiag(A, c, h, J){
+  const raw=J.lu[c.id], err=h[2]||[];
+  if(J.rem[c.id]){   /* la remarque du juge (« écris une étape »), sauf si la valeur montre une erreur reconnue */
+    const w=c.t==='calc' ? dvcValeur(dvcMembres(raw).pop()||'') : null, x=w===null ? null : err.find(function(e){ return Math.abs(e[0]-w)<1e-6*(1+Math.abs(w)); });
+    return x ? x[1] : esc(J.rem[c.id]);
+  }
+  if(c.t==='s' || c.t==='r' || c.t==='l' || c.t==='rel'){
+    const t=c.t==='l' ? dvcLettre(raw) : c.t==='rel' ? lbiRel(raw) : c.t==='r' ? raw.replace(/\s+/g,'').replace(/[−–]/g,'-').toLowerCase() : raw;
+    const e=err.find(function(e){ return e[0]===t; }); return e ? e[1] : '';
+  }
+  if(c.t==='m') return '';
+  const M=dvcMembres(raw);
+  if(c.t==='f'){
+    const juste=function(fn){ return dvcExprOk(raw, {vars:c.vars, fn:fn, maj:c.maj||''}); };
+    const e=err.find(function(e){ return typeof e[0]==='function' && juste(e[0]); }); if(e) return e[1];
+    if(juste(function(x){ return -c.fn(x); })) return 'Vérifie les signes : tu as trouvé l’opposé.';
+    return '';
+  }
+  const vs=M.map(dvcValeur), v=vs[vs.length-1];
+  if(!M.length || v===null || v===undefined) return 'Je n’arrive pas à lire un nombre ici. Vérifie ce que tu as écrit.';
+  const pres=function(w, tol){ return Math.abs(v-w)<=tol; };
+  /* la même réponse dans la case jumelle */
+  if((c.pr || c.set) && A.cases.some(function(k){ const g=c.pr||c.set; return k!==c && (k.pr||k.set)===g && J.V[k.id] && J.lu[k.id]!=='' && dvcProche(dvcValeur(dvcMembres(J.lu[k.id]).pop()||''), {v:v}); }))
+    return 'Tu as déjà cette réponse dans l’autre case. Il faut l’autre valeur.';
+  const e=err.find(function(e){ return typeof e[0]==='number' && pres(e[0], Math.max(c.tol||0, 1e-6*(1+Math.abs(e[0])))); });
+  if(e) return e[1];
+  if(vs.some(function(w){ return w!==null && dvcProche(w, c); })) return 'Une des valeurs est juste, mais les deux membres ne sont pas égaux. Vérifie chaque calcul.';
+  if(c.v && pres(-c.v, 1e-6*(1+Math.abs(c.v)))) return 'Vérifie le signe.';
+  if(c.v && Math.abs(v-c.v)<Math.min(.015*Math.abs(c.v), .4) && Math.abs(v-Math.round(v))>1e-9)
+    return typeof c.tol==='number' ? 'Tu es tout près. Garde plus de décimales pendant le calcul, et arrondis seulement à la fin.' : 'Tu es tout près, mais c’est un arrondi. Écris la valeur exacte : une fraction, ou une puissance de e.';
+  return '';
+}
+/* où s'ouvre le cadre : [l'élément après lequel il se pose, une ligne de grille ?, collé à la ligne ?] */
+function dvciPlaceDe(el){
+  let b=el.closest('.svr-scroll,.dvc-corr,.dvc-tabw,.dvc-vtab,.dvc-arbre-w'); if(b) return [b,false,false];
+  b=el.closest('.dvc-eqg-d'); if(b) return [b,true,true];
+  b=el.closest('.dvc-rg,.dvc-rd'); if(b){ while(b.nextElementSibling && !b.classList.contains('dvc-rn')) b=b.nextElementSibling; return [b,true,true]; }
+  b=el.closest('.dexp-row,.dexp-steprow,.sa2-row'); if(!b) return [el.closest('.dvc-q').lastElementChild,false,false];
+  if(b.parentNode.classList.contains('lbi-defile')) b=b.parentNode;
+  while(b.nextElementSibling && b.nextElementSibling.classList.contains('lbi-rem')) b=b.nextElementSibling;   /* une remarque reste collée à la ligne qu'elle commente */
+  return [b,false,true];
+}
+function dvciOuvrir(id){
+  if(!dvcKind(test.kind) || test.locked) return;
+  const meme=__dvci.vise===id; dvciFermer(); if(meme) return;   /* un second clic referme */
+  const A=dvcA(test.kind), c=A.cases.find(function(k){ return k.id===id; }), el=$(id), h=dvciPar(A, dvcParams(test.kind))[id]; if(!c || !el || !h) return;
+  const J=dvcVerdicts(A, true), vide=J.lu[id]==='', ok=!vide && J.V[id]===true;
+  el.classList.remove('ok','bad'); if(!vide) el.classList.add(ok?'ok':'bad');
+  if(typeof bexpMasquer==='function') bexpMasquer();
+  if(!test.indVus) test.indVus={};
+  test.indVus[id]=1;   /* combien de cases ont ouvert un indice : le professeur le lit, la note n'en sait rien */
+  const p=document.createElement('div'), ou=dvciPlaceDe(el);
+  p.className='dvci-p'+(vide?'':ok?' juste':' faux')+(ou[1]?' dvci-g':'')+(ou[2]?' dvci-fl':''); p.setAttribute('data-bulle-aide','');
+  p.setAttribute('role','status');
+  const d=(!vide && !ok) ? dvciDiag(A, c, h, J) : '';
+  p.innerHTML='<div class="dvci-in"><button type="button" class="dvci-x" aria-label="Fermer l’indice">×</button>'
+    +(ok ? '<b class="dvci-t">✓ Cette case est juste.</b>'
+      : '<b class="dvci-t">'+(vide?'💡 Une étape à faire':'✗ Cette case est fausse.')+'</b><div>'+(d||h[0])+'</div>'
+        +'<button type="button" class="dvci-plus">Voir les étapes</button><ol hidden>'+h[1].map(function(e){ return '<li>'+e+'</li>'; }).join('')+'</ol>')+'</div>';
+  if(ou[1]){ const z=ou[0].closest('.lbi-defile') || ou[0].closest('.dvc-q'), w=Math.min(720, z.clientWidth-4);
+    p.style.width=w+'px'; p.style.marginRight=-w+'px'; }   /* plus large que sa grille sans l'élargir */
+  ou[0].insertAdjacentElement('afterend', p);
+  const x=el.getBoundingClientRect(), y=p.getBoundingClientRect();
+  p.style.setProperty('--x', Math.max(14, Math.min(y.width-34, x.left+x.width/2-y.left-7))+'px');
+  p.querySelector('.dvci-x').addEventListener('click', dvciFermer);
+  p.querySelectorAll('button').forEach(function(b){ b.addEventListener('mousedown', function(e){ e.preventDefault(); }); });
+  const plus=p.querySelector('.dvci-plus'); if(plus) plus.addEventListener('click', function(){ p.querySelector('ol').hidden=false; plus.remove(); });
+  el.classList.add('ise-vise'); __dvci.vise=id;
+  const b=document.querySelector('#scr-dvc .dvci-b[data-dvci="'+id+'"]'); if(b) b.classList.add('on');
+  dvciPlacer();
 }
 /* ================= 6.3.1 VARIABLE ALÉATOIRE — LOI, ESPÉRANCE, VARIANCE, ÉCART TYPE (kind 'vae') =================
    Demande de Turquet (novembre 2026) : « dans le thème probabilité créer un
@@ -60843,12 +61479,12 @@ async function showStudentDetail(id,prenom){
     if(isSout){
       const tot=data.reduce((s,r)=>s+(r.duration_sec||0),0);
       inner+=`<p class="muted" style="margin:0 0 10px">${data.length} séance(s) · temps total <b style="color:var(--ink)">${fmtDurLong(tot)}</b> · moyenne ${fmtDur(tot/data.length)}</p>`;
-      const rows=[...data].reverse().map(r=>`<li><span class="d">${fmtDate(r.created_at)} · ${esc(testLabel(testIdOf(r)))}</span>
+      const rows=[...data].reverse().map(r=>`<li><span class="d">${fmtDate(r.created_at)} · ${esc(testLabel(testIdOf(r)))}${indicesLigne(r)}</span>
         <span class="badge mid">${fmtDur(r.duration_sec)}</span></li>`).join('');
       inner+=`<ul class="histlist">${rows}</ul></div>`;
     } else {
       inner+=lineChart(data.map(r=>r.percent));
-      const rows=[...data].reverse().map(r=>`<li><span class="d">${fmtDate(r.created_at)} · ${esc(testLabel(testIdOf(r)))}</span>
+      const rows=[...data].reverse().map(r=>`<li><span class="d">${fmtDate(r.created_at)} · ${esc(testLabel(testIdOf(r)))}${indicesLigne(r)}</span>
         <span class="sc">${fmtNote(noteDe(r))} / ${r.total}</span><span class="badge ${pctClass(r.percent)}">${r.percent} %</span>
         <span class="d" style="margin-left:8px">${fmtDur(r.duration_sec)}</span></li>`).join('');
       inner+=`<ul class="histlist" style="margin-top:14px">${rows}</ul></div>`;
