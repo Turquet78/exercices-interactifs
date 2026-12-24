@@ -4159,3 +4159,37 @@ ln(e^0,5). Même forme pour e^(3/2) = e^1,5 ; pour e, rien à récrire, les case
 attendent e puis 1. Les corrections sont écrites en décimal (e^0,5, 0,5) ; √e,
 e^(1/2) et 1/2 restent justes, le juge compare les valeurs. Les deux cases
 nouvelles passent par `B.neuf` (dvc-300…) : les autres gardent leur numéro.
+
+### Un bouton 💡 par case, dans les sept exercices du devoir de vacances (v715)
+
+Turquet, décembre 2026 : « mettre un bouton indice pour chaque case, qui dépend de
+ce qu'a mis l'élève ; on mettra en rouge si la case est fausse ; on ne donnera que
+l'idée d'une étape à faire, ou on expliquera les différentes étapes pour trouver la
+réponse de la case ». Une maquette d'abord, puis : « oui, fais-le pour les sept
+exercices, sans toucher à la note ».
+
+* **Ce que l'élève voit.** Case vide : « Une étape à faire », une seule idée, aucune
+  couleur (une case vide ne rougit jamais). Case fausse : elle rougit, et le cadre
+  nomme l'erreur quand il la reconnaît (le rang écrit à la place de la valeur, le
+  « + 1 » oublié, le signe, l'arrondi, la réponse déjà dans la case jumelle), l'idée
+  sinon. Case juste : elle bleuit. « Voir les étapes » déplie le chemin. Jamais la
+  réponse. Dès qu'il écrit dans la case, le cadre et le rouge partent.
+* **Les textes** sont dans `DVCI[kind](P)` : une liste par question, un indice par
+  case DANS L'ORDRE DE L'ÉCRAN — `[idée, étapes, erreurs reconnues]`. Ajouter une
+  case à un exercice `dvN` oblige donc à ajouter son indice à la même place ; le
+  banc compare les deux longueurs sur trente tirages. Le verdict vient de
+  `dvcVerdicts`, le juge de la page : aucun second juge.
+* **Les boutons vivent dans une couche posée par-dessus** (`.dvci`), pas dans les
+  lignes. Envelopper chaque case aurait cassé la correction (`.mf-cor` s'écrit juste
+  après la case), les grilles de « = » et les fractions. `dvciPlacer()` choisit le
+  coin qui ne couvre ni une autre case ni un exposant : à la première version, le
+  bouton cachait le « n » de 0,52ⁿ au 10.4.
+* **Le cadre dans une grille** prend une largeur et une marge droite opposée : il est
+  plus large que sa grille sans l'élargir (en `width:0;min-width:100%`, il tenait
+  dans 130 px au 10.7, 1) c.).
+* **La note n'en sait rien.** `details.indices` range le nombre de cases où un indice
+  a été ouvert ; le professeur le lit dans le détail d'un élève (« 💡 5 indices »).
+* Pas de bouton sur la copie papier (`REJEU`) ni une fois la question corrigée.
+
+Contrôle : section « 11 tertricies » du banc navigateur, sur ordinateur et sur
+téléphone — les 420 cases environ, vides, fausses puis justes.
