@@ -1963,6 +1963,12 @@ if(require.main === module) (async () => {
       for(const el of cartes){
         const nom = el === carte ? 'le cadre de ' + ecran.id : 'la carte « ' + el.innerText.trim().split('\n').slice(-2, -1).join('').slice(0, 30) + ' »';
         const cs = getComputedStyle(el);
+        /* l'image posée EN TÊTE d'une carte (l'accueil de l'élève) : chargée, et entière — jamais recadrée */
+        for(const im of el.matches('.choice') ? el.querySelectorAll(':scope > img.choice-img') : []){
+          try { await im.decode(); } catch(e){ /* dit juste dessous */ }
+          if(!im.naturalWidth) defauts.push(nom + ' : son image « ' + im.getAttribute('src') + ' » n\'est pas chargée');
+          else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image déformée ou recadrée');
+        }
         /* une carte COLORÉE (l'accueil de l'élève, décembre 2026) : un
            cadre et un fond de sa couleur à la place des coups de marqueur */
         if(el !== carte && el.classList.contains('avec-img') && ecran.id === 'scr-space'){
@@ -1971,7 +1977,7 @@ if(require.main === module) (async () => {
           if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
           if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
-          if(!im || !im.naturalWidth) defauts.push(nom + ' : son image n\'est pas chargée');
+          if(!im) defauts.push(nom + ' : une carte colorée sans image');
           continue;
         }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
