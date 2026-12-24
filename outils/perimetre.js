@@ -11,6 +11,8 @@
 //    * la consigne pour l'IA (docs/consignes-ia/) → la Terminale : son
 //      contrôle « à jour » vit dans le travail navigateur de ce niveau ;
 //    * la documentation (docs/, tout fichier .md) → aucun niveau ;
+//    * les réglages de Claude Code (.claude/) → aucun niveau : aucune page ni
+//      aucun banc ne les lit ;
 //    * TOUT LE RESTE (tests/, outils/, package*.json, .github/, supabase/,
 //      sw.js, prof.html, fichier inconnu…) → les trois niveaux : un banc
 //      partagé qui change peut rougir sur une page qu'on n'a pas touchée ;
@@ -35,7 +37,7 @@ function niveauxDe(fichiers) {
     const manifeste = f.match(/^([a-z-]+)\.webmanifest$/);
     if (manifeste && NIVEAUX.includes(manifeste[1] + '.html')) { touches.add(manifeste[1] + '.html'); continue; }
     if (/^docs\/consignes-ia\//.test(f)) { touches.add('terminale.html'); continue; }
-    if (/^docs\//.test(f) || /\.md$/i.test(f)) continue;
+    if (/^docs\//.test(f) || /^\.claude\//.test(f) || /\.md$/i.test(f)) continue;
     const dessin = f.match(/^dessins\/([^/]+)\//);
     if (dessin && DESSINS[dessin[1]]) { touches.add(DESSINS[dessin[1]]); continue; }
     return NIVEAUX.slice();               // un fichier partagé : tout contrôler
@@ -59,7 +61,7 @@ if (require.main === module) {
   const fichiers = fichiersChanges();
   const niveaux = fichiers ? niveauxDe(fichiers) : NIVEAUX.slice();
   console.error('Fichiers changés : ' + (fichiers ? fichiers.join(', ') || '(aucun)' : '(tous les niveaux d\'office)'));
-  console.error('Niveaux contrôlés : ' + (niveaux.join(', ') || 'aucun (documentation seule)'));
+  console.error('Niveaux contrôlés : ' + (niveaux.join(', ') || 'aucun (documentation ou réglages de Claude seuls)'));
   console.log('niveaux=' + niveaux.join(' '));
   // LES BLOCS COMMUNS (29 novembre 2026). Les contrôles « … identique à celui
   // de la Terminale, au caractère près » vivent dans les bancs de la Seconde et
