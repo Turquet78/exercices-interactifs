@@ -262,3 +262,49 @@ devoirs, fiches, thèmes, exercices à améliorer, copiées dans `dessins/premie
 (chaque niveau a son dossier, déclaré au profil). La carte « Évaluations » n'a
 pas d'image : la série n'en contient pas. Le banc « 5 bis » vérifie que l'image
 posée en tête d'une carte est chargée et entière, aux trois niveaux.
+
+**Puis l'accueil de la Terminale s'est resserré : trois cartes par rangée, une
+liste compacte sur téléphone, des titres courts (décembre 2026, v716).** Six
+cartes de même poids sur trois rangées demandaient de longs défilements. Deux
+comparaisons ont été montrées à Turquet, qui a dit oui. À partir de 861 px,
+trois cartes par rangée ; jusqu'à 560 px, l'image à gauche et le titre à droite
+— l'image toujours ENTIÈRE, jamais recadrée. Les émojis partent : les images
+portent déjà leur icône. « Les consignes pour que ton IA t'aide au mieux dans
+ton travail à la maison » devient « Mon IA m'aide » ; « Voir les devoirs à la
+maison », « Mes devoirs » ; « Choisir un exercice par thème », « Exercices par
+thème » ; « Reprendre les exercices à améliorer », « À améliorer ».
+Le même jour, un BANDEAU au-dessus des cartes : le dernier devoir à la maison,
+une barre « n exercices faits sur N », la note et un bouton « Commencer /
+Continuer / Revoir le devoir ». La maquette montrait aussi un bloc « Ma
+progression » ; Turquet : « je veux que ce ne soit la progression que du
+dernier devoir maison » — un seul bloc, donc, et ni fiches ni moyenne
+générale. Le dernier devoir est celui que la page des devoirs met en tête (plus
+grand numéro affiché) ; un exercice compte comme fait quand il est terminé
+(`noteDevoirExo().termine`), pas sur un brouillon en cours. La maquette
+affichait une date de rendu : aucun devoir n'en porte dans la base, le bandeau
+n'en invente pas. Une lecture ratée ne montre rien, sans message.
+Et les cartes de l'accueil ont quitté le marqueur bleu : cinq cadres ont été
+essayés sur la vraie page (marqueur d'une couleur par bouton, photo scotchée,
+carte bord à bord, titre surligné, carte colorée), Turquet a choisi la « Carte
+colorée » — cadre, fond et titre à la couleur de la carte. La marge intérieure
+(9 px) reste sous le seuil de `#cadres-marqueur`, qui ne trace donc rien ; le
+banc « 5 bis » les reçoit par le profil (`cartesColorees: 6`).
+
+**Puis la Première et la Seconde ont pris le même accueil (décembre 2026, v563
+et v859).** « Fais pareil pour l'accueil des Premières et des Secondes » : les
+cartes colorées, trois par rangée, la liste compacte sur téléphone, les titres
+courts et le bandeau du dernier devoir à la maison. Les images communes sont
+celles de la Terminale, COPIÉES dans `dessins/premiere/` et `dessins/secondes/`
+(un dossier par niveau, comme tout dessin) ; « Évaluations » (Première) et
+« SNT » (Seconde) ont leur propre image, données par Turquet ; celle de la SNT était
+en 4:3 : elle est entière, ses bords prolongés en flou jusqu'au 16:9. Les cinq boutons 3D
+de la Seconde et leur dossier `decor/boutons/` sont partis, avec le contrôle qui
+les recevait (`boutonsImage`). « Mon bilan » restait sous les cartes en Seconde ; il est devenu, aux trois niveaux,
+la carte verte « 📊 Mon bilan de notes » (`docs/journal/09-devoirs-et-notes.md`).
+Une différence compte en Première : le bandeau relit les résultats, donc il
+range les notes d'ÉVALUATION à part (`mesEvals`), comme `chargerMesResultats()` ;
+sinon une note non publiée paraîtrait dans l'historique. Les deux contrôles de
+l'accueil vivent dans la section « 5 ter » du banc navigateur, aux trois niveaux.
+Et la page s'est élargie (« Élargis aussi les accueils des Premières et des
+Secondes ») : `.wrap` restait à 780 px à ces deux niveaux, 1 200 en Terminale ;
+l'accueil seul (`body:has(#scr-space.on)`) prend 1 200 px à partir de 1 080.

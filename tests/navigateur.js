@@ -1942,11 +1942,7 @@ if(require.main === module) (async () => {
        * le trait reste dans la marge intérieure, sans toucher le contenu, et la
          carte n'est pas repositionnée (le piège du décor d'Halloween) ;
        * pendant le décor d'Halloween, rien n'est tracé : le décor garde ses
-         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit ;
-       * une carte EN IMAGE (.choice-img, l'accueil de la Seconde, décembre
-         2026) n'a pas de cadre : l'image en tient lieu. Leur nombre est déclaré
-         au profil (« boutonsImage ») ; on y tient l'inverse — aucun trait,
-         l'image chargée sur toute la carte, le titre resté dans la page. */
+         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit. */
     titre('5 bis. LES CADRES AU MARQUEUR');
     s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
     const decorAllume = await s.page.evaluate(() => document.body.classList.contains('halloween'));
@@ -1963,27 +1959,26 @@ if(require.main === module) (async () => {
       const carte = ecran && ecran.querySelector(':scope > .card');
       const cartes = [carte].concat([...(ecran ? ecran.querySelectorAll('.choices > .choice') : [])]
         .filter(c => c.offsetWidth > 0)).filter(Boolean);
-      const defauts = []; let images = 0;
+      const defauts = [], colorees = [];
       for(const el of cartes){
         const nom = el === carte ? 'le cadre de ' + ecran.id : 'la carte « ' + el.innerText.trim().split('\n').slice(-2, -1).join('').slice(0, 30) + ' »';
         const cs = getComputedStyle(el);
-        if(el.classList.contains('choice-img')){
-          images++;
-          const im = el.querySelector(':scope > img'), t = el.querySelector('.ttl');
-          if(!im || !im.complete || !im.naturalWidth) defauts.push(nom + ' : son image n\'est pas chargée');
-          else if(Math.abs(im.offsetWidth - el.offsetWidth) > 1 || Math.abs(im.offsetHeight - el.offsetHeight) > 1 || im.offsetHeight < 60
-            || Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05)
-            defauts.push(nom + ' : image de ' + im.offsetWidth + '×' + im.offsetHeight + ' dans une carte de ' + el.offsetWidth + '×' + el.offsetHeight);
-          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte en image porte un cadre');
-          if(!t || !t.textContent.trim()) defauts.push(nom + ' : une carte en image sans titre dans la page');
-          continue;
-        }
-        /* l'image posée EN TÊTE d'une carte à cadre (accueil de la Terminale et
-           de la Première) : chargée, et entière — jamais recadrée */
+        /* l'image posée EN TÊTE d'une carte (l'accueil de l'élève) : chargée, et entière — jamais recadrée */
         for(const im of el.matches('.choice') ? el.querySelectorAll(':scope > img.choice-img') : []){
           try { await im.decode(); } catch(e){ /* dit juste dessous */ }
           if(!im.naturalWidth) defauts.push(nom + ' : son image « ' + im.getAttribute('src') + ' » n\'est pas chargée');
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image déformée ou recadrée');
+        }
+        /* une carte COLORÉE (l'accueil de l'élève, décembre 2026) : un
+           cadre et un fond de sa couleur à la place des coups de marqueur */
+        if(el !== carte && el.classList.contains('avec-img') && ecran.id === 'scr-space'){
+          colorees.push(cs.borderTopColor);
+          const im = el.querySelector('.choice-img'), t = el.querySelector('.ttl');
+          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
+          if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
+          if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
+          if(!im) defauts.push(nom + ' : une carte colorée sans image');
+          continue;
         }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
         if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
@@ -2005,7 +2000,7 @@ if(require.main === module) (async () => {
           try { await img.decode(); } catch(e){ defauts.push(nom + ', coup ' + (i + 1) + ' : l\'image ne se décode pas'); }
         }
       }
-      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, images, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
+      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, colorees, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
     });
     const vus = [];
     const mesurerCadres = async () => { await s.page.waitForTimeout(500); vus.push(await lireCadres()); };
@@ -2023,10 +2018,62 @@ if(require.main === module) (async () => {
     const defautsCadres = vus.flatMap(v => v.defauts);
     verifier('chaque cadre et chaque carte de menu est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu',
       defautsCadres.length === 0, defautsCadres.slice(0, 4).join(' | '));
-    const nImages = vus.reduce((a, v) => a + v.images, 0);
-    verifier('les cartes en image sont celles que le profil déclare (' + (P.boutonsImage || 0) + ')',
-      nImages === (P.boutonsImage || 0), nImages + ' carte(s) en image : ' + vus.map(v => v.ecran + ' ' + v.images).join(', '));
+    const nColorees = vus.flatMap(v => v.colorees);
+    verifier('les cartes colorées sont celles que le profil déclare (' + (P.cartesColorees || 0) + '), chacune sa couleur',
+      nColorees.length === (P.cartesColorees || 0) && new Set(nColorees).size === nColorees.length, nColorees.join(', ') || 'aucune');
     verifier('aucune erreur JavaScript en traçant les cadres', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+    await s.nav.close(); s = null;
+
+    /* ===== 5 ter. l'accueil de l'élève, aux trois niveaux ===== */
+    titre('5 ter. L\'ACCUEIL DE L\'ÉLÈVE');
+    s = await ouvrir(chromium, ml);
+    await connecter(s.page);
+    {
+      const q = s.page;
+      await q.evaluate(() => ouvrirEspace());
+      await q.waitForTimeout(400);
+  /* LE BANDEAU DU DERNIER DEVOIR (décembre 2026) : le plus grand numéro
+     affiché, jamais une fiche, un devoir masqué, archivé ou vide ; les
+     notes d'un AUTRE devoir n'y comptent pas ; rien sans devoir, rien
+     quand la lecture échoue. Et l'image des cartes reste entière. */
+  const bandeau = await q.evaluate(async () => {
+    const vraiCfg = loadConfig, vraiLire = lireToutes, hote = document.getElementById('dernierDM'), out = {};
+    const ids = Object.keys(TESTS).slice(0, 3), exos = ids.map(id => ({ id, modes: ['soutien', 'train'] }));
+    const dev = (id, num, plus) => ensureDevoir(Object.assign({ id, num, actif: true, titre: 'Titre <b>' + num + '</b>', exercices: exos }, plus), 0);
+    const note = (dm, i, percent) => ({ eleve_id: currentEleve.id, percent, score: 1, total: 1, details: { test: ids[i], mode: 'train', dm } });
+    let cfg = { devoirs: [dev('a', 3), dev('b', 5), dev('c', 6, { actif: false }), dev('d', 7, { archive: true }), dev('e', 8, { exercices: [] })], fiches: [dev('f', 9)] };
+    let lignes = [note('b', 0, 100), note('a', 1, 100), note('a', 2, 100)], panne = false;
+    const lire = async () => { await chargerDernierDM(); return hote.hidden ? '(rien)' : hote.innerText.replace(/\s+/g, ' ').trim() + ' [' + hote.querySelector('.dd-barre i').style.width + ']'; };
+    try {
+      loadConfig = async () => { CONFIG_ERREUR = null; return cfg; };
+      lireToutes = async () => panne ? { data: null, error: { message: 'panne' } } : { data: lignes, error: null };
+      hote.dataset.eleve = '';
+      out.entame = await lire();
+      lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire();
+      lignes = []; out.neuf = await lire();
+      cfg = { devoirs: [], fiches: [dev('f', 9)] }; out.sans = await lire();
+      cfg = { devoirs: [dev('a', 3)], fiches: [] }; hote.dataset.eleve = 'autre'; panne = true; out.panne = await lire();
+    } finally { loadConfig = vraiCfg; lireToutes = vraiLire; hote.hidden = true; hote.innerHTML = ''; }
+    return out;
+  });
+  verifier('l\'accueil montre l\'avancement du dernier devoir à la maison, et de lui seul',
+    bandeau.entame === 'Devoir n°5 — Titre <b>5</b> 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
+    && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'
+    && bandeau.neuf === 'Devoir n°5 — Titre <b>5</b> 0 exercice fait sur 3 Commencer le devoir [0%]'
+    && bandeau.sans === '(rien)' && bandeau.panne === '(rien)', JSON.stringify(bandeau));
+  const formes = [];
+  for(const [largeur, colonnes] of [[1400, 3], [1100, 3], [820, 2], [390, 1]]){
+    await q.setViewportSize({ width: largeur, height: 900 });
+    await q.waitForTimeout(200);
+    const f = await q.evaluate(() => { const c = [...document.querySelectorAll('#scr-space .choice.avec-img')], i = c.map(b => b.querySelector('img'));
+      return { col: c.filter(b => Math.abs(b.offsetTop - c[0].offsetTop) < 3).length, coupe: i.filter(m => Math.abs(m.offsetWidth / m.offsetHeight - m.naturalWidth / m.naturalHeight) > .03).length,
+        deborde: document.documentElement.scrollWidth - innerWidth, page: document.querySelector('.wrap').offsetWidth, cote: i[0].getBoundingClientRect().right <= c[0].querySelector('.ttl').getBoundingClientRect().left }; });
+    if(f.col !== colonnes || f.coupe || f.deborde > 0 || f.cote !== (colonnes === 1) || (largeur >= 1100 && f.page < Math.min(largeur, 1200))) formes.push(largeur + ' px : ' + JSON.stringify(f));
+  }
+  await q.setViewportSize({ width: 1280, height: 900 });
+  verifier('les cartes de l\'accueil : trois par rangée sur ordinateur, sur toute la largeur, l\'image entière à côté du titre sur téléphone', formes.length === 0, formes.join(' | '));
+      verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+    }
     await s.nav.close(); s = null;
 
     /* ===== 6. l'encadré « Énoncé », tel qu'il s'affiche ===== */

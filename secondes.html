@@ -110,6 +110,8 @@
   @font-face{font-display:swap;font-family:"ApfX";font-style:normal;font-weight:100 900;unicode-range:U+0078;
              src:url(https://cdn.jsdelivr.net/npm/mathlive@0.110.0/fonts/KaTeX_Math-Italic.woff2) format("woff2")}
   .wrap{max-width:780px;margin:0 auto;padding:26px 20px 60px}
+  /* l'accueil de l'élève aussi large qu'en Terminale (Turquet, décembre 2026) */
+  @media (min-width:1080px){ body:has(#scr-space.on) .wrap{max-width:1200px} }
   /* L'écran d'un exercice prend toute la largeur, comme en Première : une
      colonne de 780 px replie les enchaînements d'égalités que l'élève doit
      lire d'un trait. La classe est posée par show(), sur les seuls écrans
@@ -178,17 +180,38 @@
   .choice.rattrapage{border-color:#f1d199}.choice.rattrapage:hover{border-color:#d98f2a}
   .choice.fiche{border-color:#dccdf0}.choice.fiche:hover{border-color:#8d5fb8}
   .choice.snt{border-color:#cde6ef}.choice.snt:hover{border-color:#2a8fb0}
-  /* LES BOUTONS EN IMAGE DE L'ACCUEIL (demande de Turquet, décembre 2026, la
-     Seconde seulement) : chaque carte de #scr-space montre son bouton 3D
-     pastel (decor/boutons/), qui porte déjà son titre. Le titre et la
-     description restent dans la page, hors de vue : un lecteur d'écran les
-     lit, et ils reviennent si l'image ne se charge pas (onerror). Sans marge
-     intérieure, #cadres-marqueur ne trace aucun cadre autour. */
-  #scr-space .choice.choice-img{position:relative;display:block;align-self:center;padding:0;border:0;border-radius:18px;background:none;transition:transform .14s,filter .14s}
-  #scr-space .choice.choice-img:hover{box-shadow:none;filter:drop-shadow(0 8px 10px rgba(30,42,74,.22))}
-  #scr-space .choice.choice-img:active{transform:translateY(1px)}
-  .choice-img>img{display:block;width:100%;height:auto}
-  .choice-img>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* les images des cartes de l'accueil : entières, jamais recadrées */
+  .choice.avec-img .choice-img{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 10px}
+  /* une couleur par carte (Turquet, décembre 2026 : « Carte colorée », choisie
+     parmi cinq essais). La marge intérieure reste SOUS 10 px : c'est ce qui dit
+     à #cadres-marqueur de ne pas tracer de cadre au marqueur autour. */
+  #scr-space .choice.avec-img{--k:#2B50C8;--kf:#E6EAF9;background:var(--kf);border:3px solid var(--k);padding:9px}
+  #scr-space .choice.fiche{--k:#0E7C86;--kf:#E2F0F0}
+  #scr-space .choice.snt{--k:#B83A6B;--kf:#F6E7ED}
+  #scr-space .choice.eleve{--k:#A85F0A;--kf:#F8EEE2}
+  #scr-space .choice.rattrapage{--k:#4B5A7A;--kf:#E9EBEF}
+  #scr-space .choice.bilannotes{--k:#2C7A43;--kf:#E6F2E9}
+  #scr-space .choice.avec-img .ttl{font-size:1.3rem;color:var(--k)}
+  /* le bandeau du dernier devoir à la maison */
+  .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EAF0FF;text-align:left}
+  .der-dm[hidden]{display:none}
+  .der-dm .dd-nom{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.3rem;line-height:1.25;color:#1B2547;overflow-wrap:anywhere}
+  .der-dm .dd-barre{height:12px;border-radius:6px;background:#fff;overflow:hidden;margin:8px 0 4px}
+  .der-dm .dd-barre i{display:block;height:100%;border-radius:6px;background:var(--marqueur)}
+  .der-dm .dd-txt{color:#3B4668}
+  .der-dm .btn{grid-column:2;grid-row:1/4}
+  @media (max-width:560px){
+    .der-dm{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+    .der-dm .btn{grid-column:1;grid-row:auto;margin-top:8px}
+  }
+  @media (min-width:861px){
+    #scr-space .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:560px){
+    #scr-space .choice.avec-img{display:grid;grid-template-columns:42% minmax(0,1fr);gap:2px 12px;align-content:center}
+    #scr-space .choice.avec-img .choice-img{grid-row:1/3;align-self:center;margin:0}
+    #scr-space .choice.avec-img .ttl{align-self:end;font-size:1.15rem}
+  }
   /* La CARTE d'un thème sur la page « Exercices par thème » : sa pastille
      porte le NUMÉRO du thème, comme en Première et en Terminale — le même
      dessin des trois côtés, sans quoi le même écran se lirait autrement
@@ -6786,30 +6809,38 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
       <!-- Les réponses du professeur à ce que l'élève a signalé. La carte
            n'existe QUE s'il y en a : sinon l'accueil reste ce qu'il était. -->
       <div class="rep-bloc" id="repProf" hidden></div>
+      <!-- Le dernier devoir à la maison et où l'élève en est (chargerDernierDM) -->
+      <div class="der-dm" id="dernierDM" hidden></div>
       <div class="choices" style="margin-top:16px">
-        <button class="choice prof choice-img" onclick="openDevoirsEleve()">
-          <img src="decor/boutons/devoir-maison.webp" width="953" height="345" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📌</span><span class="ttl">Voir les devoirs à la maison</span>
-          <span class="ds">Le dernier devoir, les exercices à faire et tes résultats.</span>
+        <button class="choice prof avec-img" onclick="openDevoirsEleve()">
+          <img class="choice-img" src="dessins/secondes/accueil-devoirs.webp" alt="" width="960" height="540">
+          <span class="ttl">Mes devoirs</span>
+          <span class="ds">Les exercices à faire et tes résultats.</span>
         </button>
-        <button class="choice fiche choice-img" onclick="openDevoirsEleve('fiche')">
-          <img src="decor/boutons/fiche-classe.webp" width="952" height="342" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📝</span><span class="ttl">Fiches de travail en classe</span>
-          <span class="ds">Les fiches d&rsquo;exercices &agrave; faire en classe, et tes r&eacute;sultats.</span>
+        <button class="choice fiche avec-img" onclick="openDevoirsEleve('fiche')">
+          <img class="choice-img" src="dessins/secondes/accueil-fiches.webp" alt="" width="960" height="540">
+          <span class="ttl">Fiches de travail en classe</span>
+          <span class="ds">Les exercices faits en classe, et tes résultats.</span>
         </button>
-        <button class="choice snt choice-img" onclick="openDevoirsEleve('snt')">
-          <img src="decor/boutons/snt.webp" width="927" height="526" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">💻</span><span class="ttl">SNT</span>
-          <span class="ds">Sciences Num&eacute;riques et Technologie : les fiches SNT &agrave; faire, et tes r&eacute;sultats.</span>
+        <button class="choice snt avec-img" onclick="openDevoirsEleve('snt')">
+          <img class="choice-img" src="dessins/secondes/accueil-snt.webp" alt="" width="960" height="540">
+          <span class="ttl">SNT</span>
+          <span class="ds">Sciences numériques et technologie : tes fiches et tes résultats.</span>
         </button>
-        <button class="choice eleve choice-img" onclick="openThemes()">
-          <img src="decor/boutons/exercices-theme.webp" width="952" height="499" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">📚</span><span class="ttl">Choisir un exercice par thème</span>
-          <span class="ds">Tous les thèmes et les exercices, avec ton bilan de travail.</span>
+        <button class="choice eleve avec-img" onclick="openThemes()">
+          <img class="choice-img" src="dessins/secondes/accueil-themes.webp" alt="" width="960" height="540">
+          <span class="ttl">Exercices par thème</span>
+          <span class="ds">Tous les thèmes, avec ton bilan.</span>
         </button>
-        <button class="choice rattrapage choice-img" onclick="openRattrapage()">
-          <img src="decor/boutons/exercices-rates.webp" width="936" height="528" alt="" onerror="this.parentNode.classList.remove('choice-img');this.remove()"><span class="ic">🎯</span><span class="ttl">Reprendre les exercices les plus ratés</span>
-          <span class="ds">Tes 5 tests avec la moins bonne note, à retravailler pour progresser.</span>
+        <button class="choice rattrapage avec-img" onclick="openRattrapage()">
+          <img class="choice-img" src="dessins/secondes/accueil-reprendre.webp" alt="" width="960" height="540">
+          <span class="ttl">À améliorer</span>
+          <span class="ds">Tes 5 notes les plus basses, à retravailler.</span>
         </button>
         <!-- MON BILAN (Turquet, décembre 2026) : les notes par trimestre, scr-bilannotes -->
-        <button class="choice bilannotes" onclick="ouvrirBilanNotes()">
-          <span class="ic">📊</span><span class="ttl">Mon bilan de notes</span>
+        <button class="choice bilannotes avec-img" onclick="ouvrirBilanNotes()">
+          <img class="choice-img" src="dessins/secondes/accueil-bilan.webp" alt="" width="960" height="540">
+          <span class="ttl">📊 Mon bilan de notes</span>
           <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail et SNT.</span>
         </button>
       </div>
@@ -11913,7 +11944,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=859;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=860;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -18907,6 +18938,7 @@ function ouvrirEspaceSuite(){
   /* Les réponses du professeur, s'il y en a. Lancée sans attendre : l'accueil
      ne doit pas patienter sur une lecture, et le panneau se pose ensuite. */
   chargerReponsesProf();
+  chargerDernierDM();
   /* « ?page=themes » dans l'adresse (le favori d'un élève, demande de Turquet,
      novembre 2026) : la connexion mène tout droit aux « Exercices par
      thème ». UNE fois par ouverture de la page — « ← Accueil » repasse par
@@ -18914,6 +18946,48 @@ function ouvrirEspaceSuite(){
   if(!pageDuLienFaite && pageDuLien()==='themes'){ pageDuLienFaite=true; openThemes(); }
 }
 
+/* LE BANDEAU DU DERNIER DEVOIR À LA MAISON (Turquet, décembre 2026 : « que ce
+   ne soit la progression que du dernier devoir maison ») : le devoir que la
+   page des devoirs met en tête — le plus grand numéro, affiché, non archivé,
+   non vide —, jamais une fiche ni un bilan de l'année. Les notes passent par
+   les mêmes entonnoirs que cette page. Lancé sans attendre ; une lecture ratée
+   ne dit rien : l'accueil reste ce qu'il est. */
+async function chargerDernierDM(){
+  const hote=$('dernierDM'), id=currentEleve&&currentEleve.id;
+  if(!hote) return;
+  if(hote.dataset.eleve!==String(id)){ hote.hidden=true; hote.innerHTML=''; }   /* jamais le bandeau d'un autre élève */
+  if(!id) return;
+  let cfg=null, lignes=null;
+  try{
+    cfg=await loadConfig(); if(CONFIG_ERREUR) return;
+    const {data,error}=await lireToutes(()=>sb.from('resultats_2nde').select('*').eq('eleve_id',id));
+    if(error) return; lignes=data||[];
+  }catch(e){ return; }
+  if(!currentEleve||currentEleve.id!==id) return;    /* l'élève s'est déconnecté pendant la lecture */
+  const dev=famillesDevoirs(cfg).filter(d=>d.genre==='dm'&&d.actif&&!dmEstArchive(d)&&(d.exercices||[]).length).sort((a,b)=>(b.num||0)-(a.num||0))[0];
+  hote.dataset.eleve=String(id);
+  if(!dev){ hote.hidden=true; hote.innerHTML=''; return; }
+  mesResultats=lignes.filter(r=>!isPaused(r));
+  mesBrouillons=lignes.filter(r=>isPaused(r)&&r.details&&!Array.isArray(r.details)&&r.details.dm);
+  hote.innerHTML=dernierDMHTML(dev);
+  hote.hidden=false;
+}
+function dernierDMHTML(dev){
+  const exos=dev.exercices, parts=[]; let faits=0, commence=false;
+  exos.forEach(ex=>{
+    const nd=noteDevoirExo(dmBest(dev.id,ex.id,'soutien'), dmBest(dev.id,ex.id,'train'), noteForcee(dev,currentEleve.id,ex.id), ex.smax);
+    parts.push({note:nd.note, fait:nd.fait, bonus:dmEstBonus(ex)});
+    if(nd.termine) faits++; if(nd.fait) commence=true;
+  });
+  const n=exos.length, tot=dmTotal(parts), aff=dmNoteAff(dev.genre,tot.somme,tot.totMax);
+  const fini=faits===n;
+  const txt=(fini ? (n>1?'Les '+n+' exercices sont faits':'L\u2019exercice est fait') : faits+' exercice'+(faits>1?'s':'')+' fait'+(faits>1?'s':'')+' sur '+n)
+    +(tot.fait?' \u00b7 Note : '+fmtNote(aff.note)+' / '+aff.sur:'');
+  return '<div class="dd-nom">Devoir n°'+esc(String(dev.num))+(dev.titre?' \u2014 '+esc(dev.titre):'')+'</div>'
+    +'<div class="dd-barre" role="img" aria-label="'+faits+' sur '+n+'"><i style="width:'+Math.round(faits/n*100)+'%"></i></div>'
+    +'<div class="dd-txt">'+txt+'</div>'
+    +'<button class="btn btn-primary" onclick="ouvrirDevoirDetail(\''+escJS(dev.id)+'\')">'+(fini?'Revoir le devoir':commence?'Continuer le devoir':'Commencer le devoir')+'</button>';
+}
 /* La page demandée par l'adresse (« ?page=themes »), en minuscules ; '' sans
    demande. Une valeur inconnue ne mène nulle part : l'accueil reste. */
 var pageDuLienFaite=false;
