@@ -25015,7 +25015,7 @@ if(require.main === module) (async () => {
               const L = I[j++] || []; if(L.length !== n || L.some(h => !h[0] || !h[1].length || /undefined|NaN/.test(h[0] + h[1].join()))) F.push('table ' + q.num + ' : ' + n + ' cases, ' + L.length + ' indices'); });
             if(I.length !== j) F.push(j + ' questions, ' + I.length + ' listes'); if(F.length) break; }
           const A = dvcA(kind), met = (c, v) => { const e = document.getElementById(c.id); if(e.tagName === 'MATH-FIELD') e.setValue(v); else e.value = v; return e; };
-          const clic = id => { dvciFermer(); document.querySelector('.dvci-b[data-dvci="' + id + '"]').click(); const p = document.querySelector('.dvci-p'); return { t: p ? p.textContent : '', p }; };
+          const clic = id => { dvciFermer(); const b = document.querySelector('.dvci-b[data-dvci="' + id + '"]'); if(b) b.click(); const p = document.querySelector('.dvci-p'); return { t: p ? p.textContent : '', p }; };
           const a = e => e.classList.contains('bad') ? 'bad' : e.classList.contains('ok') ? 'ok' : '';
           for(const c of A.cases){
             const e = document.getElementById(c.id), b = document.querySelector('.dvci-b[data-dvci="' + c.id + '"]');
