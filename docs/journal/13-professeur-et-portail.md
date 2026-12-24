@@ -256,3 +256,24 @@ sujet » (Turquet) — la carte, le titre de son écran et l'onglet du professeu
 Seuls les mots changent : aucune validation n'est enregistrée dans la page.
 Et « Comment trouver un sujet » ne renvoie plus à la messagerie pédagogique :
 le texte pour l'IA et le point 3 disent d'envoyer le sujet « via le site ».
+
+**Puis l'accueil de la Terminale s'est resserré : trois cartes par rangée, une
+liste compacte sur téléphone, des titres courts (décembre 2026, v715).** Six
+cartes de même poids sur trois rangées demandaient de longs défilements. Deux
+comparaisons ont été montrées à Turquet, qui a dit oui. À partir de 861 px,
+trois cartes par rangée ; jusqu'à 560 px, l'image à gauche et le titre à droite
+— l'image toujours ENTIÈRE, jamais recadrée. Les émojis partent : les images
+portent déjà leur icône. « Les consignes pour que ton IA t'aide au mieux dans
+ton travail à la maison » devient « Mon IA m'aide » ; « Voir les devoirs à la
+maison », « Mes devoirs » ; « Choisir un exercice par thème », « Exercices par
+thème » ; « Reprendre les exercices à améliorer », « À améliorer ».
+Le même jour, un BANDEAU au-dessus des cartes : le dernier devoir à la maison,
+une barre « n exercices faits sur N », la note et un bouton « Commencer /
+Continuer / Revoir le devoir ». La maquette montrait aussi un bloc « Ma
+progression » ; Turquet : « je veux que ce ne soit la progression que du
+dernier devoir maison » — un seul bloc, donc, et ni fiches ni moyenne
+générale. Le dernier devoir est celui que la page des devoirs met en tête (plus
+grand numéro affiché) ; un exercice compte comme fait quand il est terminé
+(`noteDevoirExo().termine`), pas sur un brouillon en cours. La maquette
+affichait une date de rendu : aucun devoir n'en porte dans la base, le bandeau
+n'en invente pas. Une lecture ratée ne montre rien, sans message.

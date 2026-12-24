@@ -25262,6 +25262,46 @@ if(require.main === module) (async () => {
           try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__iaCopie.push(t); return Promise.resolve(); } } }); } catch(e) {} });
         await q.waitForTimeout(300);
         const imgsAccueil = await q.evaluate(() => [...document.querySelectorAll('#scr-space .choice .choice-img')].map(i => i.getAttribute('src') + ':' + i.naturalWidth));
+        /* LE BANDEAU DU DERNIER DEVOIR (décembre 2026) : le plus grand numéro
+           affiché, jamais une fiche, un devoir masqué, archivé ou vide ; les
+           notes d'un AUTRE devoir n'y comptent pas ; rien sans devoir, rien
+           quand la lecture échoue. Et l'image des cartes reste entière. */
+        const bandeau = await q.evaluate(async () => {
+          const vraiCfg = loadConfig, vraiLire = lireToutes, hote = document.getElementById('dernierDM'), out = {};
+          const ids = Object.keys(TESTS).slice(0, 3), exos = ids.map(id => ({ id, modes: ['soutien', 'train'] }));
+          const dev = (id, num, plus) => ensureDevoir(Object.assign({ id, num, actif: true, titre: 'Titre <b>' + num + '</b>', exercices: exos }, plus), 0);
+          const note = (dm, i, percent) => ({ eleve_id: currentEleve.id, percent, score: 1, total: 1, details: { test: ids[i], mode: 'train', dm } });
+          let cfg = { devoirs: [dev('a', 3), dev('b', 5), dev('c', 6, { actif: false }), dev('d', 7, { archive: true }), dev('e', 8, { exercices: [] })], fiches: [dev('f', 9)] };
+          let lignes = [note('b', 0, 100), note('a', 1, 100), note('a', 2, 100)], panne = false;
+          const lire = async () => { await chargerDernierDM(); return hote.hidden ? '(rien)' : hote.innerText.replace(/\s+/g, ' ').trim() + ' [' + hote.querySelector('.dd-barre i').style.width + ']'; };
+          try {
+            loadConfig = async () => { CONFIG_ERREUR = null; return cfg; };
+            lireToutes = async () => panne ? { data: null, error: { message: 'panne' } } : { data: lignes, error: null };
+            hote.dataset.eleve = '';
+            out.entame = await lire();
+            lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire();
+            lignes = []; out.neuf = await lire();
+            cfg = { devoirs: [], fiches: [dev('f', 9)] }; out.sans = await lire();
+            cfg = { devoirs: [dev('a', 3)], fiches: [] }; hote.dataset.eleve = 'autre'; panne = true; out.panne = await lire();
+          } finally { loadConfig = vraiCfg; lireToutes = vraiLire; hote.hidden = true; hote.innerHTML = ''; }
+          return out;
+        });
+        verifier('l\'accueil montre l\'avancement du dernier devoir à la maison, et de lui seul',
+          bandeau.entame === 'Devoir n°5 — Titre <b>5</b> 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
+          && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'
+          && bandeau.neuf === 'Devoir n°5 — Titre <b>5</b> 0 exercice fait sur 3 Commencer le devoir [0%]'
+          && bandeau.sans === '(rien)' && bandeau.panne === '(rien)', JSON.stringify(bandeau));
+        const formes = [];
+        for(const [largeur, colonnes] of [[1100, 3], [820, 2], [390, 1]]){
+          await q.setViewportSize({ width: largeur, height: 900 });
+          await q.waitForTimeout(200);
+          const f = await q.evaluate(() => { const c = [...document.querySelectorAll('#scr-space .choice.avec-img')], i = c.map(b => b.querySelector('img'));
+            return { col: c.filter(b => Math.abs(b.offsetTop - c[0].offsetTop) < 3).length, coupe: i.filter(m => Math.abs(m.offsetWidth / m.offsetHeight - m.naturalWidth / m.naturalHeight) > .03).length,
+              deborde: document.documentElement.scrollWidth - innerWidth, cote: i[0].getBoundingClientRect().right <= c[0].querySelector('.ttl').getBoundingClientRect().left }; });
+          if(f.col !== colonnes || f.coupe || f.deborde > 0 || f.cote !== (colonnes === 1)) formes.push(largeur + ' px : ' + JSON.stringify(f));
+        }
+        await q.setViewportSize({ width: 1280, height: 900 });
+        verifier('les cartes de l\'accueil : trois par rangée sur ordinateur, l\'image entière à côté du titre sur téléphone', formes.length === 0, formes.join(' | '));
         await q.click('#iaConsignesCarte');
         await q.waitForTimeout(300);
         const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
