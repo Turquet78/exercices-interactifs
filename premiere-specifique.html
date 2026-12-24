@@ -119,6 +119,8 @@ math-field.bba-auto{background:#EEF2F8}
      feuille (Georgia, etc.) gardent la main sur leur bloc. */
   i,.mth{font-family:KaTeX_Math,Georgia,'Times New Roman',serif;font-style:italic}
   .wrap{max-width:780px;margin:0 auto;padding:26px 20px 60px}
+  /* l'accueil de l'élève aussi large qu'en Terminale (Turquet, décembre 2026) */
+  @media (min-width:1080px){ body:has(#scr-space.on) .wrap{max-width:1200px} }
   /* Sur un écran d'exercice, le cadre blanc prend toute la largeur de l'appareil :
      les égalités à compléter tiennent sur une ligne dès que l'écran le permet.
      Les menus, l'accueil et le tableau du professeur gardent leur largeur de

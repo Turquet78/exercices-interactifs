@@ -304,3 +304,6 @@ Une différence compte en Première : le bandeau relit les résultats, donc il
 range les notes d'ÉVALUATION à part (`mesEvals`), comme `chargerMesResultats()` ;
 sinon une note non publiée paraîtrait dans l'historique. Les deux contrôles de
 l'accueil vivent dans la section « 5 ter » du banc navigateur, aux trois niveaux.
+Et la page s'est élargie (« Élargis aussi les accueils des Premières et des
+Secondes ») : `.wrap` restait à 780 px à ces deux niveaux, 1 200 en Terminale ;
+l'accueil seul (`body:has(#scr-space.on)`) prend 1 200 px à partir de 1 080.

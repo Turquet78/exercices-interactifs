@@ -2062,16 +2062,16 @@ if(require.main === module) (async () => {
     && bandeau.neuf === 'Devoir n°5 — Titre <b>5</b> 0 exercice fait sur 3 Commencer le devoir [0%]'
     && bandeau.sans === '(rien)' && bandeau.panne === '(rien)', JSON.stringify(bandeau));
   const formes = [];
-  for(const [largeur, colonnes] of [[1100, 3], [820, 2], [390, 1]]){
+  for(const [largeur, colonnes] of [[1400, 3], [1100, 3], [820, 2], [390, 1]]){
     await q.setViewportSize({ width: largeur, height: 900 });
     await q.waitForTimeout(200);
     const f = await q.evaluate(() => { const c = [...document.querySelectorAll('#scr-space .choice.avec-img')], i = c.map(b => b.querySelector('img'));
       return { col: c.filter(b => Math.abs(b.offsetTop - c[0].offsetTop) < 3).length, coupe: i.filter(m => Math.abs(m.offsetWidth / m.offsetHeight - m.naturalWidth / m.naturalHeight) > .03).length,
-        deborde: document.documentElement.scrollWidth - innerWidth, cote: i[0].getBoundingClientRect().right <= c[0].querySelector('.ttl').getBoundingClientRect().left }; });
-    if(f.col !== colonnes || f.coupe || f.deborde > 0 || f.cote !== (colonnes === 1)) formes.push(largeur + ' px : ' + JSON.stringify(f));
+        deborde: document.documentElement.scrollWidth - innerWidth, page: document.querySelector('.wrap').offsetWidth, cote: i[0].getBoundingClientRect().right <= c[0].querySelector('.ttl').getBoundingClientRect().left }; });
+    if(f.col !== colonnes || f.coupe || f.deborde > 0 || f.cote !== (colonnes === 1) || (largeur >= 1100 && f.page < Math.min(largeur, 1200))) formes.push(largeur + ' px : ' + JSON.stringify(f));
   }
   await q.setViewportSize({ width: 1280, height: 900 });
-  verifier('les cartes de l\'accueil : trois par rangée sur ordinateur, l\'image entière à côté du titre sur téléphone', formes.length === 0, formes.join(' | '));
+  verifier('les cartes de l\'accueil : trois par rangée sur ordinateur, sur toute la largeur, l\'image entière à côté du titre sur téléphone', formes.length === 0, formes.join(' | '));
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     }
     await s.nav.close(); s = null;
