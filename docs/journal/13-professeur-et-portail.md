@@ -283,3 +283,17 @@ carte bord à bord, titre surligné, carte colorée), Turquet a choisi la « Car
 colorée » — cadre, fond et titre à la couleur de la carte. La marge intérieure
 (9 px) reste sous le seuil de `#cadres-marqueur`, qui ne trace donc rien ; le
 banc « 5 bis » les reçoit par le profil (`cartesColorees: 6`).
+
+**Puis la Première et la Seconde ont pris le même accueil (décembre 2026, v562
+et v859).** « Fais pareil pour l'accueil des Premières et des Secondes » : les
+cartes colorées, trois par rangée, la liste compacte sur téléphone, les titres
+courts et le bandeau du dernier devoir à la maison. Les images communes sont
+celles de la Terminale, COPIÉES dans `dessins/premiere/` et `dessins/secondes/`
+(un dossier par niveau, comme tout dessin) ; « Évaluations » (Première) et
+« SNT » (Seconde) prennent la salle informatique du portail. Les cinq boutons 3D
+de la Seconde et leur dossier `decor/boutons/` sont partis, avec le contrôle qui
+les recevait (`boutonsImage`). « Mon bilan » reste sous les cartes en Seconde.
+Une différence compte en Première : le bandeau relit les résultats, donc il
+range les notes d'ÉVALUATION à part (`mesEvals`), comme `chargerMesResultats()` ;
+sinon une note non publiée paraîtrait dans l'historique. Les deux contrôles de
+l'accueil vivent dans la section « 5 ter » du banc navigateur, aux trois niveaux.

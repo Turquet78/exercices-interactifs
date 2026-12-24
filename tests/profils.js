@@ -125,6 +125,11 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'premiere-specifique.html': {
+    /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
+       décembre 2026) — banc navigateur, « 5 bis » */
+    cartesColorees: 5,
+    /* les images de l'accueil */
+    dessins: { dossier: 'dessins/premiere' },
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
        « appliquer cette consigne pour tous les nouveaux exercices du site »).
        Ces exercices existaient avant la règle et gardent la parenthèse du
@@ -907,9 +912,9 @@ module.exports = {
 
   /* ------------------------------------------------------------------ */
   'secondes.html': {
-    /* les cartes de l'accueil qui sont des boutons en image, sans cadre au
-       marqueur (demande de Turquet, décembre 2026) — banc navigateur, « 5 bis » */
-    boutonsImage: 5,
+    /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
+       décembre 2026) — banc navigateur, « 5 bis » */
+    cartesColorees: 5,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
