@@ -4169,7 +4169,7 @@ retirée est sauté (`B.k++`) : un brouillon mis en pause retrouve ses réponses
 La case de rang en indice de ce devoir a changé de clavier le même jour : voir
 `docs/journal/15-clavier-et-tablette.md`, « un seul clavier sur tablette ».
 
-### Un bouton 💡 par case, dans les sept exercices du devoir de vacances (v716)
+### Un bouton 💡 par case, dans les sept exercices du devoir de vacances (v717)
 
 Turquet, décembre 2026 : « mettre un bouton indice pour chaque case, qui dépend de
 ce qu'a mis l'élève ; on mettra en rouge si la case est fausse ; on ne donnera que
