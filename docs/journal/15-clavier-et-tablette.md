@@ -2159,3 +2159,32 @@ l'exercice ne nomme pas (`manque`), à côté de ses variables. Le téléphone d
 l'ordinateur gardent leur forme. Tenu par `couches.courte.utilesA`
 (`tests/profils.js`) : chaque touche y est une fois et une seule, avec quatre jeux
 de variables ; et par « 11 sexies » du banc navigateur, sur la couche rendue.
+
+### En Terminale, un seul clavier sur tablette (v714)
+
+Turquet, sur le devoir de vacances (10.1 et 10.3) : « quand on clique sur une
+case qui représente un indice, le clavier virtuel n'est pas le même que pour les
+cases classiques », puis « je souhaite avoir ce clavier pour tous les exercices
+de Terminale ». Les cases en texte ouvraient le pavé, les cases MathLive le
+clavier mathématique.
+
+`#clavier-unique` (fin de `terminale.html`) enveloppe `paveMontrer` : une case
+servie par le pavé (`data-pave`) déploie le clavier mathématique, dont les
+touches s'écrivaient déjà dans une case en texte (`clavierVersCase`). Le moteur
+du pavé, identique dans les trois niveaux, n'a pas bougé. Le pavé reste sur
+l'écran de connexion, et partout tant que MathLive n'est pas chargé. Les cases
+de mots gardent le clavier de l'appareil.
+
+* MathLive replie son clavier 300 ms après avoir perdu le focus : `hide` est
+  retenue tant qu'une case en texte servie a le focus ; ⌨️ ferme toujours.
+* Les touches nommées par une case (`data-pave-plus`) qui manquent aux claviers A
+  et B (∅ . ; < > u y) rejoignent celles de l'exercice (`kbTouchesCases`).
+* Une ligne de Python garde son « * » : la touche × y écrit « * ».
+* La case de rang « u□ » du devoir de vacances (`B.i`) est devenue un champ
+  MathLive (`.dvc-mf-idx`), mêmes numéros, même juge ; le clavier du 10.3 a
+  gagné « n ».
+
+Contrôles : banc navigateur, « 11 duotricies » (`pave.casesTexte`, remplies au
+doigt sur le clavier mathématique ; `pave.clavierUnique.ecrans`, toutes les cases
+d'un écran touchées une à une). Les sections qui mesurent le pavé lui-même
+coupent le script par `window.clavierUniqueActif=false`.
