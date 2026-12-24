@@ -1,4 +1,5 @@
 node_modules/
 tests/.cache/
-.claude/
+.claude/*
+!.claude/settings.json
 _site/
