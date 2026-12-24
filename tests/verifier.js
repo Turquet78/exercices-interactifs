@@ -2246,6 +2246,24 @@ function branchements(w){
       return vus.join(' | ');
     })()`, v => v === '', undefined);
   }
+  /* « AU MOINS k » SANS L'ÉTAPE 1 − P(X ≤ k − 1) (Turquet, 24 décembre 2026) : l'énoncé ne
+     l'exige pas. Ni la correction ni les indices ne l'écrivent ; la copie qui donne
+     P(X ≥ k) ≈ valeur est juste, celle qui passe par le contraire l'est toujours. */
+  if(typeof w.lbeCorrection === 'function' && typeof w.lbrJugeProba === 'function'){
+    verifierEval(w, 'loi binomiale rédigée : « au moins k » se corrige sans l\'étape 1 − P(X ≤ k − 1), et les deux rédactions sont justes', `(function(){
+      const q={lbe:true,t:0,ci:0,n:30,pc:15,pb:85,pnb:20,k:3,k1:3,k2:3,k3:3,s:999,M:30}, vus=[];
+      const nu=function(h){ return String(h).replace(/<[^>]*>/g,''); };
+      const T=[['6.4.2 d', lbrCorrection(q,'d')]];
+      ['k2','k3','k5'].forEach(function(k){ T.push(['6.4.7 '+k, lbeCorrection(q,k)]); });
+      T.forEach(function(c){ const x=nu(c[1]); if(/1\\s*−\\s*P\\(/.test(x)) vus.push(c[0]+' : '+x); if(!/≈ 0,\\d+/.test(x)) vus.push(c[0]+' sans valeur : '+x); });
+      if(!/1 − P\\(X = 0\\)/.test(nu(lbrCorrection(q,'gb')))) vus.push('P(X ≥ 1) en fonction de n a perdu son étape');
+      const C=lbeProbaCibles(q), a3=function(v){ return String(Math.round(v*1000)/1000); }, V=lbeVals(q);
+      [['k2',['P(X≥3)≈'+a3(V.Psup)],true], ['k2',['P(X≥3)=1-P(X≤2)≈'+a3(V.Psup)],true], ['k3',['P(X≥1)≈'+a3(V.P1)],true],
+       ['k5',['P(X>2)=P(X≥3)≈'+a3(V.Psup)],true], ['k2',['P(X≥3)=1-P(X≤3)≈'+a3(V.Psup)],false], ['k2',['P(X≥3)≈'+a3(V.Pinf)],false]]
+        .forEach(function(c){ if(!!lbrJugeProba(c[1], q, C[c[0]]).ok!==c[2]) vus.push((c[2]?'refusé : ':'accepté : ')+c[1][0]); });
+      return vus.join(' | ');
+    })()`, v => v === '', undefined);
+  }
   /* LOI BINOMIALE, PARTIE B (6.4.1, capture de Turquet, décembre 2026) : « (1 − p)ⁿ = 0,94ⁿ »
      et « 1 − P(X = 0) = 1 − 0,94ⁿ » étaient rouges — p et P(X = 0) ne se lisaient pas, et le
      « = » de P(X = 0) coupait la chaîne. Ils sont des maillons justes ; le dernier s'écrit en n. */

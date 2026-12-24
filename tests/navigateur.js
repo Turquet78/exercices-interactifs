@@ -1978,6 +1978,13 @@ if(require.main === module) (async () => {
           if(!t || !t.textContent.trim()) defauts.push(nom + ' : une carte en image sans titre dans la page');
           continue;
         }
+        /* l'image posée EN TÊTE d'une carte à cadre (accueil de la Terminale et
+           de la Première) : chargée, et entière — jamais recadrée */
+        for(const im of el.matches('.choice') ? el.querySelectorAll(':scope > img.choice-img') : []){
+          try { await im.decode(); } catch(e){ /* dit juste dessous */ }
+          if(!im.naturalWidth) defauts.push(nom + ' : son image « ' + im.getAttribute('src') + ' » n\'est pas chargée');
+          else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image déformée ou recadrée');
+        }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
         if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
         if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
