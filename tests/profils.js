@@ -3005,8 +3005,6 @@ module.exports = {
             /* les cases en texte qui gardaient le clavier de l'appareil (décembre 2026) :
                le geste au doigt, « 11 duotricies » du banc navigateur */
             casesTexte: [
-              { exercice: 'vacances-suite', champ: '.sa2-mot', frappe: ['n'] },
-              { exercice: 'vacances-exp-suite', champ: '.sa2-mot', frappe: ['n', '+', '1'] },
               { exercice: 'suite-auxiliaire-2', champ: '#sa2-i1', frappe: ['n', '+', '1'] },
               { exercice: 'suite-variation-recurrence', champ: '#svr-i1', frappe: ['0'] },
               { exercice: 'suite-bac-evolution', champ: '#sbe-i1', frappe: ['0'] },
@@ -3016,6 +3014,11 @@ module.exports = {
               { exercice: 'equation-droite-h-v', champ: '#dhv-v1', frappe: ['y'] },
               { exercice: 'tvi-lecture-graphique', champ: '#tvgSol', frappe: ['−', '1', ';', '2'] },
             ],
+            /* UN SEUL CLAVIER (Turquet, décembre 2026) : à ce niveau, une case en
+               texte ouvre le clavier mathématique (#clavier-unique). Les cases
+               ci-dessus y sont remplies au doigt, et ces écrans mêlent les deux
+               sortes de cases : toutes ouvrent le même. */
+            clavierUnique: { ecrans: ['vacances-suite', 'vacances-exp-croissante', 'vacances-exp-suite', 'arbre-probabilites-fiche'] },
             touches: ['1','2','3','4','5','6','7','8','9','0',',','\u2212','/','\u232b','\u23ce'],
             /* LE PAVÉ EST AUSSI LARGE QUE L'ÉCRAN LE PERMET en paysage
                (demande de Turquet, septembre 2026) : ses touches grandissent
