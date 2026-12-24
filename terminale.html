@@ -1306,6 +1306,7 @@
   .dvc-bar-ev{text-decoration:overline}
   .dvc-binom{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 1px}
   #scr-dvc math-field.dvc-mf-exp{min-width:44px;max-width:80px}
+  #scr-dvc math-field.dvc-mf-idx{min-width:2.2em;min-height:0;padding:1px 4px;text-align:center}   /* le rang en indice : petite, à la taille de l'indice */
   .dvc-courbe-w{max-width:560px;margin:10px 0}
   .dvc-courbe{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:8px}
   .dvc-courbe .dvc-grille{stroke:#E5E7EB;stroke-width:1}
@@ -43972,10 +43973,11 @@ function dvcB(){
     const c=nouv({t:'calc', v:v, nom:nom, vars:vars, cor:cor});
     return '<math-field class="dexp-mf dvc-mf dvc-mf-calc" id="'+c.id+'" data-rem="1" aria-label="'+nom+', avec une étape de calcul"></math-field>';
   };
-  /* une case de RANG en indice (0, n, n+1…), comme au {suite-variation-recurrence} */
+  /* une case de RANG en indice (0, n, n+1…) : un champ mathématique comme les autres cases de
+     l'écran — sur tablette, un seul et même clavier (Turquet, décembre 2026) */
   B.i=function(goods, plus, lab){
     const c=nouv({t:'r', goods:goods});
-    return '<span class="svr-uw"><i>u</i><span class="svr-sub"><input class="sa2-in sa2-mot" id="'+c.id+'" type="text" inputmode="numeric" data-pave-plus="'+SA2_PAVE_RANG+'" autocomplete="off" aria-label="'+esc(lab||'le rang')+'" oninput="sa2Ajuster(this)">'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
+    return '<span class="svr-uw"><i>u</i><span class="svr-sub"><math-field class="dexp-mf dvc-mf dvc-mf-idx" id="'+c.id+'" aria-label="'+esc(lab||'le rang')+'"></math-field>'+(plus?'<span class="svr-p1">+1</span>':'')+'</span></span>';
   };
   /* x (facultatif) : cls (les classes de la liste), attr (ses attributs en plus), vide (le texte de l'option vide) */
   B.s=function(opts, good, lab, x){ x=x||{};
@@ -44050,7 +44052,7 @@ function dvcVerdicts(A, live){
       V[c.id]=!!j.ok; if(j.rem) rem[c.id]=j.rem; return; }
     if(c.t==='l'){ V[c.id]=dvcLettre(r)===c.v; return; }
     if(c.t==='rel'){ V[c.id]=r!=='' && lbiRel(r)===c.v; return; }
-    if(c.t==='r'){ const t=r.replace(/\s+/g,'').replace(/[−–]/g,'-').toLowerCase(); V[c.id]=c.goods.indexOf(t)>=0; return; }
+    if(c.t==='r'){ const t=r.replace(/\\[,;:! ]|[\s{}]/g,'').replace(/[−–]/g,'-').toLowerCase(); V[c.id]=c.goods.indexOf(t)>=0; return; }
     if(r===''){ V[c.id]=(!live && c.vide1 && (c.t==='n' ? c.v===1 : true)); return; }
     if(c.t==='f'){ V[c.id]=dvcExprOk(r, c); return; }
     if(c.vide1 && c.v===1 && /^[+]$/.test(r)){ V[c.id]=true; return; }
@@ -44281,12 +44283,15 @@ function dvc1(B, P){
          se choisissent parmi des propositions, les suivantes s'écrivent ; un 1 devant une lettre peut rester vide */
       const sq=(K-1)+'/'+K, sk='1/'+K, un='uₙ', un1='uₙ₊₁';
       const L=dvcEqL;
+      /* devant uₙ, une fois factorisé, le nombre est 1 : pas de case (Turquet, décembre 2026).
+         Son numéro est sauté : un brouillon d'avant se reprend juste. */
+      const sansCase=function(){ B.k++; return ''; };
       return '<div class="dvc-eqg">'
         +L(T(v(n1)), B.s([['u','uₙ'],['u1',un1],['v','vₙ₊₁']],'u1','le premier terme')+T('−')+B.s([['n','n'],['nm','(n − 1)'],['n1','(n + 1)']],'n1','le second terme'), 'la définition de ('+v(n)+')')
         +L('', B.s([['n1',sq+' '+un+' + '+sk+' (n + 1) + 1'],['ok',sq+' '+un+' + '+sk+' n + 1'],['u1',sq+' '+un1+' + '+sk+' n + 1'],['sans',sq+' '+un+' + 1']],'ok','ce que vaut u indice n+1')
           +B.s([['p','− n + 1'],['n','− n'],['ok','− n − 1'],['plus','+ n + 1']],'ok','ce que devient −(n + 1)'), 'la relation de récurrence')
         +L('', B.n(q, {cor:qT, lab:'le coefficient de u indice n'})+T(u(n)+' +')+B.n(-q, {cor:'-'+qT, lab:'le coefficient de n'})+T(n), 'réduire')
-        +L('', B.n(q, {cor:qT, lab:'le facteur commun'})+dvcPc('(')+B.n(1, {vide1:true, lab:'le coefficient de u indice n (1 peut rester vide)'})+T(u(n))
+        +L('', B.n(q, {cor:qT, lab:'le facteur commun'})+dvcPc('(')+sansCase()+T(u(n))
           +B.n(-1, {vide1:true, cor:'-', lab:'le coefficient de n, avec son signe (− seul vaut −1)'})+T(n)+dvcPc(')'), 'factoriser')
         +L('', B.n(q, {cor:qT, lab:'le coefficient de v indice n'})+T(v(n)), 'c’est la forme attendue')
         +'</div>';
@@ -44944,7 +44949,6 @@ function checkDVC(live){
       const el=$(c.id); if(!el) return;
       const ok=J.V[c.id]===true;
       if(c.t==='s'){ corrCase(c.id, dvcBonneOption(c), ok); return; }
-      if(c.t==='r'){ corrCase(c.id, c.goods[0], ok); sa2Ajuster(el); return; }
       if(c.t==='m' || c.t==='l'){ corrCase(c.id, c.cor, ok); sa2Ajuster(el); return; }
       const tex=dvcCorTex(c); apcCorrCase(c.id, tex, dvcClair(tex), ok); el.readOnly=true;
     });
@@ -64705,7 +64709,7 @@ function kbVarsFor(id){
   if(id === 'vacances-vaccin') return [{latex:"\\approx",tooltip:"environ égal"}];
   if(id === 'vacances-ln-produit') return [{latex:"x"}, {latex:"X"}];
   if(id === 'vacances-ln-quotient') return [{latex:"x"}, {latex:"a"}, {latex:"b"}];
-  if(id === 'vacances-exp-suite') return [{latex:"x"}, {latex:"\\approx",tooltip:"environ égal"}];
+  if(id === 'vacances-exp-suite') return [KB_N, {latex:"x"}, {latex:"\\approx",tooltip:"environ égal"}];
   /* 8.1.1 : le NOM de la fonction (f ou g) et l'inconnue y de l'équation
      (Turquet, novembre 2026 : « la lettre g n'est pas sur son clavier ») —
      toutes les lettres sont aussi sur le clavier C */
@@ -64763,12 +64767,12 @@ function kbLimites(id){
    clavier A), elle ne retire rien. On exige toujours l'exercice COURANT. */
 function kbLettres(id){
   if(!id) return false;
-  try{ return id === currentTestId && !!document.querySelector('.screen.on math-field'); }catch(e){ return false; }
+  try{ return id === currentTestId && !!document.querySelector('.screen.on math-field, .screen.on input[data-pave]'); }catch(e){ return false; }
 }
 function applyKbLayout(){
   const vk = window.mathVirtualKeyboard; if(!vk) return;
   let id = null; try { id = currentTestId; } catch(e) {}   /* variable globale du script principal */
-  const vars = kbVarsFor(id);
+  const vars = kbVarsFor(id).concat((window.kbTouchesCases && window.kbTouchesCases()) || []);   /* + celles que les cases en texte nomment (#clavier-unique) */
   const court = kbTablette(), limites = kbLimites(id), lettres = kbLettres(id);
   const key = JSON.stringify([court, limites, lettres, vars.map(v => v.insert || v.latex || v.label)]);
   if(key === __kbVarsKey) return;   /* déjà appliqué pour ce contexte */
@@ -67461,6 +67465,95 @@ function choisirReprise(mode){
     if(S && j.chemin){ try{ S.storage.from(BUCKET).remove([j.chemin]).then(function(){},function(){}); }catch(e){} }
   }
   window.photoTelephoneFermer=fermer;
+})();
+</script>
+<script id="clavier-unique">
+/* UN SEUL CLAVIER SUR TABLETTE (demande de Turquet, décembre 2026 : « je
+   souhaite avoir ce clavier pour tous les exercices de Terminale »). Au doigt,
+   une case en texte ouvrait le petit pavé, une case MathLive le clavier
+   mathématique : deux claviers sur le même écran. Ici, toute case que le pavé
+   servait (data-pave) ouvre le clavier mathématique — ses touches s'y écrivent
+   déjà (clavierVersCase). Rien à déclarer. Le pavé reste pour le code de
+   connexion, et en secours tant que MathLive n'est pas chargé ; son moteur, le
+   même dans les trois niveaux, n'est pas touché : paveMontrer est enveloppée.
+   Une touche que la case nomme et que le clavier n'a pas (« ∅ », « . »), ou
+   seulement parmi les lettres (« u », « y », « < », « ; »), rejoint les touches
+   de l'exercice (kbTouchesCases). Les bancs du pavé coupent ce script par
+   window.clavierUniqueActif=false. */
+(function(){
+  var pave0=window.paveMontrer, s1KB0=window.s1KB, ouvert=false, minuterie=null;
+  function clavier(){
+    if(window.clavierUniqueActif===false || window.__kbFloating || window.__paveManuel || !paveActif()) return null;
+    var vk=window.mathVirtualKeyboard;
+    return vk && window.mlDexp && window.mlDexp.upgrade ? vk : null;
+  }
+  function servie(el){ return !!(el && el.hasAttribute && el.hasAttribute('data-pave') && caseTexteServie(el) && !el.closest('#scr-login')); }
+  function champ(el){ return !!(el && el.tagName==='MATH-FIELD'); }
+  /* la case reste au-dessus du clavier */
+  function montrer(el){
+    var vk=window.mathVirtualKeyboard;
+    if(!el.isConnected || document.activeElement!==el || !vk.visible) return;
+    var h=(vk.boundingRect && vk.boundingRect.height) || 0, r=el.getBoundingClientRect(), bas=window.innerHeight-h-14;
+    if(r.bottom>bas) window.scrollBy(0, Math.ceil(r.bottom-bas));
+    else if(r.top<56) window.scrollBy(0, Math.floor(r.top-56));   /* les commandes sont montées en haut */
+  }
+  /* MathLive replie son clavier 300 ms après avoir perdu le focus : jamais sous
+     une case en texte qui s'en sert. Une fermeture voulue (⌨️) lâche la case. */
+  function lier(vk){
+    if(vk.__unique) return; vk.__unique=true;
+    var cacher=vk.hide;
+    vk.hide=function(){
+      var a=document.activeElement;
+      if(clavier() && servie(a)){ if(!window.__kbFermer) return; a.blur(); }
+      return cacher.apply(vk, arguments);
+    };
+  }
+  window.paveMontrer=function(){
+    var a=document.activeElement, vk=clavier(), pave=document.getElementById('paveNum');
+    if(!vk){ pave0(); return; }
+    if(servie(a)){
+      if(pave && !pave.hidden){ pave.hidden=true; paveCale(false); }
+      clearTimeout(minuterie); minuterie=null;
+      try{ window.mlDexp.upgrade(document.createElement('div')); }catch(e){}   /* pose le clavier de CET exercice */
+      lier(vk); ouvert=true;
+      if(!vk.visible) vk.show();
+      setTimeout(function(){ montrer(a); }, 60); setTimeout(function(){ montrer(a); }, 400);
+      return;
+    }
+    pave0();
+    if(ouvert && !minuterie) minuterie=setTimeout(function(){
+      minuterie=null; var b=document.activeElement;
+      if(servie(b)) return;
+      ouvert=false;
+      if(!champ(b) && vk.visible) vk.hide();
+    }, 300);
+  };
+  /* ⏎ et « Vérifier » verrouillent la case sans qu'elle perde le focus */
+  document.addEventListener('keydown', function(e){ if(ouvert && e.key==='Enter') setTimeout(window.paveMontrer, 400); });
+  /* le bouton ⌨️ des écrans à cases en texte (s1KB) commande le même clavier */
+  window.s1KB=function(){
+    var vk=clavier(); if(!vk) return s1KB0();
+    if(vk.visible){ window.__kbFermer=true; try{ vk.hide(); } finally{ window.__kbFermer=false; } return; }
+    var el=s1Cible(); if(el){ el.focus(); window.paveMontrer(); }
+  };
+  /* les touches nommées par une case (data-pave-plus) qui manquent aux claviers A et B */
+  window.kbTouchesCases=function(){
+    var L=[]; if(!clavier()) return L;
+    document.querySelectorAll('section.screen.on input[data-pave-plus]').forEach(function(el){
+      el.getAttribute('data-pave-plus').split(' ').forEach(function(t){
+        if(!/^[∅.;<>uy]$/.test(t) || L.some(function(v){ return v.label===t; })) return;
+        L.push({label:t, insert:t, tooltip:t==='.' ? 'point décimal (Python)' : t==='∅' ? 'ensemble vide' : t});
+      });
+    });
+    return L;
+  };
+  /* une ligne de Python garde son « * » : la touche × y écrit « * » */
+  document.addEventListener('input', function(e){
+    var el=e.target; if(!el || el.tagName!=='INPUT') return;
+    var l=(el.getAttribute('data-pave-plus')||'').split(' ');
+    if(l.indexOf('*')<0 || l.indexOf('×')>=0 || el.value.indexOf('×')<0) return;
+    var p=el.selectionStart; el.value=el.value.replace(/×/g,'*'); try{ el.setSelectionRange(p,p); }catch(x){}
+  }, true);
 })();
 </script>
 </body>
