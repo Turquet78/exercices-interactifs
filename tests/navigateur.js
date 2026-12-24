@@ -1963,7 +1963,7 @@ if(require.main === module) (async () => {
       const carte = ecran && ecran.querySelector(':scope > .card');
       const cartes = [carte].concat([...(ecran ? ecran.querySelectorAll('.choices > .choice') : [])]
         .filter(c => c.offsetWidth > 0)).filter(Boolean);
-      const defauts = []; let images = 0;
+      const defauts = [], colorees = []; let images = 0;
       for(const el of cartes){
         const nom = el === carte ? 'le cadre de ' + ecran.id : 'la carte « ' + el.innerText.trim().split('\n').slice(-2, -1).join('').slice(0, 30) + ' »';
         const cs = getComputedStyle(el);
@@ -1976,6 +1976,17 @@ if(require.main === module) (async () => {
             defauts.push(nom + ' : image de ' + im.offsetWidth + '×' + im.offsetHeight + ' dans une carte de ' + el.offsetWidth + '×' + el.offsetHeight);
           if(el.classList.contains('marque')) defauts.push(nom + ' : une carte en image porte un cadre');
           if(!t || !t.textContent.trim()) defauts.push(nom + ' : une carte en image sans titre dans la page');
+          continue;
+        }
+        /* une carte COLORÉE (l'accueil de la Terminale, décembre 2026) : un
+           cadre et un fond de sa couleur à la place des coups de marqueur */
+        if(el !== carte && el.classList.contains('avec-img') && ecran.id === 'scr-space'){
+          colorees.push(cs.borderTopColor);
+          const im = el.querySelector('.choice-img'), t = el.querySelector('.ttl');
+          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
+          if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
+          if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
+          if(!im || !im.naturalWidth) defauts.push(nom + ' : son image n\'est pas chargée');
           continue;
         }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
@@ -1998,7 +2009,7 @@ if(require.main === module) (async () => {
           try { await img.decode(); } catch(e){ defauts.push(nom + ', coup ' + (i + 1) + ' : l\'image ne se décode pas'); }
         }
       }
-      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, images, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
+      return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, images, colorees, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
     });
     const vus = [];
     const mesurerCadres = async () => { await s.page.waitForTimeout(500); vus.push(await lireCadres()); };
@@ -2019,6 +2030,9 @@ if(require.main === module) (async () => {
     const nImages = vus.reduce((a, v) => a + v.images, 0);
     verifier('les cartes en image sont celles que le profil déclare (' + (P.boutonsImage || 0) + ')',
       nImages === (P.boutonsImage || 0), nImages + ' carte(s) en image : ' + vus.map(v => v.ecran + ' ' + v.images).join(', '));
+    const nColorees = vus.flatMap(v => v.colorees);
+    verifier('les cartes colorées sont celles que le profil déclare (' + (P.cartesColorees || 0) + '), chacune sa couleur',
+      nColorees.length === (P.cartesColorees || 0) && new Set(nColorees).size === nColorees.length, nColorees.join(', ') || 'aucune');
     verifier('aucune erreur JavaScript en traçant les cadres', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     await s.nav.close(); s = null;
 

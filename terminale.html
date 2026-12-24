@@ -212,7 +212,16 @@
   /* l'accueil de l'élève (Turquet, décembre 2026) : trois cartes par rangée sur
      un grand écran ; sur un téléphone, l'image ENTIÈRE à gauche, le titre à
      droite. Les images portent déjà leur icône : plus d'émoji, titres courts. */
-  #scr-space .choice.avec-img .ttl{font-size:1.3rem}
+  /* une couleur par carte (Turquet, décembre 2026 : « Carte colorée », choisie
+     parmi cinq essais). La marge intérieure reste SOUS 10 px : c'est ce qui dit
+     à #cadres-marqueur de ne pas tracer de cadre au marqueur autour. */
+  #scr-space .choice.avec-img{--k:#2B50C8;--kf:#E6EAF9;background:var(--kf);border:3px solid var(--k);padding:9px}
+  #scr-space .choice.consignesia{--k:#7A4FC4;--kf:#EFEAF8}
+  #scr-space .choice.grandoralmenu{--k:#B83A6B;--kf:#F6E7ED}
+  #scr-space .choice.fiche{--k:#0E7C86;--kf:#E2F0F0}
+  #scr-space .choice.eleve{--k:#A85F0A;--kf:#F8EEE2}
+  #scr-space .choice.rattrapage{--k:#4B5A7A;--kf:#E9EBEF}
+  #scr-space .choice.avec-img .ttl{font-size:1.3rem;color:var(--k)}
   /* le bandeau du dernier devoir à la maison */
   .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EAF0FF;text-align:left}
   .der-dm[hidden]{display:none}
@@ -227,10 +236,9 @@
   }
   @media (min-width:861px){
     #scr-space .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
-    #scr-space .choice.avec-img{padding:18px}
   }
   @media (max-width:560px){
-    #scr-space .choice.avec-img{display:grid;grid-template-columns:42% minmax(0,1fr);gap:2px 12px;align-content:center;padding:16px}
+    #scr-space .choice.avec-img{display:grid;grid-template-columns:42% minmax(0,1fr);gap:2px 12px;align-content:center}
     #scr-space .choice.avec-img .choice-img{grid-row:1/3;align-self:center;margin:0}
     #scr-space .choice.avec-img .ttl{align-self:end;font-size:1.15rem}
   }

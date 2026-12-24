@@ -277,3 +277,9 @@ grand numéro affiché) ; un exercice compte comme fait quand il est terminé
 (`noteDevoirExo().termine`), pas sur un brouillon en cours. La maquette
 affichait une date de rendu : aucun devoir n'en porte dans la base, le bandeau
 n'en invente pas. Une lecture ratée ne montre rien, sans message.
+Et les cartes de l'accueil ont quitté le marqueur bleu : cinq cadres ont été
+essayés sur la vraie page (marqueur d'une couleur par bouton, photo scotchée,
+carte bord à bord, titre surligné, carte colorée), Turquet a choisi la « Carte
+colorée » — cadre, fond et titre à la couleur de la carte. La marge intérieure
+(9 px) reste sous le seuil de `#cadres-marqueur`, qui ne trace donc rien ; le
+banc « 5 bis » les reçoit par le profil (`cartesColorees: 6`).
