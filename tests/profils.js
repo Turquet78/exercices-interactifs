@@ -2952,7 +2952,14 @@ module.exports = {
                      { exercice: 'loi-binomiale-devoir-redaction', question: 'Représenter les données',
                        questions: ['Partie A', 'l’événement', 'Partie B', 'On note X', 'Justifier que X suit une loi binomiale',
                                    'Partie C', 'Exprimer en fonction de n', 'def seuil', 'Déterminer à l’aide d’une inéquation'],
-                       absents: ['📱', 'Entrée', 'bouton', '➕', 'Indice'] }] },
+                       absents: ['📱', 'Entrée', 'bouton', '➕', 'Indice'] },
+                     /* et le DM n°16 (décembre 2026) : les questions numérotées
+                        « 1) », « 2) a. » et les données sans numéro partaient */
+                     { exercice: 'vacances-suite', question: '1) a. Calculer',
+                       questions: ['2) a. Démontrer par récurrence', '3) a. On pose', '4) a. Pour tout', 'c. On pose'], absents: ['Indice', 'Hérédité'] },
+                     { exercice: 'vacances-vaccin', question: '1) Représenter la situation',
+                       questions: ['de la population est vaccinée', 'On choisit une personne au hasard', '3) La personne choisie', 'On admet qu’une personne',
+                                   '1) Déterminer la loi', '5) À l’aide de la calculatrice'], absents: ['Indice', 'nombre décimal'] }] },
     /* La Terminale a la touche « / » de plus : ses tangentes acceptent p/q. */
     /* Le témoin du GARDE DE LA SAISIE : en soutien, une case ne se colore pas
        tant que l'élève y écrit (décision de Turquet, août 2026). Il faut une
