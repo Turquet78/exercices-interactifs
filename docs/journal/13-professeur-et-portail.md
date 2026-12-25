@@ -333,3 +333,14 @@ En Seconde et en Première, la page passe à 1 200 px comme à l'accueil : à 78
 la classe tenait en trois colonnes et demandait de défiler.
 Le même jour, trois autres séries d'images ont remplacé les premières,
 ici et sur le portail : 710 × 630, entières, et non plus en 16:9.
+
+**Puis tout est passé en PASTEL (décembre 2026, v865, v569 et v723).** « Les
+boutons vert, bleu, rouge peuvent-ils avoir des couleurs moins vives ? » Deux
+propositions ont été montrées sur toutes les pages : A, les mêmes teintes
+grisées, boutons pleins ; B, des fonds et des cadres pâles, le texte foncé.
+Turquet a choisi « B ». Portail, connexion et accueil de chaque niveau : l'encre
+(`--k`) reste foncée, le cadre (`--kb`), le fond (`--kf`) et le bouton plein
+(`--kp`) sont pâles ; le cadre au marqueur de l'accueil et « Commencer le
+devoir » suivent. Le contrôle « 5 bis » exigeait un titre de la couleur exacte
+du cadre : il exige maintenant la même teinte et un contraste d'au moins 4,5 sur
+le fond. Les couleurs de la vérification (bleu, rouge, vert) n'ont pas bougé.

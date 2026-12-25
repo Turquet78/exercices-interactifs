@@ -1992,6 +1992,15 @@ if(require.main === module) (async () => {
       console.log('    (aucun décor d\'Halloween allumé sur cette page aujourd\'hui — hors saison, ou niveau sans décor : son bord n\'est pas mesuré)');
     }
     const lireCadres = () => s.page.evaluate(async () => {
+      /* une carte en PASTEL (décembre 2026) : le titre est de la teinte du
+         cadre, et assez foncé pour se lire sur le fond (contraste 4,5) */
+      const rvb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      const lum = c => { const [r, g, b] = rvb(c).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const teinte = c => { const [r, g, b] = rvb(c), M = Math.max(r, g, b), d = M - Math.min(r, g, b); if(!d) return 0;
+        return ((M === r ? (g - b) / d + 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) % 360; };
+      const titreFaux = (t, cs) => { if(!t) return 'titre absent'; const c = getComputedStyle(t).color, e = Math.abs(teinte(c) - teinte(cs.borderTopColor));
+        return Math.min(e, 360 - e) > 25 ? 'le titre n\'est pas de la teinte du cadre' : contraste(c, cs.backgroundColor) < 4.5 ? 'le titre se lit mal sur son fond (contraste ' + contraste(c, cs.backgroundColor).toFixed(1) + ')' : ''; };
       const ecran = document.querySelector('section.screen.on');
       const carte = ecran && ecran.querySelector(':scope > .card');
       const cartes = [carte].concat([...(ecran ? ecran.querySelectorAll('.choices > .choice') : [])]
@@ -2013,7 +2022,7 @@ if(require.main === module) (async () => {
           const im = el.querySelector('.choice-img'), t = el.querySelector('.ttl');
           if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
-          if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
+          if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           if(!im) defauts.push(nom + ' : une carte colorée sans image');
           continue;
         }
@@ -2023,7 +2032,7 @@ if(require.main === module) (async () => {
           const im = el.querySelector('.lg-tete img'), t = el.querySelector('h2.title');
           if(el.classList.contains('marque')) defauts.push(nom + ' : la carte de la classe porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
-          if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
+          if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           try { await im.decode(); } catch(e){ /* dit juste dessous */ }
           if(!im || !im.naturalWidth) defauts.push(nom + ' : l\'image de la classe n\'est pas chargée');
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image de la classe déformée ou recadrée');
