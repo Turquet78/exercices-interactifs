@@ -1357,6 +1357,13 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > page dessine dans le document relu, son PDF et son fichier Word. Le fichier
 > déployé porte `UN ARBRE PONDÉRÉ`. Avant le redéploiement, l'arbre reste
 > décrit en lignes de texte, comme avant.
+>
+> **Pas à pas en cases (décembre 2026) : redéployez encore.** Le bouton
+> « 🪜 Pas à pas » d'une case rouge demande à l'IA un plan d'étapes à trous :
+> la fonction lui donne sa propre consigne. Le fichier déployé porte
+> `PAS_A_PAS`. Avant le redéploiement, le plan part sous la consigne du bouton
+> « Conseil » (« deux ou trois phrases ») et l'élève peut lire « Je n'ai pas
+> réussi à préparer les étapes de cette case ».
 
 ---
 

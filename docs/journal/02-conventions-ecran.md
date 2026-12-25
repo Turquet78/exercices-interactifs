@@ -894,6 +894,20 @@ trois pages part avec `PAP_SYS`, sans balisage, à « medium ». Ce qu'aucun ban
 ne voit : la justesse des étapes choisies par le vrai modèle (un plan faux mène
 à une valeur que la case rouge refusera), et le geste au doigt.
 
+**Puis une étape de RAPPEL a cessé de faire jeter le plan.** Capture de Turquet
+(25 décembre 2026, 10.2 de la Terminale, « u′(x) = 99 ») : « Je n'ai pas réussi
+à préparer les étapes de cette case ». La demande réelle de la page, rejouée par
+Haiku hors du site : sous `PAP_SYS`, 4 plans sur 4 acceptés ; sous la consigne
+du conseil (celle d'une fonction pas redéployée — la notice avait oublié de le
+demander), 1 sur 4, les trois refus pour la même raison, une première étape sans
+case (« Ici u(x) = 6 × e^x »). `papPlan` garde désormais ces étapes,
+`papConstruire` les montre avec la suivante (`montrer`) ; un rappel APRÈS la
+dernière case tombe — il écrirait le résultat —, et un plan sans aucune case
+reste refusé. La demande exige aussi une case par étape. Deux défauts vus au
+passage : la place de la case finissait par « Explique l'erreur », consigne
+contraire (`papPlace`, qui lit aussi le texte autour de la case hors `li`/`tr`),
+et `dvcTxt` (thème 10) aplatissait 6eˣ/(eˣ + 1) en « 6e^(x)/e^(x) + 1 ».
+
 **`numeros()` ne passe que par trois entonnoirs.** Les références s'écrivent
 `{identifiant}` et sont résolues par `cardHTML`, `rappelHTML` et
 `conseilCtxCourant` — pas ailleurs. Un libellé posé dans un `innerHTML` par une
