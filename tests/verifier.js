@@ -32331,6 +32331,41 @@ function pasAPas(w, apres){
         bilan.dvdAmont=JSON.stringify(papFournir(r1));
         ts.forEach(function(t){ t.remove(); }); r1.remove();
       }
+      /* la tolérance du plan, et la raison d'un refus, redite au modèle puis montrée */
+      const plan=function(calcul, x){ return '{"etapes":[{"texte":"a'+(x||'')+'","ligne":"[[a]]","cases":{"a":{"calcul":"'+calcul+'"}}},]}'; };
+      const p1=papPlan(plan('u(x) = 3eˣ', String.fromCharCode(10)));
+      bilan.tolere=!!p1 && papEgal(p1.etapes[0].cases.a, '3e^{x}') && !papEgal(p1.etapes[0].cases.a, '3e^{2x}');
+      papPlan(plan('3*')); const raison=papRefus;
+      const ci=document.createElement('div'); hote.appendChild(ci); const vus=[];
+      sb.functions.invoke=function(nom, o){ vus.push(o.body.contexte); return Promise.resolve({ data:{ feedback:plan('3*') }, error:null }); };
+      papCase=boite; papDemander(ci, 0); for(let k=0;k<8;k++) await attendre();
+      bilan.raison=[raison, vus.length, String(vus[0]).indexOf(raison)<0, String(vus[1]).indexOf(raison)>=0, (ci.querySelector('[data-pap-refus]')||{textContent:''}).textContent.indexOf(raison)>=0].join(' | ');
+      ci.remove(); papFermer();
+      /* le thème 10 de la Terminale : la page prépare les étapes, sans l'IA */
+      if(typeof papFournir==='function' && typeof dvcA==='function'){
+        const pb=[]; let vues=0, ia=0; sb.functions.invoke=function(){ ia++; return Promise.resolve({data:{feedback:''}}); };
+        /* l'exercice posé à la main : startDVC est asynchrone, ses suites déborderaient sur le contrôle d'après */
+        const poser=function(k){ test.kind=k; test.questions=[{ex:k, p:dvcTirer(k)}]; test.idx=0; renderDVC(); };
+        DVC_KINDS.forEach(function(k){
+          poser(k);
+          dvcA(test.kind).cases.forEach(function(c){
+            const el=document.getElementById(c.id), m=papFournir(el), d=m && m.plan.etapes[m.plan.etapes.length-1].cases.a;
+            if(!m){ if(['n','f','s','r'].indexOf(c.t)>=0) pb.push(k+' '+c.id+' sans étapes'); return; }
+            vues++;
+            if(!d){ pb.push(k+' '+c.id+' ne finit pas sur une case'); return; }
+            if(d.choix){ if(!d.juge(String(d.bon)) || d.choix.some(function(x){ return !x; })) pb.push(k+' '+c.id+' choix'); return; }
+            const bon=c.cor!=null ? String(c.cor) : c.t==='r' ? c.goods[0] : null;
+            if(bon!==null && !d.juge(bon)) pb.push(k+' '+c.id+' refuse '+bon);
+            if(d.juge('77')) pb.push(k+' '+c.id+' accepte 77');
+          });
+        });
+        poser('dv2'); currentMode='soutien';
+        const c3=dvcA(test.kind).cases.find(function(c){ return c.role==='s3'; });
+        bexpCase=document.getElementById(c3.id); bexpVal='2'; papOuvrir(); await attendre();
+        const t=document.querySelector('#papFen').textContent;
+        bilan.t10={ vues:vues, pb:pb.slice(0,6).join(' ; '), ia:ia, ouvre:/troisième parenthèse/.test(t) && !/réussi/.test(t) };
+        papFermer();
+      }
     } finally {
       sb.functions.invoke=invokeAvant;
       currentEleve=eleveAvant;
@@ -32365,6 +32400,12 @@ function pasAPas(w, apres){
       r.ok && b.rappel === '4,2,4,5,fin', souci || 'étapes, puis étapes montrées : ' + b.rappel + ' (attendu 4,2,4,5,fin)');
     verifier('la demande du pas à pas dit où est la case (son nom, le texte qui l’entoure) et ne demande pas d’« expliquer l’erreur »',
       r.ok && b.place === true, souci || 'place de la case mal décrite');
+    verifier('le plan du modèle est lu avec tolérance (« u(x) = 3eˣ », saut de ligne, virgule de trop), sans rien accepter de faux',
+      r.ok && b.tolere === true, souci || 'plan refusé, ou juge trop large');
+    verifier('un plan refusé dit pourquoi : la raison est redite au modèle à la seconde demande, puis montrée',
+      r.ok && b.raison === 'étape 1 : le calcul « 3* » ne se calcule pas | 2 | true | true | true', souci || b.raison);
+    if(b.t10) verifier('thème 10 : la page prépare elle-même le pas à pas de chaque case de nombre, d’expression, de rang ou de liste, sans l’IA',
+      r.ok && b.t10.vues > 300 && b.t10.pb === '' && b.t10.ia === 0 && b.t10.ouvre === true, souci || JSON.stringify(b.t10));
     if(b.frac !== null) verifier('une fraction écrite à plat pour l’IA garde ses parenthèses (6e^(x)/(e^(x) + 1))',
       r.ok && b.frac === '6e^(x)/(e^(x) + 1) | (x + 1)/2 | 3/4 | (1/2)/(2x) | A < B', souci || b.frac);
     verifier('Échap ferme la fenêtre du pas à pas', r.ok && b.echap === true, souci || 'la fenêtre reste ouverte');

@@ -908,6 +908,22 @@ passage : la place de la case finissait par « Explique l'erreur », consigne
 contraire (`papPlace`, qui lit aussi le texte autour de la case hors `li`/`tr`),
 et `dvcTxt` (thème 10) aplatissait 6eˣ/(eˣ + 1) en « 6e^(x)/e^(x) + 1 ».
 
+**Puis le thème 10 de la Terminale s'est passé de l'IA.** Le même message est
+revenu quelques heures après (25 décembre 2026, 10.2, troisième parenthèse de
+la formule du quotient, « 2 »). Rejouée dix fois avec Haiku sous les deux
+consignes, la demande de cette case donnait dix plans acceptés : l'échec du
+site n'a PAS été reproduit, et la page ne disait pas pourquoi elle refusait.
+Trois réponses. (1) `papFournir` de la Terminale rend un plan tout prêt
+(`{plan}`) pour le thème 10 : une dérivée posée a ses étapes à cases (la place
+dans la formule, u, puis u′ — l'ordre des facteurs d'un produit est celui de
+l'élève), les autres cases les étapes de leur 💡 (`DVCI`) puis la case, jugées
+par les juges de l'exercice (`juge`). Restent au modèle les cases de mots, de
+lettres, de signe d'un événement et de calcul avec étape (10.4, 10.5).
+(2) `papPlan` tolère « u(x) = 3eˣ », un saut de ligne dans un texte, une
+virgule de trop, une décimale demandée sur une expression. (3) Un refus porte
+sa raison (`papRefus`) : redite au modèle à la seconde demande, montrée en
+petit sous le message — la prochaine capture dira la cause.
+
 **`numeros()` ne passe que par trois entonnoirs.** Les références s'écrivent
 `{identifiant}` et sont résolues par `cardHTML`, `rappelHTML` et
 `conseilCtxCourant` — pas ailleurs. Un libellé posé dans un `innerHTML` par une

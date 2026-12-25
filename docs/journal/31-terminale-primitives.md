@@ -290,7 +290,7 @@ acceptent la correction de la page et elle seule ») : quatre propositions
 distinctes par carte, u′, k et F de la page acceptés, 2F et un k faux
 refusés, le seul bon coloriage juste, une seule candidate de dérivée f.
 
-## {primitive-faire-apparaitre} (11.1.6, kind `pra`, v730) : faire apparaître la formule
+## {primitive-faire-apparaitre} (11.1.6, kind `pra`, v731) : faire apparaître la formule
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 3 » : « en
 terminale faire un exercice comme le pdf, avec les flèches et les accolades et
