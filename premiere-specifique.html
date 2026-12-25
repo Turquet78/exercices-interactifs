@@ -1093,6 +1093,19 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
 .rap-row{margin:2px 0 8px;text-align:center}
 #conseilRappel{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;line-height:1.55;font-size:.95rem}
   .theme-list{display:flex;flex-direction:column;gap:30px;margin-top:6px}
+  .dm-oblig,.dm-facul{display:inline-flex;align-items:center;font-family:"Fredoka";font-weight:600;font-size:.78rem;letter-spacing:.03em;border-radius:999px;padding:3px 11px;white-space:nowrap}
+  .dm-oblig{color:#fff;background:#1B2547;border:1px solid #1B2547}
+  .dm-facul{color:#1B2547;background:#fff;border:1px dashed #1B2547}
+  .dl-gauche{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .der-dm .dd-oblig{margin:4px 0 2px}
+  .dm-ob{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .dm-ob label{position:relative;cursor:pointer;padding:7px 15px;font-family:"Fredoka";font-weight:600;font-size:.92rem;color:var(--ink-soft)}
+  .dm-ob input{position:absolute;opacity:0;width:1px;height:1px}
+  .dm-ob label:has(input:checked){background:#1B2547;color:#fff}
+  .dm-ob label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px;border-radius:999px}
+  .dm-obtous{margin:10px 0 16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 16px}
+  .dm-obtous summary{cursor:pointer;font-family:"Fredoka";font-weight:600}
+  .dm-obtous-l{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
   .dm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .dm-bonus{display:inline-flex;align-items:center;gap:4px;font-family:"Fredoka";font-weight:600;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:#8A5A00;background:#FFF3DC;border:1px solid #F0D79A;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:middle}
   .exo-title .dm-bonus{font-size:.78rem;padding:3px 10px}
@@ -1122,7 +1135,8 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
   .dl-card{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;transition:transform .14s,border-color .14s,box-shadow .14s}
   .dl-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--blue)}
   .dl-card.last{border-color:var(--blue);background:linear-gradient(180deg,#EEF2FE,#fff)}
-  .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .dl-head>.dl-prog,.dl-head>.ex-bilan{white-space:nowrap}
+  .dl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
   .dl-prog{font-family:"Fredoka";font-weight:600;font-size:.9rem;color:var(--ink-soft)}
   .dl-title{font-family:"Fredoka";font-weight:600;font-size:1.12rem}
   .dm-cell{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px}
@@ -5218,6 +5232,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
         <div class="dm-tabs" id="dmGenres"></div>
         <div class="dm-tabs" id="dmTabs"></div>
         <div id="dmArchives"></div>
+        <div id="dmObligTous"></div>
         <div id="dmEditor"></div>
         <div class="set-h">Moyennes de la classe</div>
         <div id="dmMoyennes"></div>
@@ -5361,7 +5376,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=565;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=566;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6957,6 +6972,7 @@ function dernierDMHTML(dev){
   const txt=(fini ? (n>1?'Les '+n+' exercices sont faits':'L\u2019exercice est fait') : faits+' exercice'+(faits>1?'s':'')+' fait'+(faits>1?'s':'')+' sur '+n)
     +(tot.fait?' \u00b7 Note : '+fmtNote(aff.note)+' / '+aff.sur:'');
   return '<div class="dd-nom">Devoir n°'+esc(String(dev.num))+(dev.titre?' \u2014 '+esc(dev.titre):'')+'</div>'
+    +'<div class="dd-oblig">'+dmObligBadge(dev)+'</div>'
     +'<div class="dd-barre" role="img" aria-label="'+faits+' sur '+n+'"><i style="width:'+Math.round(faits/n*100)+'%"></i></div>'
     +'<div class="dd-txt">'+txt+'</div>'
     +'<button class="btn btn-primary" onclick="ouvrirDevoirDetail(\''+escJS(dev.id)+'\')">'+(fini?'Revoir le devoir':commence?'Continuer le devoir':'Commencer le devoir')+'</button>';
@@ -6987,7 +7003,7 @@ const BILAN_TRIMESTRES=[
 ];
 const BILAN_FAMILLES=[
   { genre:'dm', fac:false, titre:'Devoirs maison obligatoires' },
-  { genre:'dm', fac:true,  titre:'Devoirs maison non obligatoires' },
+  { genre:'dm', fac:true,  titre:'Devoirs maison facultatifs' },
   { genre:'fiche', titre:'Fiches de travail' },
   { genre:'snt',   titre:'SNT' }
 ];
@@ -7064,7 +7080,7 @@ function bilanNotesHTML(D){
   const corps=D.map(function(T){
     const cols=T.familles.map(function(F){
       const G=GENRE_DEVOIRS[F.genre];
-      return '<div class="ba-fam"><h4>'+F.titre+(G.facultatif?' (non obligatoires)':'')+'</h4>'
+      return '<div class="ba-fam"><h4>'+F.titre+(G.facultatif?' (facultatives)':'')+'</h4>'
         +'<p class="ba-moy">Moyenne : '+(F.moyenne==null?'—':fmtNote(F.moyenne)+' / 20')+'</p>'
         +'<ul class="ba-list">'+F.lignes.map(function(L){
           if(L.abs) mots[L.abs]=true; else if(!L.fait) zero=true;
@@ -8589,7 +8605,7 @@ function renderDevoirsList(){
                        :`<span class="ex-bilan todo">À faire</span>`;
     const recent=isLast?dmMots(dev.genre).recent:'';
     return `<button class="dl-card ${isLast?'last':''}" onclick="ouvrirDevoirDetail('${escJS(dev.id)}')">
-      <div class="dl-head"><span class="dm-badge">${G.badge} n°${esc(String(dev.num))}${recent}</span>${note}</div>
+      <div class="dl-head"><span class="dl-gauche"><span class="dm-badge">${G.badge} n°${esc(String(dev.num))}${recent}</span>${dmObligBadge(dev)}</span>${note}</div>
       <div class="dl-title">${esc(dev.titre||'')}</div>
       <div class="dl-go">${exos.length} exercice${exos.length>1?'s':''} · ${G.ouvrir}</div>
     </button>`;
@@ -8688,8 +8704,9 @@ function renderDevoirDetail(devoirId){
   const totLbl=faitQqch?`${G.note} : ${fmtNote(aff.note)} / ${aff.sur}`:`${G.note} : — / ${aff.sur}`;
   $('devoirsBody').innerHTML=`
     <button class="btn-link" onclick="renderDevoirsList()">← ${dev.genre==='fiche'?'Toutes les fiches':'Tous les devoirs'}</button>
-    <div class="dm-head" style="margin-top:8px"><span class="dm-badge">${G.badge} n°${esc(String(dev.num))}</span><h3 class="dm-title">${esc(dev.titre||'')}</h3></div>
+    <div class="dm-head" style="margin-top:8px"><span class="dm-badge">${G.badge} n°${esc(String(dev.num))}</span>${dmObligBadge(dev)}<h3 class="dm-title">${esc(dev.titre||'')}</h3></div>
     <div class="dl-prog" style="margin:6px 0 2px;display:inline-block">${totLbl}</div>
+    ${dmObligPhrase(dev)}
     ${cours}
     <p class="lead" style="margin-top:14px">${ordreImpose?'Les exercices de cette fiche se font <b>dans l\u2019ordre</b> : le suivant se débloque quand le précédent est fait. ':''}Choisis un exercice pour le faire ou le refaire : <b>tu peux refaire chaque exercice autant de fois que tu veux, seule ta meilleure note compte</b>. En soutien tu peux obtenir jusqu'à 5/10 (parfois plus : c'est écrit sur l'exercice) ; pour tout obtenir, fais l'entraînement.${G.sur20?' La note de la fiche est ramenée sur 20.':''}</p>
     <div class="choices">${cards}</div>`;
@@ -35499,7 +35516,7 @@ function renderDmTabs(){
   /* Les archivés sortent de la liste de travail — ils vivent dans leur propre
      bloc, juste dessous, avec leur bouton « Restaurer ». */
   const tabs=dmAdminList.filter(d=>!dmEstArchive(d)).map(d=>{
-    const on=d.id===dmSelId, masq=d.actif?'':' · masqué';
+    const on=d.id===dmSelId, masq=(d.actif?'':' · masqué')+(dmGenre==='dm'&&dmFacultatif(d,'dm')?' · facultatif':'');
     return `<button class="dm-tab ${on?'on':''}" onclick="selectDM('${escJS(d.id)}')">${G.badge} n°${esc(String(d.num))}${masq}</button>`;
   }).join('');
   $('dmTabs').innerHTML=tabs+`<button class="dm-tab add" onclick="newDM()">${G.ajouter}</button>`;
@@ -35918,6 +35935,7 @@ function dmTexteSuppression(dev, d){
    l'éditeur : un devoir archivé ne s'y modifie plus — il n'a plus qu'un
    bouton. */
 function renderDmArchives(){
+  renderDmObligTous();
   const box=$('dmArchives'); if(!box) return;
   const F=dmMoyFamille();
   const arch=dmTousDevoirs().filter(dmEstArchive)
@@ -35949,6 +35967,7 @@ async function dmRestaurer(id){
    dans la configuration relue, les deux autres poussent leur liste entière.
    Tout le moteur ci-dessus est le MÊME TEXTE dans les trois fichiers, et un
    contrôle les compare. */
+function dmObligRedessiner(notes){ renderDmTabs(); if(notes) renderDmResults(); }
 function dmTousDevoirs(){ return dmAdminList; }
 function dmTableResultats(){ return 'resultats_1ere'; }
 async function dmMarquerArchive(id, archive){
@@ -36104,22 +36123,95 @@ function dmFacultatif(dev, genre){
   if(typeof dev.obligatoire==='boolean') return !dev.obligatoire;
   return !!(g.nn && g.nn.nums.indexOf(Number(dev.num))>=0);
 }
+/* OBLIGATOIRE OU FACULTATIF (demande de Turquet, décembre 2026) : le choix se
+   fait dans l'éditeur du devoir ET dans la liste de tous les devoirs, archivés
+   compris — c'est là que se règlent d'un coup ceux déjà donnés. Il s'enregistre
+   AUSSITÔT, sur ce seul champ du devoir relu en base : ni les modifications en
+   cours de l'éditeur ni les autres devoirs ne partent avec. Les moyennes et le
+   bilan le lisent au moment du calcul : le changement vaut pour les notes déjà
+   enregistrées. L'élève lit l'étiquette (dmObligBadge) sur l'accueil, la liste
+   et la page du devoir. */
+function dmObligPoser(dev, oblig){ delete dev.obligatoire; if(oblig===dmFacultatif(dev,'dm')) dev.obligatoire=oblig; }
+function dmObligChoix(dev, id){
+  const fac=dmFacultatif(dev,'dm');
+  const un=function(suite, oblig, mot){
+    return '<label><input type="radio" name="r-'+esc(id)+'" id="'+esc(id)+suite+'"'+(fac===oblig?'':' checked')
+      +' onchange="dmObligChanger(\''+escJS(dev.id)+'\','+oblig+')">'+mot+'</label>'; };
+  return '<span class="dm-ob" role="radiogroup" aria-label="Devoir n°'+esc(String(dev.num))+' : obligatoire ou facultatif">'
+    +un('',true,'Obligatoire')+un('-fac',false,'Facultatif')+'</span>';
+}
+let dmObligOuvert=false, dmObligSuite=Promise.resolve();
+function renderDmObligTous(){
+  const box=$('dmObligTous'); if(!box) return;
+  const l=dmGenre==='dm' ? dmTousDevoirs().slice().sort(function(a,b){ return (a.num||0)-(b.num||0); }) : [];
+  if(!l.length){ box.innerHTML=''; return; }
+  const nf=l.filter(function(d){ return dmFacultatif(d,'dm'); }).length, no=l.length-nf;
+  box.innerHTML='<details class="dm-obtous"'+(dmObligOuvert?' open':'')+' ontoggle="dmObligOuvert=this.open"><summary>Obligatoire ou facultatif : tous mes devoirs ('
+    +no+' obligatoire'+(no>1?'s':'')+', '+nf+' facultatif'+(nf>1?'s':'')+')</summary>'
+    +'<p class="note" style="margin:8px 0">Même pour un devoir déjà donné, noté ou archivé : le bilan des élèves et les moyennes suivent aussitôt.</p>'
+    +l.map(function(d){ return '<div class="dm-obtous-l"><span><b>Devoir n°'+esc(String(d.num))+'</b>'+(d.titre?' · '+esc(d.titre):'')
+      +(dmEstArchive(d)?' <span class="muted">(archivé)</span>':d.actif?'':' <span class="muted">(masqué)</span>')+'</span>'
+      +dmObligChoix(d,'ob-'+d.id)+'</div>'; }).join('')+'</details>';
+}
+/* L'une après l'autre : deux clics rapprochés liraient la même configuration,
+   et la seconde écriture effacerait la première. */
+function dmObligChanger(id, oblig){
+  dmObligSuite=dmObligSuite.then(function(){ return dmObligEnregistrer(id, oblig); });
+  return dmObligSuite;
+}
+async function dmObligEnregistrer(id, oblig){
+  const trouver=function(){ return dmTousDevoirs().find(function(d){ return d.id===id; }); };
+  let dev=trouver(), range=false; if(!dev || dmGenre!=='dm') return;
+  const mot='Devoir n°'+dev.num+' '+(oblig?'obligatoire':'facultatif');
+  try{
+    await enProfesseur(async function(){
+      const cur=await loadConfig(), cle=GENRE_DEVOIRS.dm.cle;
+      if(CONFIG_ERREUR) throw CONFIG_ERREUR;   /* réécrire après une lecture ratée effacerait TOUT le reste */
+      const arr=(cur[cle]||[]).map(function(x){
+        if(x.id!==id) return x;
+        range=true; const y=Object.assign({},x); dmObligPoser(y, oblig); return y; });
+      if(!range) return;                       /* un devoir de départ, pas encore enregistré */
+      const maj={}; maj[cle]=arr;
+      const rep=await saveConfig(Object.assign({},cur,maj)); if(rep.error) throw rep.error;
+    });
+    dev=trouver(); if(dev) dmObligPoser(dev, oblig);
+    toast(range ? mot+' ✓ — les élèves le voient'+(dev&&dev.actif&&!dmEstArchive(dev)?'':' dans leur bilan de notes') : mot+' : enregistre le devoir pour le garder', range?'ok':'');
+  }catch(e){ toast('Enregistrement impossible : '+dmRaison(e),'err'); }
+  if(dmGenre!=='dm') return;
+  const foc=document.activeElement && document.activeElement.id;
+  dmObligRedessiner(range);
+  const s=dmTousDevoirs().find(function(d){ return d.id===dmSelId; }), o=$('dmOblig');
+  if(s && o){ const f=dmFacultatif(s,'dm'); o.checked=!f; $('dmOblig-fac').checked=f; }
+  if(foc && $(foc) && document.activeElement!==$(foc)) $(foc).focus({preventScroll:true});
+}
+/* Ce que l'élève lit. Une fiche ou une évaluation n'a pas ce choix : rien. */
+function dmObligBadge(dev){
+  if((dev.genre||'dm')!=='dm') return '';
+  return dmFacultatif(dev,'dm') ? '<span class="dm-facul">Facultatif</span>' : '<span class="dm-oblig">Obligatoire</span>';
+}
+function dmObligPhrase(dev){
+  if((dev.genre||'dm')!=='dm') return '';
+  const nn=GENRE_DEVOIRS.dm.nn;
+  return '<p class="note dm-obphrase" style="margin:6px 0 0">'+(dmFacultatif(dev,'dm')
+    ? 'Ce devoir est <b>facultatif</b> : si tu ne le fais pas, il ne compte pas dans ta moyenne.'+(nn?' Une note sous '+nn.seuil+' / 20 n’y compte pas non plus.':'')
+    : 'Ce devoir est <b>obligatoire</b> : s’il n’est pas fait, il compte 0 dans ta moyenne.')+'</p>';
+}
 /* Les deux réglages du bilan de l'élève dans l'éditeur d'un devoir, et leur
    lecture. Le défaut ne s'écrit jamais dans le JSON. */
 function dmReglBilanHTML(dev){
   if(GENRE_DEVOIRS[dmGenre].eval) return '';
   const auto=BILAN_TRIMESTRES[bilanTrimestreDevoir(Object.assign({},dev,{trimestre:0}),[])-1].titre;
   return '<div class="dm-reglbilan" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px">'
-    +(dmGenre==='dm' ? '<label class="dm-switch"><input type="checkbox" id="dmOblig"'+(dmFacultatif(dev,'dm')?'':' checked')+'><span class="track"></span><span class="sw-lbl">Devoir obligatoire</span></label>' : '')
+    +(dmGenre==='dm' ? dmObligChoix(dev,'dmOblig') : '')
     +'<label class="dm-mode">Trimestre du bilan <select id="dmTrim"><option value="">automatique ('+auto+')</option>'
     +BILAN_TRIMESTRES.map(function(T){ return '<option value="'+T.n+'"'+(dev.trimestre===T.n?' selected':'')+'>'+T.titre+'</option>'; }).join('')
     +'</select></label></div>'
-    +'<p class="note" style="margin:2px 0 0">'+(dmGenre==='dm'?'Pas obligatoire : '+(GENRE_DEVOIRS.dm.nn?'une note sous '+GENRE_DEVOIRS.dm.nn.seuil+' / 20, ou un devoir pas fait,':'un devoir pas fait')+' s’écrit « nn » (non noté) au lieu de 0, et ne compte pas dans la moyenne. ':'')
+    +'<p class="note" style="margin:2px 0 0">'+(dmGenre==='dm'?'Le choix s’enregistre aussitôt, et l’élève le voit sur son devoir. Facultatif : '+(GENRE_DEVOIRS.dm.nn?'une note sous '+GENRE_DEVOIRS.dm.nn.seuil+' / 20, ou un devoir pas fait,':'un devoir pas fait')+' s’écrit « nn » (non noté) au lieu de 0, et ne compte pas dans la moyenne. ':'')
     +'Le trimestre automatique est celui de la création.</p>';
 }
 function dmReglBilanLire(dev){
   const o=$('dmOblig'), t=$('dmTrim');
-  if(o && dmGenre==='dm'){ delete dev.obligatoire; if(o.checked===dmFacultatif(dev,'dm')) dev.obligatoire=o.checked; }
+  if(o && dmGenre==='dm')dmObligPoser(dev, o.checked);
   if(t){ const n=parseInt(t.value,10); if([1,2,3].indexOf(n)>=0) dev.trimestre=n; else delete dev.trimestre; }
 }
 function dmAbs(fait, note, dev){
@@ -36135,7 +36227,7 @@ function dmNnPhrase(colonnes){
   if(!g || g.facultatif) return '';
   const n=(colonnes||[]).filter(function(d){ return dmFacultatif(d, dmGenre); }).map(function(d){ return d.num; });
   if(!n.length) return '';
-  const liste=n.length>1 ? 'les devoirs non obligatoires (n°'+n.slice(0,-1).join(', ')+' et '+n[n.length-1]+')' : 'le devoir non obligatoire (n°'+n[0]+')';
+  const liste=n.length>1 ? 'les devoirs facultatifs (n°'+n.slice(0,-1).join(', ')+' et '+n[n.length-1]+')' : 'le devoir facultatif (n°'+n[0]+')';
   return 'Pour '+liste+', '+(g.nn ? 'une note sous '+g.nn.seuil+' / 20 (0 compris, ou devoir pas fait)' : 'une note nulle, ou un devoir pas fait,')
     +' s’écrit <b>nn</b> (non noté) et ne compte pas dans la moyenne. ';
 }

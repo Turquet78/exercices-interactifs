@@ -3253,12 +3253,27 @@ if(require.main === module) (async () => {
       await s.page.evaluate(() => { show('teacher'); teacherTab(document.getElementById('pane-devoirs') ? 'devoirs' : 'devoir'); }); await s.page.waitForTimeout(700);
       await s.page.click('.dm-tabs .dm-tab:has-text("n°23")', { timeout: 5000 }); await s.page.waitForTimeout(500);
       const coche = await s.page.evaluate(() => document.getElementById('dmOblig').checked);
-      await s.page.click('label:has(> #dmOblig)'); await s.page.selectOption('#dmTrim', '3');
+      await s.page.click('label:has(> #dmOblig-fac)'); await s.page.waitForTimeout(700);
+      /* enregistré AUSSITÔT, sans « Enregistrer ce devoir » */
+      const aussitot = await s.page.evaluate(i => window.__faux.lignes(i)[0].valeurs.devoirs.map(x => x.num + ':' + x.obligatoire).join(' '), TC);
+      await s.page.selectOption('#dmTrim', '3');
       await s.page.click('#dmEditor .btn-primary >> nth=0'); await s.page.waitForTimeout(700);
       const range = await s.page.evaluate(i => { const d = window.__faux.lignes(i)[0].valeurs.devoirs;
         return d.map(x => x.num + ':' + x.obligatoire + ':' + x.trimestre).join(' '); }, TC);
       verifier('l\'éditeur range « pas obligatoire » et le trimestre sur le seul devoir réglé (le défaut ne s\'écrit pas)',
-        coche === true && range === '21:undefined:undefined 22:undefined:undefined 23:false:3', coche + ' · ' + range);
+        coche === true && aussitot === '21:undefined 22:undefined 23:false' && range === '21:undefined:undefined 22:undefined:undefined 23:false:3', coche + ' · ' + aussitot + ' · ' + range);
+      /* RÉTROACTIF : la liste de tous les devoirs, l'archivé compris, deux clics coup sur coup */
+      const dit = async () => s.page.evaluate(a => window.__faux.lignes(a)[0].valeurs.devoirs.map(x => x.num + ':' + x.obligatoire).join(' '), TC);
+      await s.page.evaluate(async a => { window.__faux.lignes(a)[0].valeurs.devoirs[1].archive = true; teacherTab(document.getElementById('pane-devoirs') ? 'devoirs' : 'devoir'); }, TC); await s.page.waitForTimeout(700);
+      await s.page.click('#dmObligTous summary');
+      const rang = n => '#dmObligTous .dm-obtous-l:has-text("n°' + n + '") label';
+      await s.page.click(rang(21) + ' >> nth=1'); await s.page.click(rang(22) + ' >> nth=1'); await s.page.waitForTimeout(900);
+      const retro = await dit(), tetes = await s.page.evaluate(() => document.querySelector('#dmObligTous summary').textContent);
+      await s.page.click(rang(21) + ' >> nth=0'); await s.page.click(rang(22) + ' >> nth=0'); await s.page.waitForTimeout(900);
+      const retour = await dit();
+      await s.page.evaluate(a => { delete window.__faux.lignes(a)[0].valeurs.devoirs[1].archive; }, TC);
+      verifier('la liste « Obligatoire ou facultatif » change aussitôt un devoir déjà donné, même archivé, et revient',
+        retro === '21:false 22:false 23:false' && /0 obligatoire, 3 facultatifs/.test(tetes) && retour === '21:undefined 22:undefined 23:false', retro + ' · ' + tetes + ' · ' + retour);
       /* l'élève, par le bouton de l'accueil */
       for(const vp of [{ width: 1280, height: 900 }, { width: 390, height: 780 }]){
         await s.page.setViewportSize(vp);
@@ -3274,9 +3289,21 @@ if(require.main === module) (async () => {
         const ok = B.ecran === 'scr-bilannotes' && B.pastille && B.deborde <= 1 && B.t.length === 3 && +cour.n === TP.prevu
           && /^Devoirs maison obligatoires \| Moyenne : 8 \/ 20 \| Devoir n°21 · Fait8 \/ 10 \(16 \/ 20\) ¦ Devoir n°22 · Oublié0 \/ 10.*pas fait$/.test(cour.f[0] || '')
           && cour.f.some(f => /^Fiches de travail/.test(f)) && cour.f.some(f => /^SNT/.test(f)) === (CIBLE === 'secondes.html')
-          && trois.f.some(f => /^Devoirs maison non obligatoires \| Moyenne : — \| Devoir n°23 · En plusnn$/.test(f));
+          && trois.f.some(f => /^Devoirs maison facultatifs \| Moyenne : — \| Devoir n°23 · En plusnn$/.test(f));
         verifier('le bouton 📊 de l\'accueil ouvre les notes par trimestre, « nn » et jamais 0 pour le devoir pas obligatoire (' + vp.width + ' px)',
           espace === 'scr-space' && ok, JSON.stringify(B));
+        /* l'étiquette : l'accueil, la liste des devoirs, la page d'un devoir */
+        await s.page.evaluate(() => show('space')); await s.page.evaluate(() => chargerDernierDM());
+        const E = { accueil: await s.page.evaluate(() => (document.querySelector('#dernierDM .dd-oblig') || {}).textContent) };
+        await s.page.evaluate(() => openDevoirsEleve('dm')); await s.page.waitForTimeout(500);
+        E.liste = await s.page.evaluate(() => [...document.querySelectorAll('#devoirsBody .dl-card')].map(c => (c.querySelector('.dm-badge').textContent.match(/\d+/) || [])[0] + ':' + (c.querySelector('.dm-oblig,.dm-facul') || {}).textContent).join(' '));
+        for(const n of [22, 23]){
+          await s.page.evaluate(n => ouvrirDevoirDetail(mesDevoirs.find(d => d.num === n).id), n); await s.page.waitForTimeout(400);
+          E[n] = await s.page.evaluate(() => (document.querySelector('#devoirsBody .dm-head .dm-oblig,#devoirsBody .dm-head .dm-facul') || {}).textContent + ' ' + (document.querySelector('.dm-obphrase') || {}).textContent);
+        }
+        E.deborde = await s.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        verifier('l\'élève lit « Obligatoire » ou « Facultatif » sur l\'accueil, la liste des devoirs et la page du devoir (' + vp.width + ' px)',
+          E.accueil === 'Facultatif' && E.liste === '23:Facultatif 22:Obligatoire 21:Obligatoire' && /^Obligatoire .*compte 0/.test(E[22]) && /^Facultatif .*ne compte pas/.test(E[23]) && E.deborde <= 1, JSON.stringify(E));
       }
       await s.nav.close(); s = null;
     }

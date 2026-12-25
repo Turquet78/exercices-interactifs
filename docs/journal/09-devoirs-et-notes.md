@@ -1912,6 +1912,23 @@ moyennes égales à `dmMoyennes`, réglages gardés par `ensureDevoir`), textes
 identiques dans les trois fichiers (`MOTEUR_MOYENNES`), banc navigateur
 « 6 quinquies quater » (l'éditeur du professeur, puis le bouton de l'élève).
 
+**Obligatoire ou facultatif : un choix visible, rétroactif, et que l'élève lit
+— les trois niveaux (Seconde v862, Première v566, Terminale v720, demande de
+Turquet, décembre 2026).** La case « Devoir obligatoire » de l'éditeur existait,
+mais il fallait ouvrir chaque devoir, l'enregistrer, et l'élève n'en voyait rien
+hors de son bilan. Deux boutons « Obligatoire | Facultatif » la remplacent
+(`dmObligChoix`), dans l'éditeur ET dans une liste repliée de tous les devoirs
+maison, archivés compris (`renderDmObligTous`). Le choix s'enregistre aussitôt
+sur le seul champ `obligatoire` du devoir relu en base (`dmObligEnregistrer`) ;
+deux clics rapprochés s'enregistrent l'un après l'autre, sans quoi le second
+effacerait le premier. Rien n'est recalculé : moyennes et bilan lisent
+`dmFacultatif()` à l'affichage, le changement vaut donc pour les notes déjà là.
+En Seconde, un n°4 ou 6 rendu facultatif quitte la règle « zero »
+(`dmZeroPasFait`). L'élève lit l'étiquette (`dmObligBadge`) sur le bandeau de
+l'accueil, la liste et la page du devoir, avec une phrase sur la moyenne. Le
+bilan dit « facultatifs » au lieu de « non obligatoires ». Contrôles : textes
+identiques dans les trois fichiers, banc navigateur « 6 quinquies quater ».
+
 **Les ÉVALUATIONS sont la troisième famille de la Première — à l'aveugle,
 une tentative, la copie corrigée publiée par le professeur (v382, demande de
 Turquet, novembre 2026).** « En première je veux pouvoir créer des
