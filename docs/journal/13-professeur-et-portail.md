@@ -331,5 +331,5 @@ que ses six cases d'une demi-case, sans quoi le sixième chiffre le faisait
 défiler et décalait les points. `#cadres-marqueur` ne trace rien sur cet écran.
 En Seconde et en Première, la page passe à 1 200 px comme à l'accueil : à 780,
 la classe tenait en trois colonnes et demandait de défiler.
-Le même jour, deux autres séries d'images ont remplacé les premières,
+Le même jour, trois autres séries d'images ont remplacé les premières,
 ici et sur le portail : 710 × 630, entières, et non plus en 16:9.
