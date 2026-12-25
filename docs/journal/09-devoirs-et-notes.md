@@ -3279,3 +3279,16 @@ dans `ecransHorsExercice`), l'image en tête, l'encadré recopié de
 (`#iaConsignesAccueil`), « ← Accueil ». Contrôle (banc navigateur, 7 ter) : les
 deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
 image et ses quatre boutons.
+
+**Puis, sur l'iPad de Turquet, la consigne pour l'IA restait introuvable : au
+doigt, deux gestes** (Terminale v724, décembre 2026). « Je n'arrive pas à trouver
+les fichiers consigne », avec ChatGPT. Le bouton téléchargeait et ouvrait l'IA
+dans le même clic : l'application ChatGPT passait devant le site avant que
+l'iPad ait enregistré le fichier (cause déduite de ses copies d'écran, aucun
+iPad ici). Au doigt (`iaAuDoigt()`), le bouton d'une IA ouvre donc trois étapes
+dans l'encadré (`.ia-doigt`) : « 📤 Enregistrer la consigne » (feuille de
+partage, « Enregistrer dans Fichiers » ; un lien de téléchargement si l'appareil
+ne partage pas de fichier), « Ouvrir ChatGPT », puis où retrouver le fichier
+(« Récents », ou la recherche). « Télécharger seulement la consigne » suit la
+première étape. L'ordinateur ne change pas. Contrôle : banc navigateur, 7 ter.
+Aucun banc ne voit la vraie feuille de partage d'un iPad.
