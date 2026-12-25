@@ -51,7 +51,7 @@ action GitHub pour bloquer une fusion qui casserait quelque chose.
 `.github/workflows/controles.yml` contrôle les trois fichiers, chacun dans
 son propre travail, en parallèle — sur une pull request, seulement ceux qu'elle
 touche : `outils/perimetre.js` lit les fichiers changés (une page, son manifeste,
-ses dessins → ce niveau ; la documentation → aucun ; tout le reste, `tests/`
+ses dessins → ce niveau ; la documentation et `.claude/` → aucun ; tout le reste, `tests/`
 compris → les trois). Les travaux des niveaux hors périmètre s'affichent verts
 en sautant leurs étapes. Sur `main`, toujours les trois.
 

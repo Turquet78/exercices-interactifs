@@ -139,7 +139,20 @@ function essai() {
     if (!bon) echecs++;
     console.log((bon ? '✓ ' : '✗ ') + nom);
   }
-  console.log(echecs ? '✗ ' + echecs + ' cas faux' : '✓ ' + cas.length + ' cas justes');
+  // Le niveau d'une PR, d'après ses fichiers (outils/perimetre.js).
+  const perimetres = [
+    ['réglages de Claude seuls → aucun niveau', ['.claude/settings.json'], []],
+    ['réglages de Claude et une page → ce niveau', ['.claude/settings.json', S], [S]],
+    ['réglages de Claude et un banc partagé → les trois', ['.claude/settings.json', 'tests/profils.js'], [P, S, T]],
+    ['documentation seule → aucun niveau', ['CLAUDE.md', 'docs/journal/x.md'], []],
+    ['un fichier inconnu → les trois', ['inconnu.txt'], [P, S, T]],
+  ];
+  for (const [nom, fichiers, attendu] of perimetres) {
+    const bon = niveauxDe(fichiers).join() === attendu.join();
+    if (!bon) echecs++;
+    console.log((bon ? '✓ ' : '✗ ') + nom);
+  }
+  console.log(echecs ? '✗ ' + echecs + ' cas faux' : '✓ ' + (cas.length + perimetres.length) + ' cas justes');
   return echecs ? 1 : 0;
 }
 
