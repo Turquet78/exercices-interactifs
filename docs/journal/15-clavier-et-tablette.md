@@ -2189,7 +2189,7 @@ doigt sur le clavier mathématique ; `pave.clavierUnique.ecrans`, toutes les cas
 d'un écran touchées une à une). Les sections qui mesurent le pavé lui-même
 coupent le script par `window.clavierUniqueActif=false`.
 
-### Dans un onglet Safari, la barre d'adresse fermait le clavier sous le doigt (Terminale v721, Seconde v863, Première v567)
+### Dans un onglet Safari, la barre d'adresse fermait le clavier sous le doigt (Terminale v723, Seconde v865, Première v569)
 
 Turquet, iPad, devoir de vacances (décembre 2026) : « quand je passe par Safari
 au lieu de l'icône de l'écran d'accueil, j'ai les cases que je n'arrive pas à

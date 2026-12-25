@@ -3619,6 +3619,7 @@ function branchements(w){
      nommer est ce qui empêche la liste de se vider en silence. */
   const MOTEUR_MOYENNES = ['bilanTrimestreDe','bilanAnneeDe','bilanDateDevoir','bilanTrimestreDevoir','dmAbsDe','bilanNotesDonnees',
                            'bilanNoteHTML','bilanNotesHTML','ouvrirBilanNotes','dmFacultatif','dmReglBilanHTML','dmReglBilanLire',
+                           'dmObligPoser','dmObligChoix','renderDmObligTous','dmObligChanger','dmObligEnregistrer','dmObligBadge','dmObligPhrase',
                            'dmMeilleur','dmMoyennes','dmAbs','dmNnPhrase','dmMoyFamille','dmMoyennesHTML',
                            'csvTelecharger','dmMoyennesCSV','dmEnColonnes'];
   if(src.indexOf('function dmMoyennes(') >= 0){
