@@ -32508,7 +32508,7 @@ function moyennesDevoirs(w, apres){
       const cb=dmMoyennes([devs[0],devs[3],devs[1]],[{id:'e',prenom:'E'}],[]); /* 16 obligatoire, 12 facultatif, 0 pas fait */
       const cc=dmMoyennes([devs[0],devs[3]],[{id:'e',prenom:'E'}],[]);
       out.carnetBonus=[cb,cc].map(function(c){ return fmtNote(c.lignes[0].moyenne)+':'+c.lignes[0].cases.map(function(x){ return x.horsMoy?'h':'c'; }).join(''); }).join(' ');
-      out.parenthese=/\(12\)/.test(dmMoyennesHTML(cc)) && !/\(12\)/.test(dmMoyennesHTML(cb));
+      out.parenthese=dmMoyennesHTML(cc).indexOf("(12)")>=0 && dmMoyennesHTML(cb).indexOf("(12)")<0;
       const div=document.createElement('div'); div.innerHTML=bilanNotesHTML(B); out.texte=div.textContent;
       out.lignes=[].slice.call(div.querySelectorAll('.ba-ligne')).map(function(l){ return l.textContent.replace(/\\s+/g,' '); });
       const e=ensureDevoir({id:'dm_1',num:1,obligatoire:false,trimestre:2},0), e0=ensureDevoir({id:'dm_1',num:1},0);
