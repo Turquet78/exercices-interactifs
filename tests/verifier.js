@@ -3620,7 +3620,7 @@ function branchements(w){
   const MOTEUR_MOYENNES = ['bilanTrimestreDe','bilanAnneeDe','bilanDateDevoir','bilanTrimestreDevoir','dmAbsDe','bilanNotesDonnees',
                            'bilanNoteHTML','bilanNotesHTML','ouvrirBilanNotes','dmFacultatif','dmReglBilanHTML','dmReglBilanLire',
                            'dmObligPoser','dmObligChoix','renderDmObligTous','dmObligChanger','dmObligEnregistrer','dmObligBadge','dmObligPhrase',
-                           'dmMeilleur','dmMoyennes','dmAbs','dmNnPhrase','dmMoyFamille','dmMoyennesHTML',
+                           'dmMeilleur','dmMoyBonus','dmMoyennes','dmAbs','dmNnPhrase','dmMoyFamille','dmMoyennesHTML',
                            'csvTelecharger','dmMoyennesCSV','dmEnColonnes'];
   if(src.indexOf('function dmMoyennes(') >= 0){
     const absentes = MOTEUR_MOYENNES.filter(n => corpsDe(src, n) === null);
@@ -32500,6 +32500,15 @@ function moyennesDevoirs(w, apres){
       out.carnet=[]; B.forEach(function(T){ T.familles.forEach(function(F){
         dmGenre=F.genre; const p=dmMoyennes(F.lignes.map(function(l){ return l.dev; }),[{id:'e',prenom:'E'}],[]).lignes[0].moyenne;
         if(p!==F.moyenne && !(p!=null&&F.moyenne!=null&&Math.abs(p-F.moyenne)<1e-9)) out.carnet.push(T.n+F.genre+' '+p+' ≠ '+F.moyenne); }); });
+      /* LE BONUS (Turquet, décembre 2026) : une note facultative ne compte que
+         si elle fait monter la moyenne — et le carnet la montre écartée. */
+      const m=function(o,f){ const r=dmMoyBonus(o,f); return (r.moyenne==null?'—':fmtNote(r.moyenne))+'/'+r.prises.join(''); };
+      out.bonus=[m([14],[8]),m([10],[16]),m([10,0],[4,12]),m([10],[10]),m([10],[11,20]),m([],[6,12]),m([],[]),m([12],[])].join(' ');
+      dmGenre='dm';
+      const cb=dmMoyennes([devs[0],devs[3],devs[1]],[{id:'e',prenom:'E'}],[]); /* 16 obligatoire, 12 facultatif, 0 pas fait */
+      const cc=dmMoyennes([devs[0],devs[3]],[{id:'e',prenom:'E'}],[]);
+      out.carnetBonus=[cb,cc].map(function(c){ return fmtNote(c.lignes[0].moyenne)+':'+c.lignes[0].cases.map(function(x){ return x.horsMoy?'h':'c'; }).join(''); }).join(' ');
+      out.parenthese=/\(12\)/.test(dmMoyennesHTML(cc)) && !/\(12\)/.test(dmMoyennesHTML(cb));
       const div=document.createElement('div'); div.innerHTML=bilanNotesHTML(B); out.texte=div.textContent;
       out.lignes=[].slice.call(div.querySelectorAll('.ba-ligne')).map(function(l){ return l.textContent.replace(/\\s+/g,' '); });
       const e=ensureDevoir({id:'dm_1',num:1,obligatoire:false,trimestre:2},0), e0=ensureDevoir({id:'dm_1',num:1},0);
@@ -32516,6 +32525,10 @@ function moyennesDevoirs(w, apres){
       const seconde = CIBLE === 'secondes.html', term = CIBLE === 'terminale.html';
       egal('familles', o.familles, '1[dm:11,12=8 dm-:13nn,14=12 fiche:1' + (term ? 'nn' : 'abs') + ',2=14] '
         + '2*[dm:15=10' + (seconde ? ' snt:1=8' : '') + '] 3[dm:16=18]');
+      egal('bonus', o.bonus, '14/ 13/0 7,3/1 10/ 15/1 9/10 —/ 12/');
+      egal('bonus au carnet', o.carnetBonus, '9,3:ccc 16:ch');
+      if(!o.parenthese) ecarts.push('le carnet n’écrit pas entre parenthèses la seule note facultative écartée');
+      if(!/Moyenne : 8 \/ 20Avec le bonus : 9,3 \/ 20/.test(o.texte)) ecarts.push('le bilan n’écrit pas « Avec le bonus : 9,3 / 20 »');
       if(!o.genreRendu) ecarts.push('dmGenre n’est pas rendu après le bilan');
       if(o.carnet.length) ecarts.push('moyenne différente du carnet : ' + o.carnet.join(' ; '));
       const ligne = n => (o.lignes || []).find(l => l.indexOf('Devoir n°' + n + ' ') === 0) || '';
