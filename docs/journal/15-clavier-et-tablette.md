@@ -2188,3 +2188,16 @@ Contrôles : banc navigateur, « 11 duotricies » (`pave.casesTexte`, remplies a
 doigt sur le clavier mathématique ; `pave.clavierUnique.ecrans`, toutes les cases
 d'un écran touchées une à une). Les sections qui mesurent le pavé lui-même
 coupent le script par `window.clavierUniqueActif=false`.
+
+### Dans un onglet Safari, la barre d'adresse fermait le clavier sous le doigt (Terminale v724, Seconde v865, Première v570)
+
+Turquet, iPad, devoir de vacances (décembre 2026) : « quand je passe par Safari
+au lieu de l'icône de l'écran d'accueil, j'ai les cases que je n'arrive pas à
+remplir ». Un onglet a une barre d'adresse, qui se replie et revient au
+défilement ; chaque fois la fenêtre change de HAUTEUR et lève `resize`.
+`kbOnRotate` y voyait une rotation : 200 ms plus tard, clavier replié puis
+rouvert, focus perdu deux fois. Ouverte par l'icône, la page n'a pas de barre.
+La largeur (`kbLargeur`) dit désormais seule la rotation ; en hauteur, le clavier
+est seulement réépinglé. Tenu par « 11 quatertricies » du banc navigateur.
+Ce qu'aucun banc ne voit : le mécanisme est mesuré dans un Chromium tactile dont
+on change la hauteur ; l'iPad lui-même reste à essayer.
