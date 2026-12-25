@@ -32,6 +32,13 @@ toujours mettre en ligne automatiquement dès que c'est possible »). Elle
 remplace la règle d'août 2026, qui faisait attendre un « mets en ligne »
 explicite. Jamais de poussée directe sur `main`, et jamais de fusion sur des
 contrôles rouges : « dès que c'est possible » veut dire « dès que c'est vert ».
+**La fusion se lance SEULE, dans sa propre commande** (décision de Turquet,
+décembre 2026) : `gh api -X PUT repos/turquet78/exercices-interactifs/pulls/N/merge -f …`,
+sans `cd`, ni `;`, ni `&&`, ni boucle, ni `$( … )`. L'autorisation de
+`.claude/settings.json` ne vaut que si chaque morceau de la commande est
+autorisé : une fusion suivie de la vérification du site redemandait son accord
+à Turquet. La vérification de la publication vient ensuite, dans une autre
+commande.
 
 **Et Claude ne joint plus le fichier HTML de la branche** (même décision) : la
 page se regarde en ligne, une fois publiée. Le compte rendu dit ce qui a
