@@ -185,6 +185,12 @@ a > 0 (a ∈ {2 … 5}), puis les deux avec a < 0 (a ∈ {−1 … −5} ; types
 primitive de f(ax + b) est … » et « Rappel : quand c'est de la forme u × v ou
 u/v ». Le banc principal tient les signes de a, question par question.
 
+**Puis la question 2 a rappelé f(x) (v728).** Demande de Turquet (25 décembre
+2026) : « dans l'énoncé de la question 2, rappeler l'expression de f(x) ». Le
+tableau sépare la fonction, écrite en haut, de la case « F(x) = » : la consigne
+2 dit maintenant « Écris une primitive F de la fonction f définie par
+f(x) = … » (`.pri-frap`, jamais coupée à la ligne).
+
 ## Trois exercices plus visuels (11.1.3 à 11.1.5, v677)
 
 Demande de Turquet (21 décembre 2026) : « as-tu des idées pour travailler les
@@ -284,7 +290,7 @@ acceptent la correction de la page et elle seule ») : quatre propositions
 distinctes par carte, u′, k et F de la page acceptés, 2F et un k faux
 refusés, le seul bon coloriage juste, une seule candidate de dérivée f.
 
-## {primitive-faire-apparaitre} (11.1.6, kind `pra`, v729) : faire apparaître la formule
+## {primitive-faire-apparaitre} (11.1.6, kind `pra`, v730) : faire apparaître la formule
 
 Demande de Turquet (décembre 2026), avec la fiche « primitive 3 » : « en
 terminale faire un exercice comme le pdf, avec les flèches et les accolades et
