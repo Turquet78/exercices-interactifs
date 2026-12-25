@@ -2203,7 +2203,7 @@ Ce qu'aucun banc ne voit : le mécanisme est mesuré dans un Chromium tactile do
 on change la hauteur ; l'iPad lui-même reste à essayer.
 
 **Et ce n'était pas la cause, ou pas la seule : MathLive venait d'une adresse à
-part, et sa panne était muette (Terminale v727, Seconde v868, Première v573).**
+part, et sa panne était muette (Terminale v728, Seconde v868, Première v573).**
 Turquet, après la v724 : « toujours le même problème, la case u = bloque au
 10.2 ». Le même geste rejoué dans WebKit (WebKitGTK, `WebKitWebDriver`) ouvre la
 case, y compris après une perte de focus. Ce qui reproduit le symptôme trait

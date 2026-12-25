@@ -32231,6 +32231,26 @@ function pasAPas(w, apres){
                   .map(function(v){ return v?1:0; }).join('');
       bilan.refus=[papPlan('{"etapes":[{"ligne":"[[a]]","cases":{"a":{"calcul":"3*"}}}]}'), papPlan('{"etapes":[{"ligne":"sans case","cases":{}}]}'),
                    papPlan('{"etapes":[{"ligne":"[[a]]","cases":{"a":{"choix":["oui"],"bon":0}}}]}'), papPlan('pas de JSON')].every(function(p){ return p===null; });
+      /* une étape de RAPPEL, sans case : montrée avec la suivante, le plan gardé ; un
+         rappel APRÈS la dernière case (il écrirait le résultat) tombe */
+      const cr=document.createElement('div'); hote.appendChild(cr);
+      const pr=papPlan('{"etapes":[{"texte":"Rappel","ligne":"u(x) = 6 × e^x","cases":{}},{"ligne":"(e^x)′ = [[a]]","cases":{"a":{"calcul":"exp(x)"}}},{"texte":"Entre deux","ligne":"","cases":{}},{"ligne":"u′(x) = [[b]]","cases":{"b":{"calcul":"6*exp(x)"}}},{"ligne":"Donc u′(x) = 6e^x","cases":{}}]}');
+      bilan.rappel='refusé';
+      if(pr){
+        papConstruire(cr, pr);
+        const vr=function(){ return Array.prototype.filter.call(cr.querySelectorAll('[data-pap-et]'), function(p){ return !p.hidden; }).length; };
+        const tr=[pr.etapes.length, vr()];
+        [['pap-e1-a','e^x'],['pap-e3-b','6e^x']].forEach(function(p){ const e=cr.querySelector('#'+p[0]); e.value=p[1]; e.dispatchEvent(new Event('change',{bubbles:true})); tr.push(vr()); });
+        tr.push(cr.querySelector('.pap-fin').hidden ? 'pas de fin' : 'fin');
+        bilan.rappel=tr.join(',');
+      }
+      cr.remove();
+      /* la place de la case : le texte qui l'entoure hors liste et tableau, sans « Explique l'erreur » */
+      const lg=document.createElement('p'); lg.innerHTML='<span>w′(x) = <input type="text" aria-label="w prime"></span>'; hote.appendChild(lg);
+      const pl=papPlace(lg.querySelector('input')); lg.remove();
+      bilan.place=pl.indexOf('w prime')>=0 && pl.indexOf('« w′(x) = »')>=0 && !/Explique/.test(pl) && !/Explique l'erreur/.test(ctx);
+      /* une fraction mise à plat pour le modèle garde ses parenthèses (Terminale) */
+      bilan.frac=typeof dvcTxt==='function' ? [dvcTxt(dvcFr('6e<sup>x</sup>','e<sup>x</sup> + 1')), dvcTxt(dvcFr('<i>x</i> + 1','2')), dvcTxt(dvcFr('3','4')), dvcTxt(dvcFr(dvcFr('1','2'),'2<i>x</i>')), dvcTxt('A &lt; B<svg><text>9</text></svg>')].join(' | ') : null;
       bexpMasquer();
 
       /* le moteur de la réduction, sur des termes posés à la main */
@@ -32307,6 +32327,12 @@ function pasAPas(w, apres){
     verifier('le calculateur de la page accepte toute écriture égale (fraction, virgule, développée, LaTeX de MathLive, arrondi) et refuse le reste',
       r.ok && b.egal === '111111111111', souci || 'résultats : ' + b.egal + ' (1 = comme attendu)');
     verifier('un plan dont un calcul ne se calcule pas, sans case, ou à un seul choix, est refusé', r.ok && b.refus === true, souci || 'un plan invalide est accepté');
+    verifier('une étape de rappel sans case ne fait plus refuser le plan : elle se montre avec la suivante, et un rappel après la dernière case tombe',
+      r.ok && b.rappel === '4,2,4,5,fin', souci || 'étapes, puis étapes montrées : ' + b.rappel + ' (attendu 4,2,4,5,fin)');
+    verifier('la demande du pas à pas dit où est la case (son nom, le texte qui l’entoure) et ne demande pas d’« expliquer l’erreur »',
+      r.ok && b.place === true, souci || 'place de la case mal décrite');
+    if(b.frac !== null) verifier('une fraction écrite à plat pour l’IA garde ses parenthèses (6e^(x)/(e^(x) + 1))',
+      r.ok && b.frac === '6e^(x)/(e^(x) + 1) | (x + 1)/2 | 3/4 | (1/2)/(2x) | A < B', souci || b.frac);
     verifier('Échap ferme la fenêtre du pas à pas', r.ok && b.echap === true, souci || 'la fenêtre reste ouverte');
     const c = b.cache || {}, cf = b.cacheFin || {}, n = b.nombres || {}, o = b.opposes || {};
     const tr = t => (t || []).join(' | ');
