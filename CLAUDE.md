@@ -34,11 +34,23 @@ explicite. Jamais de poussée directe sur `main`, et jamais de fusion sur des
 contrôles rouges : « dès que c'est possible » veut dire « dès que c'est vert ».
 **La fusion se lance SEULE, dans sa propre commande** (décision de Turquet,
 décembre 2026) : `gh api -X PUT repos/turquet78/exercices-interactifs/pulls/N/merge -f …`,
-sans `cd`, ni `;`, ni `&&`, ni boucle, ni `$( … )`. L'autorisation de
-`.claude/settings.json` ne vaut que si chaque morceau de la commande est
-autorisé : une fusion suivie de la vérification du site redemandait son accord
-à Turquet. La vérification de la publication vient ensuite, dans une autre
+sans `cd`, ni `;`, ni `&&`, ni boucle, ni `$( … )` : Turquet lit ainsi d'un coup
+d'œil ce qu'il autorise. Dans une session cloud (iPad, web), les autorisations
+(`allow`) de `.claude/settings.json` ne sont pas prises en compte, d'après la
+documentation de Claude Code : le contrôle du mode automatique peut donc
+demander son accord à Turquet même pour une fusion écrite seule, et aucun
+réglage du dépôt ne l'évite. Si la demande est refusée ou reste sans réponse,
+Claude ne cherche pas un autre chemin : il dit que la PR est verte et qu'elle
+attend l'accord de Turquet (« Toujours autoriser pour cette session » évite
+qu'elle revienne dans la même conversation).
+La vérification de la publication vient ensuite, dans une autre
 commande.
+**De même, l'envoi d'une branche et l'ouverture d'une PR se lancent chacun dans
+leur propre commande** (décision de Turquet, décembre 2026) :
+`git push origin claude/…`, puis
+`gh api repos/turquet78/exercices-interactifs/pulls -f …`, sans autre commande
+autour. Dans une commande groupée, un seul morceau à autoriser retient tous les
+autres : la #1515 a perdu sa place dans la file ainsi, le 24 décembre.
 
 **Et Claude ne joint plus le fichier HTML de la branche** (même décision) : la
 page se regarde en ligne, une fois publiée. Le compte rendu dit ce qui a
@@ -450,6 +462,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Sur ordinateur, le clavier à l'écran écrit aussi dans une case de calcul en TEXTE, et « a_n » s'y écrit « aₙ ».** `clavierVersCase` (moteur du pavé) : le clavier flottant ne se replie plus au clic d'une case en texte, ses touches s'y écrivent.
 - **La touche « < » d'un clavier AZERTY ouvrait le mode LaTeX de MathLive — dans toute case, aux trois niveaux.** `#touche-inferieur` retire le raccourci `[IntlBackslash]` de chaque champ.
 - **Un second curseur « en exposant » clignotait dans toute case MathLive — le curseur natif du sink.** `FIELD_FIX_CSS` : `.ML__keyboard-sink{caret-color:transparent}`, les trois niveaux.
+- **Une fenêtre qui change de HAUTEUR n'a pas tourné : la barre d'adresse de Safari se replie.** `kbOnRotate` ne reconstruit le clavier que si la LARGEUR change, aux trois niveaux (« 11 quatertricies »).
 - **Le pavé des écrans tactiles est ANCRÉ AU BAS de l'écran, aux trois niveaux — et `#paveNum[hidden]` porte `!important`.** En Terminale il flottait à 96 px du bord (au milieu d'un téléphone couché) ; et sur un téléphone debout, une règle `body.pave-actif #paveNum{display:grid}` plus spécifique que `[hidden]{display:none}` le gardait affiché sous le clavier MathLive. Contrôle universel : banc navigateur, « sur un téléphone debout / couché, le pavé est ancré au bas de l'écran… » et « …le pavé refermé disparaît vraiment de l'écran ».
 
 ### Vérification, bancs de test et numérotation des sections

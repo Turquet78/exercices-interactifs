@@ -15,7 +15,10 @@
       "Bash(git fetch *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(git push -u origin claude/*)"
+      "Bash(git push -u origin claude/*)",
+      "Bash(git push origin claude/*)",
+      "Bash(git push -q origin claude/*)",
+      "Bash(gh api repos/turquet78/exercices-interactifs/pulls -f *)"
     ],
     "ask": [
       "Bash(git push *main*)",
