@@ -32302,8 +32302,10 @@ function pasAPas(w, apres){
       /* le thème 10 de la Terminale : la page prépare les étapes, sans l'IA */
       if(typeof papFournir==='function' && typeof dvcA==='function'){
         const pb=[]; let vues=0, ia=0; sb.functions.invoke=function(){ ia++; return Promise.resolve({data:{feedback:''}}); };
+        /* l'exercice posé à la main : startDVC est asynchrone, ses suites déborderaient sur le contrôle d'après */
+        const poser=function(k){ test.kind=k; test.questions=[{ex:k, p:dvcTirer(k)}]; test.idx=0; renderDVC(); };
         DVC_KINDS.forEach(function(k){
-          startDVC(k);
+          poser(k);
           dvcA(test.kind).cases.forEach(function(c){
             const el=document.getElementById(c.id), m=papFournir(el), d=m && m.plan.etapes[m.plan.etapes.length-1].cases.a;
             if(!m){ if(['n','f','s','r'].indexOf(c.t)>=0) pb.push(k+' '+c.id+' sans étapes'); return; }
@@ -32315,7 +32317,7 @@ function pasAPas(w, apres){
             if(d.juge('77')) pb.push(k+' '+c.id+' accepte 77');
           });
         });
-        startDVC('dv2'); currentMode='soutien';
+        poser('dv2'); currentMode='soutien';
         const c3=dvcA(test.kind).cases.find(function(c){ return c.role==='s3'; });
         bexpCase=document.getElementById(c3.id); bexpVal='2'; papOuvrir(); await attendre();
         const t=document.querySelector('#papFen').textContent;
