@@ -25731,6 +25731,35 @@ if(require.main === module) (async () => {
           msg.copie.length >= 1 && /Dépose l'énoncé/.test(msg.copie[0]) && /Demande de l'aide sur une question/.test(msg.copie[0])
             && /Dépose ta réponse/.test(msg.copie[0]) && texteGpt === msg.copie[0],
           JSON.stringify({ copie: (msg.copie[0] || '').slice(0, 80), gpt: gpt.slice(0, 60) }));
+        /* au doigt (iPad de Turquet) : enregistrer d'abord, ouvrir l'IA ensuite */
+        const doigt = await q.evaluate(async () => {
+          const attendre = async f => { for (let i = 0; i < 60 && !f(); i++) await new Promise(r => setTimeout(r, 100)); return !!f(); };
+          const mm = window.matchMedia; window.matchMedia = m => /coarse/.test(m) ? { matches: true, addListener() {}, addEventListener() {} } : mm.call(window, m);
+          const partages = [];
+          Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+          Object.defineProperty(navigator, 'share', { configurable: true, value: async d => { partages.push(d.files[0]); } });
+          window.__iaOuverts.length = 0;
+          const B = document.getElementById('iaConsignesAccueil'), z = B.querySelector('.ia-doigt');
+          B.querySelector('.ia-choix button[data-ia="chatgpt"]').click();
+          const pret = await attendre(() => z.querySelector('.ia-enregistrer'));
+          const avant = window.__iaOuverts.length;
+          z.querySelector('.ia-enregistrer').click(); await attendre(() => partages.length);
+          const f = partages[0], texte = f ? await f.text() : '';
+          z.querySelector('.ia-aller').click();
+          const ouverts = window.__iaOuverts.slice();
+          /* sans partage de fichiers : le lien de téléchargement */
+          iaFichier = null; Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false });
+          B.querySelector('a[download]:not(.ia-enregistrer)').click();
+          await attendre(() => z.querySelector('a.ia-enregistrer'));
+          const lien = z.querySelector('a.ia-enregistrer');
+          const seul = { nom: lien && lien.getAttribute('download'), aller: !!z.querySelector('.ia-aller') };
+          window.matchMedia = mm;
+          return { pret, avant, nom: f && f.name, taille: texte.length, debut: texte.slice(0, 19), ouverts, seul };
+        });
+        verifier('« Choisis ton IA », au doigt : la consigne s\'enregistre d\'abord (feuille de partage, le vrai fichier), l\'IA ne s\'ouvre qu\'au second bouton ; sans partage, un lien de téléchargement',
+          doigt.pret && doigt.avant === 0 && doigt.nom === 'CONSIGNE-IA-TERMINALE.md' && doigt.taille > 50000 && doigt.debut === '# Consigne pour l’IA'.slice(0, 19)
+            && doigt.ouverts.length === 1 && /^https:\/\/chatgpt\.com\/\?q=/.test(doigt.ouverts[0])
+            && doigt.seul.nom === 'CONSIGNE-IA-TERMINALE.md' && !doigt.seul.aller, JSON.stringify(doigt).slice(0, 400));
         verifier('« Choisis ton IA » ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
         await s.nav.close(); s = null;
       } finally { await serveurIA.fermer(); }
