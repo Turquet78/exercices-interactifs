@@ -3326,7 +3326,7 @@ première étape. L'ordinateur ne change pas. Contrôle : banc navigateur, 7 ter
 Aucun banc ne voit la vraie feuille de partage d'un iPad.
 
 **Puis chaque devoir maison a demandé d'abord : EN LIGNE ou SUR PAPIER**
-(Terminale v729, Turquet, décembre 2026 : « pour chaque devoir maison proposer
+(Terminale v730, Turquet, décembre 2026 : « pour chaque devoir maison proposer
 l'option sur papier ou en ligne sans mettre la liste des exercices ; en ligne,
 on fait comme d'habitude ; papier, un bouton pour récupérer l'énoncé en PDF et
 un autre pour déposer ses exercices résolus ; il n'y a que la présentation qui
