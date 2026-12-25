@@ -3603,7 +3603,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
       <div class="choices" style="margin-top:16px">
         <button class="choice prof avec-img" onclick="openDevoirsEleve()">
           <img class="choice-img" src="dessins/premiere/accueil-devoirs.webp" alt="" width="960" height="540">
-          <span class="ttl">Mes devoirs</span>
+          <span class="ttl">Mes devoirs maison</span>
           <span class="ds">Les exercices à faire et tes résultats.</span>
         </button>
         <button class="choice fiche avec-img" onclick="openDevoirsEleve('fiche')">
@@ -5175,7 +5175,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
 
       <!-- devoir maison -->
       <div class="tpane" id="pane-devoirs">
-        <p class="lead" id="dmFamilleLead">Crée et gère les devoirs à la maison. Chaque devoir <b>affiché</b> apparaît dans « Mes devoirs » de l'espace élève.</p>
+        <p class="lead" id="dmFamilleLead">Crée et gère les devoirs à la maison. Chaque devoir <b>affiché</b> apparaît dans « Mes devoirs maison » de l'espace élève.</p>
         <div class="dm-tabs" id="dmGenres"></div>
         <div class="dm-tabs" id="dmTabs"></div>
         <div id="dmArchives"></div>
@@ -5322,7 +5322,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=563;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=564;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -35296,7 +35296,7 @@ function renderDmGenres(){
     ? 'Crée et gère les évaluations. Chaque évaluation <b>affichée</b> apparaît dans « Évaluations » de l\'espace élève : l\'élève fait chaque exercice <b>une seule fois</b>, en entraînement, <b>sans aucune correction</b> pendant l\'exercice (un bouton « Valider »). Il voit sa note et sa copie corrigée quand tu <b>publies les résultats</b>.'
     : dmGenre==='fiche'
     ? 'Crée et gère les fiches de travail en classe. Chaque fiche <b>affichée</b> apparaît dans « Fiches de travail en classe » de l\'espace élève.'
-    : 'Crée et gère les devoirs à la maison. Chaque devoir <b>affiché</b> apparaît dans « Mes devoirs » de l\'espace élève.';
+    : 'Crée et gère les devoirs à la maison. Chaque devoir <b>affiché</b> apparaît dans « Mes devoirs maison » de l\'espace élève.';
   $('dmGenres').innerHTML=['dm','fiche','eval'].map(g=>
     `<button class="dm-tab ${g===dmGenre?'on':''}" onclick="choisirGenreDevoir('${escJS(g)}')">${GENRE_DEVOIRS[g].titre}</button>`).join('');
 }
