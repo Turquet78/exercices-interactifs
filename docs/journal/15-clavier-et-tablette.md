@@ -2201,3 +2201,23 @@ La largeur (`kbLargeur`) dit désormais seule la rotation ; en hauteur, le clavi
 est seulement réépinglé. Tenu par « 11 quatertricies » du banc navigateur.
 Ce qu'aucun banc ne voit : le mécanisme est mesuré dans un Chromium tactile dont
 on change la hauteur ; l'iPad lui-même reste à essayer.
+
+**Et ce n'était pas la cause, ou pas la seule : MathLive venait d'une adresse à
+part, et sa panne était muette (Terminale v726, Seconde v867, Première v572).**
+Turquet, après la v724 : « toujours le même problème, la case u = bloque au
+10.2 ». Le même geste rejoué dans WebKit (WebKitGTK, `WebKitWebDriver`) ouvre la
+case, y compris après une perte de focus. Ce qui reproduit le symptôme trait
+pour trait : `esm.run` refusé. « u = » est la PREMIÈRE case mathématique du
+10.2, tout ce qui la précède est une liste ; sans MathLive elle se dessine à sa
+taille et reste morte, sans un message. MathLive était le seul fichier demandé
+à `esm.run` (la connexion passe par jsdelivr). Un bloqueur de contenu de Safari
+n'agit pas dans la page ouverte par l'icône, et le cache y est séparé : c'est
+l'explication la plus probable, elle n'a pas pu être lue sur l'iPad.
+
+Le fichier vit donc dans `bibliotheques/mathlive-0.110.0.js` — la copie exacte
+de ce qu'`esm.run` servait, moins sa ligne `sourceMappingURL`. `#mathlive-secours`
+rejoue le module avec l'ancienne adresse si le fichier du site ne vient pas, et
+montre un bandeau « Recharger la page » si rien ne vient. Changer de version :
+nouveau fichier, trois `modulepreload`, trois doubles `import`, `ICI` et
+`AILLEURS`. En `file://` l'import local est refusé : c'est le secours qui sert
+les bancs ; « 11 quinquatricies » sert la page en HTTP et éprouve les trois pannes.
