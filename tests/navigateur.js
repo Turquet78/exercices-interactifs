@@ -4323,14 +4323,19 @@ if(require.main === module) (async () => {
         /* l'accueil, le bilan et le lien d'un devoir mènent au même choix, sans liste */
         await ouvrirDevoirChoix('dm-tout');
         r.seule = document.querySelectorAll('#devoirsBody .dmt-papier').length === 1 && !document.querySelector('#devoirsBody .choices');
+        /* depuis « Mon bilan de notes », par un vrai clic sur la ligne du devoir */
+        await ouvrirBilanNotes();
+        const ligne = [...document.querySelectorAll('#scr-bilannotes button.ba-ligne')].find(b => b.textContent.indexOf('Devoir du banc') >= 0);
+        if(ligne) ligne.click();
+        r.bilan = !!ligne && await attendre(() => document.querySelector('.screen.on').id === 'scr-devoirs' && document.querySelectorAll('#devoirsBody .dmt-papier').length === 1 && !document.querySelector('#devoirsBody .choices'));
         document.querySelector('#devoirsBody .dmt-papier').click();
         r.versPapier = await attendre(() => !!document.getElementById('dmtDeposerBtn')) && document.querySelector('.screen.on').id === 'scr-dmenonce';
         return r;
       }, DE.exercices);
       verifier('la liste des devoirs maison offre « En ligne » ou « Sur papier » pour chaque devoir, sans nommer ses exercices — une fiche de travail garde sa liste',
         carte.dm.la && carte.dm.noms === 0 && carte.dm.enligne && carte.dm.papier && carte.fiche.la && carte.fiche.noms === DE.exercices.length && !carte.fiche.papier, JSON.stringify(carte));
-      verifier('« En ligne » ouvre la page du devoir et ses exercices, « Sur papier » l\'écran du papier ; ouvert depuis l\'accueil ou un lien, le devoir offre le même choix',
-        carte.enligne && carte.seule && carte.versPapier, JSON.stringify(carte));
+      verifier('« En ligne » ouvre la page du devoir et ses exercices, « Sur papier » l\'écran du papier ; ouvert depuis l\'accueil, le bilan ou un lien, le devoir offre le même choix',
+        carte.enligne && carte.seule && carte.bilan && carte.versPapier, JSON.stringify(carte));
       const sigs = () => s.page.evaluate(async () => {
         const { data } = await sb.from(TABLE_SIG).select('*').eq('eleve_id', currentEleve.id);
         return (data || []).filter(r => r.contexte && r.contexte.dmPapier && r.contexte.dm === 'dm-tout').map(r => r.exercice);

@@ -12289,7 +12289,7 @@ function bilanNotesHTML(D){
             +(L.dev.titre?' <span class="ba-titre">· '+esc(L.dev.titre)+'</span>':'')+'</span>'
             +'<span class="ba-note">'+bilanNoteHTML(L)+'</span>';
           return '<li>'+(L.ouvert
-            ? '<button type="button" class="ba-ligne" onclick="ouvrirDevoirChoix(\''+escJS(L.dev.id)+'\')">'+inner+'</button>'
+            ? '<button type="button" class="ba-ligne" onclick="ouvrirDevoirDetail(\''+escJS(L.dev.id)+'\')">'+inner+'</button>'
             : '<div class="ba-ligne">'+inner+'</div>')+'</li>';
         }).join('')+'</ul></div>';
     }).join('');
@@ -13550,6 +13550,9 @@ function dmVacancesHTML(){
 /* « En ligne » ouvre, sous les deux boutons, les exercices du devoir de vacances */
 function dmVacancesOuvrir(){ const e=$('dmVacExos'); if(e) e.hidden=!e.hidden; }
 async function ouvrirDevoirDetail(devoirId){
+  /* depuis « Mon bilan de notes », un devoir maison demande d'abord en ligne ou
+     papier. L'aiguillage est ICI : bilanNotesHTML est le même texte aux trois niveaux. */
+  if($('scr-bilannotes').classList.contains('on')) return ouvrirDevoirChoix(devoirId);
   await chargerDevoirsEleve(devoirId);
   renderDevoirDetail(devoirId);
 }
