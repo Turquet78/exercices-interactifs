@@ -3311,3 +3311,16 @@ papier changent en Terminale (les sept du thème 10, et les deux « Synthèse
 proba », qui perdaient eux aussi des questions), aucun en Première. L'énoncé se
 refait depuis les questions rangées : un devoir déjà envoyé le retrouve complet.
 Contrôle : `dmPdf.guide`, sur `vacances-suite` et `vacances-vaccin`.
+
+**Puis, sur l'iPad de Turquet, la consigne pour l'IA restait introuvable : au
+doigt, deux gestes** (Terminale v727, décembre 2026). « Je n'arrive pas à trouver
+les fichiers consigne », avec ChatGPT. Le bouton téléchargeait et ouvrait l'IA
+dans le même clic : l'application ChatGPT passait devant le site avant que
+l'iPad ait enregistré le fichier (cause déduite de ses copies d'écran, aucun
+iPad ici). Au doigt (`dmeAuDoigt()`), le bouton d'une IA ouvre donc trois étapes
+dans l'encadré (`.ia-doigt`) : « 📤 Enregistrer la consigne » (feuille de
+partage, « Enregistrer dans Fichiers » ; un lien de téléchargement si l'appareil
+ne partage pas de fichier), « Ouvrir ChatGPT », puis où retrouver le fichier
+(« Récents », ou la recherche). « Télécharger seulement la consigne » suit la
+première étape. L'ordinateur ne change pas. Contrôle : banc navigateur, 7 ter.
+Aucun banc ne voit la vraie feuille de partage d'un iPad.

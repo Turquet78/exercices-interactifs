@@ -204,6 +204,11 @@
   .ia-choix-suite{margin:8px 0 10px!important}
   .ia-choix-info{margin:8px 0 0!important;padding:8px 12px;border-radius:10px;background:#e8f6ee;border:1.5px solid #7cc49a;color:#14532d;font-weight:700}
   .choice.consignesia{border-color:#cfd8f6}.choice.consignesia:hover{border-color:var(--blue)}
+  .ia-doigt{margin:8px 0 10px;padding:12px;border-radius:10px;background:#e8f6ee;border:1.5px solid #7cc49a;color:#14532d}
+  .ia-doigt p{margin:0 0 6px!important}
+  .ia-doigt .btn{margin:0 0 4px;text-decoration:none}
+  .ia-doigt .ia-etape{margin-top:12px!important;font-weight:800}
+  .ia-doigt .ia-etape:first-child{margin-top:0!important}
   .ia-consignes-accueil{grid-column:1/-1;margin-top:0}
   /* les titres des cartes de l'accueil et du Grand oral, plus gros (Turquet, décembre 2026) */
   #scr-space .choice .ttl,#scr-grandoralmenu .choice .ttl{font-size:1.5rem;line-height:1.2}
@@ -4445,7 +4450,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
                télécharge la consigne et ouvre l'IA dans un nouvel onglet
                (#ia-choix). Le fichier ne peut pas passer par l'adresse (135 Ko) :
                l'élève le joint lui-même. -->
-          <p class="ia-choix-titre"><b>Choisis ton IA</b> : le bouton télécharge la consigne et ouvre ton IA.</p>
+          <p class="ia-choix-titre"><b>Choisis ton IA</b> : le bouton te donne la consigne et ouvre ton IA.</p>
           <p class="ia-consignes-liens ia-choix">
             <button class="btn btn-primary btn-sm" type="button" data-ia="chatgpt" onclick="iaOuvrir('chatgpt',this)">ChatGPT</button>
             <button class="btn btn-primary btn-sm" type="button" data-ia="claude" onclick="iaOuvrir('claude',this)">Claude</button>
@@ -4453,9 +4458,10 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
             <button class="btn btn-primary btn-sm" type="button" data-ia="lechat" onclick="iaOuvrir('lechat',this)">Le Chat</button>
           </p>
           <p class="ia-choix-info" role="status" hidden></p>
+          <div class="ia-doigt" role="status" hidden></div>
           <p class="note ia-choix-suite">Ton IA s'ouvre avec un premier message déjà écrit : envoie-le, elle te dit quoi faire. S'il n'est pas écrit (Gemini), <b>colle-le</b> (Ctrl + V, ou appui long → Coller) : le bouton l'a copié. Puis touche <b>📎</b> et joins <b>le fichier téléchargé</b> (CONSIGNE-IA-TERMINALE.md, dans « Téléchargements »), <b>l'énoncé</b> et, si tu veux un avis, <b>la photo de ta réponse</b>.</p>
           <p class="ia-consignes-liens">
-            <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/CONSIGNE-IA-TERMINALE.md" download="CONSIGNE-IA-TERMINALE.md">📄 Télécharger seulement la consigne</a>
+            <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/CONSIGNE-IA-TERMINALE.md" download="CONSIGNE-IA-TERMINALE.md" onclick="return iaConsigneSeule(this)">📄 Télécharger seulement la consigne</a>
             <a class="btn btn-ghost btn-sm" href="docs/consignes-ia/EXEMPLE-RELECTURE.pdf" target="_blank" rel="noopener">Voir un exemple de relecture</a>
           </p>
           <p class="note">Une IA peut se tromper : en cas de doute, vérifie avec ton cours ou demande à ton professeur. Le travail rendu doit rester le tien.</p>
@@ -12974,7 +12980,7 @@ function retourChoix(){
 const IA_MESSAGE="Bonjour ! Je suis élève de Terminale et je travaille un devoir de maths. "
   +"Ma consigne est le fichier CONSIGNE-IA-TERMINALE.md : suis-la. "
   +"S'il n'est pas joint à ce message, réponds-moi seulement ceci, sans rien ajouter : "
-  +"« Bonjour ! Joins d'abord avec 📎 le fichier CONSIGNE-IA-TERMINALE.md (il est dans tes Téléchargements). Ensuite, que veux-tu faire ? "
+  +"« Bonjour ! Joins d'abord avec 📎 le fichier CONSIGNE-IA-TERMINALE.md (il est dans tes Téléchargements, ou là où tu l'as enregistré). Ensuite, que veux-tu faire ? "
   +"1. 📄 Dépose l'énoncé de ton devoir (PDF, photo ou texte). "
   +"2. ❓ Demande de l'aide sur une question de l'énoncé. "
   +"3. ✍️ Dépose ta réponse (photo ou texte) pour que je te donne un avis. »";
@@ -12987,13 +12993,60 @@ const IA_ADRESSES={ chatgpt:'https://chatgpt.com/?q=', claude:'https://claude.ai
 const IA_INFO={
   gemini:"✓ Message copié. Dans Gemini, clique dans la case « Demander à Gemini » et colle-le (Ctrl + V, ou appui long → Coller), puis envoie. Connecte-toi à ton compte Google pour pouvoir joindre le fichier avec ＋.",
   autre:"✓ Ton IA s'ouvre avec le message déjà écrit : envoie-le. S'il n'apparaît pas, colle-le (Ctrl + V, ou appui long → Coller) : il est copié." };
-function iaOuvrir(ia,bouton){
+/* AU DOIGT, DEUX GESTES (décembre 2026, Turquet sur son iPad, avec ChatGPT :
+   « je n'arrive pas à trouver le fichier consigne »). L'application de l'IA
+   passait devant le site avant que la tablette ait enregistré le fichier. On
+   ENREGISTRE d'abord (feuille de partage, « Enregistrer dans Fichiers » ; elle
+   veut un geste, et le fichier déjà en mémoire : iaPreparer), on ouvre
+   l'IA ENSUITE, d'un second bouton. */
+const IA_FICHIER='CONSIGNE-IA-TERMINALE.md', IA_FICHIER_URL='docs/consignes-ia/'+IA_FICHIER;
+const IA_NOMS={ chatgpt:'ChatGPT', claude:'Claude', gemini:'Gemini', lechat:'Le Chat' };
+let iaFichier=null;
+async function iaPreparer(){
+  if(iaFichier) return;
+  try{
+    const r=await fetch(IA_FICHIER_URL); if(!r.ok) return;
+    const f=new File([await r.blob()], IA_FICHIER, {type:'text/markdown'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})) iaFichier=f;
+  }catch(e){}
+}
+async function iaDoigt(ia,bouton){
+  const bx=bouton.closest('.ia-consignes-boite'), z=bx&&bx.querySelector('.ia-doigt'); if(!z) return;
+  const suite=bx.querySelector('.ia-choix-suite'); if(suite) suite.hidden=true;
+  const tour=z.__tour=(z.__tour||0)+1;      /* un second choix pendant l'attente l'emporte */
+  z.innerHTML='<p>⏳ Je prépare la consigne…</p>'; z.hidden=false;
+  await iaPreparer();
+  if(z.__tour!==tour) return;
+  z.innerHTML='<p class="ia-etape">'+(ia?'1. ':'')+'Enregistre la consigne</p>'
+    +(iaFichier
+      ?'<button class="btn btn-primary ia-enregistrer" type="button" onclick="iaPartager()">📤 Enregistrer la consigne</button>'
+       +'<p>Dans la fenêtre qui s\'ouvre, choisis « <b>Enregistrer dans Fichiers</b> », puis « Enregistrer ».</p>'
+      :'<a class="btn btn-primary ia-enregistrer" href="'+IA_FICHIER_URL+'" download="'+IA_FICHIER+'" target="_blank" rel="noopener">📥 Télécharger la consigne</a>'
+       +'<p>Accepte le téléchargement et attends qu\'il soit fini.</p>')
+    +(ia?'<p class="ia-etape">2. Ouvre ton IA</p>'
+      +'<button class="btn btn-primary ia-aller" type="button" onclick="iaAller(\''+ia+'\')">Ouvrir '+IA_NOMS[ia]+'</button>'
+      +'<p>'+(ia==='gemini'?'Le message est copié : colle-le (appui long → Coller).':'Le message est déjà écrit. S\'il manque, colle-le (appui long → Coller).')+'</p>'
+      +'<p class="ia-etape">3. Joins le fichier avant d\'envoyer</p>'
+      +'<p>Touche <b>＋</b> (ou 📎), puis « Fichiers ». <b>'+IA_FICHIER+'</b> est dans « <b>Récents</b> » ; sinon, tape « consigne » dans la recherche 🔍. Joins aussi l\'énoncé.</p>':'');
+}
+async function iaPartager(){
+  if(!iaFichier) return;
+  try{ await navigator.share({files:[iaFichier]}); }
+  catch(e){ if(!e||e.name!=='AbortError') toast('L\'enregistrement n\'a pas marché : réessaie.','err'); }
+}
+function iaAller(ia){
   let url=IA_ADRESSES[ia]; if(!url) return;
   if(/=$/.test(url)) url+=encodeURIComponent(IA_MESSAGE);
   try{ if(navigator.clipboard) navigator.clipboard.writeText(IA_MESSAGE).catch(()=>{}); }catch(e){}
+  window.open(url,'_blank','noopener');
+}
+function iaConsigneSeule(lien){ if(!dmeAuDoigt()) return true; iaDoigt('',lien); return false; }
+function iaOuvrir(ia,bouton){
+  if(!IA_ADRESSES[ia]) return;
+  if(dmeAuDoigt()&&bouton){ iaDoigt(ia,bouton); return; }
   try{
     const a=document.createElement('a');
-    a.href='docs/consignes-ia/CONSIGNE-IA-TERMINALE.md'; a.download='CONSIGNE-IA-TERMINALE.md';
+    a.href=IA_FICHIER_URL; a.download=IA_FICHIER;
     a.target='_blank'; a.rel='noopener';   /* un navigateur qui ignore « download » l'ouvre à côté, sans quitter le site */
     a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
   }catch(e){}
@@ -13002,7 +13055,7 @@ function iaOuvrir(ia,bouton){
     const info=bx&&bx.querySelector('.ia-choix-info');
     if(info){ info.textContent=IA_INFO[ia]||IA_INFO.autre; info.hidden=false; }
   }catch(e){}
-  window.open(url,'_blank','noopener');
+  iaAller(ia);
 }
 
 /* ---------- Grand oral : trouver un sujet (#go-sujet) ----------
