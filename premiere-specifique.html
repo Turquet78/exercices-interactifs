@@ -838,6 +838,7 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
   .ba-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
   .ba-fam h4{margin:0 0 4px;font-size:.95rem;color:var(--blue)}
   .ba-moy{font-family:"Fredoka";font-weight:600;font-size:1rem;color:var(--ink);margin:0 0 8px}
+  .ba-bonus{margin:0 0 4px;font-weight:800;color:#6d28d9}
   .ba-list{list-style:none;margin:0;padding:0}
   .ba-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:6px 8px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left}
   button.ba-ligne{cursor:pointer;border-radius:6px}
@@ -5424,7 +5425,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=572;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=573;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -7129,6 +7130,7 @@ function bilanNotesHTML(D){
     const cols=T.familles.map(function(F){
       const G=GENRE_DEVOIRS[F.genre];
       return '<div class="ba-fam"><h4>'+F.titre+(G.facultatif?' (facultatives)':'')+'</h4>'
+        +(F.genre==='dm' && F.fac ? '<p class="ba-bonus">Compte uniquement en bonus</p>' : '')
         +'<p class="ba-moy">Moyenne : '+(F.moyenne==null?'—':fmtNote(F.moyenne)+' / 20')+'</p>'
         +'<ul class="ba-list">'+F.lignes.map(function(L){
           if(L.abs) mots[L.abs]=true; else if(!L.fait) zero=true;
