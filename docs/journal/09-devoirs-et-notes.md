@@ -1913,7 +1913,7 @@ identiques dans les trois fichiers (`MOTEUR_MOYENNES`), banc navigateur
 « 6 quinquies quater » (l'éditeur du professeur, puis le bouton de l'élève).
 
 **Obligatoire ou facultatif : un choix visible, rétroactif, et que l'élève lit
-— les trois niveaux (Seconde v862, Première v566, Terminale v720, demande de
+— les trois niveaux (Seconde v864, Première v568, Terminale v722, demande de
 Turquet, décembre 2026).** La case « Devoir obligatoire » de l'éditeur existait,
 mais il fallait ouvrir chaque devoir, l'enregistrer, et l'élève n'en voyait rien
 hors de son bilan. Deux boutons « Obligatoire | Facultatif » la remplacent
