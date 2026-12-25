@@ -910,6 +910,43 @@ if(require.main === module) (async () => {
           : 'entré sous la clé « ' + cle + ' » au lieu de « cle-controle »');
     }
 
+    /* EN DEUX TEMPS (exemple « C », décembre 2026) : le prénom choisi, la liste
+       laisse la place à « Bonjour … ! » ; « Ce n'est pas moi » la rend, sans
+       prénom choisi ni code. Second bord : pendant qu'un code se vérifie, ce
+       bouton ne fait rien. Et les six cases tiennent dans la carte, sans que le
+       sixième chiffre fasse défiler le champ, jusqu'à 320 px. */
+    {
+      const lire = async () => Object.assign(await ecranConnexion(), await s.page.evaluate(() => {
+        const e = document.getElementById('loginBonjour'), c = document.getElementById('loginPin'), k = document.querySelector('#scr-login > .card');
+        const q = c.getBoundingClientRect(), r = k.getBoundingClientRect();
+        return { bonjour: e && e.getClientRects().length ? document.getElementById('loginBonjourNom').textContent : '', valeur: c.value,
+                 eleve: !!selectedEleve, defile: c.scrollWidth - c.clientWidth, deborde: q.width > 0 && q.right > r.right - 3 };
+      }));
+      const vue = s.page.viewportSize(), dits = [];
+      try{
+        for(const width of [320, 390, 1280]){
+          await s.page.setViewportSize({ width, height: 800 });
+          await sortir();
+          if(!await cliquerPastille(s.page, PRENOM_CONTROLE, 3000)){ dits.push(width + ' px : aucune pastille à cliquer'); continue; }
+          let e = await lire();
+          if(e.liste || e.bonjour !== 'Bonjour ' + PRENOM_CONTROLE + ' !' || !e.code) dits.push(width + ' px, prénom choisi : ' + JSON.stringify(e));
+          await s.page.evaluate(c => { document.getElementById('loginPin').value = c; }, CODE_CONTROLE);
+          e = await lire();
+          if(e.defile > 0 || e.deborde) dits.push(width + ' px : les six cases débordent (défilement ' + e.defile + ', hors carte ' + e.deborde + ')');
+          await s.page.evaluate(() => { connexionEnCours = true; });
+          await s.page.click('#loginBonjour button');
+          e = await lire();
+          await s.page.evaluate(() => { connexionEnCours = false; });
+          if(!e.eleve || e.liste) dits.push(width + ' px : « Ce n\'est pas moi » agit pendant la vérification du code');
+          await s.page.click('#loginBonjour button');
+          e = await lire();
+          if(!e.liste || e.bonjour || e.code || e.choisie || e.eleve || e.valeur) dits.push(width + ' px, « Ce n\'est pas moi » : ' + JSON.stringify(e));
+        }
+      } finally { if(vue) await s.page.setViewportSize(vue); await sortir(); }
+      verifier('le prénom choisi, la liste laisse la place à « Bonjour … ! » et aux six cases du code ; « Ce n\'est pas moi » la rend',
+        dits.length === 0, dits.join(' | '));
+    }
+
     /* « ?eleve=Prénom » DANS L'ADRESSE (favori du professeur, novembre 2026) :
        la pastille de ce prénom se choisit seule, écrite sans accents ni
        majuscules, le focus va au code, et le code juste connecte. Second
@@ -1980,6 +2017,18 @@ if(require.main === module) (async () => {
           if(!im) defauts.push(nom + ' : une carte colorée sans image');
           continue;
         }
+        /* la connexion a la carte colorée de sa classe (décembre 2026) : cadre
+           et titre d'une même couleur, son image chargée et entière */
+        if(el === carte && ecran.id === 'scr-login'){
+          const im = el.querySelector('.lg-tete img'), t = el.querySelector('h2.title');
+          if(el.classList.contains('marque')) defauts.push(nom + ' : la carte de la classe porte aussi un cadre au marqueur');
+          if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
+          if(!t || getComputedStyle(t).color !== cs.borderTopColor) defauts.push(nom + ' : le titre n\'a pas la couleur du cadre');
+          try { await im.decode(); } catch(e){ /* dit juste dessous */ }
+          if(!im || !im.naturalWidth) defauts.push(nom + ' : l\'image de la classe n\'est pas chargée');
+          else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image de la classe déformée ou recadrée');
+          continue;
+        }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
         if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
         if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
@@ -2004,7 +2053,7 @@ if(require.main === module) (async () => {
     });
     const vus = [];
     const mesurerCadres = async () => { await s.page.waitForTimeout(500); vus.push(await lireCadres()); };
-    await mesurerCadres();                                          /* la connexion */
+    await mesurerCadres();                                          /* la connexion : la carte colorée de la classe */
     await connecter(s.page); await mesurerCadres();                 /* l'accueil de l'élève */
     await s.page.evaluate(() => openThemes()); await mesurerCadres();
     await s.page.evaluate(id => openTest(id), N.exercice); await mesurerCadres();
