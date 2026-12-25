@@ -3264,7 +3264,7 @@ deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
 image et ses quatre boutons.
 
 **Puis, sur l'iPad de Turquet, le PDF ne venait pas : au doigt, plus d'autre
-onglet** (Terminale v722, Première v568, décembre 2026). « Je n'arrive pas à
+onglet** (Terminale v723, Première v569, décembre 2026). « Je n'arrive pas à
 télécharger le PDF, sans doute parce que je suis sur une tablette » — tout le
 devoir comme un seul exercice. Sa copie d'écran montre la vue intégrée de
 l'iPad (croix en haut à gauche). Deux causes probables, déduites et non
