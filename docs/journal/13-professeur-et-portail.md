@@ -334,7 +334,7 @@ la classe tenait en trois colonnes et demandait de défiler.
 Le même jour, trois autres séries d'images ont remplacé les premières,
 ici et sur le portail : 710 × 630, entières, et non plus en 16:9.
 
-**Puis tout est passé en PASTEL (décembre 2026, v865, v569 et v723).** « Les
+**Puis tout est passé en PASTEL (décembre 2026, v866, v571 et v725).** « Les
 boutons vert, bleu, rouge peuvent-ils avoir des couleurs moins vives ? » Deux
 propositions ont été montrées sur toutes les pages : A, les mêmes teintes
 grisées, boutons pleins ; B, des fonds et des cadres pâles, le texte foncé.
