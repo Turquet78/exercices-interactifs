@@ -11944,7 +11944,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=861;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=863;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -114893,12 +114893,20 @@ function kbObserve(){
    reconstruit pas. Apres tassement (200 ms), on RECONSTRUIT le clavier ancre s'il est visible
    (hide -> show a la nouvelle taille : largeur, hauteur, touches ET rembourrage de page
    remis a neuf), focus preserve, puis on re-epingle. */
-let kbRotTimer = null;
+/* SEULE LA LARGEUR DIT UNE ROTATION (decembre 2026, iPad : « dans Safari, j'ai les cases
+   que je n'arrive pas a remplir, par l'icone de l'ecran d'accueil c'est possible »). Dans
+   un onglet, la barre d'adresse se replie et revient au defilement, donc des qu'une case est
+   amenee au-dessus du clavier : chaque fois un « resize », en HAUTEUR seulement. Le clavier
+   etait alors replie puis rouvert et la case perdait deux fois le focus sous le doigt de
+   l'eleve. Ouverte par l'icone, la page n'a pas de barre. */
+let kbRotTimer = null, kbLargeur = window.innerWidth;
 function kbOnRotate(){
   clearTimeout(kbRotTimer);
   kbRotTimer = setTimeout(()=>{
     pinKbToViewport();
     applyKbLayout();   /* paysage <-> portrait : la forme du clavier suit (deux, trois ou quatre rangees) */
+    if(window.innerWidth === kbLargeur) return;
+    kbLargeur = window.innerWidth;
     const vk = window.mathVirtualKeyboard;
     if(!vk || !vk.visible || window.__kbFloating) return;
     const ae = document.activeElement;

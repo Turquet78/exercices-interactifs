@@ -23703,6 +23703,43 @@ if(require.main === module) (async () => {
       await s.nav.close(); s = null;
     }
 
+    /* ---- 11 quatertricies. La barre d'adresse qui se replie ne ferme pas le clavier ----
+       Signalé par Turquet (décembre 2026, iPad, devoir de vacances) : dans
+       Safari, des cases impossibles à remplir ; par l'icône de l'écran
+       d'accueil, aucun souci. La barre d'adresse d'un onglet change la HAUTEUR
+       de la fenêtre ; kbOnRotate y voyait une rotation, repliait et rouvrait
+       le clavier, et la case perdait le focus sous le doigt. La hauteur seule
+       ne touche plus à rien ; une vraie rotation reconstruit toujours. */
+    titre('11 quatertricies. LA BARRE D\'ADRESSE QUI SE REPLIE NE FERME PAS LE CLAVIER');
+    {
+      s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1080 }, hasTouch: true });
+      await connecter(s.page);
+      await s.page.evaluate(() => {
+        const sc = document.querySelector('section.screen.on'), d = document.createElement('div');
+        d.innerHTML = '<math-field id="bancBarre" class="dexp-mf" style="min-width:8em;display:inline-block"></math-field>';
+        sc.insertBefore(d, sc.firstChild); window.mlDexp.upgrade(d);
+      });
+      await s.page.waitForTimeout(500);
+      await s.page.tap('#bancBarre');
+      await s.page.waitForFunction(() => window.mathVirtualKeyboard.visible, null, { timeout: 4000 }).catch(() => {});
+      await s.page.waitForTimeout(700);
+      await s.page.evaluate(() => { window.__barre = [];
+        document.addEventListener('focusout', () => window.__barre.push('focus perdu'), true);
+        window.mathVirtualKeyboard.addEventListener('virtual-keyboard-toggle', () => window.__barre.push('clavier ' + window.mathVirtualKeyboard.visible)); });
+      const releve = () => s.page.evaluate(() => { const j = window.__barre; window.__barre = [];
+        return { j, clavier: window.mathVirtualKeyboard.visible, focus: document.activeElement.id }; });
+      await s.page.setViewportSize({ width: 820, height: 1130 }); await s.page.waitForTimeout(700);
+      await s.page.setViewportSize({ width: 820, height: 1080 }); await s.page.waitForTimeout(700);
+      const barre = await releve();
+      verifier('la fenêtre change de hauteur seule : le clavier reste ouvert et la case garde le focus sans interruption',
+        barre.clavier && barre.focus === 'bancBarre' && !barre.j.length, JSON.stringify(barre));
+      await s.page.setViewportSize({ width: 1080, height: 820 }); await s.page.waitForTimeout(1200);
+      const tourne = await releve();
+      verifier('une vraie rotation reconstruit toujours le clavier, et la case garde le focus',
+        tourne.clavier && tourne.focus === 'bancBarre' && tourne.j.indexOf('clavier false') >= 0, JSON.stringify(tourne));
+      await s.nav.close(); s = null;
+    }
+
     /* ---- 11 vicies. La touche « < » d'un clavier AZERTY écrit « < » ----
        Signalé par Turquet sur le 8.1 de la Première (novembre 2026) : « quand
        je tape "<" juste après la fraction il affiche "\" ». Sur un clavier
