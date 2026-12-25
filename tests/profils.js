@@ -127,7 +127,7 @@ module.exports = {
   'premiere-specifique.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 5,
+    cartesColorees: 6,
     /* les images de l'accueil */
     dessins: { dossier: 'dessins/premiere' },
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
@@ -404,7 +404,7 @@ module.exports = {
        RETIRÉ — le banc restait vert sur un exercice qu'il ne regardait plus.
        Déclarés en négatif exprès : ajouter un exercice ne demande rien ici,
        seul un nouvel écran de menu doit être inscrit. */
-    ecransHorsExercice: ['setup','login','space','choose','theme','soustheme','rattrapage',
+    ecransHorsExercice: ['setup','login','space','bilannotes','choose','theme','soustheme','rattrapage',
                         'devoirs','mode','dmenonce','results','teacher-login','teacher','evalcopie'],
     niveau: 'Première',
     /* Les classes qui portent l'encadré « Énoncé », et les écrans qui n'en ont
@@ -914,7 +914,7 @@ module.exports = {
   'secondes.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 5,
+    cartesColorees: 6,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
@@ -1389,7 +1389,7 @@ module.exports = {
        RETIRÉ — le banc restait vert sur un exercice qu'il ne regardait plus.
        Déclarés en négatif exprès : ajouter un exercice ne demande rien ici,
        seul un nouvel écran de menu doit être inscrit. */
-    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode',
+    ecransHorsExercice: ['setup','login','space','bilannotes','rattrapage','choose','theme','soustheme','devoirs','mode',
                         'results','teacher-login','teacher'],
     niveau: 'Seconde',
     /* Les exercices de rapidité portés de la Première : pas d'aide IA, comme là-bas.
@@ -2807,7 +2807,7 @@ module.exports = {
   'terminale.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 6,
+    cartesColorees: 7,
     /* LES REMARQUES DE JUGE (#remarque-se-tait, décembre 2026) : ce niveau en
        pose sous ses cases et ses feuilles (loi binomiale, logarithme rédigé…) ;
        le contrôle de la section 9 doit donc en mesurer au moins une. */
@@ -3387,7 +3387,7 @@ module.exports = {
     /* Les images des cartes de l'accueil (décembre 2026) : l'aide IA et les
        devoirs à la maison, dans dessins/terminale/. */
     dessins: { dossier: 'dessins/terminale' },
-    ecransHorsExercice: ['setup','login','space','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral','grandoralmenu','aideia',
+    ecransHorsExercice: ['setup','login','space','bilannotes','rattrapage','choose','theme','soustheme','devoirs','mode','dmenonce','grandoral','grandoralmenu','aideia',
                         'results','teacher-login','teacher',
                         /* choix du niveau de « Signe du second degré » : un menu, pas un exercice */
                         's2lvl'],

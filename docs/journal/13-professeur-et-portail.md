@@ -299,7 +299,8 @@ celles de la Terminale, COPIÉES dans `dessins/premiere/` et `dessins/secondes/`
 « SNT » (Seconde) ont leur propre image, données par Turquet ; celle de la SNT était
 en 4:3 : elle est entière, ses bords prolongés en flou jusqu'au 16:9. Les cinq boutons 3D
 de la Seconde et leur dossier `decor/boutons/` sont partis, avec le contrôle qui
-les recevait (`boutonsImage`). « Mon bilan » reste sous les cartes en Seconde.
+les recevait (`boutonsImage`). « Mon bilan » restait sous les cartes en Seconde ; il est devenu, aux trois niveaux,
+la carte verte « 📊 Mon bilan de notes » (`docs/journal/09-devoirs-et-notes.md`).
 Une différence compte en Première : le bandeau relit les résultats, donc il
 range les notes d'ÉVALUATION à part (`mesEvals`), comme `chargerMesResultats()` ;
 sinon une note non publiée paraîtrait dans l'historique. Les deux contrôles de
