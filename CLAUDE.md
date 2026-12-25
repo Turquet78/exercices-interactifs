@@ -45,6 +45,12 @@ attend l'accord de Turquet (« Toujours autoriser pour cette session » évite
 qu'elle revienne dans la même conversation).
 La vérification de la publication vient ensuite, dans une autre
 commande.
+**De même, l'envoi d'une branche et l'ouverture d'une PR se lancent chacun dans
+leur propre commande** (décision de Turquet, décembre 2026) :
+`git push origin claude/…`, puis
+`gh api repos/turquet78/exercices-interactifs/pulls -f …`, sans autre commande
+autour. Dans une commande groupée, un seul morceau à autoriser retient tous les
+autres : la #1515 a perdu sa place dans la file ainsi, le 24 décembre.
 
 **Et Claude ne joint plus le fichier HTML de la branche** (même décision) : la
 page se regarde en ligne, une fois publiée. Le compte rendu dit ce qui a
