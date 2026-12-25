@@ -283,3 +283,39 @@ les traces ne se gardent pas à la pause — elles se refont d'un geste.
 acceptent la correction de la page et elle seule ») : quatre propositions
 distinctes par carte, u′, k et F de la page acceptés, 2F et un k faux
 refusés, le seul bon coloriage juste, une seule candidate de dérivée f.
+
+## {primitive-faire-apparaitre} (11.1.6, kind `pra`, v729) : faire apparaître la formule
+
+Demande de Turquet (décembre 2026), avec la fiche « primitive 3 » : « en
+terminale faire un exercice comme le pdf, avec les flèches et les accolades et
+les mots en gris à côté des flèches ou accolades ».
+
+**Les six questions de la fiche, dans son ordre**, constantes tirées :
+x e^(x²+c), x² e^(x³+c), x/(x²+c), m x/(x²+c) avec m ∈ {3, 5, 7}, x/(x²+c)²,
+m x/√(x²+c). Les paramètres sont ceux du 11.1.4 (`fo`, `u`, `c`, `m`) :
+`pruAns` calcule u, u′, k et F, `praAns` ajoute la primitive de la partie sous
+l'accolade (`GTex`).
+
+- **« Ressemble à la formule : »** — le tableau couché de la fiche, une colonne
+  se clique. La réponse vit dans une `<select>` cachée (`#pra-t`), comme au
+  11.1.1 : note, pause et boîte des cases vides la lisent sans rien déclarer.
+- **Les deux lignes** f(x) = … = 1/□ × □ e^(u) et F(x) = 1/□ × □, dans une même
+  grille : les « = » et les « × » en colonne, la case de la primitive sous la
+  partie qu'elle remplace. Le dessin gris est un calque SVG mesuré
+  (`praDessiner`), refait par un `ResizeObserver` dès qu'une case grandit :
+  u entouré, la flèche « dérivée » de u vers la case de u′, l'accolade sous
+  u′ × …, dont la flèche « Primitive » mène à la case de F.
+- **La f)** n'a que des lignes vides sur la fiche : ni flèche ni accolade, f et
+  F s'écrivent en entier. L'écriture de f doit lui être égale ET montrer u′ :
+  « 5x/√u » recopié est refusé avec sa raison (`praMontre`).
+
+**Deux coquilles de la fiche, corrigées** : à la d), le facteur de F(x) est
+imprimé « 1/… » alors que celui de f est « …/… » (5/2) — les deux lignes ont
+ici leur numérateur en case ; à la e), la ligne à compléter recopie f sans son
+carré.
+
+**Le juge.** Le facteur est juste si la fraction vaut k (10/4 pour 5/2) ; G se
+juge en la dérivant (`priJuger`), « + C » permis ; une ligne F(x) coupée
+autrement — 1/2 × 5 ln(…), 1/(−2) × 1/(…) — est juste. Le banc principal le
+tient sur quarante séances : la correction acceptée, chaque case faussée ou
+vidée seule en cause.

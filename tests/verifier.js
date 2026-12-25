@@ -219,6 +219,47 @@ function primitivesInteractives(w){
   })()`, v => v === '');
 }
 
+/* {primitive-faire-apparaitre} (11.1.6, décembre 2026) : la correction de la
+   page est acceptée case par case, une seule case faussée ne rougit qu'elle ;
+   la ligne F(x) coupée autrement est juste ; à la f), une écriture égale à f
+   où u′ n'apparaît pas est refusée, et dite telle. */
+function primitiveFaireApparaitre(w){
+  const nom = '{primitive-faire-apparaitre} : la correction de la page est acceptée, une case fausse ne rougit qu\'elle, u′ doit apparaître';
+  const present = evaluer(w, "typeof praAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas cet exercice des primitives'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], lu=pruLu, dollar=window.$; let S={};
+    const juge=function(A,x){ S=Object.assign({},x); return praJuger(A); };
+    const faux=function(r){ return Object.keys(r).filter(function(k){ return !r[k].ok; }).join(','); };
+    try{
+      pruLu=function(id){ return S[id]||''; };
+      $=function(id){ return id==='pra-t'?{value:S['pra-t']||''}:dollar(id); };
+      for(let n=0;n<40;n++) praGen().forEach(function(q){
+        const A=praAns(q), bon={'pra-t':String(q.fo)}; praCases(A).forEach(function(c){ bon[c[0]]=c[1]; });
+        let f=faux(juge(A,bon)); if(f) vus.push(A.fPlain+' : correction refusée ('+f+')');
+        Object.keys(bon).forEach(function(k){
+          const x=Object.assign({},bon); x[k]=(k==='pra-t'?String(q.fo%5+1):'11x');
+          f=faux(juge(A,x)); if(f!==k) vus.push(A.fPlain+' : '+k+' faussée, rougit : '+f);
+          delete x[k]; const r=juge(A,x); if(!r[k].vide || r[k].ok || faux(r)!==k) vus.push(A.fPlain+' : '+k+' vide'); });
+        if(!q.libre){
+          f=faux(juge(A,Object.assign({},bon,{'pra-G':'2'+bon['pra-G'].replace(/^-/,'\\\\times -')}))); if(f!=='pra-G') vus.push(A.fPlain+' : 2G, rougit : '+f);
+        }
+      });
+      const d=praAns({fo:2,u:'x2',c:4,m:5}), D={'pra-t':'2','pra-n':'5','pra-d':'2','pra-m':'2x','pra-N':'1','pra-D':'2','pra-G':'5\\\\ln(x^2+4)'};
+      if(faux(juge(d,D))) vus.push('1/2 × 5 ln refusé');
+      if(faux(juge(d,Object.assign({},D,{'pra-n':'10','pra-d':'4'})))) vus.push('10/4 refusé');
+      const e=praAns({fo:4,u:'x2',c:1,m:1});
+      if(faux(juge(e,{'pra-t':'4','pra-d':'2','pra-m':'2x','pra-D':'-2','pra-G':'\\\\frac{1}{x^2+1}'}))) vus.push('1/(−2) × 1/(x²+1) refusé');
+      const l=praAns({fo:5,u:'x2',c:1,m:5,libre:1}), R='{\\\\sqrt{x^2+1}}';
+      [['\\\\frac{5}{2}\\\\times\\\\frac{2x}'+R,1],['\\\\frac{5\\\\times 2x}{2\\\\sqrt{x^2+1}}',1],['\\\\frac{5x}'+R,0],['\\\\frac{10x}{2\\\\sqrt{x^2+1}}',0]].forEach(function(t){
+        const j=praJugeForme(l,t[0]); if(!!j.ok!==!!t[1] || (!t[1] && !j.sansU)) vus.push('f) '+t[0]); });
+      if(!praJugeF(l,'F(x)=\\\\frac{5}{2}\\\\times 2\\\\sqrt{x^2+1}=5\\\\sqrt{x^2+1}+C').ok) vus.push('F en chaîne refusée');
+      if(praJugeF(l,'5\\\\sqrt{x^2+1}=2').ok) vus.push('F = … = 2 acceptée');
+    } finally { pruLu=lu; $=dollar; }
+    return vus.slice(0,6).join(' ; ');
+  })()`, v => v === '');
+}
+
 /* Corps EXACT d'une fonction : accolades appariées, en sautant tout ce qui n'en
    est pas — chaînes, gabarits et leurs ${}, commentaires, expressions
    régulières.
@@ -4960,6 +5001,7 @@ function exercices(suite){
     lnResoudreEquivalentes(w);
     primitivesJuge(w);
     primitivesInteractives(w);
+    primitiveFaireApparaitre(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
