@@ -12000,7 +12000,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=866;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=867;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -113219,7 +113219,11 @@ function papPlan(txt){
     const ligne=String(e.ligne==null?'':e.ligne), cases=(e.cases && typeof e.cases==='object') ? e.cases : {};
     const ids=[];
     ligne.replace(/\[\[([A-Za-z0-9]{1,8})\]\]/g, function(m, id){ ids.push(id); return m; });
-    if(!ids.length || ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return null;
+    /* une étape SANS case est un rappel (« Ici u(x) = 6 × e^x ») : elle se lit et
+       mène à la suivante — elle ne fait plus jeter le plan entier (10.2 de la
+       Terminale, décembre 2026) */
+    if(!ids.length && !(ligne+String(e.texte==null?'':e.texte)).trim()) continue;
+    if(ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return null;
     const cs={};
     for(let j=0;j<ids.length;j++){
       const c=cases[ids[j]];
@@ -113244,19 +113248,41 @@ function papPlan(txt){
     }
     etapes.push({ texte:String(e.texte==null?'':e.texte).trim().slice(0, 400), ligne:ligne.slice(0, 400), ids:ids, cases:cs });
   }
+  /* le plan finit sur une CASE — le résultat, trouvé par l'élève : un rappel posé
+     après elle l'écrirait à sa place ; un plan sans aucune case ne se montre pas */
+  while(etapes.length && !etapes[etapes.length-1].ids.length) etapes.pop();
+  if(!etapes.length) return null;
   return { etapes:etapes };
 }
 /* ----- la demande au modèle ----- */
+/* OÙ EST LA CASE, pour qui prépare des étapes : son nom, sa ligne — à défaut de
+   liste ou de tableau, le texte le plus proche qui l'entoure (« u′(x) = ») —, et
+   pas « Explique l'erreur » (bexpPlace), qui contredisait la demande. */
+function papPlace(el){
+  if(!el || !el.getAttribute) return '';
+  const nom=bexpCoche(el) ? '' : String(el.getAttribute('aria-label')||el.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,160);
+  let ligne=bexpTexteLigne(el);
+  for(let p=el.parentElement; !ligne && p && !(p.classList && p.classList.contains('screen')); p=p.parentElement){
+    const copie=p.cloneNode(true);
+    copie.querySelectorAll(BEXP_HORS_LIGNE).forEach(function(n){ n.remove(); });
+    const t=String(copie.textContent||'').replace(/\s+/g,' ').trim();
+    if(t.length>260) break;
+    if(/[A-Za-zÀ-ÿ0-9]/.test(t)) ligne=t;
+  }
+  if(!nom && !ligne) return '';
+  return " Cette case est"+(nom?" « "+nom+" »":"")+(ligne?(nom?", sur":" sur")+" la ligne de l'écran qui dit : « "+ligne+" »":"")
+    +". Prépare les étapes de CETTE case-là, dans SA question, et d'aucune autre.";
+}
 function papMission(){
   let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
   const coche=bexpCoche(papCase);
   return PAP_MARQUE+" — l'élève demande la méthode PAS À PAS pour trouver lui-même le résultat d'UNE case que la correction vient de compter FAUSSE."
     +" Tu ne réponds pas par une explication : tu prépares de NOUVELLES CASES À COMPLÉTER, une petite étape de calcul ou de raisonnement à la fois, qui le mènent jusqu'au résultat de cette case."
-    +" SITUATION : "+c+" L'élève a "+(coche?"coché":"écrit")+" « "+bexpVal+" » dans cette case."+bexpPlace(papCase)
+    +" SITUATION : "+c+" L'élève a "+(coche?"coché":"écrit")+" « "+bexpVal+" » dans cette case."+papPlace(papCase)
     +" RÉPONDS UNIQUEMENT par un objet JSON, sans aucun texte autour, au format exact :"
     +' {"etapes":[{"texte":"…","ligne":"… [[a]] …","cases":{"a":{"calcul":"…","indice":"…"}}}]}.'
     +" RÈGLES : de 2 à 6 étapes, dans l'ordre où on les fait, avec les nombres de SA question et en partant de ce qui est écrit à l'écran ; « texte » dit en une phrase courte ce qu'on fait à cette étape ;"
-    +" « ligne » est la ligne de calcul ou la phrase à compléter, où chaque case se marque [[a]], [[b]]… (au plus 3 cases par ligne) ; la DERNIÈRE étape a pour case le résultat même de la case rouge, sous la forme où il s'écrit dans la case rouge."
+    +" « ligne » est la ligne de calcul ou la phrase à compléter, où chaque case se marque [[a]], [[b]]… (au plus 3 cases par ligne), et CHAQUE étape a au moins une case : un simple rappel se met dans le « texte » de l'étape qui s'en sert ; la DERNIÈRE étape a pour case le résultat même de la case rouge, sous la forme où il s'écrit dans la case rouge."
     +" Une case NUMÉRIQUE ou ALGÉBRIQUE porte « calcul » : le CALCUL qui donne sa réponse, écrit avec les nombres de la question — par exemple \"3*4-5\", \"(2/3)*(9/4)\", \"-1+2\", \"2*(x+3)\" — JAMAIS la réponse seule calculée par toi : la page fait le calcul elle-même et accepte toute écriture égale."
     +" Notation de « calcul » : chiffres avec un point décimal, + - * / ^, parenthèses, sqrt(), ln(), exp(), pi, e, et l'inconnue en une lettre (x, n, t…). Si la case attend une valeur ARRONDIE, ajoute \"decimales\":k (le nombre de chiffres après la virgule)."
     +" Une case où l'élève CHOISIT (un signe, un sens de variation, « même signe ou signes différents », une règle de cours) porte à la place {\"choix\":[\"…\",\"…\"],\"bon\":i}, i étant le rang de la bonne proposition en partant de 0."
@@ -113373,10 +113399,17 @@ function papConstruire(corps, plan){
     fb.textContent=''; fb.className='pap-fb';
     const reste=cases.filter(function(x){ return x.k===o.k && !x.el.classList.contains('ok'); });
     if(reste.length){ viser(reste[0].el); return; }
-    const suite=lignes[o.k+1] || fin;
-    suite.hidden=false;
-    const n=cases.filter(function(x){ return x.k===o.k+1; })[0];
-    viser(n && n.el);
+    montrer(o.k+1);
+  };
+  /* montre l'étape k — et, si c'est un rappel sans case, la suivante avec elle :
+     rien à y remplir, l'élève y resterait bloqué */
+  const montrer=function(k){
+    for(;;k++){
+      (lignes[k] || fin).hidden=false;
+      const n=cases.filter(function(x){ return x.k===k; })[0];
+      if(n){ viser(n.el); return; }
+      if(!lignes[k]) return;
+    }
   };
   cases.forEach(function(o){
     const el=o.el;
@@ -113391,7 +113424,7 @@ function papConstruire(corps, plan){
       });
     }
   });
-  viser(cases[0] && cases[0].el);
+  montrer(0);
 }
 document.addEventListener('keydown', function(e){
   if(e.key!=='Escape') return;
