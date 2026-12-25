@@ -3281,7 +3281,7 @@ deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
 image et ses quatre boutons.
 
 **Puis, sur l'iPad de Turquet, la consigne pour l'IA restait introuvable : au
-doigt, deux gestes** (Terminale v724, décembre 2026). « Je n'arrive pas à trouver
+doigt, deux gestes** (Terminale v725, décembre 2026). « Je n'arrive pas à trouver
 les fichiers consigne », avec ChatGPT. Le bouton téléchargeait et ouvrait l'IA
 dans le même clic : l'application ChatGPT passait devant le site avant que
 l'iPad ait enregistré le fichier (cause déduite de ses copies d'écran, aucun
