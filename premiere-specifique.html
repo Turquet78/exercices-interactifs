@@ -949,21 +949,26 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
   /* une couleur par carte (Turquet, décembre 2026 : « Carte colorée », choisie
      parmi cinq essais). La marge intérieure reste SOUS 10 px : c'est ce qui dit
      à #cadres-marqueur de ne pas tracer de cadre au marqueur autour. */
-  #scr-space .choice.avec-img{--k:#2B50C8;--kf:#E6EAF9;background:var(--kf);border:3px solid var(--k);padding:9px}
-  #scr-space .choice.fiche{--k:#0E7C86;--kf:#E2F0F0}
-  #scr-space .choice.evaluation{--k:#B83A6B;--kf:#F6E7ED}
-  #scr-space .choice.eleve{--k:#A85F0A;--kf:#F8EEE2}
-  #scr-space .choice.rattrapage{--k:#4B5A7A;--kf:#E9EBEF}
-  #scr-space .choice.bilannotes{--k:#2C7A43;--kf:#E6F2E9}
+  /* puis en PASTEL (Turquet, décembre 2026, proposition « B ») : --k l'encre,
+     --kf le fond, --kb le cadre. L'encre reste foncée, elle seule se lit. */
+  #scr-space{--marqueur:#A9BAE0}
+  body:not(.halloween) #scr-space .hello{color:#3A5189}
+  #scr-space .choice.avec-img{--k:#3A5189;--kf:#EFF2F9;--kb:#A9BAE0;background:var(--kf);border:3px solid var(--kb);padding:9px}
+  #scr-space .choice.fiche{--k:#2C636A;--kf:#EDF5F6;--kb:#9DC6CA}
+  #scr-space .choice.evaluation{--k:#834460;--kf:#FAF0F4;--kb:#DDB0C2}
+  #scr-space .choice.eleve{--k:#73521F;--kf:#FAF5EC;--kb:#DEC49A}
+  #scr-space .choice.rattrapage{--k:#4B5670;--kf:#F1F3F6;--kb:#B7C0D0}
+  #scr-space .choice.bilannotes{--k:#37603F;--kf:#EFF6F1;--kb:#A8CDB2}
   #scr-space .choice.avec-img .ttl{font-size:1.3rem;color:var(--k)}
   /* le bandeau du dernier devoir à la maison */
-  .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EAF0FF;text-align:left}
+  .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EFF2F9;text-align:left}
   .der-dm[hidden]{display:none}
   .der-dm .dd-nom{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.3rem;line-height:1.25;color:#1B2547;overflow-wrap:anywhere}
   .der-dm .dd-barre{height:12px;border-radius:6px;background:#fff;overflow:hidden;margin:8px 0 4px}
-  .der-dm .dd-barre i{display:block;height:100%;border-radius:6px;background:var(--marqueur)}
+  .der-dm .dd-barre i{display:block;height:100%;border-radius:6px;background:#7F97CF}
   .der-dm .dd-txt{color:#3B4668}
   .der-dm .btn{grid-column:2;grid-row:1/4}
+  #scr-space .der-dm .btn{background:#D3DDF3;color:#3A5189;box-shadow:none}
   @media (max-width:560px){
     .der-dm{grid-template-columns:minmax(0,1fr);padding:14px 16px}
     .der-dm .btn{grid-column:1;grid-row:auto;margin-top:8px}
@@ -3523,9 +3528,9 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
      la liste laisse alors la place à « Bonjour … ! » et au code, en six cases.
      #cadres-marqueur ne trace rien autour. Les cases du code sont UN seul
      champ : --pas est la largeur d'une case, intervalle compris. */
-  #scr-login{--k:#2b50c8;--kf:#E6EAF9}
+  #scr-login{--k:#3A5189;--kf:#EFF2F9;--kb:#A9BAE0;--kp:#D3DDF3}
   #scr-login > .card{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 26px;align-items:start;
-    background:var(--kf);border:3px solid var(--k);border-radius:18px;padding:20px 22px;box-shadow:none}
+    background:var(--kf);border:3px solid var(--kb);border-radius:18px;padding:20px 22px;box-shadow:none}
   .lg-tete img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:10px}
   #scr-login h2.title{color:var(--k);font-size:1.9rem;line-height:1.2;margin:0 0 4px}
   #scr-login .seg{display:flex;flex-direction:column;align-items:flex-start;background:none;padding:0;gap:2px;margin:0}
@@ -3533,21 +3538,21 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
   #scr-login .seg button.on{color:var(--k);border-bottom-color:var(--k)}
   #scr-login .lab{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.15rem}
   #scr-login .btn-link{color:var(--k)}
-  #scr-login .btn-primary{background:var(--k);box-shadow:none}
+  #scr-login .btn-primary{background:var(--kp);color:var(--k);box-shadow:none}
   #nameChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.8rem,1fr));gap:10px}
   #nameChips > .muted{grid-column:1/-1}
   #nameChips .chip{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.12rem;min-width:0;overflow-wrap:anywhere;
-    background:#fff;color:var(--k);border:2px solid var(--k);border-radius:12px;padding:9px 6px}
-  #nameChips .chip:hover,#nameChips .chip.sel{background:var(--k);color:#fff}
+    background:#fff;color:var(--k);border:2px solid var(--kb);border-radius:12px;padding:9px 6px}
+  #nameChips .chip:hover,#nameChips .chip.sel{background:var(--kp)}
   .lg-bonjour{margin-bottom:12px}
   .lg-bonjour b{display:block;font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:2rem;line-height:1.25;color:var(--k);overflow-wrap:anywhere}
   #scr-login .lg-bonjour .btn-link{padding:4px 0;text-decoration:underline}
-  #loginPin{--pas:min(50px,calc((100vw - 92px)/6.5));--trait:var(--k);--case:#fff;box-sizing:border-box;width:calc(var(--pas)*6.5);height:58px;
+  #loginPin{--pas:min(50px,calc((100vw - 92px)/6.5));--trait:var(--kb);--case:#fff;box-sizing:border-box;width:calc(var(--pas)*6.5);height:58px;
     font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:1.7rem;font-weight:700;text-align:left;
     letter-spacing:calc(var(--pas) - 1ch);padding:0 0 0 calc((var(--pas) - 5px - 1ch)/2);border:0;border-radius:0;caret-color:var(--k);
     background:repeating-linear-gradient(90deg,var(--trait) 0 calc(var(--pas) - 5px),transparent calc(var(--pas) - 5px) var(--pas)) 0 100%/calc(var(--pas)*6) var(--ep,4px) no-repeat,
       repeating-linear-gradient(90deg,var(--case) 0 calc(var(--pas) - 5px),transparent calc(var(--pas) - 5px) var(--pas)) 0 0/calc(var(--pas)*6) 100% no-repeat}
-  #loginPin:focus,#loginPin:focus-visible{outline:none;--ep:7px}   /* le trait s'épaissit : le code attend l'élève */
+  #loginPin:focus,#loginPin:focus-visible{outline:none;--ep:7px;--trait:var(--k)}   /* le trait s'épaissit : le code attend l'élève */
   #loginPin::placeholder{color:transparent}   /* six cases vides se lisent seules : des points y passeraient pour des chiffres tapés */
   /* le verdict du code se lit dans les cases : la teinte et le trait */
   #loginPin:is(.pin-attente,.pin-valide,.pin-refus){border:0;box-shadow:none}
