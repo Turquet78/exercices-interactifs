@@ -1930,7 +1930,7 @@ bilan dit « facultatifs » au lieu de « non obligatoires ». Contrôles : text
 identiques dans les trois fichiers, banc navigateur « 6 quinquies quater ».
 
 **Le bilan écrit « Compte uniquement en bonus » sous « Devoirs maison
-facultatifs » (Seconde v868, Première v573, Terminale v729, demande de Turquet,
+facultatifs » (Seconde v869, Première v574, Terminale v730, demande de Turquet,
 décembre 2026).** Une ligne `.ba-bonus` sous le titre de la colonne
 (`bilanNotesHTML`), aux trois niveaux. Et le calcul suit (« bonus dans la moyenne ») :
 `dmMoyBonus()` ne prend une note facultative que si elle fait MONTER la moyenne,
