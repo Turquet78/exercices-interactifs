@@ -2105,10 +2105,12 @@ if(require.main === module) (async () => {
     } finally { loadConfig = vraiCfg; lireToutes = vraiLire; hote.hidden = true; hote.innerHTML = ''; }
     return out;
   });
+  /* l'étiquette du devoir : le n°5 est facultatif d'office en Seconde (la liste « nn ») */
+  const etiquette = CIBLE === 'secondes.html' ? 'Facultatif' : 'Obligatoire';
   verifier('l\'accueil montre l\'avancement du dernier devoir à la maison, et de lui seul',
-    bandeau.entame === 'Devoir n°5 — Titre <b>5</b> 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
-    && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'
-    && bandeau.neuf === 'Devoir n°5 — Titre <b>5</b> 0 exercice fait sur 3 Commencer le devoir [0%]'
+    bandeau.entame === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
+    && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'
+    && bandeau.neuf === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' 0 exercice fait sur 3 Commencer le devoir [0%]'
     && bandeau.sans === '(rien)' && bandeau.panne === '(rien)', JSON.stringify(bandeau));
   const formes = [];
   for(const [largeur, colonnes] of [[1400, 3], [1100, 3], [820, 2], [390, 1]]){
