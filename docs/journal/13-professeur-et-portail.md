@@ -314,3 +314,22 @@ maintenant 1 200 px à l'accueil, et la colonne de lecture sur la liste des devo
 **Puis la carte des devoirs de l'accueil s'est appelée « Mes devoirs maison »,
 aux trois niveaux (décembre 2026, v718, v564 et v860)**, à la demande de Turquet ;
 en Première, la phrase de l'espace professeur qui cite la carte a suivi.
+
+**Puis la connexion a pris la carte de sa classe, en deux temps (décembre 2026,
+v862, v566 et v720).** L'accueil du portail venait de recevoir ses cartes
+colorées et trois images données par Turquet ; la page des prénoms gardait les
+étiquettes beiges d'octobre. Trois exemples ont été montrés sur la vraie page (A
+la carte de la classe, B un bouton coloré par prénom, C en deux temps) ;
+Turquet a choisi « C ». La carte porte la couleur et l'image de la classe
+(`dessins/<niveau>/connexion-classe.webp`, la même que sur le portail : la
+changer là-bas demande de la changer ici). Le prénom cliqué, `#chipsRow` se
+cache et `#loginBonjour` paraît ; « Ce n'est pas moi » (`autrePrenom()`) rend la
+liste sans rien relire, et ne fait rien pendant qu'un code se vérifie. Les six
+cases du code restent UN champ : une chasse fixe, un `letter-spacing` de la
+largeur d'une case (`--pas`) et deux dégradés répétés. Le champ est plus large
+que ses six cases d'une demi-case, sans quoi le sixième chiffre le faisait
+défiler et décalait les points. `#cadres-marqueur` ne trace rien sur cet écran.
+En Seconde et en Première, la page passe à 1 200 px comme à l'accueil : à 780,
+la classe tenait en trois colonnes et demandait de défiler.
+Le même jour, trois autres séries d'images ont remplacé les premières,
+ici et sur le portail : 710 × 630, entières, et non plus en 16:9.
