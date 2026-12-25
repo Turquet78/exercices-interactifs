@@ -52150,7 +52150,7 @@ function praDessiner(){
   if(fo===1){
     const y=Math.min(M.t,U.y-ry)-20, sx=U.x-rx*0.5, sy=U.y-ry*0.87;
     h+='<path class="pra-t" d="M'+n(sx)+' '+n(sy)+' C'+n(sx-8)+' '+n(y)+' '+n(M.x)+' '+n(y)+' '+n(M.x)+' '+n(M.t-11)+'"/>'+pointe(M.x,M.t-3,0,1)
-      +'<text class="pra-mot" x="'+n((sx+M.x)/2)+'" y="'+n(y-2)+'" text-anchor="middle">dérivée</text>';
+      +'<text class="pra-mot" x="'+n(M.x+34)+'" y="'+n(y-2)+'">dérivée</text>';
   } else {
     const d=Math.max(P.r,M.r,U.x+rx)+26, sx=U.x+rx*(fo===4?0.6:1), sy=U.y+ry*(fo===4?0.8:0), my=(sy+M.y)/2;
     h+='<path class="pra-t" d="M'+n(sx)+' '+n(sy)+(fo===4?' C'+n(sx+8)+' '+n(sy+12)+' '+n(d)+' '+n(sy+12)+' '+n(d)+' '+n(my):' C'+n((sx+d)/2)+' '+n(sy)+' '+n(d)+' '+n(sy)+' '+n(d)+' '+n(my))
