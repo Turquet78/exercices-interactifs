@@ -120,7 +120,7 @@ math-field.bba-auto{background:#EEF2F8}
   i,.mth{font-family:KaTeX_Math,Georgia,'Times New Roman',serif;font-style:italic}
   .wrap{max-width:780px;margin:0 auto;padding:26px 20px 60px}
   /* l'accueil de l'élève aussi large qu'en Terminale (Turquet, décembre 2026) */
-  @media (min-width:1080px){ body:has(#scr-space.on) .wrap{max-width:1200px} }
+  @media (min-width:1080px){ body:has(#scr-space.on,#scr-login.on) .wrap{max-width:1200px} }
   /* Sur un écran d'exercice, le cadre blanc prend toute la largeur de l'appareil :
      les égalités à compléter tiennent sur une ligne dès que l'écran le permet.
      Les menus, l'accueil et le tableau du professeur gardent leur largeur de
@@ -3496,28 +3496,54 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
   body:not(.halloween) .mast .logo{display:none}
   :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt){border-radius:4px}
   :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt)::before{font-family:"Kalam","Fredoka",cursive;font-weight:700;border-radius:3px}
-  /* LA PAGE DES PRÉNOMS : DES ÉTIQUETTES DE CAHIER (même décision, proposition
-     « 1 ») — chaque prénom est une étiquette beige écrite à la main, posée un
-     peu de travers ; celle qu'on choisit est entourée au marqueur. Le choix
-     entre « Se connecter » et « Créer mon compte » est surligné, et le code
-     s'écrit sur une ligne. L'écran de connexion seulement. */
-  #scr-login .seg{background:transparent;padding:0;gap:18px}
-  #scr-login .seg button{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.15rem;padding:4px 2px;border-radius:0;box-shadow:none;background:none}
-  #scr-login .seg button.on{color:var(--marqueur);box-shadow:none;
-    background:linear-gradient(transparent 62%,rgba(43,80,200,.28) 62%,rgba(43,80,200,.28) 92%,transparent 92%)}
-  body:not(.halloween) #scr-login h2.title{color:var(--marqueur)}
+  /* LA PAGE DE CONNEXION : LA CARTE DE LA CLASSE, EN DEUX TEMPS (Turquet,
+     décembre 2026, exemple « C » choisi parmi trois) — la carte colorée du
+     portail continue ici : sa couleur, son image. L'élève choisit son prénom ;
+     la liste laisse alors la place à « Bonjour … ! » et au code, en six cases.
+     #cadres-marqueur ne trace rien autour. Les cases du code sont UN seul
+     champ : --pas est la largeur d'une case, intervalle compris. */
+  #scr-login{--k:#2b50c8;--kf:#E6EAF9}
+  #scr-login > .card{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 26px;align-items:start;
+    background:var(--kf);border:3px solid var(--k);border-radius:18px;padding:20px 22px;box-shadow:none}
+  .lg-tete img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:10px}
+  #scr-login h2.title{color:var(--k);font-size:1.9rem;line-height:1.2;margin:0 0 4px}
+  #scr-login .seg{display:flex;flex-direction:column;align-items:flex-start;background:none;padding:0;gap:2px;margin:0}
+  #scr-login .seg button{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.15rem;padding:4px 2px;border-radius:0;box-shadow:none;background:none;white-space:nowrap;border-bottom:3px solid transparent}
+  #scr-login .seg button.on{color:var(--k);border-bottom-color:var(--k)}
   #scr-login .lab{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.15rem}
-  #nameChips{gap:14px}
-  #nameChips .chip{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.12rem;border:none;border-radius:2px;
-    background:rgba(243,233,214,.8);padding:8px 18px;box-shadow:0 1px 0 rgba(30,42,74,.18);transform:rotate(var(--penche,0deg))}
-  #nameChips .chip:nth-child(3n){--penche:-1.2deg}
-  #nameChips .chip:nth-child(3n+1){--penche:.9deg}
-  #nameChips .chip:nth-child(4n+2){--penche:-.5deg}
-  #nameChips .chip:hover{color:var(--marqueur)}
-  #nameChips .chip.sel{background:rgba(243,233,214,.8);color:var(--marqueur);outline:3px solid rgba(43,80,200,.55);outline-offset:3px;
-    border-radius:40% 55% 45% 60%/60% 45% 55% 40%}
-  #loginPin{border-width:0 0 3px;border-radius:0;background:transparent}
-  #loginPin:not(.pin-attente,.pin-valide,.pin-refus){border-color:rgba(43,80,200,.55)}   /* les couleurs du verdict du code restent */
+  #scr-login .btn-link{color:var(--k)}
+  #scr-login .btn-primary{background:var(--k);box-shadow:none}
+  #nameChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.8rem,1fr));gap:10px}
+  #nameChips > .muted{grid-column:1/-1}
+  #nameChips .chip{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.12rem;min-width:0;overflow-wrap:anywhere;
+    background:#fff;color:var(--k);border:2px solid var(--k);border-radius:12px;padding:9px 6px}
+  #nameChips .chip:hover,#nameChips .chip.sel{background:var(--k);color:#fff}
+  .lg-bonjour{margin-bottom:12px}
+  .lg-bonjour b{display:block;font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:2rem;line-height:1.25;color:var(--k);overflow-wrap:anywhere}
+  #scr-login .lg-bonjour .btn-link{padding:4px 0;text-decoration:underline}
+  #loginPin{--pas:min(50px,calc((100vw - 92px)/6.5));--trait:var(--k);--case:#fff;box-sizing:border-box;width:calc(var(--pas)*6.5);height:58px;
+    font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:1.7rem;font-weight:700;text-align:left;
+    letter-spacing:calc(var(--pas) - 1ch);padding:0 0 0 calc((var(--pas) - 5px - 1ch)/2);border:0;border-radius:0;caret-color:var(--k);
+    background:repeating-linear-gradient(90deg,var(--trait) 0 calc(var(--pas) - 5px),transparent calc(var(--pas) - 5px) var(--pas)) 0 100%/calc(var(--pas)*6) var(--ep,4px) no-repeat,
+      repeating-linear-gradient(90deg,var(--case) 0 calc(var(--pas) - 5px),transparent calc(var(--pas) - 5px) var(--pas)) 0 0/calc(var(--pas)*6) 100% no-repeat}
+  #loginPin:focus,#loginPin:focus-visible{outline:none;--ep:7px}   /* le trait s'épaissit : le code attend l'élève */
+  #loginPin::placeholder{color:transparent}   /* six cases vides se lisent seules : des points y passeraient pour des chiffres tapés */
+  /* le verdict du code se lit dans les cases : la teinte et le trait */
+  #loginPin:is(.pin-attente,.pin-valide,.pin-refus){border:0;box-shadow:none}
+  #loginPin.pin-attente{--trait:var(--blue);--case:var(--blue-soft,#e8edfb);animation:lgAttente 1s ease-in-out infinite}
+  #loginPin.pin-valide{--trait:var(--green);--case:#bfe8d3}
+  #loginPin.pin-refus{--trait:var(--red);--case:#ffd3d3}
+  @keyframes lgAttente{50%{opacity:.55}}
+  @media (max-width:640px){
+    #scr-login > .card{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}
+    .lg-tete{display:grid;grid-template-columns:42% minmax(0,1fr);gap:0 14px;align-items:center}
+    .lg-tete img{margin:0;grid-row:1/3}
+    #scr-login h2.title{align-self:end;font-size:1.6rem}
+    #scr-login .seg{align-self:start}
+    #scr-login .seg button{font-size:1.05rem}
+    #nameChips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:360px){ #scr-login .seg button{font-size:.92rem} }
 </style>
 </head>
 
@@ -3553,11 +3579,15 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
   <!-- CONNEXION ÉLÈVE -->
   <section class="screen" id="scr-login">
     <div class="card">
-      <h2 class="title">Espace élève</h2>
-      <div class="seg">
-        <button id="segCo" class="on" onclick="loginMode('co')">Se connecter</button>
-        <button id="segCr" onclick="loginMode('cr')">Créer mon compte</button>
+      <div class="lg-tete">
+        <img src="dessins/premiere/connexion-classe.webp" alt="" width="710" height="630">
+        <h2 class="title">Première</h2>
+        <div class="seg">
+          <button id="segCo" class="on" onclick="loginMode('co')">Se connecter</button>
+          <button id="segCr" onclick="loginMode('cr')">Créer mon compte</button>
+        </div>
       </div>
+      <div class="lg-corps">
 
       <!-- L'ÉLÈVE CLIQUE SON PRÉNOM, PUIS TAPE SON CODE : les pastilles sont
            revenues (décision de Turquet, 14 octobre 2026). Le prix est connu
@@ -3574,6 +3604,11 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
         <div id="chipsRow">
           <label class="lab">Choisis ton prénom</label>
           <div class="chips" id="nameChips"></div>
+        </div>
+        <!-- Le prénom choisi : la liste se cache, « Ce n'est pas moi » la rend -->
+        <div class="lg-bonjour" id="loginBonjour" hidden>
+          <b id="loginBonjourNom"></b>
+          <button type="button" class="btn-link" onclick="autrePrenom()">Ce n'est pas moi</button>
         </div>
         <div class="field" id="prenomRow" hidden>
           <label class="lab" for="loginPrenom">Ton prénom</label>
@@ -3609,6 +3644,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
       </form>
 
       <div style="margin-top:16px"><button class="btn-link" onclick="accueil()">Retour</button></div>
+      </div>
     </div>
   </section>
 
@@ -10639,7 +10675,7 @@ function loginMode(m){
    une pastille, qui est un geste de l'élève. */
 async function renderLoginNames(){
   loginMode('co'); selectedEleve=null; listeEleves=[];
-  $('chipsRow').hidden=false; $('prenomRow').hidden=true; $('pinRow').hidden=true;
+  $('chipsRow').hidden=false; $('loginBonjour').hidden=true; $('prenomRow').hidden=true; $('pinRow').hidden=true;
   $('loginPrenom').value=''; $('loginPin').value=''; etatCode('');
   const box=$('nameChips'); box.innerHTML='<span class="muted">Chargement…</span>';
   try{
@@ -10675,7 +10711,8 @@ async function renderLoginNames(){
       b.type='button'; b.className='chip'; b.textContent=e.prenom;
       b.onclick=()=>{ selectedEleve=e;
         document.querySelectorAll('#nameChips .chip').forEach(c=>c.classList.remove('sel'));
-        b.classList.add('sel'); $('pinRow').hidden=false; $('loginPin').value=''; etatCode(''); setTimeout(()=>$('loginPin').focus(),60);
+        b.classList.add('sel'); $('loginBonjourNom').textContent='Bonjour '+e.prenom+' !';
+        $('chipsRow').hidden=true; $('loginBonjour').hidden=false; $('pinRow').hidden=false; $('loginPin').value=''; etatCode(''); setTimeout(()=>$('loginPin').focus(),60);
       };
       box.appendChild(b);
     });
@@ -10687,6 +10724,15 @@ async function renderLoginNames(){
     const voulu=prenomDuLien();
     if(voulu){ const i=data.findIndex(e=>normaliserPrenom(e.prenom)===voulu); if(i>=0){ box.children[i].click(); codeRetenuParLeLien(data[i].prenom); } }
   }catch(e){ box.innerHTML='<span class="muted">Connexion impossible. Vérifie ta configuration.</span>'; }
+}
+/* « Ce n'est pas moi » : la liste revient telle quelle, sans rien relire, plus
+   aucun prénom choisi, le code vidé. Rien pendant qu'un code se vérifie : la
+   connexion en cours ouvrirait l'espace de l'élève qu'on vient de quitter. */
+function autrePrenom(){
+  if(connexionEnCours) return;
+  selectedEleve=null; $('loginPin').value=''; etatCode('');
+  document.querySelectorAll('#nameChips .chip').forEach(c=>c.classList.remove('sel'));
+  $('loginBonjour').hidden=true; $('pinRow').hidden=true; $('chipsRow').hidden=false;
 }
 /* AVEC LE LIEN SEULEMENT, la case du code devient un vrai champ mot de passe
    (demande de Turquet, novembre 2026 : que Firefox retienne et remplisse le
@@ -48838,7 +48884,7 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
   }
   function tracer(el){
-    if(decor()){ effacer(el); return; }
+    if(decor() || el.parentNode && el.parentNode.id==='scr-login'){ effacer(el); return; }   /* la connexion a sa carte colorée */
     var w=el.offsetWidth, h=el.offsetHeight;
     if(!w || !h) return;
     var cs=getComputedStyle(el);
