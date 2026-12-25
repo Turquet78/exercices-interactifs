@@ -3660,6 +3660,44 @@ if(require.main === module) (async () => {
         pe ? JSON.stringify({ nom: pe.nom, cadre: pe.cadre, detache: pe.seul }) : 'aucun onglet');
       else ignorer('le PDF s\'ouvre dans UN onglet, le PDF dans la page, « Enregistrer » sous son vrai nom',
         'ce niveau télécharge encore ses PDF (dmPdf.onglet absent du profil)');
+      /* SUR TABLETTE, LE PDF NE CHANGE PAS D'ONGLET (Turquet, décembre 2026,
+         sur son iPad) : la page derrière l'onglet s'endort, et la vue intégrée
+         n'affiche pas une adresse blob:. Le PDF se prépare dans la page, puis un
+         panneau le propose — partage (un vrai fichier PDF, nommé) et
+         téléchargement. L'autre bord, la souris, est tenu juste au-dessus. */
+      {
+        const pagesAvant = s.page.context().pages().length;
+        const d = await s.page.evaluate(async () => {
+          const mm = window.matchMedia; window.__mmAvant = mm;
+          window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener(){}, removeListener(){}, addEventListener(){}, removeEventListener(){} } : mm.call(window, q);
+          Object.defineProperty(navigator, 'canShare', { configurable: true, value: o => !!(o && o.files && o.files.length) });
+          Object.defineProperty(navigator, 'share', { configurable: true, value: async o => { window.__partage = o.files[0]; } });
+          dmePdfInfo.blob = null;
+          const fin = dmePdf();
+          const attente = (document.getElementById('dmePret') || {}).textContent || '';
+          await fin;
+          const b = document.getElementById('dmePretPartager'); if(b) b.click();
+          await new Promise(r => setTimeout(r, 50));
+          const f = window.__partage, tete = f ? await f.slice(0, 5).text() : '';
+          return { attente, bouton: !!b, nom: f && f.name, type: f && f.type, tete };
+        });
+        verifier('sur tablette, le PDF se prépare dans la page, sans autre onglet, et le partage reçoit un vrai PDF nommé',
+          /Préparation/.test(d.attente) && d.bouton && d.tete === '%PDF-' && d.type === 'application/pdf' && /^enonce-.*\.pdf$/.test(d.nom || '')
+            && s.page.context().pages().length === pagesAvant,
+          JSON.stringify(d) + ', onglets ' + pagesAvant + ' → ' + s.page.context().pages().length);
+        const [dl] = await Promise.all([
+          s.page.waitForEvent('download', { timeout: 10000 }).catch(() => null),
+          s.page.click('#dmePretTelecharger', { timeout: 5000 }).catch(() => {}),
+        ]);
+        verifier('sur tablette, « Télécharger » enregistre le PDF sous son vrai nom',
+          !!dl && dl.suggestedFilename() === d.nom, dl ? dl.suggestedFilename() : 'aucun téléchargement');
+        const reste = await s.page.evaluate(() => {
+          const b = document.querySelector('#dmePret .btn:last-child'); if(b) b.click();
+          window.matchMedia = window.__mmAvant; delete navigator.share; delete navigator.canShare;
+          return !!document.getElementById('dmePret');
+        });
+        verifier('« Fermer » retire le panneau du PDF prêt', !reste, 'le panneau est encore là');
+      }
       /* le bord opposé de « avec correction » : ce devoir-ci ne l'a pas */
       const sansOption = await s.page.evaluate(() => !!document.getElementById('dmcPdfBtn'));
       verifier('sans l\'option « avec correction », l\'écran papier de l\'élève ne propose aucune correction', !sansOption,

@@ -3262,3 +3262,23 @@ dans `ecransHorsExercice`), l'image en tête, l'encadré recopié de
 (`#iaConsignesAccueil`), « ← Accueil ». Contrôle (banc navigateur, 7 ter) : les
 deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
 image et ses quatre boutons.
+
+**Puis, sur l'iPad de Turquet, le PDF ne venait pas : au doigt, plus d'autre
+onglet** (Terminale v721, Première v567, décembre 2026). « Je n'arrive pas à
+télécharger le PDF, sans doute parce que je suis sur une tablette » — tout le
+devoir comme un seul exercice. Sa copie d'écran montre la vue intégrée de
+l'iPad (croix en haut à gauche). Deux causes probables, déduites et non
+reproduites (aucun iPad ici) : l'onglet « Préparation du PDF… » passe devant la
+page, que la tablette endort, et la préparation s'arrête ; et la vue intégrée
+n'affiche pas une adresse `blob:` dans un autre onglet. Au doigt
+(`dmeAuDoigt()` : `pointer: coarse`, ou un iPad qui se présente comme un Mac),
+`dmeOuvrirOnglet` n'ouvre donc rien : un panneau dans la page (`#dmePret`)
+annonce la préparation, puis propose « 📤 Enregistrer, imprimer ou envoyer » (la
+feuille de partage, `navigator.share`, qui veut un geste : d'où le bouton) et
+« 📥 Télécharger ». Énoncé, correction, copie relue, et le Word de la Terminale,
+passent tous par là ; l'ordinateur garde son onglet et son bandeau. Piste
+écartée par la mesure : la question la plus haute fait 5,3 millions de pixels,
+loin de la limite de 16,7 d'un iPad ; les images rendues libèrent tout de même
+leur mémoire au fur et à mesure (`cv.width=0`). Contrôle : banc navigateur,
+6 sexies ter (aucun onglet, un vrai PDF nommé remis au partage, le
+téléchargement). Aucun banc ne voit la vraie feuille de partage d'un iPad.

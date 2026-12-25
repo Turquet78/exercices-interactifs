@@ -2550,6 +2550,13 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmc-val{display:inline-block;color:var(--green);font-weight:700;text-align:center;padding:0 3px;vertical-align:middle}
 #dmcVoile{position:fixed;inset:0;z-index:10000;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center}
 .dmc-voile-boite{font-weight:800;color:var(--ink);font-size:1.1rem}
+/* le PDF prêt, au doigt (dmePretPanneau) */
+#dmePret{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,32,70,.38)}
+.dme-pret-boite{background:#fff;color:#1d2340;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 14px 44px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:12px;text-align:center}
+.dme-pret-boite p{margin:0}
+.dme-pret-boite .btn{display:block;width:100%;box-sizing:border-box;margin:0;text-align:center;text-decoration:none}
+.dme-pret-titre{font-weight:800;font-size:1.15em}
+.dme-pret-nom{overflow-wrap:anywhere}
 .dme-corps .lv-tblwrap{overflow-x:auto}
 /* LA COPIE DÉPOSÉE ET RELUE (décembre 2026) : les pages en vignettes, puis
    chaque page relue en grand, les problèmes soulignés ou encadrés en ROUGE,
@@ -6386,7 +6393,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=719;
+const APP_VERSION=721;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -8936,13 +8943,13 @@ async function dmcPdf(){
   i.corEnCours=true; if(bt){ bt.disabled=true; bt.textContent='⏳ Préparation de la correction…'; }
   try{
     const corps=await dmeCorrigeCourant();
-    if(dmePdfInfo!==i) return;
+    if(dmePdfInfo!==i){ dmeFermerOnglet(onglet); return; }
     if(!corps){ dmeFermerOnglet(onglet); toast('La correction de cet exercice ne peut pas s’écrire automatiquement : elle se fait avec ton professeur.','err'); return; }
     const blob=await dmePdfFabriquer('<div class="dmc">'+corps+'</div>', 'Correction — '+(i.titre||''));
     if(dmePdfInfo!==i){ dmeFermerOnglet(onglet); return; }
     i.corBlob=blob;
     dmeTelecharger(blob, dmePdfNom('correction'), onglet);
-    toast(onglet && !onglet.closed ? 'Correction ouverte dans un nouvel onglet' : 'Correction téléchargée','ok');
+    toast(onglet && !onglet.closed ? 'Correction ouverte dans un nouvel onglet' : dmeAuDoigt() ? 'Correction prête' : 'Correction téléchargée','ok');
   }catch(e){
     dmeFermerOnglet(onglet);
     toast('La correction n’a pas pu être préparée ('+((e&&e.message)||'erreur')+').','err');
@@ -9987,8 +9994,10 @@ async function dmcpDocxTelecharger(){
   const d=dmcpRes && dmcpRes.d; if(!d) return;
   try{
     const blob=new Blob([dmcpDocxFabriquer(d, await dmcpArbresPng(d))], {type:DMCP_DOCX_MIME});
+    const nomDocx=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.docx');
+    if(dmeAuDoigt()){ dmeTelecharger(blob, nomDocx); return; }
     const u=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=u; a.download=dmePdfNom('reponses-a-corriger').replace(/\.pdf$/,'.docx');
+    a.href=u; a.download=nomDocx;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
   }catch(e){ toast('Le fichier Word n’a pas pu être préparé ('+((e&&e.message)||'erreur')+').','err'); }
@@ -10534,8 +10543,49 @@ function dmePdfNom(quoi){
    est bloqué comme une fenêtre surgissante : l'onglet s'ouvre AU CLIC
    (dmeOuvrirOnglet, « Préparation du PDF… »), le PDF y arrive ensuite. Un
    navigateur qui refuse l'onglet retombe sur le téléchargement. */
+/* AU DOIGT, LE PDF NE CHANGE PAS D'ONGLET (signalé par Turquet sur son iPad,
+   décembre 2026 : « je n'arrive pas à télécharger le PDF »). L'onglet ouvert
+   au clic passait devant la page, que la tablette endort alors : la
+   préparation s'arrêtait. Et la vue intégrée où s'ouvre le site depuis une
+   application (croix en haut à gauche) ne sait pas afficher une adresse blob:
+   dans un autre onglet. Le PDF se prépare donc DANS la page, puis un panneau
+   le propose : la feuille de partage de l'appareil (Enregistrer dans Fichiers,
+   Imprimer, Mail…), qui veut un geste de l'élève — d'où le bouton —, et le
+   téléchargement. */
+function dmeAuDoigt(){
+  try{ if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true; }catch(e){}
+  /* un iPad avec clavier ou souris se présente comme un Mac : seul l'iPad a des points de contact */
+  return /iPad|iPhone|iPod/.test(navigator.userAgent||'') || (/Mac/.test(navigator.platform||'') && navigator.maxTouchPoints>1);
+}
+let dmePretFichier=null;
+function dmePretFermer(){ const p=$('dmePret'); if(p) p.remove(); dmePretFichier=null; }
+function dmePretPanneau(titre, corps){
+  dmePretFermer();
+  const p=document.createElement('div'); p.id='dmePret';
+  p.setAttribute('role','dialog'); p.setAttribute('aria-modal','true'); p.setAttribute('aria-label',titre);
+  p.innerHTML='<div class="dme-pret-boite"><p class="dme-pret-titre">'+esc(titre)+'</p>'+corps
+    +'<button type="button" class="btn btn-ghost" onclick="dmePretFermer()">Fermer</button></div>';
+  document.body.appendChild(p);
+}
+function dmePretAttendre(){ dmePretPanneau('⏳ Préparation du PDF…','<p>Reste sur cette page : cela peut prendre une minute.</p>'); }
+function dmePretMontrer(blob, nom, u){
+  let f=null, partage=false;
+  try{ f=new File([blob], nom, {type:blob.type||'application/pdf'}); partage=!!(navigator.share && navigator.canShare && navigator.canShare({files:[f]})); }catch(e){}
+  dmePretPanneau('✅ Ton fichier est prêt',
+    '<p class="dme-pret-nom">'+esc(nom)+'</p>'
+    +(partage?'<button type="button" class="btn btn-primary" id="dmePretPartager" onclick="dmePretPartager()">📤 Enregistrer, imprimer ou envoyer</button>'
+      +'<p class="note">Puis « Enregistrer dans Fichiers » ou « Imprimer ».</p>':'')
+    +'<a class="btn '+(partage?'btn-ghost':'btn-primary')+'" id="dmePretTelecharger" href="'+u+'" download="'+esc(nom)+'" target="_blank" rel="noopener">📥 Télécharger</a>');
+  dmePretFichier=f;
+}
+async function dmePretPartager(){
+  if(!dmePretFichier) return;
+  try{ await navigator.share({files:[dmePretFichier]}); }
+  catch(e){ if(!e || e.name!=='AbortError') toast('Le partage n’a pas marché — essaie « Télécharger ».','err'); }
+}
 let dmeOngletPret=null;
 function dmeOuvrirOnglet(){
+  if(dmeAuDoigt()){ dmePretAttendre(); return null; }
   let o=null;
   try{ o=window.open('','_blank'); }catch(e){ o=null; }
   if(o){ try{ o.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>PDF</title></head>'
@@ -10547,37 +10597,32 @@ function dmePrendreOnglet(){
   const o=dmeOngletPret; dmeOngletPret=null;
   return (o && !o.closed) ? o : dmeOuvrirOnglet();
 }
-function dmeFermerOnglet(o){ try{ if(o && !o.closed) o.close(); }catch(e){} }
+function dmeFermerOnglet(o){ dmePretFermer(); try{ if(o && !o.closed) o.close(); }catch(e){} }
 function dmeTelecharger(blob, nom, onglet){
   const u=URL.createObjectURL(blob);
   /* l'adresse vit le temps qu'on lise le PDF dans l'onglet */
   setTimeout(function(){ URL.revokeObjectURL(u); },30*60000);
+  if(dmeAuDoigt()){ dmePretMontrer(blob, nom, u); return; }
   if(onglet && !onglet.closed){
     try{
       /* SUR ORDINATEUR, une page autour du PDF : un PDF ouvert tel quel n'a
          pas de nom, et « Enregistrer » depuis l'onglet l'appelait d'une suite
          de chiffres — le bouton du haut l'enregistre sous son vrai nom, l'autre
-         l'imprime. Au doigt (tablette, téléphone), le PDF s'ouvre directement :
-         le lecteur de l'appareil sait l'enregistrer et l'imprimer, un PDF dans
-         un cadre ne s'y lit pas toujours en entier. */
-      let doigt=false; try{ doigt=!!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }catch(e){}
-      if(doigt){ onglet.location.href=u; }
-      else {
-        const d=onglet.document, n=esc(nom);
-        d.open();
-        d.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+n+'</title><style>'
-          +'html,body{margin:0;height:100%;font-family:sans-serif;background:#525659}'
-          +'.barre{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:1}'
-          +'.barre b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1F3864}'
-          +'.barre a,.barre button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid #2E5BBA;background:#2E5BBA;color:#fff;text-decoration:none;cursor:pointer}'
-          +'.barre button{background:#fff;color:#2E5BBA}'
-          +'iframe{position:fixed;top:52px;left:0;width:100%;height:calc(100% - 52px);border:0}'
-          +'</style></head><body><div class="barre"><b>'+n+'</b>'
-          +'<a id="enregistrer" href="'+u+'" download="'+n+'">📥 Enregistrer le PDF</a>'
-          +'<button id="imprimer" type="button" onclick="try{document.getElementById(\'pdf\').contentWindow.print();}catch(e){window.print();}">🖨 Imprimer</button></div>'
-          +'<iframe id="pdf" src="'+u+'" title="'+n+'"></iframe></body></html>');
-        d.close();
-      }
+         l'imprime. */
+      const d=onglet.document, n=esc(nom);
+      d.open();
+      d.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+n+'</title><style>'
+        +'html,body{margin:0;height:100%;font-family:sans-serif;background:#525659}'
+        +'.barre{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:1}'
+        +'.barre b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1F3864}'
+        +'.barre a,.barre button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid #2E5BBA;background:#2E5BBA;color:#fff;text-decoration:none;cursor:pointer}'
+        +'.barre button{background:#fff;color:#2E5BBA}'
+        +'iframe{position:fixed;top:52px;left:0;width:100%;height:calc(100% - 52px);border:0}'
+        +'</style></head><body><div class="barre"><b>'+n+'</b>'
+        +'<a id="enregistrer" href="'+u+'" download="'+n+'">📥 Enregistrer le PDF</a>'
+        +'<button id="imprimer" type="button" onclick="try{document.getElementById(\'pdf\').contentWindow.print();}catch(e){window.print();}">🖨 Imprimer</button></div>'
+        +'<iframe id="pdf" src="'+u+'" title="'+n+'"></iframe></body></html>');
+      d.close();
       try{ onglet.opener=null; }catch(e){}
       return;
     }catch(e){}
@@ -10666,7 +10711,7 @@ async function dmePdfFabriquer(corps, titre){
        elle se RÉDUIT plutôt pour tenir (jusqu'à 85 %). Même réduction pour
        une question à peine plus haute qu'une page ; au-delà seulement, elle
        se tranche. */
-    const R=0.85, poser=function(cv,y0,k){ doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y0,cv.width*mmPx*k,cv.height*mmPx*k); };
+    const R=0.85, poser=function(cv,y0,k){ doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y0,cv.width*mmPx*k,cv.height*mmPx*k); cv.width=0; };   /* l'image rendue libère sa mémoire : une tablette en a peu */
     let y=M, vide=true, seul=false, premier=true;
     const blocs=Array.prototype.slice.call(hote.children), rendus=new Map();
     const rendre=async function(b){ if(!rendus.has(b)) rendus.set(b, await window.html2canvas(b,{scale:E, backgroundColor:'#ffffff', logging:false, useCORS:true})); return rendus.get(b); };
@@ -10705,9 +10750,11 @@ async function dmePdfFabriquer(corps, titre){
         const t=document.createElement('canvas'); t.width=cv.width; t.height=hh;
         const g=t.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,t.width,hh); g.drawImage(cv,0,-off);
         doc.addImage(t.toDataURL('image/jpeg',0.92),'JPEG',M,y,w,hh*mmPx);
+        t.width=0;
         off+=hh;
         if(off<cv.height){ doc.addPage(); y=M; } else y+=hh*mmPx+1;
       }
+      cv.width=0;
       vide=false; seul=false;
     }
     return doc.output('blob');
@@ -10724,7 +10771,7 @@ async function dmePdf(){
     if(dmePdfInfo!==i){ dmeFermerOnglet(onglet); return; }      /* l'écran a changé entre-temps */
     i.blob=blob;
     dmeTelecharger(blob, dmePdfNom(), onglet);
-    toast(onglet && !onglet.closed ? 'PDF ouvert dans un nouvel onglet' : 'PDF téléchargé','ok');
+    toast(onglet && !onglet.closed ? 'PDF ouvert dans un nouvel onglet' : dmeAuDoigt() ? 'PDF prêt' : 'PDF téléchargé','ok');
   }catch(e){
     dmeFermerOnglet(onglet);
     toast('Le PDF n’a pas pu être préparé ('+((e&&e.message)||'erreur')+') — réessaie avec le bouton « Ouvrir ».','err');
