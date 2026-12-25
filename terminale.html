@@ -3373,6 +3373,7 @@ math-field.dexp-mf.edv-let{min-width:42px}
 #scr-pri .pri-titre{font-weight:700;margin:4px 0 8px}
 #scr-pri .pri-f{font-size:1.25em;margin:6px 0 10px}
 #scr-pri .pri-instr{margin:10px 0 6px}
+#scr-pri .pri-frap{white-space:nowrap;font-size:1.15em}
 #scr-pri .pri-tabwrap{overflow-x:auto}
 #scr-pri .pri-tab{border-collapse:collapse;margin:4px 0}
 #scr-pri .pri-tab th,#scr-pri .pri-tab td{border:1.5px solid #555;padding:8px 16px;text-align:center;vertical-align:middle}
@@ -30999,7 +31000,7 @@ function priFormHTML(q){
   h+='<div class="pri-tabwrap">'+priTableHTML(A)+'</div>';
   h+='<div class="pri-ind" id="priInd" aria-live="polite"></div>';
   if(E.bon || E.sol){
-    h+='<p class="tvi-instr pri-instr"><b>2.</b> Écris une primitive <i>F</i> de <i>f</i>.</p>'
+    h+='<p class="tvi-instr pri-instr"><b>2.</b> Écris une primitive <i>F</i> de la fonction <i>f</i> définie par <span class="pri-frap">'+mlTex('f(x)='+A.fTex, 'f(x) = '+A.fPlain)+'</span>.</p>'
       +'<div class="tg-line pri-rep">donc : <span class="pri-Fx"><i>F</i>(<i>x</i>) =</span> <math-field class="dexp-mf dexp-mf-wide" id="pri-F" aria-label="une primitive F(x) de f(x)"></math-field></div>'
       +'<p class="dexp-hint">Au clavier : <b>e</b> puis <b>^</b> pour l’exposant ; <b>ln</b> s’écrit l, n ; <b>/</b> fraction ; <b>sqrt</b> racine carrée. La constante « + C » est facultative.</p>';
   }
@@ -44454,7 +44455,7 @@ function dvcB(){
    den {fn, cor} pour un quotient. */
 function dvcDerivee(B, o){
   const g='dg'+B.k, F=dvcFr;
-  B.dgs=B.dgs||[]; B.dgs.push({id:g, q:!!o.q, vars:o.vars, U:o.U, V:o.V, DU:o.DU, DV:o.DV});
+  B.dgs=B.dgs||[]; B.dgs.push({id:g, q:!!o.q, vars:o.vars, U:o.U, V:o.V, DU:o.DU, DV:o.DV, tex:o.tex});
   const mf=function(role, fn, cor, lab, w){ return B.f(fn, o.vars, cor, {dg:g, role:role, lab:lab, w:w}); };
   const pw=function(h){ return '<span class="dexp-pwrap">'+dvcPc('(')+h+dvcPc(')')+'</span>'; };
   const op=function(t){ return '<span class="op">'+t+'</span>'; };
@@ -44466,7 +44467,7 @@ function dvcDerivee(B, o){
     +'<div class="dexp-row"><span>'+dvcT('<i>u</i>′('+o.x+') =')+mf('du', o.DU, T.du, 'u prime, la dérivée de '+nu)+'</span><span>'+dvcT('<i>v</i>′('+o.x+') =')+mf('dv', o.DV, T.dv, 'v prime, la dérivée de '+nv)+'</span></div>'
     +'<div class="dexp-formula">'+o.nom+'′('+o.x+') = '+(o.q ? F('<i>u</i>′ × <i>v</i> − <i>u</i> × <i>v</i>′', '<i>v</i><sup>2</sup>') : '<i>u</i>′ × <i>v</i> + <i>u</i> × <i>v</i>′')+'</div>';
   const s1=pw(mf('s1', o.DU, T.du, 'u prime, la dérivée de '+nu))+op('×')+pw(mf('s2', o.V, T.v, nv))+op(o.q?'−':'+')+pw(mf('s3', o.U, T.u, nu))+op('×')+pw(mf('s4', o.DV, T.dv, 'v prime, la dérivée de '+nv));
-  h+='<div class="dexp-steprow"><span class="eq">=</span>'+(o.q ? F(s1, B.f(o.den.fn, o.vars, o.den.cor, {lab:'v au carré', w:true})) : s1)+'</div>';
+  h+='<div class="dexp-steprow"><span class="eq">=</span>'+(o.q ? F(s1, B.f(o.den.fn, o.vars, o.den.cor, {dg:g, role:'den', lab:'v au carré', w:true})) : s1)+'</div>';
   (o.apres||[]).forEach(function(r){ h+='<div class="dexp-steprow"><span class="eq">=</span>'+r+'</div>'; });
   return h+'</div>';
 }
@@ -46085,6 +46086,72 @@ function dvciOuvrir(id){
   el.classList.add('ise-vise'); __dvci.vise=id;
   const b=document.querySelector('#scr-dvc .dvci-b[data-dvci="'+id+'"]'); if(b) b.classList.add('on');
   dvciPlacer();
+}
+/* ---- LE PAS À PAS DU THÈME 10 NE DÉPEND PAS DE L'IA (Turquet, décembre 2026, 10.2 :
+   « je n'ai pas réussi à préparer les étapes », deux fois) ----
+   La page connaît la réponse de chaque case et en écrit déjà l'indice (DVCI) : elle
+   prépare les étapes elle-même, juge compris. Une dérivée posée a ses étapes à cases
+   (la place dans la formule, u, puis u′) ; les autres cases, les étapes de leur
+   indice puis la case. null : une case de mot ou de lettre, laissée au modèle. */
+function papFournir(el){
+  if(!el || !test || !dvcKind(test.kind) || !/^dvc-\d+$/.test(el.id||'')) return null;
+  const A=dvcA(test.kind), c=A.cases.find(function(k){ return k.id===el.id; }); if(!c) return null;
+  const net=function(h){ const d=document.createElement('div'); d.innerHTML=String(h).replace(/<sup>(.*?)<\/sup>/g, function(m, e){ e=e.replace(/<[^>]*>/g,''); return '^'+(/^\w$/.test(e)?e:'('+e+')'); }); return d.textContent.replace(/\s+/g,' ').trim(); };
+  const E=function(texte, ligne, k){ return {texte:texte, ligne:ligne, ids:k?['a']:[], cases:k?{a:k}:{}}; };
+  const choix=function(L, bon, indice){ return {choix:L, bon:bon, indice:indice}; };
+  const G=c.dg && (A.dgs||[]).find(function(g){ return g.id===c.dg; });
+  if(G){
+    const de=function(r){ return A.cases.find(function(k){ return k.dg===G.id && k.role===r; }); };
+    /* un produit : l'élève a peut-être pris les deux facteurs dans l'autre ordre */
+    const J=dvcVerdicts(A, true).lu, est=function(r, fn){ const t=J[de(r).id]; return t!=='' && dvcExprOk(t, {vars:G.vars, fn:fn, maj:''}); };
+    const inv=!G.q && ((est('u',G.V) && !est('u',G.U)) || (est('v',G.U) && !est('v',G.V)));
+    const fn={u:inv?G.V:G.U, v:inv?G.U:G.V, du:inv?G.DV:G.DU, dv:inv?G.DU:G.DV, den:de('den') && de('den').fn};
+    const nom={u:'u', v:'v', du:'u′', dv:'v′'}, lui={u:'u', v:'v', du:'u', dv:'v'};
+    const ouU=G.q?'u est le numérateur de la fraction (au-dessus du trait).':'u est le '+(inv?'deuxième':'premier')+' facteur du produit.';
+    const ouV=G.q?'v est le dénominateur de la fraction (sous le trait).':'v est le '+(inv?'premier':'deuxième')+' facteur du produit.';
+    const expr=function(r, ind){ return {indice:ind, juge:function(v){ return dvcExprOk(v, {vars:G.vars, fn:fn[r], maj:''}); }}; };
+    const regle='(e^x)′ = e^x, (ln x)′ = 1/x, x′ = 1, un nombre seul a pour dérivée 0, et un nombre qui multiplie reste devant.';
+    const tx=[G.tex.u,G.tex.v,G.tex.du,G.tex.dv].join(' ');
+    const plus=(/\\right\)\^\{2\}/.test(tx)?' Pour un carré : (w²)′ = 2 × w′ × w.':'')+(/e\^\{-/.test(tx)?' Pour une exponentielle composée : (e^w)′ = w′ × e^w.':'');
+    const roles=['u','v','du','dv'], etapes=[];
+    const lire=function(b){ return E(b==='u'?ouU:ouV, b+'(x) = [[a]]', expr(b, 'Relis l’expression de la fonction : '+(b==='u'?ouU:ouV))); };
+    const deriver=function(b){ return E('On dérive '+b+' : '+regle+plus, b+'′(x) = [[a]]', expr('d'+b, 'Dérive '+b+' morceau par morceau, puis relis la règle écrite à cette étape.')); };
+    if(c.role==='den'){
+      etapes.push(E('On regarde la formule : (u′ × v − u × v′) / v².', 'Le dénominateur de la formule est [[a]]', choix(['v','v²','u²','v′'],1,'Regarde ce qui est écrit sous le trait de la formule.')));
+      etapes.push(lire('v'));
+      etapes.push(E('On met v(x) entre parenthèses, puis l’exposant 2, sans développer.', 'v² = [[a]]', expr('den','Tout v(x) est au carré : écris les parenthèses avant l’exposant.')));
+    } else {
+      let r=c.role; const k=['s1','s2','s3','s4'].indexOf(r);
+      if(k>=0){
+        r=['du','v','u','dv'][k];
+        etapes.push(E('On regarde la formule : u′ × v '+(G.q?'−':'+')+' u × v′.', 'La '+['première','deuxième','troisième','quatrième'][k]+' parenthèse est la place de [[a]]',
+          choix(roles.map(function(x){ return nom[x]; }), roles.indexOf(r), 'Lis la formule de gauche à droite : les lettres sont dans le même ordre que les parenthèses.')));
+      } else if(G.q && (r==='u' || r==='v'))
+        etapes.push(E('f est écrite comme un quotient u/v.', r+' est [[a]]', choix(['le numérateur','le dénominateur'], r==='u'?0:1, 'Dans u/v, u est au-dessus du trait et v en dessous.')));
+      etapes.push(lire(lui[r]));
+      if(r==='du' || r==='dv') etapes.push(deriver(lui[r]));
+    }
+    return {plan:{etapes:etapes}};
+  }
+  const h=dvciPar(A, dvcParams(test.kind))[c.id]; if(!h) return null;
+  let der=null;
+  if(c.t==='s'){
+    const bons=[].concat(c.good);
+    der=choix(c.opts.map(function(o){ return net(o[1]); }), c.opts.findIndex(function(o){ return bons.indexOf(o[0])>=0; }), net(h[0]));
+    der.juge=function(v){ const o=c.opts[+v]; return !!o && bons.indexOf(o[0])>=0; };
+  }
+  else if(c.t==='f') der={indice:net(h[0]), juge:function(v){ return dvcExprOk(v, c); }};
+  else if(c.t==='n'){
+    /* deux cases sans ordre (deux racines, deux facteurs) : la valeur de l'une ou de l'autre ; « − » seul vaut −1 devant x */
+    const g=c.set||c.pr, jumelles=g ? A.cases.filter(function(k){ return k.t==='n' && (k.set||k.pr)===g; }) : [c];
+    der={indice:net(h[0]), juge:function(v){ return jumelles.some(function(k){ return dvcNumOk(v, k); }) || (c.vide1 && c.v===-1 && /^\s*[-−]\s*$/.test(v)); }};
+  }
+  else if(c.t==='r') der={indice:net(h[0]), juge:function(v){ return c.goods.indexOf(String(v).replace(/\\[,;:! ]|[\s{}]/g,'').replace(/[−–]/g,'-').toLowerCase())>=0; }};
+  if(!der || (der.choix && der.bon<0)) return null;
+  const etapes=h[1].map(function(t){ return E(net(t), '', null); });
+  if(!etapes.length) etapes.push(E(net(h[0]), '', null));
+  const d=etapes[etapes.length-1]; etapes[etapes.length-1]=E(d.texte, 'Ta réponse : [[a]]', der);
+  return {plan:{etapes:etapes}};
 }
 /* ================= 6.3.1 VARIABLE ALÉATOIRE — LOI, ESPÉRANCE, VARIANCE, ÉCART TYPE (kind 'vae') =================
    Demande de Turquet (novembre 2026) : « dans le thème probabilité créer un
@@ -63558,6 +63625,7 @@ function papOuvrir(){
   f.hidden=false;
   papPlacer(f, el);
   if(m && m.termes && m.termes.length===2){ papReduire(corps, m.termes); return; }
+  if(m && m.plan){ papConstruire(corps, m.plan); return; }
   /* sans méthode propre à la case : le plan en cases, préparé par le modèle */
   papDemander(corps, 0);
 }
@@ -63701,7 +63769,7 @@ function papNormaliser(s){
   t=t.replace(/\\times|\\cdot|\\ast/g,'*').replace(/\\div/g,'/').replace(/\\pi/g,'pi')
      .replace(/\\exp/g,'exp').replace(/\\ln/g,'ln').replace(/\\sqrt/g,'sqrt').replace(/\\mathrm|\\operatorname/g,'');
   t=t.replace(/[×·⋅∗]/g,'*').replace(/[÷]/g,'/').replace(/[−–—]/g,'-').replace(/π/g,'pi')
-     .replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
+     .replace(/ˣ/g,'^x').replace(/ⁿ/g,'^n').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
   return t;
 }
 /* le calculateur : nombres, + − × ÷, puissances, parenthèses, sqrt, ln, exp,
@@ -63710,7 +63778,8 @@ function papNormaliser(s){
    inconnues, ou null si l'écriture ne se lit pas. */
 const PAP_FONCTIONS={ sqrt:Math.sqrt, ln:Math.log, exp:Math.exp, abs:Math.abs };
 function papCompiler(src){
-  const t=papNormaliser(src);
+  /* « u(x) = 3e^x » : le calcul est le dernier membre */
+  const t=papNormaliser(String(src==null?'':src).split('=').pop());
   if(!t || /\\/.test(t)) return null;
   const toks=[], re=/(\d+(?:\.\d+)?|\.\d+)|([a-zA-Z]+)|([-+*/^()])/y;
   let i=0;
@@ -63820,19 +63889,25 @@ function papEgal(c, saisie){
   return n>=3;
 }
 /* ----- le plan du modèle, lu et vérifié avant d'être montré ----- */
+let papRefus='';   /* pourquoi le dernier plan a été refusé : redit au modèle, et montré si la seconde demande échoue */
 function papPlan(txt){
+  papRefus='';
+  const non=function(r){ papRefus=r; return null; };
   let o=null;
   try{
     const s=String(txt||'').replace(/```json/gi,'').replace(/```/g,'');
     const a=s.indexOf('{'), b=s.lastIndexOf('}');
-    if(a<0 || b<=a) return null;
-    o=JSON.parse(s.slice(a, b+1));
-  }catch(e){ return null; }
-  if(!o || !Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length>PAP_ETAPES_MAX) return null;
+    if(a<0 || b<=a) return non(s.trim() ? 'la réponse n’est pas un objet JSON' : 'la réponse est vide');
+    /* un saut de ligne dans un texte, une barre oblique inverse seule, une virgule de trop : réparés */
+    const j=s.slice(a, b+1).replace(/[\u0000-\u001f]+/g,' ');
+    try{ o=JSON.parse(j); }
+    catch(e1){ o=JSON.parse(j.replace(/\\(?!["\\\/])/g,'\\\\').replace(/,\s*([}\]])/g,'$1')); }
+  }catch(e){ return non('le JSON est mal formé'); }
+  if(!o || !Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length>PAP_ETAPES_MAX) return non('il faut de 1 à '+PAP_ETAPES_MAX+' étapes');
   const etapes=[];
   for(let k=0;k<o.etapes.length;k++){
     const e=o.etapes[k];
-    if(!e || typeof e!=='object') return null;
+    if(!e || typeof e!=='object') return non('l’étape '+(k+1)+' est illisible');
     const ligne=String(e.ligne==null?'':e.ligne), cases=(e.cases && typeof e.cases==='object') ? e.cases : {};
     const ids=[];
     ligne.replace(/\[\[([A-Za-z0-9]{1,8})\]\]/g, function(m, id){ ids.push(id); return m; });
@@ -63840,25 +63915,24 @@ function papPlan(txt){
        mène à la suivante — elle ne fait plus jeter le plan entier (10.2 de la
        Terminale, décembre 2026) */
     if(!ids.length && !(ligne+String(e.texte==null?'':e.texte)).trim()) continue;
-    if(ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return null;
+    if(ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return non('étape '+(k+1)+' : trop de cases, ou deux fois la même');
     const cs={};
     for(let j=0;j<ids.length;j++){
       const c=cases[ids[j]];
-      if(!c || typeof c!=='object') return null;
+      if(!c || typeof c!=='object') return non('étape '+(k+1)+' : la case '+ids[j]+' n’est pas décrite dans « cases »');
       const indice=String(c.indice==null?'':c.indice).trim().slice(0, 300);
       if(Array.isArray(c.choix)){
         const ch=c.choix.map(function(x){ return String(x==null?'':x).trim(); });
         const bon=Number(c.bon);
-        if(ch.length<2 || ch.length>6 || ch.some(function(x){ return !x; }) || !Number.isInteger(bon) || bon<0 || bon>=ch.length) return null;
+        if(ch.length<2 || ch.length>6 || ch.some(function(x){ return !x; }) || !Number.isInteger(bon) || bon<0 || bon>=ch.length) return non('étape '+(k+1)+' : le choix de la case '+ids[j]+' est incomplet');
         cs[ids[j]]={ choix:ch, bon:bon, indice:indice };
       } else {
         const f=papCompiler(c.calcul);
-        if(!papCalculable(f)) return null;
+        if(!papCalculable(f)) return non('étape '+(k+1)+' : le calcul « '+String(c.calcul==null?'':c.calcul).slice(0,60)+' » ne se calcule pas');
         let dec=null;
         if(c.decimales!=null && c.decimales!==''){
           dec=Number(c.decimales);
-          if(!Number.isInteger(dec) || dec<0 || dec>6) return null;
-          if(f.inconnues.length) return null;
+          if(!Number.isInteger(dec) || dec<0 || dec>6 || f.inconnues.length) dec=null;
         }
         cs[ids[j]]={ calcul:String(c.calcul), f:f, decimales:dec, indice:indice };
       }
@@ -63868,7 +63942,7 @@ function papPlan(txt){
   /* le plan finit sur une CASE — le résultat, trouvé par l'élève : un rappel posé
      après elle l'écrirait à sa place ; un plan sans aucune case ne se montre pas */
   while(etapes.length && !etapes[etapes.length-1].ids.length) etapes.pop();
-  if(!etapes.length) return null;
+  if(!etapes.length) return non('aucune étape n’a de case');
   return { etapes:etapes };
 }
 /* ----- la demande au modèle ----- */
@@ -63916,7 +63990,7 @@ function papDemander(corps, essai){
   conseilBusy=true;
   let r=null;
   try{
-    r=sb.functions.invoke('corriger-definition', { body:{ eleve_id:(currentEleve && currentEleve.id), action:'conseil', contexte:papMission() } });
+    r=sb.functions.invoke('corriger-definition', { body:{ eleve_id:(currentEleve && currentEleve.id), action:'conseil', contexte:papMission()+(essai && papRefus ? " ATTENTION : ta réponse précédente a été refusée par la page ("+papRefus+"). Réponds de nouveau en corrigeant ce point." : "") } });
   }catch(e){ r=Promise.reject(e); }
   Promise.resolve(r).then(function(rep){
     conseilBusy=false;
@@ -63929,6 +64003,8 @@ function papDemander(corps, essai){
     /* un plan illisible n'est jamais montré : une seconde demande, puis le dire */
     if(!essai){ papDemander(corps, 1); return; }
     papEchec(corps, 'Je n’ai pas réussi à préparer les étapes de cette case.');
+    if(papRefus){ const d=document.createElement('p'); d.className='pap-l'; d.dataset.papRefus='1'; d.style.cssText='font-size:.8rem;opacity:.75';
+      d.textContent='Détail pour le professeur : '+papRefus+'.'; corps.appendChild(d); }
   }).catch(function(){
     conseilBusy=false;
     if(papCase===cas && corps.isConnected) papEchec(corps, 'Le pas à pas est indisponible pour le moment.');
@@ -64004,7 +64080,7 @@ function papConstruire(corps, plan){
     if(el.disabled || el.hasAttribute('read-only')) return;
     const v=papLire(el);
     if(v.trim()===''){ el.classList.remove('ok','bad'); return; }
-    const bon=o.c.choix ? (v===String(o.c.bon)) : papEgal(o.c, v);
+    const bon=o.c.juge ? !!o.c.juge(v) : o.c.choix ? (v===String(o.c.bon)) : papEgal(o.c, v);
     el._papJuge=v;
     if(!bon){
       el.classList.remove('ok'); el.classList.add('bad');

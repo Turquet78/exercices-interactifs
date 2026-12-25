@@ -112971,6 +112971,7 @@ function papOuvrir(){
   f.hidden=false;
   papPlacer(f, el);
   if(m && m.termes && m.termes.length===2){ papReduire(corps, m.termes); return; }
+  if(m && m.plan){ papConstruire(corps, m.plan); return; }
   /* sans méthode propre à la case : le plan en cases, préparé par le modèle */
   papDemander(corps, 0);
 }
@@ -113114,7 +113115,7 @@ function papNormaliser(s){
   t=t.replace(/\\times|\\cdot|\\ast/g,'*').replace(/\\div/g,'/').replace(/\\pi/g,'pi')
      .replace(/\\exp/g,'exp').replace(/\\ln/g,'ln').replace(/\\sqrt/g,'sqrt').replace(/\\mathrm|\\operatorname/g,'');
   t=t.replace(/[×·⋅∗]/g,'*').replace(/[÷]/g,'/').replace(/[−–—]/g,'-').replace(/π/g,'pi')
-     .replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
+     .replace(/ˣ/g,'^x').replace(/ⁿ/g,'^n').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,'');
   return t;
 }
 /* le calculateur : nombres, + − × ÷, puissances, parenthèses, sqrt, ln, exp,
@@ -113123,7 +113124,8 @@ function papNormaliser(s){
    inconnues, ou null si l'écriture ne se lit pas. */
 const PAP_FONCTIONS={ sqrt:Math.sqrt, ln:Math.log, exp:Math.exp, abs:Math.abs };
 function papCompiler(src){
-  const t=papNormaliser(src);
+  /* « u(x) = 3e^x » : le calcul est le dernier membre */
+  const t=papNormaliser(String(src==null?'':src).split('=').pop());
   if(!t || /\\/.test(t)) return null;
   const toks=[], re=/(\d+(?:\.\d+)?|\.\d+)|([a-zA-Z]+)|([-+*/^()])/y;
   let i=0;
@@ -113233,19 +113235,25 @@ function papEgal(c, saisie){
   return n>=3;
 }
 /* ----- le plan du modèle, lu et vérifié avant d'être montré ----- */
+let papRefus='';   /* pourquoi le dernier plan a été refusé : redit au modèle, et montré si la seconde demande échoue */
 function papPlan(txt){
+  papRefus='';
+  const non=function(r){ papRefus=r; return null; };
   let o=null;
   try{
     const s=String(txt||'').replace(/```json/gi,'').replace(/```/g,'');
     const a=s.indexOf('{'), b=s.lastIndexOf('}');
-    if(a<0 || b<=a) return null;
-    o=JSON.parse(s.slice(a, b+1));
-  }catch(e){ return null; }
-  if(!o || !Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length>PAP_ETAPES_MAX) return null;
+    if(a<0 || b<=a) return non(s.trim() ? 'la réponse n’est pas un objet JSON' : 'la réponse est vide');
+    /* un saut de ligne dans un texte, une barre oblique inverse seule, une virgule de trop : réparés */
+    const j=s.slice(a, b+1).replace(/[\u0000-\u001f]+/g,' ');
+    try{ o=JSON.parse(j); }
+    catch(e1){ o=JSON.parse(j.replace(/\\(?!["\\\/])/g,'\\\\').replace(/,\s*([}\]])/g,'$1')); }
+  }catch(e){ return non('le JSON est mal formé'); }
+  if(!o || !Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length>PAP_ETAPES_MAX) return non('il faut de 1 à '+PAP_ETAPES_MAX+' étapes');
   const etapes=[];
   for(let k=0;k<o.etapes.length;k++){
     const e=o.etapes[k];
-    if(!e || typeof e!=='object') return null;
+    if(!e || typeof e!=='object') return non('l’étape '+(k+1)+' est illisible');
     const ligne=String(e.ligne==null?'':e.ligne), cases=(e.cases && typeof e.cases==='object') ? e.cases : {};
     const ids=[];
     ligne.replace(/\[\[([A-Za-z0-9]{1,8})\]\]/g, function(m, id){ ids.push(id); return m; });
@@ -113253,25 +113261,24 @@ function papPlan(txt){
        mène à la suivante — elle ne fait plus jeter le plan entier (10.2 de la
        Terminale, décembre 2026) */
     if(!ids.length && !(ligne+String(e.texte==null?'':e.texte)).trim()) continue;
-    if(ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return null;
+    if(ids.length>PAP_CASES_MAX || ids.some(function(v, j){ return ids.indexOf(v)!==j; })) return non('étape '+(k+1)+' : trop de cases, ou deux fois la même');
     const cs={};
     for(let j=0;j<ids.length;j++){
       const c=cases[ids[j]];
-      if(!c || typeof c!=='object') return null;
+      if(!c || typeof c!=='object') return non('étape '+(k+1)+' : la case '+ids[j]+' n’est pas décrite dans « cases »');
       const indice=String(c.indice==null?'':c.indice).trim().slice(0, 300);
       if(Array.isArray(c.choix)){
         const ch=c.choix.map(function(x){ return String(x==null?'':x).trim(); });
         const bon=Number(c.bon);
-        if(ch.length<2 || ch.length>6 || ch.some(function(x){ return !x; }) || !Number.isInteger(bon) || bon<0 || bon>=ch.length) return null;
+        if(ch.length<2 || ch.length>6 || ch.some(function(x){ return !x; }) || !Number.isInteger(bon) || bon<0 || bon>=ch.length) return non('étape '+(k+1)+' : le choix de la case '+ids[j]+' est incomplet');
         cs[ids[j]]={ choix:ch, bon:bon, indice:indice };
       } else {
         const f=papCompiler(c.calcul);
-        if(!papCalculable(f)) return null;
+        if(!papCalculable(f)) return non('étape '+(k+1)+' : le calcul « '+String(c.calcul==null?'':c.calcul).slice(0,60)+' » ne se calcule pas');
         let dec=null;
         if(c.decimales!=null && c.decimales!==''){
           dec=Number(c.decimales);
-          if(!Number.isInteger(dec) || dec<0 || dec>6) return null;
-          if(f.inconnues.length) return null;
+          if(!Number.isInteger(dec) || dec<0 || dec>6 || f.inconnues.length) dec=null;
         }
         cs[ids[j]]={ calcul:String(c.calcul), f:f, decimales:dec, indice:indice };
       }
@@ -113281,7 +113288,7 @@ function papPlan(txt){
   /* le plan finit sur une CASE — le résultat, trouvé par l'élève : un rappel posé
      après elle l'écrirait à sa place ; un plan sans aucune case ne se montre pas */
   while(etapes.length && !etapes[etapes.length-1].ids.length) etapes.pop();
-  if(!etapes.length) return null;
+  if(!etapes.length) return non('aucune étape n’a de case');
   return { etapes:etapes };
 }
 /* ----- la demande au modèle ----- */
@@ -113329,7 +113336,7 @@ function papDemander(corps, essai){
   conseilBusy=true;
   let r=null;
   try{
-    r=sb.functions.invoke('corriger-definition', { body:{ eleve_id:(currentEleve && currentEleve.id), action:'conseil', contexte:papMission() } });
+    r=sb.functions.invoke('corriger-definition', { body:{ eleve_id:(currentEleve && currentEleve.id), action:'conseil', contexte:papMission()+(essai && papRefus ? " ATTENTION : ta réponse précédente a été refusée par la page ("+papRefus+"). Réponds de nouveau en corrigeant ce point." : "") } });
   }catch(e){ r=Promise.reject(e); }
   Promise.resolve(r).then(function(rep){
     conseilBusy=false;
@@ -113342,6 +113349,8 @@ function papDemander(corps, essai){
     /* un plan illisible n'est jamais montré : une seconde demande, puis le dire */
     if(!essai){ papDemander(corps, 1); return; }
     papEchec(corps, 'Je n’ai pas réussi à préparer les étapes de cette case.');
+    if(papRefus){ const d=document.createElement('p'); d.className='pap-l'; d.dataset.papRefus='1'; d.style.cssText='font-size:.8rem;opacity:.75';
+      d.textContent='Détail pour le professeur : '+papRefus+'.'; corps.appendChild(d); }
   }).catch(function(){
     conseilBusy=false;
     if(papCase===cas && corps.isConnected) papEchec(corps, 'Le pas à pas est indisponible pour le moment.');
@@ -113417,7 +113426,7 @@ function papConstruire(corps, plan){
     if(el.disabled || el.hasAttribute('read-only')) return;
     const v=papLire(el);
     if(v.trim()===''){ el.classList.remove('ok','bad'); return; }
-    const bon=o.c.choix ? (v===String(o.c.bon)) : papEgal(o.c, v);
+    const bon=o.c.juge ? !!o.c.juge(v) : o.c.choix ? (v===String(o.c.bon)) : papEgal(o.c, v);
     el._papJuge=v;
     if(!bon){
       el.classList.remove('ok'); el.classList.add('bad');
