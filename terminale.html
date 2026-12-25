@@ -8302,7 +8302,7 @@ function dmeLigneDe(v, section){
    chose : une question (un verbe à l'impératif ou à l'infinitif, après une
    éventuelle lettre « a) », « 2. », « Partie B — »), une donnée (« Soit… »,
    « On donne… »), ou une proposition à cocher. */
-const DME_QUESTION=/^\s*(?:(?:[a-z]\)|[a-j1-9]\.|\(\d+\)|Partie\s+[A-Z]\b|Exercice\s*\d+|Exemple\s*\d+)\s*\S|Partie\s+[A-Z]\b|●?\s*(?:☐|D[ée]montr|Montr(?!ons)|Calcul|D[ée]termin|[ÉE]tudi|Justifi|Donn|D[ée]dui|En d[ée]dui|Conjectur|Exprim|R[ée]sou|Trac|R[ée]dig|Interpr[ée]t|Que |Quel|Associ|Dire|Repr[ée]sent|Cliqu|[ÉE]cri|Lis|Lire|Compl[ée]t|Choisi|Indiqu|V[ée]rifi|Pr[ée]cis|Dress|Trouv|Expliqu|Coch|Plac|Avec la calculatrice|[ÀA] l.aide|Pour chaque|Voici|Soit|On (?:donne|consid|sait|admet|note|prend|choisit|s.int[ée]resse|veut)|Les contre-exemples|Le programme|La suite \(.{1,6}\) semble|[ÉE]tude|Sachant|Parmi))/i;
+const DME_QUESTION=/^\s*(?:(?:[a-z]\)|[1-9]\d?\)|[a-j1-9]\.|\(\d+\)|Partie\s+[A-Z]\b|Exercice\s*\d+|Exemple\s*\d+)\s*\S|Partie\s+[A-Z]\b|●?\s*(?:☐|D[ée]montr|Montr(?!ons)|Calcul|D[ée]termin|[ÉE]tudi|Justifi|Donn|D[ée]dui|En d[ée]dui|Conjectur|Exprim|R[ée]sou|Trac|R[ée]dig|Interpr[ée]t|Que |Quel|Associ|Dire|Repr[ée]sent|Cliqu|[ÉE]cri|Lis|Lire|Compl[ée]t|Choisi|Indiqu|V[ée]rifi|Pr[ée]cis|Dress|Trouv|Expliqu|Coch|Plac|Avec la calculatrice|[ÀA] l.aide|Pour chaque|Voici|Soit|On (?:donne|consid|sait|admet|note|prend|choisit|s.int[ée]resse|veut)|Les contre-exemples|Le programme|La suite \(.{1,6}\) semble|[ÉE]tude|Sachant|Parmi))/i;
 /* Une ligne qui ne porte presque aucune lettre (« = × + × », « ⟺ y = »,
    « ; ; », « ou ») est un reste de chaîne, quelle que soit sa forme. */
 /* Ce que seul le PAPIER dit : la consigne qui remplace, sur la feuille, une
@@ -8317,9 +8317,10 @@ function dmeResteDe(section){
     /* LES DONNÉES D'UN ÉNONCÉ DE PROBABILITÉS (« On note : », « M l'événement… »,
        « Dans cette partie… On note X… », la liste des données) ne posent pas
        de question, et ne sont pas un guidage : sans elles, le papier du DM n°15
-       demandait « Justifier que X suit une loi binomiale » sans dire ce qu'est X */
-    if(e.closest('.enonce,[class*="prompt"],table,pre,code,svg,[class*="ML__"],.dme-garde,.papier-seul,[data-dme-ligne],.lbi-cons,.lbu-donnees,.lbt-evts')) return;
-    if(dmeFigure(e)||e.querySelector('table,pre,code,.enonce,[class*="prompt"]')) return;
+       demandait « Justifier que X suit une loi binomiale » sans dire ce qu'est X.
+       Au devoir de vacances (le 10.5, DM n°16), « 60 % de la population est vaccinée… » partait de même */
+    if(e.closest('.enonce,[class*="prompt"],table,pre,code,svg,[class*="ML__"],.dme-garde,.papier-seul,[data-dme-ligne],.lbi-cons,.lbu-donnees,.lbt-evts,.dvc-q>.apf-cons')) return;
+    if(dmeFigure(e)||e.querySelector('table,pre,code,.enonce,[class*="prompt"],.dvc-q>.apf-cons')) return;
     const d=getComputedStyle(e).display;
     /* un conteneur qui mêle texte FIXE et cases : on ne peut le juger
        qu'APRÈS le départ de ses lignes — il est jugé sur le clone */

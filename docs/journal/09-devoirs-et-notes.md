@@ -3282,3 +3282,15 @@ loin de la limite de 16,7 d'un iPad ; les images rendues libèrent tout de même
 leur mémoire au fur et à mesure (`cv.width=0`). Contrôle : banc navigateur,
 6 sexies ter (aucun onglet, un vrai PDF nommé remis au partage, le
 téléchargement). Aucun banc ne voit la vraie feuille de partage d'un iPad.
+
+**Et le PDF du DM n°16 perdait ses questions** (mêmes versions, vu en ouvrant le
+PDF fabriqué pour le correctif précédent). `DME_QUESTION` reconnaissait « a) »,
+« 2. », « (1) », pas « 1) » : dans les 10.1 à 10.7, chaque question « 1) … »,
+« 2) a. … » passait pour du guidage et partait du papier ; et au 10.5, la donnée
+sans numéro (« 60 % de la population est vaccinée… ») partait aussi. La règle
+admet « 1) » (Terminale et Première), et une ligne `.dvc-q>.apf-cons` n'est
+jamais du guidage. Comparés à tirage identique, avant et après : neuf énoncés
+papier changent en Terminale (les sept du thème 10, et les deux « Synthèse
+proba », qui perdaient eux aussi des questions), aucun en Première. L'énoncé se
+refait depuis les questions rangées : un devoir déjà envoyé le retrouve complet.
+Contrôle : `dmPdf.guide`, sur `vacances-suite` et `vacances-vaccin`.
