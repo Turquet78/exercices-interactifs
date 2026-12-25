@@ -3280,12 +3280,44 @@ dans `ecransHorsExercice`), l'image en tête, l'encadré recopié de
 deux images de l'accueil sont chargées, la carte ouvre `scr-aideia` avec son
 image et ses quatre boutons.
 
+**Puis, sur l'iPad de Turquet, le PDF ne venait pas : au doigt, plus d'autre
+onglet** (Terminale v723, Première v569, décembre 2026). « Je n'arrive pas à
+télécharger le PDF, sans doute parce que je suis sur une tablette » — tout le
+devoir comme un seul exercice. Sa copie d'écran montre la vue intégrée de
+l'iPad (croix en haut à gauche). Deux causes probables, déduites et non
+reproduites (aucun iPad ici) : l'onglet « Préparation du PDF… » passe devant la
+page, que la tablette endort, et la préparation s'arrête ; et la vue intégrée
+n'affiche pas une adresse `blob:` dans un autre onglet. Au doigt
+(`dmeAuDoigt()` : `pointer: coarse`, ou un iPad qui se présente comme un Mac),
+`dmeOuvrirOnglet` n'ouvre donc rien : un panneau dans la page (`#dmePret`)
+annonce la préparation, puis propose « 📤 Enregistrer, imprimer ou envoyer » (la
+feuille de partage, `navigator.share`, qui veut un geste : d'où le bouton) et
+« 📥 Télécharger ». Énoncé, correction, copie relue, et le Word de la Terminale,
+passent tous par là ; l'ordinateur garde son onglet et son bandeau. Piste
+écartée par la mesure : la question la plus haute fait 5,3 millions de pixels,
+loin de la limite de 16,7 d'un iPad ; les images rendues libèrent tout de même
+leur mémoire au fur et à mesure (`cv.width=0`). Contrôle : banc navigateur,
+6 sexies ter (aucun onglet, un vrai PDF nommé remis au partage, le
+téléchargement). Aucun banc ne voit la vraie feuille de partage d'un iPad.
+
+**Et le PDF du DM n°16 perdait ses questions** (mêmes versions, vu en ouvrant le
+PDF fabriqué pour le correctif précédent). `DME_QUESTION` reconnaissait « a) »,
+« 2. », « (1) », pas « 1) » : dans les 10.1 à 10.7, chaque question « 1) … »,
+« 2) a. … » passait pour du guidage et partait du papier ; et au 10.5, la donnée
+sans numéro (« 60 % de la population est vaccinée… ») partait aussi. La règle
+admet « 1) » (Terminale et Première), et une ligne `.dvc-q>.apf-cons` n'est
+jamais du guidage. Comparés à tirage identique, avant et après : neuf énoncés
+papier changent en Terminale (les sept du thème 10, et les deux « Synthèse
+proba », qui perdaient eux aussi des questions), aucun en Première. L'énoncé se
+refait depuis les questions rangées : un devoir déjà envoyé le retrouve complet.
+Contrôle : `dmPdf.guide`, sur `vacances-suite` et `vacances-vaccin`.
+
 **Puis, sur l'iPad de Turquet, la consigne pour l'IA restait introuvable : au
 doigt, deux gestes** (Terminale v725, décembre 2026). « Je n'arrive pas à trouver
 les fichiers consigne », avec ChatGPT. Le bouton téléchargeait et ouvrait l'IA
 dans le même clic : l'application ChatGPT passait devant le site avant que
 l'iPad ait enregistré le fichier (cause déduite de ses copies d'écran, aucun
-iPad ici). Au doigt (`iaAuDoigt()`), le bouton d'une IA ouvre donc trois étapes
+iPad ici). Au doigt (`dmeAuDoigt()`), le bouton d'une IA ouvre donc trois étapes
 dans l'encadré (`.ia-doigt`) : « 📤 Enregistrer la consigne » (feuille de
 partage, « Enregistrer dans Fichiers » ; un lien de téléchargement si l'appareil
 ne partage pas de fichier), « Ouvrir ChatGPT », puis où retrouver le fichier
