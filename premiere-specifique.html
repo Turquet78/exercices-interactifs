@@ -106,9 +106,10 @@ math-field.bba-auto{background:#EEF2F8}
   @media (pointer:coarse) and (min-width:600px){ html{font-size:90%} }
   body{
     font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-    color:var(--ink); background-color:var(--paper);
-    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-    background-size:28px 28px; background-position:-1px -1px;
+    color:var(--ink); background-color:#F8F9FD;
+    /* le quadrillage du cahier, estompé sous deux lueurs (Turquet, décembre 2026, fond « A ») */
+    background-image:radial-gradient(1100px 600px at 85% -10%,rgba(43,80,200,.13),transparent 70%),radial-gradient(900px 600px at -5% 100%,rgba(21,122,82,.10),transparent 70%),linear-gradient(rgba(43,80,200,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(43,80,200,.045) 1px,transparent 1px);
+    background-size:auto,auto,28px 28px,28px 28px;
     -webkit-font-smoothing:antialiased; min-height:100dvh; line-height:1.5;
   }
   /* L'inconnue et les noms de fonctions s'écrivent en ÉCRITURE MATHÉMATIQUE
@@ -949,8 +950,7 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
   /* les images des cartes de l'accueil : entières, jamais recadrées */
   .choice.avec-img .choice-img{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 10px}
   /* une couleur par carte (Turquet, décembre 2026 : « Carte colorée », choisie
-     parmi cinq essais). La marge intérieure reste SOUS 10 px : c'est ce qui dit
-     à #cadres-marqueur de ne pas tracer de cadre au marqueur autour. */
+     parmi cinq essais). */
   /* puis en PASTEL (Turquet, décembre 2026, proposition « B ») : --k l'encre,
      --kf le fond, --kb le cadre. L'encre reste foncée, elle seule se lit. */
   #scr-space{--marqueur:#A9BAE0}
@@ -3508,26 +3508,22 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
      du site. Le cadre de chaque écran et les cartes des menus sont tracés au
      MARQUEUR bleu ; les titres s'écrivent au feutre (Kalam) ; les énoncés,
      les nombres et les cases gardent leur écriture — le calcul reste en clair.
-     Le trait est une IMAGE DE FOND posée par le script #cadres-marqueur, qui
-     ajoute la classe .marque : la carte ne change ni de taille ni de
-     positionnement (aucun position:relative, le piège du décor d'Halloween),
-     et une carte que le script n'a pas encore vue garde son ancien cadre.
-     Pendant le décor d'Halloween, rien n'est tracé : le décor garde ses
-     cadres. */
-  :root{--marqueur:#2B50C8}
-  .screen > .card{--marqueur-fond:rgba(255,255,255,.72)}
-  .marque{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;
-          background-color:transparent!important;background-repeat:no-repeat!important}
+     PUIS LES CADRES SONT ARRONDIS ET UNIFORMES (Turquet, décembre 2026,
+     exemple « 1 ») : le grand cadre et les cartes des menus ont le même bord
+     fin et le même arrondi ; le trait au marqueur a disparu, son script avec. */
+  :root{--marqueur:#2B50C8; --cadre:#C9D4F3; --rayon:18px}
+  .screen > .card{border:1.5px solid var(--cadre);border-radius:var(--rayon);box-shadow:none}
+  .choices > .choice{border-width:1.5px;border-radius:var(--rayon)}
   .mast h1,h2.title,.hello,.choice .ttl{font-family:"Kalam","Fredoka",cursive;font-weight:700}
   body:not(.halloween) .hello{color:var(--marqueur)}
   body:not(.halloween) .mast .logo{display:none}
-  :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt){border-radius:4px}
+  :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt){border-radius:14px}
   :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt)::before{font-family:"Kalam","Fredoka",cursive;font-weight:700;border-radius:3px}
   /* LA PAGE DE CONNEXION : LA CARTE DE LA CLASSE, EN DEUX TEMPS (Turquet,
      décembre 2026, exemple « C » choisi parmi trois) — la carte colorée du
      portail continue ici : sa couleur, son image. L'élève choisit son prénom ;
      la liste laisse alors la place à « Bonjour … ! » et au code, en six cases.
-     #cadres-marqueur ne trace rien autour. Les cases du code sont UN seul
+     Les cases du code sont UN seul
      champ : --pas est la largeur d'une case, intervalle compris. */
   #scr-login{--k:#3A5189;--kf:#EFF2F9;--kb:#A9BAE0;--kp:#D3DDF3}
   #scr-login > .card{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 26px;align-items:start;
@@ -9206,19 +9202,9 @@ function dmeViderCadres(c, garde){
   c.querySelectorAll('[data-dme-cel]').forEach(function(e){ e.removeAttribute('data-dme-cel'); });
 }
 /* CE QUE TOUTE PHOTO D'UN ÉCRAN RETIRE — l'énoncé papier comme la
-   correction : le cadre au marqueur mesuré pour l'écran, et les id (renommés
-   dans un dessin). Un seul endroit : deux photos qui le recopieraient
+   correction : les id (renommés dans un dessin). Un seul endroit : deux photos qui le recopieraient
    finiraient par diverger. */
 function dmeNettoyerClone(c){
-  /* LE CADRE AU MARQUEUR est une image de fond posée EN LIGNE sur la carte
-     de l'écran (#cadres-marqueur), à la mesure de l'écran : le clone la
-     gardait, et le papier montrait des traits bleus en travers de l'énoncé,
-     tracés pour une autre taille (signalé par Turquet, novembre 2026). Le
-     papier n'a pas de cadre de carte : la marque part avec son dessin. */
-  c.querySelectorAll('.marque').forEach(function(e){
-    e.classList.remove('marque'); e.removeAttribute('data-marque');
-    e.style.backgroundImage=''; e.style.backgroundPosition=''; e.style.backgroundSize='';
-  });
   /* Une photo ne porte AUCUN id : les conteneurs clonés (s1Res, s1Table, …)
      gardaient les leurs, et l'écran d'énoncé venant AVANT les écrans
      d'exercice dans le document, getElementById rendait le CLONE — le rendu
@@ -49087,121 +49073,6 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class'], attributeOldValue:true});
 })();
 </script>
-<script id="cadres-marqueur">
-/* ---------- Les cadres au marqueur (octobre 2026) ----------
-   Le cadre de chaque écran (.screen > .card) est tracé en quatre coups de
-   marqueur bleu, comme sur le portail — lui seul depuis décembre 2026 : sur
-   chaque carte de menu, le trait attirait l'œil plus que les titres : traits qui ondulent à peine, encre striée, coins qui se
-   croisent de façons variées. Le tirage est semé par la taille de la carte
-   et par son rang, qu'elle garde : un même cadre ne change pas d'un
-   affichage à l'autre.
-   CHAQUE COUP EST UNE PETITE IMAGE DE FOND, filtrée à SA mesure (une bande
-   de la largeur ou de la hauteur de la carte, épaisse d'une vingtaine de
-   pixels). Le portail a appris qu'un filtre trop grand ne s'affiche pas du
-   tout sur tablette (Safari, écran à 2 ou 3 pixels par point) ; et une image
-   de fond ne demande aucun positionnement à la carte, ne recouvre rien et ne
-   se redessine pas à chaque frappe. Le trait est posé EN RETRAIT du bord,
-   dans la marge intérieure de la carte, pour que ses dépassements aux coins
-   restent dans l'image : le contenu n'est jamais touché.
-   Le tracé suit les changements de taille (ResizeObserver) ; sans lui (le
-   banc jsdom), le script ne pose rien. Le décor d'Halloween l'éteint. */
-(function(){
-  if(typeof ResizeObserver!=='function' || !document.body) return;
-  var EP=10, ENCRE=.55, DEPASSE=12;
-  function semer(g){ return function(){ g|=0; g=g+0x6D2B79F5|0; var t=Math.imul(g^g>>>15,1|g);
-    t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-  /* Quatre façons de croiser un coin (jamais arrondi, comme au portail) ;
-     un cadre en mêle au moins trois : le rang k prend le rangement
-     n° (125 k) mod 168, 125 étant premier avec 168. */
-  var COINS=['croise','touche','ouvert','te'], RANGEMENTS=[];
-  for(var n=0;n<256;n++){
-    var r=[0,1,2,3].map(function(i){ return COINS[(n>>(2*i))&3]; });
-    if(new Set(r).size>=3) RANGEMENTS.push(r);
-  }
-  var rangs=new WeakMap(), prochain=0;
-  function rangDe(el){ if(!rangs.has(el)) rangs.set(el, prochain++); return rangs.get(el); }
-  function decor(){ return document.body.classList.contains('halloween'); }
-  function effacer(el){
-    if(!el.classList.contains('marque')) return;
-    el.classList.remove('marque'); delete el.dataset.marque;
-    el.style.backgroundImage=''; el.style.backgroundPosition=''; el.style.backgroundSize='';
-  }
-  /* une bande : un coup de marqueur dans sa propre petite image */
-  function bande(L,H,d,horiz,coul,e){
-    var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+L+"' height='"+H+"'>"
-      +"<filter id='e' filterUnits='userSpaceOnUse' x='0' y='0' width='"+L+"' height='"+H+"'>"
-      +"<feTurbulence type='fractalNoise' baseFrequency='"+(horiz?'0.02 0.9':'0.9 0.02')+"' numOctaves='2' seed='"+(horiz?5:7)+"' result='n'/>"
-      +"<feColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.15' result='a'/>"
-      +"<feComposite in='SourceGraphic' in2='a' operator='in'/></filter>"
-      +"<path d='"+d+"' fill='none' stroke='"+coul+"' stroke-opacity='"+ENCRE+"' stroke-width='"+e+"' filter='url(#e)'/></svg>";
-    return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
-  }
-  function tracer(el){
-    if(decor() || el.parentNode && el.parentNode.id==='scr-login'){ effacer(el); return; }   /* la connexion a sa carte colorée */
-    var w=el.offsetWidth, h=el.offsetHeight;
-    if(!w || !h) return;
-    var cs=getComputedStyle(el);
-    var pad=Math.min(parseFloat(cs.paddingLeft)||0, parseFloat(cs.paddingRight)||0, parseFloat(cs.paddingTop)||0, parseFloat(cs.paddingBottom)||0);
-    if(pad<10){ effacer(el); return; }                 /* pas de marge pour le trait : l'ancien cadre reste */
-    var e=Math.min(EP, pad*.35), c=Math.max(e/2+1, pad-e/2-8), D=Math.min(DEPASSE, (c-1)/1.2);   /* 8 px d'air entre le trait et le contenu */
-    var rang=rangDe(el), cle=w+'x'+h+'#'+rang+'/'+c;
-    if(el.dataset.marque===cle && el.classList.contains('marque')) return;
-    var coul=(cs.getPropertyValue('--marqueur')||'').trim() || '#2B50C8';
-    var fond=(cs.getPropertyValue('--marqueur-fond')||'').trim() || 'transparent';
-    var R=semer(w*7919 + h*104729 + rang*15485863);
-    var j=function(){ return (R()-.5)*2.4; };
-    var C=[[c,c],[w-c,c],[w-c,h-c],[c,h-c]];
-    var coins=RANGEMENTS[(rang*125)%RANGEMENTS.length].map(function(t){
-      var a=D*(.6+.6*R()), b=D*(.6+.6*R()), court=4+5*R();
-      if(t==='croise') return {arr:a, dep:b};
-      if(t==='touche') return {arr:e/2, dep:.5-e/2};
-      if(t==='ouvert') return R()<.5 ? {arr:-court, dep:.5-e/2} : {arr:e/2, dep:-court-e/2};
-      return R()<.5 ? {arr:a, dep:.5-e/2} : {arr:e/2, dep:b};          /* en T */
-    });
-    var images=[], positions=[], tailles=[], M=e/2+4;
-    for(var i=0;i<4;i++){
-      var A=C[i], B=C[(i+1)%4], horiz=(i%2===0);
-      var dx=Math.sign(B[0]-A[0]), dy=Math.sign(B[1]-A[1]);
-      var s=coins[i].dep, f=coins[(i+1)%4].arr;
-      var sx=A[0]-dx*s+(horiz?0:j()), sy=A[1]-dy*s+(horiz?j():0);
-      var ex=B[0]+dx*f+(horiz?0:j()), ey=B[1]+dy*f+(horiz?j():0);
-      var cx=(sx+ex)/2+(horiz?0:j()*1.5), cy=(sy+ey)/2+(horiz?j()*1.5:0);
-      if(horiz){
-        var y0=Math.floor(A[1]-M), H=Math.ceil(2*M);
-        images.push(bande(w,H,'M'+sx.toFixed(1)+' '+(sy-y0).toFixed(1)+' Q'+cx.toFixed(1)+' '+(cy-y0).toFixed(1)+' '+ex.toFixed(1)+' '+(ey-y0).toFixed(1),true,coul,e));
-        positions.push('0 '+y0+'px'); tailles.push(w+'px '+H+'px');
-      }else{
-        var x0=Math.floor(A[0]-M), L=Math.ceil(2*M);
-        images.push(bande(L,h,'M'+(sx-x0).toFixed(1)+' '+sy.toFixed(1)+' Q'+(cx-x0).toFixed(1)+' '+cy.toFixed(1)+' '+(ex-x0).toFixed(1)+' '+ey.toFixed(1),false,coul,e));
-        positions.push(x0+'px 0'); tailles.push(L+'px '+h+'px');
-      }
-    }
-    images.push('linear-gradient('+fond+','+fond+')');            /* le fond, à l'intérieur du trait */
-    positions.push(c+'px '+c+'px'); tailles.push(Math.max(0,w-2*c)+'px '+Math.max(0,h-2*c)+'px');
-    el.style.backgroundImage=images.join(',');
-    el.style.backgroundPosition=positions.join(',');
-    el.style.backgroundSize=tailles.join(',');
-    el.classList.add('marque'); el.dataset.marque=cle;
-  }
-  var vus=new WeakSet();
-  var taille=new ResizeObserver(function(entrees){ entrees.forEach(function(en){ tracer(en.target); }); });
-  function tout(){
-    document.querySelectorAll('.screen > .card').forEach(function(el){
-      if(!vus.has(el)){ vus.add(el); taille.observe(el); }
-      if(el.offsetWidth) tracer(el);
-    });
-  }
-  tout();
-  /* le décor d'Halloween s'allume ou s'éteint par le bouton 🎃 : on retrace
-     (show() change aussi les classes du corps : seul le décor compte) */
-  var avecDecor=decor();
-  new MutationObserver(function(){
-    if(decor()===avecDecor) return; avecDecor=decor();
-    document.querySelectorAll('.screen > .card').forEach(function(el){ delete el.dataset.marque; tracer(el); });
-  }).observe(document.body, {attributes:true, attributeFilter:['class']});
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(tout);
-})();
-</script>
 <style id="eval-aveugle-css">
   /* L'ÉVALUATION À L'AVEUGLE (demande de Turquet, novembre 2026) — voir le
      script #eval-aveugle juste dessous. Ces règles sont la CEINTURE : la
@@ -50720,7 +50591,7 @@ function choisirReprise(mode){
   body:has(#scr-choose.on,#scr-theme.on,#scr-soustheme.on) .wrap{padding-left:10px;padding-right:10px}
   #scr-choose .lead,#scr-theme .lead,#scr-soustheme .lead{font-size:.85rem;line-height:1.35}
   #scr-choose .choices,#scr-theme .choices,#scr-soustheme .choices{gap:8px}
-  #scr-choose .choice,#scr-theme .choice,#scr-soustheme .choice{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:8px 9px;min-height:56px;border-radius:12px;position:relative}
+  #scr-choose .choice,#scr-theme .choice,#scr-soustheme .choice{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:8px 9px;min-height:56px;position:relative}
   #scr-choose .choice>*,#scr-theme .choice>*,#scr-soustheme .choice>*{grid-column:2;min-width:0}
   #scr-choose .choice .ic,#scr-theme .choice .ic,#scr-soustheme .choice .ic{grid-column:1;grid-row:1;font-size:22px}
   #scr-choose .choice .ic.theme-ic,#scr-theme .choice .ic.theme-ic,#scr-soustheme .choice .ic.theme-ic{width:30px;height:30px;border-radius:8px;font-size:.95rem}

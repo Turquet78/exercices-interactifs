@@ -1911,3 +1911,12 @@ bleu pâle, passait pour désactivé ; il ne l'est plus que devoir fini (« Revo
 le devoir », classe `revoir`). Et `#userPill` portait bien `hidden`, mais
 `.pill{display:inline-flex}` l'emportait : une pastille vide restait en haut à
 droite de la connexion.
+
+**Puis les cadres sont devenus arrondis et uniformes, et le fond s'est
+estompé.** Turquet (décembre 2026), exemple « 1 » choisi parmi trois : le grand
+cadre et les cartes des menus partagent un bord fin (`--cadre`) et un arrondi
+(`--rayon`), l'encadré « Énoncé » s'arrondit aussi. Le script `#cadres-marqueur`
+a disparu, avec les quatre images de fond par écran qu'il fabriquait. Ce qui
+efface la classe `.marque` d'une copie d'évaluation (Première) reste : des
+copies enregistrées avant la portent encore. Le fond (« A ») garde le
+quadrillage, très pâle, sous deux lueurs, bleue en haut et verte en bas.

@@ -2015,29 +2015,18 @@ if(require.main === module) (async () => {
       liste.n > 3 && liste.moyenne <= 90 && liste.d0 <= 1 && liste.d1 > 10 && liste.reste && liste.replie && liste.doigt >= 40 && !liste.deborde, JSON.stringify(liste));
     await s.nav.close(); s = null;
 
-    /* ===== 5 bis. les cadres au marqueur ===== */
-    /* Le cadre de chaque écran est tracé au marqueur bleu — lui seul : les
-       cartes des menus ont un bord fin (Turquet, décembre 2026) — comme sur le portail (décision de Turquet, octobre 2026), par le
-       script #cadres-marqueur : quatre coups, chacun une PETITE image de fond.
-       Ce que l'on tient ici, sur un écran de tablette :
-       * le trait est là, sur chaque écran visité, et sur aucune carte de menu ;
-       * chaque coup est filtré À SA MESURE — le portail a perdu ses cadres sur
-         tablette avec un seul filtre de 4000 × 4000 px, et les maquettes ont
-         perdu la moitié des leurs avec des filtres qui portaient le même nom ;
-       * le trait reste dans la marge intérieure, sans toucher le contenu, et la
-         carte n'est pas repositionnée (le piège du décor d'Halloween) ;
-       * pendant le décor d'Halloween, rien n'est tracé : le décor garde ses
-         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit. */
-    titre('5 bis. LES CADRES AU MARQUEUR');
+    /* ===== 5 bis. les cadres arrondis ===== */
+    /* Le grand cadre de chaque écran et les cartes des menus ont le même bord
+       fin et le même arrondi (décision de Turquet, décembre 2026 ; ils étaient
+       tracés au marqueur depuis octobre). Les cartes colorées de l'accueil et
+       de la connexion gardent leur couleur. Le décor d'Halloween garde ses
+       cadres : on l'éteint avant de mesurer. */
+    titre('5 bis. LES CADRES ARRONDIS');
     s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
     const decorAllume = await s.page.evaluate(() => document.body.classList.contains('halloween'));
     if(decorAllume){
-      const pendant = await s.page.evaluate(() => document.querySelectorAll('.marque').length);
-      verifier('pendant le décor d\'Halloween, aucun cadre n\'est tracé au marqueur', pendant === 0, pendant + ' carte(s) tracée(s)');
       await s.page.click('.hw-bascule');
       await s.page.waitForTimeout(400);
-    } else {
-      console.log('    (aucun décor d\'Halloween allumé sur cette page aujourd\'hui — hors saison, ou niveau sans décor : son bord n\'est pas mesuré)');
     }
     const lireCadres = () => s.page.evaluate(async () => {
       /* une carte en PASTEL (décembre 2026) : le titre est de la teinte du
@@ -2064,11 +2053,10 @@ if(require.main === module) (async () => {
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image déformée ou recadrée');
         }
         /* une carte COLORÉE (l'accueil de l'élève, décembre 2026) : un
-           cadre et un fond de sa couleur à la place des coups de marqueur */
+           cadre et un fond de sa couleur */
         if(el !== carte && el.classList.contains('avec-img') && ecran.id === 'scr-space'){
           colorees.push(cs.borderTopColor);
           const im = el.querySelector('.choice-img'), t = el.querySelector('.ttl');
-          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
           if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           if(!im) defauts.push(nom + ' : une carte colorée sans image');
@@ -2078,7 +2066,6 @@ if(require.main === module) (async () => {
            et titre d'une même couleur, son image chargée et entière */
         if(el === carte && ecran.id === 'scr-login'){
           const im = el.querySelector('.lg-tete img'), t = el.querySelector('h2.title');
-          if(el.classList.contains('marque')) defauts.push(nom + ' : la carte de la classe porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
           if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           try { await im.decode(); } catch(e){ /* dit juste dessous */ }
@@ -2086,30 +2073,9 @@ if(require.main === module) (async () => {
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image de la classe déformée ou recadrée');
           continue;
         }
-        if(el !== carte){
-          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte de menu est tracée au marqueur');
-          if(!(parseFloat(cs.borderTopWidth) > 0) || cs.borderTopStyle !== 'solid' || /, 0\)$/.test(cs.borderTopColor)) defauts.push(nom + ' : bord fin absent');
-          continue;
-        }
-        const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
-        if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
-        if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
-        const pos = cs.backgroundPosition.split(','), tai = cs.backgroundSize.split(',');
-        const pad = { t: parseFloat(cs.paddingTop), l: parseFloat(cs.paddingLeft), r: parseFloat(cs.paddingRight), b: parseFloat(cs.paddingBottom) };
-        const W = el.offsetWidth, H = el.offsetHeight;
-        for(let i = 0; i < 4; i++){
-          const svg = decodeURIComponent(urls[i].slice(urls[i].indexOf(',') + 1, -2));
-          const w = +(svg.match(/<svg[^>]* width='([\d.]+)'/) || [])[1], h = +(svg.match(/<svg[^>]* height='([\d.]+)'/) || [])[1];
-          const fw = +(svg.match(/<filter[^>]* width='([\d.]+)'/) || [])[1], fh = +(svg.match(/<filter[^>]* height='([\d.]+)'/) || [])[1];
-          if(!(Math.min(w, h) <= 40 && w <= W + 1 && h <= H + 1 && fw === w && fh === h))
-            defauts.push(nom + ', coup ' + (i + 1) + ' : image ' + w + '×' + h + ', filtre ' + fw + '×' + fh + ' pour une carte de ' + W + '×' + H);
-          /* le coup tient dans la marge intérieure de son côté */
-          const [px, py] = pos[i].trim().split(' ').map(parseFloat), [tw, th] = tai[i].trim().split(' ').map(parseFloat);
-          const dedans = i === 0 ? py + th <= pad.t : i === 2 ? py >= H - pad.b : i === 1 ? px >= W - pad.r : px + tw <= pad.l;
-          if(!dedans) defauts.push(nom + ', coup ' + (i + 1) + ' : il déborde de la marge intérieure');
-          const img = new Image(); img.src = urls[i].slice(5, -2);
-          try { await img.decode(); } catch(e){ defauts.push(nom + ', coup ' + (i + 1) + ' : l\'image ne se décode pas'); }
-        }
+        if(cs.borderTopStyle !== 'solid' || !(parseFloat(cs.borderTopWidth) >= 1) || /, 0\)$/.test(cs.borderTopColor)) defauts.push(nom + ' : bord absent');
+        if(new Set([cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius, '18px']).size !== 1) defauts.push(nom + ' : arrondi ' + cs.borderRadius);
+        if(/url\(/.test(cs.backgroundImage)) defauts.push(nom + ' : un dessin en image de fond');
       }
       return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, colorees, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
     });
@@ -2127,12 +2093,12 @@ if(require.main === module) (async () => {
       && vus.filter(v => !v.ardoise).length >= 4 && vus.reduce((a, v) => a + v.n, 0) >= 8,
       vus.map(v => v.ecran + ' : ' + v.n).join(', '));
     const defautsCadres = vus.flatMap(v => v.defauts);
-    verifier('chaque cadre d\'écran est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu, et aucune carte de menu ne l\'est',
+    verifier('le cadre de chaque écran et chaque carte de menu ont le même bord fin et le même arrondi',
       defautsCadres.length === 0, defautsCadres.slice(0, 4).join(' | '));
     const nColorees = vus.flatMap(v => v.colorees);
     verifier('les cartes colorées sont celles que le profil déclare (' + (P.cartesColorees || 0) + '), chacune sa couleur',
       nColorees.length === (P.cartesColorees || 0) && new Set(nColorees).size === nColorees.length, nColorees.join(', ') || 'aucune');
-    verifier('aucune erreur JavaScript en traçant les cadres', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+    verifier('aucune erreur JavaScript en visitant les écrans', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     await s.nav.close(); s = null;
 
     /* ===== 5 ter. l'accueil de l'élève, aux trois niveaux ===== */
@@ -3705,32 +3671,25 @@ if(require.main === module) (async () => {
         'écran ' + enonce.ecran + ', « ' + enonce.texte.slice(0, 100) + ' »');
       verifier('et aucune aide : « ' + DP.aide + ' » n\'y est plus', enonce.texte.indexOf(DP.aide) < 0,
         '« …' + enonce.texte.slice(Math.max(0, enonce.texte.indexOf(DP.aide) - 60), enonce.texte.indexOf(DP.aide) + 60) + '… »');
-      /* LE CADRE AU MARQUEUR DE L'ÉCRAN NE PASSE PAS SUR LE PAPIER. C'est une
-         image de fond posée EN LIGNE sur la carte (#cadres-marqueur) : le
-         clone la gardait, et le papier montrait des traits bleus en travers
-         de l'énoncé, mesurés pour une autre taille (signalé par Turquet,
-         novembre 2026, sur le DM n°10). */
-      /* Le défaut ne se montre que si l'écran de l'exercice a DÉJÀ été vu
-         (sa carte porte alors son trait) : le banc l'affiche d'abord, attend
-         le trait, puis reprend la photo — et le dit s'il n'y a pas de trait
-         à garder, plutôt que de passer au vert sans rien mesurer (premier
-         essai : le sabotage restait vert). */
+      /* LE CADRE DE L'ÉCRAN NE PASSE PAS SUR LE PAPIER (signalé par Turquet,
+         novembre 2026, sur le DM n°10, quand il était tracé au marqueur). */
       const marques = await s.page.evaluate(async ex => {
         try{ await TESTS[ex].start(); }catch(e){}
         clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
         await new Promise(r => setTimeout(r, 900));
-        const avant = !!document.querySelector('.screen.on > .card.marque');
+        const borde = e => getComputedStyle(e).borderTopStyle !== 'none' && parseFloat(getComputedStyle(e).borderTopWidth) > 0;
+        const avant = [...document.querySelectorAll('.screen.on > .card')].some(borde);
         mesDevoirs = [{ id:'dm-pdf-m', num:6, actif:true, exercices:[{ id:ex, modes:['train'] }] }];
         await dmePapierOuvrir('dm-pdf-m', ex);
         const c = document.getElementById('dmeCorps');
-        const l = c ? [...c.querySelectorAll('*')].filter(e => e.classList.contains('marque') || /url\(/.test(e.style.backgroundImage || ''))
+        const l = c ? [...c.querySelectorAll('*')].filter(e => e.classList.contains('card') && borde(e))
           .map(e => e.tagName.toLowerCase() + '.' + [...e.classList].join('.')) : ['(pas de #dmeCorps)'];
         dmeRetour();
         return { avant, l };
       }, DP.exercice);
-      verifier('l\'énoncé papier ne porte pas le cadre au marqueur de l\'écran',
+      verifier('l\'énoncé papier ne porte pas le cadre de l\'écran',
         marques.avant && marques.l.length === 0,
-        !marques.avant ? 'la carte de l\'exercice n\'avait pas son trait avant la photo : rien à mesurer'
+        !marques.avant ? 'la carte de l\'exercice n\'avait pas son cadre avant la photo : rien à mesurer'
                        : marques.l.length + ' élément(s) le gardent : ' + marques.l.slice(0, 4).join(', '));
       /* LE GUIDAGE NE PASSE PAS SUR LE PAPIER : la chaîne à compléter part,
          la question reste — mesuré sur le texte de l'énoncé papier rendu, ses
