@@ -1879,3 +1879,35 @@ raison. Les cartes en image se déclarent au profil (`boutonsImage: 5`) et sont
 tenues à l'inverse : pas de cadre, image chargée à ses proportions, titre présent.
 (Remplacés en v859 par les cartes colorées de la Terminale :
 `docs/journal/13-professeur-et-portail.md`.)
+
+**Sur un téléphone, les listes tiennent en une ligne par exercice, l'en-tête se
+réduit et « Vérifier » reste à portée — les trois niveaux, `#telephone`.**
+Demande de Turquet (décembre 2026) : trois idées d'ergonomie retenues après
+avoir ouvert les pages à 390 px. Rien ne change au-delà de 480 px.
+Mesuré : la partie 4.1 de la Seconde (13 exercices) passait 5 174 px, soit
+presque sept écrans ; elle en fait 1 317. L'en-tête d'un exercice prenait
+235 px avant l'énoncé ; il en prend une centaine.
+La carte garde l'icône, le numéro, le titre et la dernière note ; « À faire » se
+tait ; la description se déplie par « i » (`.ex-info`, `basculerDesc`, dans
+`carteExo`). Elle est cachée à l'œil, jamais en `display:none` : un lecteur
+d'écran la lit toujours.
+La barre `#barreVerif` CLIQUE LE VRAI BOUTON : cases vides, erreur de signe,
+évaluation à l'aveugle passent donc comme d'habitude. Elle se tait dès qu'un
+bouton de vérification se voit, clavier ouvert (sa touche ⏎ valide) et pendant
+un rejeu. Jamais « Question suivante » : l'élève sauterait la correction.
+En Terminale, « Vérifier » (sans note) passe avant « Évaluer ».
+Clavier ouvert, « Signaler » monte en haut à droite : l'en-tête réduit y met
+désormais « Sortie », il se réduit donc à son drapeau, juste dessous.
+Le contrôle (banc navigateur, § 5) a pris un vrai défaut à sa première
+exécution : en Première, « Signaler » est un peu plus large, et la barre
+mordait dessus de quelques pixels.
+
+**Le marqueur ne trace plus que le grand cadre, « Commencer le devoir » est en
+bleu franc, et la pastille vide a disparu.** Demande de Turquet (décembre 2026),
+sur trois avant/après. Répété sur chaque carte de menu, le trait attirait l'œil
+plus que les titres : la carte garde son fond blanc et son bord fin, et
+`#cadres-marqueur` n'écoute plus les listes. Le bouton du bandeau de l'accueil,
+bleu pâle, passait pour désactivé ; il ne l'est plus que devoir fini (« Revoir
+le devoir », classe `revoir`). Et `#userPill` portait bien `hidden`, mais
+`.pill{display:inline-flex}` l'emportait : une pastille vide restait en haut à
+droite de la connexion.

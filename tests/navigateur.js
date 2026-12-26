@@ -1932,6 +1932,8 @@ if(require.main === module) (async () => {
     s = await ouvrir(chromium, ml, { viewport: { width: 390, height: 844 } });
     const mesurer = () => s.page.evaluate(() =>
       ({ page: document.documentElement.scrollWidth, vue: document.documentElement.clientWidth }));
+    verifier('sans élève connecté, aucune pastille vide ne reste dans l\'en-tête',
+      await s.page.evaluate(() => !document.getElementById('userPill').getClientRects().length));
     const accueil = await mesurer();
     verifier('l\'accueil ne déborde pas latéralement', accueil.page <= accueil.vue + 1,
       accueil.page + 'px de large pour un écran de ' + accueil.vue + 'px');
@@ -1967,14 +1969,58 @@ if(require.main === module) (async () => {
     verifier('sur un téléphone, les commandes du bas tiennent sur une ligne, en libellés courts',
       !commandes.absentes && commandes.n === 1 && /Signaler/.test(commandes.textes[0]) && commandes.rangee && commandes.lignes.every(l => l <= 1) && commandes.min >= 24,
       JSON.stringify(commandes));
+    /* #telephone (décembre 2026) : l'en-tête réduit, « Vérifier » à portée,
+       les listes en une ligne par exercice. */
+    const tete = await s.page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const r = e => e.getBoundingClientRect(), vus = [...document.querySelectorAll('.mast > *')].filter(e => e.getClientRects().length);
+      const t = r(document.querySelector('.screen.on .exo-title')), l = r(document.getElementById('sortieLien'));
+      const nom = r(document.querySelector('.screen.on .exo-title .exo-name'));
+      return { vus: vus.map(e => e.id || e.className), titre: Math.round(t.top), memeLigne: l.top < t.bottom && t.top < l.bottom, ecart: Math.round(l.left - nom.right) };
+    });
+    verifier('sur un téléphone, l\'en-tête d\'un exercice ne garde que « Sortie », sur la ligne du titre',
+      tete.vus.join() === 'sortieLien' && tete.titre < 40 && tete.memeLigne && tete.ecart >= 0, JSON.stringify(tete));
+    const barre = await s.page.evaluate(async () => {
+      const pause = () => new Promise(f => setTimeout(f, 250)), b = document.getElementById('barreVerif');
+      const vue = () => b.getClientRects().length > 0;
+      const vrai = [...document.querySelectorAll('.screen.on .btn-primary')].find(x => x.getClientRects().length && /^\s*(vérifier|valider)/i.test(x.textContent));
+      if(!vrai) return { sans: true };
+      const cale = document.createElement('div'); cale.style.height = '1500px'; vrai.parentElement.before(cale);
+      await pause();
+      const o = { dessous: vue(), nom: b.textContent.trim() === vrai.textContent.trim() };
+      const rb = b.getBoundingClientRect(), rs = document.getElementById('testCtrls').getBoundingClientRect();
+      o.libre = rb.right <= rs.left && rb.left >= 0 && rb.bottom <= innerHeight;
+      let clics = 0; const guet = e => { if(e.target === vrai){ clics++; e.stopImmediatePropagation(); e.preventDefault(); } };
+      window.addEventListener('click', guet, true); b.click(); window.removeEventListener('click', guet, true);
+      o.clics = clics;
+      vrai.scrollIntoView({ block: 'center', behavior: 'instant' }); await pause();
+      o.enVue = vue(); cale.remove(); window.scrollTo(0, 0); await pause();
+      return o;
+    });
+    verifier('sur un téléphone, « Vérifier » plus bas que l\'écran se tient en bas, clique le vrai bouton, et s\'efface quand il se voit',
+      barre.dessous && barre.nom && barre.libre && barre.clics === 1 && barre.enVue === false, JSON.stringify(barre));
+    const liste = await s.page.evaluate(async () => {
+      const st = THEMES.filter(t => t.sous).flatMap(t => t.sous.map(x => [t.num, x.num, x.ids.length])).sort((a, b) => b[2] - a[2])[0];
+      if(st) openSousTheme(st[0], st[1]); else openTheme(THEMES[0].num);
+      await new Promise(f => setTimeout(f, 300));
+      const ecran = document.querySelector('.screen.on').id, cs = [...document.querySelectorAll('.screen.on .choices > .choice')];
+      const hauts = cs.map(c => Math.round(c.getBoundingClientRect().height)), c = cs[0], i = c.querySelector('.ex-info'), ri = i.getBoundingClientRect();
+      const d0 = c.querySelector('.ds').getBoundingClientRect().height;
+      i.click(); const d1 = c.querySelector('.ds').getBoundingClientRect().height;
+      const reste = document.querySelector('.screen.on').id === ecran; i.click();
+      return { n: cs.length, max: Math.max(...hauts), moyenne: Math.round(hauts.reduce((a, b) => a + b, 0) / hauts.length), d0, d1, reste, doigt: Math.min(ri.width, ri.height),
+               replie: c.querySelector('.ds').getBoundingClientRect().height <= 1, deborde: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    verifier('sur un téléphone, la liste tient en une ligne par exercice, et « i » déplie la description sans ouvrir l\'exercice',
+      liste.n > 3 && liste.moyenne <= 90 && liste.d0 <= 1 && liste.d1 > 10 && liste.reste && liste.replie && liste.doigt >= 40 && !liste.deborde, JSON.stringify(liste));
     await s.nav.close(); s = null;
 
     /* ===== 5 bis. les cadres au marqueur ===== */
-    /* Le cadre de chaque écran et les cartes des menus sont tracés au marqueur
-       bleu, comme sur le portail (décision de Turquet, octobre 2026), par le
+    /* Le cadre de chaque écran est tracé au marqueur bleu — lui seul : les
+       cartes des menus ont un bord fin (Turquet, décembre 2026) — comme sur le portail (décision de Turquet, octobre 2026), par le
        script #cadres-marqueur : quatre coups, chacun une PETITE image de fond.
        Ce que l'on tient ici, sur un écran de tablette :
-       * le trait est là, sur chaque écran visité et sur chaque carte de menu ;
+       * le trait est là, sur chaque écran visité, et sur aucune carte de menu ;
        * chaque coup est filtré À SA MESURE — le portail a perdu ses cadres sur
          tablette avec un seul filtre de 4000 × 4000 px, et les maquettes ont
          perdu la moitié des leurs avec des filtres qui portaient le même nom ;
@@ -2040,6 +2086,11 @@ if(require.main === module) (async () => {
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image de la classe déformée ou recadrée');
           continue;
         }
+        if(el !== carte){
+          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte de menu est tracée au marqueur');
+          if(!(parseFloat(cs.borderTopWidth) > 0) || cs.borderTopStyle !== 'solid' || /, 0\)$/.test(cs.borderTopColor)) defauts.push(nom + ' : bord fin absent');
+          continue;
+        }
         const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
         if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
         if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
@@ -2076,7 +2127,7 @@ if(require.main === module) (async () => {
       && vus.filter(v => !v.ardoise).length >= 4 && vus.reduce((a, v) => a + v.n, 0) >= 8,
       vus.map(v => v.ecran + ' : ' + v.n).join(', '));
     const defautsCadres = vus.flatMap(v => v.defauts);
-    verifier('chaque cadre et chaque carte de menu est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu',
+    verifier('chaque cadre d\'écran est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu, et aucune carte de menu ne l\'est',
       defautsCadres.length === 0, defautsCadres.slice(0, 4).join(' | '));
     const nColorees = vus.flatMap(v => v.colorees);
     verifier('les cartes colorées sont celles que le profil déclare (' + (P.cartesColorees || 0) + '), chacune sa couleur',
@@ -2109,7 +2160,8 @@ if(require.main === module) (async () => {
       lireToutes = async () => panne ? { data: null, error: { message: 'panne' } } : { data: lignes, error: null };
       hote.dataset.eleve = '';
       out.entame = await lire();
-      lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire();
+      const encre = () => getComputedStyle(hote.querySelector('.btn')).color; out.encre = encre();
+      lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire(); out.encreFini = encre();
       lignes = []; out.neuf = await lire();
       cfg = { devoirs: [], fiches: [dev('f', 9)] }; out.sans = await lire();
       cfg = { devoirs: [dev('a', 3)], fiches: [] }; hote.dataset.eleve = 'autre'; panne = true; out.panne = await lire();
@@ -2118,6 +2170,8 @@ if(require.main === module) (async () => {
   });
   /* l'étiquette du devoir : le n°5 est facultatif d'office en Seconde (la liste « nn ») */
   const etiquette = CIBLE === 'secondes.html' ? 'Facultatif' : 'Obligatoire';
+  verifier('le bouton du dernier devoir est en couleur franche tant qu\'il reste à faire, pâle une fois fini',
+    bandeau.encre === 'rgb(255, 255, 255)' && bandeau.encreFini !== bandeau.encre, bandeau.encre + ' puis ' + bandeau.encreFini);
   verifier('l\'accueil montre l\'avancement du dernier devoir à la maison, et de lui seul',
     bandeau.entame === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
     && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'

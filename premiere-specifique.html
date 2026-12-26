@@ -152,6 +152,7 @@ math-field.bba-auto{background:#EEF2F8}
   .mast .sub{margin:0;color:var(--ink-soft);font-size:.86rem;font-weight:600}
   .mast .spacer{flex:1}
   .pill{font-family:"Fredoka";font-weight:500;font-size:.82rem;color:var(--blue-dark);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;display:inline-flex;align-items:center;gap:8px}
+  .pill[hidden]{display:none}   /* sans élève connecté, une pastille vide restait en haut à droite */
   .pill button{background:none;border:none;color:var(--ink-soft);cursor:pointer;font:inherit;padding:0 0 0 4px;border-left:1px solid var(--line);margin-left:4px}
   .pill button:hover{color:var(--red)}
 
@@ -969,7 +970,8 @@ body:has(#paveNum:not([hidden])) #testCtrls{top:8px;bottom:auto;margin-bottom:0}
   .der-dm .dd-barre i{display:block;height:100%;border-radius:6px;background:#7F97CF}
   .der-dm .dd-txt{color:#3B4668}
   .der-dm .btn{grid-column:2;grid-row:1/4}
-  #scr-space .der-dm .btn{background:#D3DDF3;color:#3A5189;box-shadow:none}
+  /* l'action de l'accueil en bleu franc ; en bleu pâle une fois le devoir fini */
+  #scr-space .der-dm .btn.revoir{background:#D3DDF3;color:#3A5189;box-shadow:none}
   @media (max-width:560px){
     .der-dm{grid-template-columns:minmax(0,1fr);padding:14px 16px}
     .der-dm .btn{grid-column:1;grid-row:auto;margin-top:8px}
@@ -3514,8 +3516,6 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
      cadres. */
   :root{--marqueur:#2B50C8}
   .screen > .card{--marqueur-fond:rgba(255,255,255,.72)}
-  .choices > .choice{--marqueur-fond:rgba(243,233,214,.45)}
-  .choices > .choice.resume{--marqueur-fond:rgba(220,245,238,.75)}
   .marque{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;
           background-color:transparent!important;background-repeat:no-repeat!important}
   .mast h1,h2.title,.hello,.choice .ttl{font-family:"Kalam","Fredoka",cursive;font-weight:700}
@@ -5425,7 +5425,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=575;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=576;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6860,8 +6860,12 @@ function carteExo(id){
   const t=TESTS[id]; if(!t) return '';
   const nd=derniereNoteExo(id);
   const badge=nd.fait?`<span class="ex-bilan done" onclick="event.stopPropagation();voirNotesExo('${escJS(id)}')" style="cursor:pointer" title="Voir toutes les notes">Dernière note : ${fmtNote(nd.note)} / 10</span>`:`<span class="ex-bilan todo">À faire</span>`;
-  return cardHTML(t.icon, testNum(id)+' · '+t.name, t.desc, `openTest('${escJS(id)}')`, '', '', badge);
+  const info='<span class="ex-info" aria-hidden="true" title="Voir la description" onclick="event.stopPropagation();basculerDesc(this)"></span>';
+  return cardHTML(t.icon, testNum(id)+' · '+t.name, t.desc, `openTest('${escJS(id)}')`, '', '', badge+info);
 }
+/* Sur un téléphone, la carte tient en une ligne : « i » déplie sa description
+   sans ouvrir l'exercice (#telephone-css). */
+function basculerDesc(i){ i.closest('.choice').classList.toggle('desc-ouverte'); }
 /* Ouvre la page du thème choisi : ses parties s'il en a, ses exercices sinon. */
 function openTheme(num){
   const th=THEMES.find(t=>t.num===num); if(!th) return;
@@ -7024,7 +7028,7 @@ function dernierDMHTML(dev){
     +'<div class="dd-oblig">'+dmObligBadge(dev)+'</div>'
     +'<div class="dd-barre" role="img" aria-label="'+faits+' sur '+n+'"><i style="width:'+Math.round(faits/n*100)+'%"></i></div>'
     +'<div class="dd-txt">'+txt+'</div>'
-    +'<button class="btn btn-primary" onclick="ouvrirDevoirDetail(\''+escJS(dev.id)+'\')">'+(fini?'Revoir le devoir':commence?'Continuer le devoir':'Commencer le devoir')+'</button>';
+    +'<button class="btn btn-primary'+(fini?' revoir':'')+'" onclick="ouvrirDevoirDetail(\''+escJS(dev.id)+'\')">'+(fini?'Revoir le devoir':commence?'Continuer le devoir':'Commencer le devoir')+'</button>';
 }
 /* La page demandée par l'adresse (« ?page=themes »), en minuscules ; '' sans
    demande. Une valeur inconnue ne mène nulle part : l'accueil reste. */
@@ -49085,9 +49089,9 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
 </script>
 <script id="cadres-marqueur">
 /* ---------- Les cadres au marqueur (octobre 2026) ----------
-   Le cadre de chaque écran (.screen > .card) et les cartes des menus
-   (.choices > .choice) sont tracés en quatre coups de marqueur bleu, comme
-   sur le portail : traits qui ondulent à peine, encre striée, coins qui se
+   Le cadre de chaque écran (.screen > .card) est tracé en quatre coups de
+   marqueur bleu, comme sur le portail — lui seul depuis décembre 2026 : sur
+   chaque carte de menu, le trait attirait l'œil plus que les titres : traits qui ondulent à peine, encre striée, coins qui se
    croisent de façons variées. Le tirage est semé par la taille de la carte
    et par son rang, qu'elle garde : un même cadre ne change pas d'un
    affichage à l'autre.
@@ -49180,25 +49184,12 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     el.classList.add('marque'); el.dataset.marque=cle;
   }
   var vus=new WeakSet();
-  /* les listes se remplissent après coup : chaque conteneur .choices est
-     écouté (ses enfants directs seulement — presque rien à délivrer) */
-  var listes=new MutationObserver(function(rec){
-    rec.forEach(function(m){ m.addedNodes.forEach(function(nd){ if(nd.nodeType===1 && nd.matches('.choice')) suivre(nd); }); });
-  });
-  var taille=new ResizeObserver(function(entrees){
-    entrees.forEach(function(en){
-      var el=en.target; tracer(el);
-      if(el.classList.contains('card')) parcourir(el);
-    });
-  });
-  function suivre(el){ if(vus.has(el)) return; vus.add(el); taille.observe(el); }
-  function parcourir(carte){
-    carte.querySelectorAll('.choices').forEach(function(l){ if(!vus.has(l)){ vus.add(l); listes.observe(l,{childList:true}); } });
-    carte.querySelectorAll('.choices > .choice').forEach(suivre);
-  }
+  var taille=new ResizeObserver(function(entrees){ entrees.forEach(function(en){ tracer(en.target); }); });
   function tout(){
-    document.querySelectorAll('.screen > .card').forEach(function(c){ suivre(c); parcourir(c); });
-    document.querySelectorAll('.screen > .card, .choices > .choice').forEach(function(el){ if(el.offsetWidth) tracer(el); });
+    document.querySelectorAll('.screen > .card').forEach(function(el){
+      if(!vus.has(el)){ vus.add(el); taille.observe(el); }
+      if(el.offsetWidth) tracer(el);
+    });
   }
   tout();
   /* le décor d'Halloween s'allume ou s'éteint par le bouton 🎃 : on retrace
@@ -49206,7 +49197,7 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
   var avecDecor=decor();
   new MutationObserver(function(){
     if(decor()===avecDecor) return; avecDecor=decor();
-    document.querySelectorAll('.screen > .card, .choices > .choice').forEach(function(el){ delete el.dataset.marque; tracer(el); });
+    document.querySelectorAll('.screen > .card').forEach(function(el){ delete el.dataset.marque; tracer(el); });
   }).observe(document.body, {attributes:true, attributeFilter:['class']});
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(tout);
 })();
@@ -50715,6 +50706,111 @@ function choisirReprise(mode){
       window[n]=function(){ const r=f.apply(this, arguments); try{ assure(k); }catch(e){} return r; };
     });
   });
+})();
+</script>
+<style id="telephone-css">
+/* SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026) : les listes d'exercices
+   en une ligne par exercice, l'en-tête réduit pendant un exercice, et
+   « Vérifier » toujours à portée (#telephone). Rien ne change au-delà de 480 px. */
+.ex-info,#barreVerif{display:none}
+@media (max-width:480px){
+  /* 1. LES LISTES : icône, numéro et titre, la note si l'exercice est fait ;
+     la description se déplie par « i ». Elle reste lisible par un lecteur
+     d'écran : cachée à l'œil, jamais retirée (display:none). */
+  body:has(#scr-choose.on,#scr-theme.on,#scr-soustheme.on) .wrap{padding-left:10px;padding-right:10px}
+  #scr-choose .lead,#scr-theme .lead,#scr-soustheme .lead{font-size:.85rem;line-height:1.35}
+  #scr-choose .choices,#scr-theme .choices,#scr-soustheme .choices{gap:8px}
+  #scr-choose .choice,#scr-theme .choice,#scr-soustheme .choice{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:8px 9px;min-height:56px;border-radius:12px;position:relative}
+  #scr-choose .choice>*,#scr-theme .choice>*,#scr-soustheme .choice>*{grid-column:2;min-width:0}
+  #scr-choose .choice .ic,#scr-theme .choice .ic,#scr-soustheme .choice .ic{grid-column:1;grid-row:1;font-size:22px}
+  #scr-choose .choice .ic.theme-ic,#scr-theme .choice .ic.theme-ic,#scr-soustheme .choice .ic.theme-ic{width:30px;height:30px;border-radius:8px;font-size:.95rem}
+  #scr-choose .choice .ic.sous-ic,#scr-theme .choice .ic.sous-ic{font-size:.8rem}
+  #scr-choose .choice .ttl,#scr-theme .choice .ttl,#scr-soustheme .choice .ttl{grid-row:1;font-size:1rem;line-height:1.25}
+  #scr-choose .choice .ds,#scr-theme .choice .ds,#scr-soustheme .choice .ds{font-size:.82rem;line-height:1.35}
+  #scr-choose .choice .ex-bilan,#scr-theme .choice .ex-bilan,#scr-soustheme .choice .ex-bilan{margin:0;justify-self:start;padding:1px 9px}
+  #scr-choose .ex-bilan.todo,#scr-theme .ex-bilan.todo,#scr-soustheme .ex-bilan.todo{display:none}
+  .choice:has(> .ex-info):not(.desc-ouverte)>.ds{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #scr-choose .choice>.ex-info,#scr-theme .choice>.ex-info,#scr-soustheme .choice>.ex-info{display:grid;place-items:center;grid-column:3;grid-row:1;width:40px;height:40px;margin:-4px -4px -4px 0}
+  .ex-info::before{content:"i";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font:700 .9rem/1 Georgia,serif}
+  .choice.desc-ouverte>.ex-info::before{background:var(--blue);color:#fff}
+
+  /* 2. L'EN-TÊTE PENDANT UN EXERCICE (#testCtrls visible) : le nom du site,
+     le compte et le bouton du décor s'effacent ; « Sortie » se pose à droite
+     du titre de l'exercice, sur la même ligne. */
+  body:has(#testCtrls:not([hidden])) .wrap{padding-top:10px}
+  body:has(#testCtrls:not([hidden])) .mast{height:34px;margin-bottom:-34px;position:relative;z-index:2;pointer-events:none;justify-content:flex-end;flex-wrap:nowrap}
+  body:has(#testCtrls:not([hidden])) .mast>*:not(.sortie-lien){display:none}
+  body:has(#testCtrls:not([hidden])) .mast .sortie-lien{pointer-events:auto}
+  body:has(#testCtrls:not([hidden])) .screen.on .exo-title{min-height:34px;margin:0 0 8px;align-items:center;gap:4px 8px;flex-wrap:nowrap}
+  body:has(#sortieLien:not([hidden])) .screen.on .exo-title{padding-right:92px}
+  body:has(#testCtrls:not([hidden])) .exo-title .exo-name{font-size:1rem;line-height:1.2}
+  body:has(#testCtrls:not([hidden])) .screen.on .test-top{margin-bottom:8px}
+  /* clavier ouvert, « Signaler » monte en haut à droite : réduit à son drapeau,
+     sous « Sortie » et jamais dessus */
+  body.clavier-ouvert #testCtrls,body:has(#paveNum:not([hidden])) #testCtrls{top:48px}
+  body.clavier-ouvert #testCtrls .tc-court,body:has(#paveNum:not([hidden])) #testCtrls .tc-court{display:none}
+
+  /* 3. « VÉRIFIER » À PORTÉE (#telephone) : à gauche de « Signaler », tant que
+     le vrai bouton est plus bas que l'écran. Clavier ouvert, sa touche ⏎
+     valide déjà : la barre s'efface. */
+  #barreVerif:not([hidden]){display:block;position:fixed;left:10px;right:140px;bottom:calc(12px + var(--bas-systeme,0px));z-index:58;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.clavier-ouvert #barreVerif,body:has(#paveNum:not([hidden])) #barreVerif{display:none}
+}
+@media print{#barreVerif{display:none!important}}
+</style>
+<script id="telephone">
+/* « VÉRIFIER » À PORTÉE SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026).
+   Tant que le bouton de vérification est plus bas que l'écran, un bouton du
+   même nom se tient en bas ; il CLIQUE LE VRAI, si bien que tout ce qui écoute
+   ce clic (cases vides, erreur de signe, évaluation) passe comme d'habitude.
+   · Rien à déclarer : le bouton se reconnaît à son nom, dans l'écran affiché.
+     En Terminale, « Vérifier » (sans note) passe avant « Évaluer ».
+   · Plusieurs boutons (une fiche à questions) : le premier SOUS l'écran, celui
+     de la question qu'on lit ; si l'un se voit déjà, la barre se tait.
+   · Jamais « Question suivante » : l'élève descend lire la correction.
+   · Une page plus large que 480 px n'écoute rien. */
+(function(){
+  if(!window.matchMedia || !document.body) return;
+  const petit=matchMedia('(max-width:480px)');
+  const MOT=/^\s*(re)?(vérifier|valider|évaluer)/i;
+  const barre=document.createElement('button');
+  barre.type='button'; barre.id='barreVerif'; barre.className='btn btn-primary'; barre.hidden=true;
+  document.body.appendChild(barre);
+  let cible=null, prevu=false;
+  function chercher(){
+    const tc=document.getElementById('testCtrls'), scr=document.querySelector('section.screen.on');
+    if(!petit.matches || !scr || !tc || tc.hidden) return null;
+    if(typeof REJEU!=='undefined' && REJEU) return null;
+    const H=window.innerHeight; let dessous=null;
+    for(const b of scr.querySelectorAll('.btn-primary,.ve-verifier')){
+      if(b.disabled || !MOT.test(b.textContent) || !b.getClientRects().length) continue;
+      const r=b.getBoundingClientRect();
+      if(r.bottom>0 && r.bottom<=H) return null;
+      if(r.bottom>H && !dessous) dessous=b;
+    }
+    return dessous;
+  }
+  function accorder(){
+    prevu=false; cible=chercher();
+    const t=cible ? cible.textContent.trim() : '';
+    if(cible && barre.textContent!==t) barre.textContent=t;
+    if(barre.hidden!==!cible) barre.hidden=!cible;
+  }
+  function prevoir(){ if(!prevu){ prevu=true; requestAnimationFrame(accorder); } }
+  barre.addEventListener('click', function(){ const c=chercher(); if(c) c.click(); prevoir(); });
+  const vue=new MutationObserver(prevoir);
+  function brancher(){
+    vue.disconnect();
+    window.removeEventListener('scroll', prevoir);
+    if(petit.matches){
+      vue.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['hidden','disabled','class']});
+      window.addEventListener('scroll', prevoir, {passive:true});
+    }
+    prevoir();
+  }
+  if(petit.addEventListener) petit.addEventListener('change', brancher);
+  window.addEventListener('resize', prevoir);
+  brancher();
 })();
 </script>
 </body>
