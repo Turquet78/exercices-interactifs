@@ -3404,6 +3404,8 @@ module.exports = {
        2026) : le banc navigateur clique les deux étages comme
        le ferait un élève. */
     menu: { theme: 5, parties: 7, exercice: 'suite-explicite' },
+    /* l'énoncé reste à gauche pendant que l'élève descend : un seul exercice, à l'essai */
+    enonceFixe: 'proba-suite',
     niveau: 'Terminale',
     /* .tvi-instr n'est PAS un énoncé : c'est la consigne de travail qui suit
        (« Rédige la justification : »). L'application elle-même les distingue,
