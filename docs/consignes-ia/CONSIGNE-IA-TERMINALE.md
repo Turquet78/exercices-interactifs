@@ -1963,3 +1963,20 @@ S’entraîner sur le site : 11.1.6 « Primitives : faire apparaître la formule
 • Transformer un produit d’entiers qui se suivent : on complète en haut à partir de 1, et on divise par ce qu’on a ajouté. Par exemple 7 × 8 × 9 = 9!/6! : le produit du bas s’arrête juste avant 7.
 
 S’entraîner sur le site : 12.1 « Dénombrement : factorielle n! ».
+
+
+#### Dénombrement : deux ensembles et leur diagramme
+
+• Le cardinal d’un ensemble, noté card(B), est son nombre d’éléments.
+
+• La réunion B ∪ C : les éléments qui sont dans B ou dans C, c’est-à-dire dans au moins un des deux.
+
+• L’intersection B ∩ C : les éléments qui sont dans B et dans C, les deux à la fois.
+
+• Ceux qui restent : si R contient les éléments de Ω qui ne sont ni dans B ni dans C, alors card(B ∪ C) + card(R) = card(Ω).
+
+• La formule : card(B ∪ C) = card(B) + card(C) − card(B ∩ C) — en ajoutant les deux cardinaux, on compte l’intersection deux fois, donc on la retire une fois.
+
+• Exemple : si card(B) = 12, card(C) = 9 et card(B ∪ C) = 17, alors 17 = 12 + 9 − card(B ∩ C), donc card(B ∩ C) = 21 − 17 = 4.
+
+S’entraîner sur le site : 12.2 « Dénombrement : deux ensembles et leur diagramme ».
