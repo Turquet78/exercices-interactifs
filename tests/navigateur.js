@@ -19134,7 +19134,7 @@ if(require.main === module) (async () => {
                 if(!vis(f) || f.closest('math-field,svg,.katex,script,style,select,button,.sol,.mf-cor,[aria-hidden="true"],[hidden],.mp-feedback,[data-bulle-aide]')) return;
                 if(f.closest('.ML__latex')){ if(!f.classList.contains('ML__mfrac')) return; }
                 else {
-                  if(/[=⟺→]|[a-zà-ÿ]{5,}/.test(f.textContent)) return;
+                  if(/[=⟺→]|[a-zà-ÿ]{5,}|^\s*×/.test(f.textContent)) return;   /* une flèche de schéma, « × [case] » : pas une fraction */
                   const E = [...f.children]; if(E.length < 2 || E.length > 3 || [...f.childNodes].some(x => x.nodeType === 3 && x.textContent.trim())) return;
                   const T = E.filter(c => vis(c) && (c.textContent.trim() || c.matches('input,math-field') || c.querySelector('input,math-field'))); if(T.length !== 2) return;
                   const a = T[0].getBoundingClientRect(), b = T[1].getBoundingClientRect(), ca = getComputedStyle(T[0]), cb = getComputedStyle(T[1]);
