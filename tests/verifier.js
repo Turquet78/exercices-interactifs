@@ -81,6 +81,7 @@ const instables = new Map(), depense = new Map();
 /* REJEUX_LIGNE=32390 : un seul contrôle rejoué, avec tout le temps voulu ;
    REJEUX_DEPUIS=1200 : reprendre un banc coupé après ses 1200 premiers contrôles */
 const REJEUX_LIGNE = process.env.REJEUX_LIGNE || '', REJEUX_DEPUIS = parseInt(process.env.REJEUX_DEPUIS || '0', 10);
+const REJEUX_PROMESSES = process.env.REJEUX_PROMESSES === '1';   /* les seuls contrôles à promesse */
 let nbRejeux = 0;
 function aRejouer(l){ return (!REJEUX_LIGNE || REJEUX_LIGNE === l) && controles + ignores >= REJEUX_DEPUIS; }
 function noterInstable(l, d){ instables.set(l, d); console.log('   ⚄ tests/verifier.js:' + l + '  ' + d); }
@@ -93,11 +94,11 @@ function formeDe(r){
   return typeof v === 'boolean' ? String(v) : typeof v;
 }
 function ligneAppelante(){
-  const t = (new Error().stack || '').split('\n').filter(l => l.indexOf(__filename) >= 0 && !/ (rejouer|ligneAppelante|evaluer|verifierEval|evalPromis) /.test(l))[0] || '';
+  const t = (new Error().stack || '').split('\n').filter(l => l.indexOf(__filename) >= 0 && !/ (rejouer|rejouerPromis|ligneAppelante|evaluer|verifierEval|evalPromis) /.test(l))[0] || '';
   return (t.match(/verifier\.js:(\d+)/) || [])[1] || '?';
 }
 function rejouer(w, code, premier, verdict, nom){
-  if(!REJEUX || !/^\s*\((async )?(function|\()/.test(code)) return;
+  if(!REJEUX || REJEUX_PROMESSES || !/^\s*\((async )?(function|\()/.test(code)) return;
   const ref = verdict(premier), l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now();
   if(!aRejouer(l) || avant >= REJEUX_MS || instables.has(l)) return;
   const fini = () => depense.set(l, avant + Date.now() - debut);
@@ -157,7 +158,12 @@ function rejouerPromis(w, code, suite){
     formes.set(texte(r), (formes.get(texte(r)) || 0) + 1); nbRejeux++;
     if(++i <= REJEUX && avant + Date.now() - debut < REJEUX_MS) return evalPromis(w, code, pas);
     depense.set(l, avant + Date.now() - debut);
-    if(formes.size > 1) noterInstable(l, 'promesse, ' + formes.size + ' valeurs : ' + [...formes].sort((a, b) => a[1] - b[1]).slice(0, 2).map(f => f[1] + '× ' + String(f[0]).slice(0, 500)).join('  ||  '));
+    if(formes.size > 1){
+      /* les deux valeurs les plus rares, à partir de leur première différence */
+      const v = [...formes].sort((x, y) => x[1] - y[1]).slice(0, 2).map(f => [String(f[0]), f[1]]);
+      let d = 0; while(d < v[0][0].length && v[0][0][d] === v[1][0][d]) d++;
+      noterInstable(l, 'promesse, ' + formes.size + ' valeurs : ' + v.map(x => x[1] + '× …' + x[0].slice(Math.max(0, d - 60), d + 160)).join('  ||  '));
+    }
     suite(r);
   };
   const pas = r => encore(r); pas.rejoue = true;
@@ -383,10 +389,17 @@ function factorielle(w){
         delete x[k]; r=juge(q,x); if(faux(r)!==k || !r[k].vide || r[k].att!==bon[k]) vus.push(nom+' : '+k+' vide → '+faux(r)); });
       /* la réponse elle-même est exacte : le quotient des factorielles vaut le produit écrit */
       const ln=function(a,b){ let t=0; for(let i=a;i<=b;i++) t+=Math.log(i); return t; };
+      if(q.k==='r' && q.e==='cases') vus.push(nom+' : tous les facteurs de 1 à n demandés');
+      if(q.k==='r' && q.e==='pts' && q.n-q.j<6) vus.push(nom+' : les points ne cachent rien');
       if(q.k==='r'){ let t=0; dfaGroupes(q).slice(-1)[0].vals.forEach(function(v){ t+=Math.log(v); }); if(Math.abs(t-(ln(1,q.n)-ln(1,q.n-q.j)))>1e-7) vus.push(nom+' : résultat faux'); }
       if(q.k==='t' && Math.abs(ln(q.a,q.b)-(ln(1,bon['dfa-fh'])-ln(1,bon['dfa-fd'])))>1e-7) vus.push(nom+' : quotient faux');
     });
-    if(Object.keys(noms).sort().join()!=='p,rcases,rimp,rpts,tcases,timp,tpts') vus.push('formes tirées : '+Object.keys(noms));
+    if(Object.keys(noms).sort().join()!=='p,rimp,rpts,tcases,timp,tpts') vus.push('formes tirées : '+Object.keys(noms));
+    const boite=document.createElement('div'); boite.innerHTML=dfaCalcHTML(); document.body.appendChild(boite);
+    ['TI-83','NumWorks'].forEach(function(n){ const b=[].find.call(boite.querySelectorAll('button'),function(x){ return x.textContent.indexOf(n)>=0; });
+      const f=b && document.getElementById(b.getAttribute('aria-controls')); if(!f || !f.hidden){ vus.push('bouton '+n+' absent, ou aide déjà ouverte'); return; }
+      b.click(); if(f.hidden) vus.push('le bouton '+n+' n’ouvre pas son aide'); });
+    boite.remove();
     const P={k:'p',a:6,b:8}, B={'dfa-a':'6!','dfa-va':'720','dfa-b':'8','dfa-vb':'40 320'};
     if(faux(juge(P,B))) vus.push('« 6! » ou « 40 320 » refusé');
     if(faux(juge({k:'r',e:'pts',n:16,j:2},{'dfa-r1':16,'dfa-r2':16}))!=='dfa-r2') vus.push('16 × 16 accepté');

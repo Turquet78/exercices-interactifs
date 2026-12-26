@@ -545,3 +545,18 @@ d'échecs n − k vaut 77 quand le tirage donne n = 100 et p = 0,23 : la page
 acceptait à juste titre, et le contrôle rougissait au hasard, sur une pull
 request qui n'y touchait pas (la #1535). La valeur est devenue 7919, relue sur
 63 tirages des sept exercices : aucune case ne l'accepte.
+
+**Les rejeux : chercher à la machine les contrôles qui rougissent au hasard
+(26 décembre 2026).** `npm run test:rejeux -- <page>` rejoue chaque contrôle du
+banc principal sur d'autres tirages et nomme (`⚄`, avec sa ligne) celui dont la
+réponse change. Éteint d'office, jamais dans l'action. L'outil a été éprouvé en
+remettant le « 77 » d'avant : avec 4 secondes par contrôle il ne le voit PAS, un
+tirage sur soixante demande plus de temps ; en visant le contrôle —
+`REJEUX=400 REJEUX_MS=400000 REJEUX_LIGNE=<ligne>` — il le trouve, une fois sur
+59. Un passage sans `⚄` ne prouve donc pas qu'un contrôle est sûr : c'est quand
+un contrôle a rougi sans raison qu'on vise sa ligne. Deux pièges de l'outil,
+trouvés en l'essayant : un contrôle qui laisse un état derrière lui (une fenêtre
+déjà détachée) échoue à CHAQUE rejeu, ce n'est pas le hasard, il est écarté ; et
+le budget se compte par ligne APPELANTE, sans quoi tous les contrôles à promesse
+se partageaient quatre secondes. `REJEUX_DEPUIS=1200` reprend un banc coupé,
+`REJEUX_PROMESSES=1` ne rejoue que les contrôles à promesse.

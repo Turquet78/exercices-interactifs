@@ -47,7 +47,8 @@ par niveau, bien plus en Seconde :
 
 ```bash
 npm run test:rejeux -- terminale.html
-REJEUX_MS=60000 npm run test:rejeux -- terminale.html   # plus de temps par contrôle : une nuit
+# un seul contrôle, par sa ligne, avec tout son temps — un défaut rare ne se voit qu'ainsi
+REJEUX=400 REJEUX_MS=400000 REJEUX_LIGNE=32311 node tests/verifier.js terminale.html
 ```
 
 Et un banc qui ne charge aucune page — il ne lit que le dépôt et `git` :
