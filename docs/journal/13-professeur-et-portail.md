@@ -358,3 +358,23 @@ sur le portail) : en ajouter une se fait dans les deux dépôts, à la fin des
 listes, en 710 × 630. Neuf autres séries (225 × 190 environ, celles de la Seconde
 bien plus larges) ont été écartées : floues à l'affichage, et un visage coupé au
 format.
+
+**Puis le portail n'a plus fait que CHOISIR SA CLASSE, et « Cours en PDF » est
+venu sur l'accueil de l'élève (décembre 2026, v875, v580 et v741).** Turquet :
+« la page initiale permet de choisir uniquement son niveau puis d'accéder à la
+page avec les noms des élèves ». Sur le portail, la carte entière d'une classe
+est un lien vers sa page de connexion, dans le même onglet ; « Mes exercices »
+et « Cours et devoirs » sont partis. Les pages `#/<niveau>`, `#/<niveau>/fiches`
+et `#/<niveau>/devoirs` du portail existent toujours, par leur adresse.
+Les PDF restent à UN seul endroit : la carte `.choice.courspdf`
+(`ouvrirCoursPdf()`) ouvre `#/<niveau>/fiches` du portail, dans un AUTRE onglet
+— recharger la page des exercices redemanderait le code à l'élève. Pas de
+`noopener` : le portail lit `window.opener` et offre alors « Retour à mes
+exercices », qui referme l'onglet ; ouverte par son adresse, la page garde son
+« Retour à <niveau> ». Renommer cette adresse demande de changer les deux
+dépôts. L'image de la carte (`accueil-cours-pdf.webp`) et la nouvelle image du
+bilan (`accueil-bilan-2.webp`, nom neuf à cause du cache) sont de Turquet.
+Le même jour, il a remplacé aussi celle d'« Exercices par thème »
+(`accueil-themes-4.webp`).
+Banc navigateur, « 5 ter » : la carte ouvre l'adresse du bon niveau dans un
+autre onglet, et l'élève reste connecté.

@@ -127,7 +127,7 @@ module.exports = {
   'premiere-specifique.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 6,
+    cartesColorees: 7,
     /* les images de l'accueil */
     dessins: { dossier: 'dessins/premiere' },
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
@@ -914,7 +914,7 @@ module.exports = {
   'secondes.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 6,
+    cartesColorees: 7,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
@@ -2807,7 +2807,7 @@ module.exports = {
   'terminale.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 7,
+    cartesColorees: 8,
     /* LES REMARQUES DE JUGE (#remarque-se-tait, décembre 2026) : ce niveau en
        pose sous ses cases et ses feuilles (loi binomiale, logarithme rédigé…) ;
        le contrôle de la section 9 doit donc en mesurer au moins une. */

@@ -232,6 +232,7 @@
   #scr-space .choice.eleve{--k:#73521F;--kf:#FAF5EC;--kb:#DEC49A}
   #scr-space .choice.rattrapage{--k:#4B5670;--kf:#F1F3F6;--kb:#B7C0D0}
   #scr-space .choice.bilannotes{--k:#37603F;--kf:#EFF6F1;--kb:#A8CDB2}
+  #scr-space .choice.courspdf{--k:#8A4A35;--kf:#FBF2EE;--kb:#E0B3A3}
   #scr-space .choice.avec-img .ttl{font-size:1.3rem;color:var(--k)}
   /* le bandeau du dernier devoir à la maison */
   .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EFF2F9;text-align:left}
@@ -4377,7 +4378,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ds">Des exercices en plus, et tes résultats.</span>
         </button>
         <button class="choice eleve avec-img" onclick="openThemes()">
-          <img class="choice-img" src="dessins/terminale/accueil-themes-3.webp" alt="" width="960" height="540">
+          <img class="choice-img" src="dessins/terminale/accueil-themes-4.webp" alt="" width="960" height="540">
           <span class="ttl">Exercices par thème</span>
           <span class="ds">Tous les thèmes, avec ton bilan.</span>
         </button>
@@ -4386,9 +4387,16 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
           <span class="ttl">À améliorer</span>
           <span class="ds">Tes 5 notes les plus basses, à retravailler.</span>
         </button>
+        <!-- LES COURS EN PDF (Turquet, décembre 2026) : la page des fiches du
+             portail, dans un autre onglet — l'élève reste connecté ici. -->
+        <button class="choice courspdf avec-img" onclick="ouvrirCoursPdf()">
+          <img class="choice-img" src="dessins/terminale/accueil-cours-pdf.webp" alt="" width="960" height="540">
+          <span class="ttl">Cours en PDF</span>
+          <span class="ds">Les cours et les fiches vus en classe, à lire ou à télécharger.</span>
+        </button>
         <!-- MON BILAN (Turquet, décembre 2026) : les notes par trimestre, scr-bilannotes -->
         <button class="choice bilannotes avec-img" onclick="ouvrirBilanNotes()">
-          <img class="choice-img" src="dessins/terminale/accueil-bilan.webp" alt="" width="960" height="540">
+          <img class="choice-img" src="dessins/terminale/accueil-bilan-2.webp" alt="" width="960" height="540">
           <span class="ttl">📊 Mon bilan de notes</span>
           <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail.</span>
         </button>
@@ -6651,7 +6659,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=740;
+const APP_VERSION=741;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12282,6 +12290,11 @@ async function creerCompte(){
 }
 
 /* ---------- Espace élève ---------- */
+/* LES COURS EN PDF ne vivent que sur le portail (dépôt site-maths) : la carte de
+   l'accueil y mène. Pas de « noopener » : la page des fiches lit window.opener
+   pour offrir « Retour à mes exercices », qui referme l'onglet. */
+const PAGE_COURS_URL='https://turquet78.github.io/site-maths/#/terminale/fiches';
+function ouvrirCoursPdf(){ window.open(PAGE_COURS_URL,'_blank'); }
 async function ouvrirEspace(){
   if(await relireMarqueurCode()){
     const issue=await imposerChoixCode();
