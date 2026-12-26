@@ -68,7 +68,47 @@ function ignorer(intitule, raison){
 function titre(t){ console.log('\n' + t); }
 
 /* Un contrôle ne doit jamais tuer le banc : toute exception devient un échec. */
+/* LES REJEUX (décembre 2026) : `REJEUX=60 node tests/verifier.js terminale.html`
+   rejoue chaque contrôle avec d'autres tirages et signale, avec sa ligne, celui
+   dont le verdict CHANGE. Une valeur « fausse » écrite en dur (77, au 10.5) était
+   la bonne réponse d'un tirage sur soixante : le banc rougissait au hasard, sur
+   une pull request qui n'y touchait pas. Éteint d'office : c'est un outil de
+   recherche, long, à lancer à la main quand un contrôle rougit sans raison. */
+const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX_MS = 4000;
+const instables = new Map(), depense = new Map();   /* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
+/* où en est une valeur rendue, sans son détail : une chaîne vide est un succès */
+function formeDe(r){
+  if(!r.ok) return 'erreur : ' + r.erreur;
+  const v = r.valeur;
+  if(typeof v === 'string') return v === '' ? 'vide' : 'texte';
+  if(v && typeof v.length === 'number') return v.length ? 'liste' : 'liste vide';
+  return typeof v === 'boolean' ? String(v) : typeof v;
+}
+function ligneAppelante(){
+  const t = (new Error().stack || '').split('\n').filter(l => l.indexOf(__filename) >= 0 && !/ (rejouer|ligneAppelante|evaluer|verifierEval|evalPromis) /.test(l))[0] || '';
+  return (t.match(/verifier\.js:(\d+)/) || [])[1] || '?';
+}
+function rejouer(w, code, premier, verdict, nom){
+  if(!REJEUX || !/^\s*\((async )?(function|\()/.test(code)) return;
+  const ref = verdict(premier), l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now();
+  if(avant >= REJEUX_MS || instables.has(l)) return;
+  const fini = () => depense.set(l, avant + Date.now() - debut);
+  for(let i = 0; i < REJEUX && avant + Date.now() - debut < REJEUX_MS; i++){
+    const r = evaluerUneFois(w, code), v = verdict(r);
+    if(v !== ref){
+      const d = x => x.ok ? JSON.stringify(x.valeur) : 'erreur : ' + x.erreur;
+      instables.set(l, (nom || code.slice(0, 90).replace(/\s+/g, ' ')) + '  → ' + String(d(ref === true || ref === 'vide' ? r : premier)).slice(0, 400));
+      break;
+    }
+  }
+  fini();
+}
 function evaluer(w, code){
+  const r = evaluerUneFois(w, code);
+  rejouer(w, code, r, formeDe);
+  return r;
+}
+function evaluerUneFois(w, code){
   try { return { ok:true, valeur: w.eval(code) }; }
   catch(e){ return { ok:false, erreur: e.message }; }
   /* les relevés en attente se délivrent : sans quoi chaque nœud retiré reste
@@ -76,7 +116,8 @@ function evaluer(w, code){
   finally { try{ if(w.__viderObservateurs) w.__viderObservateurs(); }catch(e){} }
 }
 function verifierEval(w, intitule, code, juge, detail){
-  const r = evaluer(w, code);
+  const r = evaluerUneFois(w, code);
+  rejouer(w, code, r, x => x.ok && !!(juge ? juge(x.valeur) : x.valeur === true), intitule);
   if(!r.ok){ verifier(intitule, false, 'erreur JavaScript : ' + r.erreur); return undefined; }
   /* Beaucoup de ces contrôles rendent une CHAÎNE qui décrit ce qui cloche, et
      rendent '' quand tout va bien. Sans cette ligne, leur échec s'affichait
@@ -89,10 +130,27 @@ function verifierEval(w, intitule, code, juge, detail){
 /* Même chose pour un code qui rend une promesse — la pause et la fin de test en
    sont, et il faut les attendre pour savoir ce qu'elles ont vraiment fait. */
 function evalPromis(w, code, suite){
-  const r = evaluer(w, code);
+  if(REJEUX && !suite.rejoue) return rejouerPromis(w, code, suite);
+  const r = evaluerUneFois(w, code);
   if(!r.ok) return suite({ ok:false, erreur: r.erreur });
   Promise.resolve(r.valeur).then(v => suite({ ok:true, valeur:v }),
                                  e => suite({ ok:false, erreur: e && e.message ? e.message : String(e) }));
+}
+
+/* Le verdict d'un contrôle à promesse vit dans sa suite, qui enchaîne sur le
+   contrôle d'après : on ne la rejoue pas, on compare les valeurs rendues. */
+function rejouerPromis(w, code, suite){
+  const l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now(), formes = new Map(); let i = 0;
+  const texte = r => { try { return r.ok ? JSON.stringify(r.valeur) : 'erreur : ' + r.erreur; } catch(e){ return formeDe(r); } };
+  const encore = function(r){
+    formes.set(texte(r), (formes.get(texte(r)) || 0) + 1);
+    if(++i <= REJEUX && avant + Date.now() - debut < REJEUX_MS) return evalPromis(w, code, pas);
+    depense.set(l, avant + Date.now() - debut);
+    if(formes.size > 1) instables.set(l, 'promesse, ' + formes.size + ' valeurs : ' + [...formes].sort((a, b) => a[1] - b[1]).slice(0, 2).map(f => f[1] + '× ' + String(f[0]).slice(0, 500)).join('  ||  '));
+    suite(r);
+  };
+  const pas = r => encore(r); pas.rejoue = true;
+  return evalPromis(w, code, pas);
 }
 
 /* 9.2.1 de la Terminale (novembre 2026) : « ^ » tapé deux fois écrit
@@ -64965,6 +65023,10 @@ demarrage(() => aide(() => exercices(() => {
   console.log(echecs === 0
     ? '✓ ' + controles + ' contrôles passés' + suffixe + '. Le fichier peut être mis en ligne.'
     : '✗ ' + echecs + ' échec(s) sur ' + controles + ' contrôles' + suffixe + '. NE PAS mettre en ligne.');
+  if(REJEUX){
+    console.log('\n' + instables.size + ' contrôle(s) dont la réponse change d\'un tirage à l\'autre (jusqu\'à ' + REJEUX + ' rejeux) :');
+    instables.forEach((d, l) => console.log('   ⚄ tests/verifier.js:' + l + '  ' + d));
+  }
   verdictRendu = true;
   process.exit(echecs ? 1 : 0);
 })));

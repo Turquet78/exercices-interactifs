@@ -486,6 +486,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Un banc qui s'arrête AVANT son verdict sortait VERT.** Le code de sortie de `tests/verifier.js` n'est 0 que si le verdict a été rendu (`verdictRendu`) ; une chaîne asynchrone qui ne rend jamais la main est un échec, et le dit.
 - **Un banc jsdom qui ne rend jamais la main garde chaque nœud retiré.** Les relevés des `MutationObserver` se délivrent après chaque contrôle (`__viderObservateurs()`, `tests/harnais.js`) ; sans quoi la Seconde épuise les 4 Go de l'action.
 - **Un identifiant ne sert qu'une fois dans tout le document.** `getElementById` rend le premier, même sur un écran caché ; `releverDoublons` le relit sur chaque exercice.
+- **Une réponse « fausse » écrite dans un contrôle l'est pour TOUS les tirages.** Sur une question tirée au sort, elle se calcule à partir de la bonne (`bonne + 7`) ou ne peut pas être une réponse (`7919`, une lettre) ; jamais un nombre plausible (77, 9, 5), sauf sur une question fixée d'avance. Un contrôle qui rougit sans raison se cherche par les rejeux : `npm run test:rejeux -- terminale.html`.
 - **Un contrôle qui TAPE au clavier attend que la case ait le focus, puis relit ce qu'elle a reçu.** Sous charge, MathLive prend le focus en retard et les touches partent dans la case précédente : un contrôle qui tape à l'aveugle rougit au hasard.
 
 ### La chronique des exercices, thème par thème
@@ -672,6 +673,7 @@ npm run test:notes   # chaque exercice mené à sa fin : la note enregistrée es
 npm run test:pause   # chaque exercice : une question corrigée ne se rejuge pas à la reprise
 npm run test:sortie  # « Sortie » garde l'exercice, « Reprendre » demande continuer ou recommencer
 npm run test:signe   # en entraînement, une erreur de signe seule : la vérification défaite, l'indice
+npm run test:rejeux -- terminale.html # chaque contrôle rejoué sur d'autres tirages : lesquels rougissent au hasard (long, à la main)
 npm run test:base    # les règles d'accès de la base, sur un PostgreSQL jetable
 npm run test:fonction # les deux fonctions Edge, réellement exécutées
 npm run test:version # les numéros de version, comparés à ceux de `main`
