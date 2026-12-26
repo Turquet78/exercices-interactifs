@@ -249,6 +249,8 @@ async function ouvrir(chromium, ml, options){
      seule porte du professeur depuis qu'elle n'a plus de bouton. */
   /* options.adresse ouvre la page ailleurs qu'en file:// — servie en HTTP
      local par servirRacine(), pour ce que file:// ne sait pas faire. */
+  /* options.avant(page) : une route de plus, posée la dernière donc prioritaire */
+  if(options.avant) await options.avant(page);
   await page.goto(options.adresse || ('file://' + path.join(RACINE, CIBLE) + (options.fragment || '')),
     { waitUntil: 'domcontentloaded', timeout: 60000 });
   /* L'ATTENTE EST UNE CONDITION, PLUS UNE DURÉE (octobre 2026). Chaque
@@ -23891,6 +23893,49 @@ if(require.main === module) (async () => {
       verifier('une vraie rotation reconstruit toujours le clavier, et la case garde le focus',
         tourne.clavier && tourne.focus === 'bancBarre' && tourne.j.indexOf('clavier false') >= 0, JSON.stringify(tourne));
       await s.nav.close(); s = null;
+    }
+
+    /* ---- 11 quinquatricies. Les cases mathématiques se chargent depuis le site ----
+       Signalé par Turquet (décembre 2026, iPad, 10.2 de la Terminale) : dans
+       un onglet de Safari la case « u = » « bloque », par l'icône de l'écran
+       d'accueil non. MathLive, seul fichier demandé à esm.run, y manquait en
+       silence : la case se dessine et reste morte. La page est servie ici en
+       HTTP, comme en ligne (en file://, l'import local est refusé et c'est
+       le secours qui sert tout le reste du banc). Trois pannes : esm.run
+       refusé, le fichier du site refusé, les deux. */
+    titre('11 quinquatricies. LES CASES MATHÉMATIQUES SE CHARGENT DEPUIS LE SITE');
+    {
+      const serveurL = await servirRacine();
+      const essai = async (sansSite, sansCdn) => {
+        s = await ouvrir(chromium, ml, { adresse: serveurL.url + '/' + CIBLE, viewport: { width: 820, height: 1080 }, hasTouch: true,
+          avant: async p => {
+            if(sansSite) await p.route('**/bibliotheques/**', r => r.abort().catch(() => {}));
+            if(sansCdn) await p.route('**/esm.run/**', r => r.abort().catch(() => {}));
+          } });
+        await connecter(s.page);
+        await s.page.evaluate(() => {
+          const sc = document.querySelector('section.screen.on'), d = document.createElement('div');
+          d.innerHTML = '<math-field id="bancSite" class="dexp-mf" style="min-width:8em;min-height:2em;display:inline-block"></math-field>';
+          sc.insertBefore(d, sc.firstChild); if(window.mlDexp) window.mlDexp.upgrade(d);
+        });
+        await s.page.waitForTimeout(400);
+        const panne = await s.page.evaluate(() => { const b = document.getElementById('mlPanne'); return !!(b && b.getClientRects().length); });
+        if(!panne){
+          await s.page.tap('#bancSite'); await s.page.waitForTimeout(700);
+          await s.page.keyboard.type('3x'); await s.page.waitForTimeout(150);
+        }
+        const r = await s.page.evaluate(() => { const m = document.getElementById('bancSite'); return { case: !!customElements.get('math-field'), valeur: m.value || '' }; });
+        await s.nav.close(); s = null;
+        return Object.assign(r, { panne });
+      };
+      const [aCdn, aSite, rien] = [await essai(false, true), await essai(true, false), await essai(true, true)];
+      verifier('l’adresse extérieure de MathLive refusée, la case s’ouvre et s’écrit : la page le prend sur le site',
+        aCdn.case && aCdn.valeur === '3x' && !aCdn.panne, JSON.stringify(aCdn));
+      verifier('le fichier du site refusé, la case s’ouvre et s’écrit par l’adresse de secours',
+        aSite.case && aSite.valeur === '3x' && !aSite.panne, JSON.stringify(aSite));
+      verifier('MathLive introuvable partout : la page le dit et propose de recharger, jamais des cases mortes en silence',
+        !rien.case && rien.panne, JSON.stringify(rien));
+      await serveurL.fermer();
     }
 
     /* ---- 11 vicies. La touche « < » d'un clavier AZERTY écrit « < » ----
