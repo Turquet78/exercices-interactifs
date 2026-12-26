@@ -1935,3 +1935,16 @@ S’entraîner sur le site : 11.1.4 « Primitives : colorier u et u′, puis le 
 • Attention : la courbe de f′ n’est pas celle d’une primitive — dériver et primitiver vont en sens contraires.
 
 S’entraîner sur le site : 11.1.5 « Primitives : les courbes de f et de F ».
+
+
+#### Primitives : faire apparaître la formule
+
+• Choisir la formule : une exponentielle fait penser à u′eᵘ, un dénominateur seul à u′/u, un dénominateur au carré à u′/u², une racine carrée au dénominateur à u′/√u.
+
+• Faire apparaître u′ : on calcule la dérivée de u, on l’écrit à sa place, puis on compense par un facteur devant. Par exemple x³e^(x⁴) = 1/4 × 4x³e^(x⁴).
+
+• Écrire la primitive : le facteur reste devant, et la partie qui a la forme du tableau est remplacée par sa primitive : F(x) = 1/4 × e^(x⁴).
+
+• Vérifier : on dérive F, on doit retrouver f.
+
+S’entraîner sur le site : 11.1.6 « Primitives : faire apparaître la formule ».
