@@ -357,6 +357,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 
 `docs/journal/11-aides-et-interface.md`
 
+- **Sur un téléphone (≤ 480 px), une ligne par exercice dans les listes, l'en-tête réduit à « Sortie », et « Vérifier » à portée — dans TOUS les exercices.** `#telephone`, rien à déclarer : la barre reconnaît un `.btn-primary` nommé « Vérifier… », « Valider… » ou « Évaluer… » et clique le vrai.
 - **Les identifiants, eux, ne se renomment jamais.**
 - **Sans balise `<form>`, le gestionnaire de mots de passe de Chrome fouille la page entière.**
 - **Le bouton qui MÈNE à l'aide.**
@@ -386,7 +387,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Fenêtres d'aide détachées**
 - **Une fenêtre d'aide FERMÉE doit se rouvrir — et « est-elle fermée ? » n'a pas de réponse au moment où on la pose.**
 - **Les dessins vivent en FICHIERS, jamais en base64 dans la page.**
-- **Les cadres sont tracés au marqueur bleu, comme sur le portail — en petites images de fond (`#cadres-marqueur`), jamais par un SVG posé dans la carte.**
+- **Le grand cadre de chaque écran et les cartes des menus ont le même bord fin et le même arrondi (`--cadre`, `--rayon`) ; le trait au marqueur a disparu (décembre 2026).**
 - **Le trait de fraction couvre le produit qui le précède — comme la NumWorks.**
 - **Une cellule de tableau a un fond blanc, jamais transparent** (`:where(td,th)`, les trois pages, rien à déclarer).
 - **Une parenthèse qui entoure une case est à sa hauteur** (`.par-case`, les trois pages) — tout nouvel exercice ; les anciens sont nommés (`parenthesesCases.anterieurs`).

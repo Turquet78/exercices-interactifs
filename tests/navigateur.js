@@ -1965,6 +1965,8 @@ if(require.main === module) (async () => {
     s = await ouvrir(chromium, ml, { viewport: { width: 390, height: 844 } });
     const mesurer = () => s.page.evaluate(() =>
       ({ page: document.documentElement.scrollWidth, vue: document.documentElement.clientWidth }));
+    verifier('sans élève connecté, aucune pastille vide ne reste dans l\'en-tête',
+      await s.page.evaluate(() => !document.getElementById('userPill').getClientRects().length));
     const accueil = await mesurer();
     verifier('l\'accueil ne déborde pas latéralement', accueil.page <= accueil.vue + 1,
       accueil.page + 'px de large pour un écran de ' + accueil.vue + 'px');
@@ -2000,31 +2002,64 @@ if(require.main === module) (async () => {
     verifier('sur un téléphone, les commandes du bas tiennent sur une ligne, en libellés courts',
       !commandes.absentes && commandes.n === 1 && /Signaler/.test(commandes.textes[0]) && commandes.rangee && commandes.lignes.every(l => l <= 1) && commandes.min >= 24,
       JSON.stringify(commandes));
+    /* #telephone (décembre 2026) : l'en-tête réduit, « Vérifier » à portée,
+       les listes en une ligne par exercice. */
+    const tete = await s.page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const r = e => e.getBoundingClientRect(), vus = [...document.querySelectorAll('.mast > *')].filter(e => e.getClientRects().length);
+      const t = r(document.querySelector('.screen.on .exo-title')), l = r(document.getElementById('sortieLien'));
+      const nom = r(document.querySelector('.screen.on .exo-title .exo-name'));
+      return { vus: vus.map(e => e.id || e.className), titre: Math.round(t.top), memeLigne: l.top < t.bottom && t.top < l.bottom, ecart: Math.round(l.left - nom.right) };
+    });
+    verifier('sur un téléphone, l\'en-tête d\'un exercice ne garde que « Sortie », sur la ligne du titre',
+      tete.vus.join() === 'sortieLien' && tete.titre < 40 && tete.memeLigne && tete.ecart >= 0, JSON.stringify(tete));
+    const barre = await s.page.evaluate(async () => {
+      const pause = () => new Promise(f => setTimeout(f, 250)), b = document.getElementById('barreVerif');
+      const vue = () => b.getClientRects().length > 0;
+      const vrai = [...document.querySelectorAll('.screen.on .btn-primary')].find(x => x.getClientRects().length && /^\s*(vérifier|valider)/i.test(x.textContent));
+      if(!vrai) return { sans: true };
+      const cale = document.createElement('div'); cale.style.height = '1500px'; vrai.parentElement.before(cale);
+      await pause();
+      const o = { dessous: vue(), nom: b.textContent.trim() === vrai.textContent.trim() };
+      const rb = b.getBoundingClientRect(), rs = document.getElementById('testCtrls').getBoundingClientRect();
+      o.libre = rb.right <= rs.left && rb.left >= 0 && rb.bottom <= innerHeight;
+      let clics = 0; const guet = e => { if(e.target === vrai){ clics++; e.stopImmediatePropagation(); e.preventDefault(); } };
+      window.addEventListener('click', guet, true); b.click(); window.removeEventListener('click', guet, true);
+      o.clics = clics;
+      vrai.scrollIntoView({ block: 'center', behavior: 'instant' }); await pause();
+      o.enVue = vue(); cale.remove(); window.scrollTo(0, 0); await pause();
+      return o;
+    });
+    verifier('sur un téléphone, « Vérifier » plus bas que l\'écran se tient en bas, clique le vrai bouton, et s\'efface quand il se voit',
+      barre.dessous && barre.nom && barre.libre && barre.clics === 1 && barre.enVue === false, JSON.stringify(barre));
+    const liste = await s.page.evaluate(async () => {
+      const st = THEMES.filter(t => t.sous).flatMap(t => t.sous.map(x => [t.num, x.num, x.ids.length])).sort((a, b) => b[2] - a[2])[0];
+      if(st) openSousTheme(st[0], st[1]); else openTheme(THEMES[0].num);
+      await new Promise(f => setTimeout(f, 300));
+      const ecran = document.querySelector('.screen.on').id, cs = [...document.querySelectorAll('.screen.on .choices > .choice')];
+      const hauts = cs.map(c => Math.round(c.getBoundingClientRect().height)), c = cs[0], i = c.querySelector('.ex-info'), ri = i.getBoundingClientRect();
+      const d0 = c.querySelector('.ds').getBoundingClientRect().height;
+      i.click(); const d1 = c.querySelector('.ds').getBoundingClientRect().height;
+      const reste = document.querySelector('.screen.on').id === ecran; i.click();
+      return { n: cs.length, max: Math.max(...hauts), moyenne: Math.round(hauts.reduce((a, b) => a + b, 0) / hauts.length), d0, d1, reste, doigt: Math.min(ri.width, ri.height),
+               replie: c.querySelector('.ds').getBoundingClientRect().height <= 1, deborde: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    verifier('sur un téléphone, la liste tient en une ligne par exercice, et « i » déplie la description sans ouvrir l\'exercice',
+      liste.n > 3 && liste.moyenne <= 90 && liste.d0 <= 1 && liste.d1 > 10 && liste.reste && liste.replie && liste.doigt >= 40 && !liste.deborde, JSON.stringify(liste));
     await s.nav.close(); s = null;
 
-    /* ===== 5 bis. les cadres au marqueur ===== */
-    /* Le cadre de chaque écran et les cartes des menus sont tracés au marqueur
-       bleu, comme sur le portail (décision de Turquet, octobre 2026), par le
-       script #cadres-marqueur : quatre coups, chacun une PETITE image de fond.
-       Ce que l'on tient ici, sur un écran de tablette :
-       * le trait est là, sur chaque écran visité et sur chaque carte de menu ;
-       * chaque coup est filtré À SA MESURE — le portail a perdu ses cadres sur
-         tablette avec un seul filtre de 4000 × 4000 px, et les maquettes ont
-         perdu la moitié des leurs avec des filtres qui portaient le même nom ;
-       * le trait reste dans la marge intérieure, sans toucher le contenu, et la
-         carte n'est pas repositionnée (le piège du décor d'Halloween) ;
-       * pendant le décor d'Halloween, rien n'est tracé : le décor garde ses
-         cadres. Ce bord ne se mesure qu'en saison — hors saison, il le dit. */
-    titre('5 bis. LES CADRES AU MARQUEUR');
+    /* ===== 5 bis. les cadres arrondis ===== */
+    /* Le grand cadre de chaque écran et les cartes des menus ont le même bord
+       fin et le même arrondi (décision de Turquet, décembre 2026 ; ils étaient
+       tracés au marqueur depuis octobre). Les cartes colorées de l'accueil et
+       de la connexion gardent leur couleur. Le décor d'Halloween garde ses
+       cadres : on l'éteint avant de mesurer. */
+    titre('5 bis. LES CADRES ARRONDIS');
     s = await ouvrir(chromium, ml, { viewport: { width: 820, height: 1180 }, hasTouch: true });
     const decorAllume = await s.page.evaluate(() => document.body.classList.contains('halloween'));
     if(decorAllume){
-      const pendant = await s.page.evaluate(() => document.querySelectorAll('.marque').length);
-      verifier('pendant le décor d\'Halloween, aucun cadre n\'est tracé au marqueur', pendant === 0, pendant + ' carte(s) tracée(s)');
       await s.page.click('.hw-bascule');
       await s.page.waitForTimeout(400);
-    } else {
-      console.log('    (aucun décor d\'Halloween allumé sur cette page aujourd\'hui — hors saison, ou niveau sans décor : son bord n\'est pas mesuré)');
     }
     const lireCadres = () => s.page.evaluate(async () => {
       /* une carte en PASTEL (décembre 2026) : le titre est de la teinte du
@@ -2051,11 +2086,10 @@ if(require.main === module) (async () => {
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image déformée ou recadrée');
         }
         /* une carte COLORÉE (l'accueil de l'élève, décembre 2026) : un
-           cadre et un fond de sa couleur à la place des coups de marqueur */
+           cadre et un fond de sa couleur */
         if(el !== carte && el.classList.contains('avec-img') && ecran.id === 'scr-space'){
           colorees.push(cs.borderTopColor);
           const im = el.querySelector('.choice-img'), t = el.querySelector('.ttl');
-          if(el.classList.contains('marque')) defauts.push(nom + ' : une carte colorée porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
           if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           if(!im) defauts.push(nom + ' : une carte colorée sans image');
@@ -2065,7 +2099,6 @@ if(require.main === module) (async () => {
            et titre d'une même couleur, son image chargée et entière */
         if(el === carte && ecran.id === 'scr-login'){
           const im = el.querySelector('.lg-tete img'), t = el.querySelector('h2.title');
-          if(el.classList.contains('marque')) defauts.push(nom + ' : la carte de la classe porte aussi un cadre au marqueur');
           if(parseFloat(cs.borderTopWidth) < 2 || cs.borderTopStyle !== 'solid') defauts.push(nom + ' : cadre de couleur absent');
           if(titreFaux(t, cs)) defauts.push(nom + ' : ' + titreFaux(t, cs));
           try { await im.decode(); } catch(e){ /* dit juste dessous */ }
@@ -2073,25 +2106,9 @@ if(require.main === module) (async () => {
           else if(Math.abs(im.offsetWidth / im.offsetHeight - im.naturalWidth / im.naturalHeight) > .05) defauts.push(nom + ' : image de la classe déformée ou recadrée');
           continue;
         }
-        const urls = (cs.backgroundImage.match(/url\("data:image\/svg\+xml,[^"]+"\)/g) || []);
-        if(!el.classList.contains('marque') || urls.length !== 4){ defauts.push(nom + ' : ' + urls.length + ' coup(s) de marqueur'); continue; }
-        if(el === carte && cs.position !== 'static') defauts.push(nom + ' : repositionné (' + cs.position + ')');
-        const pos = cs.backgroundPosition.split(','), tai = cs.backgroundSize.split(',');
-        const pad = { t: parseFloat(cs.paddingTop), l: parseFloat(cs.paddingLeft), r: parseFloat(cs.paddingRight), b: parseFloat(cs.paddingBottom) };
-        const W = el.offsetWidth, H = el.offsetHeight;
-        for(let i = 0; i < 4; i++){
-          const svg = decodeURIComponent(urls[i].slice(urls[i].indexOf(',') + 1, -2));
-          const w = +(svg.match(/<svg[^>]* width='([\d.]+)'/) || [])[1], h = +(svg.match(/<svg[^>]* height='([\d.]+)'/) || [])[1];
-          const fw = +(svg.match(/<filter[^>]* width='([\d.]+)'/) || [])[1], fh = +(svg.match(/<filter[^>]* height='([\d.]+)'/) || [])[1];
-          if(!(Math.min(w, h) <= 40 && w <= W + 1 && h <= H + 1 && fw === w && fh === h))
-            defauts.push(nom + ', coup ' + (i + 1) + ' : image ' + w + '×' + h + ', filtre ' + fw + '×' + fh + ' pour une carte de ' + W + '×' + H);
-          /* le coup tient dans la marge intérieure de son côté */
-          const [px, py] = pos[i].trim().split(' ').map(parseFloat), [tw, th] = tai[i].trim().split(' ').map(parseFloat);
-          const dedans = i === 0 ? py + th <= pad.t : i === 2 ? py >= H - pad.b : i === 1 ? px >= W - pad.r : px + tw <= pad.l;
-          if(!dedans) defauts.push(nom + ', coup ' + (i + 1) + ' : il déborde de la marge intérieure');
-          const img = new Image(); img.src = urls[i].slice(5, -2);
-          try { await img.decode(); } catch(e){ defauts.push(nom + ', coup ' + (i + 1) + ' : l\'image ne se décode pas'); }
-        }
+        if(cs.borderTopStyle !== 'solid' || !(parseFloat(cs.borderTopWidth) >= 1) || /, 0\)$/.test(cs.borderTopColor)) defauts.push(nom + ' : bord absent');
+        if(new Set([cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius, '18px']).size !== 1) defauts.push(nom + ' : arrondi ' + cs.borderRadius);
+        if(/url\(/.test(cs.backgroundImage)) defauts.push(nom + ' : un dessin en image de fond');
       }
       return { ecran: ecran ? ecran.id : '(aucun)', n: cartes.length, colorees, ardoise: !!ecran && !ecran.querySelector('.card'), defauts };
     });
@@ -2109,12 +2126,12 @@ if(require.main === module) (async () => {
       && vus.filter(v => !v.ardoise).length >= 4 && vus.reduce((a, v) => a + v.n, 0) >= 8,
       vus.map(v => v.ecran + ' : ' + v.n).join(', '));
     const defautsCadres = vus.flatMap(v => v.defauts);
-    verifier('chaque cadre et chaque carte de menu est tracé au marqueur, en petites images filtrées à leur mesure, sans toucher le contenu',
+    verifier('le cadre de chaque écran et chaque carte de menu ont le même bord fin et le même arrondi',
       defautsCadres.length === 0, defautsCadres.slice(0, 4).join(' | '));
     const nColorees = vus.flatMap(v => v.colorees);
     verifier('les cartes colorées sont celles que le profil déclare (' + (P.cartesColorees || 0) + '), chacune sa couleur',
       nColorees.length === (P.cartesColorees || 0) && new Set(nColorees).size === nColorees.length, nColorees.join(', ') || 'aucune');
-    verifier('aucune erreur JavaScript en traçant les cadres', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+    verifier('aucune erreur JavaScript en visitant les écrans', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     await s.nav.close(); s = null;
 
     /* ===== 5 ter. l'accueil de l'élève, aux trois niveaux ===== */
@@ -2142,7 +2159,8 @@ if(require.main === module) (async () => {
       lireToutes = async () => panne ? { data: null, error: { message: 'panne' } } : { data: lignes, error: null };
       hote.dataset.eleve = '';
       out.entame = await lire();
-      lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire();
+      const encre = () => getComputedStyle(hote.querySelector('.btn')).color; out.encre = encre();
+      lignes = [0, 1, 2].map(i => note('b', i, 50)); out.fini = await lire(); out.encreFini = encre();
       lignes = []; out.neuf = await lire();
       cfg = { devoirs: [], fiches: [dev('f', 9)] }; out.sans = await lire();
       cfg = { devoirs: [dev('a', 3)], fiches: [] }; hote.dataset.eleve = 'autre'; panne = true; out.panne = await lire();
@@ -2151,6 +2169,8 @@ if(require.main === module) (async () => {
   });
   /* l'étiquette du devoir : le n°5 est facultatif d'office en Seconde (la liste « nn ») */
   const etiquette = CIBLE === 'secondes.html' ? 'Facultatif' : 'Obligatoire';
+  verifier('le bouton du dernier devoir est en couleur franche tant qu\'il reste à faire, pâle une fois fini',
+    bandeau.encre === 'rgb(255, 255, 255)' && bandeau.encreFini !== bandeau.encre, bandeau.encre + ' puis ' + bandeau.encreFini);
   verifier('l\'accueil montre l\'avancement du dernier devoir à la maison, et de lui seul',
     bandeau.entame === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' 1 exercice fait sur 3 · Note : 10 / 30 Continuer le devoir [33%]'
     && bandeau.fini === 'Devoir n°5 — Titre <b>5</b> ' + etiquette + ' Les 3 exercices sont faits · Note : 15 / 30 Revoir le devoir [100%]'
@@ -3684,32 +3704,25 @@ if(require.main === module) (async () => {
         'écran ' + enonce.ecran + ', « ' + enonce.texte.slice(0, 100) + ' »');
       verifier('et aucune aide : « ' + DP.aide + ' » n\'y est plus', enonce.texte.indexOf(DP.aide) < 0,
         '« …' + enonce.texte.slice(Math.max(0, enonce.texte.indexOf(DP.aide) - 60), enonce.texte.indexOf(DP.aide) + 60) + '… »');
-      /* LE CADRE AU MARQUEUR DE L'ÉCRAN NE PASSE PAS SUR LE PAPIER. C'est une
-         image de fond posée EN LIGNE sur la carte (#cadres-marqueur) : le
-         clone la gardait, et le papier montrait des traits bleus en travers
-         de l'énoncé, mesurés pour une autre taille (signalé par Turquet,
-         novembre 2026, sur le DM n°10). */
-      /* Le défaut ne se montre que si l'écran de l'exercice a DÉJÀ été vu
-         (sa carte porte alors son trait) : le banc l'affiche d'abord, attend
-         le trait, puis reprend la photo — et le dit s'il n'y a pas de trait
-         à garder, plutôt que de passer au vert sans rien mesurer (premier
-         essai : le sabotage restait vert). */
+      /* LE CADRE DE L'ÉCRAN NE PASSE PAS SUR LE PAPIER (signalé par Turquet,
+         novembre 2026, sur le DM n°10, quand il était tracé au marqueur). */
       const marques = await s.page.evaluate(async ex => {
         try{ await TESTS[ex].start(); }catch(e){}
         clearTimeout(test.qTimer); clearTimeout(test.fbTimer);
         await new Promise(r => setTimeout(r, 900));
-        const avant = !!document.querySelector('.screen.on > .card.marque');
+        const borde = e => getComputedStyle(e).borderTopStyle !== 'none' && parseFloat(getComputedStyle(e).borderTopWidth) > 0;
+        const avant = [...document.querySelectorAll('.screen.on > .card')].some(borde);
         mesDevoirs = [{ id:'dm-pdf-m', num:6, actif:true, exercices:[{ id:ex, modes:['train'] }] }];
         await dmePapierOuvrir('dm-pdf-m', ex);
         const c = document.getElementById('dmeCorps');
-        const l = c ? [...c.querySelectorAll('*')].filter(e => e.classList.contains('marque') || /url\(/.test(e.style.backgroundImage || ''))
+        const l = c ? [...c.querySelectorAll('*')].filter(e => e.classList.contains('card') && borde(e))
           .map(e => e.tagName.toLowerCase() + '.' + [...e.classList].join('.')) : ['(pas de #dmeCorps)'];
         dmeRetour();
         return { avant, l };
       }, DP.exercice);
-      verifier('l\'énoncé papier ne porte pas le cadre au marqueur de l\'écran',
+      verifier('l\'énoncé papier ne porte pas le cadre de l\'écran',
         marques.avant && marques.l.length === 0,
-        !marques.avant ? 'la carte de l\'exercice n\'avait pas son trait avant la photo : rien à mesurer'
+        !marques.avant ? 'la carte de l\'exercice n\'avait pas son cadre avant la photo : rien à mesurer'
                        : marques.l.length + ' élément(s) le gardent : ' + marques.l.slice(0, 4).join(', '));
       /* LE GUIDAGE NE PASSE PAS SUR LE PAPIER : la chaîne à compléter part,
          la question reste — mesuré sur le texte de l'énoncé papier rendu, ses
@@ -6922,7 +6935,9 @@ if(require.main === module) (async () => {
          cartes ne peuvent pas dessiner quatre colonnes, quelle que soit la
          grille. Le contrôle PARCOURT tout l'arbre du menu en suivant les
          cartes de thème : chaque écran doit être large, et chaque écran qui
-         liste au moins 4 exercices doit les poser sur 4 colonnes. */
+         liste au moins 3 exercices doit les poser sur 3 colonnes — quatre
+         jusqu'en décembre 2026, trois depuis que la liste des thèmes reste à
+         gauche (demande de Turquet). */
       const themes = await s.page.evaluate(async () => {
         const mesurer = () => {
           const w = document.querySelector('.wrap');
@@ -6957,11 +6972,11 @@ if(require.main === module) (async () => {
           : etroits.map(e => e.appel + ' : wrap ' + e.large + ' px, menu-large:' + e.menuLarge).join(' ; '));
       const ecransExos = themes.filter(e => !e.cartesTheme && e.enfants > 0);
       const mauvaisesColonnes = ecransExos.filter(e =>
-        e.enfants >= 4 ? e.colonnes !== 4 : e.colonnes !== e.enfants);
-      verifier('et ses cartes gagnent des colonnes : 4 à 1400 px',
-        ecransExos.some(e => e.enfants >= 4) && mauvaisesColonnes.length === 0,
-        !ecransExos.some(e => e.enfants >= 4)
-          ? 'aucun écran d\'exercices à 4 cartes ou plus n\'a été atteint'
+        e.colonnes !== Math.min(3, e.enfants));
+      verifier('et ses exercices se posent sur trois colonnes à 1400 px',
+        ecransExos.some(e => e.enfants >= 3) && mauvaisesColonnes.length === 0,
+        !ecransExos.some(e => e.enfants >= 3)
+          ? 'aucun écran d\'exercices à 3 cartes ou plus n\'a été atteint'
           : mauvaisesColonnes.map(e => e.appel + ' : ' + e.colonnes + ' colonne(s) pour '
               + e.enfants + ' carte(s)').join(' ; '));
       /* et en revenant à l'accueil, sa largeur à lui revient : 1 200 px */
@@ -18348,6 +18363,50 @@ if(require.main === module) (async () => {
         etage2.exercices.length > 0 && etage2.exercices.some(o => o.indexOf("'" + P.menu.exercice + "'") >= 0),
         etage2.exercices.length + ' exercice(s) : ' + etage2.exercices.join(' | '));
 
+      /* LES THÈMES TOUJOURS À GAUCHE (Turquet, décembre 2026) : la liste est
+         à gauche des exercices, dit où l'on est, et change de thème d'un clic. */
+      await s.page.setViewportSize({ width: 1366, height: 768 });
+      await s.page.waitForTimeout(500);
+      const rail = await s.page.evaluate(() => {
+        const r = document.getElementById('railThemes'), c = document.querySelector('.screen.on > .card');
+        if(!r) return null;
+        const a = r.getBoundingClientRect(), b = c.getBoundingClientRect();
+        return { gauche: a.width > 0 && a.right <= b.left, themes: r.querySelectorAll('button:not(.partie)').length, attendus: THEMES.length,
+                 ici: [...r.querySelectorAll('[aria-current]')].map(e => e.getAttribute('onclick')).join(' ; '),
+                 colonnes: new Set([...document.querySelectorAll('.screen.on .choice')].map(e => Math.round(e.getBoundingClientRect().left))).size,
+                 cartes: document.querySelectorAll('.screen.on .choice').length };
+      });
+      verifier('sur ordinateur, la liste des thèmes reste à gauche des exercices, posés sur trois colonnes',
+        !!rail && rail.gauche && rail.themes === rail.attendus && rail.ici === 'openSousTheme(' + P.menu.theme + ',1)' && rail.colonnes === Math.min(3, rail.cartes),
+        JSON.stringify(rail));
+      /* LES DESCRIPTIONS SUR DEUX LIGNES, et un « i » là où il manque du texte. */
+      const desc = await s.page.evaluate(() => {
+        const cs = [...document.querySelectorAll('.screen.on .choice')], d = c => c.querySelector('.ds');
+        const lignes = c => Math.round(d(c).clientHeight / parseFloat(getComputedStyle(d(c)).lineHeight));
+        const faux = cs.filter(c => lignes(c) > 2 || (d(c).scrollHeight > d(c).clientHeight + 2) !== (c.querySelector('.ex-info').offsetWidth > 0)).length;
+        const c = cs.find(x => x.classList.contains('desc-coupee'));
+        if(!c) return { faux, coupees: 0 };
+        c.querySelector('.ex-info').click();
+        const ouverte = lignes(c) > 2 && d(c).scrollHeight <= d(c).clientHeight + 2, ecran = document.querySelector('.screen.on').id;
+        c.querySelector('.ex-info').click();
+        return { faux, coupees: cs.filter(x => x.classList.contains('desc-coupee')).length, ouverte, refermee: lignes(c) <= 2, ecran };
+      });
+      verifier('une description tient sur deux lignes, et son « i » montre le texte entier sans ouvrir l\'exercice',
+        desc.faux === 0 && desc.coupees > 0 && desc.ouverte && desc.refermee && desc.ecran === 'scr-soustheme', JSON.stringify(desc));
+      const autre = P.menu.theme === 1 ? 2 : 1;
+      if(rail) await s.page.click('#railThemes [onclick="openTheme(' + autre + ')"]');
+      await s.page.waitForTimeout(300);
+      const change = await s.page.evaluate(() => ({ num: currentThemeNum, ecran: (document.querySelector('.screen.on') || {}).id,
+        dedans: !!document.querySelector('.screen.on > #railThemes') }));
+      verifier('un clic dans cette liste change de thème', change.num === autre && change.ecran === 'scr-theme' && change.dedans, JSON.stringify(change));
+      await s.page.setViewportSize({ width: 820, height: 1180 });
+      await s.page.waitForTimeout(300);
+      verifier('en portrait, la liste des thèmes laisse sa place aux exercices',
+        await s.page.evaluate(() => document.getElementById('railThemes').offsetWidth === 0), 'elle se montre encore');
+      await s.page.setViewportSize({ width: 1280, height: 900 });
+      await s.page.evaluate(t => openSousTheme(t, 1), P.menu.theme);
+      await s.page.waitForTimeout(300);
+
       await s.page.click('#sousThemeRetour');                    /* « ← Thème 3 » */
       await s.page.waitForTimeout(300);
       verifier('le retour ramène à la page du thème', await ecranVisible(s.page) === 'scr-theme',
@@ -18363,6 +18422,27 @@ if(require.main === module) (async () => {
         await ecranVisible(s.page) === 'scr-soustheme', 'écran : ' + await ecranVisible(s.page));
       verifier('la navigation n\'a levé aucune erreur JavaScript',
         s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      /* L'ÉNONCÉ FIXE À GAUCHE (6.2.1 de la Terminale, à l'essai — Turquet,
+         décembre 2026) : visible du haut au bas de l'exercice, à côté des cases. */
+      if(P.enonceFixe){
+        await s.page.setViewportSize({ width: 1366, height: 768 });
+        await s.page.evaluate(async id => { currentMode = 'train'; currentTestId = id; await TESTS[id].start(); }, P.enonceFixe);
+        await s.page.waitForTimeout(700);
+        const fixe = await s.page.evaluate(async () => {
+          const carte = document.querySelector('.screen.on > .card'), e = carte.querySelector('.enonce'), c = e.nextElementSibling, tops = [];
+          const H = document.documentElement.scrollHeight - innerHeight;
+          for(const k of [0.3, 0.6, 0.9]){
+            window.scrollTo({ top: k * H, behavior: 'instant' });
+            await new Promise(r => setTimeout(r, 80));
+            const b = e.getBoundingClientRect();
+            tops.push(b.top >= 0 && b.top < 60 && b.bottom <= innerHeight);
+          }
+          const a = e.getBoundingClientRect(), b = c.getBoundingClientRect();
+          return { defile: H > 800, tops, cote: a.right <= b.left, deborde: document.documentElement.scrollWidth > innerWidth };
+        });
+        verifier('l\'énoncé fixe reste visible à gauche des cases, du haut au bas de l\'exercice',
+          fixe.defile && fixe.tops.every(Boolean) && fixe.cote && !fixe.deborde, JSON.stringify(fixe));
+      }
       await s.nav.close(); s = null;
     }
 
