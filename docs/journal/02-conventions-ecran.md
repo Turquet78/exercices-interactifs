@@ -933,7 +933,8 @@ x^216 = 1 ». « Corrige dans tout le site ces problèmes. »
 modèle recevait le nom de la case et tout l'exercice, et choisissait lui-même le
 calcul à expliquer. `bexpAvant` (bloc commun, rien à déclarer) lui donne ce que
 l'écran écrit JUSTE AVANT la case, 420 signes, les autres cases marquées
-« [case] », les corrections (`.sol`) absentes. (2) `textContent` collait les
+« [case] », les corrections (`.sol`) absentes ; dans une liste, il ne remonte
+pas à la question précédente (le banc l'a refusé au premier essai). (2) `textContent` collait les
 étages d'une fraction : `bexpPlat` remet l'écran à plat — une fraction se
 reconnaît à sa classe ou à sa forme (deux étages, un trait entre eux) et devient
 a/b, un exposant `^( … )`, un indice `_( … )`, une racine `√( … )`, MathLive
