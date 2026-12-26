@@ -1964,3 +1964,16 @@ Les bancs coupent tout (`window.animationsVives=false`) ; la section
 « 9 sexies » du banc navigateur le rallume dans trois fenêtres. Elle s'est
 prise en défaut d'abord elle-même : ses clics fabriqués ne chassaient pas le
 tangue de la question d'avant, qui passait pour un applaudissement de trop.
+
+**Puis Turquet a donné ses images (26 décembre 2026)**, et le dessin SVG tracé
+à la main est parti : six fichiers `decor/tangue-….webp`, communs aux trois
+pages, cinq poses au même cadre (302 × 340, une trentaine de Ko chacune) et la
+tête du bouton de l'en-tête. L'originale (salut) était sur fond blanc, elle a
+été détourée. `salut` à l'accueil, `bravo` pour une série de trois, une question
+rattrapée ou une bonne note, `courage` (il se gratte la tête) après une question
+fausse, et en soutien, devant une case rouge, `reflexion` ou, avec « Regarde la
+case rouge, tu peux la corriger. », `indice` et son ampoule. Une image ne se
+découpe pas : les pattes et les yeux animés un par un sont devenus un saut ou un
+balancement du dessin entier. Les poses se chargent à l'ouverture d'un écran,
+avant qu'il ne sorte ; masqué ou en évaluation, rien ne se télécharge ; sans son
+image, il ne vient pas. Une image remplacée se RENOMME (cache de dix minutes).

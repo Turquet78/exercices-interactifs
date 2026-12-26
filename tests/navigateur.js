@@ -20981,7 +20981,8 @@ if(require.main === module) (async () => {
           }
           document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.wrap math-field,button').forEach(e => {
             if(!h.contains(e) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && touche(e.getBoundingClientRect())) couvert.push(e.tagName + '#' + e.id); });
-          return { pose: h.className, mot: h.querySelector('.tg-mot').textContent, couvert, clic: getComputedStyle(h).pointerEvents,
+          const im = h.querySelector('.tg-dessin img');
+          return { image: im && im.complete && im.naturalWidth > 0 ? im.getAttribute('src') : '', pose: h.className, mot: h.querySelector('.tg-mot').textContent, couvert, clic: getComputedStyle(h).pointerEvents,
                    deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth };
         });
         /* les cartes d'un menu */
@@ -21034,6 +21035,8 @@ if(require.main === module) (async () => {
         const la = vus.filter(Boolean);
         verifier('le tangue ne couvre ni écriture, ni case, ni bouton, ne prend aucun clic et n\'élargit pas la page' + ou,
           la.length > 0 && la.every(v => !v.couvert.length && v.clic === 'none' && !v.deborde), JSON.stringify(la));
+        verifier('l\'image du tangue est chargée quand il sort, et c\'est celle de sa pose' + ou,
+          la.length > 0 && la.every(v => v.image === 'decor/tangue-' + v.pose.split(' ')[0] + '.webp'), JSON.stringify(la.map(v => [v.pose, v.image])));
         const g = glisse.filter(Boolean);   /* la Terminale témoin passe seule à la suite : rien à cliquer */
         verifier('« Question suivante » fait glisser la question, sans élargir la page' + ou,
           g.every(x => x.n === 1 && !x.deborde) && (g.length > 0 || P.niveau === 'Terminale'), JSON.stringify(glisse));
@@ -21048,8 +21051,19 @@ if(require.main === module) (async () => {
           REJEU = true; r.rejeu = essai(); REJEU = false;
           const m = currentMode; currentMode = 'eval'; r.evaluation = essai(); currentMode = m;
           if(typeof enEvaluation === 'function' && typeof idEval === 'function'){ const f = window.enEvaluation; window.enEvaluation = () => true; r.aveugle = essai(); window.enEvaluation = f; }
-          r.reparle = essai(); return r;
+          r.reparle = essai();
+          /* les cinq poses et la tête du bouton : des fichiers qui existent, au même cadre */
+          r.poses = [];
+          for(const n of ['salut', 'bravo', 'courage', 'reflexion', 'indice']){
+            const i = tangueSortir(n, '', 300) && document.querySelector('#tangue .tg-dessin img');
+            r.poses.push(n + ' ' + (i ? i.naturalWidth + 'x' + i.naturalHeight : 'absente'));
+          }
+          const t = b.querySelector('img'); r.tete = !!t && t.complete && t.naturalWidth > 0;
+          r.inconnue = tangueSortir('sans-image', 'x', 300);
+          return r;
         });
+        verifier('les cinq poses du tangue et sa tête dans l\'en-tête sont des images qui se chargent ; sans image, il ne vient pas' + ou,
+          taire.poses.every(x => /302x340$/.test(x)) && taire.tete && taire.inconnue === false, JSON.stringify([taire.poses, taire.tete, taire.inconnue]));
         await p.emulateMedia({ reducedMotion: 'reduce' });
         taire.calme = await p.evaluate(() => tangueSortir('salut', 'x', 300));
         verifier('masqué, en rejeu, en évaluation ou sous « moins d\'animations », le tangue ne vient pas' + ou,

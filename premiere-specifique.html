@@ -5451,7 +5451,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=579;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=581;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -50997,40 +50997,29 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
 /* le terrier : une fenêtre fixe dont le bas est le sol ; il en sort, il y rentre */
 #tangue{position:fixed;z-index:55;display:flex;align-items:flex-end;gap:4px;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;padding-top:8px;box-sizing:border-box}
 #tangue.droite{flex-direction:row-reverse}
-#tangue .tg-dessin{flex:none;width:96px;height:95px;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,1.3,.4,1)}
+#tangue .tg-dessin{flex:none;width:98px;height:110px;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,1.3,.4,1)}
 #tangue.sorti .tg-dessin{transform:none}
-#tangue .tg-dessin svg{display:block;width:100%;height:100%;overflow:visible}
-#tangue.droite .tg-dessin svg{transform:scaleX(-1)}
-#tangue .tg-mot{max-width:210px;margin-bottom:36px;background:#fff;color:#3B2718;border:2px solid #B98460;border-radius:14px;padding:7px 12px;font-family:"Nunito",sans-serif;font-weight:800;font-size:.95rem;line-height:1.3;opacity:0;transition:opacity .2s ease .25s}
+#tangue .tg-dessin img{display:block;width:100%;height:100%;transform-origin:50% 100%}
+#tangue.droite .tg-dessin img{scale:-1 1}   /* « scale » se compose avec l'animation, « transform » non */
+#tangue .tg-mot{max-width:210px;margin-bottom:46px;background:#fff;color:#3B2718;border:2px solid #B98460;border-radius:14px;padding:7px 12px;font-family:"Nunito",sans-serif;font-weight:800;font-size:.95rem;line-height:1.3;opacity:0;transition:opacity .2s ease .25s}
 #tangue.sorti .tg-mot{opacity:1}
 #tangue .tg-mot:empty{display:none}
-#tangue .tg-tete,#tangue .tg-corps,#tangue .tg-patte,#tangue .tg-oeil{transform-box:view-box}
-#tangue .tg-oeil{transform-origin:85px 45px;animation:tgCligne 2.6s linear .9s 2}
-#tangue .tg-tete{transform-origin:62px 64px}
-#tangue .tg-corps{transform-origin:58px 122px}
-#tangue .tg-pg{transform-origin:52px 82px}
-#tangue .tg-pd{transform-origin:80px 80px}
-#tangue.bravo .tg-pg{animation:tgClapG .3s ease-in-out .4s 9 alternate}
-#tangue.bravo .tg-pd{animation:tgClapD .3s ease-in-out .4s 9 alternate}
-#tangue.bravo .tg-corps{animation:tgSaute .45s ease-in-out .4s 6 alternate}
-#tangue.courage .tg-tete{animation:tgHoche .5s ease-in-out .5s 4 alternate}
-#tangue.salut .tg-pd{animation:tgSalue .32s ease-in-out .5s 7 alternate both}
-@keyframes tgCligne{0%,91%,100%{transform:none}95%{transform:scaleY(.1)}}
-@keyframes tgClapG{from{transform:rotate(13deg)}to{transform:rotate(-7deg)}}
-@keyframes tgClapD{from{transform:rotate(-32deg)}to{transform:rotate(6deg)}}
-@keyframes tgSaute{to{transform:translateY(-6px)}}
-@keyframes tgHoche{to{transform:rotate(7deg)}}
-@keyframes tgSalue{from{transform:rotate(-95deg)}to{transform:rotate(-140deg)}}
+#tangue.bravo .tg-dessin img{animation:tgSaute .3s ease-out .4s 6 alternate}
+#tangue.courage .tg-dessin img,#tangue.reflexion .tg-dessin img{animation:tgPenche .55s ease-in-out .5s 4 alternate}
+#tangue.salut .tg-dessin img,#tangue.indice .tg-dessin img{animation:tgBalance .35s ease-in-out .5s 6 alternate}
+@keyframes tgSaute{to{transform:translateY(-7px)}}
+@keyframes tgPenche{to{transform:rotate(3deg)}}
+@keyframes tgBalance{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
 .tangue-bascule{flex:none;width:40px;height:34px;padding:2px 5px;line-height:0;background:#FBF3EA;border:1.5px solid #D9BFA4;border-radius:999px;cursor:pointer}
 .tangue-bascule[hidden]{display:none}
-.tangue-bascule svg{width:100%;height:100%;pointer-events:none}
+.tangue-bascule img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .tangue-bascule[aria-pressed="false"]{filter:grayscale(1);opacity:.55}
 .tangue-bascule:focus-visible{outline:3px solid #b9c6f5;outline-offset:2px}
 .mast:has(> .tangue-bascule:not([hidden])){flex-wrap:wrap}
 .mast:has(> .tangue-bascule:not([hidden])) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
 @media (max-width:480px){   /* il tient dans la réserve du bas de l'écran, à côté de « Signaler » */
   #tangue{padding-top:0;gap:2px}
-  #tangue .tg-dessin{width:74px;height:73px}
+  #tangue .tg-dessin{width:65px;height:73px}
   #tangue .tg-mot{max-width:142px;margin-bottom:16px;padding:4px 8px;font-size:.8rem;line-height:1.2;border-radius:11px}
 }
 @media print{ #tangue,.tangue-bascule{display:none} }
@@ -51059,11 +51048,23 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
    « 9 sexies » du banc navigateur le rallume et l'éprouve. */
 (function(){
   const CLE='tangue_masque', CLE_VU='tangue_presente';
-  const DESSIN='<svg viewBox="0 0 130 128" aria-hidden="true" focusable="false"><g class="tg-corps"><ellipse cx="44" cy="119" rx="15" ry="6" fill="#B98263"/><ellipse cx="72" cy="119" rx="15" ry="6" fill="#C99474"/><path d="M61 117L62 123L55 119L55 124L49 119L47 125L43 118L40 123L37 116L33 120L31 112L27 117L26 108L20 112L22 102L16 105L19 96L12 98L18 89L12 89L17 82L10 81L18 75L12 73L19 68L15 65L22 62L18 58L26 57L23 51L31 52L27 45L36 48L34 41L42 46L41 39L48 45L49 38L55 45L57 40L61 47L64 42L66 50L72 60L78 95Z" fill="#7A4A2C"/><path d="M37 94l-5 -4M43 61l-5 -3M38 82l-6 -2M33 61l-4 -4M43 84l-5 -2M44 86l-4 -4M42 82l-5 -3M36 78l-6 -2M29 98l-6 -2M23 89l-6 -2M35 81l-5 -3M46 66l-5 -3M27 89l-6 -2M31 95l-5 -2M35 103l-6 -2M23 68l-5 -4M37 68l-5 -3M26 80l-6 -2M39 103l-4 -4M40 106l-6 -2M41 77l-4 -4M37 99l-5 -2M27 79l-6 -2M31 106l-5 -3" stroke="#A5683F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M32 58l-5 -2M31 65l-5 -2M29 72l-5 -2M28 79l-5 -2M28 86l-5 -2M29 93l-5 -2M31 100l-5 -2M32 107l-5 -2M42 58l-5 -2M41 65l-5 -2M39 72l-5 -2M38 79l-5 -2M38 86l-5 -2M39 93l-5 -2M41 100l-5 -2M42 107l-5 -2" stroke="#F0D9A4" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="64" cy="92" rx="21" ry="25" fill="#E3C09A"/><g class="tg-tete"><path d="M48 54L42 57L46 49L38 51L45 44L38 44L46 39L39 37L48 34L43 30L51 30L45 24L55 27L52 20L61 25L60 18L66 24L67 18L71 25L74 19L76 27L84 34L74 62L50 60Z" fill="#7A4A2C"/><path d="M50 50C50 32 66 26 80 31C94 36 106 46 119 50C124 52 123 58 118 59C104 63 96 70 80 70C62 70 50 64 50 50Z" fill="#C79A72"/><path d="M62 62C74 70 98 64 116 58C104 63 96 70 80 70C72 70 66 67 62 62Z" fill="#E8CBA6"/><circle cx="61" cy="37" r="8" fill="#9A6A4A"/><circle cx="61" cy="38" r="4.6" fill="#E9A9A0"/><ellipse cx="119" cy="53" rx="5.5" ry="5" fill="#D9756F"/><circle cx="121" cy="51" r="1.3" fill="#fff" opacity=".8"/><g class="tg-oeil"><circle cx="85" cy="45" r="5" fill="#23170F"/><circle cx="86.8" cy="43.2" r="1.7" fill="#fff"/></g><ellipse cx="80" cy="56" rx="5" ry="3" fill="#E58E7C" opacity=".55"/><path class="tg-bouche" d="M94 61Q101 64 108 58" fill="none" stroke="#6B4630" stroke-width="2" stroke-linecap="round"/><path d="M106 52l5 -15M108 53l12 -12M106 59l7 14M103 61l1 14" stroke="#5A3B28" stroke-width=".9" stroke-linecap="round" fill="none"/></g><g class="tg-patte tg-pg"><path d="M52 82Q58 92 72 90" fill="none" stroke="#A87452" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="90" r="5.5" fill="#E2A48E"/></g><g class="tg-patte tg-pd"><path d="M78 80Q88 86 80 91" fill="none" stroke="#B98460" stroke-width="9" stroke-linecap="round"/><circle cx="80" cy="91" r="5.5" fill="#EBB09A"/></g></g></svg>';
+  /* les images de Turquet (décembre 2026) : cinq poses au même cadre, et la
+     tête pour le bouton. Des fichiers de decor/, communs aux trois pages. */
+  const image=function(nom){ return 'decor/tangue-'+nom+'.webp'; };
+  const POSES={};
+  /* chargées à l'ouverture d'un écran, avant qu'il ne sorte : il n'arrive
+     jamais sans son dessin — une image qui manque, et il ne vient pas */
+  function charger(){
+    ['salut','bravo','courage','reflexion','indice'].forEach(function(n){
+      if(POSES[n] && !(POSES[n].complete && !POSES[n].naturalWidth)) return;
+      POSES[n]=new Image(); POSES[n].src=image(n);
+    });
+  }
+  const INDICE='Regarde la case rouge, tu peux la corriger.';   /* dit avec l'ampoule */
   const MOTS={
     courage:['Pas grave, regarde bien la correction.','On apprend en se trompant. Continue !','La prochaine sera la bonne !',
              'Prends ton temps, tu vas y arriver.','Relis la correction, puis on repart.','Tiembo, larg pa !'],
-    soutien:['Regarde la case rouge, tu peux la corriger.','Presque ! Reprends la case rouge.','Tu y es presque, essaie encore.'],
+    soutien:['Presque ! Reprends la case rouge.','Tu y es presque, essaie encore.',INDICE],
     rattrape:['Bien rattrapé !','Voilà, tu as compris !','Et hop, c’est reparti !']
   };
   function calme(){
@@ -51154,9 +51155,11 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   }
   function sortir(pose, mot, duree){
     if(!permis() || typeof document.body.animate!=='function') return false;
+    charger();
+    if(!POSES[pose] || !POSES[pose].complete || !POSES[pose].naturalWidth) return false;
     rentrer(true);
     const h=document.createElement('div'); h.id='tangue'; h.className=pose; h.style.left='0px'; h.style.top='-400px';
-    h.innerHTML='<div class="tg-dessin">'+DESSIN+'</div><div class="tg-mot" role="status"></div>';
+    h.innerHTML='<div class="tg-dessin"><img src="'+image(pose)+'" alt="" width="98" height="110"></div><div class="tg-mot" role="status"></div>';
     document.body.appendChild(h);
     /* ses deux terriers : le bas de l'écran ; à défaut, dans un menu, la
        rangée de cartes (il sort de derrière elles : à l'accueil, elles
@@ -51232,7 +51235,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
       }else{
         serie=0; rate=true;
         if(v==='faux') sortir('courage', tirer(MOTS.courage));
-        else if(Date.now()-dernierSoutien>15000){ dernierSoutien=Date.now(); sortir('courage', tirer(MOTS.soutien)); }
+        else if(Date.now()-dernierSoutien>15000){ dernierSoutien=Date.now(); const m=tirer(MOTS.soutien); sortir(m===INDICE ? 'indice' : 'reflexion', m); }
       }
     }, 150);
   }
@@ -51276,6 +51279,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     majBouton();
     if(calme()) return;
     rentrer(true);
+    if(permis()) charger();
     if(document.body.classList.contains('ecran-exo')) return;
     cartes(scr);
     const suite=scr.id==='scr-space' ? accueil : scr.id==='scr-results' ? resultats : null;
@@ -51293,10 +51297,13 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   }
   function poser(){
     const m=document.querySelector('.mast'); if(!m) return;
-    bouton=document.createElement('button'); bouton.type='button'; bouton.className='tangue-bascule'; bouton.innerHTML=DESSIN;
+    bouton=document.createElement('button'); bouton.type='button'; bouton.className='tangue-bascule'; bouton.innerHTML='<img src="'+image('tete')+'" alt="" width="120" height="105">';
     bouton.addEventListener('click', function(){
       masque=!masque; ecrire(CLE, masque ? '1' : '0'); majBouton();
-      if(masque) rentrer(); else sortir('salut','Me revoilà !',3000);
+      if(masque){ rentrer(); return; }
+      charger();   /* masqué depuis l'ouverture, ses images ne sont pas encore là */
+      const dire=function(){ if(!masque) sortir('salut','Me revoilà !',3000); };
+      if(POSES.salut.complete) dire(); else POSES.salut.onload=dire;
     });
     m.insertBefore(bouton, document.getElementById('userPill'));
     majBouton();
