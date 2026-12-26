@@ -18389,6 +18389,27 @@ if(require.main === module) (async () => {
         await ecranVisible(s.page) === 'scr-soustheme', 'écran : ' + await ecranVisible(s.page));
       verifier('la navigation n\'a levé aucune erreur JavaScript',
         s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      /* L'ÉNONCÉ FIXE À GAUCHE (6.2.1 de la Terminale, à l'essai — Turquet,
+         décembre 2026) : visible du haut au bas de l'exercice, à côté des cases. */
+      if(P.enonceFixe){
+        await s.page.setViewportSize({ width: 1366, height: 768 });
+        await s.page.evaluate(async id => { currentMode = 'train'; currentTestId = id; await TESTS[id].start(); }, P.enonceFixe);
+        await s.page.waitForTimeout(700);
+        const fixe = await s.page.evaluate(async () => {
+          const carte = document.querySelector('.screen.on > .card'), e = carte.querySelector('.enonce'), c = e.nextElementSibling, tops = [];
+          const H = document.documentElement.scrollHeight - innerHeight;
+          for(const k of [0.3, 0.6, 0.9]){
+            window.scrollTo({ top: k * H, behavior: 'instant' });
+            await new Promise(r => setTimeout(r, 80));
+            const b = e.getBoundingClientRect();
+            tops.push(b.top >= 0 && b.top < 60 && b.bottom <= innerHeight);
+          }
+          const a = e.getBoundingClientRect(), b = c.getBoundingClientRect();
+          return { defile: H > 800, tops, cote: a.right <= b.left, deborde: document.documentElement.scrollWidth > innerWidth };
+        });
+        verifier('l\'énoncé fixe reste visible à gauche des cases, du haut au bas de l\'exercice',
+          fixe.defile && fixe.tops.every(Boolean) && fixe.cote && !fixe.deborde, JSON.stringify(fixe));
+      }
       await s.nav.close(); s = null;
     }
 

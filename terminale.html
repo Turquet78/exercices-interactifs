@@ -1294,6 +1294,21 @@
   .apf-row{display:flex;align-items:center;gap:8px;font-size:1.15rem;flex-wrap:wrap}
   .sa2-in.apf-calc{flex:1 1 16em;min-width:10em;max-width:40em;text-align:left}
   .apf-jetons{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+  /* L'ÉNONCÉ FIXE À GAUCHE, LES RÉPONSES À DROITE — le 6.2.1 seul, à l'essai
+     (Turquet, décembre 2026). À la souris et sur un écran large seulement : au
+     doigt, le clavier ancré en bas couvrirait la fin de l'énoncé. Plus haut que
+     l'écran, l'énoncé défile dans son cadre. « clip » pour la même raison que
+     ci-dessus : sous « hidden », « sticky » ne colle à rien. */
+  @media screen and (min-width:1300px) and (pointer:fine){
+    html:has(#scr-aps.on),body:has(#scr-aps.on){overflow-x:clip}
+    #scr-aps > .card{max-width:1400px;display:grid;grid-template-columns:345px minmax(0,1fr);column-gap:22px;align-items:start}
+    body:has(#scr-aps.on) .wrap{max-width:1420px;padding-left:10px;padding-right:10px}
+    #scr-aps > .card > *{grid-column:2;min-width:0}
+    #scr-aps > .card > .enonce{grid-column:1;grid-row:1 / span 30;position:sticky;top:22px;margin-top:10px;max-height:calc(100vh - 44px);overflow-y:auto;font-size:.98rem;line-height:1.4}
+    #scr-aps > .card > .enonce{padding-top:10px}
+    #scr-aps > .card > .enonce::before{position:static;display:table;margin:0 0 8px}   /* dans le cadre : au-dessus, le défilement la rognerait */
+    #scr-aps > .card > .enonce .apf-mode{font-size:.82em}
+  }
   .aps-jetons{justify-content:center;margin:4px 0 10px}   /* le bouton aₙ du 6.2.1, centré sous l'arbre */
   /* 5.7.1 : les trois parties du sujet, le retrait des phrases choisies, le repère de l'escalier */
   .sbe-partie{margin:22px 0 4px;padding-bottom:3px;font-size:1.08rem;border-bottom:2px solid var(--grid)}
