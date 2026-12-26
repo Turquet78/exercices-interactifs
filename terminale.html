@@ -69352,7 +69352,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   /* 3. « VÉRIFIER » À PORTÉE (#telephone) : à gauche de « Signaler », tant que
      le vrai bouton est plus bas que l'écran. Clavier ouvert, sa touche ⏎
      valide déjà : la barre s'efface. */
-  #barreVerif:not([hidden]){display:block;position:fixed;left:10px;right:140px;bottom:calc(12px + var(--bas-systeme,0px));z-index:58;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #barreVerif:not([hidden]){display:block;position:fixed;left:10px;right:140px;bottom:12px;z-index:58;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.clavier-ouvert #barreVerif,body:has(#paveNum:not([hidden])) #barreVerif{display:none}
 }
 @media print{#barreVerif{display:none!important}}

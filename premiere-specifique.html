@@ -547,7 +547,7 @@ section.screen svg{-webkit-user-select:none;user-select:none}
    flottantes à coins arrondis, elles n'ont aucun bord à épouser. */
 :root{--bas-systeme:0px}
 body.mode-app{--bas-systeme:48px}
-#testCtrls{margin-bottom:var(--bas-systeme)}
+#testCtrls,#barreVerif{margin-bottom:var(--bas-systeme)}
 body > .ML__keyboard .MLK__rows{padding-bottom:var(--bas-systeme)}
 /* LA LARGEUR D'UNE TOUCHE SUIT LA RANGÉE LA PLUS LARGE — applyKbLayout pose
    --kb-unites depuis la disposition qu'elle vient d'installer (kbUnites), et
@@ -50685,7 +50685,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   /* 3. « VÉRIFIER » À PORTÉE (#telephone) : à gauche de « Signaler », tant que
      le vrai bouton est plus bas que l'écran. Clavier ouvert, sa touche ⏎
      valide déjà : la barre s'efface. */
-  #barreVerif:not([hidden]){display:block;position:fixed;left:10px;right:140px;bottom:calc(12px + var(--bas-systeme,0px));z-index:58;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #barreVerif:not([hidden]){display:block;position:fixed;left:10px;right:140px;bottom:12px;z-index:58;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.clavier-ouvert #barreVerif,body:has(#paveNum:not([hidden])) #barreVerif{display:none}
 }
 @media print{#barreVerif{display:none!important}}
