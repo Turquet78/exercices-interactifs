@@ -75,7 +75,10 @@ function titre(t){ console.log('\n' + t); }
    une pull request qui n'y touchait pas. Éteint d'office : c'est un outil de
    recherche, long, à lancer à la main quand un contrôle rougit sans raison. */
 const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX_MS = 4000;
-const instables = new Map(), depense = new Map();   /* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
+const instables = new Map(), depense = new Map();
+/* dit AUSSITÔT : un banc coupé avant la fin (la Seconde dure plus d'une heure) ne perd pas ce qu'il a trouvé */
+function noterInstable(l, d){ instables.set(l, d); console.log('   ⚄ tests/verifier.js:' + l + '  ' + d); }
+   /* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
 /* où en est une valeur rendue, sans son détail : une chaîne vide est un succès */
 function formeDe(r){
   if(!r.ok) return 'erreur : ' + r.erreur;
@@ -96,8 +99,11 @@ function rejouer(w, code, premier, verdict, nom){
   for(let i = 0; i < REJEUX && avant + Date.now() - debut < REJEUX_MS; i++){
     const r = evaluerUneFois(w, code), v = verdict(r);
     if(v !== ref){
+      /* faux dès le premier rejeu et toujours ensuite : ce n'est pas le tirage,
+         c'est l'état que le contrôle laisse derrière lui (une fenêtre déjà détachée) */
+      if(i === 0 && [1,2,3,4].every(() => verdict(evaluerUneFois(w, code)) !== ref)) break;
       const d = x => x.ok ? JSON.stringify(x.valeur) : 'erreur : ' + x.erreur;
-      instables.set(l, (nom || code.slice(0, 90).replace(/\s+/g, ' ')) + '  → ' + String(d(ref === true || ref === 'vide' ? r : premier)).slice(0, 400));
+      noterInstable(l, (nom || code.slice(0, 90).replace(/\s+/g, ' ')) + '  → ' + String(d(ref === true || ref === 'vide' ? r : premier)).slice(0, 400));
       break;
     }
   }
@@ -146,7 +152,7 @@ function rejouerPromis(w, code, suite){
     formes.set(texte(r), (formes.get(texte(r)) || 0) + 1);
     if(++i <= REJEUX && avant + Date.now() - debut < REJEUX_MS) return evalPromis(w, code, pas);
     depense.set(l, avant + Date.now() - debut);
-    if(formes.size > 1) instables.set(l, 'promesse, ' + formes.size + ' valeurs : ' + [...formes].sort((a, b) => a[1] - b[1]).slice(0, 2).map(f => f[1] + '× ' + String(f[0]).slice(0, 500)).join('  ||  '));
+    if(formes.size > 1) noterInstable(l, 'promesse, ' + formes.size + ' valeurs : ' + [...formes].sort((a, b) => a[1] - b[1]).slice(0, 2).map(f => f[1] + '× ' + String(f[0]).slice(0, 500)).join('  ||  '));
     suite(r);
   };
   const pas = r => encore(r); pas.rejoue = true;
