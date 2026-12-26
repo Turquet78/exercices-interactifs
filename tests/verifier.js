@@ -78,6 +78,11 @@ const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX
 /* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
 const instables = new Map(), depense = new Map();
 /* dit AUSSITÔT : un banc coupé avant la fin (la Seconde dure plus d'une heure) ne perd pas ce qu'il a trouvé */
+/* REJEUX_LIGNE=32390 : un seul contrôle rejoué, avec tout le temps voulu ;
+   REJEUX_DEPUIS=1200 : reprendre un banc coupé après ses 1200 premiers contrôles */
+const REJEUX_LIGNE = process.env.REJEUX_LIGNE || '', REJEUX_DEPUIS = parseInt(process.env.REJEUX_DEPUIS || '0', 10);
+let nbRejeux = 0;
+function aRejouer(l){ return (!REJEUX_LIGNE || REJEUX_LIGNE === l) && controles + ignores >= REJEUX_DEPUIS; }
 function noterInstable(l, d){ instables.set(l, d); console.log('   ⚄ tests/verifier.js:' + l + '  ' + d); }
 /* où en est une valeur rendue, sans son détail : une chaîne vide est un succès */
 function formeDe(r){
@@ -94,10 +99,10 @@ function ligneAppelante(){
 function rejouer(w, code, premier, verdict, nom){
   if(!REJEUX || !/^\s*\((async )?(function|\()/.test(code)) return;
   const ref = verdict(premier), l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now();
-  if(avant >= REJEUX_MS || instables.has(l)) return;
+  if(!aRejouer(l) || avant >= REJEUX_MS || instables.has(l)) return;
   const fini = () => depense.set(l, avant + Date.now() - debut);
   for(let i = 0; i < REJEUX && avant + Date.now() - debut < REJEUX_MS; i++){
-    const r = evaluerUneFois(w, code), v = verdict(r);
+    const r = evaluerUneFois(w, code), v = verdict(r); nbRejeux++;
     if(v !== ref){
       /* faux dès le premier rejeu et toujours ensuite : ce n'est pas le tirage,
          c'est l'état que le contrôle laisse derrière lui (une fenêtre déjà détachée) */
@@ -136,7 +141,7 @@ function verifierEval(w, intitule, code, juge, detail){
 /* Même chose pour un code qui rend une promesse — la pause et la fin de test en
    sont, et il faut les attendre pour savoir ce qu'elles ont vraiment fait. */
 function evalPromis(w, code, suite){
-  if(REJEUX && !suite.rejoue) return rejouerPromis(w, code, suite);
+  if(REJEUX && !suite.rejoue && aRejouer(ligneAppelante())) return rejouerPromis(w, code, suite);
   const r = evaluerUneFois(w, code);
   if(!r.ok) return suite({ ok:false, erreur: r.erreur });
   Promise.resolve(r.valeur).then(v => suite({ ok:true, valeur:v }),
@@ -149,7 +154,7 @@ function rejouerPromis(w, code, suite){
   const l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now(), formes = new Map(); let i = 0;
   const texte = r => { try { return r.ok ? JSON.stringify(r.valeur) : 'erreur : ' + r.erreur; } catch(e){ return formeDe(r); } };
   const encore = function(r){
-    formes.set(texte(r), (formes.get(texte(r)) || 0) + 1);
+    formes.set(texte(r), (formes.get(texte(r)) || 0) + 1); nbRejeux++;
     if(++i <= REJEUX && avant + Date.now() - debut < REJEUX_MS) return evalPromis(w, code, pas);
     depense.set(l, avant + Date.now() - debut);
     if(formes.size > 1) noterInstable(l, 'promesse, ' + formes.size + ' valeurs : ' + [...formes].sort((a, b) => a[1] - b[1]).slice(0, 2).map(f => f[1] + '× ' + String(f[0]).slice(0, 500)).join('  ||  '));
@@ -65056,7 +65061,7 @@ demarrage(() => aide(() => exercices(() => {
     ? '✓ ' + controles + ' contrôles passés' + suffixe + '. Le fichier peut être mis en ligne.'
     : '✗ ' + echecs + ' échec(s) sur ' + controles + ' contrôles' + suffixe + '. NE PAS mettre en ligne.');
   if(REJEUX){
-    console.log('\n' + instables.size + ' contrôle(s) dont la réponse change d\'un tirage à l\'autre (jusqu\'à ' + REJEUX + ' rejeux) :');
+    console.log('\n' + instables.size + ' contrôle(s) dont la réponse change d\'un tirage à l\'autre (' + nbRejeux + ' rejeux, au plus ' + REJEUX + ' par contrôle) :');
     instables.forEach((d, l) => console.log('   ⚄ tests/verifier.js:' + l + '  ' + d));
   }
   verdictRendu = true;
