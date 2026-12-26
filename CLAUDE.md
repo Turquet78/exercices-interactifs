@@ -389,6 +389,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 - **Les dessins vivent en FICHIERS, jamais en base64 dans la page.**
 - **Le grand cadre de chaque écran et les cartes des menus ont le même bord fin et le même arrondi (`--cadre`, `--rayon`) ; le trait au marqueur a disparu (décembre 2026).**
 - **Le trait de fraction couvre le produit qui le précède — comme la NumWorks.**
+- **Un tangue encourage l'élève sans jamais couvrir une écriture, les cartes arrivent et la question suivante glisse** (`#tangue-js`, les trois pages, rien à déclarer) : il lit le verdict, il n'en rend aucun ; muet en évaluation ; les bancs le coupent par `window.animationsVives=false`.
 - **Une cellule de tableau a un fond blanc, jamais transparent** (`:where(td,th)`, les trois pages, rien à déclarer).
 - **Une parenthèse qui entoure une case est à sa hauteur** (`.par-case`, les trois pages) — tout nouvel exercice ; les anciens sont nommés (`parenthesesCases.anterieurs`).
 - **Une parenthèse qui entoure une fraction est à sa hauteur** (`.par-case`, les trois pages, tous les exercices, rien à déclarer).
