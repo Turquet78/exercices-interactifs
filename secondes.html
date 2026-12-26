@@ -732,6 +732,13 @@
   #papFen math-field.pap-mf.ok{border-color:var(--blue);color:var(--blue)}
   #papFen math-field.pap-mf.bad{border-color:var(--red);color:var(--red)}
   #papFen .pap-attente{color:var(--muted,#667)}
+  #papFen .pap-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 3px}
+  #papFen .pap-frn,#papFen .pap-frd{display:block;text-align:center;padding:0 3px;white-space:nowrap}
+  #papFen .pap-frb{display:block;height:2px;width:100%;min-width:.8em;background:currentColor;border-radius:1px;margin:2px 0}
+  #papFen .pap-pu{display:inline-flex;align-items:flex-start;vertical-align:middle}
+  #papFen sup,#papFen sub{line-height:0}
+  #papFen sup math-field.pap-mf{vertical-align:super}
+  #papFen math-field.pap-mf::part(menu-toggle),#papFen math-field.pap-mf::part(virtual-keyboard-toggle){display:none}
   #papFen [data-pap-encore]{margin-top:4px}
   #papFen .mp-feedback{text-align:left;margin:0}
   #testCtrls{position:fixed;right:16px;bottom:16px;z-index:60;gap:10px;}
@@ -12020,7 +12027,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=872;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=873;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -112710,13 +112717,81 @@ function bexpMontrer(el){
    listes, ni rien de ce que la page a écrit comme CORRECTION (.sol, .mf-cor) :
    la clause de secret ne doit pas être trahie par la ligne qu'on décrit. */
 const BEXP_HORS_LIGNE='input,select,textarea,math-field,button,script,style,svg,.sol,.mf-cor,[hidden],[aria-hidden="true"],#bexpBulle';
+/* deux morceaux posés l'un sous l'autre, un trait entre eux : une fraction, quel
+   que soit le nom de sa classe (une vingtaine sur les trois pages) */
+function bexpEtages(n, L){
+  try{
+    const a=L[0].getBoundingClientRect(), b=L[1].getBoundingClientRect();
+    if(!a.height || !b.height || b.top<a.bottom-3 || b.top>a.bottom+14 || Math.min(a.right,b.right)-Math.max(a.left,b.left)<0.5*Math.min(a.width,b.width)) return false;
+    const ca=getComputedStyle(L[0]), cb=getComputedStyle(L[1]);
+    if((parseFloat(ca.borderBottomWidth)>0 && !parseFloat(ca.borderTopWidth)) || (parseFloat(cb.borderTopWidth)>0 && !parseFloat(cb.borderBottomWidth))) return true;
+    return Array.prototype.some.call(n.children, function(e){ if(e===L[0] || e===L[1] || e.textContent.trim()) return false;
+      const r=e.getBoundingClientRect(); return r.height<=5 && r.width>=8 && r.top>=a.bottom-4 && r.bottom<=b.top+4; });
+  }catch(e){ return false; }
+}
+/* L'ÉCRAN MIS À PLAT POUR LE MODÈLE. textContent collait le dénominateur au
+   numérateur et perdait l'exposant : « x²/16 » se lisait « x216 » (10.5 de la
+   Terminale, décembre 2026). Une fraction dessinée (deux étages) redevient a/b,
+   avec ses parenthèses, un exposant ^( … ), un indice _( … ), une racine √( … ).
+   o.cases : les cases s'écrivent « [case] » ; o.ici : l'élément repéré par \uE010. */
+const BEXP_FRAC=/(?:^|\s)(?:[\w-]*-)?(?:v?frac|fr|frp|frap)(?:-(?:input|ligne|txt|stack|in))?(?=\s|$)/;
+function bexpPlat(n, o){
+  if(n.nodeType===3) return n.nodeValue;
+  if(n.nodeType!==1) return '';
+  if(o.ici && n===o.ici) return ' \uE010 ';
+  if(n.matches(BEXP_HORS_LIGNE) || n.matches('[data-bulle-aide],.mp-feedback'))
+    return (o.cases && !n.closest('[hidden],[data-bulle-aide]') && n.matches('math-field,select,textarea,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])')) ? ' [case] ' : ' ';
+  let st=null; try{ st=getComputedStyle(n); }catch(e){}
+  if(st && st.display==='none') return '';
+  const cl=typeof n.className==='string' ? n.className : '';
+  const net=function(t){ return t.replace(/\s+/g,' ').trim(); };
+  const par=function(t, seul){ t=net(t); return seul.test(t) ? t : '('+t+')'; };
+  const ml=/ML__mfrac/.test(cl), et=/ML__msubsup/.test(cl);
+  if(ml || et){   /* MathLive : les étages d'une pile, le plus bas d'abord */
+    const pile=n.querySelector('.ML__vlist'), L=pile ? Array.prototype.map.call(pile.children, function(c){ return net(bexpPlat(c, o)); }).filter(Boolean) : [];
+    if(ml && L.length===2) return par(L[1], /^(?:\d+|\w)$/)+'/'+par(L[0], /^(?:\d+|\w)$/);
+    if(et && L.length===1) return (n.querySelector('.ML__vlist-t2') ? '_' : '^')+par(L[0], /^\w$/);
+    if(et && L.length===2) return '_'+par(L[0], /^\w$/)+'^'+par(L[1], /^\w$/);
+  }
+  const E=Array.prototype.slice.call(n.childNodes);
+  if(n.children.length>1 && n.children.length<5 && !E.some(function(c){ return c.nodeType===3 && c.nodeValue.trim(); })){
+    const K=E.map(function(c){ return [c, net(bexpPlat(c, o))]; }).filter(function(k){ return k[1] && k[1]!=='/'; });
+    if(K.length===2 && !/[=⟺→]/.test(K[0][1]+K[1][1]) && (BEXP_FRAC.test(cl) || bexpEtages(n, [K[0][0], K[1][0]])))
+      return par(K[0][1], /^(?:[\d.,]+|\w|\d*\w(?:\^\w)?|\[case\]|\uE010)$/)+'/'+par(K[1][1], /^(?:[\d.,]+|\w|\[case\]|\uE010)$/);
+  }
+  const t=E.map(function(c){ return bexpPlat(c, o); }).join('');
+  if(!t) return n.tagName==='BR' ? ' ' : '';
+  if(n.tagName==='SUP') return '^'+par(t, /^\w$/);
+  if(n.tagName==='SUB') return '_'+par(t, /^\w$/);
+  if(/(?:^|\s)rac-d(?:\s|$)/.test(cl)) return '√('+net(t)+')';
+  return (st && !/^(?:inline|contents|$)/.test(st.display)) || /^(?:P|DIV|LI|TR|TD|TH|H[1-6])$/.test(n.tagName) ? ' '+t+' ' : t;
+}
+/* CE QUE L'ÉCRAN ÉCRIT JUSTE AVANT LA CASE. Le nom d'une case est souvent « ta
+   réponse », et hors d'une liste ou d'un tableau sa ligne n'était pas envoyée du
+   tout : au 10.5, devant « x² = 3 » (résoudre 1 − x²/16 = 0), le modèle parlait
+   de la dérivée de x², une autre question. La fin du texte qui précède dit
+   toujours où l'on est, sans rien déclarer. Une correction (.sol) n'y est pas. */
+function bexpAvant(el){
+  try{
+    const ec=el && el.closest && el.closest('.screen'); if(!ec) return '';
+    const avant=function(z){ const t=bexpPlat(z, {cases:true, ici:el}).replace(/\s+/g,' '), k=t.indexOf('\uE010'); return k<0 ? '' : t.slice(0, k).trim(); };
+    /* une question d'une liste qui a son propre texte se suffit : remonter plus haut
+       enverrait la question d'AVANT, et le modèle pourrait la choisir */
+    const li=el.closest('li'); let a=li && ec.contains(li) ? avant(li) : '';
+    if(a.length<20) a=avant(ec);
+    if(a.length>420) a='…'+a.slice(-420).replace(/^\S*\s/,'');
+    return a;
+  }catch(e){ return ''; }
+}
+function bexpRepere(el){
+  const a=bexpAvant(el);
+  return a ? " Juste avant cette case, l'écran écrit ([case] = une autre case à compléter) : « "+a+" [CETTE CASE] »." : '';
+}
 function bexpTexteLigne(el){
   try{
     const lig=el && el.closest && el.closest('li, tr');
     if(!lig) return '';
-    const copie=lig.cloneNode(true);
-    copie.querySelectorAll(BEXP_HORS_LIGNE).forEach(function(n){ n.remove(); });
-    let t=String(copie.textContent||'').replace(/\s+/g,' ').trim();
+    let t=bexpPlat(lig, {}).replace(/\s+/g,' ').trim();
     if(t.length>260) t=t.slice(0,260)+'…';
     return t;
   }catch(e){ return ''; }
@@ -112725,10 +112800,10 @@ function bexpPlace(el){
   if(!el || !el.getAttribute) return '';
   /* une case à cocher : son libellé EST déjà la saisie lue */
   const nom=bexpCoche(el) ? '' : String(el.getAttribute('aria-label')||el.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,160);
-  const ligne=bexpTexteLigne(el);
-  if(!nom && !ligne) return '';
-  return " Cette case est"+(nom?" « "+nom+" »":"")+(ligne?(nom?", sur":" sur")+" la ligne de l'écran qui dit : « "+ligne+" »":"")
-    +". Explique l'erreur de CETTE case-là, dans SA question, et ne parle pas d'une autre question.";
+  const ligne=bexpTexteLigne(el), avant=bexpRepere(el);
+  if(!nom && !ligne && !avant) return '';
+  return (nom||ligne ? " Cette case est"+(nom?" « "+nom+" »":"")+(ligne?(nom?", sur":" sur")+" la ligne de l'écran qui dit : « "+ligne+" »":"")+"." : "")+avant
+    +" Explique l'erreur de CETTE case-là, dans SA question, et ne parle pas d'une autre question ni d'un autre calcul de l'exercice.";
 }
 function bexpContexte(){
   let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
@@ -112745,6 +112820,10 @@ function bexpExpliquer(){
   const fb=b.querySelector('[data-bexp-r]'), btn=b.querySelector('[data-bexp-btn]');
   if(!fb||!btn) return;
   fb.hidden=false; btn.hidden=true;
+  /* la page connaît parfois l'erreur (bexpFournir, propre au niveau, comme
+     papFournir) : elle la dit elle-même, sans le modèle */
+  let su=''; try{ su=(typeof bexpFournir==='function') ? bexpFournir(bexpCase) : ''; }catch(e){ su=''; }
+  if(su){ fb.className='mp-feedback conseil'; fb.innerHTML=su; bexpPlacer(); return; }
   bexpLancer(bexpContexte(), fb);
   /* lancerConseil écrit « Je réfléchis… » tout de suite, SAUF quand une aide
      est déjà en cours (conseilBusy) : il rend alors la main sans rien écrire
@@ -113324,15 +113403,14 @@ function papPlace(el){
   const nom=bexpCoche(el) ? '' : String(el.getAttribute('aria-label')||el.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,160);
   let ligne=bexpTexteLigne(el);
   for(let p=el.parentElement; !ligne && p && !(p.classList && p.classList.contains('screen')); p=p.parentElement){
-    const copie=p.cloneNode(true);
-    copie.querySelectorAll(BEXP_HORS_LIGNE).forEach(function(n){ n.remove(); });
-    const t=String(copie.textContent||'').replace(/\s+/g,' ').trim();
+    const t=bexpPlat(p, {}).replace(/\s+/g,' ').trim();
     if(t.length>260) break;
     if(/[A-Za-zÀ-ÿ0-9]/.test(t)) ligne=t;
   }
-  if(!nom && !ligne) return '';
-  return " Cette case est"+(nom?" « "+nom+" »":"")+(ligne?(nom?", sur":" sur")+" la ligne de l'écran qui dit : « "+ligne+" »":"")
-    +". Prépare les étapes de CETTE case-là, dans SA question, et d'aucune autre.";
+  const avant=bexpRepere(el);
+  if(!nom && !ligne && !avant) return '';
+  return (nom||ligne ? " Cette case est"+(nom?" « "+nom+" »":"")+(ligne?(nom?", sur":" sur")+" la ligne de l'écran qui dit : « "+ligne+" »":"")+"." : "")+avant
+    +" Prépare les étapes de CETTE case-là, dans SA question, et d'aucune autre.";
 }
 function papMission(){
   let c=''; try{ c=String(conseilCtxCourant()||''); }catch(e){ c=''; }
@@ -113348,7 +113426,7 @@ function papMission(){
     +" Notation de « calcul » : chiffres avec un point décimal, + - * / ^, parenthèses, sqrt(), ln(), exp(), pi, e, et l'inconnue en une lettre (x, n, t…). Si la case attend une valeur ARRONDIE, ajoute \"decimales\":k (le nombre de chiffres après la virgule)."
     +" Une case où l'élève CHOISIT (un signe, un sens de variation, « même signe ou signes différents », une règle de cours) porte à la place {\"choix\":[\"…\",\"…\"],\"bon\":i}, i étant le rang de la bonne proposition en partant de 0."
     +" « indice » : une phrase qui aide l'élève s'il se trompe dans cette case, SANS donner la valeur attendue. Aucun « texte » ni aucune « ligne » n'écrit la réponse d'une case, ni le résultat de la case rouge."
-    +" Écris « texte » et « ligne » en texte simple, sans LaTeX ni markdown : × pour multiplier, / pour diviser, ^ pour une puissance.";
+    +" Écris « texte » et « ligne » en texte simple, sans LaTeX ni markdown : × pour multiplier, / pour diviser, ^ pour une puissance, sqrt( ) pour une racine, _ pour un indice : la page les dessine en fractions empilées, exposants et indices. Mets donc entre parenthèses tout numérateur, dénominateur ou exposant de plusieurs signes : (x+1)/(2x), e^(2x), u_(n+1).";
 }
 function papDemander(corps, essai){
   const cas=papCase;
@@ -113389,25 +113467,163 @@ function papEchec(corps, msg){
   corps.appendChild(p); corps.appendChild(b);
 }
 /* ----- le plan à l'écran : une étape à la fois ----- */
+/* ----- L'ÉCRITURE MATHÉMATIQUE DU PAS À PAS (Turquet, décembre 2026, 10.5 de la
+   Terminale : « le mode pas à pas n'utilise pas le mode math ») -----
+   Un plan est du TEXTE (« (x+1)/(2x) », « e^(2x) », « sqrt(3) », « u_n ») ; il
+   s'affichait tel quel, et x²/16 mis à plat se lisait « x^216 ». papTexte le LIT
+   et le DESSINE : fraction empilée, exposant et indice montés ou descendus, × et −,
+   racine d'un seul trait, x en italique arrondi. Il écrit des NŒUDS, jamais du
+   HTML : le texte vient du modèle. Une barre entre deux mots (« et/ou »,
+   « km/h ») ou une date reste une barre. */
+const PAP_FN=/^(?:ln|log|exp|cos|sin|tan|lim)$/;
+const PAP_EXP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'−','⁽':'(','⁾':')','ⁿ':'n','ˣ':'x','ᵉ':'e','ᵗ':'t','ᵃ':'a','ᵏ':'k','ᵘ':'u'};
 function papJoli(s){
-  return String(s).replace(/\*/g,'×').replace(/\^2(?![0-9])/g,'²').replace(/\^3(?![0-9])/g,'³')
+  let t=String(s==null?'':s);
+  if(t.indexOf('\\')>=0 || t.indexOf('{')>=0 || t.indexOf('$')>=0){   /* un modèle qui écrit quand même du LaTeX */
+    t=t.replace(/\\left|\\right|\\[()\[\],;:! ]|\$/g,'').replace(/\\(?:times|cdot)/g,'×').replace(/\\leq?(?![a-z])/g,'⩽').replace(/\\geq?(?![a-z])/g,'⩾').replace(/\\infty/g,'∞').replace(/\\pi/g,'π');
+    for(let k=0;k<20;k++){
+      const u=t.replace(/([\^_])\{([^{}]*)\}/g,'$1($2)').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\(?:mathrm|operatorname|text)\{([^{}]*)\}/g,'$1');
+      if(u===t) break;
+      t=u;
+    }
+    t=t.replace(/\\(ln|exp|cos|sin|tan|lim)/g,'$1');
+  }
+  return t.replace(/\*/g,'×').replace(/ *× */g,' × ').replace(/<=/g,'⩽').replace(/>=/g,'⩾').replace(/\^2(?![0-9])/g,'²').replace(/\^3(?![0-9])/g,'³')
     .replace(/(^|[\s(=+×/])-(?=[\d(a-zA-Z])/g,'$1−').replace(/ - /g,' − ');
 }
-/* le texte du modèle s'écrit en NŒUDS DE TEXTE, jamais en HTML ; l'inconnue
-   x en italique arrondi, comme partout */
-function papTexte(p, s){
-  String(papJoli(s)).split(/(^|[^A-Za-zÀ-ÿ])x(?=[^A-Za-zÀ-ÿ]|$)/).forEach(function(m, j){
-    if(j%2===1){ if(m) p.appendChild(document.createTextNode(m)); const i=document.createElement('i'); i.textContent='x'; p.appendChild(i); return; }
-    if(m) p.appendChild(document.createTextNode(m));
+/* une proposition de liste : <option> n'admet que du texte — exposants en caractères */
+function papOption(s){
+  const inv={}; Object.keys(PAP_EXP).forEach(function(k){ inv[PAP_EXP[k]]=k; });
+  return papJoli(s).replace(/\^(?:\(([^()]*)\)|([−-]?\w))/g, function(m, a, b){
+    const e=(a!=null?a:b).replace(/-/g,'−').replace(/\s+/g,''); let r='';
+    for(const c of e){ if(!inv[c]) return m; r+=inv[c]; }
+    return r;
+  }).replace(/(^|[^A-Za-zÀ-ÿ])x(?![A-Za-zÀ-ÿ])/g,'$1𝑥');
+}
+/* le texte → une suite de morceaux : {t} texte, {n} nombre, {l} lettre, {w} mot,
+   {g} groupe entre parenthèses, {c} case, {r} racine, {f,d} fraction ; un morceau
+   de calcul peut porter un prime (p), un exposant (e), un indice (i) */
+function papMorceaux(s){
+  let i=0;
+  const math=function(m){ return !!m && (m.n!=null || m.l!=null || !!m.g || !!m.c || !!m.r || !!m.f || !!m.fn); };
+  const petit=function(){   /* ce qui suit « ^ » ou « _ » : une parenthèse, une case, un nombre ou une lettre, signe compris */
+    if(s[i]==='('){ const m=atome(); return m && m.g ? m.g : null; }
+    const sg=/[−+-]/.test(s[i]||'') ? s[i] : '', d=i; if(sg) i++;
+    const m=atome(); if(!m || !math(m)){ i=d; return null; }
+    let e=''; while(i<s.length && PAP_EXP[s[i]]) e+=PAP_EXP[s[i++]];   /* e^-x² : le carré est celui de x */
+    if(e) m.e=papMorceaux(e);
+    return (sg ? [{t:sg==='-'?'−':sg}] : []).concat([m]);
+  };
+  function atome(){
+    const reste=s.slice(i); let m;
+    if((m=reste.match(/^\[\[([A-Za-z0-9]{1,8})\]\]/))){ i+=m[0].length; return {c:m[1]}; }
+    if((m=reste.match(/^\d+(?:[.,]\d+)?/))){ i+=m[0].length; return {n:m[0]}; }
+    if((m=reste.match(/^(?:√|sqrt(?=[\s(\d]))\s*/))){
+      const d=i; i+=m[0].length; const a=atome();
+      if(a && math(a)) return {r:a.g ? a.g : [a]};
+      i=d+m[0].length; return {t:'√'};
+    }
+    if(s[i]==='('){
+      const d=i; i++; const g=suite(')');
+      if(g) return {g:g};
+      i=d+1; return {t:'('};
+    }
+    if((m=reste.match(/^[A-Za-zÀ-ÖØ-öø-ÿŒœ\u0370-\u03FF]+/))){
+      const w=m[0];
+      if(w.length===1){ i++; return {l:w}; }
+      if(/^(?:[a-z]x|x[a-z])$/.test(w)){ i++; return {l:w[0]}; }   /* ax, xe : un produit de deux lettres */
+      i+=w.length; return {w:w, fn:PAP_FN.test(w)};
+    }
+    i++; return {t:s[i-1]};
+  }
+  function suite(fin){
+    const L=[];
+    while(i<s.length){
+      const ch=s[i], av=L[L.length-1];
+      if(fin && ch===fin){ i++; return fractions(L); }
+      if(ch==='′' || ch==='″' || (ch==="'" && av && (av.l!=null || av.g) && !/[A-Za-zÀ-ÿ]/.test(s[i+1]||''))){
+        if(math(av)){ av.p=(av.p||'')+(ch==="'"?'′':ch); i++; continue; }
+      }
+      if((ch==='^' || ch==='_') && (math(av) || (av && av.w))){
+        const d=i; i++; const e=petit();
+        if(e){ if(ch==='^') av.e=(av.e||[]).concat(e); else av.i=e; continue; }
+        i=d;
+      }
+      if(PAP_EXP[ch] && av && (math(av) || av.w)){
+        let e=''; while(i<s.length && PAP_EXP[s[i]]) e+=PAP_EXP[s[i++]];
+        av.e=(av.e||[]).concat(papMorceaux(e)); continue;
+      }
+      if(ch==='-' && math(av) && (/[\d(]/.test(s[i+1]||'') || ((av.n!=null || av.g || av.l==='x') && /[a-z](?![A-Za-zÀ-ÿ])/.test(s.slice(i+1,i+3))))){ L.push({t:'−'}); i++; continue; }
+      L.push(atome());
+    }
+    return fin ? null : fractions(L);
+  }
+  function fractions(L){
+    const blanc=function(m){ return !!m && m.t!=null && /^\s$/.test(m.t); };
+    const barre=function(m){ return !!m && m.t==='/'; };
+    const nu=function(P){ const a=P[0]; return P.length===1 && a.g && !a.p && !a.e && !a.i ? a.g : P; };
+    for(let k=0;k<L.length;k++){
+      if(!barre(L[k])) continue;
+      let a=k-1, b=k+1; while(blanc(L[a])) a--; while(blanc(L[b])) b++;
+      if(!math(L[a]) || !math(L[b])) continue;
+      let d=a, f=b; while(math(L[d-1])) d--;
+      if((L[b].fn || /^[fghuvwFGPEV]$/.test(L[b].l||'')) && L[b+1] && L[b+1].g) f=b+1;
+      let z=f+1; while(blanc(L[z])) z++;
+      if(barre(L[z])){ while(z<L.length && (math(L[z]) || barre(L[z]) || blanc(L[z]))) z++; k=z-1; continue; }   /* une date, a/b/c */
+      if(/^[mg]$/.test(L[a].l||'') && /^[shL]$/.test(L[b].l||'')) continue;   /* m/s, g/L */
+      if(L[a].fn && !L[a].e) continue;
+      L.splice(d, f-d+1, {f:nu(L.slice(d,a+1)), d:nu(L.slice(b,f+1))});
+      k=d;
+    }
+    return L;
+  }
+  return suite(null);
+}
+/* les morceaux → des nœuds ; ici(id) rend l'élément d'une case */
+function papDessiner(p, L, ici){
+  const noeud=function(b, c){ const e=document.createElement(b); if(c) e.className=c; return e; };
+  const txt=function(h, t){ const d=h.lastChild; if(d && d.nodeType===3) d.nodeValue+=t; else h.appendChild(document.createTextNode(t)); };
+  const haut=function(M){ return M.some(function(m){ return !!m.f || (!!m.c && !!ici) || (m.g && haut(m.g)); }); };
+  L.forEach(function(m){
+    let h=p; const apres=function(){
+      if(m.p) txt(h, m.p);
+      if(m.i){ const e=noeud('sub'); papDessiner(e, m.i, ici); h.appendChild(e); }
+      if(m.e){ const e=noeud('sup'); papDessiner(e, m.e, ici); h.appendChild(e); }
+    };
+    if(m.t!=null) txt(p, m.t);
+    else if(m.n!=null) txt(p, m.n.replace('.',','));
+    else if(m.w!=null) txt(p, m.w);
+    else if(m.l!=null){ if(m.l==='x'){ const e=noeud('i'); e.textContent='x'; p.appendChild(e); } else txt(p, m.l); }
+    else if(m.c){ const e=ici && ici(m.c); if(e) p.appendChild(e); }
+    else if(m.f){
+      const e=noeud('span','pap-fr'), a=noeud('span','pap-frn'), b=noeud('span','pap-frb'), c=noeud('span','pap-frd');
+      papDessiner(a, m.f, ici); papDessiner(c, m.d, ici); e.appendChild(a); e.appendChild(b); e.appendChild(c); p.appendChild(e);
+    }
+    else if(m.r){
+      const e=noeud('span');
+      if(typeof window.racDessin==='function'){ e.innerHTML=window.racDessin(''); papDessiner(e.querySelector('.rac-x'), m.r, ici); while(e.firstChild) p.appendChild(e.firstChild); }
+      else { txt(p,'√('); papDessiner(p, m.r, ici); txt(p,')'); }
+    }
+    else if(m.g){
+      if(!haut(m.g)){ txt(p,'('); papDessiner(p, m.g, ici); txt(p,')'); }
+      else {
+        const par=function(c){ const e=noeud('span','par-case'+(m.g.some(function(x){ return !!x.f; })?' par-frac':'')); e.textContent=c; return e; };
+        p.appendChild(par('(')); papDessiner(p, m.g, ici);
+        /* l'exposant d'une parenthèse haute est collé en haut de celle-ci */
+        if(m.p || m.e || m.i){ h=noeud('span','pap-pu'); p.appendChild(h); h.appendChild(par(')')); } else p.appendChild(par(')'));
+      }
+    }
+    apres();
   });
 }
+function papTexte(p, s, ici){ papDessiner(p, papMorceaux(papJoli(s)), ici); }
 function papCaseElt(c, k, id){
   const nom='pap-e'+k+'-'+id;
   if(c.choix){
     const s=document.createElement('select'); s.className='pap-sel'; s.id=nom;
     s.setAttribute('aria-label', 'étape '+(k+1)+' : choisis');
     const o0=document.createElement('option'); o0.value=''; o0.textContent='…'; s.appendChild(o0);
-    c.choix.forEach(function(t, j){ const o=document.createElement('option'); o.value=String(j); o.textContent=papJoli(t); s.appendChild(o); });
+    c.choix.forEach(function(t, j){ const o=document.createElement('option'); o.value=String(j); o.textContent=papOption(t); s.appendChild(o); });
     return s;
   }
   const m=document.createElement('math-field'); m.className='pap-mf'; m.id=nom;
@@ -113430,12 +113646,12 @@ function papConstruire(corps, plan){
   plan.etapes.forEach(function(e, k){
     const p=document.createElement('p'); p.className='pap-l'; p.dataset.papEt=String(k); if(k>0) p.hidden=true;
     const n=document.createElement('b'); n.textContent=String.fromCharCode(0x2460+k)+' '; p.appendChild(n);
-    if(e.texte){ papTexte(p, e.texte); p.appendChild(document.createElement('br')); }
-    e.ligne.split(/\[\[([A-Za-z0-9]{1,8})\]\]/).forEach(function(m, j){
-      if(j%2===0){ if(m) papTexte(p, m); return; }
+    /* html : un texte de la PAGE (papFournir), déjà mis en forme ; papPlan ne le pose jamais */
+    if(e.texte){ if(e.html){ const t=document.createElement('span'); t.innerHTML=e.texte; p.appendChild(t); } else papTexte(p, e.texte); p.appendChild(document.createElement('br')); }
+    papTexte(p, e.ligne, function(m){
       const el=papCaseElt(e.cases[m], k, m);
-      p.appendChild(el);
       cases.push({ el:el, c:e.cases[m], k:k });
+      return el;
     });
     corps.appendChild(p); lignes.push(p);
   });
@@ -113454,7 +113670,9 @@ function papConstruire(corps, plan){
     el._papJuge=v;
     if(!bon){
       el.classList.remove('ok'); el.classList.add('bad');
-      fb.textContent=o.c.indice || (o.c.choix ? 'Relis bien ce qu’on fait à cette étape.' : 'Refais ce calcul.');
+      fb.textContent='';
+      if(o.c.indiceHTML) fb.innerHTML=o.c.indiceHTML;
+      else papTexte(fb, o.c.indice || (o.c.choix ? 'Relis bien ce qu’on fait à cette étape.' : 'Refais ce calcul.'));
       fb.className='pap-fb bad';
       return;
     }

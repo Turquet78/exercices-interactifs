@@ -30,7 +30,7 @@ voyait : la règle qui cale les facteurs à gauche effaçait le trait de fractio
 Contrôle du banc principal : « {factorielle} : la correction de la page est
 acceptée dans tout ordre… », sur quarante séances.
 
-## {denombrement-deux-ensembles} (12.2, kind `dnb`, v738) : deux ensembles et leur diagramme
+## {denombrement-deux-ensembles} (12.2, kind `dnb`, v739) : deux ensembles et leur diagramme
 
 Demande de Turquet (décembre 2026), avec la fiche « dénombrement 2 » : « en
 terminale créer un thème dénombrement et y créer un exercice comme le fichier

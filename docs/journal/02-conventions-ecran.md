@@ -924,6 +924,36 @@ virgule de trop, une décimale demandée sur une expression. (3) Un refus porte
 sa raison (`papRefus`) : redite au modèle à la seconde demande, montrée en
 petit sous le message — la prochaine capture dira la cause.
 
+**Puis la bulle a su DANS QUEL CALCUL est la case, et le pas à pas a dessiné ses
+calculs.** Deux captures de Turquet (26 décembre 2026, soutien, thème 10 de la
+Terminale, l'étude de x e^(−x²/32)) : devant « 1 − x²/16 = 0 ⟺ x² = 3 », la bulle
+demandait « quelle est la dérivée de x² ? », et le pas à pas écrivait « On obtient
+x^216 = 1 ». « Corrige dans tout le site ces problèmes. »
+(1) `bexpTexteLigne` ne lisait que les `li` et les `tr` : partout ailleurs le
+modèle recevait le nom de la case et tout l'exercice, et choisissait lui-même le
+calcul à expliquer. `bexpAvant` (bloc commun, rien à déclarer) lui donne ce que
+l'écran écrit JUSTE AVANT la case, 420 signes, les autres cases marquées
+« [case] », les corrections (`.sol`) absentes ; dans une liste, il ne remonte
+pas à la question précédente (le banc l'a refusé au premier essai). (2) `textContent` collait les
+étages d'une fraction : `bexpPlat` remet l'écran à plat — une fraction se
+reconnaît à sa classe ou à sa forme (deux étages, un trait entre eux) et devient
+a/b, un exposant `^( … )`, un indice `_( … )`, une racine `√( … )`, MathLive
+compris (où le dénominateur vient avant le numérateur). (3) Au thème 10, la page
+connaît l'erreur : `bexpFournir`, pendant de `papFournir`, la dit sans l'IA —
+l'erreur reconnue (`dvciDiag`), l'idée, les étapes. (4) `papTexte` LIT le texte
+d'une étape (`papMorceaux`) et le dessine (`papDessiner`) : fraction empilée —
+cases comprises —, exposant, indice, racine d'un trait, « × », un peu de LaTeX
+si le modèle en écrit. Toujours des nœuds, jamais du HTML venu du modèle. Une
+barre entre deux mots, une date, « km/h », « m/s » restent du texte. Une étape
+de la page garde le HTML de son 💡 (`html:true`, que `papPlan` ne pose jamais).
+Dans une liste, `<option>` n'admet que du texte : `papOption` met les exposants
+en caractères, une fraction y reste « x²/16 ».
+**Bancs.** jsdom : dix écritures dessinées, la place de la case sans la
+correction, « x² = 3 » expliqué sans l'IA. Navigateur, section 9, sur CHAQUE
+exercice : ce qui précède la première case, celle du milieu et la dernière se
+lit, et toute fraction dessinée part comme a/b. Ce qu'aucun banc ne voit : ce
+que le vrai modèle répond avec ce contexte.
+
 **`numeros()` ne passe que par trois entonnoirs.** Les références s'écrivent
 `{identifiant}` et sont résolues par `cardHTML`, `rappelHTML` et
 `conseilCtxCourant` — pas ailleurs. Un libellé posé dans un `innerHTML` par une
