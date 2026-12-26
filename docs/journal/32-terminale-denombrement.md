@@ -58,3 +58,43 @@ demandent un résultat, et le message le dit.
 
 **Une coquille de la fiche, corrigée** : « l'élèvement » est devenu « leur
 ensemble est représenté par □ », et « une des deux langues », « au moins une ».
+
+## {combinaison-arrangement} (12.3, kind `dca`, v742) : combinaison ou arrangement ?
+
+Demande de Turquet (décembre 2026), avec la fiche « Combinaisons ou
+arrangement ? » : suivre les consignes écrites sur la fiche, un bouton TI comme
+à la loi binomiale et un bouton NumWorks pour les touches d'une combinaison, un
+bouton Synthèse en tête ; « on fera les 3 premiers exercices et on s'inspirera
+des énoncés suivants pour proposer d'autres énoncés en utilisant les mêmes
+étapes ».
+
+**Neuf questions.** Les trois exercices de la fiche dans leur ordre (sans
+remise, avec remise, simultanément), avec le même jeu de cartes et les mêmes
+prénoms ; puis deux énoncés de chaque sorte, mélangés, parmi onze (`DCA_CTX`) :
+délégué et suppléant, manteaux, bureau, mots, mots commençant par une voyelle ;
+délégué et prix, antivol, jetons ; deux délégués, volontaires, tickets cœurs.
+
+**Trois étapes.** 1) L'ordre est-il important ? 2) la méthode, un produit ou une
+combinaison ; 3) compléter. À chaque étape, « Je ne sais pas » ouvre les aides de
+la fiche une à une, sans effet sur la note. Une aide répondue de travers ouvre la
+suivante. Les cases d'une aide sont hors de la note (`.hors-note`) et se jugent
+en les quittant. Rien d'autre n'est jugé avant « Vérifier », en entraînement.
+
+**L'état vit dans la question** (`q.et` : les deux choix, les aides ouvertes) :
+la reprise d'une pause les retrouve. Un choix en boutons est une réponse :
+`.pts-case` pour la note, `.choix-rep` + `data-choix` pour la confirmation des
+cases vides (`#confirmer-vides` le reconnaît, dans la Terminale).
+
+**Le juge** (`dcaJuger`) : les facteurs dans tout ordre, un calcul suivi de son
+résultat accepté, n − p accepté pour p. La mauvaise méthode ne donne aucune case
+juste ; la page écrit alors la bonne en vert.
+
+**Coquilles de la fiche, corrigées** : l'aide 2 de l'exercice 1 (sans remise)
+disait « comme on remet la carte il reste 32 cartes » ; il en reste 31.
+
+**La fenêtre de synthèse est partagée** : `synFenetre(id, titre, html)`, tirée de
+celle de la loi binomiale. Le chemin NumWorks (boîte à outils, Probabilités,
+Dénombrement, binomial(n,k)) vient du manuel officiel.
+
+Contrôle du banc principal : « {combinaison-arrangement} : la fiche puis deux
+énoncés de chaque sorte… », sur quarante séances.
