@@ -260,6 +260,38 @@ function primitiveFaireApparaitre(w){
   })()`, v => v === '');
 }
 
+/* {denombrement-deux-ensembles} (12.1, décembre 2026) : les tirages sont
+   cohérents, la correction de la page est acceptée — dans les deux ordres de la
+   formule —, une case faussée ou vidée ne met en cause qu'elle. */
+function denombrementDeuxEnsembles(w){
+  const nom = '{denombrement-deux-ensembles} : tirages cohérents, la correction est acceptée dans les deux ordres, une case fausse ne rougit qu\'elle';
+  const present = evaluer(w, "typeof dnbAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas de thème Dénombrement'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], faux=function(r){ return Object.keys(r).filter(function(k){ return !r[k].ok; }).join(','); };
+    const juge=function(A,S){ return dnbJuger(A,function(id){ return S[id]||''; }); };
+    for(let n=0;n<40;n++){ const Q=dnbGen();
+      if(new Set(Q.map(function(q){ return q.ci; })).size!==4) vus.push('deux fois la même situation');
+      Q.forEach(function(q){
+        const A=dnbAns(q), d=A.C.L.join('')+' '+[q.n,q.r,q.a,q.b,q.i].join('/');
+        if(q.a+q.b-q.i+q.r!==q.n || q.i<=0 || q.a<=q.i || q.b<=q.i) vus.push(d+' : nombres incohérents');
+        if(/undefined|NaN/.test(A.plain) || [q.n,q.a,q.b,q.r].some(function(v){ return !new RegExp('(^|\\\\D)'+v+'(\\\\D|$)').test(A.plain); })) vus.push(d+' : énoncé incomplet');
+        [false,true].forEach(function(inv){
+          const S={}; dnbCases(A,inv).forEach(function(c){ S[c[0]]=dnbTex(c); });
+          let f=faux(juge(A,S)); if(f) vus.push(d+' : correction refusée ('+f+')');
+          Object.keys(S).forEach(function(k){
+            const x=Object.assign({},S); x[k]=/-s\\d/.test(k)?'Z':'9999'; f=faux(juge(A,x)); if(f!==k) vus.push(d+' : '+k+' faussée, rougit : '+f);
+            delete x[k]; const r=juge(A,x); if(!r[k].vide || faux(r)!==k) vus.push(d+' : '+k+' vide'); }); });
+        const S={}; dnbCases(A,false).forEach(function(c){ S[c[0]]=dnbTex(c); });
+        const avec=function(k,v){ const x={}; x[k]=v; return faux(juge(A,Object.assign({},S,x))); };
+        [['dnb-n3',q.n+'-'+q.r+'='+A.u,''],['dnb-n3',q.n+'-'+q.r,'dnb-n3'],['dnb-n3',q.n+'-'+q.r+'='+(A.u+1),'dnb-n3'],['dnb-n7',q.a+'+'+q.b+'-'+A.u+'='+q.i,''],
+         ['dnb-s2',A.B+'\\\\cup '+A.A,''],['dnb-s2',(A.A+'u'+A.B).toLowerCase(),''],['dnb-s2',A.A+'\\\\cap '+A.B,'dnb-s2'],['dnb-s6',A.B+'n'+A.A,''],['dnb-s6',A.A+'\\\\cup '+A.B,'dnb-s6'],['dnb-s5',A.A,'dnb-s5']]
+          .forEach(function(t){ const f=avec(t[0],t[1]); if(f!==t[2]) vus.push(d+' : '+t[0]+' « '+t[1]+' » → '+(f||'juste')); });
+      }); }
+    return vus.slice(0,6).join(' ; ');
+  })()`, v => v === '');
+}
+
 /* Corps EXACT d'une fonction : accolades appariées, en sautant tout ce qui n'en
    est pas — chaînes, gabarits et leurs ${}, commentaires, expressions
    régulières.
@@ -5010,6 +5042,7 @@ function exercices(suite){
     primitivesJuge(w);
     primitivesInteractives(w);
     primitiveFaireApparaitre(w);
+    denombrementDeuxEnsembles(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
