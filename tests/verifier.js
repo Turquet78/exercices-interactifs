@@ -32398,7 +32398,8 @@ function pasAPas(w, apres){
             if(d.choix){ if(!d.juge(String(d.bon)) || d.choix.some(function(x){ return !x; })) pb.push(k+' '+c.id+' choix'); return; }
             const bon=c.cor!=null ? String(c.cor) : c.t==='r' ? c.goods[0] : null;
             if(bon!==null && !d.juge(bon)) pb.push(k+' '+c.id+' refuse '+bon);
-            if(d.juge('77')) pb.push(k+' '+c.id+' accepte 77');
+            /* 7919, jamais 77 : au 10.5, n − k = 77 est la bonne réponse quand n = 100 et p = 0,23 */
+            if(d.juge('7919')) pb.push(k+' '+c.id+' accepte 7919');
           });
         });
         poser('dv2'); currentMode='soutien';
