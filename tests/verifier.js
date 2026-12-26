@@ -74,11 +74,11 @@ function titre(t){ console.log('\n' + t); }
    la bonne réponse d'un tirage sur soixante : le banc rougissait au hasard, sur
    une pull request qui n'y touchait pas. Éteint d'office : c'est un outil de
    recherche, long, à lancer à la main quand un contrôle rougit sans raison. */
-const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX_MS = 4000;
+const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX_MS = parseInt(process.env.REJEUX_MS || '4000', 10);
+/* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
 const instables = new Map(), depense = new Map();
 /* dit AUSSITÔT : un banc coupé avant la fin (la Seconde dure plus d'une heure) ne perd pas ce qu'il a trouvé */
 function noterInstable(l, d){ instables.set(l, d); console.log('   ⚄ tests/verifier.js:' + l + '  ' + d); }
-   /* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
 /* où en est une valeur rendue, sans son détail : une chaîne vide est un succès */
 function formeDe(r){
   if(!r.ok) return 'erreur : ' + r.erreur;
