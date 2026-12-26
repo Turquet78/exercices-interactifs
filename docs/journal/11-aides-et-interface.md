@@ -1920,3 +1920,11 @@ a disparu, avec les quatre images de fond par écran qu'il fabriquait. Ce qui
 efface la classe `.marque` d'une copie d'évaluation (Première) reste : des
 copies enregistrées avant la portent encore. Le fond (« A ») garde le
 quadrillage, très pâle, sous deux lueurs, bleue en haut et verte en bas.
+
+**Puis les thèmes sont restés à gauche, et les exercices sur trois colonnes.**
+Turquet (décembre 2026) : sur la page d'un thème et d'une partie, dès 1000 px de
+large, la liste des thèmes se tient à gauche (`#themes-gauche`, appelé par
+`show()`), le thème ouvert y déplie ses parties, et les cartes passent sur trois
+colonnes — la Seconde et la Première en avaient quatre à 1400 px, la Terminale
+deux. Plus étroit, rien ne change. « Exercices par thème » garde ses cartes :
+elles sont déjà cette liste.

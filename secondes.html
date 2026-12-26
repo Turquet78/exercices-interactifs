@@ -18411,6 +18411,7 @@ function show(name){
     pill.hidden=false; pill.innerHTML=`Professeur <button onclick="quitToHome()">Quitter</button>`;
   }else{ pill.hidden=true; }
   majRetourSignalements(name);
+  try{ themesGauche(name); }catch(e){ console.error(e); }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 /* Oublier currentEleve ne suffit plus : la session Supabase survit au
@@ -117691,6 +117692,46 @@ section.screen:has(.py-code,.py-console,.pyp-edit) :is(.sol,.mf-cor) *{-webkit-u
   }
   window.photoTelephoneFermer=fermer;
 })();
+</script>
+<style id="themes-gauche-css">
+/* LES THÈMES TOUJOURS À GAUCHE, LES EXERCICES SUR TROIS COLONNES (Turquet,
+   décembre 2026) — sur la page d'un thème et d'une partie, dès 1000 px de
+   large. Plus étroit, la liste des thèmes ne se montre pas. Sur « Exercices
+   par thème », les cartes sont déjà la liste des thèmes : pas de doublon. */
+  #railThemes{display:none}
+@media (min-width:1000px){
+  body:has(#scr-theme.on,#scr-soustheme.on) .wrap{max-width:1500px}
+  #scr-theme.on,#scr-soustheme.on{display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;align-items:start}
+  #railThemes{display:block;background:#fff;border:1.5px solid var(--cadre);border-radius:var(--rayon);padding:14px 10px}
+  #railThemes b{display:block;margin:0 0 6px 10px;color:var(--ink)}
+  #railThemes button{display:flex;gap:10px;width:100%;min-height:40px;align-items:center;padding:7px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 .95rem/1.25 Nunito,system-ui,sans-serif;text-align:left;cursor:pointer}
+  #railThemes button span{flex:none;min-width:20px;color:#2B50C8;font-weight:800}
+  #railThemes button:hover{background:#F2F5FE}
+  #railThemes button[aria-current]{background:#E4EBFF;color:#1E3CA0}
+  #railThemes .partie{padding-left:26px;font-size:.88rem;min-height:36px}
+  #railThemes .partie span{min-width:28px}
+  #themeChoices .choices,#sousThemeChoices .choices{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px}
+  #themeChoices .choice,#sousThemeChoices .choice{padding:18px}
+}
+@media print{ #railThemes{display:none} }
+</style>
+<script id="themes-gauche">
+/* Appelé par show() : la liste des thèmes suit la page ouverte. Le thème
+   ouvert montre aussi ses parties. */
+function themesGauche(ecran){
+  if(ecran!=='theme' && ecran!=='soustheme') return;
+  var sec=document.getElementById('scr-'+ecran), rail=document.getElementById('railThemes');
+  if(!rail){ rail=document.createElement('nav'); rail.id='railThemes'; rail.setAttribute('aria-label','Thèmes'); }
+  var ligne=function(num,nom,appel,ici,partie){
+    return '<button type="button"'+(partie?' class="partie"':'')+(ici?' aria-current="page"':'')+' onclick="'+appel+'"><span>'+esc(String(num))+'</span>'+esc(nom)+'</button>';
+  };
+  rail.innerHTML='<b>Thèmes</b>'+THEMES.map(function(t){
+    var ouvert=t.num===currentThemeNum;
+    return ligne(t.num,t.nom,'openTheme('+t.num+')',ouvert&&currentSousNum==null,false)
+      +(ouvert&&t.sous ? t.sous.map(function(s){ return ligne(t.num+'.'+s.num,s.nom,'openSousTheme('+t.num+','+s.num+')',s.num===currentSousNum,true); }).join('') : '');
+  }).join('');
+  if(rail.parentNode!==sec) sec.insertBefore(rail,sec.firstChild);
+}
 </script>
 <style id="telephone-css">
 /* SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026) : les listes d'exercices

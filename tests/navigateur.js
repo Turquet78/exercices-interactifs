@@ -6902,7 +6902,9 @@ if(require.main === module) (async () => {
          cartes ne peuvent pas dessiner quatre colonnes, quelle que soit la
          grille. Le contrôle PARCOURT tout l'arbre du menu en suivant les
          cartes de thème : chaque écran doit être large, et chaque écran qui
-         liste au moins 4 exercices doit les poser sur 4 colonnes. */
+         liste au moins 3 exercices doit les poser sur 3 colonnes — quatre
+         jusqu'en décembre 2026, trois depuis que la liste des thèmes reste à
+         gauche (demande de Turquet). */
       const themes = await s.page.evaluate(async () => {
         const mesurer = () => {
           const w = document.querySelector('.wrap');
@@ -6937,11 +6939,11 @@ if(require.main === module) (async () => {
           : etroits.map(e => e.appel + ' : wrap ' + e.large + ' px, menu-large:' + e.menuLarge).join(' ; '));
       const ecransExos = themes.filter(e => !e.cartesTheme && e.enfants > 0);
       const mauvaisesColonnes = ecransExos.filter(e =>
-        e.enfants >= 4 ? e.colonnes !== 4 : e.colonnes !== e.enfants);
-      verifier('et ses cartes gagnent des colonnes : 4 à 1400 px',
-        ecransExos.some(e => e.enfants >= 4) && mauvaisesColonnes.length === 0,
-        !ecransExos.some(e => e.enfants >= 4)
-          ? 'aucun écran d\'exercices à 4 cartes ou plus n\'a été atteint'
+        e.colonnes !== Math.min(3, e.enfants));
+      verifier('et ses exercices se posent sur trois colonnes à 1400 px',
+        ecransExos.some(e => e.enfants >= 3) && mauvaisesColonnes.length === 0,
+        !ecransExos.some(e => e.enfants >= 3)
+          ? 'aucun écran d\'exercices à 3 cartes ou plus n\'a été atteint'
           : mauvaisesColonnes.map(e => e.appel + ' : ' + e.colonnes + ' colonne(s) pour '
               + e.enfants + ' carte(s)').join(' ; '));
       /* et en revenant à l'accueil, sa largeur à lui revient : 1 200 px */
@@ -18327,6 +18329,36 @@ if(require.main === module) (async () => {
       verifier('elle montre les exercices de cette partie, et eux seuls',
         etage2.exercices.length > 0 && etage2.exercices.some(o => o.indexOf("'" + P.menu.exercice + "'") >= 0),
         etage2.exercices.length + ' exercice(s) : ' + etage2.exercices.join(' | '));
+
+      /* LES THÈMES TOUJOURS À GAUCHE (Turquet, décembre 2026) : la liste est
+         à gauche des exercices, dit où l'on est, et change de thème d'un clic. */
+      await s.page.setViewportSize({ width: 1366, height: 768 });
+      await s.page.waitForTimeout(500);
+      const rail = await s.page.evaluate(() => {
+        const r = document.getElementById('railThemes'), c = document.querySelector('.screen.on > .card');
+        if(!r) return null;
+        const a = r.getBoundingClientRect(), b = c.getBoundingClientRect();
+        return { gauche: a.width > 0 && a.right <= b.left, themes: r.querySelectorAll('button:not(.partie)').length, attendus: THEMES.length,
+                 ici: [...r.querySelectorAll('[aria-current]')].map(e => e.getAttribute('onclick')).join(' ; '),
+                 colonnes: new Set([...document.querySelectorAll('.screen.on .choice')].map(e => Math.round(e.getBoundingClientRect().left))).size,
+                 cartes: document.querySelectorAll('.screen.on .choice').length };
+      });
+      verifier('sur ordinateur, la liste des thèmes reste à gauche des exercices, posés sur trois colonnes',
+        !!rail && rail.gauche && rail.themes === rail.attendus && rail.ici === 'openSousTheme(' + P.menu.theme + ',1)' && rail.colonnes === Math.min(3, rail.cartes),
+        JSON.stringify(rail));
+      const autre = P.menu.theme === 1 ? 2 : 1;
+      if(rail) await s.page.click('#railThemes [onclick="openTheme(' + autre + ')"]');
+      await s.page.waitForTimeout(300);
+      const change = await s.page.evaluate(() => ({ num: currentThemeNum, ecran: (document.querySelector('.screen.on') || {}).id,
+        dedans: !!document.querySelector('.screen.on > #railThemes') }));
+      verifier('un clic dans cette liste change de thème', change.num === autre && change.ecran === 'scr-theme' && change.dedans, JSON.stringify(change));
+      await s.page.setViewportSize({ width: 820, height: 1180 });
+      await s.page.waitForTimeout(300);
+      verifier('en portrait, la liste des thèmes laisse sa place aux exercices',
+        await s.page.evaluate(() => document.getElementById('railThemes').offsetWidth === 0), 'elle se montre encore');
+      await s.page.setViewportSize({ width: 1280, height: 900 });
+      await s.page.evaluate(t => openSousTheme(t, 1), P.menu.theme);
+      await s.page.waitForTimeout(300);
 
       await s.page.click('#sousThemeRetour');                    /* « ← Thème 3 » */
       await s.page.waitForTimeout(300);
