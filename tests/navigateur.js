@@ -2187,6 +2187,19 @@ if(require.main === module) (async () => {
   }
   await q.setViewportSize({ width: 1280, height: 900 });
   verifier('les cartes de l\'accueil : trois par rangée sur ordinateur, sur toute la largeur, l\'image entière à côté du titre sur téléphone', formes.length === 0, formes.join(' | '));
+      /* LES COURS EN PDF (décembre 2026) : la carte ouvre la page des fiches du
+         portail, au bon niveau, dans un autre onglet — l'élève reste connecté. */
+      {
+        const niveau = { 'secondes.html': 'seconde', 'premiere-specifique.html': 'premiere', 'terminale.html': 'terminale' }[CIBLE];
+        await q.context().route('**/site-maths/**', r => r.fulfill({ contentType: 'text/html', body: '<title>portail</title>' }));
+        const [onglet] = await Promise.all([q.waitForEvent('popup', { timeout: 8000 }).catch(() => null), q.click('#scr-space .choice.courspdf')]);
+        if(onglet) await onglet.waitForURL(/site-maths/, { timeout: 8000 }).catch(() => {});
+        const adresse = onglet ? onglet.url() : '(aucun onglet)', retour = onglet ? await onglet.evaluate(() => !!window.opener).catch(() => false) : false;
+        const reste = await q.evaluate(() => !!currentEleve && document.getElementById('scr-space').classList.contains('on'));
+        verifier('« Cours en PDF » ouvre les fiches du portail au bon niveau, dans un autre onglet, et l\'élève reste connecté',
+          adresse === 'https://turquet78.github.io/site-maths/#/' + niveau + '/fiches' && retour && reste, adresse + ', retour ' + retour + ', connecté ' + reste);
+        if(onglet) await onglet.close().catch(() => {});
+      }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     }
     await s.nav.close(); s = null;
