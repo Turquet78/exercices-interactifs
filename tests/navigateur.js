@@ -155,7 +155,7 @@ async function ouvrir(chromium, ml, options){
      animations chargeaient la machine de l'action, et les contrôles qui
      TAPENT au clavier rougissaient en décembre seulement — un banc ne doit
      pas changer de verdict avec le mois (décembre 2026) */
-  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.verifierEvaluerActif = false; window.decorSaisonnier = false; });
+  await page.addInitScript(() => { window.confirmerCasesVides = false; window.indiceSigneActif = false; window.verifierEvaluerActif = false; window.decorSaisonnier = false; window.animationsVives = false; });
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message)));
   /* Les avertissements que la page ÉCRIT EN CONSOLE sont une promesse faite à
@@ -20949,6 +20949,113 @@ if(require.main === module) (async () => {
         c.devenueJuste === 0 && c.parfait === null, JSON.stringify({ ondes: c.devenueJuste, confettis: c.parfait }));
       verifier('l\'onde et les confettis ne lèvent aucune erreur JavaScript',
         s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      await s.nav.close(); s = null;
+    }
+
+    /* ---- 9 sexies. Le tangue et les gestes de l'interface (#tangue-js) ----
+       Coupés partout ailleurs (window.animationsVives=false, posé par
+       ouvrir()), rallumés ici, sur l'exercice témoin, dans trois fenêtres.
+       Bords : il vient après une question FAUSSE, applaudit la question
+       rattrapée et la série de 3, et se TAIT sur une question juste ordinaire ;
+       il ne couvre ni écriture, ni case, ni bouton ; il ne prend ni clic ni
+       focus ; il rentre dès que l'élève écrit ; masqué, en rejeu ou sous
+       « moins d'animations », il ne vient pas. */
+    titre('9 sexies. LE TANGUE, LES CARTES QUI ARRIVENT, LA QUESTION QUI GLISSE');
+    for(const vp of [{ width: 1280, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 780 }]){
+      const ou = ' (' + vp.width + ' px)';
+      s = await ouvrir(chromium, ml, { viewport: vp });
+      const p = s.page;
+      try{
+        await connecter(p);
+        await p.evaluate(() => { window.animationsVives = undefined; });
+        const etat = () => p.evaluate(() => {
+          const h = document.getElementById('tangue'); if(!h) return null;
+          const couvert = [];
+          /* la mesure est refaite ici, à partir des bulles et du dessin réels */
+          const boites = [...h.querySelectorAll('.tg-dessin,.tg-mot')].map(e => e.getBoundingClientRect()).filter(r => r.width > 1);
+          const touche = r => r.width > 1 && r.height > 1 && boites.some(b => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+          const w = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT), g = document.createRange();
+          for(let n = w.nextNode(); n; n = w.nextNode()){
+            if(!n.data.trim() || !n.parentElement.getClientRects().length) continue;
+            g.selectNodeContents(n); if([...g.getClientRects()].some(touche)) couvert.push(n.data.trim().slice(0, 30));
+          }
+          document.querySelectorAll('.wrap input,.wrap select,.wrap textarea,.wrap math-field,button').forEach(e => {
+            if(!h.contains(e) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && touche(e.getBoundingClientRect())) couvert.push(e.tagName + '#' + e.id); });
+          return { pose: h.className, mot: h.querySelector('.tg-mot').textContent, couvert, clic: getComputedStyle(h).pointerEvents,
+                   deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+        });
+        /* les cartes d'un menu */
+        const cartes = await p.evaluate(async () => {
+          show('space'); await new Promise(f => setTimeout(f, 60));
+          const c = [...document.querySelectorAll('#scr-space .choices > .choice')].filter(e => e.getClientRects().length);
+          const n = l => l.filter(e => e.getAnimations().some(a => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation))).length;
+          const pendant = n(c); await new Promise(f => setTimeout(f, 900)); return { total: c.length, pendant, apres: n(c) };
+        });
+        verifier('les cartes d\'un menu arrivent l\'une après l\'autre, puis plus rien ne bouge' + ou,
+          cartes.total > 0 && cartes.pendant > 0 && cartes.apres === 0, JSON.stringify(cartes));
+
+        await p.evaluate(id => openTest(id), P.navigateur.exercice);
+        await p.waitForTimeout(400);
+        await prendreMode(p, 'train');
+        await p.waitForTimeout(500);
+        const vus = [], glisse = [];
+        const verdictAttendu = () => p.waitForFunction(() => document.getElementById('tangue') && document.getElementById('tangue').classList.contains('sorti'), null, { timeout: 2500 }).then(() => p.waitForTimeout(550)).catch(() => {});
+        /* une copie fausse, puis trois justes */
+        for(let q = 0; q < 4; q++){
+          const n = await p.evaluate(() => test.idx);
+          /* le doigt de l'élève : il chasse le tangue de la question d'avant */
+          await p.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+          await p.waitForTimeout(500);
+          if(q === 0) await p.evaluate(() => document.querySelectorAll('section.screen.on input:not([disabled]),section.screen.on math-field').forEach(e => {
+            if(e.getClientRects().length){ e.value = '7777'; e.dispatchEvent(new Event('input', { bubbles: true })); } }));
+          else await p.evaluate(P.navigateur.repondre);
+          await p.evaluate(() => { const b = [...document.querySelectorAll('section.screen.on button')].find(x => x.getClientRects().length && /^\s*(vérifier|valider)/i.test(x.textContent)); if(b) b.click();
+            /* sur un téléphone, le tangue ne vient que si le bas de l'exercice est à l'écran */
+            setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight), 60); });
+          await verdictAttendu();
+          vus.push(await etat());
+          if(q === 0){
+            const rentre = await p.evaluate(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+              await new Promise(f => setTimeout(f, 600)); return !document.getElementById('tangue'); });
+            verifier('le tangue rentre dès que l\'élève tape' + ou, rentre);
+          }
+          glisse.push(await p.evaluate(async () => {
+            const b = [...document.querySelectorAll('section.screen.on button')].find(x => x.getClientRects().length && /suivant/i.test(x.textContent));
+            if(!b) return null; b.click(); await new Promise(f => setTimeout(f, 30));
+            const c = document.querySelector('section.screen.on > .card') || document.querySelector('section.screen.on');
+            return { n: c.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length,
+                     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth }; }));
+          if(await p.evaluate(() => test.idx) === n) await p.waitForFunction(i => test.idx !== i, n, { timeout: 3000 }).catch(() => {});
+          await p.waitForTimeout(450);
+        }
+        verifier('le tangue encourage après une question fausse, applaudit la rattrapée et la série de trois, et se tait entre les deux' + ou,
+          !!vus[0] && /courage/.test(vus[0].pose) && !!vus[1] && /bravo/.test(vus[1].pose) && vus[2] === null && !!vus[3] && /bravo/.test(vus[3].pose),
+          JSON.stringify(vus));
+        const la = vus.filter(Boolean);
+        verifier('le tangue ne couvre ni écriture, ni case, ni bouton, ne prend aucun clic et n\'élargit pas la page' + ou,
+          la.length > 0 && la.every(v => !v.couvert.length && v.clic === 'none' && !v.deborde), JSON.stringify(la));
+        const g = glisse.filter(Boolean);   /* la Terminale témoin passe seule à la suite : rien à cliquer */
+        verifier('« Question suivante » fait glisser la question, sans élargir la page' + ou,
+          g.every(x => x.n === 1 && !x.deborde) && (g.length > 0 || P.niveau === 'Terminale'), JSON.stringify(glisse));
+
+        /* ce qui le fait taire — et, avant chaque silence, la preuve qu'il parlerait */
+        const taire = await p.evaluate(async () => {
+          const r = {}, b = document.querySelector('.tangue-bascule');
+          show('results'); await new Promise(f => setTimeout(f, 50));
+          const essai = () => tangueSortir('salut', 'x', 300) && !!document.getElementById('tangue');
+          r.parle = essai();
+          b.click(); r.masque = essai(); r.presse = b.getAttribute('aria-pressed'); b.click();
+          REJEU = true; r.rejeu = essai(); REJEU = false;
+          const m = currentMode; currentMode = 'eval'; r.evaluation = essai(); currentMode = m;
+          if(typeof enEvaluation === 'function' && typeof idEval === 'function'){ const f = window.enEvaluation; window.enEvaluation = () => true; r.aveugle = essai(); window.enEvaluation = f; }
+          r.reparle = essai(); return r;
+        });
+        await p.emulateMedia({ reducedMotion: 'reduce' });
+        taire.calme = await p.evaluate(() => tangueSortir('salut', 'x', 300));
+        verifier('masqué, en rejeu, en évaluation ou sous « moins d\'animations », le tangue ne vient pas' + ou,
+          taire.parle && taire.reparle && taire.presse === 'false' && !taire.masque && !taire.rejeu && !taire.evaluation && !taire.aveugle && !taire.calme, JSON.stringify(taire));
+        verifier('le tangue et les gestes de l\'interface ne lèvent aucune erreur JavaScript' + ou, s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
+      }catch(e){ verifier('la section du tangue va au bout' + ou, false, String(e.message).slice(0, 200)); }
       await s.nav.close(); s = null;
     }
 
