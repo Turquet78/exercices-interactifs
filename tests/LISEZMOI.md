@@ -39,6 +39,18 @@ npm run test:pause                   # les trois niveaux, de front
 npm run test:pause:secondes          # un seul
 ```
 
+Et un outil **à la main**, jamais dans l'action : les **rejeux**. Quand un
+contrôle rougit sans raison sur une pull request, chaque contrôle du banc
+principal est rejoué jusqu'à 60 fois (4 secondes par ligne au plus), et celui
+dont la réponse change s'affiche avec sa ligne (`⚄`). Compter une demi-heure
+par niveau, bien plus en Seconde :
+
+```bash
+npm run test:rejeux -- terminale.html
+# un seul contrôle, par sa ligne, avec tout son temps — un défaut rare ne se voit qu'ainsi
+REJEUX=400 REJEUX_MS=400000 REJEUX_LIGNE=32311 node tests/verifier.js terminale.html
+```
+
 Et un banc qui ne charge aucune page — il ne lit que le dépôt et `git` :
 
 ```bash

@@ -16,6 +16,15 @@ ligne font une seule question), dans son ordre, nombres tirés :
   35 × … × 38, 48 × … × 55 et 152 × … × 255, où l'élève complète aussi
   « 1 × 2 × … × □ » en haut et en bas.
 
+**Retouches de Turquet (26 décembre 2026, v742).** La consigne de la
+calculatrice devient deux boutons à côté de la question 1, « TI-83 » et
+« NumWorks » (`DFA_CALC`), chacun ouvre ses touches dessous. Les questions 3 et
+4 se présentent comme la 5 : les deux produits sont imprimés avec des points,
+l'élève n'écrit que les facteurs qui restent (« on ne demande pas de mettre tous
+les nombres de 1 à n »). Le n y monte à 8–12, sans quoi « 1 × 2 × … × 3 × 4 » ne
+cachait rien. Un quotient en « cases » ne se tire plus, il reste lu pour une
+séance mise en pause avant.
+
 **Le juge** (`dfaJuger`) range les cases en groupes (`dfaGroupes`) : les
 facteurs d'un même produit s'acceptent dans tout ordre, chacun une seule fois ;
 une case fausse ou vide reçoit un facteur que l'élève n'a pas écrit. « 8! »

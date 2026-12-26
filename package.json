@@ -9,6 +9,7 @@
     "test:version": "node tests/version.js",
     "test:premiere": "node tests/verifier.js premiere-specifique.html",
     "test:terminale": "node tests/verifier.js terminale.html",
+    "test:rejeux": "REJEUX=60 node --max-old-space-size=6144 tests/verifier.js",
     "test:secondes": "node tests/verifier.js secondes.html",
     "test:navigateur": "node tests/tous-navigateur.js",
     "test:navigateur:premiere": "node tests/navigateur.js premiere-specifique.html",
