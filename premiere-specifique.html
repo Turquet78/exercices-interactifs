@@ -37367,8 +37367,11 @@ function bexpPlat(n, o){
 function bexpAvant(el){
   try{
     const ec=el && el.closest && el.closest('.screen'); if(!ec) return '';
-    const t=bexpPlat(ec, {cases:true, ici:el}).replace(/\s+/g,' '), k=t.indexOf('\uE010'); if(k<0) return '';
-    let a=t.slice(0, k).trim();
+    const avant=function(z){ const t=bexpPlat(z, {cases:true, ici:el}).replace(/\s+/g,' '), k=t.indexOf('\uE010'); return k<0 ? '' : t.slice(0, k).trim(); };
+    /* une question d'une liste qui a son propre texte se suffit : remonter plus haut
+       enverrait la question d'AVANT, et le modèle pourrait la choisir */
+    const li=el.closest('li'); let a=li && ec.contains(li) ? avant(li) : '';
+    if(a.length<20) a=avant(ec);
     if(a.length>420) a='…'+a.slice(-420).replace(/^\S*\s/,'');
     return a;
   }catch(e){ return ''; }
