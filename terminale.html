@@ -1606,6 +1606,32 @@
   .prg-ptb{stroke:#fff;stroke-width:2}
   .prg-aide{font-size:.92rem;color:var(--ink-soft);margin:6px 0 10px}
   .prg-rep{flex-wrap:wrap}
+  /* 12.3 DÉNOMBREMENT — COMBINAISON OU ARRANGEMENT ? (kind 'dca') : des choix en boutons, les aides de la fiche en cascade */
+  .dca-choix{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2px 0 8px;padding:6px;border:2px solid transparent;border-radius:14px;outline:none}
+  .dca-ch{font:inherit;font-size:1.15rem;font-weight:700;min-height:44px;padding:6px 20px;border:2px solid #94a3b8;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+  .dca-ch:hover:not(:disabled){border-color:var(--ink-soft);background:#f8fafc}
+  .dca-ch[aria-pressed="true"]{border-color:var(--ink);background:#e2e8f0}
+  .dca-ch.dca-jsp{font-size:1rem;font-weight:600;border-style:dashed;border-color:#f59e0b;color:#78350f;background:#fffbeb}
+  .dca-ch.dca-jsp[aria-pressed="true"]{background:#fde68a;border-style:solid}
+  .dca-ch:disabled{cursor:default;opacity:1}
+  .dca-choix.ok .dca-ch[data-v][aria-pressed="true"]{border-color:var(--blue);background:#EAF0FF;color:var(--blue)}
+  .dca-choix.bad .dca-ch[data-v][aria-pressed="true"]{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .dca-choix.sol .dca-ch.dca-bonne,.dca-choix .dca-ch.dca-bonne{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .dca-ch[hidden]{display:none}
+  .dca-petit{margin:6px 0 0;padding:0;display:flex} .dca-petit .dca-ch{font-size:1rem;min-height:40px;padding:4px 14px}
+  .dca-aide{margin:4px 0 10px;padding:10px 14px;border-left:5px solid #f59e0b;border-radius:10px;background:#fffbeb;font-size:1.1rem;line-height:1.7;max-width:900px}
+  .dca-donc{margin:8px 0 0;font-weight:800} .dca-non{margin:6px 0 0;color:var(--red)}
+  .dca-l{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.4rem;margin:8px 0 12px;padding:4px}
+  .dca-eg,.dca-bin{display:inline-flex;align-items:center;gap:10px;white-space:nowrap} .dca-bin{gap:2px}
+  math-field.dexp-mf.dnb-mf.dca-res{min-width:5em}
+  .dca-calc{margin:0 0 6px;font-size:1.05rem} .dca-att{color:var(--ink-soft);margin:0 0 8px;font-size:1.1rem}
+  .dca-lignes{display:grid;grid-template-columns:max-content max-content;align-items:center;gap:6px 14px;margin:6px 0}
+  .dca-l2{margin:4px 0;padding-left:22px} .dca-l2 li{margin:6px 0}
+  .dca-grille{display:block;max-width:100%;margin:6px 0 10px}
+  .dca-frm{white-space:nowrap;overflow-x:auto} .dca-frm .dfa-fr{vertical-align:middle} .dca-gcp{white-space:nowrap} .dca-gcp sub{font-size:.7em;color:#64748b;font-style:italic}
+  .dca-cal{flex:1 1 300px;background:#fff;border:1px solid #a7f3d0;border-radius:10px;padding:8px 12px;line-height:1.7}
+  .dca-cal kbd{font:inherit;font-size:.85em;padding:0 6px;border:1px solid #94a3b8;border-radius:4px;background:#f8fafc}
+  @media(max-width:600px){ .dca-l{font-size:1.15rem;gap:6px} .dca-ch{padding:6px 14px} math-field.dexp-mf.dnb-mf.dca-res{min-width:4em} }
   /* 12.2 DÉNOMBREMENT — DEUX ENSEMBLES (kind 'dnb') : la fiche « dénombrement 2 », le diagramme et les accolades */
   .dnb-qt{font-size:1.35rem;font-weight:800;line-height:1.45;margin:22px 0 8px}
   .dnb-haut{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
@@ -2046,7 +2072,7 @@
   .svd-tbl td.svd-sgc{text-align:center}
   .svd-tbl .tvi-sel.svd-sg{min-width:64px}
   .svd-tbl .mf-cor{font-size:.85rem;padding:1px 6px;margin-left:4px}
-  #scr-dnb,#scr-prm,#scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-lnw,#scr-pri,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-dvc,#scr-vae,#scr-lbi,#scr-lbr,#scr-abr,#scr-lbt,#scr-lbu,#scr-lbe,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}#scr-prc,#scr-pru,#scr-prg,#scr-pra,#scr-dfa{padding-bottom:84px}
+  #scr-dca,#scr-dnb,#scr-prm,#scr-test,#scr-efb,#scr-tvi,#scr-tvi2,#scr-tvi3,#scr-tvins,#scr-tvg,#scr-dhv,#scr-lg,#scr-lg2,#scr-lg3,#scr-dexp,#scr-sv,#scr-tg,#scr-tx,#scr-s1,#scr-s2,#scr-sp,#scr-su,#scr-sa,#scr-sa2,#scr-tcl,#scr-tvf,#scr-tnm,#scr-ssm,#scr-sag,#scr-sap,#scr-enc,#scr-rec,#scr-ef,#scr-eq,#scr-rc,#scr-rf,#scr-rl,#scr-rfr,#scr-svr,#scr-svd,#scr-ssv,#scr-rr,#scr-sar,#scr-lr,#scr-ec,#scr-afp,#scr-afq,#scr-sdq,#scr-asg,#scr-ecv,#scr-svq,#scr-cvx,#scr-cvq,#scr-afd,#scr-cvt,#scr-eav,#scr-sal,#scr-lqn,#scr-cvp,#scr-elg,#scr-edp,#scr-epa,#scr-eds,#scr-ecb,#scr-epo,#scr-ecp,#scr-ecd,#scr-erp,#scr-eal,#scr-esx,#scr-ebc,#scr-edv,#scr-lnf,#scr-lnq,#scr-lnp,#scr-lnd,#scr-lne,#scr-lns,#scr-lnr,#scr-lnx,#scr-lnw,#scr-pri,#scr-apb,#scr-apf,#scr-apc,#scr-apt,#scr-aps,#scr-sbe,#scr-dvc,#scr-vae,#scr-lbi,#scr-lbr,#scr-abr,#scr-lbt,#scr-lbu,#scr-lbe,#scr-epc{padding-bottom:84px}#scr-cqp{padding-bottom:84px}#scr-prc,#scr-pru,#scr-prg,#scr-pra,#scr-dfa{padding-bottom:84px}
   #aHost .f-num,#aHost .f-den{width:94px} #aHost .f-dec{width:130px}
   #dHost .f-num,#dHost .f-den{width:94px} #dHost .f-dec{width:130px}
   .step-hidden{display:none}
@@ -6092,6 +6118,19 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="mp-actions" id="prgActions"></div>
     </div>
   </section>
+  <!-- 12.3 DÉNOMBREMENT — combinaison ou arrangement ? : l'ordre, la méthode, le calcul. -->
+  <section class="screen" id="scr-dca">
+    <div class="test-top">
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="dcaModeTag"></span><span class="q-idx" id="dcaQIdx">Question 1 / 9</span><button type="button" class="lbs-btn" onclick="dcsOuvrir()" aria-haspopup="dialog">📋 Synthèse</button></span>
+      <span class="score-tag"><span class="score-lbl">Questions parfaites</span>&nbsp;<b id="dcaLiveScore">0</b></span>
+    </div>
+    <div class="card tvi-card tg-card">
+      <p class="enonce" id="dcaPrompt"></p>
+      <div id="dcaForm"></div>
+      <div class="mp-feedback" id="dcaFeedback" aria-live="polite"></div>
+      <div class="mp-actions" id="dcaActions"></div>
+    </div>
+  </section>
   <!-- 12.2 DÉNOMBREMENT — deux ensembles : la fiche « dénombrement 2 », le diagramme, la réunion puis l'intersection. -->
   <section class="screen" id="scr-dnb">
     <div class="test-top">
@@ -6659,7 +6698,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=742;
+const APP_VERSION=743;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -6952,6 +6991,7 @@ const TESTS={
   'primitive-courbes': { name:'Primitives\u00a0: les courbes de f et de F', icon:'\u222b', desc:'Faire glisser un point sur trois courbes candidates\u00a0: la pente de la tangente se reporte sous la courbe de f. La primitive est celle dont les pentes repeignent la courbe de f.', start:()=>startPRG() },
   'primitive-faire-apparaitre': { name:'Primitives\u00a0: faire apparaître la formule', icon:'\u222b', desc:'La fiche en six questions\u00a0: choisir la formule du tableau à laquelle f ressemble, compléter f(x) = 1/\u25a1 \u00d7 u\u2032\u2026 en suivant la flèche «\u00a0dérivée\u00a0», puis F(x) sous l\u2019accolade «\u00a0Primitive\u00a0». La dernière question s\u2019écrit sans aide.', start:()=>startPRA() },
   'factorielle': { name:'Dénombrement\u00a0: factorielle n!', icon:'❗', desc:'La fiche en onze questions (pioche sans remise)\u00a0: écrire un produit sous la forme n! et le calculer à la calculatrice, simplifier un quotient de factorielles, puis transformer un produit comme 12 \u00d7 13 \u00d7 14 en un quotient de deux factorielles.', start:()=>startDFA() },
+  'combinaison-arrangement': { name:'Dénombrement\u00a0: combinaison ou arrangement\u00a0?', icon:'\ud83c\udccf', desc:'Combien de possibilités\u00a0? Dis si l\u2019ordre est important, choisis la bonne méthode \u2014 un produit ou une combinaison \u2014, puis calcule. Des cartes, un vote, un antivol, des mots\u2026 et des aides à chaque étape.', start:()=>startDCA() },
   'denombrement-deux-ensembles': { name:'Dénombrement\u00a0: deux ensembles et leur diagramme', icon:'\u222a', desc:'Combien d\u2019élèves étudient l\u2019allemand et l\u2019espagnol\u00a0? Place les nombres sur le diagramme, trouve le cardinal de la réunion A \u222a B, puis celui de l\u2019intersection A \u2229 B. Des situations et des nombres différents à chaque fois.', start:()=>startDNB() },
   'primitives-tableau': { name:'Primitives \u2014 le tableau des dérivées et des primitives', icon:'\u222b', desc:'La fiche « primitives » : trois tableaux côte à côte \u2014 les dérivées de e\u02e3, ln x, x\u00b2/2, \u22121/x, 2\u221ax, puis de e\u1d58, ln u, u\u00b2/2, \u22121/u, 2\u221au, puis une primitive F de u\u2032e\u1d58, u\u2032/u, u\u2032u, u\u2032/u\u00b2, u\u2032/\u221au. Chaque case se remplit en choisissant parmi quatre propositions.', start:()=>startPrm() },
   'probabilites-variable-aleatoire-bac': { name:'Probabilités et variable aléatoire \u2014 un exercice de bac', icon:'\ud83d\udce6', desc:'Un exercice de bac en deux parties. A : l\u2019arbre pondéré, une intersection, une branche x retrouvée par les probabilités totales, la réunion P(A \u222a B), puis une probabilité qui « remonte » l\u2019arbre. B : le bénéfice X, sa loi, son espérance et son interprétation, sa variance, et le bénéfice espéré sur un lot. Plusieurs situations, d\u2019autres nombres à chaque fois.', start:()=>startAPV() },
@@ -7180,7 +7220,7 @@ const THEMES=[
      — n!, les quotients, un produit en quotient —, {factorielle}, 12.1. Puis la fiche 2 (« créer un
      exercice comme le fichier joint, en variant les énoncés ») : deux ensembles,
      leur réunion et leur intersection, 12.2. */
-  { num:12, nom:'Dénombrement', ids:['factorielle','denombrement-deux-ensembles'] }
+  { num:12, nom:'Dénombrement', ids:['factorielle','denombrement-deux-ensembles','combinaison-arrangement'] }
 ];
 /* « ids » reste la liste PLATE des exercices du thème, dans l'ordre : tout le
    reste du fichier — côté prof, comptages, devoirs, progression, rattrapage —
@@ -7412,7 +7452,7 @@ document.addEventListener('move-out', function(ev){
    Exclusions : fenêtres d'aide (question à l'IA), écrans hors exercice, champs MathLive. --- */
 let dernierCopieInterne='';
 (function(){
-  const ECRANS_TEST=['scr-dnb','scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx','scr-lnw','scr-pri','scr-prc','scr-pru','scr-prg','scr-pra','scr-dfa'];
+  const ECRANS_TEST=['scr-dca','scr-dnb','scr-test','scr-efb','scr-tvi','scr-tvi2','scr-tvi3','scr-tvins','scr-tvg','scr-dhv','scr-lg','scr-lg2','scr-lg3','scr-sv','scr-tg','scr-tx','scr-s1','scr-s2','scr-sp','scr-su','scr-sa','scr-enc','scr-rec','scr-ef','scr-eq','scr-rc','scr-rf','scr-rl','scr-dexp','scr-lr','scr-ec','scr-asg','scr-cvt','scr-ecv','scr-cvx','scr-eav','scr-sal','scr-cvp','scr-elg','scr-edp','scr-epa','scr-eds','scr-ecb','scr-epo','scr-ecp','scr-ecd','scr-erp','scr-eal','scr-esx','scr-ebc','scr-edv','scr-lnf','scr-lnq','scr-lnp','scr-lnd','scr-lns','scr-lnr','scr-lne','scr-lnx','scr-lnw','scr-pri','scr-prc','scr-pru','scr-prg','scr-pra','scr-dfa'];
   function texteCopie(){
     const el=document.activeElement;
     if(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA')){
@@ -7906,6 +7946,7 @@ function conseilCtxCourant(){
   else if(test && test.kind==='prc' && test.questions && test.questions[test.idx]){ c=prcConseilCtx(); }
   else if(test && test.kind==='pru' && test.questions && test.questions[test.idx]){ c=pruConseilCtx(); }
   else if(test && test.kind==='dnb' && test.questions && test.questions[test.idx]){ c=dnbConseilCtx(); }
+  else if(test && test.kind==='dca' && test.questions && test.questions[test.idx]){ c=dcaConseilCtx(); }
   else if(test && test.kind==='pra' && test.questions && test.questions[test.idx]){ c=praConseilCtx(); }
   else if(test && test.kind==='prg' && test.questions && test.questions[test.idx]){ c=prgConseilCtx(); }
   else if(test && test.kind==='dfa' && test.questions && test.questions[test.idx]){ c=dfaConseilCtx(); }
@@ -11537,7 +11578,7 @@ function pmJetons(scr){
   if(fb) fb.insertAdjacentHTML('beforebegin', pmJetonsHTML());
 }
 function afficherEcranDe(k){
-  const DISPATCH={ dnb:['dnb',renderDNB], prm:['prm',renderPrm], gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], dv1:['dvc',renderDVC], dv2:['dvc',renderDVC], dv3:['dvc',renderDVC], dv4:['dvc',renderDVC], dv5:['dvc',renderDVC], dv6:['dvc',renderDVC], dv7:['dvc',renderDVC], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], lbe:['lbe',renderLBE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], pri:['pri',renderPRI], prc:['prc',renderPRC], pru:['pru',renderPRU], prg:['prg',renderPRG], pra:['pra',renderPRA], dfa:['dfa',renderDFA], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], lnb:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
+  const DISPATCH={ dca:['dca',renderDCA], dnb:['dnb',renderDNB], prm:['prm',renderPrm], gen:['test',renderQuestion], tvi:['tvi',renderTVI], tvi2:['tvi2',renderTVI2], tvi3:['tvi3',renderTVI3], tvins:['tvins',renderTVINS], tvg:['tvg',renderTVG], dhv:['dhv',renderDHV], lg:['lg',renderLG], lg2:['lg2',renderLG2], lg3:['lg3',renderLG3], dexp:['dexp',renderDexp], dexpq:['dexp',renderDexpQ], sv:['sv',renderSV], tg:['tg',renderTG], tx:['tx',renderTX], s1:['s1',renderS1], s2:['s2',renderS2], sp:['sp',renderSP], su:['su',renderSU], sa:['sa',renderSA], sa2:['sa2',renderSA2], tcl:['tcl',renderTCL], tvf:['tvf',renderTVF], tnm:['tnm',renderTNM], ssm:['ssm',renderSSM], sag:['sag',renderSAG], sap:['sap',renderSAP], lqn:['lqn',renderLQN], epc:['epc',renderEPC], apb:['apb',renderAPB], apf:['apf',renderAPF], apc:['apc',renderAPC], apt:['apt',renderAPT], apv:['apt',renderAPT], apl:['apt',renderAPT], aps:['aps',renderAPS], sbe:['sbe',renderSBE], dv1:['dvc',renderDVC], dv2:['dvc',renderDVC], dv3:['dvc',renderDVC], dv4:['dvc',renderDVC], dv5:['dvc',renderDVC], dv6:['dvc',renderDVC], dv7:['dvc',renderDVC], vae:['vae',renderVAE], lbi:['lbi',renderLBI], lbr:['lbr',renderLBR], abr:['abr',renderABR], lbt:['lbt',renderLBT], lbu:['lbu',renderLBU], lbe:['lbe',renderLBE], cqp:['cqp',renderCqp], cvp:['cvp',renderCVP], elg:['elg',renderELG], edp:['edp',renderEDP], epa:['epa',renderEPA], eds:['eds',renderEDS], ecb:['ecb',renderECB], epo:['epo',renderEPO], ecp:['ecp',renderECP], ecd:['ecd',renderECD], erp:['erp',renderERP], eal:['eal',renderEAL], esx:['esx',renderESX], esg:['esx',renderESX], esl:['esx',renderESX], ebc:['ebc',renderEBC], edv:['edv',renderEDV], lnf:['lnf',renderLNF], lnc:['lnf',renderLNF], lnp:['lnp',renderLNP], lnk:['lnp',renderLNP], lnq:['lnq',renderLNQ], lnd:['lnd',renderLND], lne:['lne',renderLNE], lns:['lns',renderLNS], lnr:['lnr',renderLNR], lnx:['lnx',renderLNX], pri:['pri',renderPRI], prc:['prc',renderPRC], pru:['pru',renderPRU], prg:['prg',renderPRG], pra:['pra',renderPRA], dfa:['dfa',renderDFA], lnw:['lnw',renderLNW], lnv:['lnw',renderLNW], lnz:['lnw',renderLNW], lnb:['lnw',renderLNW], rfr:['rfr',renderRFR], svr:['svr',renderSVR], svd:['svd',renderSVD], ssv:['ssv',renderSSV], svq:['svq',renderSVQ], enc:['enc',renderENC], rec:['rec',renderREC], ef:['ef',renderEF], eq:['eq',renderEQ], rc:['rc',renderRC], rf:['rf',renderRF], rl:['rl',renderRL], rr:['rr',renderRR], sar:['sar',renderSAR], lr:['lr',renderLR], ec:['ec',renderEC], afp:['afp',renderAfp], afq:['afq',renderAfq], sdq:['sdq',renderSdq], asg:['asg',renderASG], cvx:['cvx',renderCvx], ecv:['ecv',renderECV], efb:['efb',renderEFB], cvq:['cvq',renderCvq], afd:['afd',renderAfd], cvt:['cvt',renderCvt], eav:['eav',renderEAV], sal:['sal',renderSAL] };
   const disp=DISPATCH[k];
   if(!disp) return false;
   show(disp[0]); disp[1]();
@@ -11685,7 +11726,7 @@ function show(name){
   const ecranQuitte=(document.querySelector('.screen.on')||{id:''}).id.replace(/^scr-/,'');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('scr-'+name).classList.add('on');
-  const testScreens=['dnb','prm','prc','pru','prg','pra','dfa','lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','pri','lnw','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','dvc','vae','lbi','lbr','abr','lbt','lbu','lbe','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
+  const testScreens=['dca','dnb','prm','prc','pru','prg','pra','dfa','lnf','lnq','lnp','lnd','lns','lnr','lne','lnx','pri','lnw','efb','cvp','elg','edp','epa','eds','ecb','epo','ecp','ecd','erp','eal','esx','ebc','edv','test','tvi','tvi2','tvi3','tvins','tvg','dhv','lg','lg2','lg3','dexp','sv','tg','tx','s1','s2','sp','su','sa','sa2','tcl','tvf','tnm','ssm','sag','sap','lqn','epc','apb','apf','apc','apt','aps','sbe','dvc','vae','lbi','lbr','abr','lbt','lbu','lbe','cqp','enc','rec','ef','eq','rc','rf','rl','rfr','svr','svd','ssv','svq','rr','sar','lr','ec','afp','afq','sdq','asg','ecv','cvx','cvq','afd','cvt','eav','sal'];
   document.body.classList.toggle('ecran-exo', testScreens.includes(name));   /* le portrait y donne au cadre toute la largeur */
   if(testScreens.includes(name) && ecranQuitte && !testScreens.includes(ecranQuitte) && ecranQuitte!=='results') ecranAvantExo=ecranQuitte;
   if(name==='mode' && ecranQuitte && !testScreens.includes(ecranQuitte) && !['mode','results','dmenonce','s2lvl'].includes(ecranQuitte)) ecranAvantModes=ecranQuitte;
@@ -17817,6 +17858,10 @@ function dexpLiveCheck(id){
   }
   if(test && test.kind==='lnr'){   /* la feuille du 9.3.1 : même route, vers checkLNR */
     if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkLNR(true); },0);
+    return;
+  }
+  if(test && test.kind==='dca'){   /* les cases du 12.3 : même route, vers checkDCA (les cases d'aide se jugent seules) */
+    if(isSoutien() && !test.locked) setTimeout(()=>{ if(!test.locked) checkDCA(true); },0);
     return;
   }
   if(test && test.kind==='dnb'){   /* les cases du 12.2 : même route, vers checkDNB */
@@ -34777,6 +34822,13 @@ const RAP_PRU=`<b>Primitives : reconnaître u et u′, le facteur qui manque</b>
 • <b>Le facteur qui manque</b> : si <i>f</i>(<i>x</i>) = <i>x</i> e<sup><i>x</i>² + 3</sup>, alors <i>u</i>(<i>x</i>) = <i>x</i>² + 3, <i>u</i>′(<i>x</i>) = 2<i>x</i>, et <i>f</i>(<i>x</i>) = \\(\\frac{1}{2}\\) × 2<i>x</i> e<sup><i>x</i>² + 3</sup> : <i>k</i> = \\(\\frac{1}{2}\\).<br>
 • <b>La primitive</b> : une primitive de <i>k</i> × <i>u</i>′e<sup><i>u</i></sup> est <i>k</i> e<sup><i>u</i></sup> — ici <i>F</i>(<i>x</i>) = \\(\\frac{1}{2}\\)e<sup><i>x</i>² + 3</sup>. Même règle pour \\(\\frac{u'}{u}\\), <i>u</i>′<i>u</i>, \\(\\frac{u'}{u^2}\\), \\(\\frac{u'}{\\sqrt{u}}\\).<br>
 • <b>Vérifier</b> : on dérive <i>F</i>, on doit retrouver <i>f</i>.`;
+const RAP_DCA=`<b>Dénombrement : combinaison ou arrangement ?</b><br>
+• <b>La question à se poser</b> : j’échange deux éléments choisis. Si le résultat change, l’ordre est important ; sinon, il ne l’est pas.<br>
+• <b>L’ordre est important</b> : on prend les éléments un à un et on multiplie les nombres de choix, Nbr Choix 1 × Nbr Choix 2 × …<br>
+• Si on peut prendre le même élément (avec remise) : <i>n</i> × <i>n</i> × … Par exemple un code de 2 chiffres de 0 à 9 : 10 × 10 = 100.<br>
+• Si on ne peut pas prendre le même élément (sans remise) : <i>n</i> × (<i>n</i> − 1) × … Par exemple l’or puis l’argent pour 8 coureurs : 8 × 7 = 56.<br>
+• <b>L’ordre n’est pas important</b> : c’est une combinaison, « <i>p</i> parmi <i>n</i> », le grand nombre <i>n</i> en haut, le petit nombre <i>p</i> en bas. Par exemple 2 coureurs parmi 8 : 28 possibilités.<br>
+• <b>À la calculatrice</b> — TI : le grand nombre, puis math, colonne PRB ou PROB, ligne 3 : Combinaison, puis le petit nombre. NumWorks : boîte à outils, Probabilités, Dénombrement, binomial(n,k).`;
 const RAP_DNB=`<b>Dénombrement : deux ensembles et leur diagramme</b><br>
 • <b>Le cardinal</b> d’un ensemble, noté card(<i>B</i>), est son nombre d’éléments.<br>
 • <b>La réunion</b> <i>B</i> ∪ <i>C</i> : les éléments qui sont dans <i>B</i> ou dans <i>C</i>, c’est-à-dire dans au moins un des deux.<br>
@@ -34843,7 +34895,7 @@ const RAP_DV7=`<b>Lecture graphique et fonction (a + b ln x)/x</b><br>
 • <b>Signe d’un facteur avec ln</b> : on résout l’inéquation « facteur ⩾ 0 ». Multiplier ou diviser par un nombre négatif change le sens de l’inégalité ; pour <i>a</i> &gt; 0, ln <i>x</i> ⩽ ln <i>a</i> ⟺ 0 &lt; <i>x</i> ⩽ <i>a</i>.<br>
 • <b>Croissances comparées</b> : \\(\\frac{\\ln x}{x}\\) tend vers 0 en +∞.<br>
 • <b>Asymptotes</b> : une limite infinie en 0 donne l’asymptote verticale <i>x</i> = 0 ; une limite 0 en +∞ donne l’asymptote horizontale <i>y</i> = 0.`;
-const RAPPELS={ dnb:RAP_DNB, prm:RAP_PRM, pri:RAP_PRI, prc:RAP_PRC, pru:RAP_PRU, prg:RAP_PRG, pra:RAP_PRA, dfa:RAP_DFA, dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
+const RAPPELS={ dca:RAP_DCA, dnb:RAP_DNB, prm:RAP_PRM, pri:RAP_PRI, prc:RAP_PRC, pru:RAP_PRU, prg:RAP_PRG, pra:RAP_PRA, dfa:RAP_DFA, dv1:RAP_DV1, dv2:RAP_DV2, dv3:RAP_DV3, dv4:RAP_DV4, dv5:RAP_DV5, dv6:RAP_DV6, dv7:RAP_DV7, cvp:RAP_CVP, elg:RAP_ELG, edp:RAP_EDP, epa:RAP_EPA, eds:RAP_EDS, ecb:RAP_ECB, epo:RAP_EPO, ecp:RAP_ECP, ecd:RAP_ECD, erp:RAP_ERP, eal:RAP_EAL, esx:RAP_ESX, esg:RAP_ESX, esl:RAP_ESX, ebc:RAP_EBC, edv:RAP_EDV, lnf:RAP_LNF, lnc:RAP_LNC, lnw:RAP_LNW, lnv:RAP_LNV, lnz:RAP_LNZ, lnb:RAP_LNB, lnp:RAP_LNP, lnk:RAP_LNK, lnq:RAP_LNQ, lnd:RAP_LND, lnx:RAP_LNX, lne:RAP_LNE, lns:RAP_LNS, lnr:RAP_LNR, su:RAP_SUITES, sa:RAP_SA, sa2:RAP_SA, tcl:RAP_TCL, tvf:RAP_TVF, tnm:RAP_TNM, ssm:RAP_SSM, sag:RAP_SAG, sap:RAP_SAP, lqn:RAP_LQN, epc:RAP_EPC, apb:RAP_APB, apf:RAP_APF, apc:RAP_APC, apt:RAP_APC, apv:RAP_APV, aps:RAP_APS, sbe:RAP_SBE, vae:RAP_VAE, lbi:RAP_LBI, lbr:RAP_LBI, abr:RAP_APL, apl:RAP_APL, lbt:RAP_APB+'<br>'+RAP_LBI, lbu:RAP_APB+'<br>'+RAP_LBI, lbe:RAP_APB+'<br>'+RAP_LBI, cqp:RAP_CQP, enc:RAP_ENC, rec:RAP_REC, sp:RAP_SP, rc:RAP_RC, rf:RAP_RF, rl:RAP_RL, rfr:RAP_RFR, svr:RAP_SVR, svd:RAP_SVD, ssv:RAP_SSV, svq:RAP_SVQ, rr:RAP_RR, sar:RAP_SA, sal:RAP_SAL, ef:RAP_EF, eq:RAP_EQ, lr:RAP_LR, afp:RAP_AFP, afq:RAP_AFP, sdq:RAP_SDQ, cvx:RAP_CVX, cvq:RAP_CVQ, afd:RAP_AFD, cvt:RAP_CVT,
   tvi:RAP_TVI, tvi2:RAP_TVI, tvi3:RAP_TVICE, tvins:RAP_TVINS, tvg:RAP_TVG, asg:RAP_ASG, ecv:RAP_ECV, efb:RAP_EFB, eav:RAP_EAV, dhv:RAP_DHV,
   lg:RAP_LIM, lg2:RAP_LIM, lg3:RAP_LIM,
   dexp:RAP_DEXP, dexpq:RAP_DEXPQ, sv:RAP_SV, tg:RAP_TG, tx:RAP_TX, ec:RAP_EC, s1:RAP_S1, s2:RAP_S2 };
@@ -35066,7 +35118,8 @@ function synPdfCharger(){
 }
 const SYN_PDF={
   ln:{ fichier:'synthese-logarithme-neperien.pdf', html:function(){ return synLnHTML(); }, cls:'syn-pdf-ln' },
-  binom:{ fichier:'synthese-loi-binomiale.pdf', html:function(){ return lbsHTML(); }, cls:'lbs-pdf' }
+  binom:{ fichier:'synthese-loi-binomiale.pdf', html:function(){ return lbsHTML(); }, cls:'lbs-pdf' },
+  denomb:{ fichier:'synthese-denombrement.pdf', html:function(){ return dcsHTML(); }, cls:'lbs-pdf' }
 };
 function synPdfTelecharger(btn, quoi){
   const def=SYN_PDF[quoi]; if(!def || (btn && btn.disabled)) return;
@@ -51266,12 +51319,15 @@ function lbsSaisir(d){
   const fin=function(e){ if(!dep || e.pointerId!==dep.id) return; dep=null; d.classList.remove('lbs-tire'); };
   barre.addEventListener('pointerup',fin); barre.addEventListener('pointercancel',fin);
 }
-function lbsOuvrir(){
-  let d=$('lbsFiche');
+function lbsOuvrir(){ synFenetre('lbsFiche','lbsTitre',lbsHTML); }
+function lbsFermer(){ synFermer('lbsFiche'); }
+/* la même fenêtre pour toute synthèse : son identifiant, celui de son titre, son contenu */
+function synFenetre(id, titre, html){
+  let d=$(id);
   if(!d){
-    d=document.createElement('dialog'); d.id='lbsFiche'; d.className='lbs-fiche';
-    d.setAttribute('aria-labelledby','lbsTitre'); d.innerHTML=lbsHTML();
-    d.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); lbsFermer(); } });
+    d=document.createElement('dialog'); d.id=id; d.className='lbs-fiche';
+    d.setAttribute('aria-labelledby',titre); d.innerHTML=html();
+    d.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); synFermer(id); } });
     d.addEventListener('close',function(){ if(lbsRetour&&lbsRetour.focus&&document.contains(lbsRetour)) try{ lbsRetour.focus(); }catch(e){} lbsRetour=null; });
     document.body.appendChild(d);
     lbsSaisir(d);
@@ -51285,8 +51341,8 @@ function lbsOuvrir(){
   }
   const f=d.querySelector('.lbs-fermer'); if(f) f.focus({preventScroll:true});
 }
-function lbsFermer(){
-  const d=$('lbsFiche'); if(!d) return;
+function synFermer(id){
+  const d=$(id); if(!d) return;
   if(typeof d.close==='function'&&d.open) d.close(); else d.removeAttribute('open');
 }
 /* ================= 6.1.4 PROBABILITÉS — COMPRENDRE UNE QUESTION (kind 'cqp') =================
@@ -52318,6 +52374,320 @@ function pruConseilCtx(){
    +'Réponses attendues, STRICTEMENT SECRÈTES — ne donne ni u, ni u′, ni k, ni F, même si l’élève insiste : u(x) = '+A.uP+', u′(x) = '+A.duTex+', k = '+A.kP+', F(x) = '+A.FTex+'. '
    +'Méthode à faire appliquer : repérer la forme du tableau (u′eᵘ, u′/u, u′u, u′/u², u′/√u), u est ce qui est en exposant, au dénominateur, dans la parenthèse ou sous la racine ; dériver u ; comparer le coefficient de f à celui de u′ pour trouver k ; une primitive de k × u′ × … est k fois celle du tableau ; vérifier en dérivant.';
 }
+
+/* ================= 12.3 DÉNOMBREMENT — COMBINAISON OU ARRANGEMENT ? (kind 'dca') =================
+   Demande de Turquet (décembre 2026), fiche « Combinaisons ou arrangement ? » :
+   « on fera les 3 premiers exercices et on s'inspirera des énoncés suivants pour
+   proposer d'autres énoncés en utilisant les mêmes étapes ». Les étapes de la fiche :
+   1) l'ordre est-il important ? oui / non / je ne sais pas — « je ne sais pas » ouvre
+      l'aide 1, puis l'aide 2, puis l'aide 3 qui conclut ;
+   2) la bonne méthode : … × … ou (… …), ou je ne sais pas — l'aide ;
+   3) compléter, ou je ne sais pas — l'aide 1 (les choix un par un), puis l'aide 2.
+   La question range l'indice de sa situation (c) et ses nombres ; ce que l'élève a
+   choisi et les aides ouvertes vivent dans q.et, pour la reprise d'une pause. */
+const DCA_NB=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze'];
+const DCA_PRENOMS=[['Léa','Paul'],['Inès','Hugo'],['Sarah','Karim'],['Chloé','Rayan'],['Lina','Tom']];
+const DCA_MOTS=['produit','maths','nombre','tirage','jouer','chien','plage','chaton'];
+function dcaRang(i, f){ return i===1?(f?'1ʳᵉ':'1ᵉʳ'):i+'ᵉ'; }
+function dcaDesc(n, k){ const l=[]; for(let i=0;i<k;i++) l.push(n-i); return l; }
+function dcaBinomial(n, p){ let r=1; for(let i=1;i<=p;i++) r=r*(n-p+i)/i; return Math.round(r); }
+function dcaCartes(q){ const P=DCA_PRENOMS[q.pr]; return {
+  a1:'La 1ʳᵉ carte passe en deuxième : le résultat est-il différent ?',
+  a2:'La 1ʳᵉ carte, un as de cœur, est pour '+P[0]+' et la 2ᵉ carte, un roi de pique, est pour '+P[1]+'.<br>Si on inverse les cartes : l’as de cœur passe en 2ᵉ carte et est donné à '+P[1]+', le roi de pique passe en 1ʳᵉ carte et est donné à '+P[0]+'.<br>Le résultat est-il différent ?',
+  fin:'En inversant l’ordre des cartes, '+P[0]+' et '+P[1]+' n’ont plus les mêmes cartes : l’ordre change le résultat.' }; }
+/* Chaque situation : t — 'sans' (ordre, sans remise), 'avec' (ordre, avec remise ou choix
+   indépendants), 'comb' (combinaison) ; tire() ses nombres ; dit(q) l'énoncé, la question
+   sur l'ordre, les aides, et soit F et L (les facteurs, ce que l'on choisit), soit n et p. */
+const DCA_CTX=[
+  {t:'sans', tire:function(){ return {n:pick([32,52]), pr:rand(0,DCA_PRENOMS.length-1)}; }, dit:function(q){ const P=DCA_PRENOMS[q.pr]; return Object.assign(dcaCartes(q),{
+    en:'On pioche <b>sans remise</b> deux cartes dans un jeu de '+q.n+' cartes, en donnant la 1ʳᵉ carte à '+P[0]+' et la 2ᵉ carte à '+P[1]+'.', qo:'L’ordre de la pioche est-il important ?',
+    F:[q.n,q.n-1], L:['la 1ʳᵉ carte','la 2ᵉ carte'], D:['Au début, il y a '+q.n+' cartes : pour la 1ʳᵉ carte, on peut en choisir','Comme on ne remet pas la 1ʳᵉ carte, il reste '+(q.n-1)+' cartes : pour la 2ᵉ carte, on peut en choisir']}); }},
+  {t:'avec', tire:function(){ return {n:pick([32,52]), pr:rand(0,DCA_PRENOMS.length-1)}; }, dit:function(q){ const P=DCA_PRENOMS[q.pr]; return Object.assign(dcaCartes(q),{
+    en:'On pioche <b>avec remise</b> deux cartes dans un jeu de '+q.n+' cartes, en donnant la 1ʳᵉ carte à '+P[0]+' et la 2ᵉ carte à '+P[1]+'.', qo:'L’ordre de la pioche est-il important ?',
+    F:[q.n,q.n], L:['la 1ʳᵉ carte','la 2ᵉ carte'], D:['Au début, il y a '+q.n+' cartes : pour la 1ʳᵉ carte, on peut en choisir','Comme on remet la carte, il reste '+q.n+' cartes : pour la 2ᵉ carte, on peut en choisir']}); }},
+  {t:'comb', tire:function(){ return {n:pick([32,52]), pr:rand(0,DCA_PRENOMS.length-1)}; }, dit:function(q){ return {
+    en:'On pioche <b>simultanément</b> deux cartes dans un jeu de '+q.n+' cartes.', qo:'L’ordre de la pioche est-il important ?',
+    a1:'Peut-on dire qu’il y a une carte qui est la première, ou qui est particulière ?', a2:'Donne-t-on les cartes à des personnes différentes ?',
+    fin:'Quand on prend simultanément, on ne peut pas dire que l’on prend une carte en premier par rapport à l’autre.', n:q.n, p:2, o:'cartes', ac:'On prend', sm:'simultanément '}; }},
+  /* ---- les énoncés suivants de la fiche ---- */
+  {t:'sans', tire:function(){ return {n:rand(18,35)}; }, dit:function(q){ return {
+    en:'Dans une classe de '+q.n+' élèves, on vote pour un délégué <b>puis</b> pour un suppléant.', qo:'L’ordre du vote est-il important ?',
+    a1:'Le premier élu passe en deuxième : le résultat est-il différent ?', a2:'Sarah est élue déléguée et Karim est élu suppléant.<br>Si on inverse, Karim devient délégué et Sarah devient suppléante.<br>Le résultat est-il différent ?',
+    fin:'En inversant l’ordre, le délégué et le suppléant ne sont plus les mêmes : l’ordre change le résultat.', F:[q.n,q.n-1], L:['le délégué','le suppléant'],
+    D:['Au début, il y a '+q.n+' élèves : pour le délégué, on peut en choisir','Le délégué ne peut pas être aussi suppléant, il reste '+(q.n-1)+' élèves : pour le suppléant, on peut en choisir']}; }},
+  {t:'sans', tire:function(){ return {n:rand(4,7)}; }, dit:function(q){ const N=DCA_NB[q.n], F=dcaDesc(q.n,q.n); return {
+    en:'On dispose de '+N+' porte-manteaux. On y range '+N+' manteaux, sans les empiler.', qo:'L’ordre des manteaux est-il important ?',
+    a1:'Le 1ᵉʳ manteau et le 2ᵉ manteau échangent leur place : le résultat est-il différent ?', a2:'Le manteau rouge est sur le 1ᵉʳ porte-manteau et le manteau bleu sur le 2ᵉ.<br>Si on les échange, le manteau bleu est sur le 1ᵉʳ et le manteau rouge sur le 2ᵉ.<br>Le résultat est-il différent ?',
+    fin:'En échangeant deux manteaux, le rangement n’est plus le même : l’ordre change le résultat.', F:F, L:F.map(function(_,i){ return 'le '+dcaRang(i+1)+' manteau'; }),
+    D:F.map(function(v,i){ return (i?'Il reste '+v+' porte-manteau'+(v>1?'x libres':' libre'):'Au début, les '+v+' porte-manteaux sont libres')+' : pour le '+dcaRang(i+1)+' manteau, on peut en choisir'; })}; }},
+  {t:'sans', tire:function(){ return {n:rand(6,12)}; }, dit:function(q){ return {
+    en:'Une association doit élire les trois membres de son bureau (président, secrétaire et trésorier) parmi '+DCA_NB[q.n]+' candidats. Une même personne ne peut pas cumuler les postes.', qo:'L’ordre dans lequel on choisit les trois personnes est-il important ?',
+    a1:'Le premier choisi est président, le deuxième secrétaire. Ils échangent leur place : le résultat est-il différent ?', a2:'Sarah est présidente, Karim est secrétaire et Lina est trésorière.<br>Si on échange les deux premiers, Karim est président et Sarah est secrétaire.<br>Le résultat est-il différent ?',
+    fin:'En changeant l’ordre, les postes ne sont plus tenus par les mêmes personnes : l’ordre change le résultat.', F:dcaDesc(q.n,3), L:['le président','le secrétaire','le trésorier'],
+    D:['Au début, il y a '+q.n+' candidats : pour le président, on peut en choisir','On ne peut pas cumuler les postes, il reste '+(q.n-1)+' candidats : pour le secrétaire, on peut en choisir','Il reste '+(q.n-2)+' candidats : pour le trésorier, on peut en choisir']}; }},
+  {t:'sans', tire:function(){ return {mo:rand(0,DCA_MOTS.length-1)}; }, dit:function(q){ return dcaMot(q,false); }},
+  {t:'sans', tire:function(){ return {mo:rand(0,DCA_MOTS.length-1)}; }, dit:function(q){ return dcaMot(q,true); }},
+  {t:'avec', tire:function(){ return {n:rand(18,35)}; }, dit:function(q){ return {
+    en:'Dans une classe de '+q.n+' élèves, on vote pour un délégué et pour le prix de la citoyenneté. Un élève peut être élu pour les deux.', qo:'L’ordre du vote est-il important ?',
+    a1:'L’élu du premier vote et celui du deuxième vote échangent leur place : le résultat est-il différent ?', a2:'Sarah est élue déléguée et Karim reçoit le prix de la citoyenneté.<br>Si on inverse, Karim devient délégué et Sarah reçoit le prix.<br>Le résultat est-il différent ?',
+    fin:'En inversant l’ordre, le délégué et le prix ne sont plus les mêmes : l’ordre change le résultat.', F:[q.n,q.n], L:['le délégué','le prix de la citoyenneté'],
+    D:['Il y a '+q.n+' élèves : pour le délégué, on peut en choisir','Un élève peut être élu pour les deux, il y a encore '+q.n+' élèves : pour le prix, on peut en choisir']}; }},
+  {t:'avec', tire:function(){ return {n:rand(3,6), k:rand(3,4)}; }, dit:function(q){ const F=Array(q.k).fill(q.n), S=dcaDesc(q.n-1,q.n-1).reverse(); return {
+    en:'Un antivol de vélo possède un code de '+DCA_NB[q.k]+' chiffres, chaque chiffre étant 0, '+S.slice(0,-1).join(', ')+' ou '+S[S.length-1]+'.', qo:'L’ordre des chiffres est-il important ?',
+    a1:'Le 1ᵉʳ chiffre du code passe en deuxième : le code est-il différent ?', a2:'Un code commence par 0 puis 1.<br>Si on inverse, il commence par 1 puis 0.<br>L’antivol s’ouvre avec un seul des deux : le code est-il différent ?',
+    fin:'En inversant deux chiffres, on obtient un autre code : l’ordre change le résultat.', F:F, L:F.map(function(_,i){ return 'le '+dcaRang(i+1)+' chiffre'; }),
+    D:F.map(function(v,i){ return (i?'On peut reprendre le même chiffre, il y a encore '+v+' chiffres possibles':'De 0 à '+(v-1)+', il y a '+v+' chiffres possibles')+' : pour le '+dcaRang(i+1)+' chiffre, on peut en choisir'; })}; }},
+  {t:'avec', tire:function(){ const a=rand(3,6); let b=rand(2,5); while(b===a) b=rand(2,5); return {a:a, b:b, d:rand(1,9-a+1)}; }, dit:function(q){ const j=function(d,n){ const l=[]; for(let i=0;i<n;i++) l.push(d+i); return l.slice(0,-1).join(', ')+' et '+l[n-1]; }; return {
+    en:'Pour former un nombre à deux chiffres, on pioche le chiffre des dizaines dans un sac contenant '+DCA_NB[q.a]+' jetons numérotés '+j(q.d,q.a)+', puis le chiffre des unités dans un autre sac contenant '+DCA_NB[q.b]+' jetons numérotés '+j(0,q.b)+'.', qo:'L’ordre des deux chiffres est-il important ?',
+    a1:'Le 1ᵉʳ chiffre du nombre passe en deuxième : le nombre est-il différent ?', a2:'On pioche 2 pour les dizaines et 1 pour les unités : on forme 21.<br>Si on inverse les deux chiffres, on forme 12.<br>Le nombre est-il différent ?',
+    fin:'En inversant les chiffres, on obtient un autre nombre : l’ordre change le résultat.', F:[q.a,q.b], L:['le chiffre des dizaines','le chiffre des unités'],
+    D:['Dans le premier sac, il y a '+q.a+' jetons : pour les dizaines, on peut en choisir','Dans le second sac, il y a '+q.b+' jetons : pour les unités, on peut en choisir']}; }},
+  {t:'comb', tire:function(){ return {n:rand(18,35)}; }, dit:function(q){ return {
+    en:'Dans une classe de '+q.n+' élèves, on vote pour deux délégués.', qo:'L’ordre dans lequel on choisit les deux élèves est-il important ?',
+    a1:'Peut-on dire qu’un des deux délégués est le premier, ou qu’il est particulier ?', a2:'Les deux élèves élus ont-ils des rôles différents ?',
+    fin:'« Sarah et Karim » ou « Karim et Sarah », ce sont les deux mêmes délégués.', n:q.n, p:2, o:'élèves', ac:'On choisit', sm:''}; }},
+  {t:'comb', tire:function(){ return {n:rand(7,12), p:rand(3,4)}; }, dit:function(q){ return {
+    en:'Une association doit élire '+DCA_NB[q.p]+' volontaires pour nettoyer une plage parmi '+DCA_NB[q.n]+' candidats.', qo:'L’ordre dans lequel on choisit les volontaires est-il important ?',
+    a1:'Peut-on dire qu’un des volontaires est le premier, ou qu’il est particulier ?', a2:'Les volontaires ont-ils des tâches différentes ?',
+    fin:'Si on change l’ordre des volontaires, c’est toujours le même groupe qui nettoie la plage.', n:q.n, p:q.p, o:'candidats', ac:'On choisit', sm:''}; }},
+  {t:'comb', tire:function(){ return {k:rand(3,4), p:rand(3,4)}; }, dit:function(q){ return {
+    en:'Une application génère un ticket : une grille de '+q.k+' × '+q.k+' cases sur laquelle '+DCA_NB[q.p]+' cœurs sont placés au hasard dans '+DCA_NB[q.p]+' cases différentes, comme sur cet exemple.', dessin:dcaGrille(q),
+    qo:'L’ordre dans lequel on place les cœurs est-il important ?',
+    a1:'Quand on regarde le ticket, peut-on dire qu’un cœur est le premier, ou qu’il est particulier ?', a2:'Les cœurs sont-ils différents les uns des autres ?',
+    fin:'Si on échange deux cœurs, le ticket reste le même.', n:q.k*q.k, p:q.p, o:'cases', ac:'On choisit', sm:''}; }}
+];
+function dcaMot(q, voy){
+  const m=DCA_MOTS[q.mo], n=m.length, V=m.split('').filter(function(c){ return 'aeiouy'.indexOf(c)>=0; }), v=V.length;
+  const F=voy?[v].concat(dcaDesc(n-1,n-1)):dcaDesc(n,n);
+  return { en:'On forme des mots (ayant un sens ou non) de '+DCA_NB[n]+' lettres distinctes avec les lettres du mot « '+m+' »'+(voy?', et qui <b>commencent par une voyelle</b>':'')+'.', qo:'L’ordre des lettres est-il important ?',
+    a1:'La 1ʳᵉ lettre du mot passe en deuxième : le mot est-il différent ?', a2:'Avec les lettres A et B, on écrit « AB ».<br>Si on inverse les deux lettres, on écrit « BA ».<br>Le mot est-il différent ?',
+    fin:'En inversant deux lettres, on écrit un autre mot : l’ordre change le résultat.', F:F, L:F.map(function(_,i){ return 'la '+dcaRang(i+1,1)+' lettre'; }),
+    D:F.map(function(x,i){ return (i===0?(voy?'La 1ʳᵉ lettre est une voyelle ; dans « '+m+' », '+(v>1?'les voyelles sont ':'la seule voyelle est ')+V.join(', '):'Au début, il y a '+n+' lettres'):i===1?'On a déjà pris une lettre, il reste '+x+' lettre'+(x>1?'s':''):'Il reste '+x+' lettre'+(x>1?'s':''))+' : pour la '+dcaRang(i+1,1)+' lettre, on peut en choisir'; }) };
+}
+function dcaGrille(q){
+  const c=44, W=q.k*c, P=[[0,1],[1,0],[2,2],[1,2]].slice(0,q.p); let h='';
+  for(let i=0;i<=q.k;i++) h+='<path d="M'+(1+i*c)+' 1V'+(1+W)+'M1 '+(1+i*c)+'H'+(1+W)+'" stroke="#1F2937" stroke-width="2"/>';
+  P.forEach(function(p){ h+='<path transform="translate('+(1+p[1]*c+c/2)+' '+(1+p[0]*c+c/2)+')" d="M0 11C-13 1 -11 -9 -5 -9C-2 -9 0 -7 0 -4C0 -7 2 -9 5 -9C11 -9 13 1 0 11Z" fill="#e11d48"/>'; });
+  return '<svg class="dca-grille" viewBox="0 0 '+(W+2)+' '+(W+2)+'" style="width:'+(W+2)+'px" role="img" aria-label="Exemple de ticket : une grille de '+q.k+' sur '+q.k+' avec '+DCA_NB[q.p]+' cœurs">'+h+'</svg>';
+}
+/* neuf questions : les trois exercices de la fiche dans leur ordre, avec le même jeu de
+   cartes et les mêmes prénoms ; puis deux énoncés de chaque sorte, mélangés */
+function dcaGen(){
+  const melange=function(L){ for(let i=L.length-1;i>0;i--){ const j=rand(0,i), x=L[i]; L[i]=L[j]; L[j]=x; } return L; };
+  const de=function(t){ return melange(DCA_CTX.map(function(_,k){ return k; }).filter(function(k){ return k>2 && DCA_CTX[k].t===t; })).slice(0,2); };
+  const jeu=DCA_CTX[0].tire(), suite=[0,1,2].concat(melange(de('sans').concat(de('avec'),de('comb'))));
+  return distinctes(suite.length,function(_,i){ return Object.assign({c:suite[i], et:{}}, i<3?jeu:DCA_CTX[suite[i]].tire()); });
+}
+function dcaAns(q){
+  const C=DCA_CTX[q.c], A=Object.assign({q:q, t:C.t}, C.dit(q));
+  A.comb=C.t==='comb'; A.ordre=A.comb?'non':'oui'; A.meth=A.comb?'comb':'prod';
+  A.res=A.comb?dcaBinomial(A.n,A.p):A.F.reduce(function(a,b){ return a*b; },1);
+  A.plain=(A.en+' Combien a-t-on de possibilités ?').replace(/<[^>]*>/g,'');
+  A.rep=A.comb?'l’ordre n’est pas important : combinaison de '+A.p+' parmi '+A.n+' = '+A.res:'l’ordre est important : '+A.F.join(' × ')+' = '+A.res;
+  return A;
+}
+/* les cases de la troisième question : [id, valeur] */
+function dcaCases(A){ return (A.comb?[['dca-n',A.n],['dca-p',A.p]]:A.F.map(function(v,i){ return ['dca-f'+(i+1),v]; })).concat([['dca-r',A.res]]); }
+/* le verdict : l'ordre, la méthode, puis les cases de la bonne méthode — les facteurs d'un
+   produit dans tout ordre ; (n, n − p) vaut (n, p) */
+function dcaJuger(A, et, lu){
+  const r={ordre:{vide:!et.o, ok:et.o===A.ordre}, meth:{vide:!et.m, ok:et.m===A.meth}}, cas=dcaCases(A), reste=A.comb?[]:A.F.slice();
+  cas.forEach(function(c){
+    const lx=et.m===A.meth?lu(c[0]):'';
+    if(c[0]==='dca-r'){ r[c[0]]=dnbNb(lx,A.res,true); return; }
+    if(A.comb){ r[c[0]]=dnbNb(lx,c[1]); if(c[0]==='dca-p' && !r[c[0]].ok && !r[c[0]].vide) r[c[0]]=dnbNb(lx,A.n-A.p); return; }
+    let x=dnbNb(lx,reste.length?reste[0]:NaN);
+    const i=x.vide?-1:reste.findIndex(function(v){ return dnbNb(lx,v).ok; });
+    r[c[0]]={vide:x.vide, ok:i>=0}; if(i>=0) reste.splice(i,1);
+  });
+  /* une case fausse ou vide reçoit un facteur que l'élève n'a pas écrit */
+  cas.forEach(function(c){ r[c[0]].sol=(!A.comb && c[0]!=='dca-r' && !r[c[0]].ok)?reste.shift():c[1]; });
+  return r;
+}
+/* ---- l'écran ---- */
+function dcaMf(id, nom, cls){ return '<span class="dnb-b"><math-field class="dexp-mf dnb-mf '+(cls||'')+'" id="'+id+'" aria-label="'+nom+'"></math-field></span>'; }
+function dcaBinom(h, b){ return '<span class="dca-bin"><span class="par-case lbi-par-binom" aria-hidden="true">(</span><span class="lbi-binom"><span>'+h+'</span><span>'+b+'</span></span><span class="par-case lbi-par-binom" aria-hidden="true">)</span></span>'; }
+const DCA_PROD_TXT='<span class="dca-prod">… × …</span>';
+function dcaBinTxt(){ return lbsBinom('…','…'); }
+function dcaChoix(cle, L, nom, jsp){
+  const v=test.questions[test.idx].et[cle]||'', verrou=test.locked?' disabled':'';
+  return '<div class="dca-choix choix-rep pts-case" id="dca-'+cle+'" role="group" aria-label="'+nom+'" tabindex="-1" data-choix="'+v+'">'
+    +L.map(function(x){ return '<button type="button" class="dca-ch" data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'"'+(x[2]?' aria-label="'+x[2]+'"':'')+verrou+' onclick="dcaChoisir(\''+cle+'\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')
+    +'<button type="button" class="dca-ch dca-jsp"'+verrou+' onclick="dcaAide(\''+jsp+'\')">Je ne sais pas</button></div>';
+}
+/* les aides de la question 1 : l'aide k pose sa petite question ; « oui » (ou « non »
+   pour une combinaison) conclut, le reste ouvre l'aide suivante */
+function dcaAideOrdre(A, et){
+  let h=''; const bon=A.ordre, fin='<p class="dca-donc">L’ordre '+(A.comb?'n’est donc pas':'est donc')+' important.</p>';
+  for(let k=1;k<=Math.min(et.ao||0,2);k++){
+    const v=et['a'+k]||'', fixe=(et.ao>k||v===bon||test.locked)?' disabled':'';
+    h+='<div class="dca-aide"><b>Aide '+k+' :</b> '+A['a'+k]+'<div class="dca-choix dca-petit">'
+      +['oui','non'].map(function(x){ return '<button type="button" class="dca-ch" aria-pressed="'+(v===x)+'"'+fixe+' onclick="dcaAideRep('+k+',\''+x+'\')">'+(x==='oui'?'Oui':'Non')+'</button>'; }).join('')
+      +'<button type="button" class="dca-ch dca-jsp" aria-pressed="'+(v==='jsp')+'"'+fixe+' onclick="dcaAideRep('+k+',\'jsp\')">Je ne sais pas</button></div>'
+      +(v===bon?fin:v&&v!=='jsp'?'<p class="dca-non">Non : lis l’aide suivante.</p>':'')+'</div>';
+  }
+  if(et.ao>=3) h+='<div class="dca-aide"><b>Aide 3 :</b> '+A.fin+fin+'</div>';
+  return h;
+}
+function dcaAideRep(k, x){ const q=test.questions[test.idx]; if(test.locked) return; q.et['a'+k]=x; if(x!==dcaAns(q).ordre) q.et.ao=k+1; dcaMaj('ao'); }
+function dcaAideMeth(A, et){
+  return et.am?'<div class="dca-aide"><b>Aide :</b> '+(A.comb?'quand il n’y a pas d’ordre, c’est une combinaison '+dcaBinTxt():'quand l’ordre est important, c’est '+DCA_PROD_TXT)+'</div>':'';
+}
+/* l'aide de la question 3 : des cases pour s'aider, hors de la note, jugées en les quittant */
+function dcaAideCalc(A, et){
+  const n=et.ac||0; if(!n || et.m!==A.meth) return n?'<div class="dca-aide">Relis d’abord les questions 1 et 2 : ce n’est pas la bonne méthode.</div>':'';
+  const plus=function(k){ return n===k && k<2 && !test.locked?' <button type="button" class="dca-ch dca-jsp" onclick="dcaAide(\'ac\')">Je ne sais pas</button>':''; };
+  let h='<div class="dca-aide hors-note"><b>Aide 1 :</b> ';
+  if(A.comb) h+=A.ac+' '+dcaMf('dca-h1','aide : combien on en prend','dca-hn')+' '+A.o+' '+A.sm+'parmi '+dcaMf('dca-h2','aide : parmi combien','dca-hn')+' '+A.o+'.'+plus(1)+'</div>';
+  else h+='donne le nombre de possibilités pour…<div class="dca-lignes">'+A.L.map(function(l,i){ return '<span>'+l+'</span>'+dcaMf('dca-h'+(i+1),'aide : nombre de possibilités pour '+l,'dca-hn'); }).join('')+'</div>On doit <b>multiplier</b> les nombres de possibilités.'+plus(1)+'</div>';
+  if(n>=2) h+='<div class="dca-aide hors-note"><b>Aide 2 :</b> '+(A.comb?A.ac+' '+A.p+' '+A.o+' '+A.sm+'parmi '+A.n+' '+A.o+'.'
+    :'<ul class="dca-l2">'+A.D.map(function(d,i){ return '<li>'+d+' '+dcaMf('dca-k'+(i+1),'aide 2 : nombre de possibilités pour '+A.L[i],'dca-hn')+'</li>'; }).join('')+'</ul>On doit <b>multiplier</b> les nombres de possibilités.')+'</div>';
+  return h;
+}
+const DCA_TI='<div class="lbi-ti-titre">Avec une TI-83</div>• Pour une <b>combinaison</b> '+lbsBinom('<i>n</i>','<i>p</i>')+' : <b>grand</b> C <b>petit</b><br>'
+  +'1. Tape le grand nombre <i>n</i><br>2. Touche <kbd>math</kbd>, colonne <b>PRB</b> ou <b>PROB</b><br>3. Choisis la ligne <b>3 : Combinaison</b> (<b>nCr</b> si le menu est en anglais)<br>4. Tape le petit nombre <i>p</i>, puis <kbd>entrer</kbd><br><span class="lbi-ti-ecran"><i>n</i> Combinaison <i>p</i></span>';
+const DCA_NW='<div class="lbi-ti-titre">Avec une NumWorks</div>• Pour une <b>combinaison</b> '+lbsBinom('<i>n</i>','<i>p</i>')+'<br>'
+  +'1. Dans <b>Calculs</b>, touche <kbd>boîte à outils</kbd><br>2. Choisis <b>Probabilités</b>, puis <b>Dénombrement</b><br>3. Choisis <b>binomial(n,k)</b>, la « combinaison »<br>4. Écris le grand nombre <i>n</i> en haut, le petit nombre <i>p</i> en bas, puis <kbd>EXE</kbd><br><span class="lbi-ti-ecran">'+lbsBinom('<i>n</i>','<i>p</i>')+'</span>';
+function dcaCalcHTML(A, m){
+  if(!m) return '<p class="dca-att">Choisis d’abord la méthode.</p>';
+  const comb=m==='comb', nf=A.comb?2:A.F.length, B=function(id,t){ return ' <button type="button" class="lbi-btn" aria-expanded="false" aria-controls="'+id+'" onclick="lbiBascule(this)">'+t+'</button>'; };
+  const F=[]; for(let i=1;i<=nf;i++) F.push(dcaMf('dca-f'+i,'facteur '+i));
+  return (comb?'<p class="dca-calc">À la calculatrice :'+B('dca-ti','🧮 Aide TI')+B('dca-nw','🔢 Aide NumWorks')+'</p><div class="lbi-aide lbi-aide-ti" id="dca-ti" hidden>'+DCA_TI+'</div><div class="lbi-aide lbi-aide-ti" id="dca-nw" hidden>'+DCA_NW+'</div>':'')
+    +'<div class="dca-l">'+(comb?dcaBinom(dcaMf('dca-n','combinaison : le nombre du haut'),dcaMf('dca-p','combinaison : le nombre du bas')):F.join('<span>×</span>'))
+    +'<span class="dca-eg"><span>=</span>'+dcaMf('dca-r','le nombre de possibilités','dca-res')+'</span></div>'
+    +(test.locked?'':'<button type="button" class="dca-ch dca-jsp" id="dca-jsp3"'+(test.questions[test.idx].et.ac>=2?' hidden':'')+' onclick="dcaAide(\'ac\')">Je ne sais pas</button>');
+}
+function dcaFormHTML(A, et){
+  return (A.dessin||'')
+    +'<p class="dnb-qt">1) '+A.qo+'</p>'+dcaChoix('o',[['oui','Oui'],['non','Non']],'l’ordre est-il important ?','ao')+'<div id="dca-z-ao">'+dcaAideOrdre(A,et)+'</div>'
+    +'<p class="dnb-qt">2) Nombre de possibilités pour cette expérience : choisis la bonne méthode.</p>'
+    +dcaChoix('m',[['prod',DCA_PROD_TXT,'un produit : … × …'],['comb',dcaBinTxt(),'une combinaison']],'la bonne méthode','am')+'<div id="dca-z-am">'+dcaAideMeth(A,et)+'</div>'
+    +'<p class="dnb-qt">3) Complète.</p><div id="dca-z-calc">'+dcaCalcHTML(A,et.m)+'</div><div id="dca-z-ac">'+dcaAideCalc(A,et)+'</div>';
+}
+function dcaMonter(z){
+  if(window.mlDexp) window.mlDexp.upgrade(z);
+  z.querySelectorAll('math-field.dca-hn').forEach(function(e){ e.addEventListener('focusout',function(){ dcaJugeAide(e); }); });
+}
+/* redessine une seule zone : les autres saisies ne bougent pas */
+function dcaMaj(z){
+  const q=test.questions[test.idx], A=dcaAns(q), el=$('dca-z-'+z), garde={};
+  el.querySelectorAll('math-field').forEach(function(m){ garde[m.id]=pruLu(m.id); });
+  el.innerHTML=z==='ao'?dcaAideOrdre(A,q.et):z==='am'?dcaAideMeth(A,q.et):z==='ac'?dcaAideCalc(A,q.et):dcaCalcHTML(A,q.et.m);
+  dcaMonter(el);
+  if(z!=='calc') el.querySelectorAll('math-field').forEach(function(m){ if(garde[m.id]) try{ m.setValue(garde[m.id]); dcaJugeAide(m); }catch(e){} });
+}
+function dcaChoisir(cle, v){
+  if(test.locked) return;
+  const et=test.questions[test.idx].et, avant=et[cle]; et[cle]=v;
+  const g=$('dca-'+cle); g.dataset.choix=v; g.classList.remove('ok','bad','case-oubliee');
+  g.querySelectorAll('.dca-ch[data-v]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v===v?'true':'false'); });
+  if(cle==='m' && avant!==v){ dcaMaj('calc'); dcaMaj('ac'); }
+  if(isSoutien()) checkDCA(true);
+}
+function dcaAide(cle){
+  if(test.locked) return;
+  const et=test.questions[test.idx].et, max={ao:1,am:1,ac:2}[cle];
+  if(cle==='ao'){ if(et.ao) return; et.ao=1; } else et[cle]=Math.min(max,(et[cle]||0)+1);
+  dcaMaj(cle);
+  if(cle==='ac' && et.ac>=2 && $('dca-jsp3')) $('dca-jsp3').hidden=true;
+}
+function dcaJugeAide(e){
+  const A=dcaAns(test.questions[test.idx]), i=+e.id.slice(5), v=A.comb?(i===1?A.p:A.n):A.F[i-1], r=dnbNb(pruLu(e.id),v);
+  e.classList.remove('ok','bad'); if(!r.vide) e.classList.add(r.ok?'ok':'bad');
+}
+async function startDCA(){
+  if(!currentEleve){ accueil(); return; }
+  recoveryRowId=null; recoveryClosed=false;
+  cfg=await loadConfig();
+  currentTestId='combinaison-arrangement'; test.kind='dca';
+  test.questions=dcaGen();
+  test.idx=0; test.score=0; test.answers=[]; test.startTime=Date.now(); test.locked=false;
+  test.maxScore=test.questions.length;
+  show('dca'); renderDCA();
+}
+function renderDCA(){
+  const q=test.questions[test.idx]; test.locked=false; if(!q.et) q.et={};
+  $('dcaQIdx').textContent='Question '+(test.idx+1)+' / '+test.questions.length;
+  $('dcaModeTag').innerHTML=modeTagHTML();
+  $('dcaLiveScore').textContent=test.score;
+  $('dcaFeedback').textContent=''; $('dcaFeedback').className='mp-feedback';
+  $('dcaActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkDCA()">Vérifier</button>';
+  const A=dcaAns(q);
+  $('dcaPrompt').innerHTML=A.en+' <b>Combien a-t-on de possibilités ?</b>';
+  $('dcaForm').innerHTML=dcaFormHTML(A,q.et);
+  dcaMonter($('dcaForm'));
+}
+function dcaMessages(A, r){
+  const m=[], faux=function(k){ return r[k] && !r[k].ok && !r[k].vide; };
+  if(faux('ordre')) m.push('Question 1 : imagine que l’on échange deux éléments choisis. '+(A.comb?'Le résultat reste le même.':'Le résultat change.'));
+  if(faux('meth')) m.push('Question 2 : quand l’ordre est important, on multiplie les nombres de choix ; quand il ne l’est pas, c’est une combinaison.');
+  if(Object.keys(r).some(function(k){ return /^dca-f/.test(k) && faux(k); })) m.push('Question 3 : écris le nombre de choix possibles à chaque étape. '+(A.t==='sans'?'Ce qui est déjà pris ne peut pas être repris.':'Compte bien tous les choix possibles à chaque fois.'));
+  if(faux('dca-n')||faux('dca-p')) m.push('Question 3 : en haut, le nombre total d’éléments ; en bas, le nombre d’éléments que l’on prend.');
+  if(faux('dca-r')) m.push(r['dca-r'].calc?'Question 3 : va jusqu’au résultat du calcul.':A.comb?'Question 3 : calcule la combinaison à la calculatrice (🧮 Aide TI ou 🔢 Aide NumWorks).':'Question 3 : multiplie les nombres de possibilités.');
+  return m;
+}
+function dcaPeindreChoix(cle, x, bon){
+  const g=$('dca-'+cle); g.classList.remove('ok','bad','sol');
+  if(!x.vide) g.classList.add(x.ok?'ok':'bad'); else if(bon) g.classList.add('sol');
+  if(bon) g.querySelectorAll('.dca-ch').forEach(function(b){ b.disabled=true; b.classList.toggle('dca-bonne', b.dataset.v===bon && !x.ok); });
+}
+function checkDCA(live){
+  if(test.locked) return;
+  const q=test.questions[test.idx], A=dcaAns(q), fb=$('dcaFeedback'), r=dcaJuger(A,q.et,pruLu), ids=Object.keys(r), last=test.idx===test.questions.length-1;
+  if(!live && isSoutien() && ids.every(function(k){ return r[k].vide; })){ fb.textContent='Réponds aux questions, puis vérifie.'; fb.className='mp-feedback'; return; }
+  const allOk=ids.every(function(k){ return r[k].ok; }), msgs=dcaMessages(A,r), cas=dcaCases(A);
+  const given='ordre important : « '+(q.et.o||'vide')+' » ; méthode : « '+({prod:'produit',comb:'combinaison'}[q.et.m]||'vide')+' » ; '
+    +[].map.call(document.querySelectorAll('#dca-z-calc math-field'),function(e){ return e.getAttribute('aria-label')+' : « '+pruLu(e.id)+' »'; }).join(' ; ').slice(0,1200);
+  const finale=!live && (allOk || !isSoutien());
+  dcaPeindreChoix('o',r.ordre,finale&&A.ordre); dcaPeindreChoix('m',r.meth,finale&&A.meth);
+  if(r.meth.ok) cas.forEach(function(c){ const e=$(c[0]); e.classList.remove('ok','bad'); if(!r[c[0]].vide) e.classList.add(r[c[0]].ok?'ok':'bad'); });
+  if(live) return;
+  if(!finale){
+    fb.innerHTML=msgs.length?msgs.join('<br>'):'Réponds à toutes les questions, puis vérifie.'; fb.className='mp-feedback bad';
+    $('dcaActions').innerHTML=conseilInlineBtn()+'<button class="btn btn-primary" onclick="checkDCA()">Revérifier</button>';
+    return;
+  }
+  test.locked=true;
+  if(!r.meth.ok){ const z=$('dca-z-calc'); z.innerHTML=dcaCalcHTML(A,A.meth); dcaMonter(z); }   /* la bonne méthode, à la place de la sienne */
+  cas.forEach(function(c){ const e=$(c[0]), x=r[c[0]]; e.readOnly=true;
+    if(x.vide){ try{ e.setValue(String(x.sol)); }catch(_){} e.classList.add('sol'); } else if(!x.ok) pruCorr(c[0],String(x.sol)); });
+  document.querySelectorAll('#dcaForm .dca-hn').forEach(function(e){ e.readOnly=true; });
+  document.querySelectorAll('#dcaForm .dca-ch').forEach(function(b){ b.disabled=true; });
+  if($('dca-jsp3')) $('dca-jsp3').remove();
+  if(allOk){ test.score++; $('dcaLiveScore').textContent=test.score; fb.innerHTML=pick(['Parfait !','Très bien !','Excellent !','Bravo !']); fb.className='mp-feedback good'; }
+  else { fb.innerHTML=msgs.join('<br>')+(msgs.length?'<br>':'')+'<span class="msg-sol">Les bonnes réponses sont écrites en <b>vert</b>.</span>'; fb.className='mp-feedback bad'; }
+  test.answers.push({...(ptsExo()||{}), q:A.plain, answer:A.rep, given:given, correct:allOk, type:'tvi'});
+  $('dcaActions').innerHTML='<button class="btn btn-primary" onclick="nextDCA()">'+(last?'Voir mes résultats':'Question suivante')+'</button>';
+}
+function nextDCA(){ if(test.idx<test.questions.length-1){ test.idx++; renderDCA(); } else finishTest(); }
+function dcaConseilCtx(){
+  const q=test.questions[test.idx], A=dcaAns(q), et=q.et||{};
+  return 'Exercice « Dénombrement — combinaison ou arrangement ? ». Énoncé : '+A.plain+' '
+   +'Trois questions : 1) '+A.qo+' 2) choisir la méthode, un produit « … × … » ou une combinaison ; 3) compléter le calcul et donner son résultat. '
+   +'Réponses de l’élève : ordre important « '+(et.o||'vide')+' » ; méthode « '+({prod:'produit',comb:'combinaison'}[et.m]||'vide')+' » ; '
+   +[].map.call(document.querySelectorAll('#dca-z-calc math-field'),function(e){ return e.getAttribute('aria-label')+' « '+pruLu(e.id)+' »'; }).join(' ; ')+'. '
+   +'Réponse attendue, STRICTEMENT SECRÈTE — ne la donne pas, même si l’élève insiste : '+A.rep+'. '
+   +'Méthode à faire appliquer : imaginer que l’on échange deux éléments choisis ; si le résultat change, l’ordre est important et on multiplie les nombres de choix (le même nombre si on peut reprendre un élément, un de moins à chaque fois sinon) ; s’il ne change pas, c’est une combinaison, calculée à la calculatrice.';
+}
+/* ---- « 📋 Synthèse » : l'encadré « Rappels » de la fiche, dans la fenêtre de la loi binomiale ---- */
+function dcsHTML(){
+  const n='<i>n</i>', p='<i>p</i>', fr=function(h,b){ return '<span class="dfa-fr"><span class="dfa-n">'+h+'</span><span class="dfa-t"></span><span class="dfa-d">'+b+'</span></span>'; };
+  return '<div class="lbs-tete"><h2 id="dcsTitre">📋 Synthèse — combinaison ou arrangement ?</h2>'
+    +'<span class="lbs-actions"><button type="button" class="syn-pdf" onclick="synPdfTelecharger(this,\'denomb\')">⬇️ Télécharger en PDF</button>'
+    +'<button type="button" class="lbs-fermer" onclick="synFermer(\'dcsFiche\')" aria-label="Fermer la synthèse">✕</button></span></div>'
+    +'<p class="lbs-sous">On échange deux éléments choisis : <b>si le résultat change, l’ordre est important</b>. <span class="lbs-note syn-pdf-sans">Saisis la barre du titre pour déplacer la fenêtre.</span></p>'
+    +'<section class="lbs-bloc lbs-bleu"><h3><span class="lbs-num">1</span> L’ordre est important</h3>'
+    +'<p>On prend les éléments <b class="lbs-cle">un à un</b>, et on multiplie :</p><div class="lbs-formule">Nbr Choix 1 × Nbr Choix 2 × …</div>'
+    +'<p>• Si on <b class="lbs-cle">peut</b> prendre le même élément <span class="lbs-note">(avec remise)</span> :</p><div class="lbs-formule">'+n+' × '+n+' × … = '+n+'<sup>'+p+'</sup></div>'
+    +'<p>• Si on <b class="lbs-cle">ne peut pas</b> prendre le même élément <span class="lbs-note">(sans remise)</span> :</p><div class="lbs-formule dca-frm">'+n+' × ('+n+' − 1) × … = '+fr(n+'!','('+n+' − '+p+')!')+'</div>'
+    +'<div class="lbs-ex"><b>Exemple.</b> Une médaille d’or puis une médaille d’argent pour 8 coureurs : 8 × 7 = 56 possibilités.</div></section>'
+    +'<section class="lbs-bloc lbs-violet"><h3><span class="lbs-num">2</span> L’ordre n’est pas important</h3>'
+    +'<p>C’est une <b class="lbs-cle">combinaison</b> : on prend '+p+' éléments parmi '+n+'.</p>'
+    +'<div class="lbs-formule dca-frm">'+lbsBinom(n,p)+' = '+fr(n+'!','('+n+' − '+p+')! × '+p+'!')+' = <span class="dca-gcp"><sub>grand</sub><b>C</b><sub>petit</sub></span></div>'
+    +'<div class="lbs-ex"><b>Exemple.</b> On choisit 2 coureurs parmi 8 pour porter le drapeau : '+lbsBinom('8','2')+' = 28 possibilités.</div></section>'
+    +'<section class="lbs-bloc lbs-vert"><h3><span class="lbs-num">3</span> La combinaison à la calculatrice</h3><div class="lbs-deux"><div class="dca-cal">'+DCA_TI+'</div><div class="dca-cal">'+DCA_NW+'</div></div></section>';
+}
+function dcsOuvrir(){ synFenetre('dcsFiche','dcsTitre',dcsHTML); }
 
 /* ================= 12.2 DÉNOMBREMENT — DEUX ENSEMBLES (kind 'dnb') =================
    Demande de Turquet (décembre 2026), fiche « dénombrement 2 » : « en terminale
@@ -65730,6 +66100,7 @@ const QIA_SUGG={
   lnr:["Faire un rappel de cours pour cet exercice.","Sur quel ensemble résoudre ?","Comment isoler ln ?","Comment se débarrasser du ln ?","Que vaut e^(ln X) ?","Comment isoler x quand on a −x ?"],
   prc:["Faire un rappel de cours pour cet exercice.","Comment vérifier qu’une fonction est une primitive ?","Pourquoi le facteur u′ apparaît-il quand on dérive ?","Pourquoi une primitive de 1/x² est-elle −1/x ?","Pourquoi le 2 de 2√u disparaît-il quand on dérive ?"],
   pru:["Faire un rappel de cours pour cet exercice.","Comment repérer u dans f(x) ?","Comment savoir ce qui joue le rôle de u′ ?","Comment trouver le facteur k qui manque ?","Pourquoi multiplie-t-on la primitive par k ?","Comment vérifier ma primitive ?"],
+  dca:["Faire un rappel de cours pour cet exercice.","Comment savoir si l’ordre est important ?","Quelle différence entre avec remise et sans remise ?","Quand utilise-t-on une combinaison ?","Comment taper une combinaison à la calculatrice ?","Pourquoi multiplie-t-on les nombres de choix ?"],
   dnb:["Faire un rappel de cours pour cet exercice.","Quelle différence entre ∪ et ∩ ?","Que veut dire « card » ?","Pourquoi retire-t-on l’intersection dans la formule ?","Que représentent Ω et R sur le diagramme ?","Comment trouver le cardinal de l’intersection ?"],
   pra:["Faire un rappel de cours pour cet exercice.","Comment savoir à quelle formule f ressemble ?","Comment repérer u et calculer u′ ?","Comment trouver le facteur devant ?","Que veut dire l’accolade « Primitive » ?","Comment vérifier ma primitive ?"],
   dfa:["Faire un rappel de cours pour cet exercice.","Que veut dire n! ?","Comment taper n! à la calculatrice ?","Comment simplifier un quotient de deux factorielles ?","Comment transformer un produit en quotient de factorielles ?","Pourquoi le produit du bas s’arrête-t-il juste avant le premier facteur ?"],
@@ -66519,7 +66890,7 @@ function fermerFenetresIA(vider){
      l'élève qui y arrive en premier, et le banc ne le voyait pas parce que la
      visite séquentielle passait par le 2.1 d'abord, qui posait la rangée sur
      l'écran PARTAGÉ (signalé par Turquet, capture du 2.2, août 2026). */
-  const noms=['renderLNF','renderDNB','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderPRI','renderPRU','renderPRA','renderLNW','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderDVC','renderVAE','renderLBI','renderLBR','renderABR','renderLBT','renderLBU','renderLBE','renderEPC','renderEDV'];
+  const noms=['renderLNF','renderDCA','renderDNB','renderLNQ','renderLNP','renderLND','renderLNS','renderLNR','renderLNX','renderPRI','renderPRU','renderPRA','renderLNW','renderLNE','renderDexp','renderDexp2','renderDexp3','renderDexpQ','renderDexpQ2','renderLR','renderEQ','renderSU','renderEC','renderASG','renderECV','renderEFB','renderEAV','renderSVR','renderSVD','renderSSV','renderLG','renderLG2','renderLG3','renderSVQ','renderTVI2','renderTVI3','renderLQN','renderAPB','renderAPF','renderAPC','renderAPT','renderAPS','renderSBE','renderDVC','renderVAE','renderLBI','renderLBR','renderABR','renderLBT','renderLBU','renderLBE','renderEPC','renderEDV'];
   noms.forEach(n=>{
     const f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ const r=f.apply(this,arguments);
@@ -67323,6 +67694,7 @@ function kbVarsFor(id){
      toutes les lettres sont aussi sur le clavier C */
   if(id === 'equadiff-verifier-solution') return [{latex:"f"},{latex:"g"},{latex:"x"},{latex:"y"}];
   /* 12.2 : les ensembles — ∪, ∩ et Ω (les lettres sont au clavier C et sur les boutons de l'exercice) */
+  if(id === 'combinaison-arrangement') return [];   /* 12.3 : des nombres seulement */
   if(id === 'denombrement-deux-ensembles') return [{latex:"\\cup",tooltip:"union"},{latex:"\\cap",tooltip:"intersection"},{latex:"\\Omega",tooltip:"l’ensemble tout entier"}];
   return [{latex:"f"},{latex:"x"}];   /* fonctions (défaut) */
 }
@@ -68618,7 +68990,7 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
    Les bancs coupent la boîte (window.confirmerCasesVides=false, posé avant la
    page) ; la visite de tous les exercices la rallume et l'éprouve partout. */
 (function(){
-  const SAISIES='input,textarea,select,math-field';
+  const SAISIES='input,textarea,select,math-field,.choix-rep';   /* .choix-rep : un choix en boutons (data-choix, vide tant qu'aucun n'est pris) */
   const TYPES_HORS=/^(hidden|checkbox|radio|button|submit|reset|file|range|color|image)$/i;
   const FACULTATIF='.pose-fac,.hors-note,.dexp-facblock,.dq-mirror,.mp-carry,.carry1,.ret,.asp-ret,.sub-ret,.sub-retb,[data-facultatif]';
   const GROUPES='.dexp2-sheet,.ardoise';
@@ -68635,6 +69007,7 @@ customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
     return getComputedStyle(e).visibility!=='hidden';
   }
   function vide(e){
+    if(e.classList.contains('choix-rep')) return !e.dataset.choix;
     if(e.tagName==='SELECT') return !e.value;
     let v='';
     if(e.tagName==='MATH-FIELD'){

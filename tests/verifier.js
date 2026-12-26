@@ -335,6 +335,38 @@ function primitiveFaireApparaitre(w){
   })()`, v => v === '');
 }
 
+/* {combinaison-arrangement} (12.3, décembre 2026) : les trois exercices de la
+   fiche puis deux énoncés de chaque sorte ; la correction de la page est
+   acceptée, les facteurs dans tout ordre ; une case fausse ne met en cause
+   qu'elle ; la mauvaise méthode ne donne aucune case juste ; les aides concluent. */
+function combinaisonArrangement(w){
+  const nom = '{combinaison-arrangement} : la fiche puis deux énoncés de chaque sorte, la correction est acceptée dans tout ordre, une case fausse ne rougit qu\'elle, les aides concluent';
+  const present = evaluer(w, "typeof dcaAns==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice combinaison ou arrangement'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], sortes={}, faux=function(r){ return Object.keys(r).filter(function(k){ return !r[k].ok; }).join(','); };
+    const juge=function(A,S,et){ return dcaJuger(A,et||{o:A.ordre,m:A.meth},function(id){ return S[id]||''; }); };
+    for(let n=0;n<40;n++){ const Q=dcaGen();
+      if(Q.length!==9 || [0,1,2].some(function(i){ return Q[i].c!==i; }) || Q[0].n!==Q[2].n) vus.push('la fiche ne vient pas en tête');
+      if(['sans','avec','comb'].some(function(t){ return Q.filter(function(q){ return DCA_CTX[q.c].t===t; }).length!==3; }) || new Set(Q.map(function(q){ return q.c; })).size!==9) vus.push('mauvaise répartition');
+      Q.forEach(function(q){
+        const A=dcaAns(q), d=q.c+' '+A.rep, S={}, cas=dcaCases(A); sortes[q.c]=1; cas.forEach(function(c){ S[c[0]]=String(c[1]); });
+        if(/undefined|NaN/.test(JSON.stringify(A)) || !(A.res>1)) vus.push(d+' : énoncé incomplet');
+        if(!A.comb && (A.F.length!==A.L.length || A.F.length!==A.D.length)) vus.push(d+' : aides incomplètes');
+        let f=faux(juge(A,S)); if(f) vus.push(d+' : correction refusée ('+f+')');
+        if(!A.comb){ const x=Object.assign({},S), k=A.F.length; A.F.forEach(function(v,i){ x['dca-f'+(k-i)]=String(v); }); f=faux(juge(A,x)); if(f) vus.push(d+' : autre ordre refusé'); }
+        else if(faux(juge(A,Object.assign({},S,{'dca-n':String(A.p),'dca-p':String(A.n)})))!=='dca-n,dca-p') vus.push(d+' : combinaison à l\\'envers acceptée');
+        Object.keys(S).forEach(function(k){ const x=Object.assign({},S); x[k]='99999'; const r=juge(A,x); if(faux(r)!==k || String(r[k].sol)!==S[k] && A.F.indexOf(r[k].sol)<0) vus.push(d+' : '+k+' faussée, rougit : '+faux(r));
+          delete x[k]; if(!juge(A,x)[k].vide) vus.push(d+' : '+k+' vide'); });
+        const m=juge(A,S,{o:A.ordre,m:A.comb?'prod':'comb'}); if(m.meth.ok || cas.some(function(c){ return m[c[0]].ok; })) vus.push(d+' : mauvaise méthode comptée juste');
+        const donc=A.comb?'n’est donc pas':'est donc';
+        if(dcaAideOrdre(A,{ao:3}).indexOf(donc)<0 || dcaAideOrdre(A,{ao:1,a1:A.ordre}).indexOf(donc)<0 || dcaAideOrdre(A,{ao:1}).indexOf('donc')>=0) vus.push(d+' : les aides ne concluent pas');
+      }); }
+    if(Object.keys(sortes).length!==DCA_CTX.length) vus.push('énoncés jamais tirés');
+    return vus.slice(0,6).join(' ; ');
+  })()`, v => v === '');
+}
+
 /* {denombrement-deux-ensembles} (12.2, décembre 2026) : les tirages sont
    cohérents, la correction de la page est acceptée — dans les deux ordres de la
    formule —, une case faussée ou vidée ne met en cause qu'elle. */
@@ -5159,6 +5191,7 @@ function exercices(suite){
     primitiveFaireApparaitre(w);
     factorielle(w);
     denombrementDeuxEnsembles(w);
+    combinaisonArrangement(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
     revisionFractions(w, P);
