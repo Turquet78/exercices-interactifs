@@ -1952,6 +1952,19 @@ S’entraîner sur le site : 11.1.6 « Primitives : faire apparaître la formule
 
 ### Dénombrement
 
+#### Dénombrement : factorielle n!
+
+• Définition : n! (« factorielle n ») est le produit de tous les entiers de 1 à n. Par exemple 4! = 1 × 2 × 3 × 4 = 24. C’est le nombre de façons de ranger n objets (une pioche sans remise, jusqu’au dernier).
+
+• À la calculatrice (TI) : taper le nombre, puis la touche math, choisir la colonne PRB (ou PROB), puis la ligne 4 : !
+
+• Simplifier un quotient : les facteurs du bas se retrouvent tous en haut, ils se simplifient. Par exemple 10!/8! = 9 × 10 : il reste les facteurs après 8.
+
+• Transformer un produit d’entiers qui se suivent : on complète en haut à partir de 1, et on divise par ce qu’on a ajouté. Par exemple 7 × 8 × 9 = 9!/6! : le produit du bas s’arrête juste avant 7.
+
+S’entraîner sur le site : 12.1 « Dénombrement : factorielle n! ».
+
+
 #### Dénombrement : deux ensembles et leur diagramme
 
 • Le cardinal d’un ensemble, noté card(B), est son nombre d’éléments.
@@ -1966,4 +1979,4 @@ S’entraîner sur le site : 11.1.6 « Primitives : faire apparaître la formule
 
 • Exemple : si card(B) = 12, card(C) = 9 et card(B ∪ C) = 17, alors 17 = 12 + 9 − card(B ∩ C), donc card(B ∩ C) = 21 − 17 = 4.
 
-S’entraîner sur le site : 12.1 « Dénombrement : deux ensembles et leur diagramme ».
+S’entraîner sur le site : 12.2 « Dénombrement : deux ensembles et leur diagramme ».

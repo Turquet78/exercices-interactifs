@@ -1995,3 +1995,11 @@ l'avait déjà demandé pour « strictement plus de k » au 10.5 (v683).
 
 **Contrôle** (banc principal) : « loi binomiale rédigée : « au moins k » se corrige
 sans l'étape 1 − P(X ≤ k − 1), et les deux rédactions sont justes ».
+
+**Le 6.2.1 garde son énoncé à gauche — à l'essai, lui seul.** Turquet (décembre
+2026) : l'exercice fait près de cinq écrans, et il fallait remonter pour relire
+les données. À la souris et dès 1300 px, la carte passe en deux colonnes,
+l'énoncé collé (`position:sticky`) ; plus haut que l'écran, il défile dans son
+cadre. Au doigt, rien ne change : le clavier ancré en bas couvrirait la fin de
+l'énoncé. `overflow-x:clip` sur `html` ET `body` est nécessaire, comme pour
+l'arbre du 6.1.3 : sous `hidden`, l'énoncé partait avec la page.

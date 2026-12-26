@@ -260,7 +260,7 @@ function primitiveFaireApparaitre(w){
   })()`, v => v === '');
 }
 
-/* {denombrement-deux-ensembles} (12.1, décembre 2026) : les tirages sont
+/* {denombrement-deux-ensembles} (12.2, décembre 2026) : les tirages sont
    cohérents, la correction de la page est acceptée — dans les deux ordres de la
    formule —, une case faussée ou vidée ne met en cause qu'elle. */
 function denombrementDeuxEnsembles(w){
@@ -288,6 +288,39 @@ function denombrementDeuxEnsembles(w){
          ['dnb-s2',A.B+'\\\\cup '+A.A,''],['dnb-s2',(A.A+'u'+A.B).toLowerCase(),''],['dnb-s2',A.A+'\\\\cap '+A.B,'dnb-s2'],['dnb-s6',A.B+'n'+A.A,''],['dnb-s6',A.A+'\\\\cup '+A.B,'dnb-s6'],['dnb-s5',A.A,'dnb-s5']]
           .forEach(function(t){ const f=avec(t[0],t[1]); if(f!==t[2]) vus.push(d+' : '+t[0]+' « '+t[1]+' » → '+(f||'juste')); });
       }); }
+    return vus.slice(0,6).join(' ; ');
+  })()`, v => v === '');
+}
+
+/* {factorielle} (12.1 de la Terminale, décembre 2026) : la réponse de la page est
+   acceptée, dans n'importe quel ordre à l'intérieur d'un produit ; une case
+   faussée ou vidée est seule en cause et reçoit le facteur qui manque ; un
+   facteur écrit deux fois ne compte qu'une fois. */
+function factorielle(w){
+  const nom = '{factorielle} : la correction de la page est acceptée dans tout ordre, une case fausse ou vide est seule en cause';
+  const present = evaluer(w, "typeof dfaJuger==='function'");
+  if(!present.ok || !present.valeur){ ignorer(nom, 'ce niveau n\'a pas l\'exercice des factorielles'); return; }
+  verifierEval(w, nom, `(function(){
+    const vus=[], noms={};
+    const juge=function(q,S){ return dfaJuger(q,function(id){ return S[id]===undefined?'':String(S[id]); }); };
+    const faux=function(r){ return Object.keys(r).filter(function(k){ return !r[k].ok; }).join(','); };
+    for(let n=0;n<40;n++) dfaGen().forEach(function(q){
+      const nom=dfaPlain(q), bon={}, envers={}; noms[q.k+(q.e||'')]=1;
+      dfaGroupes(q).forEach(function(g){ if(g.ids.length!==g.vals.length) vus.push(nom+' : cases et valeurs');
+        g.ids.forEach(function(id,i){ bon[id]=g.vals[i]; envers[id]=g.vals[g.vals.length-1-i]; }); });
+      if(faux(juge(q,bon))) vus.push(nom+' : correction refusée'); if(faux(juge(q,envers))) vus.push(nom+' : ordre inverse refusé');
+      Object.keys(bon).forEach(function(k){ const x=Object.assign({},bon); x[k]='9999999';
+        let r=juge(q,x); if(faux(r)!==k || r[k].att!==bon[k] || r[k].vide) vus.push(nom+' : '+k+' faussée → '+faux(r));
+        delete x[k]; r=juge(q,x); if(faux(r)!==k || !r[k].vide || r[k].att!==bon[k]) vus.push(nom+' : '+k+' vide → '+faux(r)); });
+      /* la réponse elle-même est exacte : le quotient des factorielles vaut le produit écrit */
+      const ln=function(a,b){ let t=0; for(let i=a;i<=b;i++) t+=Math.log(i); return t; };
+      if(q.k==='r'){ let t=0; dfaGroupes(q).slice(-1)[0].vals.forEach(function(v){ t+=Math.log(v); }); if(Math.abs(t-(ln(1,q.n)-ln(1,q.n-q.j)))>1e-7) vus.push(nom+' : résultat faux'); }
+      if(q.k==='t' && Math.abs(ln(q.a,q.b)-(ln(1,bon['dfa-fh'])-ln(1,bon['dfa-fd'])))>1e-7) vus.push(nom+' : quotient faux');
+    });
+    if(Object.keys(noms).sort().join()!=='p,rcases,rimp,rpts,tcases,timp,tpts') vus.push('formes tirées : '+Object.keys(noms));
+    const P={k:'p',a:6,b:8}, B={'dfa-a':'6!','dfa-va':'720','dfa-b':'8','dfa-vb':'40 320'};
+    if(faux(juge(P,B))) vus.push('« 6! » ou « 40 320 » refusé');
+    if(faux(juge({k:'r',e:'pts',n:16,j:2},{'dfa-r1':16,'dfa-r2':16}))!=='dfa-r2') vus.push('16 × 16 accepté');
     return vus.slice(0,6).join(' ; ');
   })()`, v => v === '');
 }
@@ -5042,6 +5075,7 @@ function exercices(suite){
     primitivesJuge(w);
     primitivesInteractives(w);
     primitiveFaireApparaitre(w);
+    factorielle(w);
     denombrementDeuxEnsembles(w);
     simplifierFractions(w, P);
     sommeFractionsLibre(w, P);
