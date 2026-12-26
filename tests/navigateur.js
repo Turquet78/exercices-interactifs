@@ -501,6 +501,37 @@ if(require.main === module) (async () => {
     verifier('le code de l\'élève se tape masqué, sans être un mot de passe pour le navigateur',
       !!entete.pin && entete.pin.masque === 'disc' && entete.pin.type === 'text', JSON.stringify(entete.pin));
 
+    /* L'IMAGE DE LA CONNEXION, TIRÉE AU HASARD (décembre 2026) : une seule image
+       part au navigateur, quel que soit le nombre de séries ; chaque série se
+       charge au même format (sinon l'écran saute) ; la série que le portail vient
+       de montrer est reprise, une mémoire périmée ou abîmée ne l'est pas. */
+    {
+      const im = await s.page.evaluate(async () => {
+        const l = window.IMAGES_CONNEXION || [], e = document.getElementById('lgImage'), r = { n: l.length, dits: [] };
+        if(!e || l.length < 2) return r;
+        await e.decode().catch(() => {});
+        if(l.indexOf(e.getAttribute('src')) < 0 || !e.naturalWidth) r.dits.push('image affichée : ' + e.getAttribute('src') + ' (' + e.naturalWidth + ' px)');
+        r.parties = performance.getEntriesByType('resource').filter(x => /connexion-classe/.test(x.name)).length;
+        if(r.parties > 1) r.dits.push(r.parties + ' images de connexion téléchargées à l\'ouverture');
+        for(const src of l){
+          const t = new Image(); t.src = src; await t.decode().catch(() => {});
+          if(t.naturalWidth !== 710 || t.naturalHeight !== 630) r.dits.push(src + ' : ' + t.naturalWidth + ' × ' + t.naturalHeight);
+        }
+        const CLE = 'serieImagesPortail', avant = localStorage.getItem(CLE), hasard = Math.random;
+        const avec = (memoire, tirage) => { localStorage.setItem(CLE, memoire); Math.random = () => tirage; return window.imageConnexion(); };
+        try{
+          const fin = l.length - 1, tot = Date.now();
+          if(avec(JSON.stringify({ n: fin, t: tot }), 0) !== l[fin]) r.dits.push('la série du portail n\'est pas reprise');
+          if(avec(JSON.stringify({ n: fin, t: tot - 31 * 60000 }), 0) !== l[0]) r.dits.push('une série vue il y a plus de 30 minutes est encore reprise');
+          if(avec(JSON.stringify({ n: 999, t: tot }), 0) !== l[0]) r.dits.push('un rang inconnu n\'est pas écarté');
+          if(avec('{abîmé', 0.9999) !== l[fin]) r.dits.push('une mémoire illisible empêche le tirage');
+        } finally { Math.random = hasard; if(avant === null) localStorage.removeItem(CLE); else localStorage.setItem(CLE, avant); }
+        return r;
+      });
+      verifier('l\'image de la connexion est tirée parmi les séries, une seule est téléchargée, et celle du portail est reprise (' + im.n + ' séries)',
+        im.n > 1 && im.dits.length === 0, im.n < 2 ? 'aucune série trouvée' : im.dits.join(' | '));
+    }
+
     /* ===== 1 bis. la porte du professeur ===== */
     /* Elle n'a plus de bouton : elle s'ouvre par « …#prof », mis en favori.
        Deux bords opposés, et corriger un seul ne corrige rien : l'élève ne doit
