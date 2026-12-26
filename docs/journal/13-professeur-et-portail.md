@@ -360,7 +360,7 @@ bien plus larges) ont été écartées : floues à l'affichage, et un visage cou
 format.
 
 **Puis le portail n'a plus fait que CHOISIR SA CLASSE, et « Cours en PDF » est
-venu sur l'accueil de l'élève (décembre 2026, v873, v578 et v738).** Turquet :
+venu sur l'accueil de l'élève (décembre 2026, v874, v579 et v740).** Turquet :
 « la page initiale permet de choisir uniquement son niveau puis d'accéder à la
 page avec les noms des élèves ». Sur le portail, la carte entière d'une classe
 est un lien vers sa page de connexion, dans le même onglet ; « Mes exercices »
