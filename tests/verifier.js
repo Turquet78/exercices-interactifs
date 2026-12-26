@@ -503,6 +503,14 @@ function structure(){
     else ignorer('chaque bibliothèque du CDN est chargée à une version exacte', 'cette page ne charge rien de cdn.jsdelivr.net ni d’esm.run');
   }
 
+  /* MathLive vient du SITE (décembre 2026) : le fichier importé existe dans le
+     dépôt, et l'adresse extérieure n'est plus qu'un secours. */
+  {
+    const loc = [...s.matchAll(/^import\b[^"\n]*"([^"]+)";/gm)].map(m => m[1]);
+    verifier('MathLive est importé du dépôt (bibliotheques/), et le fichier existe',
+      loc.length > 0 && loc.every(f => /^\.\/bibliotheques\//.test(f) && fs.existsSync(path.join(__dirname, '..', f))), loc.join(', '));
+  }
+
   /* Supabase renvoie ses erreurs sans lever d'exception : tout appel doit les
      examiner. Deux façons de passer à côté, et le banc ne voyait que la
      première — l'insertion de la note de fin de test échappait au compte. */

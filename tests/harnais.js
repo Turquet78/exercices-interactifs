@@ -76,7 +76,7 @@ function lire(fichier){
 
 /** Charge l'application dans un DOM simulé et rend la fenêtre au rappel. */
 function charger(fichier, rappel, attente = 1200){
-  const html = SUBSTITUT + lire(fichier).replace(/<script type="module">[\s\S]*?<\/script>/g, '');
+  const html = SUBSTITUT + lire(fichier).replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/g, '');
   const erreurs = [];
   const dom = new JSDOM(html, { runScripts:'dangerously', pretendToBeVisual:true,
     virtualConsole: new (require('jsdom').VirtualConsole)().on('jsdomError', e => erreurs.push(e.message)) });

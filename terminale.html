@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link rel="modulepreload" href="https://esm.run/mathlive@0.110.0">
+<link rel="modulepreload" href="./bibliotheques/mathlive-0.110.0.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3">
 <!-- La langue et l'encodage d'abord : <meta charset> doit tenir dans les 1 024
      premiers octets, sans quoi une page ouverte depuis le disque peut être mal
@@ -6530,7 +6530,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=732;
+const APP_VERSION=733;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -66162,9 +66162,44 @@ else { show('setup'); }
 </script>
 
 <!-- ===== Saisie mathématique MathLive (exercice 2.1) ===== -->
-<script type="module">
-import "https://esm.run/mathlive@0.110.0";
-import { MathfieldElement, convertLatexToMarkup } from "https://esm.run/mathlive@0.110.0";
+<script id="mathlive-secours">
+/* LES CASES MATHÉMATIQUES SE CHARGENT DEPUIS LE SITE, ET LEUR PANNE SE DIT
+   (décembre 2026 — iPad, 10.2 de la Terminale : « la case u = bloque » dans un
+   onglet de Safari, et marche par l'icône de l'écran d'accueil). MathLive
+   était le seul fichier demandé à esm.run : là où cette adresse est refusée
+   (bloqueur de contenu, filtre du réseau), chaque case se dessinait et
+   restait morte, sans un mot, alors que listes et connexion marchaient.
+   1. Le fichier est dans le dépôt (bibliotheques/), servi avec la page.
+   2. S'il ne vient pas, le même module est rejoué avec l'ancienne adresse.
+   3. Si rien ne vient, un bandeau le dit et propose de recharger.
+   Rien à déclarer. Banc navigateur : « 11 quinquatricies ». */
+(function(){
+  var ICI='./bibliotheques/mathlive-0.110.0.js', AILLEURS='https://esm.run/mathlive@0.110.0';
+  function pret(){ return !!(window.customElements && customElements.get('math-field')); }
+  function bandeau(){
+    if(pret() || document.getElementById('mlPanne')) return;
+    var d=document.createElement('div'); d.id='mlPanne'; d.setAttribute('role','alert');
+    d.innerHTML='<span>Les cases de calcul n’ont pas pu se charger : tu ne pourras pas y écrire.</span>'
+      +'<button type="button" onclick="location.reload()">Recharger la page</button>';
+    document.body.appendChild(d);
+    if(window.customElements) customElements.whenDefined('math-field').then(function(){ d.remove(); });
+  }
+  window.mathliveSecours=function(el){
+    if(pret()) return;
+    var s=document.createElement('script'); s.type='module';
+    s.textContent=el.textContent.split(ICI).join(AILLEURS);
+    s.onerror=bandeau;
+    document.body.appendChild(s);
+  };
+})();
+</script>
+<style>
+#mlPanne{position:fixed;left:12px;right:12px;top:12px;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;padding:12px 16px;border-radius:14px;background:#fff4d6;border:2px solid #d99a1c;color:#5a3d00;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#mlPanne button{font:inherit;color:#fff;background:#2B50C8;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+</style>
+<script type="module" onerror="mathliveSecours(this)">
+import "./bibliotheques/mathlive-0.110.0.js";
+import { MathfieldElement, convertLatexToMarkup } from "./bibliotheques/mathlive-0.110.0.js";
 
 try { MathfieldElement.decimalSeparator = ","; } catch(e) {}
 try { MathfieldElement.locale = "fr"; } catch(e) {}
