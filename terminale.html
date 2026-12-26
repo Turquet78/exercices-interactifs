@@ -69252,6 +69252,16 @@ function choisirReprise(mode){
   #themeChoices .choices,#sousThemeChoices .choices{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px}
   #themeChoices .choice,#sousThemeChoices .choice{padding:18px}
 }
+/* LES DESCRIPTIONS SUR DEUX LIGNES (Turquet, décembre 2026) : un « i »,
+   posé seulement sur la carte dont le texte est coupé, le montre entier. Le
+   téléphone, lui, n'en montre aucune : voir #telephone-css. */
+@media (min-width:481px){
+  :is(#scr-theme,#scr-soustheme) .choice:has(>.ex-info){position:relative}
+  :is(#scr-theme,#scr-soustheme) .choice:has(>.ex-info):not(.desc-ouverte)>.ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  :is(#scr-theme,#scr-soustheme) .choice.desc-coupee>.ex-info{display:grid;place-items:center;position:absolute;top:8px;right:8px;width:40px;height:40px}
+  .ex-info::before{content:"i";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font:700 .9rem/1 Georgia,serif}
+  .choice.desc-ouverte>.ex-info::before{background:var(--blue);color:#fff}
+}
 @media print{ #railThemes{display:none} }
 </style>
 <script id="themes-gauche">
@@ -69270,7 +69280,17 @@ function themesGauche(ecran){
       +(ouvert&&t.sous ? t.sous.map(function(s){ return ligne(t.num+'.'+s.num,s.nom,'openSousTheme('+t.num+','+s.num+')',s.num===currentSousNum,true); }).join('') : '');
   }).join('');
   if(rail.parentNode!==sec) sec.insertBefore(rail,sec.firstChild);
+  descriptionsCoupees();
 }
+/* le « i » ne se pose que là où il manque du texte ; relu quand la largeur change */
+function descriptionsCoupees(){
+  document.querySelectorAll('#scr-theme.on .choice,#scr-soustheme.on .choice').forEach(function(c){
+    var d=c.querySelector('.ds');
+    if(d && c.querySelector('.ex-info') && !c.classList.contains('desc-ouverte')) c.classList.toggle('desc-coupee', d.scrollHeight>d.clientHeight+2);
+  });
+}
+window.addEventListener('resize',descriptionsCoupees);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(descriptionsCoupees);
 </script>
 <style id="telephone-css">
 /* SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026) : les listes d'exercices

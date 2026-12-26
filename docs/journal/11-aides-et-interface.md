@@ -1928,3 +1928,8 @@ large, la liste des thèmes se tient à gauche (`#themes-gauche`, appelé par
 colonnes — la Seconde et la Première en avaient quatre à 1400 px, la Terminale
 deux. Plus étroit, rien ne change. « Exercices par thème » garde ses cartes :
 elles sont déjà cette liste.
+
+**Et les descriptions tiennent sur deux lignes.** Turquet (décembre 2026) : au-delà
+du téléphone, la description d'une carte d'exercice est coupée à deux lignes ; un
+« i » en haut à droite, posé seulement là où il manque du texte
+(`descriptionsCoupees()`), le montre entier sans ouvrir l'exercice.

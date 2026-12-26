@@ -18346,6 +18346,20 @@ if(require.main === module) (async () => {
       verifier('sur ordinateur, la liste des thèmes reste à gauche des exercices, posés sur trois colonnes',
         !!rail && rail.gauche && rail.themes === rail.attendus && rail.ici === 'openSousTheme(' + P.menu.theme + ',1)' && rail.colonnes === Math.min(3, rail.cartes),
         JSON.stringify(rail));
+      /* LES DESCRIPTIONS SUR DEUX LIGNES, et un « i » là où il manque du texte. */
+      const desc = await s.page.evaluate(() => {
+        const cs = [...document.querySelectorAll('.screen.on .choice')], d = c => c.querySelector('.ds');
+        const lignes = c => Math.round(d(c).clientHeight / parseFloat(getComputedStyle(d(c)).lineHeight));
+        const faux = cs.filter(c => lignes(c) > 2 || (d(c).scrollHeight > d(c).clientHeight + 2) !== (c.querySelector('.ex-info').offsetWidth > 0)).length;
+        const c = cs.find(x => x.classList.contains('desc-coupee'));
+        if(!c) return { faux, coupees: 0 };
+        c.querySelector('.ex-info').click();
+        const ouverte = lignes(c) > 2 && d(c).scrollHeight <= d(c).clientHeight + 2, ecran = document.querySelector('.screen.on').id;
+        c.querySelector('.ex-info').click();
+        return { faux, coupees: cs.filter(x => x.classList.contains('desc-coupee')).length, ouverte, refermee: lignes(c) <= 2, ecran };
+      });
+      verifier('une description tient sur deux lignes, et son « i » montre le texte entier sans ouvrir l\'exercice',
+        desc.faux === 0 && desc.coupees > 0 && desc.ouverte && desc.refermee && desc.ecran === 'scr-soustheme', JSON.stringify(desc));
       const autre = P.menu.theme === 1 ? 2 : 1;
       if(rail) await s.page.click('#railThemes [onclick="openTheme(' + autre + ')"]');
       await s.page.waitForTimeout(300);
