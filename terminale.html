@@ -1695,7 +1695,7 @@
   .pra-mot{fill:#6E6E6E;font:600 17px Nunito,system-ui,sans-serif}
   /* 12.1 DÉNOMBREMENT — FACTORIELLE (kind 'dfa') : la fiche 3 ; un quotient par question, ses facteurs en colonnes */
   .dfa-qt{font-size:1.35rem;font-weight:800;line-height:1.45;margin:10px 0 8px}
-  .dfa-ti{background:#eaf1ff;border-radius:10px;padding:8px 14px;margin:0 0 12px;line-height:1.7}
+  .dfa-calc{margin:0 0 10px}
   .dfa-wrap{overflow-x:auto;padding:6px 2px 12px}
   .dfa-l{display:inline-grid;grid-template-columns:repeat(5,auto);align-items:center;justify-items:start;column-gap:.4em;row-gap:18px;font-size:1.5rem;white-space:nowrap}
   .dfa-fr{display:inline-grid;grid-template-rows:1fr auto 1fr;line-height:1.3}
@@ -6659,7 +6659,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=741;
+const APP_VERSION=742;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -34792,6 +34792,7 @@ const RAP_PRA=`<b>Primitives : faire apparaître la formule</b><br>
 const RAP_DFA=`<b>Dénombrement : factorielle n!</b><br>
 • <b>Définition</b> : <i>n</i>! (« factorielle <i>n</i> ») est le produit de tous les entiers de 1 à <i>n</i>. Par exemple 4! = 1 × 2 × 3 × 4 = 24. C’est le nombre de façons de ranger <i>n</i> objets (une pioche sans remise, jusqu’au dernier).<br>
 • <b>À la calculatrice (TI)</b> : taper le nombre, puis la touche math, choisir la colonne PRB (ou PROB), puis la ligne 4 : !<br>
+• <b>À la calculatrice (NumWorks)</b> : taper le nombre, puis la touche boîte à outils, choisir Probabilités, puis Dénombrement, puis n!<br>
 • <b>Simplifier un quotient</b> : les facteurs du bas se retrouvent tous en haut, ils se simplifient. Par exemple \\(\\frac{10!}{8!}\\) = 9 × 10 : il reste les facteurs après 8.<br>
 • <b>Transformer un produit d’entiers qui se suivent</b> : on complète en haut à partir de 1, et on divise par ce qu’on a ajouté. Par exemple 7 × 8 × 9 = \\(\\frac{9!}{6!}\\) : le produit du bas s’arrête juste avant 7.`;
 const RAP_PRG=`<b>Primitives : les courbes de f et de F</b><br>
@@ -52833,13 +52834,27 @@ function praConseilCtx(){
                 'imp', 'pts', puis 'cases' (la fin des deux produits en case).
    Les cases sont rangées en GROUPES : les facteurs d'un même produit s'écrivent
    dans l'ordre qu'on veut, chacun compte une fois. */
+/* Questions 3 et 4 présentées comme la 5, « 1 × 2 × … × 15 × 16 » imprimé (demande de
+   Turquet, décembre 2026 : ne pas faire écrire tous les nombres de 1 à n). n − j ⩾ 6, pour que
+   les points cachent quelque chose. La forme « cases » d'un quotient ne se tire plus : elle
+   reste lue pour les séances mises en pause avant ce changement. */
 const DFA_NB=11;
+/* la factorielle à la calculatrice : un bouton par modèle, l'aide s'ouvre dessous */
+const DFA_CALC={
+  ti:['TI-83','<div class="lbi-ti-titre">Avec une TI-83</div>Par exemple, pour 4! :<br>1. taper <kbd>4</kbd> ;<br>2. appuyer sur la touche <kbd>math</kbd> ;<br>3. avec les flèches, aller dans la colonne <b>PROB</b> (ou <b>PRB</b>) ;<br>4. choisir la ligne <b>4 : !</b> ;<br>5. appuyer sur <kbd>entrer</kbd>.<br><span class="lbi-ti-ecran">4! = 24</span>'],
+  nw:['NumWorks','<div class="lbi-ti-titre">Avec une NumWorks</div>Par exemple, pour 4!, dans l’application <b>Calculs</b> :<br>1. taper <kbd>4</kbd> ;<br>2. appuyer sur la touche <b>boîte à outils</b> 🧰 ;<br>3. choisir <b>Probabilités</b>, puis <b>Dénombrement</b> ;<br>4. choisir <b>n!</b> (factorielle), le 4 doit être devant le « ! » ;<br>5. appuyer sur <kbd>EXE</kbd>.<br><span class="lbi-ti-ecran">4! = 24</span>']
+};
+function dfaCalcHTML(){
+  const c=Object.keys(DFA_CALC);
+  return '<p class="dfa-calc">'+c.map(function(k){ return '<button type="button" class="lbi-btn" aria-expanded="false" aria-controls="dfa-calc-'+k+'" onclick="lbiBascule(this)">🧮 '+DFA_CALC[k][0]+'</button>'; }).join(' ')+'</p>'
+    +c.map(function(k){ return '<div class="lbi-aide lbi-aide-ti" id="dfa-calc-'+k+'" hidden>'+DFA_CALC[k][1]+'</div>'; }).join('');
+}
 function dfaGen(){
   const T=function(e,a0,a1,l0,l1){ const a=rand(a0,a1); return {k:'t',e:e,a:a,b:a+rand(l0,l1)-1}; };
   const F=[ function(){ return {k:'p',a:rand(4,6),b:rand(7,9)}; },
             function(){ return {k:'r',e:'imp',n:rand(6,9),j:1}; },
-            function(){ return {k:'r',e:'cases',n:rand(6,8),j:2}; },
-            function(){ return {k:'r',e:'cases',n:rand(5,7),j:3}; },
+            function(){ return {k:'r',e:'pts',n:rand(8,11),j:2}; },
+            function(){ return {k:'r',e:'pts',n:rand(9,12),j:3}; },
             function(){ return {k:'r',e:'pts',n:rand(12,40),j:2}; },
             function(){ return {k:'r',e:'pts',n:rand(110,400),j:3}; },
             function(){ return T('imp',3,6,3,3); },
@@ -52940,7 +52955,7 @@ function renderDFA(){
   $('dfaPrompt').innerHTML=q.k==='t'?'<b>Transformer en factorielle.</b> Un produit d’entiers qui se suivent s’écrit avec deux factorielles.'
     :'<b>Factorielle <i>n</i>!</b> — <i>n</i>! est le produit de tous les entiers de 1 à <i>n</i>.';
   $('dfaForm').innerHTML='<p class="dfa-qt">'+dfaConsigne(q)+'</p>'
-    +(q.k==='p'?'<p class="dfa-ti"><b>Avec la calculatrice :</b> taper le nombre, puis la touche <kbd>math</kbd>, choisir la colonne <b>PRB</b> ou <b>PROB</b>, puis la ligne <b>4 : !</b></p>':'')
+    +(q.k==='p'?dfaCalcHTML():'')
     +'<div class="dfa-wrap">'+dfaLigneHTML(q)+'</div>';
   dfaAjusterTout();
   if(isSoutien()) $('dfaForm').querySelectorAll('input').forEach(function(el){ el.addEventListener('input',function(){ checkDFA(true); }); });
@@ -52950,7 +52965,7 @@ function dfaMessages(q, r){
   const m=[], faux=function(re){ return Object.keys(r).some(function(id){ return re.test(id) && !r[id].ok && !r[id].vide; }); };
   if(q.k==='p'){
     if(faux(/^dfa-[ab]$/)) m.push('Le produit de tous les entiers de 1 à <i>n</i> s’écrit <i>n</i>! : regarde le dernier facteur.');
-    if(faux(/^dfa-v/)) m.push('La valeur : tape le nombre, puis <b>math</b>, colonne <b>PRB</b> ou <b>PROB</b>, ligne <b>4 : !</b>');
+    if(faux(/^dfa-v/)) m.push('La valeur se lit à la calculatrice : les boutons <b>TI-83</b> et <b>NumWorks</b> montrent les touches.');
   } else if(q.k==='r'){
     if(faux(/^dfa-[hd]/)) m.push('<i>n</i>! est le produit de tous les entiers de 1 à <i>n</i> : chaque facteur s’écrit une seule fois.');
     if(faux(/^dfa-r/)) m.push('Les facteurs du bas se retrouvent en haut : barre-les, il reste les facteurs du haut qui ne sont pas en bas.');
@@ -52996,7 +53011,7 @@ function dfaReponse(q){
 function dfaConseilCtx(){
   const q=test.questions[test.idx];
   return 'Exercice « Dénombrement — factorielle n! » (pioche sans remise) : '+dfaPlain(q)+'. '
-   +(q.k==='p'?'L’élève écrit le nombre devant « ! », puis la valeur lue à la calculatrice (nombre, touche math, colonne PRB ou PROB, ligne 4 : !). '
+   +(q.k==='p'?'L’élève écrit le nombre devant « ! », puis la valeur lue à la calculatrice (TI-83 : nombre, touche math, colonne PROB, ligne 4 : ! ; NumWorks : nombre, boîte à outils, Probabilités, Dénombrement, n!). '
      :q.k==='r'?(q.e==='cases'?'L’élève écrit tous les facteurs du numérateur et du dénominateur, puis ':'Les deux produits sont écrits, l’élève écrit ')+'les facteurs qui restent après simplification, sans calculer le produit. '
      :(q.e==='cases'?'L’élève complète « 1 × 2 × … × □ » en haut et en bas, puis ':'Les deux produits sont écrits, l’élève complète ')+'le quotient □!/□!. ')
    +'Saisies : '+dfaGroupes(q).map(function(g){ return g.nom+' « '+g.ids.map(function(id){ return dfaLu(id)||'vide'; }).join(' ; ')+' »'; }).join(' ; ')+'. '
