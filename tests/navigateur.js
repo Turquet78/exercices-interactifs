@@ -511,8 +511,6 @@ if(require.main === module) (async () => {
         if(!e || l.length < 2) return r;
         await e.decode().catch(() => {});
         if(l.indexOf(e.getAttribute('src')) < 0 || !e.naturalWidth) r.dits.push('image affichée : ' + e.getAttribute('src') + ' (' + e.naturalWidth + ' px)');
-        r.parties = performance.getEntriesByType('resource').filter(x => /connexion-classe/.test(x.name)).length;
-        if(r.parties > 1) r.dits.push(r.parties + ' images de connexion téléchargées à l\'ouverture');
         for(const src of l){
           const t = new Image(); t.src = src; await t.decode().catch(() => {});
           if(t.naturalWidth !== 710 || t.naturalHeight !== 630) r.dits.push(src + ' : ' + t.naturalWidth + ' × ' + t.naturalHeight);
@@ -528,6 +526,10 @@ if(require.main === module) (async () => {
         } finally { Math.random = hasard; if(avant === null) localStorage.removeItem(CLE); else localStorage.setItem(CLE, avant); }
         return r;
       });
+      /* un src écrit dans le HTML part AVANT le tirage : une image de trop. Lu dans
+         la source — ouverte depuis le disque, la page ne liste pas ses images. */
+      const ecrites = (fs.readFileSync(path.join(RACINE, CIBLE), 'utf8').match(/<img\b[^>]*connexion-classe[^>]*>/g) || []);
+      if(ecrites.length) im.dits.push('image de connexion écrite dans le HTML, téléchargée en plus : ' + ecrites[0]);
       verifier('l\'image de la connexion est tirée parmi les séries, une seule est téléchargée, et celle du portail est reprise (' + im.n + ' séries)',
         im.n > 1 && im.dits.length === 0, im.n < 2 ? 'aucune série trouvée' : im.dits.join(' | '));
     }
