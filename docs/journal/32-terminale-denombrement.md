@@ -68,7 +68,7 @@ demandent un résultat, et le message le dit.
 **Une coquille de la fiche, corrigée** : « l'élèvement » est devenu « leur
 ensemble est représenté par □ », et « une des deux langues », « au moins une ».
 
-## {combinaison-arrangement} (12.3, kind `dca`, v742) : combinaison ou arrangement ?
+## {combinaison-arrangement} (12.3, kind `dca`, v743) : combinaison ou arrangement ?
 
 Demande de Turquet (décembre 2026), avec la fiche « Combinaisons ou
 arrangement ? » : suivre les consignes écrites sur la fiche, un bouton TI comme
