@@ -32328,6 +32328,16 @@ function pasAPas(w, apres){
       /* une fraction mise à plat pour le modèle garde ses parenthèses (Terminale) */
       bilan.frac=typeof dvcTxt==='function' ? [dvcTxt(dvcFr('6e<sup>x</sup>','e<sup>x</sup> + 1')), dvcTxt(dvcFr('<i>x</i> + 1','2')), dvcTxt(dvcFr('3','4')), dvcTxt(dvcFr(dvcFr('1','2'),'2<i>x</i>')), dvcTxt('A &lt; B<svg><text>9</text></svg>')].join(' | ') : null;
       bexpMasquer();
+      /* l'écriture mathématique du plan : fractions empilées, exposants, indices ; ce
+         qui n'est pas un calcul reste du texte */
+      const des=function(t){ const z=document.createElement('div'); papTexte(z, t, function(id){ const e=document.createElement('u'); e.textContent=id; return e; });
+        return z.innerHTML.replace(/<span class="pap-frb"><\\/span>/g,'|').replace(/<span class="pap-fr">(.*?)<\\/span><\\/span>/g,'{$1}').replace(/<span class="pap-fr[nd]">|<\\/?i>|<\\/span>/g,'').replace(/<svg.*?<\\/svg>/g,''); };
+      bilan.ecrit=['x^2/16 = 1','(x+1)/(2x)','e^(2x)*3','e^-x²','u_(n+1)','[[a]]/[[b]]','et/ou 12 km/h le 12/05/2024','\\\\frac{x^{2}}{16}','x<b>1</b>','f\\'(x) = l\\'image'].map(des);
+      bilan.option=papOption('e^(2x) + x^2/16');
+      /* où est la case : ce que l'écran écrit juste avant, fraction et exposant compris, sans la correction */
+      const av=document.createElement('div');
+      av.innerHTML='<p>Résous <span class="f-frac"><span>x<sup>2</sup></span><span>16</span></span> = 1 <b class="sol">CORRIGE-SECRET</b></p><p>x = <input type="text" value="VOISINE"> puis <input type="text" id="pap-ici"></p>';
+      hote.appendChild(av); bilan.avant=bexpRepere(document.getElementById('pap-ici')); av.remove();
 
       /* le moteur de la réduction, sur des termes posés à la main */
       const jouer=function(termes, pas){
@@ -32402,6 +32412,15 @@ function pasAPas(w, apres){
             if(d.juge('7919')) pb.push(k+' '+c.id+' accepte 7919');
           });
         });
+        /* « Comprendre mon erreur » : l'indice de la page, sans l'IA ; « x² = 3 » du 10.3 ne parle pas de dérivée,
+           et le pas à pas garde sa fraction empilée et son exposant */
+        poser('dv3'); currentMode='soutien';
+        const cx=dvcA('dv3').cases.find(function(c){ const h=dvciPar(dvcA('dv3'), dvcParams('dv3'))[c.id]; return h && /^Passe/.test(h[0]); }), ex=document.getElementById(cx.id);
+        ex.value='3'; ex.classList.add('bad'); bexpMontrer(ex); bexpExpliquer();
+        const dit=document.querySelector('#bexpBulle [data-bexp-r]'); papOuvrir(); await attendre();
+        const pp=document.querySelector('#papFen [data-pap-corps]');
+        bilan.t10bulle=[/Passe/.test(dit.textContent), !/dérivée/.test(dit.textContent), !!dit.querySelector('sup'), ia, !!pp.querySelector('.dvc-fr sup'), pp.textContent.indexOf('^')<0].join(',');
+        bexpMasquer(); papFermer();
         poser('dv2'); currentMode='soutien';
         const c3=dvcA(test.kind).cases.find(function(c){ return c.role==='s3'; });
         bexpCase=document.getElementById(c3.id); bexpVal='2'; papOuvrir(); await attendre();
@@ -32430,6 +32449,13 @@ function pasAPas(w, apres){
       r.ok && b.cases === true && b.debut === 1 && b.traces === 'a=13:bad:1 | a=12:ok:2 | s=1:bad:2 | s=0:ok:2 | b=\\frac{24}{2}:ok:3'
         && b.indice === 'Multiplie 3 par 4.' && b.fin === true,
       souci || 'cases : ' + b.cases + ', au départ : ' + b.debut + ' étape(s), parcours : ' + b.traces + ', indice : « ' + b.indice + ' », fin : ' + b.fin);
+    const ecritAttendu = ['{x<sup>2</sup>|16} = 1', '{x+1|2x}', 'e<sup>2x</sup> × 3', 'e<sup>−x<sup>2</sup></sup>', 'u<sub>n+1</sub>', '{<u>a</u>|<u>b</u>}', 'et/ou 12 km/h le 12/05/2024', '{x<sup>2</sup>|16}', 'x&lt;b&gt;1&lt;/b&gt;', 'f′(x) = l\'image'];
+    verifier('le pas à pas dessine ses calculs : fraction empilée, exposant, indice, × — et laisse « et/ou », « km/h » et une date en texte',
+      r.ok && JSON.stringify(b.ecrit) === JSON.stringify(ecritAttendu) && b.option === 'e²ˣ + 𝑥²/16', souci || JSON.stringify(b.ecrit) + ' ; liste : ' + b.option);
+    verifier('la demande au modèle dit ce que l’écran écrit juste avant la case, fraction et exposant compris, sans la correction',
+      r.ok && /Résous \(?x\^2\)?\/16 = 1 x = \[case\] puis \[CETTE CASE\]/.test(b.avant || '') && !/SECRET|VOISINE/.test(b.avant), souci || '« ' + b.avant + ' »');
+    if(b.t10bulle !== undefined) verifier('au thème 10, « Comprendre mon erreur » dit l’indice de la page, sans l’IA, et le pas à pas garde ses fractions et ses exposants',
+      b.t10bulle === 'true,true,true,0,true,true', b.t10bulle);
     verifier('aucune réponse attendue n’est écrite dans la fenêtre (le calcul reste dans la page)',
       r.ok && b.texte.indexOf('3*4') < 0 && b.texte.indexOf('24/2') < 0, souci || 'texte de la fenêtre : « ' + b.texte + ' »');
     const il = b.illisible || {};
