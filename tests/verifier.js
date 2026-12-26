@@ -68,7 +68,59 @@ function ignorer(intitule, raison){
 function titre(t){ console.log('\n' + t); }
 
 /* Un contrôle ne doit jamais tuer le banc : toute exception devient un échec. */
+/* LES REJEUX (décembre 2026) : `REJEUX=60 node tests/verifier.js terminale.html`
+   rejoue chaque contrôle avec d'autres tirages et signale, avec sa ligne, celui
+   dont le verdict CHANGE. Une valeur « fausse » écrite en dur (77, au 10.5) était
+   la bonne réponse d'un tirage sur soixante : le banc rougissait au hasard, sur
+   une pull request qui n'y touchait pas. Éteint d'office : c'est un outil de
+   recherche, long, à lancer à la main quand un contrôle rougit sans raison. */
+const REJEUX = Math.max(0, parseInt(process.env.REJEUX || '0', 10) || 0), REJEUX_MS = parseInt(process.env.REJEUX_MS || '4000', 10);
+/* le temps se compte par LIGNE du banc : un contrôle bouclé sur 90 exercices n'a qu'un budget */
+const instables = new Map(), depense = new Map();
+/* dit AUSSITÔT : un banc coupé avant la fin (la Seconde dure plus d'une heure) ne perd pas ce qu'il a trouvé */
+/* REJEUX_LIGNE=32390 : un seul contrôle rejoué, avec tout le temps voulu ;
+   REJEUX_DEPUIS=1200 : reprendre un banc coupé après ses 1200 premiers contrôles */
+const REJEUX_LIGNE = process.env.REJEUX_LIGNE || '', REJEUX_DEPUIS = parseInt(process.env.REJEUX_DEPUIS || '0', 10);
+const REJEUX_PROMESSES = process.env.REJEUX_PROMESSES === '1';   /* les seuls contrôles à promesse */
+let nbRejeux = 0;
+function aRejouer(l){ return (!REJEUX_LIGNE || REJEUX_LIGNE === l) && controles + ignores >= REJEUX_DEPUIS; }
+function noterInstable(l, d){ instables.set(l, d); console.log('   ⚄ tests/verifier.js:' + l + '  ' + d); }
+/* où en est une valeur rendue, sans son détail : une chaîne vide est un succès */
+function formeDe(r){
+  if(!r.ok) return 'erreur : ' + r.erreur;
+  const v = r.valeur;
+  if(typeof v === 'string') return v === '' ? 'vide' : 'texte';
+  if(v && typeof v.length === 'number') return v.length ? 'liste' : 'liste vide';
+  return typeof v === 'boolean' ? String(v) : typeof v;
+}
+function ligneAppelante(){
+  const t = (new Error().stack || '').split('\n').filter(l => l.indexOf(__filename) >= 0 && !/ (rejouer|rejouerPromis|ligneAppelante|evaluer|verifierEval|evalPromis) /.test(l))[0] || '';
+  return (t.match(/verifier\.js:(\d+)/) || [])[1] || '?';
+}
+function rejouer(w, code, premier, verdict, nom){
+  if(!REJEUX || REJEUX_PROMESSES || !/^\s*\((async )?(function|\()/.test(code)) return;
+  const ref = verdict(premier), l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now();
+  if(!aRejouer(l) || avant >= REJEUX_MS || instables.has(l)) return;
+  const fini = () => depense.set(l, avant + Date.now() - debut);
+  for(let i = 0; i < REJEUX && avant + Date.now() - debut < REJEUX_MS; i++){
+    const r = evaluerUneFois(w, code), v = verdict(r); nbRejeux++;
+    if(v !== ref){
+      /* faux dès le premier rejeu et toujours ensuite : ce n'est pas le tirage,
+         c'est l'état que le contrôle laisse derrière lui (une fenêtre déjà détachée) */
+      if(i === 0 && [1,2,3,4].every(() => verdict(evaluerUneFois(w, code)) !== ref)) break;
+      const d = x => x.ok ? JSON.stringify(x.valeur) : 'erreur : ' + x.erreur;
+      noterInstable(l, (nom || code.slice(0, 90).replace(/\s+/g, ' ')) + '  → ' + String(d(ref === true || ref === 'vide' ? r : premier)).slice(0, 400));
+      break;
+    }
+  }
+  fini();
+}
 function evaluer(w, code){
+  const r = evaluerUneFois(w, code);
+  rejouer(w, code, r, formeDe);
+  return r;
+}
+function evaluerUneFois(w, code){
   try { return { ok:true, valeur: w.eval(code) }; }
   catch(e){ return { ok:false, erreur: e.message }; }
   /* les relevés en attente se délivrent : sans quoi chaque nœud retiré reste
@@ -76,7 +128,8 @@ function evaluer(w, code){
   finally { try{ if(w.__viderObservateurs) w.__viderObservateurs(); }catch(e){} }
 }
 function verifierEval(w, intitule, code, juge, detail){
-  const r = evaluer(w, code);
+  const r = evaluerUneFois(w, code);
+  rejouer(w, code, r, x => x.ok && !!(juge ? juge(x.valeur) : x.valeur === true), intitule);
   if(!r.ok){ verifier(intitule, false, 'erreur JavaScript : ' + r.erreur); return undefined; }
   /* Beaucoup de ces contrôles rendent une CHAÎNE qui décrit ce qui cloche, et
      rendent '' quand tout va bien. Sans cette ligne, leur échec s'affichait
@@ -89,10 +142,32 @@ function verifierEval(w, intitule, code, juge, detail){
 /* Même chose pour un code qui rend une promesse — la pause et la fin de test en
    sont, et il faut les attendre pour savoir ce qu'elles ont vraiment fait. */
 function evalPromis(w, code, suite){
-  const r = evaluer(w, code);
+  if(REJEUX && !suite.rejoue && aRejouer(ligneAppelante())) return rejouerPromis(w, code, suite);
+  const r = evaluerUneFois(w, code);
   if(!r.ok) return suite({ ok:false, erreur: r.erreur });
   Promise.resolve(r.valeur).then(v => suite({ ok:true, valeur:v }),
                                  e => suite({ ok:false, erreur: e && e.message ? e.message : String(e) }));
+}
+
+/* Le verdict d'un contrôle à promesse vit dans sa suite, qui enchaîne sur le
+   contrôle d'après : on ne la rejoue pas, on compare les valeurs rendues. */
+function rejouerPromis(w, code, suite){
+  const l = ligneAppelante(), avant = depense.get(l) || 0, debut = Date.now(), formes = new Map(); let i = 0;
+  const texte = r => { try { return r.ok ? JSON.stringify(r.valeur) : 'erreur : ' + r.erreur; } catch(e){ return formeDe(r); } };
+  const encore = function(r){
+    formes.set(texte(r), (formes.get(texte(r)) || 0) + 1); nbRejeux++;
+    if(++i <= REJEUX && avant + Date.now() - debut < REJEUX_MS) return evalPromis(w, code, pas);
+    depense.set(l, avant + Date.now() - debut);
+    if(formes.size > 1){
+      /* les deux valeurs les plus rares, à partir de leur première différence */
+      const v = [...formes].sort((x, y) => x[1] - y[1]).slice(0, 2).map(f => [String(f[0]), f[1]]);
+      let d = 0; while(d < v[0][0].length && v[0][0][d] === v[1][0][d]) d++;
+      noterInstable(l, 'promesse, ' + formes.size + ' valeurs : ' + v.map(x => x[1] + '× …' + x[0].slice(Math.max(0, d - 60), d + 160)).join('  ||  '));
+    }
+    suite(r);
+  };
+  const pas = r => encore(r); pas.rejoue = true;
+  return evalPromis(w, code, pas);
 }
 
 /* 9.2.1 de la Terminale (novembre 2026) : « ^ » tapé deux fois écrit
@@ -346,10 +421,17 @@ function factorielle(w){
         delete x[k]; r=juge(q,x); if(faux(r)!==k || !r[k].vide || r[k].att!==bon[k]) vus.push(nom+' : '+k+' vide → '+faux(r)); });
       /* la réponse elle-même est exacte : le quotient des factorielles vaut le produit écrit */
       const ln=function(a,b){ let t=0; for(let i=a;i<=b;i++) t+=Math.log(i); return t; };
+      if(q.k==='r' && q.e==='cases') vus.push(nom+' : tous les facteurs de 1 à n demandés');
+      if(q.k==='r' && q.e==='pts' && q.n-q.j<6) vus.push(nom+' : les points ne cachent rien');
       if(q.k==='r'){ let t=0; dfaGroupes(q).slice(-1)[0].vals.forEach(function(v){ t+=Math.log(v); }); if(Math.abs(t-(ln(1,q.n)-ln(1,q.n-q.j)))>1e-7) vus.push(nom+' : résultat faux'); }
       if(q.k==='t' && Math.abs(ln(q.a,q.b)-(ln(1,bon['dfa-fh'])-ln(1,bon['dfa-fd'])))>1e-7) vus.push(nom+' : quotient faux');
     });
-    if(Object.keys(noms).sort().join()!=='p,rcases,rimp,rpts,tcases,timp,tpts') vus.push('formes tirées : '+Object.keys(noms));
+    if(Object.keys(noms).sort().join()!=='p,rimp,rpts,tcases,timp,tpts') vus.push('formes tirées : '+Object.keys(noms));
+    const boite=document.createElement('div'); boite.innerHTML=dfaCalcHTML(); document.body.appendChild(boite);
+    ['TI-83','NumWorks'].forEach(function(n){ const b=[].find.call(boite.querySelectorAll('button'),function(x){ return x.textContent.indexOf(n)>=0; });
+      const f=b && document.getElementById(b.getAttribute('aria-controls')); if(!f || !f.hidden){ vus.push('bouton '+n+' absent, ou aide déjà ouverte'); return; }
+      b.click(); if(f.hidden) vus.push('le bouton '+n+' n’ouvre pas son aide'); });
+    boite.remove();
     const P={k:'p',a:6,b:8}, B={'dfa-a':'6!','dfa-va':'720','dfa-b':'8','dfa-vb':'40 320'};
     if(faux(juge(P,B))) vus.push('« 6! » ou « 40 320 » refusé');
     if(faux(juge({k:'r',e:'pts',n:16,j:2},{'dfa-r1':16,'dfa-r2':16}))!=='dfa-r2') vus.push('16 × 16 accepté');
@@ -65057,6 +65139,10 @@ demarrage(() => aide(() => exercices(() => {
   console.log(echecs === 0
     ? '✓ ' + controles + ' contrôles passés' + suffixe + '. Le fichier peut être mis en ligne.'
     : '✗ ' + echecs + ' échec(s) sur ' + controles + ' contrôles' + suffixe + '. NE PAS mettre en ligne.');
+  if(REJEUX){
+    console.log('\n' + instables.size + ' contrôle(s) dont la réponse change d\'un tirage à l\'autre (' + nbRejeux + ' rejeux, au plus ' + REJEUX + ' par contrôle) :');
+    instables.forEach((d, l) => console.log('   ⚄ tests/verifier.js:' + l + '  ' + d));
+  }
   verdictRendu = true;
   process.exit(echecs ? 1 : 0);
 })));

@@ -1958,6 +1958,8 @@ S’entraîner sur le site : 11.1.6 « Primitives : faire apparaître la formule
 
 • À la calculatrice (TI) : taper le nombre, puis la touche math, choisir la colonne PRB (ou PROB), puis la ligne 4 : !
 
+• À la calculatrice (NumWorks) : taper le nombre, puis la touche boîte à outils, choisir Probabilités, puis Dénombrement, puis n!
+
 • Simplifier un quotient : les facteurs du bas se retrouvent tous en haut, ils se simplifient. Par exemple 10!/8! = 9 × 10 : il reste les facteurs après 8.
 
 • Transformer un produit d’entiers qui se suivent : on complète en haut à partir de 1, et on divise par ce qu’on a ajouté. Par exemple 7 × 8 × 9 = 9!/6! : le produit du bas s’arrête juste avant 7.
