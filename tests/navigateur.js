@@ -18474,6 +18474,7 @@ if(require.main === module) (async () => {
       const parsParId = {};
       const parsFracParId = {};
       const racParId = {};
+      let nReperes = 0, nFracPlat = 0; const sansRepere = new Set(), fracCollees = new Set();   /* la bulle sait où est la case */
       const presParId = {};   /* « = » alignés, exposant d'une parenthèse, récurrence en grille */
       /* les flèches tracées sur un écran (voir « aucune flèche ne passe sur une écriture ») */
       const flechesSurEcriture = []; let nFlechesTracees = 0;
@@ -19112,6 +19113,44 @@ if(require.main === module) (async () => {
             if(parsFrac && parsFrac.n){
               const e = parsFracParId[id] || (parsFracParId[id] = { n: 0, basses: [] });
               e.n += parsFrac.n; e.basses.push(...parsFrac.basses);
+            }
+            /* LA BULLE SAIT OÙ EST LA CASE, ET LIT LES FRACTIONS (Turquet, décembre
+               2026, 10.5 de la Terminale : devant « 1 − x²/16 = 0 ⟺ x² = 3 »,
+               l'explication parlait de la dérivée de x² ; « corrige dans tout le
+               site »). Pour la première case, celle du milieu et la dernière, la
+               page doit savoir dire ce que l'écran écrit juste avant (bexpAvant) ;
+               et toute fraction dessinée — deux étages et un trait, quelle que
+               soit sa classe — part au modèle comme a/b (bexpPlat), jamais collée
+               (« x216 »). Rien à déclarer. */
+            const repere = await s.page.evaluate(() => {
+              const on = document.querySelector('section.screen.on'); if(!on || typeof bexpAvant !== 'function' || typeof bexpPlat !== 'function') return null;
+              const vis = e => !!(e && e.isConnected && e.getClientRects().length) && getComputedStyle(e).visibility !== 'hidden';
+              const cases = [...on.querySelectorAll('input[type="text"],input:not([type]),input[type="number"],math-field,select')]
+                .filter(e => vis(e) && !e.disabled && !e.matches('.trd-regle,[id="trd-regle"]') && !e.closest('#paveNum,.pave'));
+              const trois = [...new Set([cases[0], cases[cases.length >> 1], cases[cases.length - 1]])].filter(Boolean);
+              const muettes = trois.filter(c => !/[A-Za-zÀ-ÿ0-9]/.test(bexpAvant(c))).map(c => c.id || c.className || c.tagName);
+              let n = 0; const plates = [];
+              on.querySelectorAll('span,div').forEach(f => {
+                if(!vis(f) || f.closest('math-field,svg,.katex,script,style,select,button,.sol,.mf-cor,[aria-hidden="true"],[hidden],.mp-feedback,[data-bulle-aide]')) return;
+                if(f.closest('.ML__latex')){ if(!f.classList.contains('ML__mfrac')) return; }
+                else {
+                  if(/[=⟺→]|[a-zà-ÿ]{5,}/.test(f.textContent)) return;
+                  const E = [...f.children]; if(E.length < 2 || E.length > 3 || [...f.childNodes].some(x => x.nodeType === 3 && x.textContent.trim())) return;
+                  const T = E.filter(c => vis(c) && (c.textContent.trim() || c.matches('input,math-field') || c.querySelector('input,math-field'))); if(T.length !== 2) return;
+                  const a = T[0].getBoundingClientRect(), b = T[1].getBoundingClientRect(), ca = getComputedStyle(T[0]), cb = getComputedStyle(T[1]);
+                  if(a.height < 4 || b.height < 4 || b.top < a.bottom - 3 || Math.min(a.right, b.right) - Math.max(a.left, b.left) < 0.5 * Math.min(a.width, b.width)) return;
+                  if(!(E.some(c => T.indexOf(c) < 0 && vis(c) && c.getBoundingClientRect().height <= 5)
+                    || (!parseFloat(ca.borderTopWidth) && parseFloat(ca.borderBottomWidth) > 0) || (!parseFloat(cb.borderBottomWidth) && parseFloat(cb.borderTopWidth) > 0))) return;
+                }
+                n++; const t = bexpPlat(f, { cases: true });
+                if(t.indexOf('/') < 0) plates.push('« ' + f.textContent.replace(/\s+/g, ' ').trim().slice(0, 24) + ' » → « ' + t.replace(/\s+/g, ' ').trim().slice(0, 30) + ' »');
+              });
+              return { cases: trois.length, muettes, n, plates: [...new Set(plates)].slice(0, 2) };
+            });
+            if(repere){
+              nReperes += repere.cases; nFracPlat += repere.n;
+              if(repere.muettes.length) sansRepere.add(id + ' — ' + repere.muettes.join(', '));
+              if(repere.plates.length) fracCollees.add(id + ' — ' + repere.plates.join(' ; '));
             }
             /* LES « = » D'UNE ÉGALITÉ QUI SE POURSUIT SONT ALIGNÉS, L'EXPOSANT
                D'UNE PARENTHÈSE HAUTE EST COLLÉ EN HAUT DE CELLE-CI, ET UNE
@@ -20131,6 +20170,10 @@ if(require.main === module) (async () => {
             fautifsF.length === 0, fautifsF.length + ' exercice(s) — ' + fautifsF.slice(0, 3).join(' | '));
         }
       }
+      verifier('la bulle d\'une case fausse sait ce que l\'écran écrit juste avant la case, sur chaque exercice',
+        nReperes > 0 && sansRepere.size === 0, nReperes === 0 ? 'aucune case mesurée' : sansRepere.size + ' exercice(s) — ' + [...sansRepere].slice(0, 4).join(' | '));
+      verifier('une fraction dessinée part au modèle comme a/b, jamais collée (« x216 »), sur chaque exercice',
+        nFracPlat > 0 && fracCollees.size === 0, nFracPlat === 0 ? 'aucune fraction mesurée' : fracCollees.size + ' exercice(s) — ' + [...fracCollees].slice(0, 4).join(' | '));
       /* LES « = » ALIGNÉS, L'EXPOSANT D'UNE PARENTHÈSE, LA RÉCURRENCE EN
          GRILLE : un exercice ajouté demain est couvert sans rien déclarer ; un
          exercice antérieur à la règle (décembre 2026) se déclare, et celui qui
