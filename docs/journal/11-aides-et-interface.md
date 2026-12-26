@@ -1977,3 +1977,11 @@ découpe pas : les pattes et les yeux animés un par un sont devenus un saut ou 
 balancement du dessin entier. Les poses se chargent à l'ouverture d'un écran,
 avant qu'il ne sorte ; masqué ou en évaluation, rien ne se télécharge ; sans son
 image, il ne vient pas. Une image remplacée se RENOMME (cache de dix minutes).
+
+**Et sa tête est l'icône de l'application installée sur tablette** (même jour) :
+les neuf PNG d'`icones/`, sous les mêmes noms, dessinés par Chromium sur le
+fond bleu d'avant. Le niveau (2de, 1re, Tle) reste écrit sous la tête : sans
+lui, deux niveaux installés sur la même tablette ne se distinguent plus. Les
+« maskable » gardent tout dans le cercle de sécurité d'Android (80 % du côté).
+Réduits à 256 couleurs par libimagequant (16 à 67 Ko au lieu de 400) ; la
+palette de Pillow, elle, mettait le fond en bandes et le nez en orange.
