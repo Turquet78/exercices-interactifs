@@ -196,6 +196,7 @@
   #scr-space .choice.eleve{--k:#73521F;--kf:#FAF5EC;--kb:#DEC49A}
   #scr-space .choice.rattrapage{--k:#4B5670;--kf:#F1F3F6;--kb:#B7C0D0}
   #scr-space .choice.bilannotes{--k:#37603F;--kf:#EFF6F1;--kb:#A8CDB2}
+  #scr-space .choice.courspdf{--k:#8A4A35;--kf:#FBF2EE;--kb:#E0B3A3}
   #scr-space .choice.avec-img .ttl{font-size:1.3rem;color:var(--k)}
   /* le bandeau du dernier devoir à la maison */
   .der-dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;margin-top:16px;padding:16px 20px;border-radius:14px;background:#EFF2F9;text-align:left}
@@ -6910,7 +6911,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
           <span class="ds">Sciences numériques et technologie : tes fiches et tes résultats.</span>
         </button>
         <button class="choice eleve avec-img" onclick="openThemes()">
-          <img class="choice-img" src="dessins/secondes/accueil-themes.webp" alt="" width="960" height="540">
+          <img class="choice-img" src="dessins/secondes/accueil-themes-4.webp" alt="" width="960" height="540">
           <span class="ttl">Exercices par thème</span>
           <span class="ds">Tous les thèmes, avec ton bilan.</span>
         </button>
@@ -6919,9 +6920,16 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
           <span class="ttl">À améliorer</span>
           <span class="ds">Tes 5 notes les plus basses, à retravailler.</span>
         </button>
+        <!-- LES COURS EN PDF (Turquet, décembre 2026) : la page des fiches du
+             portail, dans un autre onglet — l'élève reste connecté ici. -->
+        <button class="choice courspdf avec-img" onclick="ouvrirCoursPdf()">
+          <img class="choice-img" src="dessins/secondes/accueil-cours-pdf.webp" alt="" width="960" height="540">
+          <span class="ttl">Cours en PDF</span>
+          <span class="ds">Les cours et les fiches vus en classe, à lire ou à télécharger.</span>
+        </button>
         <!-- MON BILAN (Turquet, décembre 2026) : les notes par trimestre, scr-bilannotes -->
         <button class="choice bilannotes avec-img" onclick="ouvrirBilanNotes()">
-          <img class="choice-img" src="dessins/secondes/accueil-bilan.webp" alt="" width="960" height="540">
+          <img class="choice-img" src="dessins/secondes/accueil-bilan-2.webp" alt="" width="960" height="540">
           <span class="ttl">📊 Mon bilan de notes</span>
           <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail et SNT.</span>
         </button>
@@ -12027,7 +12035,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=873;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=875;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -19006,6 +19014,11 @@ async function creerCompte(){
 }
 
 /* ---------- Espace élève ---------- */
+/* LES COURS EN PDF ne vivent que sur le portail (dépôt site-maths) : la carte de
+   l'accueil y mène. Pas de « noopener » : la page des fiches lit window.opener
+   pour offrir « Retour à mes exercices », qui referme l'onglet. */
+const PAGE_COURS_URL='https://turquet78.github.io/site-maths/#/seconde/fiches';
+function ouvrirCoursPdf(){ window.open(PAGE_COURS_URL,'_blank'); }
 async function ouvrirEspace(){
   if(await relireMarqueurCode()){
     const issue=await imposerChoixCode();
@@ -118097,6 +118110,332 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   if(petit.addEventListener) petit.addEventListener('change', brancher);
   window.addEventListener('resize', prevoir);
   brancher();
+})();
+</script>
+<style id="tangue-css">
+/* LE TANGUE et les gestes de l'interface (#tangue-js, juste dessous).
+   Les boutons et les cartes s'enfoncent sous le doigt ; rien d'autre ici ne
+   touche à une règle existante. */
+.btn:active,.chip:active{transform:translateY(1px) scale(.97)}
+.btn-primary:active{transform:translateY(3px) scale(.98)}
+.choice:not(.locked):active{transform:scale(.975)}
+@media (prefers-reduced-motion:reduce){ .btn:active,.chip:active,.btn-primary:active,.choice:not(.locked):active{transform:none} }
+/* le terrier : une fenêtre fixe dont le bas est le sol ; il en sort, il y rentre */
+#tangue{position:fixed;z-index:55;display:flex;align-items:flex-end;gap:4px;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;padding-top:8px;box-sizing:border-box}
+#tangue.droite{flex-direction:row-reverse}
+#tangue .tg-dessin{flex:none;width:96px;height:95px;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,1.3,.4,1)}
+#tangue.sorti .tg-dessin{transform:none}
+#tangue .tg-dessin svg{display:block;width:100%;height:100%;overflow:visible}
+#tangue.droite .tg-dessin svg{transform:scaleX(-1)}
+#tangue .tg-mot{max-width:210px;margin-bottom:36px;background:#fff;color:#3B2718;border:2px solid #B98460;border-radius:14px;padding:7px 12px;font-family:"Nunito",sans-serif;font-weight:800;font-size:.95rem;line-height:1.3;opacity:0;transition:opacity .2s ease .25s}
+#tangue.sorti .tg-mot{opacity:1}
+#tangue .tg-mot:empty{display:none}
+#tangue .tg-tete,#tangue .tg-corps,#tangue .tg-patte,#tangue .tg-oeil{transform-box:view-box}
+#tangue .tg-oeil{transform-origin:85px 45px;animation:tgCligne 2.6s linear .9s 2}
+#tangue .tg-tete{transform-origin:62px 64px}
+#tangue .tg-corps{transform-origin:58px 122px}
+#tangue .tg-pg{transform-origin:52px 82px}
+#tangue .tg-pd{transform-origin:80px 80px}
+#tangue.bravo .tg-pg{animation:tgClapG .3s ease-in-out .4s 9 alternate}
+#tangue.bravo .tg-pd{animation:tgClapD .3s ease-in-out .4s 9 alternate}
+#tangue.bravo .tg-corps{animation:tgSaute .45s ease-in-out .4s 6 alternate}
+#tangue.courage .tg-tete{animation:tgHoche .5s ease-in-out .5s 4 alternate}
+#tangue.salut .tg-pd{animation:tgSalue .32s ease-in-out .5s 7 alternate both}
+@keyframes tgCligne{0%,91%,100%{transform:none}95%{transform:scaleY(.1)}}
+@keyframes tgClapG{from{transform:rotate(13deg)}to{transform:rotate(-7deg)}}
+@keyframes tgClapD{from{transform:rotate(-32deg)}to{transform:rotate(6deg)}}
+@keyframes tgSaute{to{transform:translateY(-6px)}}
+@keyframes tgHoche{to{transform:rotate(7deg)}}
+@keyframes tgSalue{from{transform:rotate(-95deg)}to{transform:rotate(-140deg)}}
+.tangue-bascule{flex:none;width:40px;height:34px;padding:2px 5px;line-height:0;background:#FBF3EA;border:1.5px solid #D9BFA4;border-radius:999px;cursor:pointer}
+.tangue-bascule[hidden]{display:none}
+.tangue-bascule svg{width:100%;height:100%;pointer-events:none}
+.tangue-bascule[aria-pressed="false"]{filter:grayscale(1);opacity:.55}
+.tangue-bascule:focus-visible{outline:3px solid #b9c6f5;outline-offset:2px}
+.mast:has(> .tangue-bascule:not([hidden])){flex-wrap:wrap}
+.mast:has(> .tangue-bascule:not([hidden])) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
+@media (max-width:480px){   /* il tient dans la réserve du bas de l'écran, à côté de « Signaler » */
+  #tangue{padding-top:0;gap:2px}
+  #tangue .tg-dessin{width:74px;height:73px}
+  #tangue .tg-mot{max-width:142px;margin-bottom:16px;padding:4px 8px;font-size:.8rem;line-height:1.2;border-radius:11px}
+}
+@media print{ #tangue,.tangue-bascule{display:none} }
+</style>
+<script id="tangue-js">
+/* L'INTERFACE PLUS VIVANTE, ET LA MASCOTTE : UN TANGUE (demande de Turquet,
+   décembre 2026). Identique dans les trois pages, rien à déclarer.
+   1. Les cartes d'un menu arrivent l'une après l'autre quand l'écran s'ouvre
+      — pas quand une liste se redessine sur place.
+   2. « Question suivante » : la question glisse depuis la droite. Un
+      déplacement seul, jamais une échelle : les flèches et les accolades
+      tracées à la mesure restent justes pendant le glissement.
+   3. Le tangue sort de son terrier, en bas de l'écran, dit un mot et rentre :
+      il encourage après une question fausse, applaudit une série de 3 (puis
+      toutes les 3) et une question rattrapée, salue à l'accueil, commente la
+      note à la fin. Une question juste ordinaire ne le dérange pas.
+   CE QU'IL NE FAIT JAMAIS : passer sur une écriture, une case ou un bouton (il
+   cherche une place libre en bas de l'écran, ou au-dessus des cartes d'un menu ; sans place, il se montre sans
+   sa bulle, sinon il ne vient pas) ; prendre le focus ou un clic ; rester
+   quand l'élève écrit, clique ou fait défiler ; parler en évaluation ou
+   devant le professeur. Il lit le verdict de la page (test.locked, ok, bad,
+   sol), il n'en rend aucun et n'écrit rien dans l'écran de l'exercice.
+   L'élève le masque par son bouton dans l'en-tête (choix gardé sur
+   l'appareil). « Moins d'animations » coupe tout.
+   Les bancs coupent le tout (window.animationsVives=false) ; la section
+   « 9 sexies » du banc navigateur le rallume et l'éprouve. */
+(function(){
+  const CLE='tangue_masque', CLE_VU='tangue_presente';
+  const DESSIN='<svg viewBox="0 0 130 128" aria-hidden="true" focusable="false"><g class="tg-corps"><ellipse cx="44" cy="119" rx="15" ry="6" fill="#B98263"/><ellipse cx="72" cy="119" rx="15" ry="6" fill="#C99474"/><path d="M61 117L62 123L55 119L55 124L49 119L47 125L43 118L40 123L37 116L33 120L31 112L27 117L26 108L20 112L22 102L16 105L19 96L12 98L18 89L12 89L17 82L10 81L18 75L12 73L19 68L15 65L22 62L18 58L26 57L23 51L31 52L27 45L36 48L34 41L42 46L41 39L48 45L49 38L55 45L57 40L61 47L64 42L66 50L72 60L78 95Z" fill="#7A4A2C"/><path d="M37 94l-5 -4M43 61l-5 -3M38 82l-6 -2M33 61l-4 -4M43 84l-5 -2M44 86l-4 -4M42 82l-5 -3M36 78l-6 -2M29 98l-6 -2M23 89l-6 -2M35 81l-5 -3M46 66l-5 -3M27 89l-6 -2M31 95l-5 -2M35 103l-6 -2M23 68l-5 -4M37 68l-5 -3M26 80l-6 -2M39 103l-4 -4M40 106l-6 -2M41 77l-4 -4M37 99l-5 -2M27 79l-6 -2M31 106l-5 -3" stroke="#A5683F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M32 58l-5 -2M31 65l-5 -2M29 72l-5 -2M28 79l-5 -2M28 86l-5 -2M29 93l-5 -2M31 100l-5 -2M32 107l-5 -2M42 58l-5 -2M41 65l-5 -2M39 72l-5 -2M38 79l-5 -2M38 86l-5 -2M39 93l-5 -2M41 100l-5 -2M42 107l-5 -2" stroke="#F0D9A4" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="64" cy="92" rx="21" ry="25" fill="#E3C09A"/><g class="tg-tete"><path d="M48 54L42 57L46 49L38 51L45 44L38 44L46 39L39 37L48 34L43 30L51 30L45 24L55 27L52 20L61 25L60 18L66 24L67 18L71 25L74 19L76 27L84 34L74 62L50 60Z" fill="#7A4A2C"/><path d="M50 50C50 32 66 26 80 31C94 36 106 46 119 50C124 52 123 58 118 59C104 63 96 70 80 70C62 70 50 64 50 50Z" fill="#C79A72"/><path d="M62 62C74 70 98 64 116 58C104 63 96 70 80 70C72 70 66 67 62 62Z" fill="#E8CBA6"/><circle cx="61" cy="37" r="8" fill="#9A6A4A"/><circle cx="61" cy="38" r="4.6" fill="#E9A9A0"/><ellipse cx="119" cy="53" rx="5.5" ry="5" fill="#D9756F"/><circle cx="121" cy="51" r="1.3" fill="#fff" opacity=".8"/><g class="tg-oeil"><circle cx="85" cy="45" r="5" fill="#23170F"/><circle cx="86.8" cy="43.2" r="1.7" fill="#fff"/></g><ellipse cx="80" cy="56" rx="5" ry="3" fill="#E58E7C" opacity=".55"/><path class="tg-bouche" d="M94 61Q101 64 108 58" fill="none" stroke="#6B4630" stroke-width="2" stroke-linecap="round"/><path d="M106 52l5 -15M108 53l12 -12M106 59l7 14M103 61l1 14" stroke="#5A3B28" stroke-width=".9" stroke-linecap="round" fill="none"/></g><g class="tg-patte tg-pg"><path d="M52 82Q58 92 72 90" fill="none" stroke="#A87452" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="90" r="5.5" fill="#E2A48E"/></g><g class="tg-patte tg-pd"><path d="M78 80Q88 86 80 91" fill="none" stroke="#B98460" stroke-width="9" stroke-linecap="round"/><circle cx="80" cy="91" r="5.5" fill="#EBB09A"/></g></g></svg>';
+  const MOTS={
+    courage:['Pas grave, regarde bien la correction.','On apprend en se trompant. Continue !','La prochaine sera la bonne !',
+             'Prends ton temps, tu vas y arriver.','Relis la correction, puis on repart.','Tiembo, larg pa !'],
+    soutien:['Regarde la case rouge, tu peux la corriger.','Presque ! Reprends la case rouge.','Tu y es presque, essaie encore.'],
+    rattrape:['Bien rattrapé !','Voilà, tu as compris !','Et hop, c’est reparti !']
+  };
+  function calme(){
+    if(window.animationsVives===false) return true;
+    try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return true; }
+  }
+  function lire(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function ecrire(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  let masque=lire(CLE)==='1';
+  function eleve(){ return typeof currentEleve!=='undefined' && currentEleve ? currentEleve : null; }
+  function permis(){
+    if(calme() || masque || !eleve() || document.hidden) return false;
+    try{ if(REJEU) return false; }catch(e){}
+    if(typeof currentMode!=='undefined' && currentMode==='eval') return false;
+    if(typeof enEvaluation==='function' && enEvaluation()) return false;
+    return true;
+  }
+  function ecran(){ return document.querySelector('section.screen.on'); }
+  function visible(e){
+    if(!e || !e.isConnected || !e.getClientRects().length) return false;
+    return getComputedStyle(e).visibility!=='hidden';
+  }
+  function anime(el, images, options){ if(typeof el.animate==='function'){ try{ el.animate(images, options); }catch(e){} } }
+
+  /* ---- 1. les cartes d'un menu ---- */
+  function cartes(scr){
+    [...scr.querySelectorAll('.choices > .choice')].filter(visible).slice(0,24).forEach(function(c,i){
+      anime(c, [{opacity:0, transform:'translateY(14px)'},{opacity:1, transform:'none'}],
+            {duration:300, delay:Math.min(i,11)*35, easing:'ease-out', fill:'backwards'});
+    });
+  }
+
+  /* ---- 2. la question suivante ---- */
+  function cle(){ return typeof test!=='undefined' && test ? [test.kind,test.startTime,test.levelIdx,test.idx].join('|') : ''; }
+  function glisser(scr){
+    const c=scr.querySelector(':scope > .card')||scr;
+    /* jamais plus loin que la marge de droite : la page ne défile pas de côté */
+    const marge=document.documentElement.clientWidth-c.getBoundingClientRect().right;
+    anime(c, [{opacity:.15, transform:'translateX('+Math.max(0,Math.min(48,Math.floor(marge)))+'px)'},{opacity:1, transform:'none'}],
+          {duration:300, easing:'cubic-bezier(.2,.7,.3,1)'});
+  }
+
+  /* ---- 3. le tangue ---- */
+  let hote=null, minuterie=null, defile=0;
+  function rentrer(vite){
+    clearTimeout(minuterie); minuterie=null;
+    const h=hote; hote=null; if(!h) return;
+    h.classList.remove('sorti');
+    setTimeout(function(){ h.remove(); }, vite===true ? 0 : 430);
+  }
+  /* le sol : le bas de l'écran, ou le haut du clavier ancré */
+  function sol(){
+    let s=window.innerHeight;
+    const pave=document.getElementById('paveNum');
+    const rs=[]; if(pave && visible(pave)) rs.push(pave.getBoundingClientRect());
+    try{ if(window.mathVirtualKeyboard && mathVirtualKeyboard.visible) rs.push(mathVirtualKeyboard.boundingRect); }catch(e){}
+    rs.forEach(function(r){ if(r && r.height>40 && r.top>0 && r.top+r.height>=window.innerHeight-60) s=Math.min(s,r.top); });
+    return Math.floor(s);
+  }
+  /* tout ce qui s'écrit, se dessine ou se clique entre deux hauteurs */
+  function obstacles(haut, bas){
+    const l=[], garder=function(r){ if(r.width>1 && r.height>1 && r.bottom>haut && r.top<bas) l.push(r); };
+    const scr=ecran(); if(!scr) return l;
+    const zones=[scr].concat([...document.querySelectorAll('.mast')]), g=document.createRange();
+    zones.forEach(function(zone){
+    const w=document.createTreeWalker(zone, NodeFilter.SHOW_TEXT);
+    for(let n=w.nextNode(); n; n=w.nextNode()){
+      if(!n.data.trim()) continue;
+      const p=n.parentElement; if(!p || !p.getClientRects().length) continue;
+      const b=p.getBoundingClientRect(); if(b.bottom<haut-80 || b.top>bas+80) continue;
+      g.selectNodeContents(n); [].forEach.call(g.getClientRects(), garder);
+    }
+    zone.querySelectorAll('input,select,textarea,button,a,math-field,svg,img,canvas,video,iframe,td,th,[class*="-prog"],[class*="-track"]').forEach(function(e){ if(visible(e)) garder(e.getBoundingClientRect()); });
+    });
+    document.querySelectorAll('body > *:not(.wrap)').forEach(function(e){
+      if(e.id==='tangue' || !e.getClientRects().length) return;
+      [e].concat([...e.querySelectorAll('button')]).forEach(function(x){
+        const s=getComputedStyle(x); if(s.visibility!=='hidden' && (x!==e || (s.position==='fixed' && s.zIndex!=='-1' && s.pointerEvents!=='none'))) garder(x.getBoundingClientRect()); });
+    });
+    return l;
+  }
+  function place(l, haut, bas, larg, droite){
+    const W=document.documentElement.clientWidth;
+    const xs=[]; for(let x=10; x+larg<=W-10; x+=20) xs.push(x);
+    xs.push(W-10-larg);
+    if(droite) xs.reverse();
+    return xs.find(function(x){ return x>=0 && !l.some(function(r){ return r.left<x+larg+4 && r.right>x-4 && r.top<bas && r.bottom>haut-4; }); });
+  }
+  function sortir(pose, mot, duree){
+    if(!permis() || typeof document.body.animate!=='function') return false;
+    rentrer(true);
+    const h=document.createElement('div'); h.id='tangue'; h.className=pose; h.style.left='0px'; h.style.top='-400px';
+    h.innerHTML='<div class="tg-dessin">'+DESSIN+'</div><div class="tg-mot" role="status"></div>';
+    document.body.appendChild(h);
+    /* ses deux terriers : le bas de l'écran ; à défaut, dans un menu, la
+       rangée de cartes (il sort de derrière elles : à l'accueil, elles
+       prennent tout le bas). Avec sa bulle d'abord, seul ensuite. */
+    const terriers=[{bas:sol()}], rangee=ecran() && !document.body.classList.contains('ecran-exo') && ecran().querySelector('.choices > .choice');
+    if(rangee && visible(rangee)) terriers.push({bas:Math.floor(rangee.getBoundingClientRect().top)-1, droite:true});
+    const bulle=h.querySelector('.tg-mot'), textes=mot ? [mot,''] : [''];
+    let x, haut, bas, larg;
+    for(const t of textes){
+      bulle.textContent=t.replace(/ ([!?])/g,'\u00a0$1');
+      const r=h.getBoundingClientRect(); larg=Math.ceil(r.width)+1;
+      for(const o of terriers){
+        bas=o.bas; haut=bas-Math.ceil(r.height); if(haut<0) continue;
+        x=place(obstacles(haut, bas), haut, bas, larg, o.droite); if(x!==undefined) break;
+      }
+      if(x!==undefined) break;
+    }
+    if(x===undefined){ h.remove(); return false; }
+    h.style.left=x+'px'; h.style.top=haut+'px'; h.style.width=larg+'px'; h.style.height=(bas-haut)+'px';
+    if(x+larg/2>document.documentElement.clientWidth/2) h.classList.add('droite');   /* il regarde toujours la page */
+    hote=h; defile=window.scrollY;
+    h.getBoundingClientRect(); h.classList.add('sorti');
+    minuterie=setTimeout(rentrer, duree||4200);
+    /* la page peut changer sous lui (question qui avance seule, correction
+       tardive) : une écriture arrive à sa place, il s'en va aussitôt */
+    const garde=setInterval(function(){
+      if(hote!==h){ clearInterval(garde); return; }
+      if(!obstacles(haut, bas).some(function(o){ return o.left<x+larg && o.right>x && o.top<bas && o.bottom>haut; })) return;
+      clearInterval(garde); rentrer(true);
+    }, 300);
+    return true;
+  }
+  let dernier='';
+  function tirer(l){ const c=l.filter(function(m){ return m!==dernier; }); dernier=c[Math.floor(Math.random()*c.length)]; return dernier; }
+  addEventListener('scroll', function(){ if(hote && Math.abs(window.scrollY-defile)>8) rentrer(true); }, {passive:true});
+  addEventListener('resize', function(){ if(hote) rentrer(true); });
+  ['pointerdown','keydown','input'].forEach(function(t){ document.addEventListener(t, function(){ if(hote) rentrer(); }, true); });
+
+  /* ---- le verdict de la page, lu après une vérification ---- */
+  function estVerifier(b){ return !!b && !b.disabled && !b.hasAttribute('data-ve') && b.id!=='passerSoutien' && /^\s*((re)?(vérifier|valider)|évaluer)\b/i.test(b.textContent||''); }
+  function estSuite(b){ return !!b && b.id!=='passerSoutien' && /suivant|résultats|^\s*▶?\s*continuer|terminer/i.test(b.textContent||''); }
+  let serie=0, rate=false, seance=null, attente=null, dernierSoutien=0;
+  function verdict(scr, av){
+    const voit=function(s){ return [...scr.querySelectorAll(s)].some(visible); };
+    const suite=[...scr.querySelectorAll('button')].some(function(b){ return estSuite(b) && visible(b); });
+    if(currentMode==='soutien'){
+      if(voit('.bad')) return suite ? null : 'rouge';
+      return suite && voit('.ok') ? 'juste' : null;
+    }
+    if(!test.locked && !suite) return null;
+    if(voit('.bad')) return 'faux';
+    if(typeof test.score==='number' && test.score>=av.score+1) return 'juste';
+    if(voit('.sol')) return 'faux';
+    return voit('.ok') ? 'juste' : null;
+  }
+  function surveiller(){
+    clearInterval(attente); attente=null;
+    const scr=ecran();
+    if(!permis() || !scr || typeof test==='undefined' || !test || test.locked) return;
+    const av={score:+test.score||0, cle:cle()}, t0=Date.now();
+    if(seance!==test.startTime){ seance=test.startTime; serie=0; rate=false; dernierSoutien=0; }
+    const moi=attente=setInterval(function(){
+      const fini=function(){ clearInterval(moi); if(attente===moi) attente=null; };
+      if(Date.now()-t0>20000 || ecran()!==scr || typeof test==='undefined' || !test || cle()!==av.cle) return fini();
+      if(Date.now()-t0<450) return;      /* l'indice de signe et la photo d'une évaluation passent d'abord */
+      const v=verdict(scr, av); if(!v) return;
+      fini();
+      if(v==='juste'){
+        serie++;
+        if(serie%3===0) sortir('bravo', serie+' d’affilée, bravo !');
+        else if(rate) sortir('bravo', tirer(MOTS.rattrape));
+        rate=false;
+      }else{
+        serie=0; rate=true;
+        if(v==='faux') sortir('courage', tirer(MOTS.courage));
+        else if(Date.now()-dernierSoutien>15000){ dernierSoutien=Date.now(); sortir('courage', tirer(MOTS.soutien)); }
+      }
+    }, 150);
+  }
+  function geste(e){
+    if(calme()) return;
+    const t=e.target; if(!t || !t.closest) return;
+    const scr=t.closest('section.screen'); if(!scr) return;
+    if(e.type==='keydown' && e.key!=='Enter') return;
+    const b=t.closest('button');
+    if(e.type==='click' && !b) return;
+    if(e.type==='keydown' || estVerifier(b)) surveiller();
+    if(e.type==='keydown' || estSuite(b)){
+      const av=cle(); if(!av) return;
+      setTimeout(function(){ if(cle()!==av && ecran()===scr) glisser(scr); }, 0);
+    }
+  }
+  document.addEventListener('click', geste, true);
+  document.addEventListener('keydown', geste, true);
+
+  /* ---- à l'ouverture d'un écran ---- */
+  function prenom(){ return String(eleve().prenom||'').split(/\s+/).filter(function(m){ return m && m!==m.toUpperCase(); }).join(' '); }
+  let salue=null;
+  function accueil(){
+    const e=eleve(); if(!e || salue===e.id || !permis()) return;
+    const p=prenom(), vu=lire(CLE_VU)==='1';
+    if(sortir('salut', (p ? 'Salut '+p+' ! ' : 'Salut ! ')+(vu ? 'On s’y met ?' : 'Moi, c’est le tangue. Je t’encourage pendant tes exercices.'), vu ? 3800 : 6500)){
+      salue=e.id; ecrire(CLE_VU,'1');
+    }
+  }
+  function resultats(){
+    const sc=document.getElementById('resultScore'); if(!sc) return;
+    const m=sc.textContent.replace(/\s/g,'').replace(/,/g,'.').match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    if(!m || !+m[2]) return;
+    const n=sc.dataset.parfait ? 1 : +m[1]/+m[2];
+    if(n>=1) sortir('bravo','Sans-faute ! Chapeau !',5200);
+    else if(n>=.75) sortir('bravo','Beau travail !',4800);
+    else if(n>=.5) sortir('salut','C’est en bonne voie. On recommence ?',4800);
+    else sortir('courage','Refais-le, tu feras mieux !',4800);
+  }
+  function ouvert(scr){
+    majBouton();
+    if(calme()) return;
+    rentrer(true);
+    if(document.body.classList.contains('ecran-exo')) return;
+    cartes(scr);
+    const suite=scr.id==='scr-space' ? accueil : scr.id==='scr-results' ? resultats : null;
+    if(suite) setTimeout(function(){ if(ecran()===scr) suite(); }, 900);
+  }
+
+  /* ---- le bouton de l'en-tête ---- */
+  let bouton=null;
+  function majBouton(){
+    if(!bouton) return;
+    bouton.hidden=!eleve();
+    bouton.setAttribute('aria-pressed', masque ? 'false' : 'true');
+    bouton.title=masque ? 'Faire revenir le tangue' : 'Masquer le tangue';
+    bouton.setAttribute('aria-label', bouton.title);
+  }
+  function poser(){
+    const m=document.querySelector('.mast'); if(!m) return;
+    bouton=document.createElement('button'); bouton.type='button'; bouton.className='tangue-bascule'; bouton.innerHTML=DESSIN;
+    bouton.addEventListener('click', function(){
+      masque=!masque; ecrire(CLE, masque ? '1' : '0'); majBouton();
+      if(masque) rentrer(); else sortir('salut','Me revoilà !',3000);
+    });
+    m.insertBefore(bouton, document.getElementById('userPill'));
+    majBouton();
+    const a=function(v){ return (' '+(v||'')+' ').indexOf(' on ')>=0; };
+    const o=new MutationObserver(function(rs){
+      let scr=null;
+      rs.forEach(function(r){ if(r.target.classList.contains('on') && !a(r.oldValue)) scr=r.target; });
+      if(scr) ouvert(scr);
+    });
+    document.querySelectorAll('section.screen').forEach(function(s){ o.observe(s, {attributes:true, attributeFilter:['class'], attributeOldValue:true}); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poser); else poser();
+  window.tangueSortir=sortir;
 })();
 </script>
 </body>

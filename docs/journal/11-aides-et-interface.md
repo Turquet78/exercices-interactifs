@@ -1933,3 +1933,34 @@ elles sont déjà cette liste.
 du téléphone, la description d'une carte d'exercice est coupée à deux lignes ; un
 « i » en haut à droite, posé seulement là où il manque du texte
 (`descriptionsCoupees()`), le montre entier sans ouvrir l'exercice.
+
+**Un tangue encourage l'élève, les cartes arrivent l'une après l'autre, la
+question suivante glisse — les trois niveaux, `#tangue-js`.** Turquet (décembre
+2026) avait demandé des idées pour « dynamiser le site avec des animations »,
+puis choisi l'interface vivante et la mascotte : « la mascotte sera un tangue »,
+le petit hérisson de La Réunion. Un bloc unique en fin de fichier, identique
+dans les trois pages ; aucun juge ni aucun exercice touché, rien à déclarer.
+Le tangue LIT le verdict que la page a rendu (`test.locked`, `ok`, `bad`,
+`sol`, `test.score`) : il encourage après une question fausse, applaudit la
+question rattrapée et chaque série de trois, salue à l'accueil, commente la
+note à la fin. Une question juste ordinaire ne le dérange pas : à chaque
+question, il lasserait. Une vérification défaite (`#signe-indice`, « Vérifier »
+sans note) ne verrouille rien : il se tait.
+**Il ne couvre jamais une écriture.** Il relève les textes, les cases et les
+boutons du bas de l'écran et prend la première place libre, avec sa bulle, sinon
+sans elle, sinon il ne vient pas — au milieu d'une longue feuille, donc, on ne
+le voit pas. À l'accueil, les cartes prennent tout le bas : le premier essai ne
+le montrait jamais, il sort maintenant de derrière la rangée de cartes. Sur un
+téléphone, il est réduit pour tenir dans la réserve de 84 px, à côté de
+« Signaler ». Il rentre dès que l'élève écrit, clique ou fait défiler, et dès
+qu'une écriture arrive à sa place (la question du premier exercice de la
+Terminale avance toute seule). Muet en évaluation, en rejeu, et sous « moins
+d'animations ». Le bouton de l'en-tête le masque (`tangue_masque`, sur
+l'appareil).
+**La question glisse par un déplacement seul, jamais une échelle** : flèches et
+accolades se tracent à la mesure, et une échelle les fausserait. Elle ne part
+jamais de plus loin que la marge de droite, sinon la page défilerait de côté.
+Les bancs coupent tout (`window.animationsVives=false`) ; la section
+« 9 sexies » du banc navigateur le rallume dans trois fenêtres. Elle s'est
+prise en défaut d'abord elle-même : ses clics fabriqués ne chassaient pas le
+tangue de la question d'avant, qui passait pour un applaudissement de trop.
