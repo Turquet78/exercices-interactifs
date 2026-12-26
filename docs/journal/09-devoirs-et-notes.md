@@ -1929,6 +1929,18 @@ l'accueil, la liste et la page du devoir, avec une phrase sur la moyenne. Le
 bilan dit « facultatifs » au lieu de « non obligatoires ». Contrôles : textes
 identiques dans les trois fichiers, banc navigateur « 6 quinquies quater ».
 
+**Le bilan écrit « Compte uniquement en bonus » sous « Devoirs maison
+facultatifs » (Seconde v870, Première v575, Terminale v734, demande de Turquet,
+décembre 2026).** Une ligne `.ba-bonus` sous le titre de la colonne
+(`bilanNotesHTML`), aux trois niveaux. Et le calcul suit (« bonus dans la moyenne ») :
+`dmMoyBonus()` ne prend une note facultative que si elle fait MONTER la moyenne,
+de la meilleure à la moins bonne ; sans aucun devoir obligatoire, moyenne
+ordinaire. Le carnet écrit entre parenthèses une note écartée ; le bilan ajoute
+« Avec le bonus : … / 20 » sous la moyenne des obligatoires du trimestre. Devoirs
+maison seulement : les fiches de la Terminale, toutes facultatives, gardent leur
+moyenne. Contrôles : banc principal (« Mon bilan de notes » range… : `dmMoyBonus`,
+le carnet, la parenthèse) et banc navigateur « 6 quinquies quater » (la mention).
+
 **Les ÉVALUATIONS sont la troisième famille de la Première — à l'aveugle,
 une tentative, la copie corrigée publiée par le professeur (v382, demande de
 Turquet, novembre 2026).** « En première je veux pouvoir créer des

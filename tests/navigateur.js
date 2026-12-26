@@ -3345,13 +3345,13 @@ if(require.main === module) (async () => {
           pastille: !document.getElementById('userPill').hidden,
           deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           t: [...document.querySelectorAll('#bilanNotes .bn-trim')].map(t => ({ n: t.dataset.trimestre, courant: t.classList.contains('courant'),
-            f: [...t.querySelectorAll('.ba-fam')].map(f => f.querySelector('h4').textContent + ' | ' + f.querySelector('.ba-moy').textContent + ' | '
+            f: [...t.querySelectorAll('.ba-fam')].map(f => f.querySelector('h4').textContent + ' | ' + (f.querySelector('.ba-bonus') ? f.querySelector('.ba-bonus').textContent + ' | ' : '') + f.querySelector('.ba-moy').textContent + ' | '
               + [...f.querySelectorAll('.ba-ligne')].map(l => l.textContent.replace(/\s+/g, ' ')).join(' ¦ ')) })) }));
         const cour = B.t.find(t => t.courant) || { f: [] }, trois = B.t.find(t => t.n === '3') || { f: [] };
         const ok = B.ecran === 'scr-bilannotes' && B.pastille && B.deborde <= 1 && B.t.length === 3 && +cour.n === TP.prevu
           && /^Devoirs maison obligatoires \| Moyenne : 8 \/ 20 \| Devoir n°21 · Fait8 \/ 10 \(16 \/ 20\) ¦ Devoir n°22 · Oublié0 \/ 10.*pas fait$/.test(cour.f[0] || '')
           && cour.f.some(f => /^Fiches de travail/.test(f)) && cour.f.some(f => /^SNT/.test(f)) === (CIBLE === 'secondes.html')
-          && trois.f.some(f => /^Devoirs maison facultatifs \| Moyenne : — \| Devoir n°23 · En plusnn$/.test(f));
+          && trois.f.some(f => /^Devoirs maison facultatifs \| Compte uniquement en bonus \| Moyenne : — \| Devoir n°23 · En plusnn$/.test(f));
         verifier('le bouton 📊 de l\'accueil ouvre les notes par trimestre, « nn » et jamais 0 pour le devoir pas obligatoire (' + vp.width + ' px)',
           espace === 'scr-space' && ok, JSON.stringify(B));
         /* l'étiquette : l'accueil, la liste des devoirs, la page d'un devoir */

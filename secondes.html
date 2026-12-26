@@ -767,6 +767,7 @@
   .ba-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
   .ba-fam h4{margin:0 0 4px;font-size:.95rem;color:var(--blue)}
   .ba-moy{font-family:"Fredoka";font-weight:600;font-size:1rem;color:var(--ink);margin:0 0 8px}
+  .ba-bonus{margin:0 0 4px;font-weight:800;color:#6d28d9}
   .ba-list{list-style:none;margin:0;padding:0}
   .ba-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:6px 8px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left}
   button.ba-ligne{cursor:pointer;border-radius:6px}
@@ -12000,7 +12001,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=869;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=870;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -19138,6 +19139,12 @@ function bilanNotesDonnees(devoirs, eleveId, rows, maintenant){
       return { genre:F.genre, fac:F.fac, titre:F.titre, lignes:l,
                moyenne: comptees.length ? comptees.reduce(function(a,x){ return a+x.sur20; },0)/comptees.length : null };
     }).filter(function(F){ return F.lignes.length; });
+    /* le bonus des facultatifs, écrit seulement quand il fait monter la moyenne */
+    const FO=familles.find(function(F){ return F.genre==='dm' && !F.fac; }), FF=familles.find(function(F){ return F.genre==='dm' && F.fac; });
+    if(FO && FF && FO.moyenne!=null){
+      const val=function(F){ return F.lignes.filter(function(x){ return !x.abs; }).map(function(x){ return x.sur20; }); };
+      const B=dmMoyBonus(val(FO), val(FF)); if(B.prises.length) FO.avecBonus=B.moyenne;
+    }
     return { n:T.n, titre:T.titre, dates:T.dates, courant:T.n===courant, avenir:T.n>courant, familles:familles };
   });
 }
@@ -19157,7 +19164,9 @@ function bilanNotesHTML(D){
     const cols=T.familles.map(function(F){
       const G=GENRE_DEVOIRS[F.genre];
       return '<div class="ba-fam"><h4>'+F.titre+(G.facultatif?' (facultatives)':'')+'</h4>'
+        +(F.genre==='dm' && F.fac ? '<p class="ba-bonus">Compte uniquement en bonus</p>' : '')
         +'<p class="ba-moy">Moyenne : '+(F.moyenne==null?'—':fmtNote(F.moyenne)+' / 20')+'</p>'
+        +(F.avecBonus!=null ? '<p class="ba-bonus">Avec le bonus : '+fmtNote(F.avecBonus)+' / 20</p>' : '')
         +'<ul class="ba-list">'+F.lignes.map(function(L){
           if(L.abs) mots[L.abs]=true; else if(!L.fait) zero=true;
           const inner='<span class="ba-nom">'+G.badge+' n°'+esc(String(L.dev.num))
@@ -29185,6 +29194,21 @@ function dmMeilleur(rows, eleveId, devoirId, exoId, mode){
    ce qui part dans le fichier sortent du MÊME calcul. Deux calculs auraient
    donné deux tableaux, et c'est le fichier — celui qu'on garde — qui aurait
    menti. */
+/* LE BONUS D'UN DEVOIR FACULTATIF (demande de Turquet, décembre 2026) : sa note
+   n'entre dans la moyenne que si elle la fait MONTER. De la meilleure à la
+   moins bonne, chacune est prise tant qu'elle dépasse la moyenne obtenue
+   jusque-là. Sans aucun devoir obligatoire, il n'y a rien à majorer : moyenne
+   ordinaire (la règle d'un devoir qui n'a que des exercices bonus). Rend la
+   moyenne et le rang des notes facultatives prises. */
+function dmMoyBonus(oblig, facul){
+  let total=oblig.reduce(function(a,x){ return a+x; },0), n=oblig.length;
+  const prises=[];
+  facul.map(function(x,i){ return { x:x, i:i }; }).sort(function(a,b){ return b.x-a.x; }).forEach(function(f){
+    if(oblig.length && !(f.x>total/n+1e-9)) return;
+    total+=f.x; n++; prises.push(f.i);
+  });
+  return { moyenne: n ? total/n : null, prises:prises };
+}
 function dmMoyennes(devoirs, eleves, rows){
   const aDesNotes=function(dev){
     return (rows||[]).some(function(r){
@@ -29199,7 +29223,7 @@ function dmMoyennes(devoirs, eleves, rows){
   const lignes=(eleves||[]).slice()
     .sort(function(a,b){ return String(a.prenom||'').localeCompare(String(b.prenom||''),'fr',{sensitivity:'base'}); })
     .map(function(e){
-      let total=0, nbFaits=0, nbComptes=0;
+      let nbFaits=0; const oblig=[], facul=[];
       const cases=colonnes.map(function(d){
         const n=dmNoteDevoir(d, e.id, rows);
         /* Un devoir sans maximum ne peut pas être ramené sur 20 ; il est déjà
@@ -29211,16 +29235,20 @@ function dmMoyennes(devoirs, eleves, rows){
            une famille « abs », une note nulle sort de la moyenne au lieu d'y
            compter 0. Ailleurs, NON FAIT = 0 : sa somme vaut 0. */
         const abs=dmAbs(n.fait, sur20, d);
-        if(!abs){ total += sur20; nbComptes++; }
-        return { sur20:sur20, fait:n.fait, abs:abs, somme:n.somme, totMax:n.totMax,
+        const c={ sur20:sur20, fait:n.fait, abs:abs, somme:n.somme, totMax:n.totMax,
                  nbFait:n.nbFait, nbExos:n.nbExos };
+        /* un devoir maison facultatif est un BONUS : dmMoyBonus() décide */
+        if(!abs) (dmGenre==='dm' && dmFacultatif(d,'dm') ? facul : oblig).push(c);
+        return c;
       });
+      const val=function(c){ return c.sur20; }, B=dmMoyBonus(oblig.map(val), facul.map(val));
+      facul.forEach(function(c,i){ c.horsMoy=B.prises.indexOf(i)<0; });
       return { eleve:e, cases:cases, nbFaits:nbFaits,
                /* le dénominateur est le NOMBRE DE DEVOIRS, jamais le nombre de
                   devoirs faits : c'est là que vit la décision du zéro — moins
                   les « abs », qui ne comptent pas. Que des « abs » : pas de
                   moyenne. */
-               moyenne: nbComptes ? total/nbComptes : null };
+               moyenne: B.moyenne };
     });
 
   const moyClasse=colonnes.map(function(d,i){
@@ -29337,7 +29365,7 @@ function dmObligPhrase(dev){
   if((dev.genre||'dm')!=='dm') return '';
   const nn=GENRE_DEVOIRS.dm.nn;
   return '<p class="note dm-obphrase" style="margin:6px 0 0">'+(dmFacultatif(dev,'dm')
-    ? 'Ce devoir est <b>facultatif</b> : si tu ne le fais pas, il ne compte pas dans ta moyenne.'+(nn?' Une note sous '+nn.seuil+' / 20 n’y compte pas non plus.':'')
+    ? 'Ce devoir est <b>facultatif</b> : il compte uniquement en bonus. Si tu ne le fais pas, ou si sa note ferait baisser ta moyenne, il ne compte pas dans ta moyenne.'+(nn?' Une note sous '+nn.seuil+' / 20 n’y compte pas non plus.':'')
     : 'Ce devoir est <b>obligatoire</b> : s’il n’est pas fait, il compte 0 dans ta moyenne.')+'</p>';
 }
 /* Les deux réglages du bilan de l'élève dans l'éditeur d'un devoir, et leur
@@ -29350,7 +29378,7 @@ function dmReglBilanHTML(dev){
     +'<label class="dm-mode">Trimestre du bilan <select id="dmTrim"><option value="">automatique ('+auto+')</option>'
     +BILAN_TRIMESTRES.map(function(T){ return '<option value="'+T.n+'"'+(dev.trimestre===T.n?' selected':'')+'>'+T.titre+'</option>'; }).join('')
     +'</select></label></div>'
-    +'<p class="note" style="margin:2px 0 0">'+(dmGenre==='dm'?'Le choix s’enregistre aussitôt, et l’élève le voit sur son devoir. Facultatif : '+(GENRE_DEVOIRS.dm.nn?'une note sous '+GENRE_DEVOIRS.dm.nn.seuil+' / 20, ou un devoir pas fait,':'un devoir pas fait')+' s’écrit « nn » (non noté) au lieu de 0, et ne compte pas dans la moyenne. ':'')
+    +'<p class="note" style="margin:2px 0 0">'+(dmGenre==='dm'?'Le choix s’enregistre aussitôt, et l’élève le voit sur son devoir. Facultatif : '+(GENRE_DEVOIRS.dm.nn?'une note sous '+GENRE_DEVOIRS.dm.nn.seuil+' / 20, ou un devoir pas fait,':'un devoir pas fait')+' s’écrit « nn » (non noté) au lieu de 0, et ne compte pas dans la moyenne ; une autre note ne compte que si elle fait monter la moyenne. ':'')
     +'Le trimestre automatique est celui de la création.</p>';
 }
 function dmReglBilanLire(dev){
@@ -29373,7 +29401,7 @@ function dmNnPhrase(colonnes){
   if(!n.length) return '';
   const liste=n.length>1 ? 'les devoirs facultatifs (n°'+n.slice(0,-1).join(', ')+' et '+n[n.length-1]+')' : 'le devoir facultatif (n°'+n[0]+')';
   return 'Pour '+liste+', '+(g.nn ? 'une note sous '+g.nn.seuil+' / 20 (0 compris, ou devoir pas fait)' : 'une note nulle, ou un devoir pas fait,')
-    +' s’écrit <b>nn</b> (non noté) et ne compte pas dans la moyenne. ';
+    +' s’écrit <b>nn</b> (non noté) et ne compte pas dans la moyenne. Une note facultative est un <b>bonus</b> : elle ne compte que si elle fait monter la moyenne ; sinon elle s’écrit entre parenthèses. ';
 }
 
 function dmMoyFamille(){
@@ -29405,6 +29433,8 @@ function dmMoyennesHTML(b){
         return '<td><span class="dm-zero dm-abs" title="Non noté — ne compte pas dans la moyenne">nn</span></td>';
       if(c.abs)
         return '<td><span class="dm-zero dm-abs" title="Note nulle — ne compte pas dans la moyenne">abs</span></td>';
+      if(c.horsMoy)
+        return '<td><span class="dm-zero dm-abs" title="Facultatif — ne compte pas : cette note ferait baisser la moyenne">('+fmtNote(c.sur20)+')</span></td>';
       return c.fait
         ? '<td><span class="badge '+pctClass(Math.round(c.sur20/20*100))+'">'+fmtNote(c.sur20)+'</span></td>'
         : '<td><span class="dm-zero" title="Pas encore fait — compte 0 dans la moyenne">0</span></td>';
