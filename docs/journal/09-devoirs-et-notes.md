@@ -3324,3 +3324,24 @@ ne partage pas de fichier), « Ouvrir ChatGPT », puis où retrouver le fichier
 (« Récents », ou la recherche). « Télécharger seulement la consigne » suit la
 première étape. L'ordinateur ne change pas. Contrôle : banc navigateur, 7 ter.
 Aucun banc ne voit la vraie feuille de partage d'un iPad.
+
+**Puis chaque devoir maison a demandé d'abord : EN LIGNE ou SUR PAPIER**
+(Terminale v730, Turquet, décembre 2026 : « pour chaque devoir maison proposer
+l'option sur papier ou en ligne sans mettre la liste des exercices ; en ligne,
+on fait comme d'habitude ; papier, un bouton pour récupérer l'énoncé en PDF et
+un autre pour déposer ses exercices résolus ; il n'y a que la présentation qui
+change »). La carte d'un devoir (`dmtCarteDevoir`) ne nomme plus aucun
+exercice : « En ligne » mène à `ouvrirDevoirDetail`, inchangée sauf sa carte
+« tout sur papier », retirée ; « Sur papier » à `dmtOuvrir`. L'accueil, le bilan
+et « ?devoir=15 » passent par `ouvrirDevoirChoix` (la même carte, seule) ; la
+« Sortie » d'un exercice revient, elle, à la page en ligne. L'écran papier a
+deux boutons (`dmtHautPoser`) : l'énoncé en PDF, et le dépôt, éteint tant que
+l'énoncé n'est pas tiré. L'énoncé à l'écran et ses « Indice » sont repliés sous
+« Voir l'énoncé à l'écran » ; le bloc de la copie se déplie au clic, ou seul si
+une copie attend. Cet écran est partagé avec le papier d'UN exercice et la vue
+du professeur : `dmtHautVider()`, appelée par `dmcpPoser` et `dmcpRetirerBloc`,
+rend visible ce que le devoir entier avait replié. Le devoir de vacances (thème
+10), qui n'est pas dans la base, offre le même choix (`dmtDev`,
+`DMT_VACANCES`). Les fiches de travail gardent leur liste. Piège du banc : la
+carte des vacances est la PREMIÈRE de la page, un sélecteur sans `.dl-card`
+cliquait son bouton. Banc : « 6 sexies ter ter ».

@@ -4298,7 +4298,7 @@ if(require.main === module) (async () => {
         body: fs.readFileSync(path.join(RACINE, 'node_modules/jspdf/dist/jspdf.umd.min.js'), 'utf8') }));
       await connecter(s.page);
       await s.page.evaluate(() => { window.dmcpRelectureAuto = false; });   /* la relecture se clique ici ; celle qui part seule au dépôt a son contrôle plus bas */
-      const carte = await s.page.evaluate(ex => {
+      const carte = await s.page.evaluate(async ex => {
         window.confirm = () => true;
         window.__pdf = 0; window.dmePdf = function(){ window.__pdf++; }; window.dmeOuvrirOnglet = function(){ return null; };
         /* le second exercice est un BONUS : la note sur 20 le compte comme le
@@ -4310,25 +4310,44 @@ if(require.main === module) (async () => {
         /* « Retour au devoir » relit la configuration : elle sert ces deux-là */
         const lire = loadConfig;
         window.loadConfig = async function(){ const c = await lire(); c.devoirs = [dm]; c.fiches = [fi]; return c; };
-        show('devoirs'); renderDevoirDetail('dm-tout');
-        const b = document.getElementById('dmtOuvrirBtn'), ch = document.querySelector('#devoirsBody .choices');
-        const avant = !!b && !!ch && !!(b.compareDocumentPosition(ch) & Node.DOCUMENT_POSITION_FOLLOWING);
-        renderDevoirDetail('fi-tout');
-        return { la: !!b, avant, fiche: !!document.getElementById('dmtOuvrirBtn') };
+        const lireCarte = async genre => {
+          await openDevoirsEleve(genre);
+          const c = document.querySelector('#devoirsBody .dl-card'), t = c ? c.textContent : '';
+          return { la: !!c, noms: ex.filter(id => t.indexOf(testLabel(id)) >= 0).length, enligne: !!(c && c.querySelector('.dmt-enligne')), papier: !!(c && c.querySelector('.dmt-papier')) };
+        };
+        const r = { fiche: await lireCarte('fiche'), dm: await lireCarte('dm') };
+        /* en ligne : la page du devoir, avec ses exercices, comme avant */
+        const attendre = async f => { const t0 = Date.now(); while(Date.now() - t0 < 5000 && !f()) await new Promise(z => setTimeout(z, 50)); return !!f(); };
+        document.querySelector('#devoirsBody .dl-card .dmt-enligne').click();
+        r.enligne = await attendre(() => document.querySelectorAll('#devoirsBody .choices .choice').length === ex.length);
+        /* l'accueil, le bilan et le lien d'un devoir mènent au même choix, sans liste */
+        await ouvrirDevoirChoix('dm-tout');
+        r.seule = document.querySelectorAll('#devoirsBody .dmt-papier').length === 1 && !document.querySelector('#devoirsBody .choices');
+        /* depuis « Mon bilan de notes », par un vrai clic sur la ligne du devoir */
+        await ouvrirBilanNotes();
+        const ligne = [...document.querySelectorAll('#scr-bilannotes button.ba-ligne')].find(b => b.textContent.indexOf('Devoir du banc') >= 0);
+        if(ligne) ligne.click();
+        r.bilan = !!ligne && await attendre(() => document.querySelector('.screen.on').id === 'scr-devoirs' && document.querySelectorAll('#devoirsBody .dmt-papier').length === 1 && !document.querySelector('#devoirsBody .choices'));
+        document.querySelector('#devoirsBody .dmt-papier').click();
+        r.versPapier = await attendre(() => !!document.getElementById('dmtDeposerBtn')) && document.querySelector('.screen.on').id === 'scr-dmenonce';
+        return r;
       }, DE.exercices);
-      verifier('la page d\'un devoir maison propose, en tête, avant les exercices, de faire tout le devoir sur papier — et une fiche de travail ne le propose pas',
-        carte.la && carte.avant && !carte.fiche, JSON.stringify(carte));
+      verifier('la liste des devoirs maison offre « En ligne » ou « Sur papier » pour chaque devoir, sans nommer ses exercices — une fiche de travail garde sa liste',
+        carte.dm.la && carte.dm.noms === 0 && carte.dm.enligne && carte.dm.papier && carte.fiche.la && carte.fiche.noms === DE.exercices.length && !carte.fiche.papier, JSON.stringify(carte));
+      verifier('« En ligne » ouvre la page du devoir et ses exercices, « Sur papier » l\'écran du papier ; ouvert depuis l\'accueil, le bilan ou un lien, le devoir offre le même choix',
+        carte.enligne && carte.seule && carte.bilan && carte.versPapier, JSON.stringify(carte));
       const sigs = () => s.page.evaluate(async () => {
         const { data } = await sb.from(TABLE_SIG).select('*').eq('eleve_id', currentEleve.id);
         return (data || []).filter(r => r.contexte && r.contexte.dmPapier && r.contexte.dm === 'dm-tout').map(r => r.exercice);
       });
       await s.page.evaluate(() => dmtOuvrir('dm-tout'));
       await s.page.waitForFunction(() => !!document.getElementById('dmePapierBtn') || !!document.getElementById('dmcp'), null, { timeout: 10000 }).catch(() => {});
-      const debut = await s.page.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id, bouton: !!document.getElementById('dmePapierBtn'),
-        liste: document.querySelectorAll('#dmeCorps .dmt-liste li').length }));
+      const debut = await s.page.evaluate(noms => ({ ecran: (document.querySelector('.screen.on') || {}).id, bouton: !!document.getElementById('dmePapierBtn'),
+        noms: noms.filter(id => document.getElementById('scr-dmenonce').textContent.indexOf(testLabel(id)) >= 0).length,
+        deposer: (document.getElementById('dmtDeposerBtn') || {}).disabled }), DE.exercices);
       const avantEnvoi = await sigs();
-      verifier('rien ne part au professeur avant la confirmation : l\'écran liste les exercices et offre de préparer le PDF',
-        debut.ecran === 'scr-dmenonce' && debut.bouton && debut.liste === DE.exercices.length && avantEnvoi.length === 0, JSON.stringify({ ...debut, avantEnvoi }));
+      verifier('rien ne part au professeur avant la confirmation : l\'écran offre de récupérer l\'énoncé, sans la liste des exercices, et le dépôt attend l\'énoncé',
+        debut.ecran === 'scr-dmenonce' && debut.bouton && debut.noms === 0 && debut.deposer === true && avantEnvoi.length === 0, JSON.stringify({ ...debut, avantEnvoi }));
       await s.page.evaluate(() => dmtPreparer());
       const env = await s.page.evaluate(() => ({
         ecran: (document.querySelector('.screen.on') || {}).id,
@@ -4346,6 +4365,15 @@ if(require.main === module) (async () => {
         !!DE.horsPapier && /Pas sur ce papier/.test(env.manque) && apres.indexOf(DE.horsPapier) < 0, JSON.stringify({ manque: env.manque }));
       verifier('la copie du devoir se dépose sous l\'énoncé : seize pages, les points de chaque photo et la note globale sur 20 annoncés',
         env.copie && /16 pages au plus/.test(env.note) && /points de chaque photo/.test(env.note) && /note globale sur 20/.test(env.note), env.note.slice(0, 400));
+      const plis = await s.page.evaluate(() => {
+        const vu = id => document.getElementById(id).getClientRects().length > 0;
+        const r = { avant: [vu('dmeCorps'), vu('dmeCopie')], libelle: document.getElementById('dmePdfBtn').textContent };
+        document.getElementById('dmtDeposerBtn').click(); r.depose = [vu('dmeCorps'), vu('dmcpChoisir'), vu('dmcpDocChoisir')];
+        document.getElementById('dmtVoirBtn').click(); r.enonce = vu('dmeCorps');
+        return r;
+      });
+      verifier('l\'énoncé reçu, la page papier n\'a que ses deux boutons ; « Déposer » ouvre le dépôt (photo, PDF, Word), « Voir l\'énoncé » le montre à l\'écran',
+        plis.avant.join() === 'false,false' && /énoncé en PDF/.test(plis.libelle) && plis.depose.join() === 'false,true,true' && plis.enonce, JSON.stringify(plis));
       /* UN BOUTON « INDICE » À CÔTÉ DE CHAQUE QUESTION de l'énoncé complet — et
          aucun dans le PDF, ni dans l'énoncé que relit l'IA */
       const ind = await s.page.evaluate(async () => {
@@ -4383,13 +4411,13 @@ if(require.main === module) (async () => {
         const texteTout = bloc.slice(i + 1, j < 0 ? bloc.length : j).map(e => { const c = e.cloneNode(true); c.querySelectorAll('.dmt-ind').forEach(x => x.remove()); return c.textContent; }).join('');
         dmeRetour();
         await dmePapierOuvrir('dm-tout', ex);
-        const r = { ok: (document.querySelector('#dmeActions .dme-ok') || {}).textContent || '', meme: document.getElementById('dmeCorps').textContent === texteTout };
+        const r = { ok: (document.querySelector('#dmeActions .dme-ok') || {}).textContent || '', visible: !document.getElementById('dmeCorps').hidden && !document.getElementById('dmtDeposerBtn'), meme: document.getElementById('dmeCorps').textContent === texteTout };
         dmeRetour();
         return r;
       }, DE.papier[0]);
       const apres2 = await sigs();
       verifier('ouvert par sa carte, un exercice du devoir entier retrouve le même énoncé, déjà envoyé, sans nouvelle ligne au professeur',
-        /déjà envoyé/.test(carteEx.ok) && carteEx.meme && apres2.length === DE.papier.length, JSON.stringify({ ...carteEx, apres2 }));
+        /déjà envoyé/.test(carteEx.ok) && carteEx.meme && carteEx.visible && apres2.length === DE.papier.length, JSON.stringify({ ...carteEx, apres2 }));
       /* la copie : deux photos */
       await s.page.evaluate(() => dmtOuvrir('dm-tout'));
       await s.page.waitForFunction(() => !!document.getElementById('dmcpFichier'), null, { timeout: 10000 }).catch(() => {});
@@ -4418,7 +4446,7 @@ if(require.main === module) (async () => {
         };
       });
       /* l'élève qui clique « Me montrer mes erreurs » reste où il est pendant la préparation (la page remontait en haut) */
-      await s.page.evaluate(() => { const b = document.getElementById('dmcpRelire'); b.scrollIntoView({ block: 'center' }); window.__yAvant = window.scrollY; });
+      await s.page.evaluate(() => { const b = document.getElementById('dmcpRelire'); if(document.getElementById('dmeCorps').hidden) dmtVoirEnonce(); dmtDeposer(true); b.scrollIntoView({ block: 'center' }); window.__yAvant = window.scrollY; });
       await s.page.click('#dmcpRelire');
       await s.page.waitForFunction(() => !!document.querySelector('#dmcpResultat .dmcp-note') || /indisponible|n’a pas/.test((document.getElementById('dmcpEtat') || {}).textContent || ''), null, { timeout: 180000 }).catch(() => {});
       const saut = await s.page.evaluate(() => ({ avant: window.__yAvant, pendant: window.__copieY }));
@@ -4480,7 +4508,7 @@ if(require.main === module) (async () => {
       const retour = await s.page.evaluate(async () => {
         dmeRetour(); await dmtOuvrir('dm-tout');
         const t0 = Date.now(); while(Date.now() - t0 < 5000 && !document.querySelector('#dmcpResultat .dmcp-note')) await new Promise(r => setTimeout(r, 100));
-        const r = { n: document.querySelectorAll('#dmcpVignettes .dmcp-vig').length, note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '' };
+        const r = { ouvert: document.getElementById('dmcp').getClientRects().length > 0, n: document.querySelectorAll('#dmcpVignettes .dmcp-vig').length, note: (document.querySelector('#dmcpResultat .dmcp-note-v') || {}).textContent || '' };
         document.querySelectorAll('#dmcpVignettes .dmcp-vig button')[1].click();
         await new Promise(r => setTimeout(r, 300));
         r.apresRetrait = document.querySelectorAll('#dmcpVignettes .dmcp-vig').length;
@@ -4495,7 +4523,7 @@ if(require.main === module) (async () => {
         return r;
       });
       verifier('revenu sur le devoir, l\'élève retrouve ses pages et sa dernière relecture ; une page retirée le reste, la relecture d\'une autre copie ne se remontre pas, l\'historique des notes reste',
-        retour.n === 2 && /\b15 \/ 20/.test(retour.note) && retour.apresRetrait === 1 && !retour.resultat && retour.revenu === 1 && !retour.resultatRevenu && /\b15 \/ 20/.test(retour.hist),
+        retour.ouvert && retour.n === 2 && /\b15 \/ 20/.test(retour.note) && retour.apresRetrait === 1 && !retour.resultat && retour.revenu === 1 && !retour.resultatRevenu && /\b15 \/ 20/.test(retour.hist),
         JSON.stringify(retour));
       const sigFin = await sigs();
       verifier('revenir sur le devoir entier n\'envoie rien de plus au professeur', sigFin.length === DE.papier.length, JSON.stringify(sigFin));
