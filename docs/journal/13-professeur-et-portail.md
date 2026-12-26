@@ -344,3 +344,17 @@ Turquet a choisi « B ». Portail, connexion et accueil de chaque niveau : l'enc
 devoir » suivent. Le contrôle « 5 bis » exigeait un titre de la couleur exacte
 du cadre : il exige maintenant la même teinte et un contraste d'au moins 4,5 sur
 le fond. Les couleurs de la vérification (bleu, rouge, vert) n'ont pas bougé.
+
+**Puis l'image de la classe a été TIRÉE AU HASARD parmi 14 séries (décembre 2026,
+v871, v576 et v735).** Turquet a demandé si plusieurs séries ralentiraient
+l'ouverture, puis en a donné treize. Le portail tire une série à chaque
+ouverture (jamais deux fois de suite la même), la range dans `localStorage`
+(`serieImagesPortail`, `{n, t}`) ; les trois pages, servies à la même origine, la
+reprennent pendant 30 minutes, sinon elles tirent la leur. Le `src` est posé par
+un script juste après l'image : écrit dans le HTML, il ferait télécharger une
+image de trop. Une série porte le MÊME RANG des deux côtés
+(`dessins/<niveau>/connexion-classe-N.webp`, `decor/classe-<niveau>-serie-N.webp`
+sur le portail) : en ajouter une se fait dans les deux dépôts, à la fin des
+listes, en 710 × 630. Neuf autres séries (225 × 190 environ, celles de la Seconde
+bien plus larges) ont été écartées : floues à l'affichage, et un visage coupé au
+format.
