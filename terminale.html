@@ -4184,7 +4184,30 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <section class="screen" id="scr-login">
     <div class="card">
       <div class="lg-tete">
-        <img src="dessins/terminale/connexion-classe.webp" alt="" width="710" height="630">
+        <!-- Une série d'images au hasard à chaque ouverture (Turquet, décembre 2026).
+             Le src est posé ici, avant tout chargement : une seule image est
+             téléchargée, quel que soit le nombre de séries. Le portail (site-maths,
+             même origine) range la série qu'il vient de montrer : l'élève la
+             retrouve ici pendant 30 minutes. Les séries portent le même rang des
+             deux côtés. -->
+        <img id="lgImage" alt="" width="710" height="630">
+        <script>
+        window.IMAGES_CONNEXION=[
+            'dessins/terminale/connexion-classe.webp', 'dessins/terminale/connexion-classe-2.webp', 'dessins/terminale/connexion-classe-3.webp',
+            'dessins/terminale/connexion-classe-4.webp', 'dessins/terminale/connexion-classe-5.webp', 'dessins/terminale/connexion-classe-6.webp',
+            'dessins/terminale/connexion-classe-7.webp', 'dessins/terminale/connexion-classe-8.webp', 'dessins/terminale/connexion-classe-9.webp',
+            'dessins/terminale/connexion-classe-10.webp', 'dessins/terminale/connexion-classe-11.webp', 'dessins/terminale/connexion-classe-12.webp',
+            'dessins/terminale/connexion-classe-13.webp', 'dessins/terminale/connexion-classe-14.webp'];
+        window.imageConnexion=function(){
+          var l=window.IMAGES_CONNEXION, i=Math.floor(Math.random()*l.length);
+          try{
+            var m=JSON.parse(localStorage.getItem('serieImagesPortail')||'null'), age=m?Date.now()-m.t:-1;
+            if(m && l[m.n] && age>=0 && age<30*60*1000) i=m.n;
+          }catch(e){}
+          return l[i];
+        };
+        document.getElementById('lgImage').src=window.imageConnexion();
+        </script>
         <h2 class="title">Terminale</h2>
         <div class="seg">
           <button id="segCo" class="on" onclick="loginMode('co')">Se connecter</button>
