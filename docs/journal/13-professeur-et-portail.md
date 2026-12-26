@@ -374,5 +374,7 @@ exercices », qui referme l'onglet ; ouverte par son adresse, la page garde son
 « Retour à <niveau> ». Renommer cette adresse demande de changer les deux
 dépôts. L'image de la carte (`accueil-cours-pdf.webp`) et la nouvelle image du
 bilan (`accueil-bilan-2.webp`, nom neuf à cause du cache) sont de Turquet.
+Le même jour, il a remplacé aussi celle d'« Exercices par thème »
+(`accueil-themes-4.webp`).
 Banc navigateur, « 5 ter » : la carte ouvre l'adresse du bon niveau dans un
 autre onglet, et l'élève reste connecté.
