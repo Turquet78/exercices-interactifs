@@ -537,3 +537,11 @@ un mot, sur un Chromium plus récent que celui de l'action : ses dessins portent
 `loading="lazy"`. Les deux relevés de dessins les passent en `eager` avant de les
 attendre, et l'attente est bornée à 10 s — un dessin absent est toujours signalé,
 par son `naturalWidth` nul.
+
+**Une valeur « fausse » écrite en dur doit être impossible, pas seulement
+improbable (26 décembre 2026).** Le contrôle du pas à pas du thème 10 de la
+Terminale refusait toute case qui acceptait « 77 ». Or, au 10.5, le nombre
+d'échecs n − k vaut 77 quand le tirage donne n = 100 et p = 0,23 : la page
+acceptait à juste titre, et le contrôle rougissait au hasard, sur une pull
+request qui n'y touchait pas (la #1535). La valeur est devenue 7919, relue sur
+63 tirages des sept exercices : aucune case ne l'accepte.
