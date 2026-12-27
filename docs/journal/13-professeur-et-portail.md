@@ -380,7 +380,7 @@ Le 27 décembre 2026, en Terminale seulement, quatre images de Turquet en
 remplacent d'autres : `accueil-devoirs-4`, `accueil-reprendre-4`,
 `accueil-cours-pdf-2` et `accueil-bilan-3` ; les quatre autres du même envoi
 étaient déjà en ligne.
-Le lendemain, la Seconde (v880) et la Première (v585) ont reçu les quatre mêmes,
+Le lendemain, la Seconde (v881) et la Première (v585) ont reçu les quatre mêmes,
 sous les mêmes noms : les cartes communes aux trois accueils ont la même image.
 Banc navigateur, « 5 ter » : la carte ouvre l'adresse du bon niveau dans un
 autre onglet, et l'élève reste connecté.
