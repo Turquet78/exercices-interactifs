@@ -22,6 +22,24 @@
      tableau de bord : notes de la classe, codes, suppression d'élèves,
      verrous d'évaluation. */
 </script>
+<script id="liste-avance">
+/* La liste des prénoms est demandée DÈS LES PREMIERS OCTETS (décembre 2026) :
+   elle attendait que toute la page soit reçue et analysée — 5 à 10 s sur une
+   connexion lente. renderLoginNames() la reprend ; null (panne, délai, liste
+   vide) la fait relire comme avant. Rien pour « #prof ». */
+window.listeAvance=(function(){
+  try{
+    if(!window.fetch || /VOTRE-PROJET/.test(SUPABASE_URL) || /^#prof$/i.test(location.hash.trim())) return null;
+    return Promise.race([
+      fetch(SUPABASE_URL+'/rest/v1/eleves?select=id,prenom,cle&order=prenom.asc',{headers:{apikey:SUPABASE_ANON_KEY}})
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(l){ return Array.isArray(l)&&l.length?l:null; })
+        .catch(function(){ return null; }),
+      new Promise(function(r){ setTimeout(function(){ r(null); },8000); })
+    ]);
+  }catch(e){ return null; }
+})();
+</script>
 <!-- ========================================================================= -->
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4365,6 +4383,44 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       </div>
     </div>
   </section>
+  <script id="connexion-avance">
+  /* L'ÉCRAN DE CONNEXION VIT AVANT LE RESTE DE LA PAGE (décembre 2026). Les
+     pastilles s'affichent dès que la liste arrive ; l'élève choisit son prénom
+     et tape son code pendant que les exercices se téléchargent, et
+     renderLoginNames() reprend son choix et son code. Les fonctions posées ici
+     sont remplacées par les vraies quand le script de la page arrive. Au doigt,
+     la case du code attend la page : son clavier n'existe pas encore, et celui
+     de l'appareil ne doit pas s'ouvrir. */
+  (function(){
+    if(!window.listeAvance || /[?&]eleve=/.test(location.search)) return;
+    var g=function(id){ return document.getElementById(id); }, av=window.connexionAvance={id:null,fini:false};
+    var doigt=!!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    var dire=function(t){ g('pinEtat').textContent=t; };
+    var choisir=function(e){
+      av.id=e?e.id:null; g('loginPin').value=''; dire(e&&doigt?'Un instant, la page finit de se charger…':'');
+      g('loginBonjourNom').textContent=e?'Bonjour '+e.prenom+' !':'';
+      g('chipsRow').hidden=!!e; g('loginBonjour').hidden=!e; g('pinRow').hidden=!e;
+      if(e && !doigt) g('loginPin').focus();
+    };
+    window.loginMode=window.accueil=function(){};
+    window.autrePrenom=function(){ choisir(null); };
+    g('segCr').disabled=true; g('loginPin').readOnly=doigt;
+    g('loginPin').addEventListener('input',function(){
+      if(!av.fini) dire(this.value.length>=this.maxLength?'Un instant, la page finit de se charger…':'');
+    });
+    g('nameChips').innerHTML='<span class="muted">Chargement…</span>';
+    g('scr-login').classList.add('on');
+    window.listeAvance.then(function(l){
+      if(av.fini || !l) return;
+      g('nameChips').innerHTML='';
+      l.forEach(function(e){
+        var b=document.createElement('button');
+        b.type='button'; b.className='chip'; b.textContent=e.prenom; b.onclick=function(){ choisir(e); };
+        g('nameChips').appendChild(b);
+      });
+    });
+  })();
+  </script>
 
   <!-- ESPACE ÉLÈVE -->
   <section class="screen" id="scr-space">
@@ -6702,7 +6758,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=745;
+const APP_VERSION=747;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12109,12 +12165,19 @@ function loginMode(m){
    clavier du système avant tout geste. Le focus va au code après le clic sur
    une pastille, qui est un geste de l'élève. */
 async function renderLoginNames(){
+  /* ce que l'élève a déjà fait pendant le chargement (#connexion-avance) : son
+     prénom et son code se relisent APRÈS l'attente de la liste */
+  const avance=window.listeAvance, av=window.connexionAvance; window.listeAvance=window.connexionAvance=null;
+  const repris=av&&av.id!=null?{id:av.id,pin:$('loginPin').value}:null;
+  if(av) av.fini=true;
+  $('segCr').disabled=false; $('loginPin').readOnly=false;
   loginMode('co'); selectedEleve=null; listeEleves=[];
   $('chipsRow').hidden=false; $('loginBonjour').hidden=true; $('prenomRow').hidden=true; $('pinRow').hidden=true;
   $('loginPrenom').value=''; $('loginPin').value=''; etatCode('');
   const box=$('nameChips'); box.innerHTML='<span class="muted">Chargement…</span>';
   try{
-    let {data,error}=await sb.from('eleves').select('id,prenom,cle').order('prenom');
+    let data=avance?await avance:null, error=null;   /* déjà demandée dans l'en-tête (#liste-avance) */
+    if(!data) ({data,error}=await sb.from('eleves').select('id,prenom,cle').order('prenom'));
     /* Une liste REFUSÉE (42501 : le droit de lecture retiré à anon, le
        durcissement que proposait la 009) est une liste fermée, pas une page
        mal configurée : elle passe par le même sondage. Toute autre erreur
@@ -12156,6 +12219,11 @@ async function renderLoginNames(){
        ne reste que le code à taper. Le lien ne porte AUCUN secret — le code
        n'est jamais retenu ni prérempli (voir #loginPin) ; un prénom absent de
        la liste ne choisit rien. Même normalisation que la connexion. */
+    if(repris){
+      const i=data.findIndex(e=>e.id===repris.id);
+      if(i>=0){ box.children[i].click(); $('loginPin').value=repris.pin; $('loginPin').focus();
+        if(repris.pin) $('loginPin').dispatchEvent(new Event('input',{bubbles:true})); }   /* le code déjà complet entre */
+    }
     const voulu=prenomDuLien();
     if(voulu){ const i=data.findIndex(e=>normaliserPrenom(e.prenom)===voulu); if(i>=0){ box.children[i].click(); codeRetenuParLeLien(data[i].prenom); } }
   }catch(e){ box.innerHTML='<span class="muted">Connexion impossible. Vérifie ta configuration.</span>'; }
@@ -13330,18 +13398,41 @@ function rejouerSignalement(id){
    `faire` rend une requête NEUVE à chaque appel — une requête Supabase ne se
    rejoue pas. Même texte dans les trois fichiers, et un contrôle les compare. */
 async function lireToutes(faire){
-  const PAGE=1000; let tout=[];
+  const PAGE=1000, FRONT=4; let tout=[], front=1;
   for(;;){
-    const {data,error}=await faire()
+    /* Une page PLEINE en annonce d'autres : les suivantes partent par quatre,
+       de front (décembre 2026) — l'une après l'autre, le professeur attendait
+       un aller-retour par millier de notes. */
+    const lots=await Promise.all(Array.from({length:front},(_,k)=>faire()
       .order('created_at',{ascending:true}).order('id',{ascending:true})
-      .range(tout.length, tout.length+PAGE-1);
-    if(error) return { data:null, error:error };
-    const lot=data||[];
-    tout=tout.concat(lot);
-    /* une page vide dit la fin ; une page PLUS longue que demandée dit un
-       serveur qui ignore la plage — la relire tournerait sans fin */
-    if(!lot.length || lot.length>PAGE) return { data:tout, error:null };
+      .range(tout.length+k*PAGE, tout.length+(k+1)*PAGE-1)));
+    front=FRONT; let courte=false;
+    for(const {data,error} of lots){
+      if(error) return { data:null, error:error };
+      const lot=data||[];
+      if(courte && lot.length) break;   /* un trou : on repart de ce qu'on a vraiment lu */
+      tout=tout.concat(lot);
+      /* une page vide dit la fin ; une page PLUS longue que demandée dit un
+         serveur qui ignore la plage — la relire tournerait sans fin */
+      if(!lot.length || lot.length>PAGE) return { data:tout, error:null };
+      /* une page incomplète : la fin si la suivante est vide, sinon un trou */
+      if(lot.length<PAGE){ courte=true; front=1; }
+    }
   }
+}
+/* TOUTES LES NOTES DE LA CLASSE, pour les tableaux du professeur. Deux
+   tableaux dessinés dans le même geste (les moyennes et les résultats d'un
+   devoir) partagent UNE lecture ; `garder` rend la dernière lue — changer de
+   mode ou de filtre ne retélécharge rien, rouvrir l'onglet relit tout. */
+let _notesClasse=null, _notesClasseGeste=false;
+function lireNotesClasse(garder){
+  if(_notesClasse && (garder||_notesClasseGeste)) return _notesClasse;
+  const p=lireToutes(()=>sb.from('resultats').select('*'));
+  _notesClasse=p; _notesClasseGeste=true;
+  Promise.resolve().then(()=>{ _notesClasseGeste=false; });   /* le même appel, jamais au-delà : une écriture suivie d'une relecture relit */
+  const oublier=()=>{ if(_notesClasse===p) _notesClasse=null; };
+  p.then(r=>{ if(r.error) oublier(); }, oublier);   /* une lecture ratée ne se garde pas */
+  return p;
 }
 async function chargerMesResultats(){
   try{
@@ -63092,8 +63183,8 @@ function teacherTab(name){
   else if(name==='cours')chargerCoursProf();
   else if(name==='grandoral')goChargerProf();
 }
-function setTeacherMode(m){ teacherMode=m; $('segEval').classList.toggle('on',m==='eval'); $('segTrain').classList.toggle('on',m==='train'); $('segSoutien').classList.toggle('on',m==='soutien'); $('studentDetail').innerHTML=''; renderClassTable(); }
-function setTeacherFilter(id){ teacherFilter=id; renderClassTable(); }
+function setTeacherMode(m){ teacherMode=m; $('segEval').classList.toggle('on',m==='eval'); $('segTrain').classList.toggle('on',m==='train'); $('segSoutien').classList.toggle('on',m==='soutien'); $('studentDetail').innerHTML=''; renderClassTable(true); }
+function setTeacherFilter(id){ teacherFilter=id; renderClassTable(true); }
 /* Notes /10 de la classe pour un test : note officielle par élève
    (meilleur soutien = 5 pts max ; meilleur entraînement/évaluation = 10 pts max ; on garde la plus haute). */
 function notesClassePanel(eleves, resAll, id){
@@ -63122,7 +63213,7 @@ function notesClassePanel(eleves, resAll, id){
     <table class="tbl"><thead><tr><th>\u00c9l\u00e8ve</th><th>Note</th><th>D\u00e9tail</th></tr></thead><tbody>${trs}</tbody></table>
   </div>`;
 }
-async function renderClassTable(){
+async function renderClassTable(garder){
   const wrap=$('classTableWrap'); wrap.innerHTML='<p class="muted">Chargement…</p>';
   $('testBreakdown').innerHTML=''; $('testFilter').innerHTML='';
   const isTrain=teacherMode==='train', isSout=teacherMode==='soutien', isEval=teacherMode==='eval';
@@ -63132,7 +63223,7 @@ async function renderClassTable(){
   try{
     const [{data:eleves,error:e1},{data:resAll,error:e2}]=await Promise.all([
       sb.from('eleves').select('id,prenom').order('prenom'),
-      lireToutes(()=>sb.from('resultats').select('*'))
+      lireNotesClasse(garder)
     ]);
     if(e1)throw e1; if(e2)throw e2;
     const res=resAll.filter(r=>!isPaused(r)&&modeOf(r)===teacherMode);
@@ -64251,7 +64342,7 @@ async function renderDmMoyennes(){
   try{
     const [{data:eleves,error:e1},{data:rows,error:e2}]=await Promise.all([
       sb.from('eleves').select('id,prenom'),
-      lireToutes(()=>sb.from('resultats').select('*'))
+      lireNotesClasse()
     ]);
     if(e1)throw e1; if(e2)throw e2;
     dmMoyDernier=dmMoyennes(dmList, eleves||[], rows||[]);
@@ -64274,7 +64365,7 @@ async function renderDevoirResultats(){
   try{
     const [{data:eleves,error:e1},{data:res,error:e2}]=await Promise.all([
       sb.from('eleves').select('id,prenom').order('prenom'),
-      lireToutes(()=>sb.from('resultats').select('*'))
+      lireNotesClasse()
     ]);
     if(e1)throw e1; if(e2)throw e2;
     if(!eleves||!eleves.length){ box.innerHTML='<div class="empty">Aucun compte élève.</div>'; return; }

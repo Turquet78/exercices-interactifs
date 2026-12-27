@@ -785,6 +785,100 @@ if(require.main === module) (async () => {
       q.erreurs.length === 0, q.erreurs.slice(0, 2).join(' | '));
     await q.nav.close();
 
+    /* ---- LA LISTE DES PRÉNOMS N'ATTEND PLUS LA PAGE (décembre 2026) ----
+       Elle s'affichait 5 à 10 s après l'ouverture sur une connexion lente : la
+       demande partait à la fin d'une page de plusieurs mégaoctets. La page est
+       servie ici en DEUX morceaux, coupée juste après l'écran de connexion :
+       tant que le second n'est pas parti, l'élève doit déjà voir les prénoms,
+       choisir le sien et taper son code. Le reste arrivé, il entre sans avoir
+       rien retapé. Second bord, au doigt : la case du code attend le clavier de
+       la page. Troisième : la demande anticipée en panne, la liste se lit
+       comme avant. */
+    titre('1 ter. LA LISTE DES PRÉNOMS N\'ATTEND PLUS LA PAGE');
+    {
+      const http = require('http');
+      const corps = fs.readFileSync(path.join(RACINE, CIBLE), 'utf8');
+      const ecran = corps.indexOf('</section>', corps.indexOf('<script id="connexion-avance">'));
+      const coupe = corps.lastIndexOf('<section', ecran);
+      const jouer = async (doigt, panne) => {
+        let lacher; const reste = new Promise(r => { lacher = r; });
+        const serveur = http.createServer(async (req, res) => {
+          if(req.url.indexOf('/' + CIBLE) !== 0){ res.writeHead(404); res.end(); return; }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.write(corps.slice(0, coupe)); await reste; res.end(corps.slice(coupe));
+        });
+        await new Promise(r => serveur.listen(0, '127.0.0.1', r));
+        const vu = { demandes: 0 }; let eleve1 = Promise.resolve();
+        const s1 = await ouvrir(chromium, ml, {
+          adresse: 'http://127.0.0.1:' + serveur.address().port + '/' + CIBLE, hasTouch: doigt, isMobile: doigt,
+          avant: async p => {
+            await p.route('**/rest/v1/' + P.tableEleves + '?**', r => { vu.demandes++;
+              return panne ? r.abort().catch(() => {}) : r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+                body: JSON.stringify([{ id: 'eleve-autre', prenom: 'Anaïs', cle: 'cle-autre' }, { id: 'eleve-controle', prenom: PRENOM_CONTROLE, cle: 'cle-controle' }]) }); });
+            eleve1 = (async () => {
+              try{
+                if(panne){ await p.waitForSelector('#nameChips', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(400); return; }
+                await p.waitForSelector('#nameChips .chip', { timeout: 15000 });
+                await p.locator('#nameChips .chip').nth(0).click();
+                await p.click('#loginBonjour button');                      /* « Ce n'est pas moi » marche déjà */
+                await p.locator('#nameChips .chip').nth(1).click();
+                if(!doigt) await p.keyboard.type(CODE_CONTROLE);
+                Object.assign(vu, await p.evaluate(() => ({ script: typeof TESTS !== 'undefined', bonjour: document.getElementById('loginBonjourNom').textContent,
+                  code: document.getElementById('loginPin').value, dit: document.getElementById('pinEtat').textContent,
+                  bloquee: document.getElementById('loginPin').readOnly })));
+              }catch(e){ vu.erreur = String(e.message).split('\n')[0]; }
+              finally { lacher(); }
+            })();
+          } });
+        await eleve1; await s1.page.waitForTimeout(800);
+        Object.assign(vu, await s1.page.evaluate(() => ({ ecran: document.querySelector('.screen.on').id, cle: currentEleve && currentEleve.cle,
+          pastilles: document.querySelectorAll('#nameChips .chip').length, focus: document.activeElement.id, choisi: selectedEleve && selectedEleve.prenom,
+          libre: !document.getElementById('loginPin').readOnly && !document.getElementById('segCr').disabled,
+          relue: window.__faux.journal.some(e => e.op === 'select' && e.colonnes === 'id,prenom,cle') })));
+        vu.erreurs = s1.erreurs.slice();
+        await s1.nav.close(); serveur.closeAllConnections(); serveur.close();
+        return vu;
+      };
+      const [souris, tablette, coupee] = await Promise.all([jouer(false, false), jouer(true, false), jouer(false, true)]);
+      verifier('avant même que les exercices soient reçus, l\'élève choisit son prénom et tape son code ; la page arrivée, il entre',
+        !souris.erreur && !souris.erreurs.length && souris.script === false && souris.demandes === 1 && souris.bonjour === 'Bonjour ' + PRENOM_CONTROLE + ' !'
+          && souris.code === CODE_CONTROLE && /finit de se charger/.test(souris.dit) && souris.ecran === 'scr-space' && souris.cle === 'cle-controle',
+        JSON.stringify(souris));
+      verifier('au doigt, le prénom se choisit aussi tout de suite, et la case du code s\'ouvre avec la page, le prénom gardé',
+        !tablette.erreur && !tablette.erreurs.length && tablette.script === false && tablette.bloquee === true && tablette.ecran === 'scr-login'
+          && tablette.choisi === PRENOM_CONTROLE && tablette.focus === 'loginPin' && tablette.libre && !tablette.relue, JSON.stringify(tablette));
+      verifier('la demande anticipée en panne, la liste se lit comme avant',
+        !coupee.erreur && !coupee.erreurs.length && coupee.demandes === 1 && coupee.relue && coupee.pastilles === 1 && coupee.libre, JSON.stringify(coupee));
+
+      /* Le professeur : les pages de 1000 notes partent de front, et la classe
+         ne se retélécharge pas à chaque filtre. Le bord : rien n'est perdu ni
+         compté deux fois, même sous un plafond du serveur plus bas. */
+      const prof = await s.page.evaluate(async () => {
+        const lire = async (n, plafond, trou) => {
+          let vols = 0;
+          const faire = () => { const q = { order: () => q, range: async (a, b) => { vols++; await new Promise(r => setTimeout(r, 5));
+            return { data: Array.from({ length: Math.max(0, Math.min(n, b + 1, a + (a === trou ? 400 : plafond)) - a) }, (_, k) => a + k), error: null }; } }; return q; };
+          const t0 = vols, r = await lireToutes(faire);
+          return r.data.length === n && r.data.every((x, k) => x === k) ? vols - t0 : 'perdu : ' + r.data.length + ' sur ' + n;
+        };
+        const vraie = lireToutes; let lectures = 0; const out = { tailles: [] };
+        /* le dernier cas : une page coupée au MILIEU d'une lecture de front */
+        for(const [n, p, t] of [[0, 1000], [12, 1000], [1000, 1000], [5500, 1000], [2300, 300], [5500, 1000, 2000]]) out.tailles.push(await lire(n, p, t));
+        try{
+          lireToutes = f => { lectures++; return vraie(f); };
+          await renderClassTable(); out.ouverture = lectures;
+          setTeacherFilter('all'); setTeacherMode('train'); await new Promise(r => setTimeout(r, 100)); out.filtres = lectures;
+          await renderClassTable(); out.rouvert = lectures;
+          await Promise.all([lireNotesClasse(), lireNotesClasse()]); out.ensemble = lectures;
+        } finally { lireToutes = vraie; }
+        return out;
+      });
+      verifier('toutes les notes de la classe sont lues, une fois chacune, quel que soit leur nombre et le plafond du serveur',
+        prof.tailles.every(x => typeof x === 'number') && prof.tailles[1] === 2, JSON.stringify(prof.tailles));
+      verifier('changer de mode ou de filtre ne retélécharge pas les notes de la classe ; rouvrir le tableau les relit',
+        prof.ouverture === 1 && prof.filtres === 1 && prof.rouvert === 2 && prof.ensemble === 3, JSON.stringify(prof));
+    }
+
     /* ===== 2. MathLive, pour de vrai ===== */
     titre('2. RENDU MATHÉMATIQUE');
     if(!ml){

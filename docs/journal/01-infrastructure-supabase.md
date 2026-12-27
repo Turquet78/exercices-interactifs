@@ -1342,3 +1342,35 @@ niveaux) fait partir celles de l'accueil une fois la page chargée, pour qu'elle
 soient là à la connexion. Le portail (site-maths) a reçu le même jour l'autre
 moitié : son accueil n'attend plus `fiches.json` et ne charge plus supabase-js.
 Deux contrôles, banc navigateur, section 1.
+
+**La liste des prénoms n'attend plus la page (décembre 2026, v879, v584,
+v747).** Turquet a demandé si les pages avec la liste des élèves pouvaient
+venir plus vite. Mesuré dans Chromium à 1,6 Mbit/s, processeur ralenti quatre
+fois, sur les pages publiées : la base n'était interrogée qu'une fois toute la
+page reçue et analysée, et les prénoms se voyaient à 9,7 s en Seconde, 5,3 s en
+Première, 7,4 s en Terminale. Désormais `#liste-avance`, dans l'en-tête, lance
+la demande dès les premiers octets, et `#connexion-avance`, juste après l'écran
+de connexion, dessine les pastilles sans attendre la suite : 0,85 s, 0,46 s et
+0,60 s. L'élève choisit son prénom et tape son code pendant que les exercices
+se téléchargent ; `renderLoginNames()` reprend l'un et l'autre, et un code déjà
+complet entre tout seul. Au doigt, la case du code reste en lecture seule
+jusqu'à l'arrivée de la page : son clavier n'existe pas encore, et celui de
+l'appareil ne doit pas s'ouvrir. Une demande anticipée en panne rend `null`, et
+la liste se lit comme avant ; « #prof » n'en lance aucune, et « ?eleve= » garde
+son chemin d'origine (la liste, elle, arrive quand même plus tôt).
+Les fonctions provisoires (`loginMode`, `accueil`, `autrePrenom`) sont posées
+sur `window` : les déclarations du grand script les remplacent. Raccourcir les
+noms de variables à la publication a été mesuré et écarté : 3 % de moins.
+
+**Et les tableaux du professeur lisent les notes de front, une seule fois.**
+`lireToutes()` attendait chaque millier de notes avant de demander le suivant :
+une page pleine en fait partir quatre ensemble. Une page incomplète suivie
+d'une page non vide est un TROU, jamais la fin : on repart de ce qui a vraiment
+été lu. `lireNotesClasse()` partage une lecture entre les deux tableaux d'un
+devoir, dessinés dans le même appel, et la garde pour un changement de mode ou
+de filtre ; rouvrir l'onglet relit tout. Le partage s'arrête à l'appel
+synchrone (une microtâche) : au-delà, une écriture suivie d'une relecture
+aurait rendu l'état d'avant. Contrôles : banc navigateur, « 1 ter », la page
+servie en deux morceaux. Sabotages : `repris` neutralisé, `garder` retiré, le
+trou ignoré — chacun rougit. Le premier jet du dernier contrôle ne rougissait
+pas : aucune de ses pages n'était coupée au milieu d'une lecture de front.
