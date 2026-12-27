@@ -3357,3 +3357,23 @@ rend visible ce que le devoir entier avait replié. Le devoir de vacances (thèm
 `DMT_VACANCES`). Les fiches de travail gardent leur liste. Piège du banc : la
 carte des vacances est la PREMIÈRE de la page, un sélecteur sans `.dl-card`
 cliquait son bouton. Banc : « 6 sexies ter ter ».
+
+**La couleur d'une erreur se met DANS la formule, elle ne la coupe jamais**
+(Terminale v745, décembre 2026). Turquet, sur la photo d'une dérivée de
+quotient : l'IA avait bien lu g′(x) = (3eˣ(eˣ + 1) + 3eˣ × eˣ)/(eˣ + 1)², le
+document montrait « \(g′(x) …+❶3eˣ × eˣ(eˣ + 1)² ». L'erreur était le « + » du
+numérateur ; `dmcpTagsHorsMaths` refermait la formule à chaque balise, donc au
+milieu du `\frac` : deux moitiés de LaTeX sans accolades. Le Word était coupé
+de même, et l'élève redéposait une formule cassée. La consigne donnée au modèle
+(« les balises restent hors des formules ») ne pouvait pas être tenue pour une
+erreur à l'intérieur d'une fraction. `dmcpBalisesEnMarques` recolle d'abord une
+formule que le modèle a coupée lui-même (accolades ou `\left` encore ouverts),
+puis change chaque paire de balises en caractères privés, que `dmcpTexMarques`
+traduit en `\class` de MathLive (écran, PDF) et `dmcpOmml` en couleur de runs
+(Word ; le numéro suit l'équation, comme avant). L'exposant garde sa base et le
+numéro passe après lui ; une paire à cheval sur deux groupes perd sa couleur,
+jamais la formule ; une formule jamais refermée se referme. La fonction Edge n'a
+pas changé. Banc : « 6 sexies ter ter », treize endroits, qui rougit sur
+l'ancienne fonction — l'ancien contrôle ne posait l'erreur qu'à CÔTÉ d'une
+fraction. Ce qu'aucun banc ne voit : la marque sur la PHOTO, dont le modèle
+estime les pixels (il avait souligné le « + » voisin, dans eˣ + 1).

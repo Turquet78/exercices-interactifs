@@ -4581,6 +4581,45 @@ if(require.main === module) (async () => {
           && doc.orange.length === 1 && /9/.test(doc.orange[0][0]) && /4/.test(doc.orange[0][0]) && doc.orange[0][2] && /rgb\(194, 94, 0\)/.test(doc.orange[0][1]) && !doc.latex
           && doc.com.length === 1 && /change de membre/.test(doc.com[0]) && !doc.balise && doc.brut && doc.pdf,
         JSON.stringify(doc));
+      /* UNE BALISE NE COUPE JAMAIS UNE FORMULE (Turquet, décembre 2026 : une
+         erreur au numérateur, et « \(g′(x) …+3eˣ×eˣ(eˣ+1)² » à l'écran). Une
+         erreur à chaque endroit délicat, écrite des deux façons du modèle — la
+         balise dans la formule, ou la formule coupée autour d'elle : rien ne se
+         perd (la relecture du Word rend la formule entière), aucun LaTeX ni
+         aucune balise à l'écran, et la marque est bien là. */
+      const marques = await s.page.evaluate(async () => {
+        const N = "3e^x(e^x+1)", M = "3e^x \\times e^x}{(e^x+1)^2}\\)", G = "\\frac{3{e}^{x}({e}^{x}+1)+3{e}^{x}×{e}^{x}}{({e}^{x}+1{)}^{2}}";
+        const L = [
+          ['numérateur', "\\(g'(x) = \\frac{" + N + " [[R1]]+[[/R1]] " + M, '\\(g′(x)=' + G + '\\)', '+'],
+          ['numérateur, formule coupée', "\\(g'(x) = \\frac{" + N + "\\) [[R1]]\\(+\\)[[/R1]] \\(" + M, '\\(g′(x)=' + G + '\\)', '+'],
+          ['numérateur, signe en texte', "\\(g'(x) = \\frac{" + N + "\\) [[R1]]+[[/R1]] \\(" + M, '\\(g′(x)=' + G + '\\)', '+'],
+          ['dénominateur', '\\(x = \\frac{9}{[[R1]]4[[/R1]]}\\)', '\\(x=\\frac{9}{4}\\)', '4'],
+          ['groupe entier du dénominateur', '\\(\\frac{1}[[R1]]{4}[[/R1]]\\)', '\\(\\frac{1}{4}\\)', '4'],
+          ['exposant', '\\(e^{2x[[R1]]-3[[/R1]]}\\)', '\\({e}^{2x−3}\\)', '−3'],
+          ['exposant sans accolades', '\\(e^[[R1]]5[[/R1]]\\)', '\\({e}^{5}\\)', '5'],
+          ['base d’un carré', '\\([[R1]](x+1)[[/R1]]^2\\)', '\\({(x+1)}^{2}\\)', '(x+1)'],
+          ['indice', '\\(u_{[[R1]]n[[/R1]]+1}\\)', '\\({u}_{n+1}\\)', 'n'],
+          ['racine', '\\(\\sqrt{x [[R1]]+[[/R1]] 1}\\)', '\\(\\sqrt{x+1}\\)', '+'],
+          ['grande parenthèse', '\\(\\left(\\frac{1}{2}[[R1]]+[[/R1]]3\\right)^2\\)', '\\((\\frac{1}{2}+3{)}^{2}\\)', '+'],
+          ['à cheval sur deux groupes : la couleur tombe, pas la formule', '\\(\\frac{[[R1]]3}{4[[/R1]]}\\)', '\\(\\frac{3}{4}\\)', null],
+          ['réponse coupée', '\\(x = \\frac{3}{4', '\\(x=\\frac{3}{4}\\)', null]];
+        const nu = e => e.textContent.replace(/[\s\u200b]/g, ''), faux = [];
+        const h = document.createElement('div'); document.body.appendChild(h);
+        for(const [nom, t, veut, rouge] of L){
+          h.innerHTML = dmcpDocLigne(t);
+          const vu = nu(h), r = h.querySelector('.dmcp-t-r'), n = h.querySelector('.dmcp-t-num');
+          if(/\\|\[\[|…|[\uE000-\uF8FF]/.test(vu) || h.querySelector('.ML__error')) faux.push(nom + ' : écran « ' + vu + ' »');
+          if(rouge !== null && (!r || nu(r) !== rouge || !n || nu(n) !== '1' || !/rgb\(208, 2, 27\)/.test(getComputedStyle(r).color))) faux.push(nom + ' : marque « ' + (r ? nu(r) : 'absente') + ' »');
+          const u = dmcpDocxFabriquer({ bilan: '', remarques: [{ type: 'erreur', commentaire: 'c' }], a_finir: [], copie: [{ exercice: '1', question: '1', lignes: [t] }] });
+          const relu = (await dmcpDocxTexte(u.buffer)).split('\n')[1], xml = await dmcpDezip(u.buffer, 'word/document.xml');
+          if(relu !== veut) faux.push(nom + ' : Word « ' + relu + ' »');
+          if(rouge !== null && !/<m:r><w:rPr>(?:(?!<\/w:rPr>)[^])*D0021B/.test(xml)) faux.push(nom + ' : Word sans rouge');
+        }
+        h.remove();
+        return { n: L.length, faux };
+      });
+      verifier('une erreur DANS une formule (numérateur, dénominateur, exposant, indice, racine) ne la coupe jamais : la formule reste entière, à l\'écran comme dans le Word, l\'erreur en rouge à l\'intérieur, aucun LaTeX visible',
+        marques.n === 13 && !marques.faux.length, marques.faux.join(' ; '));
       verifier('l\'erreur est marquée en rouge et ses conséquences en orange, sur la page dite, et l\'élève reste sur son écran, sans voile',
         rel.pnum === 'dmcpPage2' && rel.rouge && rel.orange && rel.ecran === 'scr-dmenonce' && !rel.voile, JSON.stringify(rel));
       const resultatsApres = await s.page.evaluate(async () => { const { data } = await sb.from('resultats').select('*').eq('eleve_id', currentEleve.id); return (data || []).length; });
