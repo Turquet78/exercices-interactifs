@@ -7795,9 +7795,9 @@ function conseilHTML(t){
   /* 2) reinjecter les maths rendues ; si le rendu est indisponible, le LaTeX source (echappe) reste lisible */
   x=x.replace(/\uE000(\d+)\uE001/g,(m,i)=>{
     const lx=maths[+i]||'';
-    const r=(window.mlDexp && mlDexp.tex) ? mlDexp.tex(dmcpTexMarques(lx)) : null;   /* l'erreur d'une copie relue, coloriée dans la formule */
+    const r=(window.mlDexp && mlDexp.tex) ? mlDexp.tex(lx) : null;
     if(r!=null) return r;
-    let clair=dmcpSansMarques(lx); try{ if(window.mlDexp && mlDexp.toPlain) clair=mlDexp.toPlain(clair); }catch(e){}
+    let clair=lx; try{ if(window.mlDexp && mlDexp.toPlain) clair=mlDexp.toPlain(lx); }catch(e){}
     return esc(clair);   /* rendu indisponible : ecriture en clair ((a)/(b)), jamais de \\frac a l'ecran */
   });
   x=x.replace(/\uE002(\d+)\uE003/g,(m,i)=>tabs[+i]||'');   /* tableaux \begin{array} convertis */
@@ -9889,7 +9889,7 @@ function dmcpResultatHTML(d, pages){
    empilées */
 function dmcpDocLigne(t){
   t=dmcpBalisesEnMarques(t);
-  const rendre=function(x){ x=x.replace(/\[\[\/?[RO]\d+\]\]/g,''); return x ? conseilHTML(x) : ''; };
+  const rendre=function(x){ x=x.replace(/\[\[\/?[RO]\d+\]\]/g,''); return x ? dmcpSansMarques(conseilHTML(x)) : ''; };
   let out='', last=0, m; const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/g;
   while((m=re.exec(t))){
     out+=rendre(t.slice(last,m.index));
@@ -68373,7 +68373,7 @@ function setupKeyboard(){
 
 window.mlDexp = {
   toPlain, plainToML,
-  tex(lx){ try{ return '<span class="ml-static">'+convertLatexToMarkup(lx)+'</span>'; }catch(e){ return null; } },
+  tex(lx){ try{ return '<span class="ml-static">'+convertLatexToMarkup(window.dmcpTexMarques?dmcpTexMarques(lx):lx)+'</span>'; }catch(e){ return null; } },   /* dmcpTexMarques : l'erreur d'une copie relue, coloriée dans sa formule */
   upgrade(root){
     setupKeyboard();
     applyKbLayout();
