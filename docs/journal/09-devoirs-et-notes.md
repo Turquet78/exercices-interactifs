@@ -3377,3 +3377,22 @@ pas changé. Banc : « 6 sexies ter ter », treize endroits, qui rougit sur
 l'ancienne fonction — l'ancien contrôle ne posait l'erreur qu'à CÔTÉ d'une
 fraction. Ce qu'aucun banc ne voit : la marque sur la PHOTO, dont le modèle
 estime les pixels (il avait souligné le « + » voisin, dans eˣ + 1).
+
+**La marque sur la photo désigne d'abord LAQUELLE des écritures semblables**
+(fonction Edge, décembre 2026 ; aucune page ne change). Sur la même photo, l'IA
+avait souligné le « + » de (eˣ + 1), pas le « + » faux qui sépare les deux
+termes. L'échelle n'y était pour rien : une page de 1600 px tient dans la
+résolution de Haiku 5.5 (2576 px, 4784 jetons), ses pixels sont ceux de l'image.
+C'est la consigne qui ne demandait que « + ». Le modèle écrit maintenant
+"ligne" — toute la ligne, l'écriture fautive entre ⟦ et ⟧ — AVANT x, y, l, h
+(il écrit de gauche à droite : l'ordre des champs compte) ; un signe seul se
+souligne avec le terme qui le suit, une cible assez grande pour une position
+estimée ; les balises de la copie recopiée se posent DANS la formule (la page
+sait le faire depuis la v745) et chaque remarque doit y avoir la sienne. "ligne"
+ne sort pas de la fonction. Éprouvé sur la photo de Turquet (marque effacée)
+avec le même modèle, hors de la fonction déployée : ancienne consigne, deux
+essais, deux fois le mauvais « + » ; nouvelle, quatre essais, quatre fois le bon
+terme, dont deux où le trait part un peu trop à gauche. Une seconde copie d'essai, déjà
+bien marquée, le reste. L'exemple de la consigne n'est PAS la formule de la
+photo, sinon l'essai se jouait d'avance. Banc : `tests/fonction-ia.js`. À
+redéployer (`supabase/LISEZMOI.md`, 5 bis).
