@@ -207,7 +207,7 @@ window.listeAvance=(function(){
   /* puis en PASTEL (Turquet, décembre 2026, proposition « B ») : --k l'encre,
      --kf le fond, --kb le cadre. L'encre reste foncée, elle seule se lit. */
   #scr-space{--marqueur:#A9BAE0}
-  body:not(.halloween) #scr-space .hello{color:#3A5189}
+  body #scr-space .hello{color:#3A5189}
   #scr-space .choice.avec-img{--k:#3A5189;--kf:#EFF2F9;--kb:#A9BAE0;background:var(--kf);border:3px solid var(--kb);padding:9px}
   #scr-space .choice.fiche{--k:#2C636A;--kf:#EDF5F6;--kb:#9DC6CA}
   #scr-space .choice.snt{--k:#834460;--kf:#FAF0F4;--kb:#DDB0C2}
@@ -6396,70 +6396,8 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
 /* L'enveloppe d'un tableau qui défile reçoit le focus (A7, script #defilants) :
    elle montre qu'elle l'a. */
 [data-defile]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-  /* ===== DÉCOR D'HALLOWEEN (demande de Turquet, octobre 2026) =====
-     Allumé par le script #decor-halloween du 15 octobre au 2 novembre, sous
-     body.halloween ; l'élève l'éteint par le bouton 🎃 de l'en-tête. Il ne
-     touche à AUCUNE encre de verdict (--blue, --red, --green restent) : le
-     fond, l'en-tête, les cadres et les boutons d'action seulement. Et il ne
-     change le POSITIONNEMENT de rien — la toile et le fantôme sont des images
-     de fond, le ciel est sous la page (z-index:-1) : un position:relative posé
-     sur .card aurait déplacé tout ce qui s'y accroche en absolu. */
-  body.halloween{
-    --hw-nuit:#1B1030; --hw-nuit-2:#2A1747; --hw-citrouille:#F07A1A; --hw-citrouille-f:#C25A0A;
-    --hw-violet:#7B3FC4; --hw-lune:#FFF4C9;
-    background-color:var(--hw-nuit);
-    background-image:
-      radial-gradient(circle at 6% 90%, var(--hw-lune) 0 46px, rgba(255,244,201,.18) 47px 70px, transparent 71px),
-      linear-gradient(rgba(240,122,26,.10) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(240,122,26,.10) 1px,transparent 1px),
-      linear-gradient(180deg,var(--hw-nuit) 0%,var(--hw-nuit-2) 100%);
-    background-size:auto,28px 28px,28px 28px,auto;
-    background-attachment:fixed;
-  }
-  body.halloween::before{
-    content:"🎃 🦇 🎃 👻 🎃 🦇 🎃 🕸️ 🎃 🦇 🎃 👻 🎃 🦇 🎃 🕸️ 🎃 🦇 🎃 👻 🎃";
-    display:block;text-align:center;white-space:nowrap;overflow:hidden;
-    font-size:22px;letter-spacing:6px;padding:6px 0 2px;
-    background:linear-gradient(180deg,#0E0819,transparent);
-  }
-  .hw-ciel{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-  .hw-ciel span{position:absolute;font-size:26px;opacity:.85;animation:hw-vol 18s linear infinite}
-  .hw-ciel span:nth-child(1){top:9%}
-  .hw-ciel span:nth-child(2){top:22%;font-size:18px;animation-duration:24s;animation-delay:-8s}
-  .hw-ciel span:nth-child(3){top:61%;font-size:22px;animation-duration:30s;animation-delay:-15s}
-  @keyframes hw-vol{from{left:-60px;transform:translateY(0)}25%{transform:translateY(-18px)}50%{transform:translateY(8px)}75%{transform:translateY(-10px)}to{left:110vw;transform:translateY(0)}}
-  @media (prefers-reduced-motion:reduce){ .hw-ciel{display:none} }
-  body.halloween .mast .logo{background:radial-gradient(circle at 35% 30%,#FFA94D,var(--hw-citrouille) 55%,var(--hw-citrouille-f));border-radius:50% 50% 46% 46%}
-  body.halloween .mast h1{color:#FFE7CC;text-shadow:0 2px 0 #000}
-  body.halloween .mast h1::after{content:" 🎃"}
-  body.halloween .mast .sub{color:#CDB8EE}
-  body.halloween #appVer{color:#FFB36B!important}
-  body.halloween .card{border-color:#F5C79A;box-shadow:0 0 0 3px rgba(240,122,26,.25),0 18px 40px rgba(0,0,0,.45);
-    background:no-repeat top right/86px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23a99bb8' stroke-width='1.2'%3E%3Cpath d='M100 0L20 0M100 0L30 40M100 0L60 70M100 0L100 80'/%3E%3Cpath d='M82 0Q84 10 92 13Q98 15 100 20M62 0Q64 18 76 26Q90 34 100 42M42 0Q46 26 64 40Q82 54 100 62'/%3E%3C/svg%3E"),var(--surface)}
-  body.halloween .btn-primary{background:var(--hw-citrouille);box-shadow:0 6px 0 var(--hw-citrouille-f)}
-  body.halloween .btn-primary:hover{background:#FF8C2E}
-  body.halloween .btn-primary:active{box-shadow:0 2px 0 var(--hw-citrouille-f)}
-  body.halloween h2.title{color:#3B1A66}
-  body.halloween .choice{border-color:#D9C6F2;background:linear-gradient(180deg,#fff 70%,#FFF4EA)}
-  body.halloween .choice:hover{border-color:var(--hw-citrouille);
-    background:no-repeat right 12px bottom 8px/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E👻%3C/text%3E%3C/svg%3E"),linear-gradient(180deg,#fff 70%,#FFF4EA)}
-  /* ce qui s'écrit HORS des cadres, directement sur la nuit */
-  body.halloween .exo-title .exo-name{color:#FFE7CC}
-  body.halloween .exo-title .exo-num{background:var(--hw-violet)}
-  body.halloween .q-idx{color:#CDB8EE}
-  .hw-bascule{font-size:20px;line-height:1;background:none;border:1.5px solid rgba(240,122,26,.6);border-radius:999px;padding:4px 9px;cursor:pointer;flex:none}
-  body:not(.halloween) .hw-bascule{filter:grayscale(1);opacity:.6}
-  /* Sur un PETIT TÉLÉPHONE, le bouton 🎃 et la citrouille du titre poussaient
-     l'en-tête hors de l'écran (320 px : la page débordait de 47 px, et la
-     pastille du professeur emportait « Se déconnecter » — trouvé par le banc
-     navigateur, saison forcée). L'en-tête passe à la ligne plutôt que de
-     déborder, et le titre rend sa citrouille. */
-  .mast:has(> .hw-bascule){flex-wrap:wrap}
-  .mast:has(> .hw-bascule) > div:not(.logo):not(.spacer){flex:1 1 180px;min-width:0}
-  @media (max-width:480px){ body.halloween .mast h1::after{content:none} }
-  @media print{ body.halloween{background:#fff} body.halloween::before,.hw-ciel,.hw-bascule{display:none} }
   /* ===== DÉCOR DE NOËL (demande de Turquet, décembre 2026) =====
-     Le jumeau du décor d'Halloween, sur le même modèle : allumé par le script
+     Allumé par le script
      #decor-noel du 1er au 25 décembre inclus, sous body.noel ; l'élève
      l'éteint ou le rallume par le bouton 🎄 de l'en-tête (choix retenu). Mêmes
      limites, tenues EXPRÈS : aucune encre de verdict ne bouge (--blue, --red,
@@ -6658,24 +6596,12 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   @media (max-width:480px){ body.noel .mast h1::after{content:none}
     body.noel::before{content:"";height:6px;padding:0} }
   @media print{ body.noel{background:#fff} body.noel::before,.noel-neige,.noel-bascule{display:none} }
-  /* Les SERPENTS D'HALLOWEEN du sous-thème « Input » (6.3) : un <figure>
-     posé à côté du dessin de la fiche, caché hors décor, montré sous
-     body.halloween ; le cadre du dessin passe alors à la ligne quand les
-     deux ne tiennent pas côte à côte (téléphone). */
-  .hw-serpent{display:none;margin:0;max-width:100%;position:relative}
-  /* 6.1 et 6.2 : le dessin de l'exercice, au-dessus de l'énoncé, et son serpent d'Halloween à côté */
+  /* 6.1 et 6.2 : le dessin de l'exercice, au-dessus de l'énoncé */
   .pw-fig{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:2px 0 8px}
   .pw-img{width:220px;max-width:60%;height:auto}
   .pw-img.pw-large{width:400px;max-width:94%}
-  /* les dessins des fiches du 6.2 : leur serpent d'Halloween passe à la ligne sur un téléphone, plutôt que de rétrécir à côté du dessin */
+  /* les dessins des fiches du 6.2 : ce qui les accompagne passe à la ligne sur un téléphone, plutôt que de rétrécir le dessin */
   .pap-fig,.pvm-fig,.ppc-fig,.ppd-fig,.pev-fig,.ppm-fig,.pel-fig,.pph-fig,.pgc-fig{flex-wrap:wrap;gap:4px 10px}
-  body.halloween .hw-serpent{display:flex;justify-content:center;align-items:center;width:fit-content}
-  .hw-serpent .hw-svg{width:280px;max-width:100%;height:auto;font-family:inherit}
-  .hw-serpent .hw-img{position:absolute;left:0;top:0;width:50%;height:100%;object-fit:contain;object-position:center bottom}
-  /* un dessin plus large que haut (le chaudron, la chauve-souris) prend toute la largeur SOUS la bulle */
-  .hw-serpent .hw-img.hw-large{top:34%;width:100%;height:66%;object-position:left bottom}
-  body.halloween .pyn-fig,body.halloween .pyi-fig,body.halloween .pii-fig,body.halloween .pia-fig,body.halloween .pis-fig,body.halloween .pmy-fig,body.halloween .prc-fig,body.halloween .pkg-fig,body.halloween .pz-fig{flex-wrap:wrap;align-items:center;gap:6px 18px}
-  @media print{ .hw-serpent{display:none} }
 </style>
 <style id="embellir">
   /* ---------- Embellissements sans poids (octobre 2026) ----------
@@ -6723,8 +6649,8 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
   .screen > .card{border:1.5px solid var(--cadre);border-radius:var(--rayon);box-shadow:none}
   .choices > .choice{border-width:1.5px;border-radius:var(--rayon)}
   .mast h1,h2.title,.hello,.choice .ttl{font-family:"Kalam","Fredoka",cursive;font-weight:700}
-  body:not(.halloween) .hello{color:var(--marqueur)}
-  body:not(.halloween) .mast .logo{display:none}
+  body .hello{color:var(--marqueur)}
+  body .mast .logo{display:none}
   :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt){border-radius:14px}
   :is(.enonce,.mp-instr,.lv-instr,.tvi-prompt)::before{font-family:"Kalam","Fredoka",cursive;font-weight:700;border-radius:3px}
   /* LA PAGE DE CONNEXION : LA CARTE DE LA CLASSE, EN DEUX TEMPS (Turquet,
@@ -12091,7 +12017,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=879;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=880;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -17522,120 +17448,18 @@ function rappelHTML(){ return rapMaths(numeros(RAPPELS_ID[currentTestId] || (tes
    le banc navigateur exige, sur chaque exercice du thème, qu'il soit rempli et
    posé AU-DESSUS de l'énoncé. */
 function pyAvant(k, html){ const el=$(k+'Avant'); if(el) el.innerHTML=html||''; }
-/* ===== LES SERPENTS D'HALLOWEEN DU SOUS-THÈME « INPUT » (6.3) =====
-   Demande de Turquet, octobre 2026 : « mettre dans les algo de seconde, pour
-   le sous-thème input, des serpents comme ceux des exercices d'algo, en
-   rapport avec Halloween ; ils peuvent faire peur ». Un serpent déguisé par
-   exercice (sorcier, vampire, fantôme… dix-sept), chacun avec une bulle qui
-   parle de SON exercice. Le serpent est un DESSIN en fichier
-   (dessins/secondes/<identifiant>-halloween.webp, octobre 2026 : les
-   premiers, tracés en SVG par la page, étaient raides ; ceux-ci viennent d'un
-   générateur d'images, sur le modèle des serpents des fiches) ; la bulle
-   reste écrite par la page, en SVG, parce qu'elle parle de l'exercice. Ils
-   se posent À CÔTÉ du dessin de la fiche — jamais à sa place : la fiche est
-   le dessin de Turquet, et ses contrôles la tiennent — et ne s'AFFICHENT
-   que sous body.halloween (la feuille de styles les cache sinon) : ils
-   suivent le décor et son bouton 🎃, pas la date. Un exercice ajouté au
-   sous-thème 6.3 doit gagner son entrée ici : le banc l'exige. */
-const HW_SERPENTS={
-  'python-input-pas-a-pas':{ v:'lanterne', large:true, img:'dessins/secondes/python-input-pas-a-pas-halloween.webp', bulle:['Ligne 1, puis','ligne 2… pas','à pas, BOUH !'], alt:'un serpent coiffé d’un chapeau de sorcier violet, enroulé sur deux marches numérotées 1 et 2, tient au bout de sa queue une citrouille-lanterne allumée' },
-  'python-input-reponse':  { v:'sorciere',   img:'dessins/secondes/python-input-reponse-halloween.webp', bulle:['Ton prénom, pour','mon grimoire !'],      alt:'un serpent sorcier, chapeau pointu et balai, dit : « Ton prénom… pour mon grimoire ! »' },
-  'python-input':          { v:'vampire',    img:'dessins/secondes/python-input-halloween.webp', bulle:['Deux questions,','ou je te mords !'],      alt:'un serpent vampire, cape et crocs, les yeux rouges, dit : « Deux questions, ou je te mords ! »' },
-  'python-input-int':      { v:'fantome',    img:'dessins/secondes/python-input-int-halloween.webp', bulle:['Quel âge as-tu ?','Moi : 666 ans.','BOUH !'], alt:'un serpent déguisé en fantôme, sous un drap blanc, dit : « Quel âge as-tu ? Moi : 666 ans. BOUH ! »' },
-  'python-input-calcul':   { v:'citrouille', img:'dessins/secondes/python-input-calcul-halloween.webp', bulle:['Un nombre entier','avant minuit…'],       alt:'un serpent à côté d’une citrouille sculptée, qui dit : « Un nombre entier, avant minuit… »' },
-  'python-input-float':    { v:'momie',      img:'dessins/secondes/python-input-float-halloween.webp', bulle:['Ma taille ?','1.75 m… sans','les bandelettes.'], alt:'un serpent momie, enroulé de bandelettes, dit : « Ma taille ? 1.75 m… sans les bandelettes. »' },
-  'python-input-somme':    { v:'squelette',  img:'dessins/secondes/python-input-somme-halloween.webp', bulle:['Additionne','mes os :','2.5 + 3.5…'],         alt:'un squelette de serpent, crâne et côtes, dit : « Additionne mes os : 2.5 + 3.5… »' },
-  'python-input-moyenne':  { v:'zombie',     img:'dessins/secondes/python-input-moyenne-halloween.webp', bulle:['La moyenne de','mes deux','cerveaux ?'],      alt:'un serpent zombie, un œil pendant et des points de suture, dit : « La moyenne de mes deux cerveaux ? »' },
-  'python-input-rectangle':{ v:'araignee',   img:'dessins/secondes/python-input-rectangle-halloween.webp', bulle:['L’araignée veut','l’aire de','sa toile !'],   alt:'un serpent effrayé par une araignée qui descend de sa toile ; il dit : « L’araignée veut l’aire de sa toile ! »' },
-  'python-input-prix':     { v:'diable',     img:'dessins/secondes/python-input-prix-halloween.webp', bulle:['Pommes, tomates…','à prix d’enfer !'],    alt:'un serpent diable, cornes rouges et fourche, dit : « Pommes et tomates… à prix d’enfer ! »' },
-  'python-input-concat':   { v:'chatnoir', img:'dessins/secondes/python-input-concat-halloween.webp', bulle:['12 + 15 = 1215 ?','Miaou… ça colle,','ça n’ajoute pas !'], alt:'un serpent inquiet à côté d’un chat noir au dos rond ; il dit : « 12 + 15 = 1215 ? Miaou… ça colle, ça n’ajoute pas ! »' },
-  'python-input-erreur-type': { v:'loupgarou', img:'dessins/secondes/python-input-erreur-type-halloween.webp', bulle:['TypeError !','Je hurle','à la lune…'], alt:'un serpent loup-garou, oreilles pointues et crocs, sous la pleine lune ; il dit : « TypeError ! Je hurle à la lune… »' },
-  'python-input-int-float': { v:'frankenstein', img:'dessins/secondes/python-input-int-float-halloween.webp', bulle:['1.65 m ?','int() refuse…','je suis cousu !'], alt:'un serpent Frankenstein, tête carrée et boulons ; il dit : « 1.65 m ? int() refuse… je suis cousu ! »' },
-  'python-input-conversion': { v:'pirate', img:'dessins/secondes/python-input-conversion-halloween.webp', bulle:['str, int','ou float ?','À toi, matelot !'], alt:'un serpent pirate, bandeau sur l’œil et sabre ; il dit : « str, int ou float ? À toi, matelot ! »' },
-  'python-input-predire':  { v:'cyclope', img:'dessins/secondes/python-input-predire-halloween.webp', bulle:['Mon œil unique','voit ce que','print affiche…'], alt:'un serpent cyclope au grand œil unique ; il dit : « Mon œil unique voit ce que print affiche… »' },
-  'python-input-ordre':    { v:'epouvantail', img:'dessins/secondes/python-input-ordre-halloween.webp', bulle:['Les lignes','dans l’ordre,','gare au corbeau !'], alt:'un serpent épouvantail, chapeau de paille, à côté d’un corbeau ; il dit : « Les lignes dans l’ordre, gare au corbeau ! »' },
-  'python-input-arrondi':  { v:'chaudron', large:true, img:'dessins/secondes/python-input-arrondi-halloween.webp', bulle:['3.4499999…','Arrondis','ma potion !'], alt:'un serpent devant un chaudron de potion verte qui bouillonne ; il dit : « 3.4499999… Arrondis ma potion ! »' },
-  'python-input-monnaie':  { v:'chauvesouris', large:true, img:'dessins/secondes/python-input-monnaie-halloween.webp', bulle:['Rends-moi','la monnaie, ou','je m’envole !'], alt:'un serpent aux ailes de chauve-souris ; il dit : « Rends-moi la monnaie, ou je m’envole ! »' },
-  'python-input-sport':    { v:'footcitrouille', img:'dessins/secondes/python-input-sport-halloween-2.webp', large:true, bulle:['Ton sport','favori ? Moi,','la citrouille !'], alt:'un serpent au bandeau de sport orange, l’air décidé, prêt à tirer dans une citrouille d’Halloween ronde comme un ballon ; il dit : « Ton sport favori ? Moi, la citrouille ! »' },
-  'python-input-image':    { v:'hibou', large:true, img:'dessins/secondes/python-input-image-halloween-2.webp', bulle:['Hou hou…','f(2) vaut','combien ?'], alt:'un serpent sous la lune, à côté d’un hibou perché sur une branche ; il dit : « Hou hou… f(2) vaut combien ? »' },
-  /* Sous-thèmes 6.1 et 6.2 « variables » (demande de Turquet, octobre 2026 : « fais des dessins de serpent en rapport avec chaque exercice, et un autre pour Halloween ») : un déguisement par exercice, assorti à l'accessoire de son exercice. */
-  'python-affichage': { v:'sorciereaffichage', img:'dessins/secondes/python-affichage-halloween.webp', bulle:['Mon grimoire','affiche quoi ?','Devine !'], alt:'un serpent déguisé en sorcière, chaudron vert bouillonnant, dit : « Mon grimoire affiche quoi ? Devine ! »' },
-  'python-types': { v:'vampiretypes', large:true, img:'dessins/secondes/python-types-halloween.webp', bulle:['int, float, str…','chacun dans','son cercueil !'], alt:'un serpent déguisé en vampire à la grande cape, dit : « int, float, str… chacun dans son cercueil ! »' },
-  'python-afficher-variable': { v:'fantomeaffichervariable', img:'dessins/secondes/python-afficher-variable-halloween.webp', bulle:['BOUH ! Ma note','fantôme vaut 12'], alt:'un serpent déguisé en fantôme sous un drap blanc, dit : « BOUH ! Ma note fantôme vaut 12 »' },
-  'python-noms-variables': { v:'momienomsvariables', img:'dessins/secondes/python-noms-variables-halloween.webp', bulle:['2nom ? Interdit,','même pour','une momie !'], alt:'un serpent déguisé en momie enroulée de bandelettes, dit : « 2nom ? Interdit, même pour une momie ! »' },
-  'python-nom-variable': { v:'chaudronnomvariable', large:true, img:'dessins/secondes/python-nom-variable-halloween.webp', bulle:['Je nomme ma case','nb_citrouilles !'], alt:'un serpent à côté d’un chaudron entouré de citrouilles, dit : « Je nomme ma case nb_citrouilles ! »' },
-  'python-print': { v:'squeletteprint', img:'dessins/secondes/python-print-halloween.webp', bulle:['print des os :','clac, clac,','clac !'], alt:'un serpent squelette de serpent au crâne blanc, dit : « print des os : clac, clac, clac ! »' },
-  'python-completer': { v:'monstrecompleter', img:'dessins/secondes/python-completer-halloween.webp', bulle:['La note est…','cerveau… 12 !'], alt:'un serpent déguisé en monstre moussu qui sort d’une citrouille, dit : « La note est… cerveau… 12 ! »' },
-  'python-deux-lignes': { v:'diabledeuxlignes', img:'dessins/secondes/python-deux-lignes-halloween.webp', bulle:['Deux lignes','à écrire…','en enfer !'], alt:'un serpent déguisé en diable aux cornes rouges, fourche et flammes, dit : « Deux lignes à écrire… en enfer ! »' },
-  'python-placer-variables': { v:'capucheplacervariables', img:'dessins/secondes/python-placer-variables-halloween.webp', bulle:['Miaou… chaque','nom à sa place !'], alt:'un serpent encapuchonné avec un chat noir, dit : « Miaou… chaque nom à sa place ! »' },
-  'python-tableau-valeurs': { v:'loupgaroutableauvaleurs', img:'dessins/secondes/python-tableau-valeurs-halloween.webp', bulle:['Un tableau…','sous la','pleine lune !'], alt:'un serpent déguisé en loup-garou sous la pleine lune, dit : « Un tableau… sous la pleine lune ! »' },
-  'python-changer-valeurs': { v:'frankensteinchangervaleurs', img:'dessins/secondes/python-changer-valeurs-halloween.webp', bulle:['Je change a et b,','et tout revit !'], alt:'un serpent déguisé en monstre de Frankenstein avec un corbeau, dit : « Je change a et b, et tout revit ! »' },
-  'python-operations': { v:'faucheuseoperations', img:'dessins/secondes/python-operations-halloween.webp', bulle:['Plus, moins,','fois, divisé…','je fauche tout !'], alt:'un serpent déguisé en faucheuse à la grande faux, dans un cimetière, dit : « Plus, moins, fois, divisé… je fauche tout ! »' },
-  'python-double-triple-carre': { v:'cyclopedoubletriplecarre', large:true, img:'dessins/secondes/python-double-triple-carre-halloween.webp', bulle:['Le double,','le triple… et','le carré !'], alt:'un serpent déguisé en cyclope au grand œil, avec un petit serpent, dit : « Le double, le triple… et le carré ! »' },
-  'python-chaines': { v:'chauvesourischaines', img:'dessins/secondes/python-chaines-halloween.webp', bulle:['Lou + ane :','je colle mes','ailes !'], alt:'un serpent aux ailes de chauve-souris, dit : « Lou + ane : je colle mes ailes ! »' },
-  'python-type-resultat': { v:'loupgaroutyperesultat', img:'dessins/secondes/python-type-resultat-halloween.webp', bulle:['7 / 2 = 3.5 :','un float…','AOUH !'], alt:'un serpent déguisé en loup-garou entre les arbres morts, dit : « 7 / 2 = 3.5 : un float… AOUH ! »' },
-  'python-texte-nombre': { v:'epouvantailtextenombre', img:'dessins/secondes/python-texte-nombre-halloween.webp', bulle:['Un texte + 15 ?','TypeError,','j’ai peur !'], alt:'un serpent déguisé en épouvantail au chapeau de paille, avec un corbeau, dit : « Un texte + 15 ? TypeError, j’ai peur ! »' },
-  'python-pas-a-pas': { v:'vampirepasapas', large:true, img:'dessins/secondes/python-pas-a-pas-halloween.webp', bulle:['a, b, c…','mes cercueils','mémoire !'], alt:'un serpent déguisé en vampire à la grande cape, dit : « a, b, c… mes cercueils mémoire ! »' },
-  'python-valeur-case': { v:'momievaleurcase', img:'dessins/secondes/python-valeur-case-halloween.webp', bulle:['Dans ma case b,','il y a 2…','bandelettes !'], alt:'un serpent déguisé en momie enroulée de bandelettes, dit : « Dans ma case b, il y a 2… bandelettes ! »' },
-  'python-pas-a-pas-calcul': { v:'sorcierepasapascalcul', img:'dessins/secondes/python-pas-a-pas-calcul-halloween.webp', bulle:['a + b dans','mon chaudron :','12 !'], alt:'un serpent déguisé en sorcière, chaudron vert bouillonnant, dit : « a + b dans mon chaudron : 12 ! »' },
-  'python-pas-a-pas-chaine': { v:'squelettepasapaschaine', img:'dessins/secondes/python-pas-a-pas-chaine-halloween.webp', bulle:['d = c + a,','os après os !'], alt:'un serpent squelette de serpent au crâne blanc, dit : « d = c + a, os après os ! »' },
-  'python-echange-variables': { v:'fantomeechangevariables', img:'dessins/secondes/python-echange-variables-halloween.webp', bulle:['J’échange a et b','sans qu’on me','voie… BOUH !'], alt:'un serpent déguisé en fantôme sous un drap blanc, dit : « J’échange a et b sans qu’on me voie… BOUH ! »' },
-  'python-pas-a-pas-multiplication': { v:'diablepasapasmultiplication', img:'dessins/secondes/python-pas-a-pas-multiplication-halloween.webp', bulle:['l * 2 ?','Diaboliquement','facile !'], alt:'un serpent déguisé en diable aux cornes rouges, fourche et flammes, dit : « l * 2 ? Diaboliquement facile ! »' },
-  'python-echange-par-lettres': { v:'capucheechangeparlettres', img:'dessins/secondes/python-echange-par-lettres-halloween.webp', bulle:['Les lettres','a, b, c… et','mes moustaches !'], alt:'un serpent encapuchonné avec un chat noir, dit : « Les lettres a, b, c… et mes moustaches ! »' },
-  'python-phrases-memoire': { v:'monstrephrasesmemoire', img:'dessins/secondes/python-phrases-memoire-halloween.webp', bulle:['Très bien,','je le note…','cerveau !'], alt:'un serpent déguisé en monstre moussu qui sort d’une citrouille, dit : « Très bien, je le note… cerveau ! »' },
-  'python-programme-calcul': { v:'loupgarouprogrammecalcul', img:'dessins/secondes/python-programme-calcul-halloween.webp', bulle:['Multiplier A,','puis le carré…','AOUH !'], alt:'un serpent déguisé en loup-garou entre les arbres morts, dit : « Multiplier A, puis le carré… AOUH ! »' },
-  'python-egal-affectation': { v:'loupgarouegalaffectation', img:'dessins/secondes/python-egal-affectation-halloween.webp', bulle:['n prend la','valeur 5…','AOUH !'], alt:'un serpent déguisé en loup-garou sous la pleine lune, dit : « n prend la valeur 5… AOUH ! »' },
-  'python-x-plus-pas-a-pas': { v:'frankensteinxpluspasapas', img:'dessins/secondes/python-x-plus-pas-a-pas-halloween.webp', bulle:['n = n + 3 :','je grandis !'], alt:'un serpent déguisé en monstre de Frankenstein avec un corbeau, dit : « n = n + 3 : je grandis ! »' },
-  'python-accumulateur': { v:'faucheuseaccumulateur', img:'dessins/secondes/python-accumulateur-halloween.webp', bulle:['Ma récolte :','total + 12…','et ça monte !'], alt:'un serpent déguisé en faucheuse à la grande faux, dans un cimetière, dit : « Ma récolte : total + 12… et ça monte ! »' },
-  'python-priorites': { v:'cyclopepriorites', large:true, img:'dessins/secondes/python-priorites-halloween.webp', bulle:['D’abord les','parenthèses,','mon œil !'], alt:'un serpent déguisé en cyclope au grand œil, avec un petit serpent, dit : « D’abord les parenthèses, mon œil ! »' },
-  'python-division-entiere': { v:'chauvesourisdivisionentiere', img:'dessins/secondes/python-division-entiere-halloween.webp', bulle:['50 // 6 = 8,','et il reste 2','œufs de dragon !'], alt:'un serpent aux ailes de chauve-souris, dit : « 50 // 6 = 8, et il reste 2 œufs de dragon ! »' },
-  'python-arrondir': { v:'chaudronarrondir', large:true, img:'dessins/secondes/python-arrondir-halloween.webp', bulle:['6.4499999…','Arrondis','ma potion !'], alt:'un serpent à côté d’un chaudron entouré de citrouilles, dit : « 6.4499999… Arrondis ma potion ! »' },
-  'python-valeur-depart': { v:'epouvantailvaleurdepart', img:'dessins/secondes/python-valeur-depart-halloween.webp', bulle:['Je remonte','le temps…','jusqu’au départ !'], alt:'un serpent déguisé en épouvantail au chapeau de paille, avec un corbeau, dit : « Je remonte le temps… jusqu’au départ ! »' },
-  'python-meme-resultat': { v:'chateaumemeresultat', img:'dessins/secondes/python-meme-resultat-halloween.webp', bulle:['Programme A','ou B ? Le','roi des ombres !'], alt:'un serpent menaçant devant un château hanté, sous la pleine lune ; il dit : « Programme A ou B ? Le roi des ombres ! »' },
-  'python-choisir-programme': { v:'grimoirechoisirprogramme', img:'dessins/secondes/python-choisir-programme-halloween.webp', bulle:['A, B, C ou D ?','Mon grimoire','le sait !'], alt:'un serpent encapuchonné qui lit un grimoire dans une fumée violette ; il dit : « A, B, C ou D ? Mon grimoire le sait ! »' },
-  'python-ordre-lignes': { v:'pirateordrelignes', img:'dessins/secondes/python-ordre-lignes-halloween.webp', bulle:['Mes lignes','en vrac ?','Mille sabords !'], alt:'un serpent pirate, tricorne et bandeau, à côté d’un sabre et d’un coffre au trésor ; il dit : « Mes lignes en vrac ? Mille sabords ! »' },
-  'python-variable-inconnue': { v:'flammesvariableinconnue', img:'dessins/secondes/python-variable-inconnue-halloween.webp', bulle:['NameError !','Cette variable','est un fantôme…'], alt:'un serpent fantôme, tout bleu, entouré de flammes bleues ; il dit : « NameError ! Cette variable est un fantôme… »' },
-  'python-debogage': { v:'araigneedebogage', img:'dessins/secondes/python-debogage-halloween.webp', bulle:['Une petite bête','dans le code…','je la vois !'], alt:'un serpent effrayé, pris dans une toile, entre deux araignées ; il dit : « Une petite bête dans le code… je la vois ! »' },
-  'python-formule': { v:'bonbonsformule', img:'dessins/secondes/python-formule-halloween.webp', bulle:['Prix × 1,2…','les bonbons','coûtent cher !'], alt:'un serpent qui tient un seau-citrouille rempli de bonbons ; il dit : « Prix × 1,2… les bonbons coûtent cher ! »' },
-  'python-traduire-algo': { v:'pharaontraduirealgo', img:'dessins/secondes/python-traduire-algo-halloween.webp', bulle:['a ← 4 devient','a = 4… en','hiéroglyphes !'], alt:'un serpent pharaon, coiffe dorée rayée, dans le sable du désert ; il dit : « a ← 4 devient a = 4… en hiéroglyphes ! »' },
-  /* {python-boites-memoire} (6.2.24, novembre 2026) : le serpent aux cartons du 6.2.1, sa bulle effacée, sous un vol de chauves-souris (composé à partir des dessins du 6.2.1, sans nouveau dessin) */
-  'python-boites-memoire': { v:'chauvesourisboites', large:true, img:'dessins/secondes/python-boites-memoire-halloween.webp', bulle:['Hop ! Le 10','vole dans','sa boîte…'], alt:'un serpent range la bille 10 dans le carton a, à côté des cartons b et c, sous un vol de chauves-souris ; il dit : « Hop ! Le 10 vole dans sa boîte… »' },
-  /* {python-boites-calcul} et {python-boites-echange} (6.2.25, 6.2.26) : les serpents du 6.2.11 et du 6.2.5, leurs bulles effacées, sous un vol de chauves-souris (composés, sans nouveau dessin) */
-  'python-boites-calcul': { v:'chauvesouriscalcul', large:true, img:'dessins/secondes/python-boites-calcul-halloween.webp', bulle:['a = a + 3…','trois billes','de plus !'], alt:'deux serpents sous un vol de chauves-souris ; l’un, effrayé, regarde l’autre ajouter trois billes dans un bocal ; la bulle dit : « a = a + 3… trois billes de plus ! »' },
-  'python-boites-echange': { v:'chauvesourisechange', large:true, img:'dessins/secondes/python-boites-echange-halloween.webp', bulle:['Pour échanger,','prends le','verre c !'], alt:'deux serpents sous un vol de chauves-souris ; l’un tient les verres a et b, l’autre lui tend le verre c ; la bulle dit : « Pour échanger, prends le verre c ! »' },
-};
-/* La bulle, en SVG, à droite ; le dessin, en <img>, posé par la feuille de
-   styles sur la moitié gauche du même cadre (position:absolute, en %) — il
-   suit donc la bulle à toutes les tailles d'écran. */
-function hwBulleSVG(bulle){
-  /* deux ou trois lignes COURTES (16 caractères au plus), centrées dans un
-     cadre large — la police de la page n'est pas sûre (Nunito, ou le repli du
-     système : sur le serveur de la CI, un repli plus large a fait déborder
-     trois bulles écrites en lignes de vingt caractères). La pointe part vers
-     la tête du serpent, à gauche. */
-  const n=bulle.length, lignes=bulle.map((l,i)=>'<text class="hw-bulle-texte" x="225" y="'+(40+(i-(n-1)/2)*15)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#1d1230">'+l+'</text>').join('');
-  return '<svg class="hw-svg" viewBox="0 0 300 216" width="300" height="216" aria-hidden="true" focusable="false">'
-    +'<path class="hw-bulle" d="M158 6 H 292 Q 298 6 298 12 V 60 Q 298 66 292 66 H 158 Q 152 66 152 60 V 50 L 136 58 L 152 36 V 12 Q 152 6 158 6 Z" fill="#fff" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/>'+lignes+'</svg>';
-}
-function hwSerpentHTML(id){
-  const s=HW_SERPENTS[id]; if(!s) return '';
-  return '<figure class="hw-serpent" data-hw="'+s.v+'" role="img" aria-label="'+s.alt+'">'+hwBulleSVG(s.bulle)
-    +'<img class="hw-img'+(s.large?' hw-large':'')+'" src="'+s.img+'" alt="" width="150" height="216" decoding="async"></figure>';
-}
 /* ===== LES DESSINS DES SOUS-THÈMES 6.1 ET 6.2 « VARIABLES » =====
    Demande de Turquet (octobre 2026) : « en seconde dans les algo pour les
    variables, fais des dessins de serpent en rapport avec chaque exercice, et
    un autre pour Halloween et chaque exercice aussi ». Le serpent des fiches,
    un accessoire par exercice (la case mémoire, la tirelire du total, la
    balance des deux programmes…), dessinés en SVG puis convertis en WebP.
-   Les neuf exercices du 6.2 qui ont déjà le dessin de leur fiche le gardent :
-   ils ne gagnent que leur serpent d'Halloween (HW_SERPENTS), posé à côté.
+   Les neuf exercices du 6.2 qui ont déjà le dessin de leur fiche le gardent.
+   Les serpents d'Halloween et leur décor ont été retirés (Turquet, décembre 2026).
    UN SEUL CROCHET, et aucun rendu retouché : dessinsVariables() passe après
    chaque rendu enveloppé (en fin de fichier). Le dessin thématique se pose
    AU-DESSUS de l'énoncé, hors de lui — un rendu qui réécrit l'énoncé ne
-   l'efface pas, et son texte de remplacement n'entre pas dans l'énoncé ; le
-   serpent d'Halloween se pose juste APRÈS le dessin de l'exercice (le sien
-   ou celui de la fiche), comme au 6.3, et seulement s'il n'y est pas déjà. */
+   l'efface pas, et son texte de remplacement n'entre pas dans l'énoncé. */
 const DESSINS_VAR={
   'python-affichage': { img:'dessins/secondes/python-affichage-2.webp', alt:'un serpent pensif, un gros point d’interrogation violet à côté de lui : que va afficher le programme ?', l:308, h:296 },
   'python-types': { img:'dessins/secondes/python-types-2.webp', alt:'un serpent studieux, à lunettes, à côté d’une pile de livres de trois couleurs, comme trois types de valeurs', l:318, h:270 },
@@ -17682,9 +17506,6 @@ function dessinsVariables(){
     const instr=on.querySelector('.mp-instr'); if(!instr) return;
     instr.insertAdjacentHTML('beforebegin', '<div class="pw-fig" data-id="'+id+'"><img class="pw-img'+(D.large?' pw-large':'')+'" src="'+D.img+'" alt="'+D.alt+'" width="'+D.l+'" height="'+D.h+'"></div>');
   }
-  if(!HW_SERPENTS[id] || on.querySelector('figure.hw-serpent')) return;
-  const img=on.querySelector('img[src*="dessins/"]:not(.hw-img)');
-  if(img) img.insertAdjacentHTML('afterend', hwSerpentHTML(id));
 }
 function pyRappelAvantHTML(k){
   const r=RAPPELS_ID[currentTestId] || RAPPELS[k];
@@ -42606,7 +42427,7 @@ function pyiEnonceHTML(q){
    octobre 2026), le motif de PII_IMG. Décoratif, sans texte : alt vide. Au
    PREMIER écran seulement, au-dessus de la définition d'input. */
 const PYI_IMG='dessins/secondes/python-input.webp';
-function pyiFigHTML(){ return '<div class="pyi-fig"><img class="pyi-img" src="'+PYI_IMG+'" alt="" width="240" height="234">'+hwSerpentHTML('python-input')+'</div>'; }
+function pyiFigHTML(){ return '<div class="pyi-fig"><img class="pyi-img" src="'+PYI_IMG+'" alt="" width="240" height="234"></div>'; }
 function pyiCoursHTML(){
   return '<div class="pyp-regle pyi-cours"><b><code>input("…")</code> pose une question</b> : Python affiche le texte entre guillemets, ATTEND que l’utilisateur tape sa réponse et appuie sur Entrée, puis range cette réponse dans la variable à gauche du <code>=</code>.'
     +'<span class="pyp-ex"><code>ville = input("Ville ? ")</code> — si l’on répond Paris, la variable <code>ville</code> contient le texte <code>Paris</code>.</span></div>';
@@ -42915,7 +42736,7 @@ function piaDiag(src, q){
 /* ---- 2. L'écran ---- */
 /* L'énoncé du carnet, à puces — écrit par le rendu, depuis la question. */
 function piaFigureHTML(){
-  return '<div class="pia-fig"><img class="pia-img" src="'+PIA_IMG+'" alt="un serpent, un bandeau sur la tête, concentré devant son ordinateur" width="367" height="278">'+hwSerpentHTML('python-input-calcul')+'</div>';
+  return '<div class="pia-fig"><img class="pia-img" src="'+PIA_IMG+'" alt="un serpent, un bandeau sur la tête, concentré devant son ordinateur" width="367" height="278"></div>';
 }
 function piaEnonceHTML(q){
   const S=piaSit(q);
@@ -43224,7 +43045,7 @@ function pmyDiag(src, q){
    fichier de dessins/secondes/ comme PKG_IMG et PDU_IMG (octobre 2026). */
 const PMY_IMG='dessins/secondes/python-input-moyenne.webp';
 function pmyDessinHTML(){
-  return '<div class="pmy-fig"><img class="pmy-img" src="'+PMY_IMG+'" alt="deux serpents ; l’un demande : « Comment ça va ? », l’autre répond : « C’est variable ! »" width="348" height="279">'+hwSerpentHTML('python-input-moyenne')+'</div>';
+  return '<div class="pmy-fig"><img class="pmy-img" src="'+PMY_IMG+'" alt="deux serpents ; l’un demande : « Comment ça va ? », l’autre répond : « C’est variable ! »" width="348" height="279"></div>';
 }
 /* L'énoncé du carnet, à puces — écrit par le rendu, depuis la question. */
 function pmyEnonceHTML(q){
@@ -45446,7 +45267,7 @@ function prcDiag(src, q){
 const PRC_IMG='dessins/secondes/python-input-rectangle.webp';
 function prcFigureHTML(){
   return '<figure class="prc-fig" aria-label="un serpent qui s’interroge devant un rectangle, sa longueur et sa largeur">'
-    +'<img class="prc-img" src="'+PRC_IMG+'" alt="un serpent qui s’interroge devant un rectangle : « Longueur » au-dessus, « Largeur » sur le côté" width="449" height="275">'+hwSerpentHTML('python-input-rectangle')+'</figure>';
+    +'<img class="prc-img" src="'+PRC_IMG+'" alt="un serpent qui s’interroge devant un rectangle : « Longueur » au-dessus, « Largeur » sur le côté" width="449" height="275"></figure>';
 }
 /* L'énoncé du carnet, à puces — écrit par le rendu, depuis la question. */
 function prcEnonceHTML(q){
@@ -48467,7 +48288,7 @@ function pisDiag(src, q){
 /* ---- 2. L'écran ---- */
 /* Le dessin de la fiche, au-dessus de l'énoncé — à chaque question, comme les autres fiches du sous-thème. */
 function pisDessinHTML(){
-  return '<div class="pis-fig"><img class="pis-img" src="'+PIS_IMG+'" alt="un serpent qui lève les bras, tout content, sous des feux d’artifice" width="274" height="376">'+hwSerpentHTML('python-input-somme')+'</div>';
+  return '<div class="pis-fig"><img class="pis-img" src="'+PIS_IMG+'" alt="un serpent qui lève les bras, tout content, sous des feux d’artifice" width="274" height="376"></div>';
 }
 /* L'énoncé du carnet, à puces — écrit par le rendu, depuis la question. */
 function pisEnonceHTML(q){
@@ -48758,7 +48579,7 @@ function pkgDiag(src, q){
 function pkgEtiquetteHTML(q){
   const S=pkgSit(q);
   return '<div class="pkg-fig"><img class="pkg-img" src="'+PKG_IMG+'" alt="un serpent qui porte un panier de pommes et de tomates" width="226" height="248">'
-    +'<div class="pkg-prix"><p>1 kg de pomme <br>= '+pkgEuro(S.pa)+'&nbsp;€</p><p>1 kg de tomate <br>= '+pkgEuro(S.pt)+'&nbsp;€</p></div>'+hwSerpentHTML('python-input-prix')+'</div>';
+    +'<div class="pkg-prix"><p>1 kg de pomme <br>= '+pkgEuro(S.pa)+'&nbsp;€</p><p>1 kg de tomate <br>= '+pkgEuro(S.pt)+'&nbsp;€</p></div></div>';
 }
 /* L'énoncé du carnet, à puces, mot pour mot. */
 function pkgEnonceHTML(){
@@ -48938,8 +48759,7 @@ function ctxPkg(q){
      6.3.17 {python-input-monnaie}     rendre la monnaie avec // et % (pmo)
    Ajoutés EN DERNIER dans le sous-thème : rien n'est renuméroté.
 
-   LES CONSIGNES DU SOUS-THÈME, TENUES D'EMBLÉE : le dessin en tête (avec le
-   serpent d'Halloween à côté), la définition AVANT l'énoncé, à la question 1
+   LES CONSIGNES DU SOUS-THÈME, TENUES D'EMBLÉE : le dessin en tête , la définition AVANT l'énoncé, à la question 1
    seulement (pyAvant), chaque question dans un cadre .pyn-etape ouvert par
    son énoncé EN GRAS, les coups de pouce repliés, aucune consigne à côté des
    boutons, la console vide qui reste un cadre vide.
@@ -49942,7 +49762,7 @@ function pzProgHTML(src){
 function pzEtapeHTML(k, e, enonce, corps){
   return '<div class="pyn-etape" id="'+k+'Etape'+e.toUpperCase()+'"><p class="pyn-titre">✏️ '+enonce+'</p>'+corps+'</div>';
 }
-/* Le dessin de la fiche et son serpent d'Halloween, à côté. */
+/* Le dessin de la fiche. */
 const PZ_DESSINS={
   'python-input-concat':['dessins/secondes/python-input-concat-2.webp',246,221],
   'python-input-erreur-type':['dessins/secondes/python-input-erreur-type-2.webp',214,230],
@@ -49957,7 +49777,7 @@ const PZ_DESSINS={
 };
 function pzFigureHTML(id, alt){
   const t=PZ_DESSINS[id];
-  return '<div class="pz-fig"><img class="pz-img" src="'+t[0]+'" alt="'+alt+'" width="'+t[1]+'" height="'+t[2]+'">'+hwSerpentHTML(id)+'</div>';
+  return '<div class="pz-fig"><img class="pz-img" src="'+t[0]+'" alt="'+alt+'" width="'+t[1]+'" height="'+t[2]+'"></div>';
 }
 function pzEntete(k){
   const K=k.toUpperCase();
@@ -61102,7 +60922,7 @@ function renderPYN(){
   $('pynLiveScore').textContent=test.score;
   $('pynFeedback').textContent=''; $('pynFeedback').className='mp-feedback';
   const etapes=['a','b','c'], k=etapes.indexOf(q.etape);
-  $('pynFig').innerHTML=test.idx===0?pynEtiquetteHTML()+hwSerpentHTML('python-input-reponse'):'';
+  $('pynFig').innerHTML=test.idx===0?pynEtiquetteHTML():'';
   pyAvant('pyn', test.idx===0?pynCoursHTML():'');
   let h='<div class="py-cell">'
     +pynEtapeHTML(q, 'a', pynProgHTML([pynLigneInput(q)])
@@ -61453,7 +61273,7 @@ function renderPNP(){
   $('modeTagPNP').innerHTML=modeTagHTML();
   $('pnpLiveScore').textContent=test.score;
   $('pnpFeedback').textContent=''; $('pnpFeedback').className='mp-feedback';
-  $('pnpFig').innerHTML=test.idx===0?pynEtiquetteHTML()+hwSerpentHTML('python-input-pas-a-pas'):'';
+  $('pnpFig').innerHTML=test.idx===0?pynEtiquetteHTML():'';
   pyAvant('pnp', test.idx===0?pynCoursHTML():'');
   /* le programme sans cadre, le bouton DESSOUS, la fenêtre d'affichage sous
      le bouton ; une fois exécuté, le programme à nouveau, avec ses cadres */
@@ -61678,7 +61498,7 @@ function renderPSF(){
   $('modeTagPSF').innerHTML=modeTagHTML();
   $('psfLiveScore').textContent=test.score;
   $('psfFeedback').textContent=''; $('psfFeedback').className='mp-feedback';
-  $('psfFig').innerHTML='<img class="psf-img" src="dessins/secondes/python-input-sport-2.webp" alt="un serpent souriant au bandeau de sport bleu, enroulé à côté d’un ballon de football" width="340" height="385">'+hwSerpentHTML('python-input-sport');
+  $('psfFig').innerHTML='<img class="psf-img" src="dessins/secondes/python-input-sport-2.webp" alt="un serpent souriant au bandeau de sport bleu, enroulé à côté d’un ballon de football" width="340" height="385">';
   pyAvant('psf', psfCoursHTML());
   const k=q.etape==='a'?0:1;
   let h='<div class="py-cell">'
@@ -65608,8 +65428,8 @@ function piiJuge(q, type, ligne, v){
    qui partage ce moteur (q.f) mais pas cette fiche. */
 const PII_IMG='dessins/secondes/python-input-int.webp';
 function piiFigHTML(q){
-  if(q&&q.f) return '<div class="pii-fig"><img class="pii-img pif-img" src="'+PIF_IMG+'" alt="deux serpents ; l’un demande : « Quelle est ta taille ? » ; l’autre répond : « T’en n’as pas marre de poser des questions. », une boîte « taille » à côté de lui" width="297" height="277">'+hwSerpentHTML('python-input-float')+'</div>';
-  return '<div class="pii-fig"><img class="pii-img" src="'+PII_IMG+'" alt="deux serpents ; l’un demande : « Quel est ton âge ? » ; l’autre répond : « Je mets ma réponse dans la variable age. », à côté d’une boîte marquée age" width="409" height="267">'+hwSerpentHTML('python-input-int')+'</div>';
+  if(q&&q.f) return '<div class="pii-fig"><img class="pii-img pif-img" src="'+PIF_IMG+'" alt="deux serpents ; l’un demande : « Quelle est ta taille ? » ; l’autre répond : « T’en n’as pas marre de poser des questions. », une boîte « taille » à côté de lui" width="297" height="277"></div>';
+  return '<div class="pii-fig"><img class="pii-img" src="'+PII_IMG+'" alt="deux serpents ; l’un demande : « Quel est ton âge ? » ; l’autre répond : « Je mets ma réponse dans la variable age. », à côté d’une boîte marquée age" width="409" height="267"></div>';
 }
 function piiDefHTML(q){
   if(q&&q.f) return '<div class="pii-def"><p class="pii-def-t">⚠ Définition</p>'
@@ -66569,8 +66389,7 @@ function pbRender(){
   pbBoutons(K, q, fini);
 }
 /* Le rendu passe TOUJOURS par renderPBM / renderPBC / renderPBE : ce sont eux
-   que la fin de fichier enveloppe (jetons, boutons d'aide, dessin et serpent
-   d'Halloween — dessinsVariables). Appeler pbRender() en direct les sautait. */
+   que la fin de fichier enveloppe (jetons, boutons d'aide, dessin — dessinsVariables). Appeler pbRender() en direct les sautait. */
 function pbRendre(){ const f=window['render'+pbK().toUpperCase()]; if(typeof f==='function') f(); else pbRender(); }
 function renderPBM(){ pbRender(); }
 function renderPBC(){ pbRender(); }
@@ -115676,27 +115495,6 @@ window.mlDexp = {
 };
 customElements.whenDefined("math-field").then(()=>{ setupKeyboard(); });
 </script>
-<script id="decor-halloween">
-/* Le décor d'Halloween : allumé du 15 octobre au 2 novembre, sans rien à
-   retirer ensuite ; hors de ces dates, ce script ne pose rien du tout. Le
-   bouton 🎃 de l'en-tête l'éteint ou le rallume, et le choix est retenu
-   (localStorage, enveloppé : une navigation privée le refuse sans bruit). */
-(function(){
-  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
-  if(!((m===10&&j>=15)||(m===11&&j<=2))) return;
-  var choix=null; try{ choix=localStorage.getItem('decor-halloween'); }catch(e){}
-  var ciel=document.createElement('div'); ciel.className='hw-ciel'; ciel.setAttribute('aria-hidden','true');
-  ciel.innerHTML='<span>🦇</span><span>🦇</span><span>🦇</span>';
-  document.body.prepend(ciel);
-  function poser(on){ document.body.classList.toggle('halloween',on); ciel.hidden=!on; }
-  var b=document.createElement('button'); b.type='button'; b.className='hw-bascule';
-  b.title='Décor d’Halloween'; b.setAttribute('aria-label','Allumer ou éteindre le décor d’Halloween'); b.textContent='🎃';
-  b.onclick=function(){ var on=!document.body.classList.contains('halloween'); poser(on);
-    try{ localStorage.setItem('decor-halloween',on?'1':'0'); }catch(e){} };
-  var mast=document.querySelector('.mast'); if(mast) mast.appendChild(b);
-  poser(choix!=='0');
-})();
-</script>
 <script id="cases-texte-grandissent">
 /* UNE CASE D'UN PROGRAMME PYTHON GRANDIT POUR MONTRER TOUT CE QUI Y EST
    ÉCRIT — tous les exercices Python, rien à déclarer. Demande de Turquet,
@@ -117775,7 +117573,7 @@ function choisirReprise(mode){
 .sortie-lien{font-family:"Fredoka";font-weight:600;font-size:.95rem;color:#b3402f;background:#fff;border:1.5px solid #e7b9b0;border-radius:999px;padding:5px 14px;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
 .sortie-lien:hover,.sortie-lien:focus-visible{background:#fdf1ee}
 .sortie-lien[hidden]{display:none!important}
-/* Sur un téléphone, le nom de l'élève et le décor (le logo d'Halloween)
+/* Sur un téléphone, le nom de l'élève et le décor de saison
    peuvent ne plus laisser la place au lien : l'en-tête passe alors à la
    ligne, et « Sortie » reste à droite, sous le nom — jamais hors de l'écran. */
 @media (max-width:480px){.sortie-lien{padding:4px 9px;font-size:.86rem;margin-left:auto}
