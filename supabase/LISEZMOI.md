@@ -1358,6 +1358,12 @@ Une variable d'environnement à régler, une seule : **`ANTHROPIC_API_KEY`**
 > déployé porte `UN ARBRE PONDÉRÉ`. Avant le redéploiement, l'arbre reste
 > décrit en lignes de texte, comme avant.
 >
+> **La marque sur la bonne écriture (27 décembre 2026) : redéployez encore.**
+> Sur la photo, l'IA soulignait parfois un autre « + » que le « + » faux : la
+> consigne lui fait d'abord dire lequel, et un signe faux se souligne avec le
+> terme qui le suit. Le fichier déployé porte `LA BONNE OCCURRENCE`. Avant le
+> redéploiement, la relecture marche comme avant, avec ses marques moins sûres.
+>
 > **Pas à pas en cases (décembre 2026) : redéployez encore.** Le bouton
 > « 🪜 Pas à pas » d'une case rouge demande à l'IA un plan d'étapes à trous :
 > la fonction lui donne sa propre consigne. Le fichier déployé porte
