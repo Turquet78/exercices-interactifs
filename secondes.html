@@ -6896,40 +6896,40 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
       <div class="der-dm" id="dernierDM" hidden></div>
       <div class="choices" style="margin-top:16px">
         <button class="choice prof avec-img" onclick="openDevoirsEleve()">
-          <img class="choice-img" src="dessins/secondes/accueil-devoirs.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-devoirs.webp" alt="" width="960" height="540">
           <span class="ttl">Mes devoirs maison</span>
           <span class="ds">Les exercices à faire et tes résultats.</span>
         </button>
         <button class="choice fiche avec-img" onclick="openDevoirsEleve('fiche')">
-          <img class="choice-img" src="dessins/secondes/accueil-fiches.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-fiches.webp" alt="" width="960" height="540">
           <span class="ttl">Fiches de travail en classe</span>
           <span class="ds">Les exercices faits en classe, et tes résultats.</span>
         </button>
         <button class="choice snt avec-img" onclick="openDevoirsEleve('snt')">
-          <img class="choice-img" src="dessins/secondes/accueil-snt.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-snt.webp" alt="" width="960" height="540">
           <span class="ttl">SNT</span>
           <span class="ds">Sciences numériques et technologie : tes fiches et tes résultats.</span>
         </button>
         <button class="choice eleve avec-img" onclick="openThemes()">
-          <img class="choice-img" src="dessins/secondes/accueil-themes-4.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-themes-4.webp" alt="" width="960" height="540">
           <span class="ttl">Exercices par thème</span>
           <span class="ds">Tous les thèmes, avec ton bilan.</span>
         </button>
         <button class="choice rattrapage avec-img" onclick="openRattrapage()">
-          <img class="choice-img" src="dessins/secondes/accueil-reprendre.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-reprendre.webp" alt="" width="960" height="540">
           <span class="ttl">À améliorer</span>
           <span class="ds">Tes 5 notes les plus basses, à retravailler.</span>
         </button>
         <!-- LES COURS EN PDF (Turquet, décembre 2026) : la page des fiches du
              portail, dans un autre onglet — l'élève reste connecté ici. -->
         <button class="choice courspdf avec-img" onclick="ouvrirCoursPdf()">
-          <img class="choice-img" src="dessins/secondes/accueil-cours-pdf.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-cours-pdf.webp" alt="" width="960" height="540">
           <span class="ttl">Cours en PDF</span>
           <span class="ds">Les cours et les fiches vus en classe, à lire ou à télécharger.</span>
         </button>
         <!-- MON BILAN (Turquet, décembre 2026) : les notes par trimestre, scr-bilannotes -->
         <button class="choice bilannotes avec-img" onclick="ouvrirBilanNotes()">
-          <img class="choice-img" src="dessins/secondes/accueil-bilan-2.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-bilan-2.webp" alt="" width="960" height="540">
           <span class="ttl">📊 Mon bilan de notes</span>
           <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail et SNT.</span>
         </button>
@@ -7064,7 +7064,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
         <h3>Les ensembles de nombres — bilan</h3>
         <button class="btn-link" onclick="fermerBilanEns()">Fermer</button>
       </div>
-      <img class="bilan-img" src="dessins/secondes/ensembles-nombres-bilan.png" width="739" height="320" alt="Schéma bilan des ensembles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ avec exemples et définitions">
+      <img class="bilan-img" loading="lazy" src="dessins/secondes/ensembles-nombres-bilan.png" width="739" height="320" alt="Schéma bilan des ensembles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ avec exemples et définitions">
     </div>
   </div>
 
@@ -12035,7 +12035,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=876;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=877;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -118150,6 +118150,19 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
 }
 @media print{ #tangue,.tangue-bascule{display:none} }
 </style>
+<script id="images-differees">
+/* LES IMAGES DES ÉCRANS CACHÉS N'ATTENDENT PAS LA CONNEXION POUR PARTIR — ELLES
+   ATTENDENT LA PAGE (décembre 2026). Écrites loading="lazy", elles ne disputent
+   plus le réseau à la page elle-même : 0,5 Mo, 2,5 s sur une connexion lente.
+   La page prête, celles de l'accueil de l'élève partent d'elles-mêmes, pour
+   être là quand il se connecte ; un accueil ouvert plus tôt charge les siennes
+   aussitôt (c'est le navigateur qui le fait). Rien à déclarer : une image
+   écrite dans le HTML d'un écran porte loading="lazy". */
+(function(){
+  function partir(){ document.querySelectorAll('img.choice-img[loading="lazy"]').forEach(function(i){ i.loading='eager'; }); }
+  if(document.readyState==='complete') partir(); else window.addEventListener('load', partir);
+})();
+</script>
 <script id="tangue-js">
 /* L'INTERFACE PLUS VIVANTE, ET LA MASCOTTE : UN TANGUE (demande de Turquet,
    décembre 2026). Identique dans les trois pages, rien à déclarer.

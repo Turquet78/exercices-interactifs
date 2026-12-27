@@ -534,6 +534,26 @@ if(require.main === module) (async () => {
         im.n > 1 && im.dits.length === 0, im.n < 2 ? 'aucune série trouvée' : im.dits.join(' | '));
     }
 
+    /* LES IMAGES DIFFÉRÉES (décembre 2026) : une image écrite dans le HTML d'un
+       écran part APRÈS la page (loading="lazy"), sans quoi elle lui dispute le
+       réseau ; et celles de l'accueil de l'élève arrivent d'elles-mêmes pendant
+       qu'il se connecte. Lu dans la source : la page change l'attribut une fois
+       chargée. */
+    {
+      const sansCode = fs.readFileSync(path.join(RACINE, CIBLE), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '');
+      const ecrites = sansCode.match(/<img\b[^>]*\ssrc="[^>]*>/g) || [];
+      const pressees = ecrites.filter(i => !/\sloading="lazy"/.test(i));
+      verifier('les images écrites dans la page attendent qu\'elle soit chargée (loading="lazy", ' + ecrites.length + ' images)',
+        ecrites.length > 0 && pressees.length === 0, pressees.join(' | ') || 'aucune image lue');
+      const lire = () => s.page.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
+        n: document.querySelectorAll('img.choice-img').length,
+        absentes: [...document.querySelectorAll('img.choice-img')].filter(i => !(i.complete && i.naturalWidth)).map(i => i.getAttribute('src')) }));
+      let im = await lire();
+      for(let k = 0; k < 40 && im.absentes.length; k++){ await s.page.waitForTimeout(200); im = await lire(); }
+      verifier('…et celles de l\'accueil sont chargées pendant que l\'élève se connecte (' + im.n + ' images)',
+        im.ecran === 'scr-login' && im.n > 0 && im.absentes.length === 0, im.ecran + ' ; absentes : ' + im.absentes.join(', '));
+    }
+
     /* ===== 1 bis. la porte du professeur ===== */
     /* Elle n'a plus de bouton : elle s'ouvre par « …#prof », mis en favori.
        Deux bords opposés, et corriger un seul ne corrige rien : l'élève ne doit
