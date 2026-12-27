@@ -566,6 +566,12 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
     const sys = q && q.corps ? String(q.corps.system || '') : '';
     verifier('copie : la consigne demande le JSON des remarques placées au plus serré, avec leurs conséquences, et de ne pas donner la solution',
       /"remarques"/.test(sys) && /"suites"/.test(sys) && /SEULEMENT l'écriture fautive/.test(sys) && /souligner/.test(sys) && /encadrer/.test(sys) && /Ne donne PAS la bonne réponse/.test(sys) && /Ne réclame JAMAIS de phrase de conclusion/.test(sys) && !/conclusion fausse ou absente/.test(sys), sys.slice(0, 200));
+    /* LA BONNE OCCURRENCE (Turquet, décembre 2026 : deux « + » dans le même
+       numérateur, le mauvais souligné sur la photo) : "ligne" désigne laquelle
+       AVANT les pixels — l'ordre des champs compte, le modèle écrit de gauche
+       à droite —, et un signe seul se montre avec le terme qui le suit. */
+    verifier('copie : la consigne fait désigner la bonne occurrence de l\'écriture fautive ("ligne", entre ⟦ et ⟧) avant ses pixels, et montrer un signe seul avec le terme qui le suit',
+      /LA BONNE OCCURRENCE/.test(sys) && /UN SIGNE SEUL/.test(sys) && /"cite": "[^"]*", "ligne": "[^"]*⟦[^"]*⟧[^"]*", "x":/.test(sys), sys.slice(0, 200));
     /* AUCUN OUBLI, ET RIEN SUR UNE LIGNE QUI NE SERT PAS (Turquet, décembre 2026) */
     verifier('copie : la consigne interdit de signaler un oubli et de commenter une ligne qui n\'est pas indispensable à la résolution',
       /Ne signale JAMAIS un oubli/.test(sys) && /Ne commente QUE les lignes INDISPENSABLES à la résolution/.test(sys) && !/"oubli"/.test(sys) && !/Pour un OUBLI/.test(sys), sys.slice(0, 200));
@@ -612,11 +618,12 @@ titre('2. CE QUI REVIENT À L\'ÉLÈVE');
         { exercice: '', question: '4', lignes: ['x = 2 et [[R3]]y = 1[[/R3]] rien'] }]) && (r.json.remarques || []).length === 3,
       JSON.stringify(C));
     /* LES FORMULES DE LA COPIE RECOPIÉE (Word, décembre 2026) : la consigne les
-       demande en LaTeX entre \\( \\), les balises hors des formules ; un
+       demande en LaTeX entre \\( \\), les balises DANS la formule ; un
        antislash simple (« \\frac » écrit sans le doubler dans le JSON) devenait
        au parse un saut de page : la commande est rendue. */
-    verifier('copie : la consigne demande les formules de la copie recopiée en LaTeX entre \\( \\), les balises hors des formules',
-      /Dans ces lignes SEULEMENT, chaque écriture mathématique s'écrit en LaTeX entre \\\( et \\\)/.test(sys) && /jamais une balise entre \\\( et \\\)/.test(sys), sys.slice(-900));
+    verifier('copie : la consigne demande les formules de la copie recopiée en LaTeX entre \\( \\), les balises DANS la formule, jamais une formule coupée',
+      /Dans ces lignes SEULEMENT, chaque écriture mathématique s'écrit en LaTeX entre \\\( et \\\)/.test(sys) && /balises se posent DANS la formule, sans jamais la couper/.test(sys) && /CHAQUE remarque a sa balise dans "copie"/.test(sys)
+        && sys.includes('\\(\\frac{2(x+5) [[R1]]+[[/R1]] 2x}{(x+5)^2}\\)') && !/HORS des formules|coupe la formule/.test(sys), sys.slice(-900));
     e.scenario = () => ({ reponse: reponseModele(TEXTES.copie.replace(/\}$/, ', "copie": [{"exercice": "", "question": "2", "lignes": ["\\\\(x =\\\\) [[R1]]\\(\\frac{1}{4} \\times 2\\)[[/R1]]"]}]}')) });
     const rl = await appel(h, e, DEMANDES.copie);
     const L0 = (((rl.json || {}).copie || [])[0] || {}).lignes || [];
