@@ -1344,7 +1344,7 @@ moitié : son accueil n'attend plus `fiches.json` et ne charge plus supabase-js.
 Deux contrôles, banc navigateur, section 1.
 
 **La liste des prénoms n'attend plus la page (décembre 2026, v879, v584,
-v747).** Turquet a demandé si les pages avec la liste des élèves pouvaient
+v748).** Turquet a demandé si les pages avec la liste des élèves pouvaient
 venir plus vite. Mesuré dans Chromium à 1,6 Mbit/s, processeur ralenti quatre
 fois, sur les pages publiées : la base n'était interrogée qu'une fois toute la
 page reçue et analysée, et les prénoms se voyaient à 9,7 s en Seconde, 5,3 s en
