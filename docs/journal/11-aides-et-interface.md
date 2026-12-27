@@ -936,7 +936,7 @@ navigateur s'y connecte toujours (`page.fill`). Tenu par deux bords dans
 style calculé (`webkitTextSecurity` = `disc`, type `text`).
 
 **Le décor d'Halloween et ses serpents ont été RETIRÉS (Turquet, décembre
-2026, v879).** Ce qui suit, et le passage sur les serpents du 6.3 plus bas,
+2026, v880).** Ce qui suit, et le passage sur les serpents du 6.3 plus bas,
 racontent ce qu'ils étaient : le script `#decor-halloween`, `HW_SERPENTS`, les
 62 dessins `*-halloween.webp` et leurs contrôles n'existent plus (l'historique
 git les garde). Reste de l'ancien contrôle : `dessinsPython` (`tests/verifier.js`),
