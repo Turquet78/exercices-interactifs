@@ -2783,6 +2783,10 @@ section.screen svg{-webkit-user-select:none;user-select:none}
 .dmcp-t-num{display:inline-flex;align-items:center;justify-content:center;min-width:1.2em;height:1.2em;padding:0 2px;margin:0 2px 0 3px;border-radius:.6em;background:#d0021b;color:#fff;font-size:.72em;font-weight:800;line-height:1;vertical-align:.15em;cursor:pointer}
 .dmcp-t-o{color:#c25e00;font-weight:700;border-bottom:2px dashed #f08a00}
 .dmcp-t-r,.dmcp-t-o{display:inline-block;line-height:1.25}
+/* dans une formule : la hauteur des signes ne bouge pas, le trait se dessine sans prendre de place */
+.dmcp-dans.dmcp-t-r,.dmcp-dans.dmcp-t-o{line-height:inherit;border-bottom:0;box-shadow:0 2px 0 #d0021b}
+.dmcp-dans.dmcp-t-o{box-shadow:0 2px 0 #f08a00}
+.dmcp-dans.dmcp-t-num{color:#fff}
 .dmcp-doc-com{margin:1px 0 4px 26px;font-size:.88rem;color:#a0001a}
 .dmcp-doc-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .dmcp-docvu{margin:10px 0 0;font-weight:700;color:#1F3864}
@@ -6698,7 +6702,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=743;
+const APP_VERSION=744;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -7791,9 +7795,9 @@ function conseilHTML(t){
   /* 2) reinjecter les maths rendues ; si le rendu est indisponible, le LaTeX source (echappe) reste lisible */
   x=x.replace(/\uE000(\d+)\uE001/g,(m,i)=>{
     const lx=maths[+i]||'';
-    const r=(window.mlDexp && mlDexp.tex) ? mlDexp.tex(lx) : null;
+    const r=(window.mlDexp && mlDexp.tex) ? mlDexp.tex(dmcpTexMarques(lx)) : null;   /* l'erreur d'une copie relue, coloriée dans la formule */
     if(r!=null) return r;
-    let clair=lx; try{ if(window.mlDexp && mlDexp.toPlain) clair=mlDexp.toPlain(lx); }catch(e){}
+    let clair=dmcpSansMarques(lx); try{ if(window.mlDexp && mlDexp.toPlain) clair=mlDexp.toPlain(clair); }catch(e){}
     return esc(clair);   /* rendu indisponible : ecriture en clair ((a)/(b)), jamais de \\frac a l'ecran */
   });
   x=x.replace(/\uE002(\d+)\uE003/g,(m,i)=>tabs[+i]||'');   /* tableaux \begin{array} convertis */
@@ -9884,7 +9888,7 @@ function dmcpResultatHTML(d, pages){
    au soutien (conseilHTML) : le document à l'écran, et son PDF, les montrent
    empilées */
 function dmcpDocLigne(t){
-  t=dmcpTagsHorsMaths(String(t));
+  t=dmcpBalisesEnMarques(t);
   const rendre=function(x){ x=x.replace(/\[\[\/?[RO]\d+\]\]/g,''); return x ? conseilHTML(x) : ''; };
   let out='', last=0, m; const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/g;
   while((m=re.exec(t))){
@@ -10121,12 +10125,114 @@ function dmcpMorceaux(t){
   if(last<x.length) out.push({txt:x.slice(last)});
   return out;
 }
-/* une balise posée DANS une formule (malgré la consigne) coupe la formule */
-function dmcpTagsHorsMaths(t){
-  return String(t).replace(/\\\(([\s\S]+?)\\\)/g,function(m,a){
-    return /\[\[\/?[RO]\d+\]\]/.test(a) ? ('\\('+a.replace(/\[\[\/?[RO]\d+\]\]/g,function(g){ return '\\)'+g+'\\('; })+'\\)').replace(/\\\(\s*\\\)/g,'') : m;
-  });
+/* UNE BALISE NE COUPE JAMAIS UNE FORMULE (Turquet, décembre 2026 : l'erreur
+   était un « + » au numérateur ; la formule, coupée à la balise, laissait
+   « \(g′(x) … » d'un côté, « 3eˣ × eˣ(eˣ+1)² » de l'autre, sans trait de
+   fraction). La formule reste entière, la couleur se met DEDANS : la balise y
+   devient un caractère privé — ouverture R (E100+n) ou O (E200+n), fermeture
+   (E0FF), numéro de l'erreur (E300+n) — que chaque rendu traduit (dmcpTexMarques
+   à l'écran et dans le PDF, dmcpOmml dans le Word). Une formule que l'IA a
+   coupée elle-même autour de l'erreur (« \(\frac{a\) [[R1]]\(+\)[[/R1]]
+   \(b}{c}\) ») se recolle d'abord ; une balise impossible à placer tombe : la
+   couleur se perd, jamais l'écriture de l'élève. */
+const DMCP_FERME='\uE0FF';
+function dmcpSansMarques(x){ return String(x).replace(/[\uE0FF-\uE3FF]/g,''); }
+/* accolades et \left encore ouverts dans un morceau de LaTeX (les \{ \} écrites ne comptent pas) */
+function dmcpOuverts(x){
+  x=String(x).replace(/\\[{}]/g,'');
+  const n=function(re){ return (x.match(re)||[]).length; };
+  return {acc:n(/\{/g)-n(/\}/g), lr:n(/\\left(?![A-Za-z])/g)-n(/\\right(?![A-Za-z])/g)};
 }
+/* la fin du groupe ou du signe qui commence en i : {…}, \commande ou un caractère */
+function dmcpFinAtome(x, i){
+  if(x[i]==='{'){ let p=0; for(let k=i;k<x.length;k++){ if(x[k]==='\\'){ k++; continue; } if(x[k]==='{') p++; else if(x[k]==='}' && --p===0) return k+1; } return x.length; }
+  if(x[i]==='\\'){ const m=/^\\(?:[A-Za-z]+|[\s\S]?)/.exec(x.slice(i)); return i+m[0].length; }
+  return Math.min(x.length, i+1);
+}
+/* l'intérieur d'une formule : chaque paire de balises devient une marque */
+function dmcpMarquer(a){
+  const re=/\[\[([RO])(\d+)\]\]((?:(?!\[\[[RO]\d+\]\])[\s\S])*?)\[\[\/\1\2\]\]/;
+  let m, garde=0;
+  while(garde++<60 && (m=re.exec(a))){
+    let avant=a.slice(0,m.index), c=m[3], apres=a.slice(m.index+m[0].length);
+    const n=+m[2], o=dmcpOuverts(c);
+    let creux=0, bas=0; c.replace(/\\[{}]/g,'').replace(/[{}]/g,function(y){ creux+=y==='{'?1:-1; bas=Math.min(bas,creux); return y; });
+    if(o.acc || o.lr || bas<0 || n<1 || n>250){ a=avant+c+apres; continue; }   /* à cheval sur deux groupes */
+    const num=m[1]==='R'?String.fromCharCode(0xE300+n):'';
+    const ouvre=String.fromCharCode((m[1]==='R'?0xE100:0xE200)+n);
+    c=c.trim();
+    const sc=/^([\^_])\s*/.exec(c);   /* « x[[R1]]^2[[/R1]] » : l'exposant garde sa base */
+    if(sc && dmcpFinAtome(c, sc[0].length)===c.length){ avant+=sc[1]; c=c.slice(sc[0].length); }
+    if(!c){ a=avant+num+apres; continue; }
+    if(c[0]==='{' && dmcpFinAtome(c,0)===c.length){ a=avant+'{'+ouvre+c.slice(1,-1)+DMCP_FERME+num+'}'+apres; continue; }
+    if(/[\^_]\s*$/.test(avant)){ a=avant+'{'+ouvre+c+DMCP_FERME+num+'}'+apres; continue; }
+    /* le numéro après l'exposant de l'écriture marquée, jamais entre les deux */
+    let k=0, z; while((z=/^\s*(?:[\^_]\s*|'|′)/.exec(apres.slice(k)))){ k+=z[0].length; if(/[\^_]/.test(z[0])) k=dmcpFinAtome(apres,k); }
+    a=avant+ouvre+c+DMCP_FERME+apres.slice(0,k)+num+apres.slice(k);
+  }
+  /* une balise dont l'autre moitié est hors de la formule : au premier niveau elle en sort, plus bas elle tombe */
+  let out='', i=0, t; const seule=/\[\[\/?[RO]\d+\]\]/g;
+  while((t=seule.exec(a))){
+    out+=a.slice(i,t.index); i=seule.lastIndex;
+    const v=dmcpOuverts(a.slice(0,t.index));
+    if(!v.acc && !v.lr) out+='\\)'+t[0]+'\\(';
+  }
+  return out+a.slice(i);
+}
+function dmcpBalisesEnMarques(t){
+  t=iaDollars(String(t)).replace(/\\{2,}(?=[()[\]])/g,'\\').replace(/\\\[(?=[\s\S]*?\\\])/g,'\\(').replace(/\\\]/g,'\\)')
+    .replace(/\$([^$\n]+?)\$/g,function(m,x){ return /^\s|\s$|\\[()]/.test(x) ? m : '\\('+x+'\\)'; });
+  /* une formule jamais refermée (réponse coupée) se referme en fin de ligne */
+  if(t.lastIndexOf('\\(')>t.lastIndexOf('\\)')) t+='\\)';
+  const J=[]; let last=0, m; const re=/\\\(([\s\S]*?)\\\)|\[\[\/?[RO]\d+\]\]/g;
+  while((m=re.exec(t))){
+    if(m.index>last) J.push({txt:t.slice(last,m.index)});
+    J.push(m[1]!=null ? {tex:m[1]} : {tag:m[0]}); last=re.lastIndex;
+  }
+  if(last<t.length) J.push({txt:t.slice(last)});
+  const ouvert=function(x){ const o=dmcpOuverts(x.replace(/\[\[\/?[RO]\d+\]\]/g,'')); return o.acc>0 || o.lr>0; };
+  let out='';
+  for(let k=0;k<J.length;k++){
+    const q=J[k];
+    if(q.tex==null){ out+=q.tag||q.txt; continue; }
+    let x=q.tex;
+    if(ouvert(x)){
+      let y=x, e=k;
+      while(ouvert(y) && ++e<J.length){
+        const z=J[e];
+        y+=z.tex!=null ? z.tex : z.tag ? z.tag : /[A-Za-zÀ-ÿ]{3,}/.test(z.txt) ? '\\text{'+z.txt+'}' : z.txt;
+      }
+      if(!ouvert(y)){ x=y; k=e; }
+      else {
+        const o=dmcpOuverts(x.replace(/\[\[\/?[RO]\d+\]\]/g,''));
+        if(o.lr>0) x=x.replace(/\\(?:left|right)(?![A-Za-z])/g,'');
+        if(o.acc>0) x+='}'.repeat(o.acc);
+      }
+    }
+    out+='\\('+dmcpMarquer(x)+'\\)';
+  }
+  return out.replace(/\\\(\s*\\\)/g,'');
+}
+/* les marques d'une formule → des classes que MathLive pose dans son rendu ;
+   un signe seul reste un opérateur (son espace de chaque côté) */
+function dmcpTexMarques(x){
+  if(!/[\uE0FF-\uE3FF]/.test(x)) return x;
+  let garde=0;
+  while(garde++<60 && /[\uE100-\uE2FF][^\uE0FF-\uE2FF]*\uE0FF/.test(x)){
+    x=x.replace(/([\uE100-\uE2FF])([^\uE0FF-\uE2FF]*)\uE0FF/g,function(m,o,c){
+      const n=o.charCodeAt(0), r=n<0xE200, s=c.trim();
+      const h='\\class{dmcp-dans dmcp-n'+(n-(r?0xE100:0xE200))+' '+(r?'dmcp-t-r':'dmcp-t-o')+'}{'+c+'}';
+      return /^(?:[-+−×·*]|\\(?:times|cdot|pm|div))$/.test(s) ? '\\mathbin{'+h+'}'
+        : /^(?:[=<>≤≥≠]|\\(?:leq?|geq?|leqslant|geqslant|neq?|approx|Leftrightarrow|iff|Rightarrow))$/.test(s) ? '\\mathrel{'+h+'}' : h;
+    });
+  }
+  x=x.replace(/[\uE300-\uE3FF]/g,function(c){ const n=c.charCodeAt(0)-0xE300; return '\\class{dmcp-dans dmcp-n'+n+' dmcp-t-num}{\\text{'+n+'}}'; });
+  return dmcpSansMarques(x);
+}
+document.addEventListener('click',function(e){
+  const c=e.target && e.target.closest && e.target.closest('.dmcp-dans'), n=c && /(?:^| )dmcp-n(\d+)/.exec(c.className);
+  if(n) dmcpMontrer(+n[1]);
+});
 /* LaTeX → équation de Word (OMML). Un sous-ensemble : fractions, puissances
    et indices, racines, fonctions, symboles ; une commande inconnue s'écrit
    telle quelle, sans rien casser. */
@@ -10139,13 +10245,18 @@ const DMCP_ENS={R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'};
 const DMCP_FONC=['ln','log','exp','sin','cos','tan','lim','max','min','det'];
 function dmcpOmml(tex, couleur){
   const s=String(tex); let i=0;
-  const rpr='<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>'+(couleur?'<w:b/><w:color w:val="'+couleur+'"/>':'')+'</w:rPr>';
-  const run=function(t, droit){ return t ? '<m:r>'+(droit?'<m:rPr><m:sty m:val="p"/></m:rPr>':'')+rpr+'<m:t xml:space="preserve">'+dmcpXml(t)+'</m:t></m:r>' : ''; };
+  const rpr=function(){ return '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>'+(couleur?'<w:b/><w:color w:val="'+couleur+'"/>':'')+'</w:rPr>'; };
+  const run=function(t, droit){ t=dmcpSansMarques(t); return t ? '<m:r>'+(droit?'<m:rPr><m:sty m:val="p"/></m:rPr>':'')+rpr()+'<m:t xml:space="preserve">'+dmcpXml(t)+'</m:t></m:r>' : ''; };
   const blancs=function(){ while(i<s.length && /\s/.test(s[i])) i++; };
   const brut=function(){ blancs(); if(s[i]!=='{') return s[i++]||''; let p=1, a=++i; while(i<s.length && p){ if(s[i]==='{') p++; else if(s[i]==='}') p--; i++; } return s.slice(a, i-1); };
   const groupe=function(){ blancs(); if(s[i]==='{'){ i++; const g=suite('}'); i++; return g; } const items=[]; atome(items); return items.join(''); };
   const atome=function(items){
     const c=s[i];
+    if(c>='\uE100' && c<='\uE2FF'){   /* une erreur (R) ou sa conséquence (O) DANS la formule : sa couleur jusqu'à la fermeture */
+      const av=couleur; couleur=c<'\uE200'?'D0021B':'C25E00';
+      i++; items.push(suite(DMCP_FERME)); i++; couleur=av; return;
+    }
+    if(c>='\uE0FF' && c<='\uE3FF'){ i++; return; }   /* le numéro s'écrit après l'équation (dmcpRunsPieces) */
     if(c==='{'){ i++; items.push(suite('}')); i++; return; }
     if(c==='^' || c==='_'){
       i++; const a1=groupe(); let a2=null, k2=null; blancs();
@@ -10216,7 +10327,7 @@ function dmcpRunsPieces(P){
     grp=[]; nums=[];
   };
   P.forEach(function(p, k){
-    if(p.tex!=null){ grp.push(dmcpOmml(p.tex, p.marque==='R'?'D0021B':p.marque==='O'?'C25E00':'').replace(/^<m:oMath>|<\/m:oMath>$/g,'')); if(p.num) nums.push(p.num); return; }
+    if(p.tex!=null){ grp.push(dmcpOmml(p.tex, p.marque==='R'?'D0021B':p.marque==='O'?'C25E00':'').replace(/^<m:oMath>|<\/m:oMath>$/g,'')); (p.tex.match(/[\uE300-\uE3FF]/g)||[]).forEach(function(c){ nums.push(c.charCodeAt(0)-0xE300); }); if(p.num) nums.push(p.num); return; }
     if(p.num && !p.txt){ if(grp.length) nums.push(p.num); else out+=dmcpNumRun(p.num); return; }
     if(grp.length && /^\s*$/.test(p.txt) && P.slice(k+1).some(function(q){ return q.tex!=null || !/^\s*$/.test(q.txt||''); }) && (P[k+1]||{}).tex!=null) return;
     vider(); out+=dmcpRunTxt(p.txt, p.marque);
@@ -10230,7 +10341,7 @@ function dmcpRunsMorceaux(t, marque){
 }
 /* une ligne recopiée : [[Rk]]…[[/Rk]] en rouge (et son numéro), [[Ok]]…[[/Ok]] en orange */
 function dmcpDocxLigne(t){
-  t=dmcpTagsHorsMaths(t);
+  t=dmcpBalisesEnMarques(t);
   const P=[]; let last=0, m; const re=/\[\[([RO])(\d+)\]\]([\s\S]*?)\[\[\/\1\2\]\]/g;
   const net=function(x){ return x.replace(/\[\[\/?[RO]\d+\]\]/g,''); };
   const ajout=function(x, marque){ dmcpMorceaux(net(x)).forEach(function(q){ P.push({tex:q.tex, txt:q.txt, marque:marque}); }); };
