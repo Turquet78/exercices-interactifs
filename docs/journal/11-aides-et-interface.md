@@ -1985,3 +1985,21 @@ lui, deux niveaux installés sur la même tablette ne se distinguent plus. Les
 « maskable » gardent tout dans le cercle de sécurité d'Android (80 % du côté).
 Réduits à 256 couleurs par libimagequant (16 à 67 Ko au lieu de 400) ; la
 palette de Pillow, elle, mettait le fond en bandes et le nez en orange.
+
+**Puis il vient plus souvent, et parle une fois sur deux en créole réunionnais**
+(27 décembre 2026). Turquet : « que la mascotte apparaisse plus souvent, avec la
+moitié des expressions du créole réunionnais à la mode et l'autre moitié du
+français à la mode ». Il se montre maintenant aussi à l'ouverture d'un exercice
+(sauf si l'élève y travaille déjà), sur deux questions justes sur trois (la
+première de chaque série de trois et la troisième ; la deuxième se passe de
+lui), toutes les 8 s au plus en soutien au lieu de 15, et, une seule fois par
+question, devant un élève qui ne touche à rien depuis une minute.
+Ses mots vivent dans `MOTS` : par situation, une liste `cr` et une liste `fr` de
+même longueur. `dire()` ALTERNE les deux langues au lieu de tirer au sort, et ne
+change de langue que si la bulle s'est affichée : sans bulle, faute de place, le
+tour n'est pas perdu. Ni gros mot, ni double sens, ni mot genré sur l'élève. Une
+expression démodée se remplace dans `MOTS`, dans les TROIS pages.
+**Le mode exercice ne porte pas le même nom partout** : `ecran-exo` en Terminale,
+`plein-ecran` en Seconde et en Première. Le bloc commun ne lisait que le
+premier ; `enExercice()` lit les deux. Le banc l'a vu à la première exécution
+(section « 9 sexies »).
