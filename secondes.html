@@ -18746,8 +18746,8 @@ async function renderLoginNames(){
   $('loginPrenom').value=''; $('loginPin').value=''; etatCode('');
   const box=$('nameChips'); box.innerHTML='<span class="muted">Chargement…</span>';
   try{
-    const enAvance=tot?await tot.promesse:null;
-    let {data,error}=enAvance?{data:enAvance,error:null}:await sb.from('eleves_2nde').select('id,prenom,cle').order('prenom');
+    let data=tot?await tot.promesse:null, error=null;
+    if(!data)({data,error}=await sb.from('eleves_2nde').select('id,prenom,cle').order('prenom'));
     /* Une liste REFUSÉE (42501 : le droit de lecture retiré à anon, le
        durcissement que proposait la 009) est une liste fermée, pas une page
        mal configurée : elle passe par le même sondage. Toute autre erreur
