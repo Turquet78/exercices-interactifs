@@ -1330,3 +1330,15 @@ n'est PAS fait — GitHub Pages envoie déjà `ETag` et `max-age=600`, le
 navigateur ne retélécharge une page inchangée qu'après dix minutes, et par une
 requête conditionnelle ; le prix d'un cache applicatif (une version en retard
 d'une ouverture) ne vaut pas ce gain.
+
+**Les images de l'accueil de l'élève partent APRÈS la page (décembre 2026,
+v877, v582, v744).** Le navigateur les téléchargeait dès l'écran de connexion,
+où elles ne se voient pas : 0,5 Mo qui disputait le réseau à la page. Mesuré
+dans Chromium à 1,6 Mbit/s, processeur ralenti quatre fois, sans ces images :
+la Seconde est utilisable à 9,9 s au lieu de 12,2, la Première à 4,9 au lieu de
+7,4, la Terminale à 7,2 au lieu de 9,8. Toute image écrite dans le HTML d'un
+écran porte `loading="lazy"` ; `#images-differees` (fin de fichier, les trois
+niveaux) fait partir celles de l'accueil une fois la page chargée, pour qu'elles
+soient là à la connexion. Le portail (site-maths) a reçu le même jour l'autre
+moitié : son accueil n'attend plus `fiches.json` et ne charge plus supabase-js.
+Deux contrôles, banc navigateur, section 1.
