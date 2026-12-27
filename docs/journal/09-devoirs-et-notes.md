@@ -3359,7 +3359,7 @@ carte des vacances est la PREMIÈRE de la page, un sélecteur sans `.dl-card`
 cliquait son bouton. Banc : « 6 sexies ter ter ».
 
 **La couleur d'une erreur se met DANS la formule, elle ne la coupe jamais**
-(Terminale v744, décembre 2026). Turquet, sur la photo d'une dérivée de
+(Terminale v745, décembre 2026). Turquet, sur la photo d'une dérivée de
 quotient : l'IA avait bien lu g′(x) = (3eˣ(eˣ + 1) + 3eˣ × eˣ)/(eˣ + 1)², le
 document montrait « \(g′(x) …+❶3eˣ × eˣ(eˣ + 1)² ». L'erreur était le « + » du
 numérateur ; `dmcpTagsHorsMaths` refermait la formule à chaque balise, donc au
