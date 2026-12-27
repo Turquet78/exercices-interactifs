@@ -1982,3 +1982,20 @@ S’entraîner sur le site : 12.1 « Dénombrement : factorielle n! ».
 • Exemple : si card(B) = 12, card(C) = 9 et card(B ∪ C) = 17, alors 17 = 12 + 9 − card(B ∩ C), donc card(B ∩ C) = 21 − 17 = 4.
 
 S’entraîner sur le site : 12.2 « Dénombrement : deux ensembles et leur diagramme ».
+
+
+#### Dénombrement : combinaison ou arrangement ?
+
+• La question à se poser : j’échange deux éléments choisis. Si le résultat change, l’ordre est important ; sinon, il ne l’est pas.
+
+• L’ordre est important : on prend les éléments un à un et on multiplie les nombres de choix, Nbr Choix 1 × Nbr Choix 2 × …
+
+• Si on peut prendre le même élément (avec remise) : n × n × … Par exemple un code de 2 chiffres de 0 à 9 : 10 × 10 = 100.
+
+• Si on ne peut pas prendre le même élément (sans remise) : n × (n − 1) × … Par exemple l’or puis l’argent pour 8 coureurs : 8 × 7 = 56.
+
+• L’ordre n’est pas important : c’est une combinaison, « p parmi n », le grand nombre n en haut, le petit nombre p en bas. Par exemple 2 coureurs parmi 8 : 28 possibilités.
+
+• À la calculatrice — TI : le grand nombre, puis math, colonne PRB ou PROB, ligne 3 : Combinaison, puis le petit nombre. NumWorks : boîte à outils, Probabilités, Dénombrement, binomial(n,k).
+
+S’entraîner sur le site : 12.3 « Dénombrement : combinaison ou arrangement ? ».
