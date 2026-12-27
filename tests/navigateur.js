@@ -785,7 +785,7 @@ if(require.main === module) (async () => {
       q.erreurs.length === 0, q.erreurs.slice(0, 2).join(' | '));
     await q.nav.close();
 
-    /* ---- LA LISTE DES PRÉNOMS N'ATTEND PLUS LA PAGE (décembre 2026) ----
+    /* ===== 1 ter. la liste des prénoms n'attend plus la page (décembre 2026) =====
        Elle s'affichait 5 à 10 s après l'ouverture sur une connexion lente : la
        demande partait à la fin d'une page de plusieurs mégaoctets. La page est
        servie ici en DEUX morceaux, coupée juste après l'écran de connexion :
