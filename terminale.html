@@ -24,6 +24,23 @@
 </script>
 <!-- ========================================================================= -->
 
+<!-- LA LISTE DES PRÉNOMS PART LA PREMIÈRE (décembre 2026) : elle attendait que
+     toute la page soit reçue et analysée. #liste-tot, sous l'écran de connexion,
+     l'affiche ; renderLoginNames() la reprend. Refusée, vide ou en retard, elle
+     ne vaut rien, et la page la redemande par le chemin d'avant. -->
+<script id="liste-tot-demande">
+window.listeTot=(function(){
+  try{
+    if(typeof fetch!=='function' || location.hash.trim().toLowerCase()==='#prof') return null;
+    var lire=fetch(SUPABASE_URL+'/rest/v1/eleves?select=id,prenom,cle&order=prenom.asc',{headers:{apikey:SUPABASE_ANON_KEY}})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(l){ return Array.isArray(l)&&l.length?l:null; })
+      .catch(function(){ return null; });
+    var tard=new Promise(function(r){ setTimeout(function(){ r(null); },8000); });
+    return {promesse:Promise.race([lire,tard]), choisi:null};
+  }catch(e){ return null; }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page n'a qu'un thème, clair : « only light » interdit au mode sombre
      automatique de Chrome de la repeindre à l'aveugle (titres bleu clair sur
@@ -48,7 +65,7 @@
      projet s'ouvre pendant que la page se télécharge : la première requête
      (la liste des prénoms) n'attend plus la poignée de main TLS. -->
 <link rel="preconnect" href="https://rcxenttecucvcebjlmcw.supabase.co" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3"></script>
+<!-- supabase-js lui-même est sous l'écran de connexion (#liste-tot) : ici, il en retenait l'affichage. -->
 
 <style>
 
@@ -4365,6 +4382,43 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       </div>
     </div>
   </section>
+  <!-- L'ÉCRAN DE CONNEXION VIT AVANT LA FIN DE LA PAGE : il s'affiche ici, au
+       début du téléchargement, et ses pastilles se cliquent déjà. Le prénom
+       choisi et le code tapé sont repris par renderLoginNames(), qui lance la
+       connexion si le code est complet. Les boutons dont la fonction n'est pas
+       encore arrivée attendent. -->
+  <script id="liste-tot">
+  (function(){
+    var tot=window.listeTot; if(!tot) return;
+    var $=function(id){ return document.getElementById(id); };
+    $('scr-login').classList.add('on');
+    $('nameChips').innerHTML='<span class="muted">Chargement…</span>';
+    document.querySelectorAll('#scr-login button[onclick]:not([onclick^="autrePrenom"])').forEach(function(b){ b.disabled=true; });
+    window.autrePrenom=function(){
+      tot.choisi=null; $('loginPin').value='';
+      $('loginBonjour').hidden=true; $('pinRow').hidden=true; $('chipsRow').hidden=false;
+    };
+    /* le code complet attend la page : l'élève le voit pris en compte */
+    $('loginPin').addEventListener('input',function(){
+      if(window.listeTot!==tot) return;
+      var plein=this.value.length>=this.maxLength, m=$('pinEtat');
+      m.textContent=plein?'Vérification de ton code…':''; m.className='pin-etat'+(plein?' pin-etat-attente':'');
+    });
+    tot.promesse.then(function(l){
+      if(!l || window.listeTot!==tot) return;   /* la page est arrivée avant la liste : elle s'en charge */
+      var box=$('nameChips'); box.innerHTML='';
+      l.forEach(function(e){
+        var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=e.prenom;
+        b.onclick=function(){
+          tot.choisi=e; $('loginBonjourNom').textContent='Bonjour '+e.prenom+' !';
+          $('chipsRow').hidden=true; $('loginBonjour').hidden=false; $('pinRow').hidden=false; $('loginPin').value=''; $('loginPin').focus();
+        };
+        box.appendChild(b);
+      });
+    });
+  })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3"></script>
 
   <!-- ESPACE ÉLÈVE -->
   <section class="screen" id="scr-space">
@@ -6702,7 +6756,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=746;
+const APP_VERSION=747;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -12109,12 +12163,19 @@ function loginMode(m){
    clavier du système avant tout geste. Le focus va au code après le clic sur
    une pastille, qui est un geste de l'élève. */
 async function renderLoginNames(){
+  /* La liste demandée en tête de page (#liste-tot) sert UNE fois : tout retour
+     à la connexion relit la base. Ce que l'élève a déjà fait — son prénom
+     cliqué, son code tapé — est relevé avant la remise à neuf. */
+  const tot=window.listeTot; window.listeTot=null;
+  const dejaChoisi=tot&&tot.choisi, dejaTape=dejaChoisi?$('loginPin').value:'';
+  document.querySelectorAll('#scr-login button[onclick]').forEach(b=>{ b.disabled=false; });
   loginMode('co'); selectedEleve=null; listeEleves=[];
   $('chipsRow').hidden=false; $('loginBonjour').hidden=true; $('prenomRow').hidden=true; $('pinRow').hidden=true;
   $('loginPrenom').value=''; $('loginPin').value=''; etatCode('');
   const box=$('nameChips'); box.innerHTML='<span class="muted">Chargement…</span>';
   try{
-    let {data,error}=await sb.from('eleves').select('id,prenom,cle').order('prenom');
+    const enAvance=tot?await tot.promesse:null;
+    let {data,error}=enAvance?{data:enAvance,error:null}:await sb.from('eleves').select('id,prenom,cle').order('prenom');
     /* Une liste REFUSÉE (42501 : le droit de lecture retiré à anon, le
        durcissement que proposait la 009) est une liste fermée, pas une page
        mal configurée : elle passe par le même sondage. Toute autre erreur
@@ -12151,6 +12212,12 @@ async function renderLoginNames(){
       };
       box.appendChild(b);
     });
+    const iDeja=dejaChoisi?data.indexOf(dejaChoisi):-1;
+    if(iDeja>=0){
+      box.children[iDeja].click(); $('loginPin').value=dejaTape;
+      $('loginPin').dispatchEvent(new Event('input',{bubbles:true}));   /* un code déjà complet se vérifie, comme au dernier chiffre tapé */
+      return;
+    }
     /* « ?eleve=Benoit » dans l'adresse (un favori du professeur, demande de
        Turquet, novembre 2026) : la pastille de ce prénom se choisit seule, il
        ne reste que le code à taper. Le lien ne porte AUCUN secret — le code

@@ -1342,3 +1342,21 @@ niveaux) fait partir celles de l'accueil une fois la page chargée, pour qu'elle
 soient là à la connexion. Le portail (site-maths) a reçu le même jour l'autre
 moitié : son accueil n'attend plus `fiches.json` et ne charge plus supabase-js.
 Deux contrôles, banc navigateur, section 1.
+
+**La liste des prénoms n'attend plus la page (décembre 2026, v879, v584, v747).**
+Signalé par Turquet : « la page des noms des élèves de Terminale est très longue
+à charger ». L'écran de connexion ne s'affichait qu'au démarrage, une fois TOUTE
+la page reçue et analysée (3,8 Mo d'exercices), et la liste n'était demandée
+qu'à ce moment-là. Or l'écran de connexion est dans les 7 premiers centièmes du
+fichier. Trois changements, les trois niveaux : la demande part en tête de page
+(`#liste-tot-demande`, un `fetch` direct avec la clé publique, sans supabase-js) ;
+un petit script sous l'écran de connexion (`#liste-tot`) l'affiche et pose des
+pastilles qui se cliquent déjà ; supabase-js est descendu sous cet écran, dont il
+retenait l'affichage (toujours pas en `defer` : le démarrage en a besoin).
+`renderLoginNames()` reprend le prénom choisi et le code tapé, et connecte si le
+code est complet. Mesuré dans Chromium à 1,6 Mbit/s, processeur ralenti quatre
+fois : prénoms à 0,6 s au lieu de 7,1 en Terminale, 0,8 au lieu de 9,3 en
+Seconde, 0,5 au lieu de 4,7 en Première. La demande en avance ne sert qu'une
+fois ; refusée, vide ou plus longue que 8 s, elle est ignorée et la page relit
+la base comme avant. Avec « #prof », rien ne part en avance. Deux contrôles,
+banc navigateur, section 1.

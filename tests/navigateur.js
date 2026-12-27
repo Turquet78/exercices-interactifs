@@ -554,6 +554,44 @@ if(require.main === module) (async () => {
         im.ecran === 'scr-login' && im.n > 0 && im.absentes.length === 0, im.ecran + ' ; absentes : ' + im.absentes.join(', '));
     }
 
+    /* LA LISTE DES PRÉNOMS N'ATTEND PAS LA PAGE (#liste-tot, décembre 2026).
+       supabase-js, juste sous l'écran de connexion, est retenu : rien de ce qui
+       le suit n'est lu, comme sur une connexion lente. L'élève doit pourtant
+       voir son prénom, le cliquer et taper son code ; la page, une fois là,
+       reprend ce geste et connecte. L'autre bord — la demande en avance
+       refusée — est joué par toutes les autres ouvertures de ce banc. */
+    {
+      let lacher; const retenue = new Promise(r => { lacher = r; });
+      let geste = null, demandes = 0;
+      const t = await ouvrir(chromium, ml, { avant: async page => {
+        await page.route('**/rest/v1/' + P.tableEleves + '?**', r => { demandes++; return r.fulfill({ contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+          body: JSON.stringify([{ id: 'eleve-controle', prenom: PRENOM_CONTROLE, cle: 'cle-controle' }]) }); });
+        await page.route('**/supabase-js**', async r => { await retenue; return r.fallback(); });
+        geste = (async () => {
+          try{
+            await page.locator('#nameChips .chip').first().click({ timeout: 20000 });
+            await page.locator('#loginPin').pressSequentially(CODE_CONTROLE, { timeout: 5000 });
+            return await page.evaluate(() => ({ pageLa: typeof window.demarrer === 'function',
+              ecran: (document.querySelector('.screen.on') || {}).id, code: document.getElementById('loginPin').value,
+              dit: document.getElementById('pinEtat').textContent }));
+          }catch(e){ return { rate: String(e.message).split('\n')[0] }; }
+          finally{ lacher(); }
+        })();
+      } });
+      const g = await geste;
+      verifier('les prénoms s\'affichent et se cliquent avant que la page soit entièrement reçue',
+        !g.rate && !g.pageLa && g.ecran === 'scr-login' && g.code === CODE_CONTROLE && /Vérification/.test(g.dit), JSON.stringify(g));
+      await t.page.waitForFunction(() => (document.querySelector('.screen.on') || {}).id === 'scr-space', null, { timeout: 8000 }).catch(() => {});
+      const fin = await t.page.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
+        relue: window.__faux.journal.filter(e => e.op === 'select' && e.colonnes === 'id,prenom,cle').length,
+        eteints: document.querySelectorAll('#scr-login button:disabled').length }));
+      verifier('…et la page, une fois là, reprend le prénom et le code déjà donnés et connecte l\'élève',
+        fin.ecran === 'scr-space' && demandes === 1 && fin.eteints === 0 && t.erreurs.length === 0,
+        JSON.stringify(fin) + ' ; demandes : ' + demandes + ' ; ' + t.erreurs.join(' | '));
+      await t.nav.close();
+    }
+
     /* ===== 1 bis. la porte du professeur ===== */
     /* Elle n'a plus de bouton : elle s'ouvre par « …#prof », mis en favori.
        Deux bords opposés, et corriger un seul ne corrige rien : l'élève ne doit
