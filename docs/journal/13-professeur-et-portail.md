@@ -376,5 +376,9 @@ dépôts. L'image de la carte (`accueil-cours-pdf.webp`) et la nouvelle image du
 bilan (`accueil-bilan-2.webp`, nom neuf à cause du cache) sont de Turquet.
 Le même jour, il a remplacé aussi celle d'« Exercices par thème »
 (`accueil-themes-4.webp`).
+Le 27 décembre 2026, en Terminale seulement, quatre images de Turquet en
+remplacent d'autres : `accueil-devoirs-4`, `accueil-reprendre-4`,
+`accueil-cours-pdf-2` et `accueil-bilan-3` ; les quatre autres du même envoi
+étaient déjà en ligne.
 Banc navigateur, « 5 ter » : la carte ouvre l'adresse du bon niveau dans un
 autre onglet, et l'élève reste connecté.
