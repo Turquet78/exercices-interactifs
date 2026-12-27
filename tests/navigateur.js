@@ -20969,7 +20969,9 @@ if(require.main === module) (async () => {
        Coupés partout ailleurs (window.animationsVives=false, posé par
        ouvrir()), rallumés ici, sur l'exercice témoin, dans trois fenêtres.
        Bords : il vient après une question FAUSSE, applaudit la question
-       rattrapée et la série de 3, et se TAIT sur une question juste ordinaire ;
+       rattrapée et la série de 3, et se TAIT sur la deuxième juste de suite ;
+       il lance l'exercice, rassure l'élève immobile (une fois par question) ;
+       un mot sur deux est en créole réunionnais ;
        il ne couvre ni écriture, ni case, ni bouton ; il ne prend ni clic ni
        focus ; il rentre dès que l'élève écrit ; masqué, en rejeu ou sous
        « moins d'animations », il ne vient pas. */
@@ -21011,9 +21013,24 @@ if(require.main === module) (async () => {
         await p.evaluate(id => openTest(id), P.navigateur.exercice);
         await p.waitForTimeout(400);
         await prendreMode(p, 'train');
-        await p.waitForTimeout(500);
-        const vus = [], glisse = [];
+        const MOTS = await p.evaluate(() => tangueMots);
+        const parle = m => ['cr', 'fr'].find(l => Object.values(MOTS).some(g => g[l].some(x => x.split('#').every(b => m.replace(/\u00a0/g, ' ').includes(b))))) || '';
+        verifier('chaque situation du tangue a autant de mots créoles que de mots français' + ou,
+          Object.values(MOTS).every(g => g.cr.length > 0 && g.cr.length === g.fr.length), JSON.stringify(MOTS));
+        const vus = [], glisse = [], debuts = [];
         const verdictAttendu = () => p.waitForFunction(() => document.getElementById('tangue') && document.getElementById('tangue').classList.contains('sorti'), null, { timeout: 2500 }).then(() => p.waitForTimeout(550)).catch(() => {});
+        await verdictAttendu();
+        debuts.push(await etat());
+        /* l'élève immobile : rassuré une fois, pas deux sur la même question */
+        const attente = await p.evaluate(async () => {
+          const doigt = () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), la = () => { const h = document.getElementById('tangue'); return h ? h.className : ''; };
+          window.scrollTo(0, document.documentElement.scrollHeight); await new Promise(f => setTimeout(f, 100));
+          doigt(); await new Promise(f => setTimeout(f, 500));
+          window.tangueAttente = 300; doigt(); await new Promise(f => setTimeout(f, 700)); const un = la();
+          doigt(); await new Promise(f => setTimeout(f, 1000)); const deux = la();
+          window.tangueAttente = undefined; doigt(); return { un, deux };
+        });
+        verifier('le tangue rassure l\'élève immobile, une seule fois par question' + ou, /reflexion/.test(attente.un) && attente.deux === '', JSON.stringify(attente));
         /* une copie fausse, puis trois justes */
         for(let q = 0; q < 4; q++){
           const n = await p.evaluate(() => test.idx);
@@ -21045,7 +21062,12 @@ if(require.main === module) (async () => {
         verifier('le tangue encourage après une question fausse, applaudit la rattrapée et la série de trois, et se tait entre les deux' + ou,
           !!vus[0] && /courage/.test(vus[0].pose) && !!vus[1] && /bravo/.test(vus[1].pose) && vus[2] === null && !!vus[3] && /bravo/.test(vus[3].pose),
           JSON.stringify(vus));
-        const la = vus.filter(Boolean);
+        const la = debuts.concat(vus).filter(Boolean);
+        /* sur un téléphone, le bas de l'exercice n'est pas toujours à l'écran à l'ouverture */
+        if(vp.width > 400) verifier('le tangue lance l\'exercice à son ouverture' + ou, !!debuts[0] && /salut/.test(debuts[0].pose), JSON.stringify(debuts));
+        const langues = vus.filter(v => v && v.mot).map(v => parle(v.mot));
+        verifier('le tangue dit un mot sur deux en créole, l\'autre en français' + ou,
+          langues.length > 0 && langues.every((l, i) => l && (!i || l !== langues[i - 1])), JSON.stringify(vus.map(v => v && v.mot)));
         verifier('le tangue ne couvre ni écriture, ni case, ni bouton, ne prend aucun clic et n\'élargit pas la page' + ou,
           la.length > 0 && la.every(v => !v.couvert.length && v.clic === 'none' && !v.deborde), JSON.stringify(la));
         verifier('l\'image du tangue est chargée quand il sort, et c\'est celle de sa pose' + ou,
