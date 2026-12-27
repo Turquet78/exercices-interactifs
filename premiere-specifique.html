@@ -5459,7 +5459,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=582;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=583;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -51059,9 +51059,10 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
       déplacement seul, jamais une échelle : les flèches et les accolades
       tracées à la mesure restent justes pendant le glissement.
    3. Le tangue sort de son terrier, en bas de l'écran, dit un mot et rentre :
-      il encourage après une question fausse, applaudit une série de 3 (puis
-      toutes les 3) et une question rattrapée, salue à l'accueil, commente la
-      note à la fin. Une question juste ordinaire ne le dérange pas.
+      il lance l'exercice, encourage après une question fausse, applaudit deux
+      questions justes sur trois, une série de 3 (puis toutes les 3) et une
+      question rattrapée, rassure l'élève qui ne touche à rien depuis une
+      minute, salue à l'accueil, commente la note à la fin.
    CE QU'IL NE FAIT JAMAIS : passer sur une écriture, une case ou un bouton (il
    cherche une place libre en bas de l'écran, ou au-dessus des cartes d'un menu ; sans place, il se montre sans
    sa bulle, sinon il ne vient pas) ; prendre le focus ou un clic ; rester
@@ -51086,13 +51087,42 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
       POSES[n]=new Image(); POSES[n].src=image(n);
     });
   }
-  const INDICE='Regarde la case rouge, tu peux la corriger.';   /* dit avec l'ampoule */
+  /* CE QU'IL DIT : une fois en créole réunionnais, une fois en français
+     d'aujourd'hui (demande de Turquet, décembre 2026). Chaque situation porte
+     les deux listes, de même longueur ; « # » est le prénom ou le nombre. */
   const MOTS={
-    courage:['Pas grave, regarde bien la correction.','On apprend en se trompant. Continue !','La prochaine sera la bonne !',
-             'Prends ton temps, tu vas y arriver.','Relis la correction, puis on repart.','Tiembo, larg pa !'],
-    soutien:['Presque ! Reprends la case rouge.','Tu y es presque, essaie encore.',INDICE],
-    rattrape:['Bien rattrapé !','Voilà, tu as compris !','Et hop, c’est reparti !']
+    debut:   {cr:['Allé, donn gaz !','Oté, nou lé paré !','Tipa tipa, n’arivé !'],
+              fr:['Allez, on est au prime !','Mode focus activé !','On lâche rien, c’est parti !']},
+    juste:   {cr:['Gadiamb !','Lé gayar !','Oté, lé bon mèm !','Sa mèm mèm !'],
+              fr:['Masterclass !','C’est carré !','Propre !','Trop stylé !']},
+    serie:   {cr:['# d’afilé, gadiamb !','Oté, # d’afilé, lé gayar !'],
+              fr:['# d’affilée, tu es en feu !','# d’affilée : + 1000 d’aura !']},
+    rattrape:{cr:['Ou la vi ? Ou lé kapab !','Larg pa, lé gayar !'],
+              fr:['Le comeback de l’année !','Bien rattrapé, tu gères !']},
+    courage: {cr:['Tiembo, larg pa !','Lé pa grav, alé ankor !','Tipa tipa, n’arivé !','Lé pa grav, lir bien la koreksion.'],
+              fr:['Tranquille, ça va le faire !','On lâche rien !','Force à toi, relis la correction.','Pas grave, la prochaine sera carrée.']},
+    soutien: {cr:['Oté, lé preske bon !','Larg pa, esey ankor !'],
+              fr:['T’es à ça de la masterclass !','Tranquille, réessaie !']},
+    indice:  {cr:['Oté, argard la kaz rouj !'],
+              fr:['Check la case rouge, tu peux la corriger.']},
+    attente: {cr:['Tipa tipa, pran out tan.','Larg pa, mi lé la !'],
+              fr:['Prends ton temps, zéro pression.','Tu bloques ? Relis l’énoncé, tranquille.']},
+    accueil: {cr:['Oté# ! Lé paré ?','Oté# ! Nou sava ?'],
+              fr:['Salut# ! On s’y met ?','Yo# ! On déchire tout ?']},
+    parfait: {cr:['San fot ! Gadiamb mèm !'], fr:['Sans-faute ! Masterclass !']},
+    bien:    {cr:['Oté, lé gayar !'],         fr:['T’as géré, c’est validé !']},
+    moyen:   {cr:['Lé an bon somin. Alé ankor !'], fr:['C’est en bonne voie. On remet ça ?']},
+    refaire: {cr:['Tiembo, larg pa ! Alé ankor !'], fr:['Refais-le, le comeback arrive !']}
   };
+  let langue=Math.random()<.5 ? 'cr' : 'fr';
+  /* la langue ne change que si l'élève a vraiment lu le mot : la moitié de ce
+     qu'il voit est en créole, même quand le tangue n'a pas trouvé sa place */
+  function dire(genre, pose, duree, met){
+    const m=tirer(MOTS[genre][langue]);
+    if(!sortir(pose, m.replace('#', met===undefined ? '' : met), duree)) return false;
+    if(hote.querySelector('.tg-mot').textContent) langue=langue==='cr' ? 'fr' : 'cr';
+    return true;
+  }
   function calme(){
     if(window.animationsVives===false) return true;
     try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return true; }
@@ -51109,6 +51139,8 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     return true;
   }
   function ecran(){ return document.querySelector('section.screen.on'); }
+  /* « ecran-exo » en Terminale, « plein-ecran » en Seconde et en Première */
+  function enExercice(){ return /(^| )(ecran-exo|plein-ecran)( |$)/.test(document.body.className); }
   function visible(e){
     if(!e || !e.isConnected || !e.getClientRects().length) return false;
     return getComputedStyle(e).visibility!=='hidden';
@@ -51190,7 +51222,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     /* ses deux terriers : le bas de l'écran ; à défaut, dans un menu, la
        rangée de cartes (il sort de derrière elles : à l'accueil, elles
        prennent tout le bas). Avec sa bulle d'abord, seul ensuite. */
-    const terriers=[{bas:sol()}], rangee=ecran() && !document.body.classList.contains('ecran-exo') && ecran().querySelector('.choices > .choice');
+    const terriers=[{bas:sol()}], rangee=ecran() && !enExercice() && ecran().querySelector('.choices > .choice');
     if(rangee && visible(rangee)) terriers.push({bas:Math.floor(rangee.getBoundingClientRect().top)-1, droite:true});
     const bulle=h.querySelector('.tg-mot'), textes=mot ? [mot,''] : [''];
     let x, haut, bas, larg;
@@ -51219,7 +51251,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     return true;
   }
   let dernier='';
-  function tirer(l){ const c=l.filter(function(m){ return m!==dernier; }); dernier=c[Math.floor(Math.random()*c.length)]; return dernier; }
+  function tirer(l){ const c=l.length>1 ? l.filter(function(m){ return m!==dernier; }) : l; dernier=c[Math.floor(Math.random()*c.length)]; return dernier; }
   addEventListener('scroll', function(){ if(hote && Math.abs(window.scrollY-defile)>8) rentrer(true); }, {passive:true});
   addEventListener('resize', function(){ if(hote) rentrer(true); });
   ['pointerdown','keydown','input'].forEach(function(t){ document.addEventListener(t, function(){ if(hote) rentrer(); }, true); });
@@ -51227,7 +51259,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   /* ---- le verdict de la page, lu après une vérification ---- */
   function estVerifier(b){ return !!b && !b.disabled && !b.hasAttribute('data-ve') && b.id!=='passerSoutien' && /^\s*((re)?(vérifier|valider)|évaluer)\b/i.test(b.textContent||''); }
   function estSuite(b){ return !!b && b.id!=='passerSoutien' && /suivant|résultats|^\s*▶?\s*continuer|terminer/i.test(b.textContent||''); }
-  let serie=0, rate=false, seance=null, attente=null, dernierSoutien=0;
+  let serie=0, rate=false, seance=null, attente=null, dernierSoutien=0, soutiens=0;
   function verdict(scr, av){
     const voit=function(s){ return [...scr.querySelectorAll(s)].some(visible); };
     const suite=[...scr.querySelectorAll('button')].some(function(b){ return estSuite(b) && visible(b); });
@@ -51255,13 +51287,14 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
       fini();
       if(v==='juste'){
         serie++;
-        if(serie%3===0) sortir('bravo', serie+' d’affilée, bravo !');
-        else if(rate) sortir('bravo', tirer(MOTS.rattrape));
+        if(serie%3===0) dire('serie','bravo',0,serie);
+        else if(rate) dire('rattrape','bravo');
+        else if(serie%3===1) dire('juste','bravo',3200);   /* la suivante se passe de lui */
         rate=false;
       }else{
         serie=0; rate=true;
-        if(v==='faux') sortir('courage', tirer(MOTS.courage));
-        else if(Date.now()-dernierSoutien>15000){ dernierSoutien=Date.now(); const m=tirer(MOTS.soutien); sortir(m===INDICE ? 'indice' : 'reflexion', m); }
+        if(v==='faux') dire('courage','courage');
+        else if(Date.now()-dernierSoutien>8000){ dernierSoutien=Date.now(); if(soutiens++%3===1) dire('indice','indice'); else dire('soutien','reflexion'); }
       }
     }, 150);
   }
@@ -51281,13 +51314,29 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   document.addEventListener('click', geste, true);
   document.addEventListener('keydown', geste, true);
 
+  /* ---- l'élève qui ne touche à rien : un mot, une seule fois par question ---- */
+  let pause=null, rassure='', touche=0;
+  function patienter(){
+    clearTimeout(pause); pause=null;
+    if(calme() || !enExercice()) return;
+    pause=setTimeout(function(){
+      const c=cle();
+      if(!c || c===rassure || test.locked || hote || !enExercice()) return;
+      if(dire('attente','reflexion',5200)) rassure=c;
+    }, window.tangueAttente||60000);
+  }
+  ['pointerdown','keydown','input'].forEach(function(t){ document.addEventListener(t, function(){ touche=Date.now(); patienter(); }, true); });
+
   /* ---- à l'ouverture d'un écran ---- */
+  let lance=null;
+  function debut(){ if(typeof test!=='undefined' && test && test.startTime!==lance && !test.locked && dire('debut','salut',3000)) lance=test.startTime; }
   function prenom(){ return String(eleve().prenom||'').split(/\s+/).filter(function(m){ return m && m!==m.toUpperCase(); }).join(' '); }
   let salue=null;
   function accueil(){
     const e=eleve(); if(!e || salue===e.id || !permis()) return;
     const p=prenom(), vu=lire(CLE_VU)==='1';
-    if(sortir('salut', (p ? 'Salut '+p+' ! ' : 'Salut ! ')+(vu ? 'On s’y met ?' : 'Moi, c’est le tangue. Je t’encourage pendant tes exercices.'), vu ? 3800 : 6500)){
+    if(vu ? dire('accueil','salut',3800,p ? ' '+p : '')
+          : sortir('salut', (p ? 'Oté '+p+' ! ' : 'Oté ! ')+'Moi, c’est le tangue. Je t’encourage pendant tes exercices.', 6500)){
       salue=e.id; ecrire(CLE_VU,'1');
     }
   }
@@ -51296,17 +51345,22 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     const m=sc.textContent.replace(/\s/g,'').replace(/,/g,'.').match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
     if(!m || !+m[2]) return;
     const n=sc.dataset.parfait ? 1 : +m[1]/+m[2];
-    if(n>=1) sortir('bravo','Sans-faute ! Chapeau !',5200);
-    else if(n>=.75) sortir('bravo','Beau travail !',4800);
-    else if(n>=.5) sortir('salut','C’est en bonne voie. On recommence ?',4800);
-    else sortir('courage','Refais-le, tu feras mieux !',4800);
+    if(n>=1) dire('parfait','bravo',5200);
+    else if(n>=.75) dire('bien','bravo',4800);
+    else if(n>=.5) dire('moyen','salut',4800);
+    else dire('refaire','courage',4800);
   }
   function ouvert(scr){
     majBouton();
     if(calme()) return;
     rentrer(true);
     if(permis()) charger();
-    if(document.body.classList.contains('ecran-exo')) return;
+    patienter();
+    if(enExercice()){
+      const t0=Date.now();      /* l'élève déjà au travail n'est pas dérangé */
+      setTimeout(function(){ if(ecran()===scr && touche<t0) debut(); }, 900);
+      return;
+    }
     cartes(scr);
     const suite=scr.id==='scr-space' ? accueil : scr.id==='scr-results' ? resultats : null;
     if(suite) setTimeout(function(){ if(ecran()===scr) suite(); }, 900);
@@ -51328,8 +51382,8 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
       masque=!masque; ecrire(CLE, masque ? '1' : '0'); majBouton();
       if(masque){ rentrer(); return; }
       charger();   /* masqué depuis l'ouverture, ses images ne sont pas encore là */
-      const dire=function(){ if(!masque) sortir('salut','Me revoilà !',3000); };
-      if(POSES.salut.complete) dire(); else POSES.salut.onload=dire;
+      const revenir=function(){ if(!masque) sortir('salut','Me revoilà !',3000); };
+      if(POSES.salut.complete) revenir(); else POSES.salut.onload=revenir;
     });
     m.insertBefore(bouton, document.getElementById('userPill'));
     majBouton();
@@ -51342,7 +51396,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
     document.querySelectorAll('section.screen').forEach(function(s){ o.observe(s, {attributes:true, attributeFilter:['class'], attributeOldValue:true}); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poser); else poser();
-  window.tangueSortir=sortir;
+  window.tangueSortir=sortir; window.tangueMots=MOTS;
 })();
 </script>
 </body>
