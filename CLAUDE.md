@@ -36,12 +36,14 @@ contrôles rouges : « dès que c'est possible » veut dire « dès que c'est ve
 décembre 2026) : `gh api -X PUT repos/turquet78/exercices-interactifs/pulls/N/merge -f …`,
 sans `cd`, ni `;`, ni `&&`, ni boucle, ni `$( … )` : Turquet lit ainsi d'un coup
 d'œil ce qu'il autorise. Dans une session cloud (iPad, web), les autorisations
-(`allow`) de `.claude/settings.json` ne sont pas prises en compte, d'après la
-documentation de Claude Code : le contrôle du mode automatique peut donc
-demander son accord à Turquet même pour une fusion écrite seule, et aucun
-réglage du dépôt ne l'évite. Si la demande est refusée ou reste sans réponse,
+(`allow`) de `.claude/settings.json` ne sont lues que si la session n'a **qu'un
+seul dépôt**, d'après la documentation de Claude Code : avec deux dépôts
+(`exercices-interactifs` et `site-maths`), elles sont ignorées et le contrôle du
+mode automatique peut demander son accord à Turquet même pour une fusion écrite
+seule. Pour l'éviter, Turquet ouvre la conversation avec le seul dépôt
+concerné. Si la demande est refusée ou reste sans réponse,
 Claude ne cherche pas un autre chemin : il dit que la PR est verte et qu'elle
-attend l'accord de Turquet (« Toujours autoriser pour cette session » évite
+attend l'accord de Turquet (« Autoriser pour cette session » évite
 qu'elle revienne dans la même conversation).
 La vérification de la publication vient ensuite, dans une autre
 commande.
