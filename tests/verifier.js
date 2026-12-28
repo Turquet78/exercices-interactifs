@@ -5391,7 +5391,7 @@ function exercices(suite){
     pythonInputPasAPas(w, P);
     pythonInputReponse(w, P);
     pythonInputSport(w, P);
-    serpentsHalloween(w, P);
+    dessinsPython(w, P);
     pythonInput(w, P);
     augmentationTableau(w, P);
     augmentationPouce(w, P);
@@ -39233,74 +39233,26 @@ function pythonNomVariable(w, P){
    diagnostics propres à input (l'apostrophe entre guillemets simples, le
    second input), le soutien qui ne verrouille rien, et la reprise. Aucun
    accent grave ni antislash littéral dans le code évalué. */
-/* ===== LES SERPENTS D'HALLOWEEN DU SOUS-THÈME « INPUT » (6.3) =====
-   Demande de Turquet, octobre 2026 : « des serpents comme ceux des exercices
-   d'algo, en rapport avec Halloween ; ils peuvent faire peur ». Le contrôle
-   lit le sous-thème dans THEMES — pas une liste figée : un exercice ajouté au
-   6.3 demain doit avoir son serpent, et c'est ici qu'on le saura. Il ouvre
-   chaque exercice et regarde l'écran : le serpent est là, à côté du dessin
-   de la fiche (jamais à sa place), avant la zone de travail, avec sa bulle et
-   son texte de remplacement ; caché hors décor, montré sous body.halloween. */
-function serpentsHalloween(w, P){
-  const nom = 'les serpents d\'Halloween des sous-thèmes Python';
-  if(!P.serpentsHalloween){ ignorer(nom, 'ce niveau n\'a pas de serpents d\'Halloween'); return; }
-  /* `sous` : un sous-thème, ou une liste (6.1, 6.2 et 6.3 depuis octobre 2026) */
-  const TH = P.serpentsHalloween.theme, SS = [].concat(P.serpentsHalloween.sous), DESSIN = JSON.stringify(P.serpentsHalloween.dessin || []);
-  const IDS = '(function(){ const th=THEMES.find(function(t){ return t.num===' + TH + '; }); return ' + JSON.stringify(SS) + '.reduce(function(a,n){ const s=th&&th.sous&&th.sous.find(function(x){ return x.num===n; }); return a.concat(s?s.ids:["(sous-thème "+n+" introuvable)"]); },[]); })()';
-  const present = evaluer(w, "typeof hwSerpentHTML==='function' && typeof HW_SERPENTS==='object'");
-  if(!present.ok || !present.valeur){ verifier(nom, false, 'hwSerpentHTML / HW_SERPENTS introuvables alors que tests/profils.js les déclare'); return; }
-  verifierEval(w, 'chaque exercice des sous-thèmes ' + SS.map(n => TH + '.' + n).join(', ') + ' a son serpent d’Halloween, déguisé autrement que les autres, avec sa bulle et son texte de remplacement', `(function(){
-    const vus=[], ids=${IDS};
+/* ===== LES DESSINS DES SOUS-THÈMES PYTHON 6.1 ET 6.2 =====
+   Chaque exercice y montre un dessin (celui de la fiche, ou DESSINS_VAR). Le
+   contrôle lit les sous-thèmes dans THEMES : un exercice ajouté demain doit
+   avoir le sien. (Il vérifiait aussi les serpents d'Halloween, retirés à la
+   demande de Turquet en décembre 2026.) */
+function dessinsPython(w, P){
+  const nom = 'les dessins des sous-thèmes Python';
+  if(!P.dessinsPython){ ignorer(nom, 'ce niveau n\'a pas d\'exercice Python dessiné'); return; }
+  const TH = P.dessinsPython.theme, SS = P.dessinsPython.sous;
+  verifierEval(w, 'chaque exercice des sous-thèmes ' + SS.map(n => TH + '.' + n).join(', ') + ' montre un dessin, et aucun reste d’Halloween', `(function(){
+    const vus=[], th=THEMES.find(function(t){ return t.num===${TH}; });
+    const ids=${JSON.stringify(SS)}.reduce(function(a,n){ const s=th&&th.sous.find(function(x){ return x.num===n; }); return a.concat(s?s.ids:[]); },[]);
     if(ids.length<${SS.length*5}) return "trop peu d’exercices lus dans les sous-thèmes : "+ids.join(",");
-    const vars={};
     ids.forEach(function(id){
-      const d=HW_SERPENTS[id];
-      if(!d){ vus.push(id+" : pas d’entrée HW_SERPENTS"); return; }
-      if(vars[d.v]) vus.push(id+" : le déguisement « "+d.v+" » sert déjà à "+vars[d.v]); vars[d.v]=id;
-      if(!d.bulle||!d.bulle[0]||!d.bulle[1]) vus.push(id+" : bulle incomplète");
-      /* des lignes COURTES : la police n'est pas sûre (le repli de la CI est plus large que Nunito) */
-      if(d.bulle&&(d.bulle.length>3||d.bulle.some(function(l){ return l.length>17; }))) vus.push(id+" : bulle trop longue pour son cadre (3 lignes de 17 caractères au plus) : "+d.bulle.join(" / "));
-      if(!d.alt||d.alt.length<30||d.alt.indexOf("serpent")<0) vus.push(id+" : texte de remplacement absent ou muet");
-      if(d.bulle&&/(^|[^a-zA-Z])x([^a-zA-Z]|$)/.test(d.bulle.join(" "))) vus.push(id+" : un « x » isolé dans la bulle, que le filet italiquerX voudrait pencher");
-      const h=hwSerpentHTML(id);
-      if(!/^<figure class="hw-serpent" data-hw="[a-z]+" role="img" aria-label="[^"]{30,}">(<svg class="hw-svg" [^>]*aria-hidden="true")/.test(h)) vus.push(id+" : le HTML du serpent n’a pas la forme attendue : "+h.slice(0,120));
-    });
-    return vus.slice(0,4).join(" | ");
-  })()`, v => v === '');
-  verifierEval(w, 'sur l’écran de chaque exercice de ces sous-thèmes, le serpent est posé à côté du dessin de l’exercice, avant la zone de travail ; la feuille de styles le cache hors décor et le montre sous body.halloween ; chaque exercice des sous-thèmes ' + JSON.parse(DESSIN).map(n => TH + '.' + n).join(', ') + ' montre un dessin', `(function(){
-    const vus=[], ids=${IDS}, avecDessin=${DESSIN};
-    const th=THEMES.find(function(t){ return t.num===${TH}; });
-    const doivent=avecDessin.reduce(function(a,n){ const s=th.sous.find(function(x){ return x.num===n; }); return a.concat(s?s.ids:[]); },[]);
-    document.body.classList.remove("halloween");
-    ids.forEach(function(id){
-      const d=HW_SERPENTS[id]; if(!d) return;
       currentEleve={id:"e-controle",prenom:"Contrôle"}; currentMode="train"; currentDM=null; currentTestId=id;
       try{ TESTS[id].start(); }catch(e){ vus.push(id+" : "+e.message); return; }
       const on=document.querySelector("section.screen.on");
       if(!on){ vus.push(id+" : aucun écran ouvert"); return; }
-      const figs=on.querySelectorAll("figure.hw-serpent");
-      if(figs.length!==1){ vus.push(id+" : "+figs.length+" serpent(s) d’Halloween sur "+on.id); return; }
-      const fig=figs[0];
-      if(fig.getAttribute("data-hw")!==d.v) vus.push(id+" : le serpent affiché est « "+fig.getAttribute("data-hw")+" » au lieu de « "+d.v+" »");
-      const svg=fig.querySelector("svg.hw-svg"), textes=svg?[].map.call(svg.querySelectorAll("text"),function(t){ return t.textContent; }):[];
-      if(!svg) vus.push(id+" : pas de SVG dans le serpent");
-      else if(d.bulle.some(function(l){ return textes.indexOf(l)<0; })) vus.push(id+" : la bulle n’écrit pas « "+d.bulle.join(" / ")+" » : "+textes.join(" / "));
-      /* le dessin du serpent est SON fichier ; le dessin de la fiche est l'autre image du cadre */
-      const hw=fig.querySelector("img.hw-img");
-      /* un dessin MODIFIÉ se renomme (-halloween-2.webp…) : GitHub Pages garde l'ancien dix minutes en cache */
-      if(!hw||hw.getAttribute("src")!==d.img||d.img.indexOf("dessins/secondes/"+id+"-halloween")!==0||!/^-halloween(-[0-9]+)?[.]webp$/.test(d.img.slice(("dessins/secondes/"+id).length))) vus.push(id+" : le serpent ne montre pas son dessin dessins/secondes/"+id+"-halloween.webp : "+(hw?hw.getAttribute("src"):"aucune image"));
-      const img=fig.parentNode&&fig.parentNode.querySelector("img[src*='dessins/']:not(.hw-img)");
-      if(doivent.indexOf(id)>=0 && !on.querySelector("img[src*='dessins/']:not(.hw-img)")) vus.push(id+" : aucun dessin sur son écran");
-      if(!img) vus.push(id+" : le serpent n’est pas à côté du dessin de la fiche");
-      else if(!(img.compareDocumentPosition(fig)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(id+" : le serpent passe AVANT le dessin de la fiche");
-      const stage=on.querySelector(".mp-stage");
-      if(stage&&!(fig.compareDocumentPosition(stage)&Node.DOCUMENT_POSITION_FOLLOWING)) vus.push(id+" : le serpent vient après la zone de travail");
-      const sans=getComputedStyle(fig).display;
-      document.body.classList.add("halloween");
-      const avec=getComputedStyle(fig).display;
-      document.body.classList.remove("halloween");
-      if(sans!=="none") vus.push(id+" : hors décor, le serpent est en display:"+sans);
-      if(avec!=="flex") vus.push(id+" : sous body.halloween, le serpent est en display:"+avec);
+      if(!on.querySelector("img[src*='dessins/']")) vus.push(id+" : aucun dessin sur son écran");
+      if(on.querySelector("img[src*='halloween']")) vus.push(id+" : un dessin d’Halloween");
     });
     return vus.slice(0,4).join(" | ");
   })()`, v => v === '');
@@ -39802,14 +39754,13 @@ function pythonInputSport(w, P){
   })()`, v => v === '');
 
   /* ---- 5. les branchements ---- */
-  verifierEval(w, 'branchements : écran, rappel de cours, questions à l’IA, contexte du modèle, serpent d’Halloween', `(function(){
+  verifierEval(w, 'branchements : écran, rappel de cours, questions à l’IA, contexte du modèle', `(function(){
     const vus=[];
     if(!$("scr-psf")) vus.push("pas d’écran");
     if(!RAPPELS.psf||!/input/.test(RAPPELS.psf)||!/str/.test(RAPPELS.psf)) vus.push("rappel de cours");
     if(!QIA_SUGG.psf||QIA_SUGG.psf.length<3) vus.push("questions à l’IA");
     const c=ctxPsf({etape:"b",rep:"judo"});
     if(!c||!/SECR/.test(c.contexte)) vus.push("contexte du modèle");
-    if(!HW_SERPENTS["${ID}"]) vus.push("pas de serpent d’Halloween");
     return vus.join(" | ");
   })()`, v => v === '');
 

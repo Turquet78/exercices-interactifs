@@ -2305,18 +2305,9 @@ module.exports = {
     /* {python-input-sport} (6.3.20, demande de Turquet, novembre 2026) :
        compléter input et print, exécuter, puis le nom et le type de la variable. */
     pythonInputSport: { exercice: 'python-input-sport', numero: '6.3.2' },
-    /* Les SERPENTS D'HALLOWEEN du sous-thème « Input » (demande de Turquet,
-       octobre 2026) : chaque exercice du sous-thème 6.3 pose, à côté du
-       dessin de sa fiche, un serpent déguisé dessiné en SVG (HW_SERPENTS),
-       visible sous body.halloween seulement. `theme`/`sous` désignent le
-       sous-thème lu dans THEMES : un exercice qui y entre demain doit gagner
-       son serpent, et le banc le dit. */
-    /* Puis les sous-thèmes 6.1 et 6.2 « variables » (octobre 2026 : « fais des
-       dessins de serpent en rapport avec chaque exercice, et un autre pour
-       Halloween ») : un dessin par exercice (celui de la fiche, ou
-       DESSINS_VAR) et un serpent d'Halloween à côté. `dessin` : les
-       sous-thèmes dont chaque exercice doit montrer un dessin. */
-    serpentsHalloween: { theme: 6, sous: [1, 2, 3], dessin: [1, 2] },
+    /* Chaque exercice des sous-thèmes 6.1 et 6.2 « variables » montre un
+       dessin : celui de sa fiche, ou DESSINS_VAR (octobre 2026). */
+    dessinsPython: { theme: 6, sous: [1, 2] },
     /* {python-chaine-tirets} (6.4.2, demande de Turquet, octobre 2026) :
        l'exercice 28 du carnet — ajouter « - » entre chaque caractère d'une
        chaîne avec une boucle for. Il suit {python-chaine-len} dans le

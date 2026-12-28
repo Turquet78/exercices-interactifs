@@ -935,6 +935,14 @@ navigateur s'y connecte toujours (`page.fill`). Tenu par deux bords dans
 `tests/verifier.js` (masqué, et pas en password) et, au navigateur, par le
 style calculé (`webkitTextSecurity` = `disc`, type `text`).
 
+**Le décor d'Halloween et ses serpents ont été RETIRÉS (Turquet, décembre
+2026, v880).** Ce qui suit, et le passage sur les serpents du 6.3 plus bas,
+racontent ce qu'ils étaient : le script `#decor-halloween`, `HW_SERPENTS`, les
+62 dessins `*-halloween.webp` et leurs contrôles n'existent plus (l'historique
+git les garde). Reste de l'ancien contrôle : `dessinsPython` (`tests/verifier.js`),
+qui exige un dessin sur chaque exercice des 6.1 et 6.2. Le décor de Noël, lui,
+n'a pas bougé.
+
 **Le décor d'Halloween, en Seconde seulement (demande de Turquet, octobre
 2026, v456).** Ciel de nuit, guirlande de citrouilles, chauves-souris, toile
 d'araignée dans le coin des cadres, boutons d'action orange. Il s'allume TOUT
