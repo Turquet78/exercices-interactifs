@@ -2344,14 +2344,32 @@ if(require.main === module) (async () => {
           await pause(300);   /* le défilement fini : il efface la place de la souris */
           const b = g.c.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
           document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
-          for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100);
+          for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100); r.plie = Math.max(r.plie || 0, g.forme);   /* le corps a quitté la courbure de sa photo */
             const a = g.c.getBoundingClientRect(); r.fuite = Math.round(Math.hypot(a.left + a.width / 2 - x, a.top + a.height / 2 - y)); }
           openThemes(); r.ailleurs = /decor\/case/.test(getComputedStyle(document.body).backgroundImage); ouvrirEspace(); window.scrollTo(0, 0);
           return r;
         });
         verifier('l\'accueil en case créole : chaque carte a sa fenêtre, chaque image du décor se charge', cc.n > 0 && cc.images > 15 && !cc.dits.some(d => !/couvre/.test(d)), JSON.stringify(cc));
         verifier('un margouillat ne passe jamais sur une photo, une étiquette ni l\'enseigne, et ne prend aucun clic', cc.essais >= cc.n && cc.clic && !cc.dits.some(d => /couvre/.test(d)), JSON.stringify(cc));
-        verifier('un margouillat détale devant la souris, et le décor reste à l\'accueil', cc.fuite > 40 && cc.ailleurs === false, JSON.stringify(cc));
+        /* un volet et le mur sous le volet n'ouvrent rien ; la photo, l'encadrement et l'étiquette ouvrent (vrais clics) */
+        const touches = [];
+        await q.evaluate(() => { const c = document.querySelector('#scr-space .choice.eleve'); window.__cc = [0, c.getAttribute('onclick')]; c.setAttribute('onclick', 'window.__cc[0]++'); });   /* compté, jamais suivi : l'accueil ne bouge pas entre deux clics */
+        for(const [largeur, hauteur] of [[1280, 900], [820, 1180], [390, 844]]){
+          await q.setViewportSize({ width: largeur, height: hauteur });
+          for(const [ou, sel, attendu] of [['volet gauche', '.cc-volet.g', false], ['volet droit', '.cc-volet.d', false], ['sous le volet', null, false], ['photo', '.choice-img', true], ['étiquette', '.ttl', true]]){
+            const pt = await q.evaluate(([sel, tel]) => {
+              window.__cc[0] = 0; const c = document.querySelector('#scr-space .choice.eleve'); c.scrollIntoView({ block: 'center', behavior: 'instant' });
+              const b = c.querySelector(sel || '.cc-volet.g').getBoundingClientRect(), k = c.getBoundingClientRect();
+              return sel ? [b.left + b.width / 2, b.top + b.height / 2] : tel ? [b.left + 6, (b.bottom + k.bottom) / 2] : [b.left + 10, k.bottom - 30];
+            }, [sel, largeur < 561]);
+            await q.mouse.click(pt[0], pt[1]);
+            const ouverte = await q.evaluate(() => window.__cc[0] === 1);
+            if(ouverte !== attendu) touches.push(largeur + ' px, ' + ou + (ouverte ? ' ouvre la carte' : ' n\'ouvre pas'));
+          }
+        }
+        await q.setViewportSize({ width: 1280, height: 900 }); await q.evaluate(() => document.querySelector('#scr-space .choice.eleve').setAttribute('onclick', window.__cc[1]));
+        verifier('la fenêtre et son étiquette ouvrent la carte, jamais un volet ni le mur autour', touches.length === 0, touches.join(' | '));
+        verifier('un margouillat détale devant la souris, le corps ondulant, et le décor reste à l\'accueil', cc.fuite > 40 && cc.plie > .3 && cc.ailleurs === false, JSON.stringify(cc));
       }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     }
