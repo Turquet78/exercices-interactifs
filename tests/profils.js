@@ -914,7 +914,7 @@ module.exports = {
   'secondes.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 7,
+    cartesColorees: 8,
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre
