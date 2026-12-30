@@ -2799,6 +2799,7 @@ module.exports = {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
     cartesColorees: 8,
+    caseCreole: true,   /* l'accueil en case créole (#case-creole) : la carte colorée est une étiquette sous sa fenêtre */
     /* LES REMARQUES DE JUGE (#remarque-se-tait, décembre 2026) : ce niveau en
        pose sous ses cases et ses feuilles (loi binomiale, logarithme rédigé…) ;
        le contrôle de la section 9 doit donc en mesurer au moins une. */
