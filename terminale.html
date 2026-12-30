@@ -4425,6 +4425,8 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
   <!-- ESPACE ÉLÈVE -->
   <section class="screen" id="scr-space">
     <div class="card">
+      <!-- l'enseigne de la case créole (#case-creole) : l'accueil, les réponses du professeur, le dernier devoir -->
+      <div class="cc-enseigne">
       <h2 class="hello" id="spaceHello">Bonjour !</h2>
       <p class="muted" id="spaceSub">Que veux-tu faire aujourd'hui ?</p>
       <!-- Les réponses du professeur à ce que l'élève a signalé. La carte
@@ -4432,6 +4434,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
       <div class="rep-bloc" id="repProf" hidden></div>
       <!-- Le dernier devoir à la maison et où l'élève en est (chargerDernierDM) -->
       <div class="der-dm" id="dernierDM" hidden></div>
+      </div>
       <div class="choices" style="margin-top:16px">
         <button class="choice prof avec-img" onclick="openDevoirsEleve()">
           <img class="choice-img" loading="lazy" src="dessins/terminale/accueil-devoirs-4.webp" alt="" width="960" height="540">
@@ -6758,7 +6761,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=748;
+const APP_VERSION=749;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -70681,6 +70684,115 @@ function descriptionsCoupees(){
 window.addEventListener('resize',descriptionsCoupees);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(descriptionsCoupees);
 </script>
+<style id="case-creole-css">
+  /* ===== L'ACCUEIL EN CASE CRÉOLE (demande de Turquet, décembre 2026) =====
+     Le toit de tôle, le mur de planches, une fenêtre à volets par carte, le
+     muret et les hibiscus, et des margouillats qui se promènent (#case-creole).
+     L'ACCUEIL SEUL (body:has(#scr-space.on)) : aucun exercice, aucun menu ne
+     change. Les photos restent entières, jamais recadrées. Les images vivent
+     dans decor/case/ et partent après la page.
+     LES COUCHES, du mur vers l'avant, dans la carte (isolation) : margouillat
+     du dessous 1, volet 2, margouillat du dessus 3, photo, encadrement,
+     étiquette et enseigne 4. Un margouillat ne passe donc jamais sur une
+     fenêtre ouverte ni sur une écriture : c'est la couche qui le tient. */
+  body:has(#scr-space.on){background:#EFEFEF url(decor/case/mur.webp) 50% 0/600px auto}
+  body:has(#scr-space.on) .wrap{max-width:1288px;padding:0 24px}
+  body:has(#scr-space.on) .mast{position:relative;isolation:isolate;margin:0;padding:22px 0 20px}
+  body:has(#scr-space.on) .mast::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:linear-gradient(180deg,rgba(40,5,5,.42),transparent 40%,rgba(40,5,5,.18)),url(decor/case/tole.webp) 0 0/560px auto,#B5382F}
+  body:has(#scr-space.on) .mast::after{content:"";position:absolute;z-index:-1;inset:100% calc(50% - 50vw) auto;height:66px;background:url(decor/case/frise.webp) 50% 0/400px 66px repeat-x}
+  body:has(#scr-space.on) .mast .logo + div:not(.spacer){flex:0 1 auto;background:#8F2822;color:#fff;border-radius:12px;padding:8px 18px 6px}
+  body:has(#scr-space.on) .mast h1{font-size:1.7rem;line-height:1.15}
+  body:has(#scr-space.on) .mast .sub{color:#fff}
+  body:has(#scr-space.on) .mast #appVer{color:#fff!important}
+  #scr-space > .card{isolation:isolate;background:none;border:0;border-radius:0;box-shadow:none;padding:84px 0 0}
+
+  .cc-enseigne{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px;align-items:center;
+    background:linear-gradient(rgba(250,248,241,.86),rgba(250,248,241,.86)) padding-box,url(decor/case/bois.webp) border-box 0 0/400px,#F7F4EB;
+    border:10px solid transparent;outline:2px solid #BDB7A6;outline-offset:-10px;border-radius:10px;padding:18px 26px;box-shadow:0 10px 18px rgba(20,50,55,.28)}
+  .cc-enseigne::before,.cc-enseigne::after{content:"";position:absolute;bottom:calc(100% + 10px);height:46px;width:6px;border-radius:3px;background:repeating-linear-gradient(180deg,#5b5148 0 7px,#a59887 7px 10px)}
+  .cc-enseigne::before{left:9%} .cc-enseigne::after{right:9%}
+  body:not(.halloween) #scr-space .hello{font-size:2.1rem;color:#2C5E77;margin:0;align-self:end}
+  #scr-space .cc-enseigne .muted{color:var(--ink);margin:0;align-self:start}
+  #scr-space .cc-enseigne .rep-bloc{grid-column:1/-1}
+  #scr-space .cc-enseigne .der-dm{background:none;padding:0;margin:0}
+  #scr-space .cc-enseigne .dd-barre{background:#DCE7F2}
+  @media (min-width:861px){
+    .cc-enseigne:has(.der-dm:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+    #scr-space .cc-enseigne .hello{grid-area:1/1} #scr-space .cc-enseigne .muted{grid-area:2/1}
+    #scr-space .cc-enseigne .der-dm{grid-area:1/2/3/3}
+    #scr-space .cc-enseigne .rep-bloc{grid-row:3}
+  }
+  @media (max-width:860px){ #scr-space .cc-enseigne .der-dm{margin-top:12px} }
+
+  /* la fenêtre : volet | encadrement et photo | volet, et l'étiquette dessous */
+  #scr-space .choices{gap:60px 34px;padding:62px 0 120px;margin:0!important}
+  #scr-space .choice.avec-img{--vl:clamp(30px,3.6vw,46px);position:relative;display:grid;grid-template-columns:var(--vl) minmax(0,1fr) var(--vl);grid-template-rows:auto auto 1fr;gap:0;
+    background:none;border:0;border-radius:8px;box-shadow:none;padding:0}
+  #scr-space .choice.avec-img:hover{transform:none;box-shadow:none}
+  #scr-space .choice.avec-img:focus-visible{outline:4px solid #1E3CA0;outline-offset:8px}
+  #scr-space .choice.prof{--v:url(decor/case/volet-bleu.webp)}
+  #scr-space .choice.consignesia{--v:url(decor/case/volet-violet.webp)}
+  #scr-space .choice.grandoralmenu{--v:url(decor/case/volet-rose.webp)}
+  #scr-space .choice.fiche{--v:url(decor/case/volet-canard.webp)}
+  #scr-space .choice.eleve{--v:url(decor/case/volet-ocre.webp)}
+  #scr-space .choice.rattrapage{--v:url(decor/case/volet-ardoise.webp)}
+  #scr-space .choice.courspdf{--v:url(decor/case/volet-brique.webp)}
+  #scr-space .choice.bilannotes{--v:url(decor/case/volet-vert.webp)}
+  .cc-volet{position:relative;z-index:2;grid-row:1;align-self:center;height:88%;margin-top:3%;background:var(--v) center/100% 100% no-repeat;filter:drop-shadow(0 5px 4px rgba(45,40,32,.5));transition:transform .35s}
+  .cc-volet.g{grid-column:1;margin-right:-3px;transform:perspective(500px) scaleX(-1) rotateY(14deg)}
+  .cc-volet.d{grid-column:3;margin-left:-3px;transform-origin:0 50%;transform:perspective(500px) rotateY(-14deg)}
+  .choice:is(:hover,:focus-visible) > .cc-volet.g{transform:perspective(500px) scaleX(-1.1) translateX(2px)}
+  .choice:is(:hover,:focus-visible) > .cc-volet.d{transform:perspective(500px) scaleX(1.1)}
+  .cc-fond,.cc-cadre{position:relative;z-index:4;grid-area:1/2;align-self:center;aspect-ratio:1357/966;pointer-events:none}
+  .cc-fond::before,.cc-close > div::before{content:"";position:absolute;inset:13% 7% 11.5%;background:#2b2622}
+  .cc-cadre{background:url(decor/case/cadre.webp) center/100% 100% no-repeat}
+  #scr-space .choice.avec-img .choice-img{position:relative;z-index:4;grid-area:1/2;place-self:center;width:84.8%;height:auto;margin:15.05% 0 8.44%;   /* les deux marges font la hauteur de l'encadrement : la photo y reste, si haute que soit la rangée */
+    border-radius:0}
+  .cc-plaque{position:relative;z-index:4;grid-area:2/1/4/4;margin:-3px calc(var(--vl) + 16px) 0;background:#FBFAF6;border:2px solid var(--kb);border-radius:0 0 10px 10px;box-shadow:0 6px 12px rgba(50,45,35,.34)}
+  #scr-space .choice.avec-img .ttl{position:relative;z-index:4;grid-area:2/1/3/4;margin:0 calc(var(--vl) + 16px);padding:12px 14px 0;font-size:1.35rem;align-self:start}
+  #scr-space .choice.avec-img .ds{position:relative;z-index:4;grid-area:3/1/4/4;margin:0 calc(var(--vl) + 16px);padding:4px 14px 12px}
+
+  /* la neuvième fenêtre, fermée : du décor, sur ordinateur seulement */
+  .cc-close{display:none;position:relative;--vl:clamp(30px,3.6vw,46px);--v:url(decor/case/volet-rouge.webp)}
+  .cc-close > div{position:relative;z-index:2;margin:0 var(--vl);display:grid;grid-template-columns:repeat(4,1fr);align-items:start;aspect-ratio:1357/966;padding:0 6.3%}
+  .cc-close > div::after{content:"";position:absolute;inset:0;background:url(decor/case/cadre.webp) center/100% 100% no-repeat}
+  .cc-close i{position:relative;margin-top:52%;aspect-ratio:.302;background:var(--v) center/100% 100% no-repeat}
+  .cc-close i:nth-child(even){transform:scaleX(-1)}
+
+  /* le muret et ses fleurs */
+  .cc-pied{position:relative;height:165px;margin:0 calc(50% - 50vw);overflow-x:clip;clip-path:inset(-200px 0 0 0);
+    background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 16px),url(decor/case/muret.webp) 0 0/520px auto,#3E4347}
+  .cc-pied i{position:absolute;bottom:0;height:var(--h);aspect-ratio:var(--a);background:var(--f) center bottom/contain no-repeat;filter:drop-shadow(0 0 7px rgba(20,24,18,.5));pointer-events:none}
+  .cc-pied i{--h:235px;--a:3/2;--f:url(decor/case/hibiscus.webp)}
+  .cc-pied i:nth-child(1){--h:128px;--a:2/1;--f:url(decor/case/songes.webp);left:58%;transform:translateX(-50%)}
+  .cc-pied i:nth-child(2){left:-60px} .cc-pied i:nth-child(3){right:-60px;transform:scaleX(-1)}
+
+  /* les margouillats */
+  .cc-marg{position:absolute;z-index:var(--z);left:var(--x);top:var(--y);height:var(--t);width:auto;max-width:none;translate:-50% -50%;rotate:var(--r);scale:var(--m) 1;pointer-events:none;filter:drop-shadow(2px 4px 2px rgba(40,32,22,.45))}
+
+  .cc-marg.gd{max-height:8.6vw}
+  @media (min-width:861px){ .cc-close{display:block} }
+  @media (max-width:860px){ .cc-pied i:nth-child(1){left:52%;--h:112px} .cc-pied i{--h:185px} }
+  /* téléphone : la fenêtre ENTIÈRE à gauche, l'étiquette à droite, comme avant */
+  @media (max-width:560px){
+    body:has(#scr-space.on) .wrap{padding:0 12px}
+    body:has(#scr-space.on) .mast{flex-wrap:wrap;gap:8px 10px;padding:12px 0}
+    body:has(#scr-space.on) .mast .logo + div:not(.spacer){flex:1 1 100%}
+    body:has(#scr-space.on) .mast h1{font-size:1.35rem}
+    .cc-enseigne{padding:14px} body:not(.halloween) #scr-space .hello{font-size:1.7rem}
+    #scr-space .choices{gap:44px;padding:52px 0 90px}
+    #scr-space .choice.avec-img{--vl:18px;grid-template-columns:var(--vl) 42% var(--vl) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr}
+    .cc-volet,#scr-space .choice.avec-img .choice-img,.cc-fond,.cc-cadre{grid-row:1/5}
+    .cc-plaque{grid-area:1/4/5/5;margin:6px 0 6px -4px;border-radius:0 10px 10px 0}
+    #scr-space .choice.avec-img .ttl{grid-area:2/4/3/5;margin:0;padding:14px 8px 0 10px;font-size:1.15rem}
+    #scr-space .choice.avec-img .ds{grid-area:3/4/4/5;margin:0;padding:2px 8px 14px 10px}
+    .cc-pied{height:120px} .cc-pied i{--h:140px} .cc-pied i:nth-child(1){display:none} .cc-pied i:nth-child(3){--h:105px}
+    .cc-marg{left:var(--mx,84%);top:-22px;rotate:var(--mr,78deg);height:calc(var(--t)*.7)}
+    .cc-marg.gd{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .cc-volet{transition:none} }
+  @media print{ .cc-pied,.cc-marg,.cc-close{display:none!important} }
+</style>
 <style id="telephone-css">
 /* SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026) : les listes d'exercices
    en une ligne par exercice, l'en-tête réduit pendant un exercice, et
@@ -71184,6 +71296,186 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poser); else poser();
   window.tangueSortir=sortir; window.tangueMots=MOTS;
+})();
+</script>
+<script id="case-creole">
+/* L'ACCUEIL EN CASE CRÉOLE, ET SES MARGOUILLATS (demande de Turquet, décembre
+   2026). Rien n'est demandé au réseau de plus que decor/case/ : les pattes d'un
+   margouillat sont découpées dans sa photo, sur l'appareil, à son premier pas.
+   Il vit seul (toutes les deux secondes, l'un d'eux se promène ou remue la
+   queue), il détale quand la souris ou le doigt approche, puis rentre. Il ne
+   prend aucun clic, et passe toujours DERRIÈRE une photo, une étiquette ou
+   l'enseigne (les couches : #case-creole-css). Immobile sous « moins
+   d'animations » et dans les bancs (window.animationsVives=false) ; hors de
+   l'accueil, rien ne tourne. */
+(function(){
+const accueil=document.getElementById('scr-space');if(!accueil)return;
+const grille=accueil.querySelector('.choices'),ouvert=()=>accueil.classList.contains('on');
+const el=(c,h)=>{const e=document.createElement(h||'span');e.className=c;e.setAttribute('aria-hidden','true');return e};
+/* les fenêtres : les volets, le fond sombre derrière la dentelle, l'encadrement par-dessus la photo, l'étiquette */
+grille.querySelectorAll('.choice.avec-img').forEach(c=>{const im=c.querySelector('.choice-img');
+  im.before(el('cc-volet g'),el('cc-volet d'),el('cc-fond'));im.after(el('cc-cadre'),el('cc-plaque'))});
+const close=el('cc-close','div');close.innerHTML='<div><i></i><i></i><i></i><i></i></div>';grille.append(close);
+const pied=el('cc-pied','div');pied.innerHTML='<i></i><i></i><i></i>';accueil.append(pied);
+
+/* margouillats : fenêtre, image, x, y, angle, hauteur, miroir, couche (1 sous les volets, 3 dessus), position sur téléphone (0 : caché) */
+const M=[
+ [0,'s','101%','28%',14,88,0,1,'--mx:84%;--mr:70deg'],
+ [1,'c','26%','-20px',74,84,0,3,0],
+ [2,'vert','95%','76%',-12,82,0,3,'--mx:72%;--mr:82deg'],
+ [3,'c','4%','76%',10,86,1,3,0],
+ [4,'s','101%','42%',164,84,0,1,'--mx:22%;--mr:84deg'],
+ [6,'vert','97%','80%',-16,80,1,3,'--mx:78%;--mr:-84deg'],
+ [8,'s','37%','44%',22,112,0,3,0],
+ [8,'vert','88%','96%',-152,78,0,3,0]];
+const fen=grille.children,G=window.margouillats=[],calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+const rad=d=>d*Math.PI/180,court=a=>((a+540)%360+360)%360-180;
+let souris=null,boucle=0,avant=0,pose1=false;
+function installer(){
+  if(pose1)return;pose1=true;
+  for(const[i,n,x,y,r,h,m,z,s]of M){
+    if(!fen[i])continue;
+    const c=el('cc-marg'+(s?'':' gd'),'canvas');
+    c.style.cssText=`--x:${x};--y:${y};--r:${r}deg;--t:${h}px;--m:${m?-1:1};--z:${z};${s||''}`;fen[i].append(c);
+    const g={c,n,pat:0,sous:z===1,cap:0,dx:0,dy:0,rot:null,onde:0,vise:0,ph:Math.random()*6,pas:[],va:null,repos:0,peur:0};
+    const im=g.im=new Image();
+    /* dessiné à la taille où il se voit, pas à celle de la photo */
+    im.onload=()=>{const q=g.q=Math.min(1,h*Math.min(2,Math.max(1.5,devicePixelRatio||1))/im.height);c.height=Math.round(im.height*q);c.width=Math.round((im.width+im.height*.34)*q);peins(g)};
+    im.src=`decor/case/margouillat-${n}.webp`;G.push(g);
+  }
+  /* les images du décor, prêtes avant que l'élève ne soit connecté */
+  ['mur','tole','frise','bois','cadre','muret','hibiscus','songes','volet-bleu','volet-violet','volet-rose','volet-canard','volet-ocre','volet-ardoise','volet-brique','volet-vert','volet-rouge']
+    .forEach(n=>{new Image().src='decor/case/'+n+'.webp'});
+}
+if(document.readyState==='complete')installer();else addEventListener('load',installer);
+new MutationObserver(()=>{if(ouvert())installer()}).observe(accueil,{attributes:true,attributeFilter:['class']});
+/* LES PATTES. Aucune image de plus : chaque patte est découpée dans la photo du margouillat, au chargement.
+   Par patte : le trait de coupe à l'épaule ou à la hanche (deux points), le coude ou le genou, la main ou le pied. */
+const PATTES={s:[[65,90,59,110,42,106,34,83],[112,104,102,123,122,131,148,106],[66,210,88,237,46,218,35,250],[110,194,123,223,131,180,157,198]],
+ c:[[80,113,92,129,77,141,51,123],[128,87,138,105,152,97,163,66],[134,206,119,232,113,196,93,219],[173,229,156,256,198,236,190,270]],
+ vert:[[94,87,90,117,74,114,49,82],[152,96,144,118,168,122,195,94],[86,221,88,260,68,222,38,247],[140,233,132,270,172,248,170,285]]};
+const PANTINS={};
+function pantin(n,im){
+  if(PANTINS[n])return PANTINS[n];
+  const W=im.width,H=im.height,toile=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+  const corps=toile(),kc=corps.getContext('2d',{willReadFrequently:true});kc.drawImage(im,0,0);
+  let D;try{D=kc.getImageData(0,0,W,H)}catch(e){return PANTINS[n]={corps,pattes:[]}}
+  const orig=new Uint8ClampedArray(D.data),pris=new Uint8Array(W*H),pattes=[];
+  for(const[ax,ay,bx,by,kx,ky,fx,fy]of PATTES[n]){  
+    const l=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/l,uy=(by-ay)/l,jx=(ax+bx)/2,jy=(ay+by)/2,vu=new Uint8Array(W*H),pile=[];
+    const mur=(x,y)=>{const t=(x-ax)*ux+(y-ay)*uy,d=Math.abs((x-ax)*uy-(y-ay)*ux);if(t>-6&&t<l+6&&d<1.3)return true;
+      return false};
+    /* le pied, puis tout ce qui y tient sans franchir la coupe */
+    for(let y=fy-6;y<=fy+6;y++)for(let x=fx-6;x<=fx+6;x++)if(orig[(y*W+x)*4+3]>200)pile.push(y*W+x);
+    while(pile.length){const q=pile.pop();if(vu[q])continue;const x=q%W,y=(q-x)/W;if(orig[q*4+3]<6||mur(x,y))continue;vu[q]=1;
+      if(x)pile.push(q-1);if(x<W-1)pile.push(q+1);if(y)pile.push(q-W);if(y<H-1)pile.push(q+W)}
+    const haut=toile(),bas=toile(),h=new ImageData(W,H),b=new ImageData(W,H),lj=Math.hypot(jx-kx,jy-ky),lf=Math.hypot(fx-kx,fy-ky);
+    const met=(I,q)=>{for(let i=0;i<4;i++)I.data[q*4+i]=orig[q*4+i]};
+    for(let q=0;q<W*H;q++){const x=q%W,y=(q-x)/W;
+      if(vu[q]){pris[q]=1;const dx=x-kx,dy=y-ky,cote=(dx*(fx-kx)+dy*(fy-ky))/lf-(dx*(jx-kx)+dy*(jy-ky))/lj;
+        const pied=Math.hypot(x-fx,y-fy)<lf*.66,rot=dx*dx+dy*dy<Math.min(150,(lf*.4)**2);if(cote>0||pied||rot)met(b,q);if((cote<=0&&!pied)||rot)met(h,q)}
+      else if(orig[q*4+3]&&(x-jx)**2+(y-jy)**2<(l*.5)**2)met(h,q)}   /* l'épaule, cachée sous le corps */
+    haut.getContext('2d').putImageData(h,0,0);bas.getContext('2d').putImageData(b,0,0);pattes.push({haut,bas,jx,jy,kx,ky});
+  }
+  for(let q=0;q<W*H;q++)if(pris[q])D.data[q*4+3]=0;
+  kc.putImageData(D,0,0);return PANTINS[n]={corps,pattes};
+}
+/* le trot : la patte avant d'un côté avance avec la patte arrière de l'autre */
+let atelier=null;
+function pose(g){
+  atelier=atelier||document.createElement('canvas');const P=pantin(g.n,g.im),k=atelier.getContext('2d'),m=60,z=g.q;atelier.width=Math.ceil((g.im.width+2*m)*z);atelier.height=Math.round(g.im.height*z);
+  P.pattes.forEach((q,i)=>{
+    const gauche=i%2===0,f=g.ph+(i===0||i===3?0:Math.PI),a=(Math.sin(f)+.2*Math.sin(2*f))*.42*g.pat*(gauche?1:-1),b=Math.cos(f)*.3*g.pat*(gauche?1:-1)*(i<2?1:-1);
+    k.setTransform(z,0,0,z,m*z,0);k.translate(q.jx,q.jy);k.rotate(a);k.translate(-q.jx,-q.jy);k.drawImage(q.haut,0,0);
+    k.translate(q.kx,q.ky);k.rotate(b);k.translate(-q.kx,-q.ky);k.drawImage(q.bas,0,0);
+  });
+  k.setTransform(z,0,0,z,m*z,0);k.drawImage(P.corps,0,0);return m*z;
+}
+function peins(g){
+  const{c,im}=g;if(!im.width||!c.width)return;const k=c.getContext('2d'),H=c.height,l=im.width*g.q,x0=(c.width-l)/2;
+  k.clearRect(0,0,c.width,H);
+  if(g.onde<.01&&g.pat<.01){k.drawImage(im,x0,0,l,H);return}
+  const mg=pose(g),larg=atelier.width;
+  /* la colonne ondule de la tête à la queue, au rythme des pattes : les épaules tournent d'un côté quand le bassin
+     tourne de l'autre ; chaque tranche est déplacée ET tournée, pour que le corps plie au lieu de glisser */
+  const onde=u=>-H*g.onde*(.036*g.pat*Math.min(1,.35+2.4*u)+.05*u*u*u)*Math.cos(9.5*(u-.27)-g.ph),cx=larg/2;
+  for(let y=0;y<H;y+=2){const u=y/H,a=onde(u),pl=Math.max(0,Math.min(1,(.8-u)*5,u*6)),t=-Math.atan((onde(u+.01)-onde(u-.01))/(.02*H))*pl;
+    k.save();k.translate(x0-mg+cx+a,y);k.rotate(t);const e=pl?4:3;k.drawImage(atelier,0,y,larg,e,-cx,0,larg,e);k.restore()}
+}
+const base=g=>parseFloat(getComputedStyle(g.c).getPropertyValue(innerWidth<=560&&g.c.style.getPropertyValue('--mr')?'--mr':'--r'));
+const place=g=>{g.c.style.translate=`calc(-50% + ${g.dx}px) calc(-50% + ${g.dy}px)`;g.c.style.rotate=g.rot+'deg'};
+const centre=g=>{const b=g.c.getBoundingClientRect();return[(b.left+b.right)/2,(b.top+b.bottom)/2]};
+/* le corps, en cercles le long de l'échine : touche-t-il un de ces rectangles ? */
+function touche(x,y,rot,h,R){
+  const a=rad(rot),ux=Math.sin(a),uy=-Math.cos(a);
+  for(const t of[.36,.12,-.12,-.36]){const px=x+ux*h*t,py=y+uy*h*t,r=h*.29;
+    for(const q of R){const ex=px-Math.max(q.left,Math.min(px,q.right)),ey=py-Math.max(q.top,Math.min(py,q.bottom));if(ex*ex+ey*ey<r*r)return true}}
+  return false;
+}
+/* balade : une courte promenade tranquille, sans que personne ne l'ait dérangé */
+function fuis(g,balade){
+  const S=souris||[-999,-999];
+  const[x,y]=centre(g),h=g.c.offsetHeight,T=[document.querySelector('.mast').getBoundingClientRect()],P=[...document.querySelectorAll('#scr-space .cc-cadre,#scr-space .cc-plaque,#scr-space .cc-enseigne')].map(e=>e.getBoundingClientRect()),V=[...document.querySelectorAll('#scr-space .cc-volet')].map(e=>e.getBoundingClientRect());
+  const pied=document.querySelector('.cc-pied').getBoundingClientRect(),autres=G.filter(o=>o!==g&&o.c.offsetHeight).map(centre);
+  T.push({left:-1e4,right:1e4,top:pied.top-70,bottom:1e6});let best=null;
+  for(let a=0;a<360;a+=12)for(const d of balade?[120,85,60]:[210,165,125,90]){
+    const X=x+Math.sin(rad(a))*d,Y=y-Math.cos(rad(a))*d,rot=a-g.cap;
+    if(X<h*.45||X>innerWidth-h*.45)continue;
+    if(autres.some(o=>Math.hypot(o[0]-X,o[1]-Y)<h*.85))continue;
+    if(touche(X,Y,a,h,T))continue;
+    const loin=balade?Math.random()*110:Math.hypot(X-S[0],Y-S[1]),tour=Math.abs(court(rot-g.rot));
+    let note=loin+d*.25-tour*.45-(touche(X,Y,a,h*.7,P)?420:0)+(g.sous&&touche(X,Y,a,h*.3,V)?70:0)+Math.random()*25;
+    if(!best||note>best.note)best={note,X,Y,rot,d};
+  }
+  g.repos=performance.now();g.pause=balade?2500+Math.random()*5000:3800;
+  if(!best||best.d<(balade?50:80)){g.va=null;g.sursaut=performance.now()+700;return}
+  g.pas.push([g.dx,g.dy]);g.va={x:g.dx+best.X-x,y:g.dy+best.Y-y,v:balade?75+Math.random()*45:430,lent:balade};
+}
+function anime(t){
+  const dt=Math.min(.04,(t-avant)/1000||.016);avant=t;let encore=false;
+  for(const g of G){
+    if(!g.c.offsetHeight)continue;if(g.rot===null)g.rot=base(g);
+    const S=souris||[-999,-999];
+    if(!g.va||g.va.lent||g.va.retour){const[x,y]=centre(g),l=Math.hypot(x-S[0],y-S[1]);
+      if(l<g.c.offsetHeight*.52&&t>g.peur){g.peur=t+350;fuis(g)}
+      else if(!g.va&&g.pas.length&&t-g.repos>g.pause&&l>170){const p=g.pas[g.pas.length-1],qx=x+p[0]-g.dx,qy=y+p[1]-g.dy;
+        if(Math.hypot(qx-S[0],qy-S[1])>130){g.pas.pop();g.va={x:p[0],y:p[1],v:g.pause===3800?210:90,retour:1,lent:g.pause!==3800}}}}
+    const av=[g.dx,g.dy];if(g.va){
+      const ex=g.va.x-g.dx,ey=g.va.y-g.dy,l=Math.hypot(ex,ey),but=Math.atan2(ex,-ey)*180/Math.PI-g.cap,ec=court(but-g.rot);
+      if(l>1)g.rot+=ec*Math.min(1,dt*(g.va.lent?5:g.va.retour?9:17));
+      const v=g.va.v*(Math.abs(ec)>70?.3:1)*Math.min(1,.35+l/60)*dt;
+      if(l<=v+.5){g.dx=g.va.x;g.dy=g.va.y;g.va=null;g.repos=t}else{g.dx+=ex/l*v;g.dy+=ey/l*v}
+      const lent=g.va&&g.va.lent;g.vise=lent?.6:1;/* le pas suit le chemin parcouru : les pieds ne patinent pas */
+      g.ph+=Math.min(.75,(Math.hypot(g.dx-av[0],g.dy-av[1])/(g.c.offsetHeight*.55)+Math.abs(ec)*dt*.012)*6.28);
+    }else{
+      const chez=!g.pas.length&&(g.dx||g.dy||Math.abs(court(base(g)-g.rot))>.5);
+      if(chez){const e=court(base(g)-g.rot);g.rot+=e*Math.min(1,dt*6);if(Math.abs(e)<.6){g.rot=base(g);g.dx=g.dy=0}}
+      g.vise=g.sursaut>t?(g.doux?.38:.8):chez?.4:0;g.ph+=dt*(g.doux?6:chez?9:20);
+      if(chez||g.sursaut>t)encore=true;else g.doux=0;
+    }
+    g.onde+=(g.vise-g.onde)*Math.min(1,dt*9);if(g.onde<.012&&!g.vise)g.onde=0;
+    g.pat+=((g.va||(!g.pas.length&&(g.dx||g.dy||Math.abs(court(base(g)-g.rot))>.5))?1:0)-g.pat)*Math.min(1,dt*10);if(g.pat<.012)g.pat=0;
+    if(g.va||g.onde||g.pat||g.pas.length)encore=true;
+    if(g.va||g.onde||g.pat||g.peinte){place(g);peins(g);g.peinte=g.onde>0||g.pat>0||!!g.va}
+  }
+  boucle=encore?requestAnimationFrame(anime):0;
+}
+const eveille=()=>{if(!boucle&&!calme&&ouvert()){avant=performance.now();boucle=requestAnimationFrame(anime)}};
+document.addEventListener('pointermove',e=>{souris=[e.clientX,e.clientY];eveille()},{passive:true});
+document.addEventListener('pointerdown',e=>{souris=[e.clientX,e.clientY];eveille()},{passive:true});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(()=>{souris=[-999,-999]},300)},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{souris=[-999,-999]});
+addEventListener('scroll',()=>{if(souris)souris=[-999,-999]},{passive:true});
+let large=innerWidth;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;for(const g of G){g.dx=g.dy=0;g.rot=null;g.pas=[];g.va=null;g.c.style.translate=g.c.style.rotate=''}});
+/* la vie de la case : toutes les deux secondes, un margouillat visible se promène un peu ou remue la queue */
+if(!calme)setInterval(()=>{
+  if(document.hidden||!ouvert()||window.animationsVives===false)return;
+  const V=G.filter(g=>{if(g.va||!g.c.offsetHeight)return false;const y=centre(g)[1];return y>0&&y<innerHeight});if(!V.length)return;
+  const g=V[Math.floor(Math.random()*V.length)],dehors=G.filter(o=>o.pas.length).length;
+  if(g.rot===null)g.rot=base(g);
+  if(Math.random()<.65&&dehors<3&&g.pas.length<2)fuis(g,true);else{g.doux=1;g.sursaut=performance.now()+1500}
+  eveille();
+},2000);
 })();
 </script>
 </body>
