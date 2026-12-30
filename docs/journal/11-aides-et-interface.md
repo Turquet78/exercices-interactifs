@@ -2068,3 +2068,6 @@ joints de la vraie photo (le chemin le plus sombre d'un bord à l'autre de la
 tuile), et `muret.webp` porte tout ce qui fait le passage : transparence au-dessus,
 mousse, touffes, fougères, ombre sur le bois, bas des planches verdi. Une seule
 image, aucun calque de plus.
+**Un banc qui clique une carte de l'accueil vise son étiquette** (`.ttl`), jamais
+la carte : le centre du bouton tombe sur un volet au téléphone, et n'ouvre rien
+(le bilan de notes a rougi ainsi dans l'action, la page ayant raison).

@@ -2302,7 +2302,7 @@ if(require.main === module) (async () => {
       {
         const niveau = { 'secondes.html': 'seconde', 'premiere-specifique.html': 'premiere', 'terminale.html': 'terminale' }[CIBLE];
         await q.context().route('**/site-maths/**', r => r.fulfill({ contentType: 'text/html', body: '<title>portail</title>' }));
-        const [onglet] = await Promise.all([q.waitForEvent('popup', { timeout: 8000 }).catch(() => null), q.click('#scr-space .choice.courspdf')]);
+        const [onglet] = await Promise.all([q.waitForEvent('popup', { timeout: 8000 }).catch(() => null), q.click('#scr-space .choice.courspdf .ttl')]);
         if(onglet) await onglet.waitForURL(/site-maths/, { timeout: 8000 }).catch(() => {});
         const adresse = onglet ? onglet.url() : '(aucun onglet)', retour = onglet ? await onglet.evaluate(() => !!window.opener).catch(() => false) : false;
         const reste = await q.evaluate(() => !!currentEleve && document.getElementById('scr-space').classList.contains('on'));
@@ -3577,7 +3577,7 @@ if(require.main === module) (async () => {
       for(const vp of [{ width: 1280, height: 900 }, { width: 390, height: 780 }]){
         await s.page.setViewportSize(vp);
         await s.page.evaluate(e => { currentEleve = e; show('space'); }, TP.eleve);
-        await s.page.click('#scr-space .choice.bilannotes'); await s.page.waitForTimeout(700);
+        await s.page.click('#scr-space .choice.bilannotes .ttl'); await s.page.waitForTimeout(700);
         const B = await s.page.evaluate(() => ({ ecran: (document.querySelector('section.screen.on') || {}).id,
           pastille: !document.getElementById('userPill').hidden,
           deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -25891,7 +25891,7 @@ if(require.main === module) (async () => {
                  toast: document.getElementById('toast').textContent, id: String(currentEleve && currentEleve.id) };
       });
       /* une carte « Grand oral » sur l'accueil, puis sa page à deux choix */
-      await p.click('#goMenuCarte');
+      await p.click('#goMenuCarte .ttl');
       await p.waitForTimeout(300);
       const goMenu = await p.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
         cartes: [...document.querySelectorAll('#scr-grandoralmenu .choice .ttl')].map(t => t.textContent),
@@ -26110,7 +26110,7 @@ if(require.main === module) (async () => {
          remplace les pointillés ; « Copier » copie et le dit. */
       await p.evaluate(() => ouvrirEspace());
       await p.waitForTimeout(300);
-      await p.click('#goMenuCarte');
+      await p.click('#goMenuCarte .ttl');
       await p.waitForTimeout(300);
       await p.click('#goSujetCarte');
       await p.waitForTimeout(200);
@@ -26143,7 +26143,7 @@ if(require.main === module) (async () => {
           try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__iaCopie.push(t); return Promise.resolve(); } } }); } catch(e) {} });
         await q.waitForTimeout(300);
         const imgsAccueil = await q.evaluate(() => [...document.querySelectorAll('#scr-space .choice .choice-img')].map(i => i.getAttribute('src') + ':' + i.naturalWidth));
-        await q.click('#iaConsignesCarte');
+        await q.click('#iaConsignesCarte .ttl');
         await q.waitForTimeout(300);
         const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
           img: (document.querySelector('#scr-aideia .aideia-img') || {}).naturalWidth || 0,
