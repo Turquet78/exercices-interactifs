@@ -33,6 +33,7 @@ const TABLES = [
   'eleves_1ere','resultats_1ere', 'parametres_1ere',
   'eleves_2nde','resultats_2nde', 'parametres_2nde',
   'professeurs',
+  'lagons', 'lagons_1ere', 'lagons_2nde',   /* le tangue et ses achats (016) */
 ];
 
 /* PostgREST ne rend qu'un millier de lignes par requête. Sans pagination, une

@@ -384,3 +384,37 @@ Le lendemain, la Seconde (v881) et la Première (v585) ont reçu les quatre mêm
 sous les mêmes noms : les cartes communes aux trois accueils ont la même image.
 Banc navigateur, « 5 ter » : la carte ouvre l'adresse du bon niveau dans un
 autre onglet, et l'élève reste connecté.
+
+**MON TANGUE ET SON LAGON — les letchis de la Seconde (décembre 2026, v882).**
+Turquet voulait que les élèves « marquent des points en découvrant les maths de
+la page d'accueil et en pratiquant des exercices », avec un avatar à décorer.
+Une maquette d'abord, puis « commence par le côté exercices en Seconde ».
+Bloc `#tangue-lagon` en fin de `secondes.html`, écran `scr-lagon`, carte
+`#carteTangue`, migration 016 (`lagons_2nde`).
+
+- **Les letchis gagnés ne s'enregistrent pas, ils se RECALCULENT** depuis les
+  résultats (`gains()`), dans l'ordre des dates : le travail d'avant compte, et
+  rien ne peut diverger. Par exercice, une seule fois : terminé avec 3/10 au
+  moins, +5 ; 8/10 ou plus, +5 ; 2 points de progrès quand on n'avait pas
+  encore 8, +10 ; premier exercice d'un chapitre, +5 ; fait dans un devoir, +5 ;
+  refait, +1, cinq fois au plus. La note est `noteAttempt()` : le soutien,
+  plafonné, ne donne donc jamais le « réussi à 8 ».
+- **Pas de prime « rendu à temps »** : aucun devoir ne porte de date limite.
+- **L'achat garde le prix PAYÉ** (`etat.a`) : changer un prix ne reprend rien à
+  personne.
+- **Toute écriture relit la ligne et rejoue le geste** (`ecrire()`), sinon deux
+  onglets s'effacent l'un l'autre ; zéro ligne rendue est un refus de RLS.
+- **La carte reste cachée tant que la table ne se lit pas** : la page a pu
+  partir en ligne avant la migration.
+- **Le carnet** : deux activités du portail, Hanoï (2ⁿ − 1) et les dominos
+  (2 × n). C'est la QUESTION qui prouve la découverte ; fausse, elle change.
+  Hanoï donne la tour rare. Une activité de plus est une ligne d'`ACTIVITES`.
+- **Le portail est une AUTRE origine** (`math974.fr`) : aucun stockage partagé.
+  Il renvoie par `secondes.html#letchis=hanoi`, ou par
+  `window.opener.postMessage({letchis:'hanoi'},…)` (`enigme` : 5 letchis, une
+  fois par jour, heure de La Réunion). Le côté portail reste à écrire.
+
+Banc : `tests/lagon.js`. Il relit la ligne enregistrée après chaque geste. Il a
+trouvé un défaut dès sa première exécution : l'état relu partageait ses objets
+avec la ligne de la base, et un refus laissait la dépense affichée ; `propre()`
+en fait désormais une copie.

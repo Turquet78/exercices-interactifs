@@ -49,6 +49,10 @@ select e.id, 8, 10, 80, 120, '{"test":"pourcentage"}'::jsonb from public.eleves_
 union all
 select e.id, 5, 10, 50, 200, '{"test":"pourcentage"}'::jsonb from public.eleves_2nde e where e.prenom = 'Bob';
 
+-- Le lagon de Bob (016) : celui d'Alice, c'est elle qui le crée plus bas.
+insert into public.lagons_2nde (eleve_id, etat)
+select e.id, '{"a":{"paille":40}}'::jsonb from public.eleves_2nde e where e.cle = 'cle-bob';
+
 insert into public.parametres_2nde (id, valeurs) values (1, '{"devoirs":[]}')
 on conflict (id) do nothing;
 
@@ -120,6 +124,12 @@ begin
   -- la liste » —, la 010 la rouvre (décision de Turquet, 14 octobre 2026).
   -- Le prix est nommé dans la 010 : n'importe qui lit les prénoms de trois
   -- classes de mineurs, et la clé de chacun.
+  begin
+    select count(*) into n from public.lagons_2nde;
+    ok := false;
+  exception when insufficient_privilege then ok := true;
+  end;
+  perform pg_temp.exige('il ne lit aucun lagon', ok);
   select count(*) into n from public.eleves_2nde;
   perform pg_temp.exige('il voit la liste des prénoms (' || n || ')', n = 3);
 
@@ -264,6 +274,26 @@ begin
   select count(*) into n from public.parametres_2nde
     where valeurs -> 'devoirs' is not null;
   perform pg_temp.exige('et elle en lit le contenu, pas une ligne vide', n = 1);
+
+  -- LE LAGON DU TANGUE (016) : elle crée et modifie le sien, jamais celui de Bob.
+  insert into public.lagons_2nde (eleve_id, etat)
+  select e.id, '{}'::jsonb from public.eleves_2nde e where e.cle = 'cle-alice';
+  update public.lagons_2nde set etat = '{"a":{"collier":30}}'::jsonb
+   where eleve_id = (select id from public.eleves_2nde where cle = 'cle-alice');
+  get diagnostics n = row_count;
+  perform pg_temp.exige('elle crée puis modifie son lagon', n = 1);
+  select count(*) into n from public.lagons_2nde;
+  perform pg_temp.exige('elle voit son lagon, et lui seul (' || n || ')', n = 1);
+  update public.lagons_2nde set etat = '{}'::jsonb
+   where eleve_id = (select id from public.eleves_2nde where cle = 'cle-bob');
+  get diagnostics n = row_count;
+  perform pg_temp.exige('elle ne touche pas au lagon de Bob', n = 0);
+  begin
+    update public.lagons_2nde set etat = jsonb_build_object('a', repeat('x', 30000));
+    ok := false;
+  exception when check_violation then ok := true;
+  end;
+  perform pg_temp.exige('un lagon démesuré est refusé', ok);
 
   -- ------------------------------------------------------------------------
   -- LE BROUILLON DE PAUSE : le seul geste où l'élève MODIFIE et SUPPRIME.
@@ -435,6 +465,8 @@ begin
   -- de lecture ne lui venait que du don automatique de Supabase, qui cesse le
   -- 30 octobre 2026 pour toute table créée ensuite. Ce banc, qui n'a jamais eu
   -- ce don, est donc la base telle qu'elle renaîtrait après cette date.
+  select count(*) into n from public.lagons_2nde;
+  perform pg_temp.exige('il voit les lagons de tous (' || n || ')', n = 2);
   select count(*) into n from public.professeurs;
   perform pg_temp.exige('il lit sa ligne de professeurs, et elle seule (' || n || ')', n = 1);
 
