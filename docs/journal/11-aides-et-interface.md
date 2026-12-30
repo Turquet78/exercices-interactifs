@@ -2039,3 +2039,27 @@ gauche et l'étiquette à droite, comme avant. Le décor de Noël, lui, n'a pas
 bougé : il s'éteint seul après le 25 décembre.
 Banc navigateur, « 5 ter » : chaque margouillat est amené exprès sur une photo,
 un titre et l'enseigne, et la pile réelle du navigateur dit qui est devant.
+
+**Puis le corps a ondulé de la tête à la queue, et les volets ont cessé d'ouvrir
+la carte** (v750, demandes de Turquet le jour de la mise en ligne). Il ne reste
+que le margouillat « 1 » (`s`) et le vert, un peu plus petits (× 0,85). L'ancienne
+ondulation déplaçait des tranches horizontales de quelques pixels : l'image
+tremblait, le corps ne pliait pas. Désormais `ECHINE` porte le milieu du corps
+relevé sur chaque photo ; la peau est déroulée une fois (`mue`), puis reposée à
+chaque image sur une courbure dosée entre celle du « 1 » et celle du « 2 »
+(`courbure`), avec un retard de la tête à la queue. La photo du « 2 » n'est plus
+dans le dépôt, son échine reste : c'est elle qui donne l'autre courbure. Les
+pattes tiennent à la tranche de leur épaule ou de leur hanche. Dehors, il garde
+la courbure où il s'arrête ; rentré, il reprend celle de sa photo, à l'identique.
+**Les fleurs scintillaient sur les planches** : elles débordaient d'une bande qui
+les redécoupait (`clip-path`) à chaque image des margouillats. La bande est plus
+haute que le muret, les fleurs tiennent dedans, leur ombre est dans leur image.
+Le scintillement ne se reproduisait pas dans le Chromium des bancs : la cause est
+déduite, pas mesurée.
+**Une carte est un bouton rectangulaire, la fenêtre et son étiquette non** : un
+doigt sur un volet, ou sur le mur au-dessous, ouvrait la carte. Un clic compte
+s'il tombe sur l'encadrement ou sur l'étiquette ; au clavier, rien ne change.
+Banc « 5 ter » : vrais clics aux trois largeurs, sur les deux volets, sous un
+volet, sur la photo et sur l'étiquette. Son premier état cliquait pendant que
+l'accueil se rechargeait et voyait l'étiquette morte : un clic se compte, l'écran
+ne change pas entre deux.
