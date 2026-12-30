@@ -2302,7 +2302,7 @@ if(require.main === module) (async () => {
       {
         const niveau = { 'secondes.html': 'seconde', 'premiere-specifique.html': 'premiere', 'terminale.html': 'terminale' }[CIBLE];
         await q.context().route('**/site-maths/**', r => r.fulfill({ contentType: 'text/html', body: '<title>portail</title>' }));
-        const [onglet] = await Promise.all([q.waitForEvent('popup', { timeout: 8000 }).catch(() => null), q.click('#scr-space .choice.courspdf')]);
+        const [onglet] = await Promise.all([q.waitForEvent('popup', { timeout: 8000 }).catch(() => null), q.click('#scr-space .choice.courspdf .ttl')]);
         if(onglet) await onglet.waitForURL(/site-maths/, { timeout: 8000 }).catch(() => {});
         const adresse = onglet ? onglet.url() : '(aucun onglet)', retour = onglet ? await onglet.evaluate(() => !!window.opener).catch(() => false) : false;
         const reste = await q.evaluate(() => !!currentEleve && document.getElementById('scr-space').classList.contains('on'));
@@ -2344,14 +2344,32 @@ if(require.main === module) (async () => {
           await pause(300);   /* le défilement fini : il efface la place de la souris */
           const b = g.c.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
           document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
-          for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100);
+          for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100); r.plie = Math.max(r.plie || 0, g.forme);   /* le corps a quitté la courbure de sa photo */
             const a = g.c.getBoundingClientRect(); r.fuite = Math.round(Math.hypot(a.left + a.width / 2 - x, a.top + a.height / 2 - y)); }
           openThemes(); r.ailleurs = /decor\/case/.test(getComputedStyle(document.body).backgroundImage); ouvrirEspace(); window.scrollTo(0, 0);
           return r;
         });
         verifier('l\'accueil en case créole : chaque carte a sa fenêtre, chaque image du décor se charge', cc.n > 0 && cc.images > 15 && !cc.dits.some(d => !/couvre/.test(d)), JSON.stringify(cc));
         verifier('un margouillat ne passe jamais sur une photo, une étiquette ni l\'enseigne, et ne prend aucun clic', cc.essais >= cc.n && cc.clic && !cc.dits.some(d => /couvre/.test(d)), JSON.stringify(cc));
-        verifier('un margouillat détale devant la souris, et le décor reste à l\'accueil', cc.fuite > 40 && cc.ailleurs === false, JSON.stringify(cc));
+        /* un volet et le mur sous le volet n'ouvrent rien ; la photo, l'encadrement et l'étiquette ouvrent (vrais clics) */
+        const touches = [];
+        await q.evaluate(() => { const c = document.querySelector('#scr-space .choice.eleve'); window.__cc = [0, c.getAttribute('onclick')]; c.setAttribute('onclick', 'window.__cc[0]++'); });   /* compté, jamais suivi : l'accueil ne bouge pas entre deux clics */
+        for(const [largeur, hauteur] of [[1280, 900], [820, 1180], [390, 844]]){
+          await q.setViewportSize({ width: largeur, height: hauteur });
+          for(const [ou, sel, attendu] of [['volet gauche', '.cc-volet.g', false], ['volet droit', '.cc-volet.d', false], ['sous le volet', null, false], ['photo', '.choice-img', true], ['étiquette', '.ttl', true]]){
+            const pt = await q.evaluate(([sel, tel]) => {
+              window.__cc[0] = 0; const c = document.querySelector('#scr-space .choice.eleve'); c.scrollIntoView({ block: 'center', behavior: 'instant' });
+              const b = c.querySelector(sel || '.cc-volet.g').getBoundingClientRect(), k = c.getBoundingClientRect();
+              return sel ? [b.left + b.width / 2, b.top + b.height / 2] : tel ? [b.left + 6, (b.bottom + k.bottom) / 2] : [b.left + 10, k.bottom - 30];
+            }, [sel, largeur < 561]);
+            await q.mouse.click(pt[0], pt[1]);
+            const ouverte = await q.evaluate(() => window.__cc[0] === 1);
+            if(ouverte !== attendu) touches.push(largeur + ' px, ' + ou + (ouverte ? ' ouvre la carte' : ' n\'ouvre pas'));
+          }
+        }
+        await q.setViewportSize({ width: 1280, height: 900 }); await q.evaluate(() => document.querySelector('#scr-space .choice.eleve').setAttribute('onclick', window.__cc[1]));
+        verifier('la fenêtre et son étiquette ouvrent la carte, jamais un volet ni le mur autour', touches.length === 0, touches.join(' | '));
+        verifier('un margouillat détale devant la souris, le corps ondulant, et le décor reste à l\'accueil', cc.fuite > 40 && cc.plie > .3 && cc.ailleurs === false, JSON.stringify(cc));
       }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     }
@@ -3559,7 +3577,7 @@ if(require.main === module) (async () => {
       for(const vp of [{ width: 1280, height: 900 }, { width: 390, height: 780 }]){
         await s.page.setViewportSize(vp);
         await s.page.evaluate(e => { currentEleve = e; show('space'); }, TP.eleve);
-        await s.page.click('#scr-space .choice.bilannotes'); await s.page.waitForTimeout(700);
+        await s.page.click('#scr-space .choice.bilannotes .ttl'); await s.page.waitForTimeout(700);
         const B = await s.page.evaluate(() => ({ ecran: (document.querySelector('section.screen.on') || {}).id,
           pastille: !document.getElementById('userPill').hidden,
           deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -25873,7 +25891,7 @@ if(require.main === module) (async () => {
                  toast: document.getElementById('toast').textContent, id: String(currentEleve && currentEleve.id) };
       });
       /* une carte « Grand oral » sur l'accueil, puis sa page à deux choix */
-      await p.click('#goMenuCarte');
+      await p.click('#goMenuCarte .ttl');
       await p.waitForTimeout(300);
       const goMenu = await p.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
         cartes: [...document.querySelectorAll('#scr-grandoralmenu .choice .ttl')].map(t => t.textContent),
@@ -26092,7 +26110,7 @@ if(require.main === module) (async () => {
          remplace les pointillés ; « Copier » copie et le dit. */
       await p.evaluate(() => ouvrirEspace());
       await p.waitForTimeout(300);
-      await p.click('#goMenuCarte');
+      await p.click('#goMenuCarte .ttl');
       await p.waitForTimeout(300);
       await p.click('#goSujetCarte');
       await p.waitForTimeout(200);
@@ -26125,7 +26143,7 @@ if(require.main === module) (async () => {
           try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__iaCopie.push(t); return Promise.resolve(); } } }); } catch(e) {} });
         await q.waitForTimeout(300);
         const imgsAccueil = await q.evaluate(() => [...document.querySelectorAll('#scr-space .choice .choice-img')].map(i => i.getAttribute('src') + ':' + i.naturalWidth));
-        await q.click('#iaConsignesCarte');
+        await q.click('#iaConsignesCarte .ttl');
         await q.waitForTimeout(300);
         const pageIA = await q.evaluate(() => ({ ecran: (document.querySelector('.screen.on') || {}).id,
           img: (document.querySelector('#scr-aideia .aideia-img') || {}).naturalWidth || 0,
