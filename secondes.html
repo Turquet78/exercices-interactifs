@@ -6917,7 +6917,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
         </button>
         <!-- MON TANGUE (Turquet, décembre 2026) : #tangue-lagon ; cachée tant que
              la table lagons_2nde (migration 016) ne se lit pas. -->
-        <button class="choice tangue avec-img" id="carteTangue" onclick="ouvrirLagon()" hidden>
+        <button class="choice tangue avec-img" id="carteTangue" hidden>
           <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-tangue.webp" alt="" width="960" height="540">
           <span class="ttl">Mon tangue et son lagon</span>
           <span class="ds" id="carteTangueSolde"></span>
@@ -118071,7 +118071,9 @@ function ecrire(geste){
       const ligne=await lire(id); existe=!!ligne; E=propre(ligne&&ligne.etat);
       if(geste()===false) return false;
       const etat=JSON.parse(JSON.stringify(E)), maj=new Date().toISOString();
-      const r=existe ? await sb.from(TABLE).update({etat,maj}).eq('eleve_id',id).select('eleve_id') : await sb.from(TABLE).insert({eleve_id:id,etat,maj}).select('eleve_id');
+      let r;
+      if(existe) r=await sb.from(TABLE).update({etat,maj}).eq('eleve_id',id).select('eleve_id');
+      else r=await sb.from(TABLE).insert({eleve_id:id,etat,maj}).select('eleve_id');
       if(r.error) throw r.error;
       if(!r.data||!r.data.length) throw new Error('aucune ligne écrite');   /* le refus muet de RLS */
       existe=true; return true;
@@ -118180,6 +118182,7 @@ window.chargerCarteTangue=async function(){
   c.hidden=false; $l('carteTangueSolde').innerHTML='Tu as '+solde()+' '+L+' à dépenser.';
   if(aRecevoir&&$l('scr-space').classList.contains('on')) ouvrirLagon();
 };
+$l('carteTangue').addEventListener('click',()=>window.ouvrirLagon());
 window.ouvrirLagon=async function(){
   if(!currentEleve){ accueil(); return; }
   if(eleveId!==currentEleve.id) G=null;
