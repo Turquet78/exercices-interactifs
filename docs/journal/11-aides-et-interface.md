@@ -2063,3 +2063,8 @@ Banc « 5 ter » : vrais clics aux trois largeurs, sur les deux volets, sous un
 volet, sur la photo et sur l'étiquette. Son premier état cliquait pendant que
 l'accueil se rechargeait et voyait l'étiquette morte : un clic se compte, l'écran
 ne change pas entre deux.
+**Le muret ne se coupe plus en ligne droite** (même jour) : son sommet suit les
+joints de la vraie photo (le chemin le plus sombre d'un bord à l'autre de la
+tuile), et `muret.webp` porte tout ce qui fait le passage : transparence au-dessus,
+mousse, touffes, fougères, ombre sur le bois, bas des planches verdi. Une seule
+image, aucun calque de plus.

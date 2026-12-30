@@ -70767,7 +70767,9 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
      débordement à chaque image des margouillats, et les fleurs scintillaient.
      Leur ombre est dans leur image (aucun filtre), la bande a sa propre couche. */
   .cc-pied{--mur:165px;position:relative;height:calc(var(--mur) + 80px);margin:-80px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none;transform:translateZ(0)}
-  .cc-pied::before{content:"";position:absolute;inset:80px 0 0;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 16px),url(decor/case/muret.webp) 0 0/520px auto,#3E4347}
+  /* le muret : son sommet suit le contour des vraies pierres (l'image est transparente au-dessus), avec
+     sa mousse, ses touffes, son ombre sur le bois et le bas des planches verdi par l'humidité */
+  .cc-pied::before{content:"";position:absolute;inset:11px 0 0;background:url(decor/case/muret.webp) 0 0/520px auto repeat-x}
   .cc-pied i{position:absolute;bottom:0;height:var(--h);aspect-ratio:var(--a);background:var(--f) center bottom/contain no-repeat}
   .cc-pied i{--h:235px;--a:3/2;--f:url(decor/case/hibiscus.webp)}
   .cc-pied i:nth-child(1){--h:128px;--a:2/1;--f:url(decor/case/songes.webp);left:58%;transform:translateX(-50%)}
