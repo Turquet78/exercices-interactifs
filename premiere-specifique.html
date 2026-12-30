@@ -3761,6 +3761,8 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
   <!-- ESPACE ÉLÈVE -->
   <section class="screen" id="scr-space">
     <div class="card">
+      <!-- l'enseigne de la case créole (#case-creole) : l'accueil, les réponses du professeur, le dernier devoir -->
+      <div class="cc-enseigne">
       <h2 class="hello" id="spaceHello">Bonjour !</h2>
       <p class="muted" id="spaceSub">Que veux-tu faire aujourd'hui ?</p>
       <!-- Les réponses du professeur à ce que l'élève a signalé. La carte
@@ -3768,6 +3770,7 @@ i.pb-bar::before{content:'';position:absolute;top:0;left:.14em;right:-.06em;bord
       <div class="rep-bloc" id="repProf" hidden></div>
       <!-- Le dernier devoir à la maison et où l'élève en est (chargerDernierDM) -->
       <div class="der-dm" id="dernierDM" hidden></div>
+      </div>
       <div class="choices" style="margin-top:16px">
         <button class="choice prof avec-img" onclick="openDevoirsEleve()">
           <img class="choice-img" loading="lazy" src="dessins/premiere/accueil-devoirs-4.webp" alt="" width="960" height="540">
@@ -5515,7 +5518,7 @@ function $(id){
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=585;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=586;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -50985,6 +50988,126 @@ function descriptionsCoupees(){
 window.addEventListener('resize',descriptionsCoupees);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(descriptionsCoupees);
 </script>
+<style id="case-creole-css">
+  /* ===== L'ACCUEIL EN CASE CRÉOLE (demande de Turquet, décembre 2026) =====
+     Le toit de tôle, le mur de planches, une fenêtre à volets par carte, le
+     muret et les hibiscus, et des margouillats qui se promènent (#case-creole).
+     L'ACCUEIL SEUL (body:has(#scr-space.on)) : aucun exercice, aucun menu ne
+     change. Les photos restent entières, jamais recadrées. Les images vivent
+     dans decor/case/ et partent après la page.
+     LES COUCHES, du mur vers l'avant, dans la carte (isolation) : margouillat
+     du dessous 1, volet 2, margouillat du dessus 3, photo, encadrement,
+     étiquette et enseigne 4. Un margouillat ne passe donc jamais sur une
+     fenêtre ouverte ni sur une écriture : c'est la couche qui le tient. */
+  body:has(#scr-space.on){background:#EFEFEF url(decor/case/mur.webp) 50% 0/600px auto}
+  html:has(#scr-space.on),body:has(#scr-space.on){overflow-x:clip}   /* un margouillat ou un volet au bord du mur n'élargit pas la page */
+  body:has(#scr-space.on) .wrap{max-width:1288px;padding:0 24px}
+  body:has(#scr-space.on) .mast{position:relative;isolation:isolate;margin:0;padding:22px 0 20px}
+  body:has(#scr-space.on) .mast::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:linear-gradient(180deg,rgba(40,5,5,.42),transparent 40%,rgba(40,5,5,.18)),url(decor/case/tole.webp) 0 0/560px auto,#B5382F}
+  body:has(#scr-space.on) .mast::after{content:"";position:absolute;z-index:-1;inset:100% calc(50% - 50vw) auto;height:66px;background:url(decor/case/frise.webp) 50% 0/400px 66px repeat-x}
+  body:has(#scr-space.on) .mast .logo + div:not(.spacer){flex:0 1 auto;background:#8F2822;color:#fff;border-radius:12px;padding:8px 18px 6px}
+  body:has(#scr-space.on) .mast h1{font-size:1.7rem;line-height:1.15}
+  body:has(#scr-space.on) .mast .sub{color:#fff}
+  body:has(#scr-space.on) .mast #appVer{color:#fff!important}
+  #scr-space > .card{isolation:isolate;background:none;border:0;border-radius:0;box-shadow:none;padding:84px 0 0}
+
+  .cc-enseigne{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px;align-items:center;
+    background:linear-gradient(rgba(250,248,241,.86),rgba(250,248,241,.86)) padding-box,url(decor/case/bois.webp) border-box 0 0/400px,#F7F4EB;
+    border:10px solid transparent;outline:2px solid #BDB7A6;outline-offset:-10px;border-radius:10px;padding:18px 26px;box-shadow:0 10px 18px rgba(20,50,55,.28)}
+  .cc-enseigne::before,.cc-enseigne::after{content:"";position:absolute;bottom:calc(100% + 10px);height:46px;width:6px;border-radius:3px;background:repeating-linear-gradient(180deg,#5b5148 0 7px,#a59887 7px 10px)}
+  .cc-enseigne::before{left:9%} .cc-enseigne::after{right:9%}
+  body:not(.halloween) #scr-space .hello{font-size:2.1rem;color:#2C5E77;margin:0;align-self:end}
+  #scr-space .cc-enseigne .muted{color:var(--ink);margin:0;align-self:start}
+  #scr-space .cc-enseigne .rep-bloc{grid-column:1/-1}
+  #scr-space .cc-enseigne .der-dm{background:none;padding:0;margin:0}
+  #scr-space .cc-enseigne .dd-barre{background:#DCE7F2}
+  @media (min-width:861px){
+    .cc-enseigne:has(.der-dm:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+    #scr-space .cc-enseigne .hello{grid-area:1/1} #scr-space .cc-enseigne .muted{grid-area:2/1}
+    #scr-space .cc-enseigne .der-dm{grid-area:1/2/3/3}
+    #scr-space .cc-enseigne .rep-bloc{grid-row:3}
+  }
+  @media (max-width:860px){ #scr-space .cc-enseigne .der-dm{margin-top:12px} }
+
+  /* la fenêtre : volet | encadrement et photo | volet, et l'étiquette dessous */
+  #scr-space .choices{gap:60px 34px;padding:62px 0 120px;margin:0!important}
+  #scr-space .choice.avec-img{--vl:clamp(30px,3.6vw,46px);position:relative;display:grid;grid-template-columns:var(--vl) minmax(0,1fr) var(--vl);grid-template-rows:auto auto 1fr;gap:0;
+    background:none;border:0;border-radius:8px;box-shadow:none;padding:0}
+  #scr-space .choice.avec-img:hover{transform:none;box-shadow:none}
+  #scr-space .choice.avec-img:focus-visible{outline:4px solid #1E3CA0;outline-offset:8px}
+  #scr-space .choice.prof{--v:url(decor/case/volet-bleu.webp)}
+  #scr-space .choice.consignesia{--v:url(decor/case/volet-violet.webp)}
+  #scr-space .choice:is(.grandoralmenu,.snt,.evaluation){--v:url(decor/case/volet-rose.webp)}
+  #scr-space .choice.fiche{--v:url(decor/case/volet-canard.webp)}
+  #scr-space .choice.eleve{--v:url(decor/case/volet-ocre.webp)}
+  #scr-space .choice.rattrapage{--v:url(decor/case/volet-ardoise.webp)}
+  #scr-space .choice.courspdf{--v:url(decor/case/volet-brique.webp)}
+  #scr-space .choice.bilannotes{--v:url(decor/case/volet-vert.webp)}
+  .cc-volet{position:relative;z-index:2;grid-row:1;align-self:center;height:88%;margin-top:3%;background:var(--v) center/100% 100% no-repeat;filter:drop-shadow(0 5px 4px rgba(45,40,32,.5));transition:transform .35s}
+  .cc-volet.g{grid-column:1;margin-right:-3px;transform:perspective(500px) scaleX(-1) rotateY(14deg)}
+  .cc-volet.d{grid-column:3;margin-left:-3px;transform-origin:0 50%;transform:perspective(500px) rotateY(-14deg)}
+  .choice:is(:focus-visible,:has(> .cc-touche:hover)) > .cc-volet.g{transform:perspective(500px) scaleX(-1.1) translateX(2px)}
+  .choice:is(:focus-visible,:has(> .cc-touche:hover)) > .cc-volet.d{transform:perspective(500px) scaleX(1.1)}
+  /* la fenêtre et son étiquette ouvrent la carte ; ni les volets, ni le mur autour (le clic : #case-creole) */
+  #scr-space .choice.avec-img,#scr-space .choice.avec-img:active{cursor:default;transform:none} #scr-space .cc-touche{cursor:pointer}
+  .cc-fond,.cc-cadre{position:relative;z-index:4;grid-area:1/2;align-self:center;aspect-ratio:1357/966}
+  .cc-fond::before,.cc-close > div::before{content:"";position:absolute;inset:13% 7% 11.5%;background:#2b2622}
+  .cc-cadre{background:url(decor/case/cadre.webp) center/100% 100% no-repeat}
+  #scr-space .choice.avec-img .choice-img{position:relative;z-index:4;grid-area:1/2;place-self:center;width:84.8%;height:auto;margin:15.05% 0 8.44%;   /* les deux marges font la hauteur de l'encadrement : la photo y reste, si haute que soit la rangée */
+    border-radius:0}
+  .cc-plaque{position:relative;z-index:4;grid-area:2/1/4/4;margin:-3px calc(var(--vl) + 16px) 0;background:#FBFAF6;border:2px solid var(--kb);border-radius:0 0 10px 10px;box-shadow:0 6px 12px rgba(50,45,35,.34)}
+  #scr-space .choice.avec-img .ttl{position:relative;z-index:4;grid-area:2/1/3/4;margin:0 calc(var(--vl) + 16px);padding:12px 14px 0;font-size:1.35rem;align-self:start}
+  #scr-space .choice.avec-img .ds{position:relative;z-index:4;grid-area:3/1/4/4;margin:0 calc(var(--vl) + 16px);padding:4px 14px 12px}
+
+  /* les fenêtres fermées : du décor, pour finir la dernière rangée (une ou deux selon le nombre de cartes) */
+  .cc-close{display:none;position:relative;--vl:clamp(30px,3.6vw,46px);--v:url(decor/case/volet-rouge.webp)}
+  .cc-close ~ .cc-close{--v:url(decor/case/volet-violet.webp)}
+  .cc-close > div{position:relative;z-index:2;margin:0 var(--vl);display:grid;grid-template-columns:repeat(4,1fr);align-items:start;aspect-ratio:1357/966;padding:0 6.3%}
+  .cc-close > div::after{content:"";position:absolute;inset:0;background:url(decor/case/cadre.webp) center/100% 100% no-repeat}
+  .cc-close i{position:relative;margin-top:52%;aspect-ratio:.302;background:var(--v) center/100% 100% no-repeat}
+  .cc-close i:nth-child(even){transform:scaleX(-1)}
+
+  /* le muret et ses fleurs */
+  /* La bande est plus haute que le muret : les fleurs qui montent sur les planches
+     tiennent DEDANS. Quand elles en débordaient, la tablette redécoupait ce
+     débordement à chaque image des margouillats, et les fleurs scintillaient.
+     Leur ombre est dans leur image (aucun filtre), la bande a sa propre couche. */
+  .cc-pied{--mur:165px;position:relative;height:calc(var(--mur) + 80px);margin:-80px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none;transform:translateZ(0)}
+  /* le muret : son sommet suit le contour des vraies pierres (l'image est transparente au-dessus), avec
+     sa mousse, ses touffes, son ombre sur le bois et le bas des planches verdi par l'humidité */
+  .cc-pied::before{content:"";position:absolute;inset:11px 0 0;background:url(decor/case/muret.webp) 0 0/520px auto repeat-x}
+  .cc-pied i{position:absolute;bottom:0;height:var(--h);aspect-ratio:var(--a);background:var(--f) center bottom/contain no-repeat}
+  .cc-pied i{--h:235px;--a:3/2;--f:url(decor/case/hibiscus.webp)}
+  .cc-pied i:nth-child(1){--h:128px;--a:2/1;--f:url(decor/case/songes.webp);left:58%;transform:translateX(-50%)}
+  .cc-pied i:nth-child(2){left:-60px} .cc-pied i:nth-child(3){right:-60px;transform:scaleX(-1)}
+
+  /* les margouillats */
+  .cc-marg{position:absolute;z-index:var(--z);left:var(--x);top:var(--y);height:calc(var(--t)*2.3);width:auto;max-width:none;translate:-50% -50%;rotate:var(--r);scale:var(--m) 1;pointer-events:none;filter:drop-shadow(2px 4px 2px rgba(40,32,22,.45))}
+
+  .cc-marg.gd{max-height:19.5vw}
+  @media (min-width:861px){ .cc-close{display:block} }
+  @media (min-width:561px) and (max-width:860px){ .cc-close.deux{display:block} }
+  @media (max-width:860px){ .cc-pied i:nth-child(1){left:52%;--h:112px} .cc-pied i{--h:185px} }
+  /* téléphone : la fenêtre ENTIÈRE à gauche, l'étiquette à droite, comme avant */
+  @media (max-width:560px){
+    body:has(#scr-space.on) .wrap{padding:0 12px}
+    body:has(#scr-space.on) .mast{flex-wrap:wrap;gap:8px 10px;padding:12px 0}
+    body:has(#scr-space.on) .mast .logo + div:not(.spacer){flex:1 1 100%}
+    body:has(#scr-space.on) .mast h1{font-size:1.35rem}
+    .cc-enseigne{padding:14px} body:not(.halloween) #scr-space .hello{font-size:1.7rem}
+    #scr-space .choices{gap:44px;padding:52px 0 90px}
+    #scr-space .choice.avec-img{--vl:18px;grid-template-columns:var(--vl) 42% var(--vl) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr}
+    .cc-volet,#scr-space .choice.avec-img .choice-img,.cc-fond,.cc-cadre{grid-row:1/5}
+    .cc-plaque{grid-area:1/4/5/5;margin:6px 0 6px -4px;border-radius:0 10px 10px 0}
+    #scr-space .choice.avec-img .ttl{grid-area:2/4/3/5;margin:0;padding:14px 8px 0 10px;font-size:1.15rem}
+    #scr-space .choice.avec-img .ds{grid-area:3/4/4/5;margin:0;padding:2px 8px 14px 10px}
+    .cc-pied{--mur:120px} .cc-pied i{--h:140px} .cc-pied i:nth-child(1){display:none} .cc-pied i:nth-child(3){--h:105px}
+    .cc-marg{left:var(--mx,84%);top:-22px;rotate:var(--mr,78deg);height:calc(var(--t)*1.61)}
+    .cc-marg.gd{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .cc-volet{transition:none} }
+  @media print{ .cc-pied,.cc-marg,.cc-close{display:none!important} }
+</style>
 <style id="telephone-css">
 /* SUR UN TÉLÉPHONE (demande de Turquet, décembre 2026) : les listes d'exercices
    en une ligne par exercice, l'en-tête réduit pendant un exercice, et
@@ -51488,6 +51611,239 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poser); else poser();
   window.tangueSortir=sortir; window.tangueMots=MOTS;
+})();
+</script>
+<script id="case-creole">
+/* L'ACCUEIL EN CASE CRÉOLE, ET SES MARGOUILLATS (demande de Turquet, décembre
+   2026). Ce bloc et #case-creole-css sont les MÊMES dans les trois pages. Rien n'est demandé au réseau de plus que decor/case/ : les pattes d'un
+   margouillat sont découpées dans sa photo, sur l'appareil, à son premier pas.
+   Il vit seul (toutes les deux secondes, l'un d'eux se promène ou remue la
+   queue), il détale quand la souris ou le doigt approche, puis rentre. Il ne
+   prend aucun clic, et passe toujours DERRIÈRE une photo, une étiquette ou
+   l'enseigne (les couches : #case-creole-css). Immobile sous « moins
+   d'animations » et dans les bancs (window.animationsVives=false) ; hors de
+   l'accueil, rien ne tourne. */
+(function(){
+const accueil=document.getElementById('scr-space');if(!accueil)return;
+const grille=accueil.querySelector('.choices'),ouvert=()=>accueil.classList.contains('on');
+const el=(c,h)=>{const e=document.createElement(h||'span');e.className=c;e.setAttribute('aria-hidden','true');return e};
+/* les fenêtres : les volets, le fond sombre derrière la dentelle, l'encadrement par-dessus la photo, l'étiquette */
+grille.querySelectorAll('.choice.avec-img').forEach(c=>{const im=c.querySelector('.choice-img');
+  im.before(el('cc-volet g'),el('cc-volet d'),el('cc-fond'));im.after(el('cc-cadre'),el('cc-plaque'));
+  c.querySelectorAll(':scope > :is(.cc-cadre,.choice-img,.cc-plaque,.ttl,.ds)').forEach(e=>e.classList.add('cc-touche'))});
+/* Un volet, ou le mur sous un volet, n'ouvre pas la carte (demande de Turquet) : seul compte un clic tombé sur
+   l'encadrement ou sur l'étiquette. Au clavier (detail 0), la carte s'ouvre comme avant. */
+grille.addEventListener('click',e=>{const c=e.detail&&e.target.closest&&e.target.closest('.choice.avec-img');if(!c)return;
+  const dans=x=>{const b=c.querySelector(':scope > '+x).getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom};
+  if(!dans('.cc-cadre')&&!dans('.cc-plaque')){e.preventDefault();e.stopImmediatePropagation()}},true);
+const nb=grille.children.length;   /* neuf places sur trois colonnes ; sur deux, la première fenêtre fermée ne sert qu'à un nombre impair de cartes */
+for(let i=nb;i<9;i++){const f=el('cc-close'+(i===nb&&nb%2?' deux':''),'div');f.innerHTML='<div><i></i><i></i><i></i><i></i></div>';grille.append(f)}
+const pied=el('cc-pied','div');pied.innerHTML='<i></i><i></i><i></i>';accueil.append(pied);
+
+/* margouillats : fenêtre, image, x, y, angle, hauteur, miroir, couche (1 sous les volets, 3 dessus), position sur téléphone (0 : caché) */
+const M=[
+ [0,'s','101%','28%',14,75,0,1,'--mx:84%;--mr:70deg'],
+ [1,'s','26%','-20px',74,71,0,3,0],
+ [2,'vert','95%','76%',-12,70,0,3,'--mx:72%;--mr:82deg'],
+ [3,'s','4%','76%',10,73,1,3,0],
+ [4,'s','101%','42%',164,71,0,1,'--mx:22%;--mr:84deg'],
+ [6,'vert','97%','80%',-16,68,1,3,'--mx:78%;--mr:-84deg'],
+ [8,'s','37%','44%',22,95,0,3,0],
+ [8,'vert','88%','96%',-152,66,0,3,0]];
+const fen=grille.children,G=window.margouillats=[],calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+const rad=d=>d*Math.PI/180,court=a=>((a+540)%360+360)%360-180;
+let souris=null,boucle=0,avant=0,pose1=false;
+function installer(){
+  if(pose1)return;pose1=true;
+  for(const[i,n,x,y,r,h,m,z,s]of M){
+    if(!fen[i])continue;
+    const c=el('cc-marg'+(s?'':' gd'),'canvas');
+    c.style.cssText=`--x:${x};--y:${y};--r:${r}deg;--t:${h}px;--m:${m?-1:1};--z:${z};${s||''}`;fen[i].append(c);
+    const g={c,n,pat:0,sous:z===1,cap:0,dx:0,dy:0,rot:null,onde:0,vise:0,forme:0,ph:Math.random()*6,qph:0,pas:[],va:null,repos:0,peur:0};
+    const im=g.im=new Image();
+    /* dessiné à la taille où il se voit, pas à celle de la photo */
+    im.onload=()=>{const q=g.q=Math.min(1,h*Math.min(2,Math.max(1.5,devicePixelRatio||1))/im.height);c.width=c.height=Math.round(im.height*MARGE*q);peins(g)};
+    im.src=`decor/case/margouillat-${n}.webp`;G.push(g);
+  }
+  /* les images du décor, prêtes avant que l'élève ne soit connecté */
+  ['mur','tole','frise','bois','cadre','muret','hibiscus','songes','volet-bleu','volet-violet','volet-rose','volet-canard','volet-ocre','volet-ardoise','volet-brique','volet-vert','volet-rouge']
+    .forEach(n=>{new Image().src='decor/case/'+n+'.webp'});
+}
+if(document.readyState==='complete')installer();else addEventListener('load',installer);
+new MutationObserver(()=>{if(ouvert())installer()}).observe(accueil,{attributes:true,attributeFilter:['class']});
+/* LES PATTES. Aucune image de plus : chaque patte est découpée dans la photo du margouillat, au chargement.
+   Par patte : le trait de coupe à l'épaule ou à la hanche (deux points), le coude ou le genou, la main ou le pied. */
+const PATTES={s:[[65,90,59,110,42,106,34,83],[112,104,102,123,122,131,148,106],[66,210,88,237,46,218,35,250],[110,194,123,223,131,180,157,198]],
+ vert:[[94,87,90,117,74,114,49,82],[152,96,144,118,168,122,195,94],[86,221,88,260,68,222,38,247],[140,233,132,270,172,248,170,285]]};
+const PANTINS={};
+function pantin(n,im){
+  if(PANTINS[n])return PANTINS[n];
+  const W=im.width,H=im.height,toile=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+  const corps=toile(),kc=corps.getContext('2d',{willReadFrequently:true});kc.drawImage(im,0,0);
+  let D;try{D=kc.getImageData(0,0,W,H)}catch(e){return PANTINS[n]={corps,pattes:[]}}
+  const orig=new Uint8ClampedArray(D.data),pris=new Uint8Array(W*H),pattes=[];
+  for(const[ax,ay,bx,by,kx,ky,fx,fy]of PATTES[n]){
+    const l=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/l,uy=(by-ay)/l,jx=(ax+bx)/2,jy=(ay+by)/2,vu=new Uint8Array(W*H),pile=[];
+    const mur=(x,y)=>{const t=(x-ax)*ux+(y-ay)*uy,d=Math.abs((x-ax)*uy-(y-ay)*ux);if(t>-6&&t<l+6&&d<1.3)return true;
+      return false};
+    /* le pied, puis tout ce qui y tient sans franchir la coupe */
+    for(let y=fy-6;y<=fy+6;y++)for(let x=fx-6;x<=fx+6;x++)if(orig[(y*W+x)*4+3]>200)pile.push(y*W+x);
+    while(pile.length){const q=pile.pop();if(vu[q])continue;const x=q%W,y=(q-x)/W;if(orig[q*4+3]<6||mur(x,y))continue;vu[q]=1;
+      if(x)pile.push(q-1);if(x<W-1)pile.push(q+1);if(y)pile.push(q-W);if(y<H-1)pile.push(q+W)}
+    const haut=toile(),bas=toile(),h=new ImageData(W,H),b=new ImageData(W,H),lj=Math.hypot(jx-kx,jy-ky),lf=Math.hypot(fx-kx,fy-ky);
+    const met=(I,q)=>{for(let i=0;i<4;i++)I.data[q*4+i]=orig[q*4+i]};
+    for(let q=0;q<W*H;q++){const x=q%W,y=(q-x)/W;
+      if(vu[q]){pris[q]=1;const dx=x-kx,dy=y-ky,cote=(dx*(fx-kx)+dy*(fy-ky))/lf-(dx*(jx-kx)+dy*(jy-ky))/lj;
+        const pied=Math.hypot(x-fx,y-fy)<lf*.66,rot=dx*dx+dy*dy<Math.min(150,(lf*.4)**2);if(cote>0||pied||rot)met(b,q);if((cote<=0&&!pied)||rot)met(h,q)}
+      else if(orig[q*4+3]&&(x-jx)**2+(y-jy)**2<(l*.5)**2)met(h,q)}   /* l'épaule, cachée sous le corps */
+    haut.getContext('2d').putImageData(h,0,0);bas.getContext('2d').putImageData(b,0,0);pattes.push({haut,bas,jx,jy,kx,ky});
+  }
+  for(let q=0;q<W*H;q++)if(pris[q])D.data[q*4+3]=0;
+  kc.putImageData(D,0,0);return PANTINS[n]={corps,pattes};
+}
+/* LA COLONNE (demande de Turquet, décembre 2026) : en marchant, le corps passe de la courbure du margouillat « s »
+   à celle du « c », et retour, avec un retard de la tête à la queue. ECHINE : le milieu du corps relevé sur chaque
+   photo, du museau au bout de la queue (x, y, demi-largeur), épaules au point 8, hanches au point 20, pour que
+   les courbures se répondent d'un animal à l'autre. */
+const ECHINE={s:[[104.0,0.0,3],[103.1,13.7,15],[101.2,27.3,21],[99.6,40.9,26],[97.5,54.5,28],[95.2,68.0,26],[92.3,81.5,21],[89.4,94.9,23],[84.4,107.6,25],[79.9,116.9,24],[75.8,126.3,22],[71.3,135.5,23],[67.3,144.9,24],[65.1,154.9,26],[65.8,165.2,27],[68.3,175.1,26],[71.8,184.8,25],[76.4,193.9,27],[82.2,202.4,27],[88.6,210.4,26],[95.1,218.3,26],[104.7,232.6,18],[103.5,249.5,16],[96.8,265.4,16],[87.9,280.2,16],[83.3,296.5,14],[86.6,313.4,14],[95.9,327.7,13],[109.6,338.2,12],[124.7,346.4,11],[141.3,350.7,10],[158.5,350.3,9],[175.3,346.6,8],[190.8,339.1,7],[204.0,328.0,7],[214.6,314.4,6],[221.6,298.8,6],[224.1,281.7,6],[221.6,264.8,5],[213.4,249.7,4],[200.0,239.0,1]],
+ c:[[73.0,0.0,4],[75.1,14.3,17],[78.6,28.4,24],[82.3,42.4,28],[85.4,56.5,33],[89.4,70.4,32],[95.5,83.5,25],[102.8,96.0,25],[109.8,108.7,28],[117.4,118.3,27],[126.8,126.2,26],[136.3,134.0,27],[145.3,142.4,28],[153.5,151.5,29],[160.0,161.9,29],[163.7,173.6,29],[164.4,185.9,28],[162.4,198.0,26],[158.4,209.6,24],[153.5,220.9,26],[148.5,232.1,27],[143.4,246.0,25],[136.8,259.2,20],[131.8,273.1,18],[127.6,287.3,17],[121.5,300.8,17],[114.2,313.7,16],[105.4,325.5,15],[94.6,335.6,14],[82.0,343.3,12],[68.0,348.1,12],[53.3,348.6,12],[39.0,344.9,11],[26.2,337.7,11],[16.2,326.8,10],[9.1,313.9,9],[6.9,299.4,8],[10.3,285.1,7],[18.9,273.2,6],[31.4,265.4,5],[46.0,264.0,1]],
+ vert:[[126.0,0.0,4],[126.2,13.3,15],[126.6,26.6,23],[127.6,39.8,31],[128.1,53.1,33],[126.6,66.3,34],[125.8,79.6,32],[123.5,92.7,30],[120.8,105.7,31],[118.1,117.1,30],[116.0,128.5,29],[114.7,140.1,33],[113.8,151.7,35],[113.1,163.4,36],[112.3,175.0,36],[111.8,186.7,35],[111.9,198.3,34],[112.2,210.0,33],[112.7,221.6,30],[112.6,233.3,28],[111.8,244.9,27],[110.3,259.1,26],[109.4,273.4,20],[109.3,287.7,19],[109.4,302.0,19],[110.1,316.3,19],[110.6,330.5,17],[110.1,344.8,17],[108.5,359.0,16],[105.5,373.0,15],[101.4,386.7,13],[96.3,400.1,13],[90.1,413.0,11],[82.5,425.1,10],[73.6,436.2,10],[63.4,446.2,8],[52.1,455.0,7],[40.2,462.8,7],[27.5,469.4,6],[14.0,474.2,5],[0.0,477.0,2]]};
+const MUE={};
+/* la peau, déroulée une seule fois le long de l'échine : on la repose ensuite sur la courbure qu'on veut */
+function mue(n,im){
+  if(MUE[n])return MUE[n];
+  const E=ECHINE[n],N=E.length-1,phi=angles(n),P=pantin(n,im);
+  const T=[];   /* les tranches : u de 0 à 1, le point, l'angle, la longueur, la demi-largeur */
+  for(let i=0;i<N;i++)for(let k=0;k<2;k++){const t=k/2,a=E[i],b=E[i+1];
+    T.push({u:(i+t)/N,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,f:phi[i]+(phi[i+1]-phi[i])*t,l:Math.hypot(b[0]-a[0],b[1]-a[1])/2,w:Math.max(E[Math.max(0,i-1)][2],a[2],b[2])+5})}
+  let L=0;for(const t of T){t.s=L;L+=t.l}
+  const peau=document.createElement('canvas');peau.width=88;peau.height=Math.ceil(L)+2;
+  if(P.pattes.length){
+    const W=im.width,H=im.height,src=P.corps.getContext('2d').getImageData(0,0,W,H).data,k=peau.getContext('2d'),D=k.createImageData(88,peau.height);
+    let i=0;for(let y=0;y<peau.height;y++){while(i<T.length-1&&T[i+1].s<=y)i++;
+      const a=T[i],b=T[i+1]||a,t=b===a?0:(y-a.s)/a.l,X=a.x+(b.x-a.x)*t,Y=a.y+(b.y-a.y)*t,f=a.f+(b.f-a.f)*t,c=Math.cos(f),sn=Math.sin(f);
+      for(let x=0;x<88;x++){const d=x-43.5;if(Math.abs(d)>a.w)continue;const px=X+d*c-.5,py=Y+d*sn-.5,x0=Math.floor(px),y0=Math.floor(py),q=[0,0,0,0];
+        for(const[ix,iy]of[[0,0],[1,0],[0,1],[1,1]]){const xx=x0+ix,yy=y0+iy;if(xx<0||yy<0||xx>=W||yy>=H)continue;
+          const o=(yy*W+xx)*4,g=(ix?px-x0:1-px+x0)*(iy?py-y0:1-py+y0)*src[o+3];q[0]+=src[o]*g;q[1]+=src[o+1]*g;q[2]+=src[o+2]*g;q[3]+=g}
+        const o=(y*88+x)*4;if(q[3]){for(let e=0;e<3;e++)D.data[o+e]=q[e]/q[3];D.data[o+3]=q[3]}}}
+    k.putImageData(D,0,0);
+  }
+  /* chaque patte tient à la tranche la plus proche de son épaule ou de sa hanche */
+  const pres=P.pattes.map(q=>T.reduce((m,t,i)=>{const d=Math.hypot(t.x-q.jx,t.y-q.jy);return d<m[0]?[d,i]:m},[1e9,0])[1]);
+  return MUE[n]={T,peau,pres,pattes:P.pattes,rang:T.map((t,i)=>[i>>1,i%2/2])};
+}
+/* la courbure de l'instant : celle du « s » et celle du « c », dosées par une vague qui descend de la tête à la queue */
+function courbure(g){
+  const m=mue(g.n,g.im),T=m.T,A=angles('s'),B=angles('c'),fort=g.n==='vert'?.62:1,out=new Array(T.length);let moy=0,nb=0,hanche=0;
+  for(let i=0;i<T.length;i++){const u=T[i].u,[e,t]=m.rang[i],lire=F=>F[e]+(F[e+1]-F[e])*t,w=.5+.5*Math.cos(g.ph-Math.PI/2-(u-.2)*2.6);
+    let f=lire(A)*w+lire(B)*(1-w);f=T[i].f*(1-fort)+f*fort;
+    if(u<=.5){moy+=f;nb++;hanche=f}else f=hanche+(f-hanche)*.85;
+    out[i]=f}
+  moy/=nb;   /* du museau aux hanches, l'axe reste celui de la marche */
+  for(let i=0;i<T.length;i++){const u=T[i].u;out[i]=T[i].f+(out[i]-moy-T[i].f)*g.forme+g.onde*.45*Math.pow(Math.max(0,u-.45)*1.8,1.5)*Math.sin(g.qph-4*u)}
+  return out;
+}
+const PHI={},angles=n=>PHI[n]||(PHI[n]=(()=>{const E=ECHINE[n],o=[];E.forEach((_,i)=>{const a=E[Math.max(0,i-1)],b=E[Math.min(E.length-1,i+1)];let f=Math.atan2(a[0]-b[0],b[1]-a[1]);
+  if(i){while(f-o[i-1]>Math.PI)f-=2*Math.PI;while(f-o[i-1]<-Math.PI)f+=2*Math.PI}o.push(f)});return o})());
+const MARGE=2.3;   /* la toile, plus grande que l'animal : sa queue y balance sans être coupée */
+const haut=g=>g.c.offsetHeight/MARGE;
+function peins(g){
+  const{c,im}=g;if(!im.width||!c.width)return;const k=c.getContext('2d'),z=g.q,ox=(c.width/z-im.width)/2,oy=(c.height/z-im.height)/2;
+  k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,c.width,c.height);const cadre=()=>k.setTransform(z,0,0,z,ox*z,oy*z);cadre();
+  const m=g.forme>.01||g.pat>.01||g.onde>.01?mue(g.n,im):null;
+  if(!m||!m.pattes.length){k.drawImage(im,0,0);return}
+  const F=courbure(g),T=m.T,R=new Array(T.length);
+  /* l'échine posée tranche après tranche ; le buste ne quitte pas sa place, et l'écart à la photo s'efface au repos */
+  let x=0,y=0,X=0,Y=0,dx=0,dy=0,nb=0;
+  for(let i=0;i<T.length;i++){const t=T[i];R[i]=[x,y,t.x-X,t.y-Y];if(t.u<=.5){dx+=t.x-x;dy+=t.y-y;nb++}
+    x-=Math.sin(F[i])*t.l;y+=Math.cos(F[i])*t.l;X-=Math.sin(t.f)*t.l;Y+=Math.cos(t.f)*t.l}
+  dx/=nb;dy/=nb;let ex=0,ey=0;for(let i=0;i<nb;i++){ex+=R[i][2]/nb;ey+=R[i][3]/nb}
+  const v=1-g.forme;for(const p of R){p[0]+=dx+(p[2]-ex)*v;p[1]+=dy+(p[3]-ey)*v}
+  /* le trot : la patte avant d'un côté avance avec la patte arrière de l'autre, l'épaule du même côté avec elle */
+  m.pattes.forEach((q,i)=>{
+    const gauche=i%2===0,f=g.ph+(i===0||i===3?0:Math.PI),a=(Math.sin(f)+.2*Math.sin(2*f))*.42*g.pat*(gauche?1:-1),b=Math.cos(f)*.3*g.pat*(gauche?1:-1)*(i<2?1:-1),n=m.pres[i];
+    cadre();k.translate(R[n][0],R[n][1]);k.rotate(F[n]-T[n].f);k.translate(-T[n].x,-T[n].y);
+    k.translate(q.jx,q.jy);k.rotate(a);k.translate(-q.jx,-q.jy);k.drawImage(q.haut,0,0);
+    k.translate(q.kx,q.ky);k.rotate(b);k.translate(-q.kx,-q.ky);k.drawImage(q.bas,0,0);
+  });
+  for(let i=T.length-1;i>=0;i--){const t=T[i],l=t.l;cadre();k.translate(R[i][0],R[i][1]);k.rotate(F[i]);k.drawImage(m.peau,0,t.s,88,Math.min(l*1.7,m.peau.height-t.s),-44,0,88,Math.min(l*1.7,m.peau.height-t.s))}
+}
+const base=g=>parseFloat(getComputedStyle(g.c).getPropertyValue(innerWidth<=560&&g.c.style.getPropertyValue('--mr')?'--mr':'--r'));
+const place=g=>{g.c.style.translate=`calc(-50% + ${g.dx}px) calc(-50% + ${g.dy}px)`;g.c.style.rotate=g.rot+'deg'};
+const centre=g=>{const b=g.c.getBoundingClientRect();return[(b.left+b.right)/2,(b.top+b.bottom)/2]};
+/* le corps, en cercles le long de l'échine : touche-t-il un de ces rectangles ? */
+function touche(x,y,rot,h,R){
+  const a=rad(rot),ux=Math.sin(a),uy=-Math.cos(a);
+  for(const t of[.36,.12,-.12,-.36]){const px=x+ux*h*t,py=y+uy*h*t,r=h*.29;
+    for(const q of R){const ex=px-Math.max(q.left,Math.min(px,q.right)),ey=py-Math.max(q.top,Math.min(py,q.bottom));if(ex*ex+ey*ey<r*r)return true}}
+  return false;
+}
+/* balade : une courte promenade tranquille, sans que personne ne l'ait dérangé */
+function fuis(g,balade){
+  const S=souris||[-999,-999];
+  const[x,y]=centre(g),h=haut(g),T=[document.querySelector('.mast').getBoundingClientRect()],P=[...document.querySelectorAll('#scr-space .cc-cadre,#scr-space .cc-plaque,#scr-space .cc-enseigne')].map(e=>e.getBoundingClientRect()),V=[...document.querySelectorAll('#scr-space .cc-volet')].map(e=>e.getBoundingClientRect());
+  const pied=document.querySelector('.cc-pied').getBoundingClientRect(),autres=G.filter(o=>o!==g&&o.c.offsetHeight).map(centre);
+  T.push({left:-1e4,right:1e4,top:pied.top+10,bottom:1e6});let best=null;
+  for(let a=0;a<360;a+=12)for(const d of balade?[120,85,60]:[210,165,125,90]){
+    const X=x+Math.sin(rad(a))*d,Y=y-Math.cos(rad(a))*d,rot=a-g.cap;
+    if(X<h*.45||X>innerWidth-h*.45)continue;
+    if(autres.some(o=>Math.hypot(o[0]-X,o[1]-Y)<h*.85))continue;
+    if(touche(X,Y,a,h,T))continue;
+    const loin=balade?Math.random()*110:Math.hypot(X-S[0],Y-S[1]),tour=Math.abs(court(rot-g.rot));
+    let note=loin+d*.25-tour*.45-(touche(X,Y,a,h*.7,P)?420:0)+(g.sous&&touche(X,Y,a,h*.3,V)?70:0)+Math.random()*25;
+    if(!best||note>best.note)best={note,X,Y,rot,d};
+  }
+  g.repos=performance.now();g.pause=balade?2500+Math.random()*5000:3800;
+  if(!best||best.d<(balade?50:80)){g.va=null;g.sursaut=performance.now()+700;return}
+  g.pas.push([g.dx,g.dy]);g.va={x:g.dx+best.X-x,y:g.dy+best.Y-y,v:balade?75+Math.random()*45:430,lent:balade};
+}
+function anime(t){
+  const dt=Math.min(.04,(t-avant)/1000||.016);avant=t;let encore=false;
+  for(const g of G){
+    if(!g.c.offsetHeight)continue;if(g.rot===null)g.rot=base(g);
+    const S=souris||[-999,-999];
+    if(!g.va||g.va.lent||g.va.retour){const[x,y]=centre(g),l=Math.hypot(x-S[0],y-S[1]);
+      if(l<haut(g)*.52&&t>g.peur){g.peur=t+350;fuis(g)}
+      else if(!g.va&&g.pas.length&&t-g.repos>g.pause&&l>170){const p=g.pas[g.pas.length-1],qx=x+p[0]-g.dx,qy=y+p[1]-g.dy;
+        if(Math.hypot(qx-S[0],qy-S[1])>130){g.pas.pop();g.va={x:p[0],y:p[1],v:g.pause===3800?210:90,retour:1,lent:g.pause!==3800}}}}
+    const av=[g.dx,g.dy];if(g.va){
+      const ex=g.va.x-g.dx,ey=g.va.y-g.dy,l=Math.hypot(ex,ey),but=Math.atan2(ex,-ey)*180/Math.PI-g.cap,ec=court(but-g.rot);
+      if(l>1)g.rot+=ec*Math.min(1,dt*(g.va.lent?5:g.va.retour?9:17));
+      const v=g.va.v*(Math.abs(ec)>70?.3:1)*Math.min(1,.35+l/60)*dt;
+      if(l<=v+.5){g.dx=g.va.x;g.dy=g.va.y;g.va=null;g.repos=t}else{g.dx+=ex/l*v;g.dy+=ey/l*v}
+      const lent=g.va&&g.va.lent;g.vise=lent?.6:1;/* le pas suit le chemin parcouru : les pieds ne patinent pas */
+      g.ph+=Math.min(.75,(Math.hypot(g.dx-av[0],g.dy-av[1])/(haut(g)*.8)+Math.abs(ec)*dt*.012)*6.28);
+    }else{
+      const chez=!g.pas.length&&(g.dx||g.dy||Math.abs(court(base(g)-g.rot))>.5);
+      if(chez){const e=court(base(g)-g.rot);g.rot+=e*Math.min(1,dt*6);if(Math.abs(e)<.6){g.rot=base(g);g.dx=g.dy=0}}
+      g.vise=g.sursaut>t?(g.doux?.38:.8):chez?.4:0;if(chez)g.ph+=dt*7;else g.qph+=dt*(g.doux?6:20);
+      if(chez||g.sursaut>t)encore=true;else g.doux=0;
+    }
+    g.onde+=(g.vise-g.onde)*Math.min(1,dt*9);if(g.onde<.012&&!g.vise)g.onde=0;
+    g.pat+=((g.va||(!g.pas.length&&(g.dx||g.dy||Math.abs(court(base(g)-g.rot))>.5))?1:0)-g.pat)*Math.min(1,dt*10);if(g.pat<.012)g.pat=0;
+    /* dehors, il garde la courbure où il s'arrête ; rentré, il reprend doucement celle de sa photo */
+    g.forme+=((g.va||g.pas.length?1:0)-g.forme)*Math.min(1,dt*(g.va?6:2.5));if(g.forme<.012&&!g.va)g.forme=0;
+    if(g.va||g.onde||g.pat||g.forme||g.pas.length)encore=true;
+    if(g.va||g.onde||g.pat||g.forme||g.peinte){place(g);peins(g);g.peinte=g.onde>0||g.pat>0||g.forme>0||!!g.va}
+  }
+  boucle=encore?requestAnimationFrame(anime):0;
+}
+const eveille=()=>{if(!boucle&&!calme&&ouvert()){avant=performance.now();boucle=requestAnimationFrame(anime)}};
+document.addEventListener('pointermove',e=>{souris=[e.clientX,e.clientY];eveille()},{passive:true});
+document.addEventListener('pointerdown',e=>{souris=[e.clientX,e.clientY];eveille()},{passive:true});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(()=>{souris=[-999,-999]},300)},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{souris=[-999,-999]});
+addEventListener('scroll',()=>{if(souris)souris=[-999,-999]},{passive:true});
+let large=innerWidth;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;for(const g of G){g.dx=g.dy=0;g.rot=null;g.pas=[];g.va=null;g.c.style.translate=g.c.style.rotate=''}});
+/* la vie de la case : toutes les deux secondes, un margouillat visible se promène un peu ou remue la queue */
+if(!calme)setInterval(()=>{
+  if(document.hidden||!ouvert()||window.animationsVives===false)return;
+  const V=G.filter(g=>{if(g.va||!g.c.offsetHeight)return false;const y=centre(g)[1];return y>0&&y<innerHeight});if(!V.length)return;
+  const g=V[Math.floor(Math.random()*V.length)],dehors=G.filter(o=>o.pas.length).length;
+  if(g.rot===null)g.rot=base(g);
+  if(Math.random()<.65&&dehors<3&&g.pas.length<2)fuis(g,true);else{g.doux=1;g.sursaut=performance.now()+1500}
+  eveille();
+},2000);
 })();
 </script>
 </body>
