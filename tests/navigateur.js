@@ -2186,7 +2186,9 @@ if(require.main === module) (async () => {
       const defauts = [], colorees = [];
       for(const el of cartes){
         const nom = el === carte ? 'le cadre de ' + ecran.id : 'la carte « ' + el.innerText.trim().split('\n').slice(-2, -1).join('').slice(0, 30) + ' »';
-        const cs = getComputedStyle(el);
+        /* l'accueil en case créole : le grand cadre y est la façade (« 5 ter »), et la couleur de la carte est celle de son étiquette */
+        if(el === carte && ecran.id === 'scr-space' && el.querySelector(':scope > .cc-enseigne')) continue;
+        const cs = getComputedStyle(el.querySelector(':scope > .cc-plaque') || el);
         /* l'image posée EN TÊTE d'une carte (l'accueil de l'élève) : chargée, et entière — jamais recadrée */
         for(const im of el.matches('.choice') ? el.querySelectorAll(':scope > img.choice-img') : []){
           try { await im.decode(); } catch(e){ /* dit juste dessous */ }
@@ -2307,6 +2309,49 @@ if(require.main === module) (async () => {
         verifier('« Cours en PDF » ouvre les fiches du portail au bon niveau, dans un autre onglet, et l\'élève reste connecté',
           adresse === 'https://turquet78.github.io/site-maths/#/' + niveau + '/fiches' && retour && reste, adresse + ', retour ' + retour + ', connecté ' + reste);
         if(onglet) await onglet.close().catch(() => {});
+      }
+      /* L'ACCUEIL EN CASE CRÉOLE (Terminale, décembre 2026). Le bord qui compte :
+         un margouillat ne couvre JAMAIS une photo, une étiquette ni l'enseigne.
+         C'est la pile réelle du navigateur qui le dit (elementsFromPoint), le
+         margouillat posé exprès sur chacune d'elles — jamais son seul z-index. */
+      if(P.caseCreole){
+        const cc = await q.evaluate(async () => {
+          ouvrirEspace(); const r = { dits: [] }, pause = ms => new Promise(f => setTimeout(f, ms));
+          for(let i = 0; i < 60 && !(window.margouillats && margouillats.length && margouillats.every(g => g.q)); i++) await pause(50);
+          const cartes = [...document.querySelectorAll('#scr-space .choice.avec-img')], G = window.margouillats || [];
+          r.n = G.length;
+          for(const c of cartes) for(const [x, n] of [['.cc-volet', 2], ['.cc-fond', 1], ['.cc-cadre', 1], ['.cc-plaque', 1]])
+            if(c.querySelectorAll(':scope > ' + x).length !== n) r.dits.push(c.className + ' : ' + x);
+          /* toute image du décor existe et se charge */
+          const css = document.getElementById('case-creole-css').textContent, noms = [...new Set(css.match(/decor\/case\/[a-z-]+\.webp/g))].concat(G.map(g => g.im.getAttribute('src')));
+          for(const n of noms){ const i = new Image(); i.src = n; try { await i.decode(); } catch(e){ r.dits.push(n + ' absente'); } }
+          r.images = noms.length;
+          /* chaque margouillat, amené sur la photo, le titre et l'enseigne */
+          let essais = 0;
+          for(const g of G) for(const s of ['.choice.avec-img .choice-img', '.choice.avec-img .ttl', '.cc-enseigne .hello']){
+            const b = document.querySelector('#scr-space ' + s); b.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const m = g.c.getBoundingClientRect(), v = b.getBoundingClientRect(), X = v.left + v.width / 2, Y = v.top + v.height / 2, avant = g.c.style.cssText;
+            if(!m.width) continue;
+            g.c.style.translate = 'calc(-50% + ' + (X - m.left - m.width / 2) + 'px) calc(-50% + ' + (Y - m.top - m.height / 2) + 'px)'; g.c.style.pointerEvents = 'auto';
+            const pile = document.elementsFromPoint(X, Y), im = pile.indexOf(g.c), ib = pile.indexOf(b); g.c.style.cssText = avant;
+            if(im < 0) continue; essais++;
+            if(ib < 0 || ib > im) r.dits.push('un margouillat couvre ' + s);
+          }
+          r.essais = essais;
+          r.clic = G.every(g => getComputedStyle(g.c).pointerEvents === 'none');
+          /* il détale devant la souris */
+          const g = G.find(x => { x.c.scrollIntoView({ block: 'center', behavior: 'instant' }); return x.c.getBoundingClientRect().width > 0; });
+          await pause(300);   /* le défilement fini : il efface la place de la souris */
+          const b = g.c.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+          document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
+          for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100);
+            const a = g.c.getBoundingClientRect(); r.fuite = Math.round(Math.hypot(a.left + a.width / 2 - x, a.top + a.height / 2 - y)); }
+          openThemes(); r.ailleurs = /decor\/case/.test(getComputedStyle(document.body).backgroundImage); ouvrirEspace(); window.scrollTo(0, 0);
+          return r;
+        });
+        verifier('l\'accueil en case créole : chaque carte a sa fenêtre, chaque image du décor se charge', cc.n > 0 && cc.images > 15 && !cc.dits.some(d => !/couvre/.test(d)), JSON.stringify(cc));
+        verifier('un margouillat ne passe jamais sur une photo, une étiquette ni l\'enseigne, et ne prend aucun clic', cc.essais >= cc.n && cc.clic && !cc.dits.some(d => /couvre/.test(d)), JSON.stringify(cc));
+        verifier('un margouillat détale devant la souris, et le décor reste à l\'accueil', cc.fuite > 40 && cc.ailleurs === false, JSON.stringify(cc));
       }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
     }

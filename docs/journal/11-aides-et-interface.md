@@ -2011,3 +2011,31 @@ expression démodée se remplace dans `MOTS`, dans les TROIS pages.
 `plein-ecran` en Seconde et en Première. Le bloc commun ne lisait que le
 premier ; `enExercice()` lit les deux. Le banc l'a vu à la première exécution
 (section « 9 sexies »).
+
+**L'accueil de la Terminale est une case créole, et des margouillats s'y
+promènent** (30 décembre 2026, v749). Turquet a choisi sur maquette, étape par
+étape : une façade blanche vieillie, un toit de tôle, une fenêtre à volets par
+carte, un muret et des hibiscus, et des margouillats « moins gros », sans trop
+de taches, qui « ne puissent pas passer sur la fenêtre ouverte » mais « aller en
+dessous des volets », qui bougent « tout seuls », avec les pattes et le corps
+qui ondulent. Les images sont les siennes (ChatGPT), allégées dans `decor/case/`
+(0,5 Mo en tout, demandées après la page). La carte garde son HTML : le script
+`#case-creole` ajoute autour de sa photo des éléments vides, et la photo reste
+entière.
+**Ce sont les couches qui tiennent la règle, pas le trajet** : margouillat du
+dessous 1, volet 2, margouillat du dessus 3, photo, encadrement, étiquette et
+enseigne 4. Les premiers essais cherchaient un chemin libre, et un margouillat
+qui tournait passait quand même sur un titre ; derrière, il peut courir où il
+veut. Conséquence à connaître : tout ce qui crée un contexte d'empilement sur la
+carte (`transform`, `perspective`, `filter`) casse l'ordre — d'où le survol sans
+déplacement et la perspective posée sur le volet, jamais sur la fenêtre.
+**Les pattes ne coûtent aucune image** : elles sont découpées dans la photo, sur
+l'appareil, au premier pas (`PATTES` : la coupe à l'épaule, le coude, la main).
+Le corps se dessine par tranches, déplacées ET tournées. Dessiné à la taille de
+la photo, il tombait à 30 images par seconde ; à la taille où il se voit, 60.
+Rien ne tourne hors de l'accueil, sous « moins d'animations », ni dans les bancs
+(`window.animationsVives=false`). Sur un téléphone, la fenêtre entière est à
+gauche et l'étiquette à droite, comme avant. Le décor de Noël, lui, n'a pas
+bougé : il s'éteint seul après le 25 décembre.
+Banc navigateur, « 5 ter » : chaque margouillat est amené exprès sur une photo,
+un titre et l'enseigne, et la pile réelle du navigateur dit qui est devant.
