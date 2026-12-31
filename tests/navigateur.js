@@ -2383,6 +2383,25 @@ if(require.main === module) (async () => {
         await q.setViewportSize({ width: 1280, height: 900 }); await q.evaluate(() => document.querySelector('#scr-space .choice.eleve').setAttribute('onclick', window.__cc[1]));
         verifier('la fenêtre et son étiquette ouvrent la carte, jamais un volet ni le mur autour', touches.length === 0, touches.join(' | '));
         verifier('la case créole ne fait jamais glisser la page de côté', larges.length === 0, larges.join(' | '));
+        /* le second margouillat marron : la même photo, la queue moins courbée — au repos, il s'étend plus loin sur sa
+           toile. Servi en HTTP : depuis file://, le navigateur ne laisse ni redessiner la photo ni relire la toile. */
+        {
+          const serveurC = await servirRacine(); let sc = null, queues = [0, 0, 0];
+          try {
+            sc = await ouvrir(chromium, ml, { adresse: serveurC.url + '/' + CIBLE });
+            await connecter(sc.page);
+            queues = await sc.page.evaluate(async () => {
+              ouvrirEspace();
+              for(let i = 0; i < 100 && !(window.margouillats && margouillats.length && margouillats.every(g => g.q)); i++) await new Promise(f => setTimeout(f, 50));
+              const etendue = g => { const c = g.c, D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let y0 = 1e9, y1 = 0, x0 = 1e9, x1 = 0;
+                for(let y = 0; y < c.height; y++) for(let x = 0; x < c.width; x++) if(D[(y * c.width + x) * 4 + 3] > 60){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+                return Math.hypot(x1 - x0, y1 - y0) / g.q; };
+              const bruns = margouillats.filter(g => g.n === 's' && !g.va && !g.forme), longs = bruns.filter(g => g.queue < 1).map(etendue), courts = bruns.filter(g => g.queue === 1).map(etendue);
+              return [longs.length, courts.length, longs.length && courts.length ? +(Math.min(...longs) / Math.max(...courts)).toFixed(2) : 0];
+            });
+          } finally { if(sc) await sc.nav.close().catch(() => {}); await serveurC.fermer(); }
+          verifier('l\'accueil a deux margouillats marron : l\'un à la queue enroulée, l\'autre à la queue moins courbée', queues[2] > 1.1, JSON.stringify(queues));
+        }
         verifier('un margouillat se retourne corps plié : la tête mène, la queue traîne', cc.tete > 15 && cc.queue > 20 && cc.tour > 140 && cc.tour < 200, JSON.stringify(cc));
         verifier('un margouillat détale devant la souris, le corps ondulant, et le décor reste à l\'accueil', cc.fuite > 40 && cc.plie > .3 && cc.ailleurs === false, JSON.stringify(cc));
       }
