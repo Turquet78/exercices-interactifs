@@ -2094,6 +2094,14 @@ hanches suivent à contretemps, la queue traîne puis se range (`tourne`,
 calme pendant le pivot (`g.tour`) : ajoutée au pli, elle faisait fouetter la
 queue. Banc « 5 ter » : envoyé derrière lui, la tête prend de l'avance et la
 queue du retard ; la toile tournée d'un bloc rougit.
+**Puis un second margouillat marron est venu, à la queue moins courbée** (demande
+de Turquet, décembre 2026 : Seconde v885, Première v588, Terminale v753). Aucune
+photo de plus : la peau, déjà déroulée le long de l'échine, se repose sur la
+courbure de la queue réduite à 36 % à partir des hanches (`g.queue`, `repos`),
+au repos comme en marche. Il prend trois des cinq places marron ; celui du haut
+est retourné, sa queue se cachait derrière le cadre. Banc « 5 ter » : au repos
+il s'étend plus loin sur sa toile que l'autre — mesuré en HTTP, `file://`
+interdisant de relire une toile.
 **La carte du tangue (Seconde v883) peut être cachée** : une carte `[hidden]` de
 l'accueil redevenait visible, la case créole posant `display:grid` sur toutes ses
 cartes — sa règle porte donc `#scr-space .choices .choice…[hidden]`. Et `nb`

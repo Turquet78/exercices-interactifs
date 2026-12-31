@@ -6761,7 +6761,7 @@ body math-field.dexp-mf.rec-mf.rc-mf-idx{min-height:32px;min-width:32px}
    visible sur tous les écrans, pour vérifier d'un coup d'œil quelle version
    est ouverte (fichier local ou site en ligne).
    ============================================================================ */
-const APP_VERSION=752;
+const APP_VERSION=753;
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -71336,26 +71336,27 @@ const nb=grille.children.length;   /* neuf places sur trois colonnes ; sur deux,
 for(let i=nb;i<9;i++){const f=el('cc-close'+(i===nb&&nb%2?' deux':''),'div');f.innerHTML='<div><i></i><i></i><i></i><i></i></div>';grille.append(f)}
 const pied=el('cc-pied','div');pied.innerHTML='<i></i><i></i><i></i>';accueil.append(pied);
 
-/* margouillats : fenêtre, image, x, y, angle, hauteur, miroir, couche (1 sous les volets, 3 dessus), position sur téléphone (0 : caché) */
+/* margouillats : fenêtre, image, x, y, angle, hauteur, miroir, couche (1 sous les volets, 3 dessus), position sur téléphone (0 : caché),
+   et la part gardée de la courbure de la queue : le second margouillat marron, à la queue moins courbée, est la même photo redessinée (demande de Turquet, décembre 2026) */
 const M=[
  [0,'s','101%','28%',14,75,0,1,'--mx:84%;--mr:70deg'],
- [1,'s','26%','-20px',74,71,0,3,0],
+ [1,'s','26%','-20px',74,71,1,3,0,.36],
  [2,'vert','95%','76%',-12,70,0,3,'--mx:72%;--mr:82deg'],
  [3,'s','4%','76%',10,73,1,3,0],
- [4,'s','101%','42%',164,71,0,1,'--mx:22%;--mr:84deg'],
+ [4,'s','101%','42%',164,71,0,1,'--mx:22%;--mr:84deg',.36],
  [6,'vert','97%','80%',-16,68,1,3,'--mx:78%;--mr:-84deg'],
- [8,'s','37%','44%',22,95,0,3,0],
+ [8,'s','37%','44%',22,95,0,3,0,.36],
  [8,'vert','88%','96%',-152,66,0,3,0]];
 const fen=grille.children,G=window.margouillats=[],calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 const rad=d=>d*Math.PI/180,court=a=>((a+540)%360+360)%360-180;
 let souris=null,boucle=0,avant=0,pose1=false;
 function installer(){
   if(pose1)return;pose1=true;
-  for(const[i,n,x,y,r,h,m,z,s]of M){
+  for(const[i,n,x,y,r,h,m,z,s,queue=1]of M){
     if(!fen[i])continue;
     const c=el('cc-marg'+(s?'':' gd'),'canvas');
     c.style.cssText=`--x:${x};--y:${y};--r:${r}deg;--t:${h}px;--m:${m?-1:1};--z:${z};${s||''}`;fen[i].append(c);
-    const g={c,n,pat:0,sous:z===1,cap:0,dx:0,dy:0,rot:null,onde:0,vise:0,forme:0,ph:Math.random()*6,qph:0,pas:[],va:null,repos:0,peur:0,H:[0,0,0,0,0],app:[0,0,0,0],sens:m?-1:1,vire:0,tour:0};
+    const g={c,n,queue,pat:0,sous:z===1,cap:0,dx:0,dy:0,rot:null,onde:0,vise:0,forme:0,ph:Math.random()*6,qph:0,pas:[],va:null,repos:0,peur:0,H:[0,0,0,0,0],app:[0,0,0,0],sens:m?-1:1,vire:0,tour:0};
     const im=g.im=new Image();
     /* dessiné à la taille où il se voit, pas à celle de la photo */
     im.onload=()=>{const q=g.q=Math.min(1,h*Math.min(2,Math.max(1.5,devicePixelRatio||1))/im.height);c.width=c.height=Math.round(im.height*MARGE*q);peins(g)};
@@ -71433,12 +71434,14 @@ function courbure(g){
   const m=mue(g.n,g.im),T=m.T,A=angles('s'),B=angles('c'),fort=g.n==='vert'?.62:1,out=new Array(T.length);let moy=0,nb=0,hanche=0;
   for(let i=0;i<T.length;i++){const u=T[i].u,[e,t]=m.rang[i],lire=F=>F[e]+(F[e+1]-F[e])*t,w=.5+.5*(1-.75*g.tour)*Math.cos(g.ph-Math.PI/2-(u-.2)*2.6);
     let f=lire(A)*w+lire(B)*(1-w);f=T[i].f*(1-fort)+f*fort;
-    if(u<=.5){moy+=f;nb++;hanche=f}else f=hanche+(f-hanche)*.85;
+    if(u<=.5){moy+=f;nb++;hanche=f}else f=hanche+(f-hanche)*.85*g.queue;
     out[i]=f}
-  moy/=nb;   /* du museau aux hanches, l'axe reste celui de la marche */
-  for(let i=0;i<T.length;i++){const u=T[i].u;out[i]=T[i].f+(out[i]-moy-T[i].f)*g.forme+g.onde*.45*Math.pow(Math.max(0,u-.45)*1.8,1.5)*Math.sin(g.qph-4*u)+pli(g,u)}
+  const F=repos(g,T);moy/=nb;   /* du museau aux hanches, l'axe reste celui de la marche */
+  for(let i=0;i<T.length;i++){const u=T[i].u;out[i]=F[i]+(out[i]-moy-F[i])*g.forme+g.onde*.45*Math.pow(Math.max(0,u-.45)*1.8,1.5)*Math.sin(g.qph-4*u)+pli(g,u)}
   return out;
 }
+/* la courbure au repos : celle de la photo, la queue plus ou moins déroulée à partir des hanches */
+const repos=(g,T)=>{const h=T.find(t=>t.u>=.5).f;return T.map(t=>t.u>.5?h+(t.f-h)*g.queue:t.f)};
 const PHI={},angles=n=>PHI[n]||(PHI[n]=(()=>{const E=ECHINE[n],o=[];E.forEach((_,i)=>{const a=E[Math.max(0,i-1)],b=E[Math.min(E.length-1,i+1)];let f=Math.atan2(a[0]-b[0],b[1]-a[1]);
   if(i){while(f-o[i-1]>Math.PI)f-=2*Math.PI;while(f-o[i-1]<-Math.PI)f+=2*Math.PI}o.push(f)});return o})());
 const MARGE=2.3;   /* la toile, plus grande que l'animal : sa queue y balance sans être coupée */
@@ -71446,7 +71449,7 @@ const haut=g=>g.c.offsetHeight/MARGE;
 function peins(g){
   const{c,im}=g;if(!im.width||!c.width)return;const k=c.getContext('2d'),z=g.q,ox=(c.width/z-im.width)/2,oy=(c.height/z-im.height)/2;
   k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,c.width,c.height);const cadre=()=>k.setTransform(z,0,0,z,ox*z,oy*z);cadre();
-  const m=g.forme>.01||g.pat>.01||g.onde>.01||g.vire>.2?mue(g.n,im):null;
+  const m=g.forme>.01||g.pat>.01||g.onde>.01||g.vire>.2||g.queue<1?mue(g.n,im):null;
   if(!m||!m.pattes.length){k.drawImage(im,0,0);return}
   const F=courbure(g),T=m.T,R=new Array(T.length);
   /* l'échine posée tranche après tranche ; le buste ne quitte pas sa place, et l'écart à la photo s'efface au repos */
@@ -71454,7 +71457,7 @@ function peins(g){
   for(let i=0;i<T.length;i++){const t=T[i];R[i]=[x,y,t.x-X,t.y-Y];if(t.u<=.5){dx+=t.x-x;dy+=t.y-y;nb++}
     x-=Math.sin(F[i])*t.l;y+=Math.cos(F[i])*t.l;X-=Math.sin(t.f)*t.l;Y+=Math.cos(t.f)*t.l}
   dx/=nb;dy/=nb;let ex=0,ey=0;for(let i=0;i<nb;i++){ex+=R[i][2]/nb;ey+=R[i][3]/nb}
-  const v=1-g.forme;for(const p of R){p[0]+=dx+(p[2]-ex)*v;p[1]+=dy+(p[3]-ey)*v}
+  const v=g.queue<1?0:1-g.forme;for(const p of R){p[0]+=dx+(p[2]-ex)*v;p[1]+=dy+(p[3]-ey)*v}
   /* le trot : la patte avant d'un côté avance avec la patte arrière de l'autre, l'épaule du même côté avec elle */
   m.pattes.forEach((q,i)=>{
     const gauche=i%2===0,f=g.ph+(i===0||i===3?0:Math.PI),a=(Math.sin(f)+.2*Math.sin(2*f))*.42*g.pat*(gauche?1:-1),b=Math.cos(f)*.3*g.pat*(gauche?1:-1)*(i<2?1:-1),n=m.pres[i];
