@@ -6918,6 +6918,13 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
           <span class="ttl">📊 Mon bilan de notes</span>
           <span class="ds">Tes notes par trimestre : devoirs maison, fiches de travail et SNT.</span>
         </button>
+        <!-- MON TANGUE (Turquet, décembre 2026) : #tangue-lagon ; cachée tant que
+             la table lagons_2nde (migration 016) ne se lit pas. -->
+        <button class="choice tangue avec-img" id="carteTangue" hidden>
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-tangue.webp" alt="" width="960" height="540">
+          <span class="ttl">Mon tangue et son lagon</span>
+          <span class="ds" id="carteTangueSolde"></span>
+        </button>
       </div>
     </div>
   </section>
@@ -6931,6 +6938,24 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
         <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
       </div>
       <div id="bilanNotes"></div>
+    </div>
+  </section>
+
+  <!-- MON TANGUE ET SON LAGON (#tangue-lagon) -->
+  <section class="screen" id="scr-lagon">
+    <div class="card">
+      <div class="topbar">
+        <h2 class="title" style="margin:0">Mon tangue et son lagon</h2>
+        <button class="btn-link" onclick="ouvrirEspace()">← Accueil</button>
+      </div>
+      <p class="muted" id="tglAttente">Chargement…</p>
+      <div id="tglZone" hidden>
+        <div class="tgl-solde" id="tglSolde" aria-live="polite"></div>
+        <div class="tgl">
+          <div class="tgl-scene"><svg id="tglScene" viewBox="0 0 1000 780" role="group" aria-label="Le lagon de ton tangue"></svg><p>Glisse les coraux et les poissons où tu veux.</p></div>
+          <div><div class="tgl-onglets" id="tglOnglets" role="tablist"></div><p class="tgl-mot" id="tglMot" role="status"></p><div id="tglCorps"></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -12020,7 +12045,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=882;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=883;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -18322,7 +18347,7 @@ function show(name){
   }
   $('testCtrls').hidden=!surExercice;
   const pill=$('userPill');
-  if((name==='space'||name==='bilannotes'||name==='choose'||name==='mode'||name==='lv'||name==='test'||name==='mtest'||name==='ftest'||name==='ptest'||name==='mdtest'||name==='utest'||name==='atest'||name==='dtest'||name==='ens'||name==='def'||name==='pge'||name==='itv'||name==='itq'||name==='ing'||name==='eqg'||name==='ifg'||name==='eig'||name==='tsg'||name==='cfx'||name==='tvg'||name==='app'||name==='sf'||name==='sfl'||name==='plc'||name==='results') && currentEleve){
+  if((name==='space'||name==='bilannotes'||name==='lagon'||name==='choose'||name==='mode'||name==='lv'||name==='test'||name==='mtest'||name==='ftest'||name==='ptest'||name==='mdtest'||name==='utest'||name==='atest'||name==='dtest'||name==='ens'||name==='def'||name==='pge'||name==='itv'||name==='itq'||name==='ing'||name==='eqg'||name==='ifg'||name==='eig'||name==='tsg'||name==='cfx'||name==='tvg'||name==='app'||name==='sf'||name==='sfl'||name==='plc'||name==='results') && currentEleve){
     pill.hidden=false;
     pill.innerHTML=`${esc(currentEleve.prenom)} <button onclick="logout()">Se déconnecter</button>`;
   }else if(name==='teacher'){
@@ -18943,6 +18968,7 @@ function ouvrirEspaceSuite(){
      ne doit pas patienter sur une lecture, et le panneau se pose ensuite. */
   chargerReponsesProf();
   chargerDernierDM();
+  try{ chargerCarteTangue(); }catch(e){}
   /* « ?page=themes » dans l'adresse (le favori d'un élève, demande de Turquet,
      novembre 2026) : la connexion mène tout droit aux « Exercices par
      thème ». UNE fois par ouverture de la page — « ← Accueil » repasse par
@@ -117898,6 +117924,312 @@ function descriptionsCoupees(){
 }
 window.addEventListener('resize',descriptionsCoupees);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(descriptionsCoupees);
+</script>
+<style id="tangue-lagon-css">
+/* MON TANGUE ET SON LAGON (#tangue-lagon, juste dessous) */
+@media (min-width:1080px){ body:has(#scr-lagon.on) .wrap{max-width:1200px} }
+/* « .choices » en plus : la case créole pose display:grid sur ses cartes */
+#scr-space .choices .choice.tangue[hidden]{display:none}
+#scr-space .choice.tangue{--k:#5A4390;--kf:#F3EFFB;--kb:#C6B6E6;--v:url(decor/case/volet-violet.webp)}
+.letchi{display:inline-block;width:.8em;height:1.1em;vertical-align:-.15em;background:url(decor/letchi.webp) center/contain no-repeat}
+#scr-lagon .topbar .btn-link{white-space:nowrap}
+#scr-lagon .tgl-solde{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.7rem;line-height:1;color:#C9184A;white-space:nowrap}
+#scr-lagon .tgl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+#scr-lagon .tgl>*{min-width:0}
+.tgl-scene{position:sticky;top:10px;border-radius:18px;overflow:hidden;background:#6FCFDB}
+.tgl-scene svg{display:block;width:100%;height:auto}
+.tgl-scene p{margin:0;padding:8px 14px;background:#0D6F84;color:#fff;font-weight:600}
+.tgl-it{cursor:grab;touch-action:none;outline:none}.tgl-it:active{cursor:grabbing}
+.tgl-it:focus-visible{outline:4px solid #1E2A4A;outline-offset:4px;border-radius:8px}
+.tgl-nage{animation:tglNage 5s ease-in-out infinite alternate}@keyframes tglNage{to{transform:translate(16px,-9px)}}
+.tgl-saute{animation:tglSaute .28s ease-out 6 alternate}@keyframes tglSaute{to{transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){.tgl-nage,.tgl-saute{animation:none}}
+.tgl-onglets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#scr-lagon .tgl button{font:inherit;color:inherit;font-weight:700;cursor:pointer;min-height:44px;background:#fff;border:2px solid #8FC9D3;border-radius:14px;padding:4px 10px}
+#scr-lagon .tgl button:hover{border-color:var(--ink)}
+#scr-lagon .tgl button:focus-visible{outline:3px solid #b9c6f5;outline-offset:2px}
+#scr-lagon .tgl .tgl-onglets button{padding:4px 2px}
+#scr-lagon .tgl .tgl-onglets button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tgl-mot{min-height:3.4em;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:#D9F5F8;font-weight:600}
+.tgl-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:6px 0 16px}
+#scr-lagon .tgl .tgl-grille button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;line-height:1.2;text-align:center}
+.tgl-grille svg{width:100%;height:78px}
+.tgl-prix{margin-top:auto;font-weight:800;color:#C9184A}
+.tgl-grille .mien .tgl-prix{color:#2B50C8}
+#scr-lagon .tgl .tgl-grille .mien{background:#EAF8FA}#scr-lagon .tgl .tgl-grille .mis{border-color:#2B50C8;box-shadow:inset 0 0 0 1px #2B50C8}
+#scr-lagon .tgl .tgl-grille .trop{background:#F4F1E8}.tgl-grille .trop svg{opacity:.55}
+.tgl-carte{border:2px solid #8FC9D3;border-radius:18px;padding:12px 16px;margin-bottom:12px;background:#fff}
+.tgl-carte h3{margin:0 0 4px;font-size:1.2rem}.tgl-carte p{margin:6px 0}
+.tgl-carte .tgl-q{font-size:1.35rem;font-weight:800;line-height:1.3}
+.tgl-carte form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tgl-carte input{width:110px;font-size:1.35rem;font-weight:700;text-align:center;padding:6px 8px;border:2px solid #5E8FA0;border-radius:12px;background:#fff;color:var(--ink)}
+.tgl-gains{width:100%;border-collapse:collapse;margin:8px 0 12px}
+.tgl-gains td{padding:8px 4px;border-bottom:1.5px solid var(--line)}.tgl-gains td+td{text-align:right;white-space:nowrap}
+@media (max-width:860px){#scr-lagon .tgl{grid-template-columns:minmax(0,1fr)}.tgl-scene{position:static}}
+</style>
+<script id="tangue-lagon">
+/* MON TANGUE ET SON LAGON (Turquet, décembre 2026). L'élève gagne des LETCHIS en
+   travaillant, habille son tangue et peuple son lagon.
+   - les letchis GAGNÉS ne s'enregistrent pas : ils se recalculent à partir des
+     résultats (gains()), exercices d'avant compris ;
+   - la table lagons_2nde (migration 016) garde le reste : achats et prix payé,
+     accessoires portés, habitants posés, tampons du carnet ;
+   - table absente ou illisible : la carte de l'accueil reste cachée, rien d'autre ;
+   - ce n'est pas une note : rien d'ici n'entre dans une moyenne.
+   Le PORTAIL (math974.fr) est à une autre adresse : une activité réussie revient
+   par « secondes.html#letchis=hanoi », ou par un message quand la page a été
+   ouverte d'ici. Dans les deux cas, c'est la QUESTION qui fait gagner. */
+(function(){
+const TABLE='lagons_2nde', PORTAIL='https://math974.fr';
+const T='decor/tangue-salut.webp', O='stroke="#4a2c17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const N='\u00a0', L='<i class="letchi" role="img" aria-label="letchis"></i>', $l=i=>document.getElementById(i);
+/* ---- les accessoires, dans le repère du dessin du tangue (302 × 340) :
+   p le prix, s l'emplacement, v le cadre de la vignette, r derrière lui ---- */
+const fleur=(x,y,c,r=9)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cy="${-r*.8}" rx="${r*.55}" ry="${r*.8}" fill="${c}" stroke="#7a1238" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="${r*.35}" fill="#ffd34d"/></g>`;
+const HAB=[
+{id:'paille',n:'Chapeau de paille',p:40,s:'tete',v:'35 -25 230 115',d:`<g transform="rotate(-9 150 55)"><path d="M97 52C97 5 116-8 150-8s53 13 53 60z" fill="#f2cf7a" ${O}/><path d="M97 36h106v17H97z" fill="#c9184a" ${O}/><ellipse cx="150" cy="56" rx="103" ry="16" fill="#f7dc94" ${O}/><path d="M62 56q88 14 176 0M110 14q40-12 80 0M103 27q47-9 94 0" fill="none" stroke="#c99a3c" stroke-width="2"/></g>`},
+{id:'toque',n:'Toque de diplômé',p:120,s:'tete',v:'45 -20 220 115',d:`<g transform="rotate(-9 150 50)"><path d="M100 40v24q50 20 100 0V40z" fill="#26345f" ${O}/><path d="M150-6 252 30 150 62 48 30z" fill="#33467f" ${O}/><path d="M150 28 238 38v28" fill="none" stroke="#ffd34d" stroke-width="4"/><path d="M232 64h12l3 20h-18z" fill="#ffd34d" ${O}/></g>`},
+{id:'fleurs',n:'Couronne de fleurs',p:60,s:'tete',v:'65 10 175 75',d:`<path d="M82 66Q145 24 226 50" fill="none" stroke="#2f8a4f" stroke-width="7"/>${[[84,64,'#ff6b8f'],[106,51,'#fff'],[130,43,'#ff6b8f'],[155,39,'#ffb03a'],[180,40,'#fff'],[204,44,'#ff6b8f'],[225,51,'#ffb03a']].map(f=>fleur(...f,13)).join('')}`},
+{id:'soleil',n:'Lunettes de soleil',p:50,s:'yeux',v:'105 85 140 60',d:`<g transform="rotate(-8 182 114)"><path d="M130 108h-20M234 106l-8 2" ${O} fill="none"/><path d="M128 102h50q2 32-24 32-25 0-26-32zM188 102h46q0 32-23 32-24 0-23-32z" fill="#1d2440" ${O}/><path d="M176 107q7-6 14 0" fill="none" ${O}/><path d="m138 107 9 0-7 14zM198 107h9l-7 14z" fill="#fff" opacity=".45"/></g>`},
+{id:'masque',n:'Masque et tuba',p:80,s:'yeux',v:'60 0 195 165',d:`<path d="M84 128V32q0-18 18-18" fill="none" stroke="#4a2c17" stroke-width="17" stroke-linecap="round"/><path d="M84 128V32q0-18 18-18" fill="none" stroke="#ff8a1f" stroke-width="11" stroke-linecap="round"/><g transform="rotate(-8 182 114)"><path d="M88 106h38v13H88zM234 107h16v11h-16z" fill="#26345f" ${O}/><path d="M124 100q0-13 13-13h89q12 0 12 13v18q0 20-20 20-14 0-20-9-8-10-16 0-6 9-26 9-32 0-32-20z" fill="#bdf1ff" fill-opacity=".5" stroke="#4a2c17" stroke-width="11"/><path d="M124 100q0-13 13-13h89q12 0 12 13v18q0 20-20 20-14 0-20-9-8-10-16 0-6 9-26 9-32 0-32-20z" fill="none" stroke="#ff8a1f" stroke-width="6"/></g>`},
+{id:'collier',n:'Collier de fleurs',p:30,s:'cou',v:'105 165 135 85',d:[[118,186,'#fff'],[126,206,'#ff6b8f'],[141,221,'#ffb03a'],[161,229,'#ff6b8f'],[182,227,'#fff'],[200,216,'#ff6b8f'],[212,199,'#ffb03a']].map(f=>fleur(...f,13)).join('')},
+{id:'noeud',n:'Nœud papillon',p:45,s:'cou',v:'125 170 105 50',d:`<path d="M176 194 142 176q-8 18 0 37zM182 194l33-20q9 17 1 36z" fill="#2b50c8" ${O}/><rect x="170" y="184" width="18" height="19" rx="6" fill="#5f7df0" ${O}/>`},
+{id:'cape',n:'Cape',p:90,s:'dos',v:'-15 150 335 190',r:1,d:`<path d="M112 165Q30 230-8 318q28-8 44 8 22-14 42 4 40-14 80 0 34-16 62 0 24-16 44-2 24-14 40-6Q286 220 214 170z" fill="#c9184a" ${O}/><path d="M66 232 36 326M238 206l26 120M216 190l4 140" stroke="#8d0f33" stroke-width="4" fill="none"/>`},
+{id:'surf',n:'Planche de surf',p:150,s:'dos',v:'190 -30 130 380',r:1,d:`<g transform="rotate(9 256 160)"><path d="M256-28c34 40 42 130 38 215-2 60-14 110-38 145-24-35-36-85-38-145-4-85 4-175 38-215z" fill="#fff6dc" ${O}/><path d="M221 90h70l3 34h-76zM219 206h75l-3 26h-69z" fill="#19a7b8"/><path d="M256-26v356" stroke="#4a2c17" stroke-width="2"/></g>`},
+{id:'savates',n:'Savates deux doigts',p:25,s:'pieds',v:'55 295 185 48',d:`<ellipse cx="95" cy="334" rx="33" ry="7" fill="#19a7b8" ${O}/><ellipse cx="195" cy="333" rx="33" ry="7" fill="#19a7b8" ${O}/><path d="M80 332q14-26 31-2M181 331q14-26 31-2" fill="none" stroke="#c9184a" stroke-width="5" stroke-linecap="round"/>`},
+{id:'palmes',n:'Palmes',p:70,s:'pieds',v:'20 295 262 60',d:`<path d="M112 318q-12-13-26-4L34 330q-10 8-2 18 44 6 82-8zM180 318q12-13 26-4l54 14q10 8 2 18-44 8-82-7z" fill="#ffc21f" ${O}/><path d="M88 326 42 340M94 333l-34 11M204 326l48 12M198 332l36 11" stroke="#b97f00" stroke-width="3" fill="none"/>`}];
+/* ---- les habitants, centrés sur 0,0 ; rare : donné par une activité ---- */
+const poisson=(a,b,k=1)=>`<g transform="scale(${k})"><path d="M-34 0-62-20q8 20 0 40zM-6-22q14-20 32-4zM0 20q10 14 22 6z" fill="${b}" stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-40 0Q0-46 46 0 0 46-40 0z" fill="${a}" stroke="#1e2a4a" stroke-width="2.5"/><circle cx="25" cy="-6" r="6" fill="#fff"/><circle cx="27" cy="-6" r="3.2" fill="#1e2a4a"/></g>`;
+const LAG=[
+{id:'etoile',n:'Étoile de mer',p:20,x:255,y:712,v:'-45 -45 90 90',d:`<path d="M0-36 10-11 36-9 16 8 23 34 0 20-23 34-16 8-36-9-10-11z" fill="#ff7a4d" stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"/><g fill="#ffd0b5"><circle r="3"/><circle cy="-18" r="2.5"/><circle cx="17" cy="-3" r="2.5"/><circle cx="-17" cy="-3" r="2.5"/><circle cx="11" cy="17" r="2.5"/><circle cx="-11" cy="17" r="2.5"/></g>`},
+{id:'corail',n:'Corail rose',p:30,x:150,y:650,v:'-75 -125 150 135',d:`<path d="M0 5V-60M0-25Q-42-32-42-78M0-40Q40-44 42-92M-42-56Q-62-64-60-88M42-66Q62-74 60-100M0-60Q-6-88-18-104M0-60Q10-84 16-112" fill="none" stroke="#1e2a4a" stroke-width="21" stroke-linecap="round"/><path d="M0 5V-60M0-25Q-42-32-42-78M0-40Q40-44 42-92M-42-56Q-62-64-60-88M42-66Q62-74 60-100M0-60Q-6-88-18-104M0-60Q10-84 16-112" fill="none" stroke="#ff6b8f" stroke-width="16" stroke-linecap="round"/>`},
+{id:'cerveau',n:'Corail cerveau',p:45,x:860,y:690,v:'-75 -85 150 95',d:`<path d="M-66 4Q-70-74 0-76 70-74 66 4z" fill="#b48be8" stroke="#1e2a4a" stroke-width="2.5"/><path d="M-50-6q-6-28 14-28t12-22M-24-4q-4-18 14-20t10-34M10-4q-8-18 10-26t-4-30M36-6q-8-14 6-20t-4-22" fill="none" stroke="#7a4fc9" stroke-width="6" stroke-linecap="round"/>`},
+{id:'jaune',n:'Poisson citron',p:40,x:860,y:345,v:'-68 -45 122 85',g:1,d:poisson('#ffd23f','#ff9a3c')},
+{id:'bleu',n:'Chirurgien bleu',p:55,x:190,y:330,v:'-68 -45 122 85',g:1,d:poisson('#2f6bff','#ffd23f')},
+{id:'banc',n:'Banc de poissons',p:80,x:610,y:95,v:'-95 -50 190 105',g:1,d:[[-60,0],[-10,-28],[-8,24],[45,-6]].map(([x,y])=>`<g transform="translate(${x} ${y})">${poisson('#e8f7ff','#4fb4c9',.5)}</g>`).join('')},
+{id:'tortue',n:'Tortue verte',p:160,x:810,y:475,v:'-100 -65 205 125',g:1,d:`<g stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"><path d="M26 18Q50 60 18 54 0 40-2 22zM-40 16q-20 26-44 20 6-22 22-30zM-58-2l-28-8 14 18z" fill="#7dbb6a"/><path d="M50-6Q62-32 86-20q14 10 2 24-18 10-36 4z" fill="#8fcb7a"/><path d="M-62 8Q-44-50 8-46 54-40 58 6 0 34-62 8z" fill="#3f8f5b"/></g><path d="M-30-14 0-34l30 16-8 26h-42zM-30-14l-24 14M30-18l24 12M0-34v-10" fill="none" stroke="#1f5c3a" stroke-width="3"/><circle cx="78" cy="-10" r="3.6" fill="#1e2a4a"/>`},
+{id:'baleine',n:'Baleine à bosse',p:300,x:240,y:165,v:'-180 -90 350 165',g:1,d:`<g stroke="#1e2a4a" stroke-width="3" stroke-linejoin="round"><path d="M-110 0q-34-14-62-52 34 2 48 18 4-24 30-34 2 40-6 62z" fill="#3c5f8f"/><path d="M-118 0Q-60-66 50-62 158-54 160-2 130 48 40 46-60 46-118 0z" fill="#46709f"/><path d="M160-2Q80 14 34 0 30 34 60 46 134 44 160-2z" fill="#eaf4f7"/><path d="M34 22Q20 66-34 70-26 36 4 18z" fill="#3c5f8f"/></g><path d="M60 14q0 18 12 29M82 14q0 16 12 26M104 12q2 12 10 20" fill="none" stroke="#7fa3bd" stroke-width="3"/><circle cx="108" cy="-10" r="5" fill="#1e2a4a"/>`},
+{id:'tour',n:'Tour de Hanoï en corail',rare:'hanoi',x:80,y:735,v:'-75 -118 150 125',d:`<rect x="-5" y="-110" width="10" height="112" rx="5" fill="#8a5a3a" stroke="#1e2a4a" stroke-width="2"/>${[[62,'#c9184a'],[50,'#ff7a4d'],[38,'#ffd23f'],[26,'#19a7b8']].map(([w,c],i)=>`<rect x="${-w}" y="${-20-i*22}" width="${2*w}" height="21" rx="10" fill="${c}" stroke="#1e2a4a" stroke-width="2.5"/>`).join('')}`},];
+/* ---- le carnet : q() tire une question neuve à chaque essai ---- */
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const fib=n=>{let a=1,b=1;for(let i=1;i<n;i++)[a,b]=[b,a+b];return b;};   /* façons de recouvrir 2 × n */
+const PRIX_ACTIVITE=30, PRIX_ENIGME=5;
+const ACTIVITES=[
+  {id:'hanoi',n:'Tours de Hanoï',page:'hanoi.html',defi:'Déplace la tour de 4 palets en 15 coups.',
+   q(){const n=hasard(5,8);return{t:`Combien de coups faut-il, au minimum, pour déplacer ${n} palets${N}?`,r:2**n-1,e:`${n} palets${N}: 2 × ${2**(n-1)-1} + 1 = ${2**n-1} coups`};},
+   aide:'Pour bouger le plus grand palet, il faut d’abord déplacer toute la tour posée dessus, puis la remettre.',
+   i:'<path d="M24 6v34M8 40h32v-7H8zM13 33h22v-7H13zM18 26h12v-7H18z"/>'},
+  {id:'dominos',n:'Dominos',page:'dominos.html',defi:'Trouve toutes les façons de recouvrir le rectangle de 4 colonnes.',
+   q(){const n=hasard(7,10);return{t:`Combien de façons de recouvrir avec des dominos un rectangle de 2 lignes et ${n} colonnes${N}?`,r:fib(n),e:`${n} colonnes${N}: ${fib(n-2)} + ${fib(n-1)} = ${fib(n)} façons`};},
+   aide:'Regarde la fin du rectangle : un domino debout laisse 1 colonne de moins, deux dominos couchés en laissent 2 de moins.',
+   i:'<path d="M6 8h12v32H6zM18 8h24v16H18zM18 24h24v16H18z"/>'}];
+/* ---- ce que le travail rapporte ---- */
+function gains(lignes){
+  const g={exo:0,bien:0,progres:0,chapitre:0,devoir:0,refait:0}, vus={}, chap={}, dms={};
+  [...lignes].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach(r=>{
+    if(isPaused(r)) return;
+    const id=testIdOf(r), n=noteAttempt(r), v=vus[id]||(vus[id]={faits:0,max:null,bien:false,progres:false,encore:0});
+    if(!TESTS[id]) return;
+    const avant=v.max; v.max=Math.max(avant==null?0:avant,n);
+    if(avant!=null && !v.progres && avant<8 && n>=avant+2){ v.progres=true; g.progres++; }
+    if(n>=8 && !v.bien){ v.bien=true; g.bien++; }
+    if(n<3) return;                                     /* une copie presque vide ne rapporte rien */
+    if(!v.faits++) g.exo++; else if(v.encore<5){ v.encore++; g.refait++; }
+    const th=THEMES.find(t=>t.ids.indexOf(id)>=0); if(th&&!chap[th.num]){ chap[th.num]=1; g.chapitre++; }
+    const dm=r.details&&r.details.dm; if(dm&&!dms[dm+'|'+id]){ dms[dm+'|'+id]=1; g.devoir++; }
+  });
+  return g;
+}
+const BAREME=[['exo','Exercices terminés, avec 3 sur 10 au moins',5],['bien','Exercices réussis à 8 sur 10 ou plus',5],['progres','Exercices refaits avec au moins 2 points de plus',10],['chapitre','Chapitres commencés',5],['devoir','Exercices faits dans un devoir ou une fiche',5],['refait','Exercices refaits, 5 fois au plus',1]];
+/* ---- l'état : E ce que la base garde, G les gains ---- */
+const VIDE=()=>({a:{},m:{},l:[],pos:{},f:{},ej:0,en:0});
+let E=VIDE(), G=null, eleveId=null, existe=false, onglet='tangue', choix='hanoi', mot='', joie=false, quest=null, aRecevoir=null, file=Promise.resolve();
+const ORIGINE={tangue:'Choisis un accessoire : ton tangue le met aussitôt.',lagon:'Choisis un habitant, puis glisse-le dans ton lagon.',carnet:'Un tampon par activité de la page d’accueil. Il se gagne en répondant à une question.',gagner:'Les letchis récompensent ton travail et tes progrès. On n’en perd jamais, et ce ne sont pas des notes.'};
+const propre=e=>{const v=VIDE();e=e&&JSON.parse(JSON.stringify(e));if(e&&typeof e==='object')for(const k in v)if(e[k]!=null&&typeof e[k]===typeof v[k]&&Array.isArray(e[k])===Array.isArray(v[k]))v[k]=e[k];return v;};
+const gagnes=()=>BAREME.reduce((s,b)=>s+G[b[0]]*b[2],0)+Object.keys(E.f).length*PRIX_ACTIVITE+E.en*PRIX_ENIGME;
+const solde=()=>Math.max(0,gagnes()-Object.values(E.a).reduce((s,p)=>s+(+p||0),0));
+const mien=o=>o.rare?!!E.f[o.rare]:E.a[o.id]!=null;
+async function lire(id){
+  const {data,error}=await sb.from(TABLE).select('etat').eq('eleve_id',id).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function charger(){
+  const id=currentEleve.id;
+  const [ligne,res]=await Promise.all([lire(id),lireToutes(()=>sb.from('resultats_2nde').select('*').eq('eleve_id',id))]);
+  if(res.error) throw res.error;                        /* sans les résultats, la bourse dirait 0 */
+  if(!currentEleve||currentEleve.id!==id) return false;  /* l'élève s'est déconnecté pendant la lecture */
+  if(eleveId!==id){ quest=null; onglet='tangue'; mot=''; }
+  eleveId=id; existe=!!ligne; E=propre(ligne&&ligne.etat); G=gains(res.data||[]);
+  return true;
+}
+/* Toute écriture relit la ligne, y rejoue le geste, puis l'enregistre : deux
+   onglets ouverts ne s'effacent pas l'un l'autre. geste() rend false pour refuser. */
+function ecrire(geste){
+  const id=eleveId;
+  const tache=async()=>{
+    if(!currentEleve||currentEleve.id!==id) return false;
+    if(typeof REJEU!=='undefined'&&REJEU) return false;
+    const garde=E;
+    try{
+      const ligne=await lire(id); existe=!!ligne; E=propre(ligne&&ligne.etat);
+      if(geste()===false) return false;
+      const etat=JSON.parse(JSON.stringify(E)), maj=new Date().toISOString();
+      let r;
+      if(existe) r=await sb.from(TABLE).update({etat,maj}).eq('eleve_id',id).select('eleve_id');
+      else r=await sb.from(TABLE).insert({eleve_id:id,etat,maj}).select('eleve_id');
+      if(r.error) throw r.error;
+      if(!r.data||!r.data.length) throw new Error('aucune ligne écrite');   /* le refus muet de RLS */
+      existe=true; return true;
+    }catch(e){
+      try{ console.warn('lagon non enregistré :',e.message||e); }catch(x){}
+      E=garde; mot='Ce choix n’a pas été enregistré. Vérifie ta connexion, puis réessaie.'; return false;
+    }
+  };
+  const p=file.then(tache); file=p.catch(()=>{}); return p.then(ok=>{ dessiner(); return ok; });
+}
+/* ---- le dessin ---- */
+const FOND=`<defs><linearGradient id="tglEau" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9f6f6"/><stop offset=".55" stop-color="#5fcbd9"/><stop offset="1" stop-color="#3aa6bb"/></linearGradient><linearGradient id="tglSable" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9ebc6"/><stop offset="1" stop-color="#dcc48e"/></linearGradient></defs><rect width="1000" height="780" fill="url(#tglEau)"/><path d="M120 0h90L60 620h-130zM400 0h70l-40 640H290zM640 0h110l90 620H690zM880 0h60l170 560H990z" fill="#fff" opacity=".17"/><path d="M0 590V470q40-50 90-20 30-60 90-30 50 10 60 60 50-20 80 30l40 80zM1000 600V430q-50-40-90 0-50-40-90 20-50-10-70 50-50 0-70 90z" fill="#2f93ab" opacity=".55"/><path d="M0 640V560q50-40 100 0 40-30 80 20l50 60zM1000 650V540q-60-30-100 20-60-20-90 40l-40 50z" fill="#24788f" opacity=".6"/><path d="M0 625q180-45 400-12t600-14v181H0z" fill="url(#tglSable)"/><path d="M60 700q60-14 120 0M640 690q80-16 150 0M300 750q90-14 180 0M720 755q70-12 140 0" fill="none" stroke="#c9ad72" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".8"><circle cx="540" cy="70" r="9"/><circle cx="560" cy="104" r="5"/><circle cx="60" cy="230" r="8"/><circle cx="960" cy="260" r="7"/></g>`;
+function scene(){
+  const it=o=>{const p=E.pos[o.id]||[o.x,o.y];return `<g class="tgl-it" tabindex="0" role="button" aria-label="${o.n}, à déplacer avec les flèches du clavier" data-i="${o.id}" transform="translate(${+p[0]||0},${+p[1]||0})"><g${o.g?` class="tgl-nage" style="animation-delay:-${o.x%5}s"`:''}>${o.d}</g></g>`;};
+  const ici=LAG.filter(o=>mien(o)&&E.l.includes(o.id)), mis=HAB.filter(o=>mien(o)&&E.m[o.s]===o.id);
+  $l('tglScene').innerHTML=FOND+ici.filter(o=>o.g).map(it).join('')+ici.filter(o=>!o.g).map(it).join('')
+    +`<ellipse cx="545" cy="690" rx="150" ry="16" fill="#a98b52" opacity=".5"/><g class="${joie?'tgl-saute':''}" pointer-events="none"><g transform="translate(350 245) scale(1.3)">${mis.filter(o=>o.r).map(o=>o.d).join('')}<image href="${T}" width="302" height="340"/>${mis.filter(o=>!o.r).map(o=>o.d).join('')}</g></g>`;
+  joie=false;
+}
+function tuile(o,on,ou){
+  const m=mien(o), s=solde();
+  return `<button type="button" data-a="${o.id}" aria-pressed="${!!on}" class="${m?'mien':(o.rare||o.p>s)?'trop':''} ${on?'mis':''}"><svg viewBox="${o.v}" aria-hidden="true">${o.d}</svg><span>${o.n}</span><span class="tgl-prix">${m?(on?ou:'À moi'):o.rare?'À découvrir':o.p+' '+L}</span></button>`;
+}
+function panneau(){
+  const pose=o=>tuile(o,mien(o)&&E.l.includes(o.id),'Dans le lagon');
+  if(onglet==='tangue') return `<div class="tgl-grille">${HAB.map(o=>tuile(o,mien(o)&&E.m[o.s]===o.id,'Porté')).join('')}</div>`;
+  if(onglet==='lagon') return `<div class="tgl-grille">${LAG.filter(o=>!o.rare).map(pose).join('')}</div><h3>Objet rare</h3><p>Il ne s’achète pas : une activité de ton carnet le donne.</p><div class="tgl-grille">${LAG.filter(o=>o.rare).map(pose).join('')}</div>`;
+  if(onglet==='gagner') return `<table class="tgl-gains"><tbody>${BAREME.map(b=>`<tr><td>${b[1]}</td><td>${G[b[0]]} × ${b[2]} = <b>${G[b[0]]*b[2]}</b> ${L}</td></tr>`).join('')}<tr><td>Tampons du carnet</td><td>${Object.keys(E.f).length} × ${PRIX_ACTIVITE} = <b>${Object.keys(E.f).length*PRIX_ACTIVITE}</b> ${L}</td></tr>${E.en?`<tr><td>Énigmes du jour</td><td>${E.en} × ${PRIX_ENIGME} = <b>${E.en*PRIX_ENIGME}</b> ${L}</td></tr>`:''}<tr><td><b>Gagnés en tout</b></td><td><b>${gagnes()}</b> ${L}</td></tr></tbody></table>`;
+  const a=ACTIVITES.find(x=>x.id===choix), fait=E.f[a.id], r=LAG.find(o=>o.rare===a.id);
+  if(!fait&&(!quest||quest.id!==a.id)) quest=Object.assign({id:a.id},a.q());
+  return `<div class="tgl-grille">${ACTIVITES.map(x=>`<button type="button" data-o="${x.id}" aria-pressed="${x.id===a.id}" class="${E.f[x.id]?'mien':''} ${x.id===a.id?'mis':''}"><svg viewBox="0 0 48 48" fill="${E.f[x.id]?'#ffd9e2':'none'}" stroke="${E.f[x.id]?'#c9184a':'#8a93ad'}" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">${x.i}</svg><span>${x.n}</span><span class="tgl-prix">${E.f[x.id]?'Tampon gagné':PRIX_ACTIVITE+' '+L}</span></button>`).join('')}</div>
+    <div class="tgl-carte"><h3>${a.n}</h3>${fait?`<p>Tu as gagné ce tampon${r?` et « ${r.n} »`:''}. Tu peux refaire l’activité quand tu veux.</p>`:`<p>1. ${a.defi}</p>`}
+    <button type="button" data-v="${a.page}">Ouvrir l’activité</button>${fait?'':`<p>2. Réponds à la question${r?`. Tu gagnes aussi « ${r.n} »`:''}.</p><p class="tgl-q">${quest.t}</p><form id="tglForm" autocomplete="off"><input id="tglRep" type="text" inputmode="numeric" maxlength="6" aria-label="ta réponse"><button>Répondre</button></form>`}</div>
+    <p class="muted">D’autres activités arriveront dans ton carnet.</p>`;
+}
+function dessiner(){
+  if(!G||!$l('scr-lagon').classList.contains('on')) return;
+  const actif=document.activeElement, d=actif&&actif.closest&&actif.closest('#scr-lagon')?actif.dataset:{}, cle=['t','a','o','i'].find(k=>d[k]);
+  $l('tglSolde').innerHTML=solde()+' '+L;
+  $l('tglMot').textContent=mot||ORIGINE[onglet];
+  $l('tglOnglets').innerHTML=[['tangue','Tangue'],['lagon','Lagon'],['carnet','Carnet'],['gagner','Gagner']].map(o=>`<button type="button" role="tab" data-t="${o[0]}" aria-selected="${onglet===o[0]}">${o[1]}</button>`).join('');
+  $l('tglCorps').innerHTML=panneau(); scene();
+  if(cle){ const e=$l('scr-lagon').querySelector(`[data-${cle}="${d[cle]}"]`); if(e) e.focus({preventScroll:true}); }
+}
+/* ---- les gestes ---- */
+function toucher(id){
+  const h=HAB.find(o=>o.id===id), o=h||LAG.find(x=>x.id===id); if(!o) return;
+  if(!mien(o)){
+    if(o.rare){ onglet='carnet'; choix=o.rare; mot='« '+o.n+' » se gagne avec cette activité.'; dessiner(); return; }
+    return ecrire(()=>{
+      if(mien(o)) return;                               /* déjà acheté dans un autre onglet : jamais deux fois */
+      const m=o.p-solde();
+      if(m>0){ mot=`Il te manque ${m} letchi${m>1?'s':''}. L’onglet « Gagner » dit comment en obtenir.`; return false; }
+      E.a[o.id]=o.p; if(h) E.m[o.s]=o.id; else if(!E.l.includes(o.id)) E.l.push(o.id);
+      mot=o.n+N+': c’est à toi'+N+'!'; joie=true;
+    });
+  }
+  return ecrire(()=>{
+    const on=h?E.m[o.s]===o.id:E.l.includes(o.id);
+    if(h){ if(on) delete E.m[o.s]; else E.m[o.s]=o.id; } else if(on) E.l=E.l.filter(x=>x!==o.id); else E.l.push(o.id);
+    mot=o.n+N+': '+(on?'rangé.':h?'porté.':'dans le lagon.');
+  });
+}
+function repondre(){
+  const a=ACTIVITES.find(x=>x.id===choix), brut=$l('tglRep').value.replace(/\s/g,'');
+  if(!brut){ mot='Écris d’abord ta réponse.'; $l('tglMot').textContent=mot; $l('tglRep').focus(); return; }
+  if(!/^\d+$/.test(brut)){ mot='Écris un nombre entier.'; $l('tglMot').textContent=mot; $l('tglRep').focus(); return; }
+  if(+brut!==quest.r){
+    mot=`Non, ce n’est pas ${brut}. ${a.aide} Voici une autre question.`;
+    const t=quest.t; do{ quest=Object.assign({id:a.id},a.q()); }while(quest.t===t);
+    dessiner(); $l('tglRep').focus(); return;
+  }
+  const e=quest.e, r=LAG.find(o=>o.rare===a.id);
+  return ecrire(()=>{
+    if(E.f[a.id]){ mot='Ce tampon est déjà gagné.'; return false; }
+    E.f[a.id]=new Date().toISOString().slice(0,10); if(r&&!E.l.includes(r.id)) E.l.push(r.id);
+    mot=`Bravo${N}! ${e}. Tu gagnes ${PRIX_ACTIVITE} letchis${r?` et « ${r.n} »`:''}.`; joie=true;
+  });
+}
+/* ---- ce qui revient du portail ---- */
+const jourReunion=()=>Math.floor((Date.now()+4*36e5)/864e5);
+const connue=id=>id==='enigme'||ACTIVITES.some(a=>a.id===id);
+function recevoir(){
+  const id=aRecevoir; aRecevoir=null;
+  if(!id) return;
+  if(id!=='enigme'){ onglet='carnet'; choix=id; mot=E.f[id]?'Ce tampon est déjà gagné.':`Réponds à la question pour gagner ${PRIX_ACTIVITE} letchis.`; dessiner(); return; }
+  return ecrire(()=>{
+    const j=jourReunion(); if(E.ej===j){ mot='L’énigme d’aujourd’hui est déjà comptée. À demain'+N+'!'; return false; }
+    E.ej=j; E.en++; mot=`Énigme du jour réussie${N}: ${PRIX_ENIGME} letchis.`; joie=true;
+  });
+}
+const lienRecu=()=>{ const m=/^#letchis=([a-z]+)$/.exec(location.hash||''); if(!m||!connue(m[1])) return; aRecevoir=m[1]; try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){} };
+lienRecu();
+window.addEventListener('hashchange',()=>{ lienRecu(); if(aRecevoir) essayer(); });
+window.addEventListener('message',e=>{
+  if(e.origin!==PORTAIL||!e.data||typeof e.data.letchis!=='string'||!connue(e.data.letchis)) return;
+  aRecevoir=e.data.letchis; essayer();
+});
+/* jamais pendant un exercice : l'activité attend le retour à l'accueil */
+function essayer(){ if(currentEleve&&(document.querySelector('.screen.on')||{}).id!=='scr-login'&&$l('testCtrls').hidden) ouvrirLagon(); }
+
+/* la carte cachée laisse sa place à une fenêtre fermée de la case créole : la dernière rangée reste pleine */
+function cacher(oui){
+  const c=$l('carteTangue'), f=$l('tglFermee'); c.hidden=oui;
+  if(!oui){ if(f) f.remove(); return; }
+  if(f) return;
+  const n=document.createElement('div'); n.id='tglFermee'; n.className='cc-close deux'; n.setAttribute('aria-hidden','true');
+  n.innerHTML='<div><i></i><i></i><i></i><i></i></div>'; c.parentNode.append(n);
+}
+window.chargerCarteTangue=async function(){
+  const c=$l('carteTangue'); if(!c||!currentEleve) return;
+  if(eleveId!==currentEleve.id) cacher(true);
+  try{ if(!await charger()) return; }catch(e){ cacher(true); return; }
+  cacher(false); $l('carteTangueSolde').innerHTML='Tu as '+solde()+' '+L+' à dépenser.';
+  if(aRecevoir&&$l('scr-space').classList.contains('on')) ouvrirLagon();
+};
+$l('carteTangue').addEventListener('click',()=>window.ouvrirLagon());
+window.ouvrirLagon=async function(){
+  if(!currentEleve){ accueil(); return; }
+  if(eleveId!==currentEleve.id) G=null;
+  mot=''; show('lagon'); $l('tglZone').hidden=!G; $l('tglAttente').hidden=!!G; $l('tglAttente').textContent='Chargement…';
+  if(G) dessiner();
+  try{ await file; if(!await charger()) return; }
+  catch(e){ if(!G) $l('tglAttente').textContent='Ton lagon ne se charge pas. Reviens à l’accueil, puis réessaie.'; return; }
+  $l('tglZone').hidden=false; $l('tglAttente').hidden=true; dessiner(); recevoir();
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const sec=$l('scr-lagon'), sc=$l('tglScene');
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+    if(d.t){ onglet=d.t; mot=''; dessiner(); }
+    else if(d.a) toucher(d.a);
+    else if(d.o){ choix=d.o; mot=''; dessiner(); }
+    else if(d.v) window.open(PORTAIL+'/'+d.v,'_blank');   /* pas de noopener : la page renvoie sa réussite */
+  });
+  sec.addEventListener('submit',e=>{ e.preventDefault(); repondre(); });
+  /* glisser un habitant */
+  let pris=null;
+  const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sc.getScreenCTM().inverse());
+  const ou=i=>{ const o=LAG.find(x=>x.id===i); return E.pos[i]||[o.x,o.y]; };
+  const poser=(i,x,y)=>{ x=Math.round(Math.max(40,Math.min(960,x))); y=Math.round(Math.max(50,Math.min(765,y))); E.pos[i]=[x,y];
+    const g=sc.querySelector(`[data-i="${i}"]`); if(g) g.setAttribute('transform',`translate(${x},${y})`); };
+  const garder=i=>{ const p=E.pos[i]; ecrire(()=>{ E.pos[i]=p; }); };
+  sc.addEventListener('pointerdown',e=>{ const g=e.target.closest('.tgl-it'); if(!g) return; const p=pt(e), i=g.dataset.i, q=ou(i); pris={i,dx:q[0]-p.x,dy:q[1]-p.y,bouge:false}; try{ sc.setPointerCapture(e.pointerId); }catch(x){} });
+  sc.addEventListener('pointermove',e=>{ if(!pris) return; const p=pt(e); pris.bouge=true; poser(pris.i,p.x+pris.dx,p.y+pris.dy); });
+  ['pointerup','pointercancel'].forEach(n=>sc.addEventListener(n,()=>{ const p=pris; pris=null; if(p&&p.bouge) garder(p.i); }));
+  let minuterie=0;
+  sc.addEventListener('keydown',e=>{ const g=e.target.closest('.tgl-it'), d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key]; if(!g||!d) return;
+    e.preventDefault(); const i=g.dataset.i, q=ou(i); poser(i,q[0]+d[0],q[1]+d[1]); clearTimeout(minuterie); minuterie=setTimeout(()=>garder(i),600); });
+});
+})();
 </script>
 <style id="case-creole-css">
   /* ===== L'ACCUEIL EN CASE CRÉOLE (demande de Turquet, décembre 2026) =====

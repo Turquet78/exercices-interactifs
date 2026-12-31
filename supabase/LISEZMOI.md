@@ -1792,3 +1792,36 @@ Il ne voit pas, et personne ne verra à votre place :
 classe.** Créez un élève, notez son code, déconnectez-vous, reconnectez-vous
 sous son nom, faites un exercice, et vérifiez que la note apparaît dans votre
 tableau de bord.
+
+## 3 sexdecies. Mon tangue et son lagon (1 min)
+
+Collez **`migrations/016_lagon_du_tangue.sql`** dans l'éditeur SQL et
+exécutez-le. **Collez le fichier ENTIER.** Le dernier tableau affiché doit dire
+« Migration 016 en place : 3 tables de lagon, 12 politiques ».
+
+Demande de Turquet (décembre 2026) : sur l'accueil de la Seconde, la carte
+**« Mon tangue et son lagon »**. L'élève gagne des letchis en travaillant,
+habille son tangue et peuple son lagon.
+
+**Sans elle, rien ne casse et rien ne se voit** : la carte reste cachée. Elle
+apparaît à la connexion suivante de l'élève, une fois la migration jouée.
+
+### Ce qu'elle pose
+
+- `lagons_2nde`, `lagons_1ere` et `lagons` (Terminale) : une ligne par élève,
+  ses achats, ses accessoires portés, ses habitants et ses tampons. Seule la
+  Seconde s'en sert pour l'instant ;
+- l'élève lit, crée et modifie **sa** ligne ; le professeur lit et supprime ;
+  un visiteur n'a aucun droit ;
+- supprimer un élève supprime son lagon.
+
+**Les letchis gagnés n'y sont pas** : la page les recalcule à partir des
+résultats. Un élève qui saurait écrire dans sa ligne pourrait donc s'offrir un
+chapeau, jamais une note.
+
+### Ce que le banc voit
+
+`npm run test:base` joue la migration et les rôles ; `node tests/lagon.js
+secondes.html` (section « 5 quater » du banc navigateur) joue l'écran entier.
+La sauvegarde hebdomadaire prend ces tables ; `restaurer.sql` **ne les remet
+pas** en place.

@@ -2084,3 +2084,8 @@ glissait de côté. `overflow-x:clip` se pose sur `html` ET `body`, à l'accueil
 seul : sur `body` seul, la règle remonte à la fenêtre et la page glisse encore.
 Banc « 5 ter » : un margouillat posé à cheval sur le bord droit, aux trois
 largeurs, la page poussée de côté ne doit pas bouger.
+**La carte du tangue (Seconde v883) peut être cachée** : une carte `[hidden]` de
+l'accueil redevenait visible, la case créole posant `display:grid` sur toutes ses
+cartes — sa règle porte donc `#scr-space .choices .choice…[hidden]`. Et `nb`
+compte aussi une carte cachée : `cacher()` (`#tangue-lagon`) pose une fenêtre
+fermée de plus tant qu'elle l'est, pour que la dernière rangée reste pleine.

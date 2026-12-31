@@ -915,7 +915,7 @@ module.exports = {
   'secondes.html': {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
-    cartesColorees: 7,
+    cartesColorees: 8,
     caseCreole: true,   /* l'accueil en case créole (#case-creole) : la carte colorée est une étiquette sous sa fenêtre */
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
@@ -1391,7 +1391,7 @@ module.exports = {
        RETIRÉ — le banc restait vert sur un exercice qu'il ne regardait plus.
        Déclarés en négatif exprès : ajouter un exercice ne demande rien ici,
        seul un nouvel écran de menu doit être inscrit. */
-    ecransHorsExercice: ['setup','login','space','bilannotes','rattrapage','choose','theme','soustheme','devoirs','mode',
+    ecransHorsExercice: ['setup','login','space','bilannotes','lagon','rattrapage','choose','theme','soustheme','devoirs','mode',
                         'results','teacher-login','teacher'],
     niveau: 'Seconde',
     /* Les exercices de rapidité portés de la Première : pas d'aide IA, comme là-bas.

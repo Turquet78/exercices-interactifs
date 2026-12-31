@@ -198,6 +198,8 @@ const s10seule = psql('banc', ['-f', MIG10], true);
 bilan('010 refuse de se déclarer faite tant que la porte de 002 est ouverte, et la nomme',
   !!s10seule.erreur && /eleves : 2 politique\(s\) de lecture au lieu d'une seule \(acces classe - eleves pour anon, p_eleves_liste pour anon\+authenticated\)/.test(String(s10seule.erreur)),
   s10seule.erreur ? String(s10seule.erreur).split('\n').filter(l => /ERROR|ERREUR/.test(l)).join(' ') : '010 est passée sans rien dire');
+const MIG16 = path.join(RACINE, 'supabase/migrations/016_lagon_du_tangue.sql');
+psql('banc', ['-f', MIG16]);   /* le banc des rôles lit aussi le lagon : sa table doit être là */
 const sans002 = psql('banc', ['-f', path.join(RACINE, 'tests/base-controles.sql')], true);
 bilan('sans 002, la protection ne tient PAS (c\'est ce qui justifie 002)',
   !!sans002.erreur,
@@ -719,6 +721,13 @@ bilan('elle AJOUTE la politique de l’élève, celle du professeur reste (' + d
 const r11 = psql('banc', ['-f', MIG11], true);
 bilan('rejouer 011 ne fait plus rien', !r11.erreur, r11.erreur);
 
+/* LE LAGON DU TANGUE (016) : une ligne par élève, la sienne seulement. */
+const s16 = psql('banc', ['-f', MIG16]);
+bilan('016 pose les trois tables de lagon et leurs douze politiques',
+  /Migration 016 en place : 3 tables de lagon, 12 politiques/.test(s16), s16.slice(-300));
+const r16 = psql('banc', ['-f', MIG16], true);
+bilan('rejouer 016 ne fait plus rien', !r16.erreur, r16.erreur);
+
 /* ---------------------------------------------------------------------------
    2. Ce que chaque rôle peut réellement faire
    ------------------------------------------------------------------------- */
@@ -803,6 +812,11 @@ const MUTATIONS = [
      la console). Le bouton « J'ai lu » ne ferait plus rien. */
   ['« J’ai lu » ne peut plus rien effacer',
    ['drop policy p_signalements_2nde_eleve_lu on public.signalements_2nde']],
+  ['un élève peut réécrire le lagon d’un camarade',
+   ['drop policy p_lagons_2nde_modif on public.lagons_2nde',
+    'create policy p_lagons_2nde_modif on public.lagons_2nde for update to authenticated using (true) with check (true)',
+    'drop policy p_lagons_2nde_lecture on public.lagons_2nde',
+    'create policy p_lagons_2nde_lecture on public.lagons_2nde for select to authenticated using (true)']],
   /* Le retour en arrière le plus tentant, maintenant que la liste est
      rouverte : la REFERMER aux visiteurs — rejouer la 009 « pour voir », ou
      reposer la politique pour authenticated seul depuis la console. Les
@@ -840,6 +854,7 @@ const CAUSES = {
   'l’élève reçoit le droit de réécrire sa ligne de signalement': /ÉCHEC : elle ne peut écrire aucune réponse, pas même sur sa ligne/,
   'l’élève efface un signalement encore sans réponse': /ÉCHEC : elle n'efface pas un signalement resté sans réponse/,
   '« J’ai lu » ne peut plus rien effacer': /ÉCHEC : elle efface la réponse qu'elle a lue/,
+  'un élève peut réécrire le lagon d’un camarade': /ÉCHEC : elle voit son lagon, et lui seul \(2\)/,
   'la liste se referme aux visiteurs': /ÉCHEC : il voit la liste des prénoms \(0\)/,
   'la clé ne se lit plus sans connexion (droit de colonne retiré)': /ÉCHEC : il lit aussi la clé de chacun, dont la pastille dérive l'adresse de connexion \(refusée\)/,
 };
@@ -861,7 +876,7 @@ MUTATIONS.forEach(([nom, sqls], i) => {
      (son contrôle final) ne doit pas faire tomber le banc sur « psql a
      échoué » à la première mutation ; elle laisse chaque mutation NON
      MESURÉE, et le dit — en rouge, une ligne par mutation. */
-  const monte = [MIG9, MIG10].map(f => psql(bd, ['-f', f], true)).find(x => x && x.erreur);
+  const monte = [MIG9, MIG10, MIG16].map(f => psql(bd, ['-f', f], true)).find(x => x && x.erreur);
   if(monte){
     bilan('détectée : ' + nom, false, 'non mesurée : l’état final (009 puis 010) ne se monte pas — ' + erreurDe(monte));
     psql('postgres', ['-c', 'drop database if exists ' + bd]);

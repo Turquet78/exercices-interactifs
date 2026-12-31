@@ -2381,6 +2381,12 @@ if(require.main === module) (async () => {
     }
     await s.nav.close(); s = null;
 
+    /* ===== 5 quater. mon tangue et son lagon (tests/lagon.js) ===== */
+    if(CIBLE === 'secondes.html'){
+      titre('5 quater. MON TANGUE ET SON LAGON');
+      await require('./lagon.js')({ chromium, ml, ouvrir, connecter, verifier });
+    }
+
     /* ===== 6. l'encadré « Énoncé », tel qu'il s'affiche ===== */
     /* Le contrôle structurel lit le fichier ; celui-ci lit l'écran. La
        différence n'est pas théorique : deux énoncés sont posés par JavaScript,

@@ -429,6 +429,7 @@ règle ci-dessous, lis le paragraphe qui la porte :
 `docs/journal/13-professeur-et-portail.md`
 
 - **Un PDF déposé vit à deux endroits, et le second se perd en silence.**
+- **« Mon tangue et son lagon » (Seconde) : les letchis se recalculent depuis les résultats, la base ne garde que les achats.** `#tangue-lagon`, migration 016 ; jamais dans une note.
 - **Ces PDF ne s'affichent PAS dans cette application, mais sur le portail**
 - **La porte du professeur n'a plus de poignée.**
 
@@ -690,7 +691,7 @@ mémoire — exprès : aucun contrôle ne doit approcher les comptes réels. Ils
 donc **aveugles aux règles d'accès de la base**, et c'est là qu'étaient les
 fuites. `npm run test:base` comble ce trou sans jamais toucher au projet : il
 lève un PostgreSQL jetable, y recrée l'état d'avant, y joue les vraies
-migrations (001 à 004, 008, 009, 010 et 011 — les 005 à 007 sont du `storage`, propre
+migrations (001 à 004, 008 à 011, et 016 — les 005 à 007 sont du `storage`, propre
 à Supabase, que ce banc ne sait pas lever), puis joue chaque rôle — visiteur,
 deux élèves, professeur — et vérifie ce que chacun obtient. Il éprouve aussi
 les scripts qui ÉCRIVENT dans la base vivante — la restauration d'une
