@@ -2346,6 +2346,14 @@ if(require.main === module) (async () => {
           document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
           for(let i = 0; i < 60 && !(r.fuite > 40); i++){ await pause(100); r.plie = Math.max(r.plie || 0, g.forme);   /* le corps a quitté la courbure de sa photo */
             const a = g.c.getBoundingClientRect(); r.fuite = Math.round(Math.hypot(a.left + a.width / 2 - x, a.top + a.height / 2 - y)); }
+          /* envoyé derrière lui, il se retourne corps plié : la tête en avance, la queue en retard */
+          for(let i = 0; i < 40 && g.va; i++) await pause(100);
+          const cap = (g.rot + 170) * Math.PI / 180, dep = g.rot; g.repos = 1e12;
+          g.va = { x: g.dx + Math.sin(cap) * 60, y: g.dy - Math.cos(cap) * 60, v: 95, lent: true }; r.tete = r.queue = 0;
+          document.dispatchEvent(new PointerEvent('pointermove', { clientX: -900, clientY: -900 }));
+          for(let i = 0; i < 250 && g.va; i++){ await pause(20); const s = Math.sign(g.rot - dep) || 1;
+            r.tete = Math.round(Math.max(r.tete, s * (g.H[0] - g.rot))); r.queue = Math.round(Math.max(r.queue, s * (g.rot - g.H[4]))); }
+          r.tour = Math.round(Math.abs(g.rot - dep));
           openThemes(); r.ailleurs = /decor\/case/.test(getComputedStyle(document.body).backgroundImage); ouvrirEspace(); window.scrollTo(0, 0);
           return r;
         });
@@ -2375,6 +2383,7 @@ if(require.main === module) (async () => {
         await q.setViewportSize({ width: 1280, height: 900 }); await q.evaluate(() => document.querySelector('#scr-space .choice.eleve').setAttribute('onclick', window.__cc[1]));
         verifier('la fenêtre et son étiquette ouvrent la carte, jamais un volet ni le mur autour', touches.length === 0, touches.join(' | '));
         verifier('la case créole ne fait jamais glisser la page de côté', larges.length === 0, larges.join(' | '));
+        verifier('un margouillat se retourne corps plié : la tête mène, la queue traîne', cc.tete > 15 && cc.queue > 20 && cc.tour > 140 && cc.tour < 200, JSON.stringify(cc));
         verifier('un margouillat détale devant la souris, le corps ondulant, et le décor reste à l\'accueil', cc.fuite > 40 && cc.plie > .3 && cc.ailleurs === false, JSON.stringify(cc));
       }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));
