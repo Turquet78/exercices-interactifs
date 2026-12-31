@@ -128,6 +128,7 @@ module.exports = {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
     cartesColorees: 7,
+    caseCreole: true,   /* l'accueil en case créole (#case-creole) : la carte colorée est une étiquette sous sa fenêtre */
     /* les images de l'accueil */
     dessins: { dossier: 'dessins/premiere' },
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (Turquet, novembre 2026 :
@@ -915,6 +916,7 @@ module.exports = {
     /* les cartes colorées de l'accueil, sans cadre au marqueur (Turquet,
        décembre 2026) — banc navigateur, « 5 bis » */
     cartesColorees: 7,
+    caseCreole: true,   /* l'accueil en case créole (#case-creole) : la carte colorée est une étiquette sous sa fenêtre */
     /* LES PARENTHÈSES À LA HAUTEUR DE LEURS CASES (novembre 2026) : les
        exercices antérieurs à la règle, NOMMÉS (voir la Terminale). */
     /* TOUTE CASE D'UN EXERCICE OUVRE LE CLAVIER DE LA PAGE (Turquet, décembre

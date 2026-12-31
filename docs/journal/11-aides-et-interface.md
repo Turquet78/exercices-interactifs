@@ -2071,3 +2071,16 @@ image, aucun calque de plus.
 **Un banc qui clique une carte de l'accueil vise son étiquette** (`.ttl`), jamais
 la carte : le centre du bouton tombe sur un volet au téléphone, et n'ouvre rien
 (le bilan de notes a rougi ainsi dans l'action, la page ayant raison).
+**Puis la Seconde et la Première ont eu la même case** (demande de Turquet,
+décembre 2026 : Seconde v882, Première v586, Terminale v751). `#case-creole-css`
+et `#case-creole` sont les mêmes dans les trois pages : une retouche se fait dans
+les trois. Sept cartes au lieu de huit : les fenêtres fermées complètent la
+dernière rangée (deux sur trois colonnes, une sur deux colonnes, aucune au
+téléphone), sans rien à déclarer quand une carte s'ajoute. SNT et Évaluations ont
+les volets magenta du Grand oral.
+**Un margouillat au bord du mur élargissait la page** : la Terminale coupe tout
+débordement (`html,body{overflow-x:hidden}`), les deux autres non, et la page
+glissait de côté. `overflow-x:clip` se pose sur `html` ET `body`, à l'accueil
+seul : sur `body` seul, la règle remonte à la fenêtre et la page glisse encore.
+Banc « 5 ter » : un margouillat posé à cheval sur le bord droit, aux trois
+largeurs, la page poussée de côté ne doit pas bouger.
