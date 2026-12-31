@@ -2084,6 +2084,16 @@ glissait de côté. `overflow-x:clip` se pose sur `html` ET `body`, à l'accueil
 seul : sur `body` seul, la règle remonte à la fenêtre et la page glisse encore.
 Banc « 5 ter » : un margouillat posé à cheval sur le bord droit, aux trois
 largeurs, la page poussée de côté ne doit pas bouger.
+**Puis le demi-tour s'est décomposé** (demande de Turquet, décembre 2026 :
+Seconde v884, Première v587, Terminale v752). La toile tournait d'un bloc. `g.H`
+porte maintenant cinq caps (tête, épaules, hanches, milieu et bout de la queue) :
+la tête regarde où aller, les épaules pivotent par à-coups, un par appui, les
+hanches suivent à contretemps, la queue traîne puis se range (`tourne`,
+`redresse`, `pli`). Un pied posé garde sa place pendant que le corps tourne
+(`g.app`). Il pivote presque sur place, puis part. L'ondulation de la marche se
+calme pendant le pivot (`g.tour`) : ajoutée au pli, elle faisait fouetter la
+queue. Banc « 5 ter » : envoyé derrière lui, la tête prend de l'avance et la
+queue du retard ; la toile tournée d'un bloc rougit.
 **La carte du tangue (Seconde v883) peut être cachée** : une carte `[hidden]` de
 l'accueil redevenait visible, la case créole posant `display:grid` sur toutes ses
 cartes — sa règle porte donc `#scr-space .choices .choice…[hidden]`. Et `nb`
