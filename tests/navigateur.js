@@ -2310,7 +2310,7 @@ if(require.main === module) (async () => {
           adresse === 'https://turquet78.github.io/site-maths/#/' + niveau + '/fiches' && retour && reste, adresse + ', retour ' + retour + ', connecté ' + reste);
         if(onglet) await onglet.close().catch(() => {});
       }
-      /* L'ACCUEIL EN CASE CRÉOLE (Terminale, décembre 2026). Le bord qui compte :
+      /* L'ACCUEIL EN CASE CRÉOLE (les trois niveaux, décembre 2026). Le bord qui compte :
          un margouillat ne couvre JAMAIS une photo, une étiquette ni l'enseigne.
          C'est la pile réelle du navigateur qui le dit (elementsFromPoint), le
          margouillat posé exprès sur chacune d'elles — jamais son seul z-index. */
@@ -2352,10 +2352,15 @@ if(require.main === module) (async () => {
         verifier('l\'accueil en case créole : chaque carte a sa fenêtre, chaque image du décor se charge', cc.n > 0 && cc.images > 15 && !cc.dits.some(d => !/couvre/.test(d)), JSON.stringify(cc));
         verifier('un margouillat ne passe jamais sur une photo, une étiquette ni l\'enseigne, et ne prend aucun clic', cc.essais >= cc.n && cc.clic && !cc.dits.some(d => /couvre/.test(d)), JSON.stringify(cc));
         /* un volet et le mur sous le volet n'ouvrent rien ; la photo, l'encadrement et l'étiquette ouvrent (vrais clics) */
-        const touches = [];
+        const touches = [], larges = [];
         await q.evaluate(() => { const c = document.querySelector('#scr-space .choice.eleve'); window.__cc = [0, c.getAttribute('onclick')]; c.setAttribute('onclick', 'window.__cc[0]++'); });   /* compté, jamais suivi : l'accueil ne bouge pas entre deux clics */
         for(const [largeur, hauteur] of [[1280, 900], [820, 1180], [390, 844]]){
           await q.setViewportSize({ width: largeur, height: hauteur });
+          /* un margouillat dort dehors, à cheval sur le bord droit : la page ne doit pas s'élargir */
+          const glisse = await q.evaluate(async () => { await new Promise(f => setTimeout(f, 400));
+            const g = margouillats[0], avant = g.c.style.translate, m = g.c.getBoundingClientRect(); g.c.style.translate = 'calc(-50% + ' + (innerWidth - m.left - m.width / 2) + 'px) -50%';
+            window.scrollTo(300, 0); const x = window.scrollX; window.scrollTo(0, 0); g.c.style.translate = avant; return x; });
+          if(glisse > 0) larges.push(largeur + ' px : ' + glisse + ' px de trop');
           for(const [ou, sel, attendu] of [['volet gauche', '.cc-volet.g', false], ['volet droit', '.cc-volet.d', false], ['sous le volet', null, false], ['photo', '.choice-img', true], ['étiquette', '.ttl', true]]){
             const pt = await q.evaluate(([sel, tel]) => {
               window.__cc[0] = 0; const c = document.querySelector('#scr-space .choice.eleve'); c.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -2369,6 +2374,7 @@ if(require.main === module) (async () => {
         }
         await q.setViewportSize({ width: 1280, height: 900 }); await q.evaluate(() => document.querySelector('#scr-space .choice.eleve').setAttribute('onclick', window.__cc[1]));
         verifier('la fenêtre et son étiquette ouvrent la carte, jamais un volet ni le mur autour', touches.length === 0, touches.join(' | '));
+        verifier('la case créole ne fait jamais glisser la page de côté', larges.length === 0, larges.join(' | '));
         verifier('un margouillat détale devant la souris, le corps ondulant, et le décor reste à l\'accueil', cc.fuite > 40 && cc.plie > .3 && cc.ailleurs === false, JSON.stringify(cc));
       }
       verifier('l\'accueil de l\'élève ne lève aucune erreur JavaScript', s.erreurs.length === 0, s.erreurs.slice(0, 2).join(' | '));

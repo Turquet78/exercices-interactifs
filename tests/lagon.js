@@ -133,8 +133,8 @@ module.exports = async function lagon({ chromium, ml, ouvrir, connecter, verifie
     verifier('« #letchis=dominos » mène, une fois connecté, à la question des dominos', lien.e === 'scr-lagon' && lien.t === 'Dominos' && lien.h === '', JSON.stringify(lien));
     await s.page.evaluate(async () => { const v = sb.from; sb.from = t => { if(t !== 'lagons_2nde') return v(t); const c = { select: () => c, eq: () => c, maybeSingle: async () => ({ data: null, error: { code: 'PGRST205', message: 'table absente' } }) }; return c; }; await ouvrirEspace(); });
     await s.page.waitForTimeout(500);
-    const absente = await s.page.evaluate(() => ({ e: document.querySelector('.screen.on').id, c: getComputedStyle(document.getElementById('carteTangue')).display }));
-    verifier('tant que la table n\'existe pas, la carte reste cachée et l\'accueil ne change pas', absente.e === 'scr-space' && absente.c === 'none' && s.erreurs.length === 0, JSON.stringify(absente) + s.erreurs.slice(0, 2).join(' | '));
+    const absente = await s.page.evaluate(() => ({ e: document.querySelector('.screen.on').id, c: getComputedStyle(document.getElementById('carteTangue')).display, f: document.querySelectorAll('#tglFermee').length }));
+    verifier('tant que la table n\'existe pas, la carte reste cachée et l\'accueil ne change pas', absente.e === 'scr-space' && absente.c === 'none' && absente.f === 1 && s.erreurs.length === 0, JSON.stringify(absente) + s.erreurs.slice(0, 2).join(' | '));
   } catch(e){
     verifier('« Mon tangue » se parcourt sans incident', false, e.message);
   } finally { if(s && s.nav) await s.nav.close().catch(() => {}); }
