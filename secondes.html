@@ -6921,7 +6921,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
         <!-- MON TANGUE (Turquet, décembre 2026) : #tangue-lagon ; cachée tant que
              la table lagons_2nde (migration 016) ne se lit pas. -->
         <button class="choice tangue avec-img" id="carteTangue" hidden>
-          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-tangue.webp" alt="" width="960" height="540">
+          <img class="choice-img" loading="lazy" src="dessins/secondes/accueil-tangue-2.webp" alt="" width="960" height="540">
           <span class="ttl">Mon tangue et son lagon</span>
           <span class="ds" id="carteTangueSolde"></span>
         </button>
@@ -6952,7 +6952,7 @@ math-field.pm-mf.f-dec{min-width:78px;max-width:170px;}
       <div id="tglZone" hidden>
         <div class="tgl-solde" id="tglSolde" aria-live="polite"></div>
         <div class="tgl">
-          <div class="tgl-scene"><svg id="tglScene" viewBox="0 0 1000 780" role="group" aria-label="Le lagon de ton tangue"></svg><p>Glisse les coraux et les poissons où tu veux.</p></div>
+          <div class="tgl-scene"><svg id="tglScene" viewBox="0 0 1000 780" role="group" aria-label="Le lagon de ton tangue, la nuit"></svg><p>Glisse les coraux et les poissons où tu veux.</p></div>
           <div><div class="tgl-onglets" id="tglOnglets" role="tablist"></div><p class="tgl-mot" id="tglMot" role="status"></p><div id="tglCorps"></div></div>
         </div>
       </div>
@@ -12045,7 +12045,7 @@ window.__fenetresDetachees = window.__fenetresDetachees || [];
    Les exercices existants lisent « el.value » et ecrivent « el.disabled ». Pour ne rien
    reecrire, chaque <math-field> recoit ces deux proprietes : value renvoie le contenu en
    texte simple (12,5 ; 3/4 ...) et disabled pilote readOnly. */
-const APP_VERSION=885;                       /* numero de version affiche dans l'en-tete */
+const APP_VERSION=886;                       /* numero de version affiche dans l'en-tete */
 /* La version qui a apporté la connexion par prénom tapé (migration 009). Les
    numéros que la migration et sa notice citent doivent lui être ÉGAUX, et
    elle ne dépasse jamais APP_VERSION : un contrôle du banc principal le lit.
@@ -117932,39 +117932,44 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
 #scr-space .choices .choice.tangue[hidden]{display:none}
 #scr-space .choice.tangue{--k:#5A4390;--kf:#F3EFFB;--kb:#C6B6E6;--v:url(decor/case/volet-violet.webp)}
 .letchi{display:inline-block;width:.8em;height:1.1em;vertical-align:-.15em;background:url(decor/letchi.webp) center/contain no-repeat}
+/* Plongée de nuit (Turquet, janvier 2027 : « moins enfant, plus pour des ados ») */
+#scr-lagon .card{background:linear-gradient(#0c1c38,#070f22);border-color:#234a72;color:#e6f1ff}
+#scr-lagon .title{color:#fff;font-family:"Inter",Arial,sans-serif;font-weight:800;letter-spacing:-.02em}
+#scr-lagon .btn-link{color:#8fe9e2}#scr-lagon .muted{color:#a9bddb}#scr-lagon h3{color:#fff;font-family:"Inter",Arial,sans-serif}
 #scr-lagon .topbar .btn-link{white-space:nowrap}
-#scr-lagon .tgl-solde{font-family:"Kalam","Fredoka",cursive;font-weight:700;font-size:1.7rem;line-height:1;color:#C9184A;white-space:nowrap}
+#scr-lagon .tgl-solde{font-family:"Inter",Arial,sans-serif;font-weight:800;font-size:1.7rem;line-height:1;color:#fff;white-space:nowrap}
 #scr-lagon .tgl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
 #scr-lagon .tgl>*{min-width:0}
-.tgl-scene{position:sticky;top:10px;border-radius:18px;overflow:hidden;background:#6FCFDB}
+.tgl-scene{position:sticky;top:10px;border-radius:14px;overflow:hidden;background:#081c3c;border:1px solid #234a72}
 .tgl-scene svg{display:block;width:100%;height:auto}
-.tgl-scene p{margin:0;padding:8px 14px;background:#0D6F84;color:#fff;font-weight:600}
+.tgl-scene p{margin:0;padding:8px 14px;background:#0a1730;color:#a9bddb;font-weight:500}
 .tgl-it{cursor:grab;touch-action:none;outline:none}.tgl-it:active{cursor:grabbing}
-.tgl-it:focus-visible{outline:4px solid #1E2A4A;outline-offset:4px;border-radius:8px}
-.tgl-nage{animation:tglNage 5s ease-in-out infinite alternate}@keyframes tglNage{to{transform:translate(16px,-9px)}}
-.tgl-saute{animation:tglSaute .28s ease-out 6 alternate}@keyframes tglSaute{to{transform:translateY(-22px)}}
-@media (prefers-reduced-motion:reduce){.tgl-nage,.tgl-saute{animation:none}}
+.tgl-it:focus-visible{outline:3px solid #35e0d0;outline-offset:4px;border-radius:8px}
+.tgl-nage{animation:tglNage 7s ease-in-out infinite alternate}@keyframes tglNage{to{transform:translate(22px,-8px)}}
+.tgl-luit{animation:tglLuit 3.5s ease-in-out infinite alternate}@keyframes tglLuit{from{opacity:.15}to{opacity:1}}
+.tgl-onde{opacity:0;animation:tglOnde 1.1s ease-out;transform-origin:545px 690px}@keyframes tglOnde{from{opacity:.95;transform:scale(.5)}to{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion:reduce){.tgl-nage,.tgl-luit,.tgl-onde{animation:none}}
 .tgl-onglets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
-#scr-lagon .tgl button{font:inherit;color:inherit;font-weight:700;cursor:pointer;min-height:44px;background:#fff;border:2px solid #8FC9D3;border-radius:14px;padding:4px 10px}
-#scr-lagon .tgl button:hover{border-color:var(--ink)}
-#scr-lagon .tgl button:focus-visible{outline:3px solid #b9c6f5;outline-offset:2px}
+#scr-lagon .tgl button{font:inherit;color:#e6f1ff;font-weight:600;cursor:pointer;min-height:44px;background:#12264a;border:1.5px solid #2f5580;border-radius:10px;padding:4px 10px}
+#scr-lagon .tgl button:hover{border-color:#8fe9e2}
+#scr-lagon .tgl button:focus-visible{outline:3px solid #35e0d0;outline-offset:2px}
 #scr-lagon .tgl .tgl-onglets button{padding:4px 2px}
-#scr-lagon .tgl .tgl-onglets button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.tgl-mot{min-height:3.4em;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:#D9F5F8;font-weight:600}
+#scr-lagon .tgl .tgl-onglets button[aria-selected=true]{background:#35e0d0;border-color:#35e0d0;color:#06182c}
+.tgl-mot{min-height:3.4em;margin:0 0 12px;padding:8px 14px;border-left:3px solid #35e0d0;background:#0f2140;font-weight:500}
 .tgl-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:6px 0 16px}
 #scr-lagon .tgl .tgl-grille button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;line-height:1.2;text-align:center}
 .tgl-grille svg{width:100%;height:78px}
-.tgl-prix{margin-top:auto;font-weight:800;color:#C9184A}
-.tgl-grille .mien .tgl-prix{color:#2B50C8}
-#scr-lagon .tgl .tgl-grille .mien{background:#EAF8FA}#scr-lagon .tgl .tgl-grille .mis{border-color:#2B50C8;box-shadow:inset 0 0 0 1px #2B50C8}
-#scr-lagon .tgl .tgl-grille .trop{background:#F4F1E8}.tgl-grille .trop svg{opacity:.55}
-.tgl-carte{border:2px solid #8FC9D3;border-radius:18px;padding:12px 16px;margin-bottom:12px;background:#fff}
+.tgl-prix{margin-top:auto;font-weight:800;color:#ff9db8}
+.tgl-grille .mien .tgl-prix{color:#8fe9e2}
+#scr-lagon .tgl .tgl-grille .mien{background:#173461}#scr-lagon .tgl .tgl-grille .mis{border-color:#35e0d0;box-shadow:inset 0 0 0 1px #35e0d0,0 0 14px rgba(53,224,208,.35)}
+#scr-lagon .tgl .tgl-grille .trop{background:#0d1b35}.tgl-grille .trop svg{opacity:.85}
+.tgl-carte{border:1.5px solid #2f5580;border-radius:14px;padding:12px 16px;margin-bottom:12px;background:#0f2140}
 .tgl-carte h3{margin:0 0 4px;font-size:1.2rem}.tgl-carte p{margin:6px 0}
-.tgl-carte .tgl-q{font-size:1.35rem;font-weight:800;line-height:1.3}
+.tgl-carte .tgl-q{font-size:1.35rem;font-weight:800;line-height:1.3;color:#fff}
 .tgl-carte form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tgl-carte input{width:110px;font-size:1.35rem;font-weight:700;text-align:center;padding:6px 8px;border:2px solid #5E8FA0;border-radius:12px;background:#fff;color:var(--ink)}
+.tgl-carte input{width:110px;font-size:1.35rem;font-weight:700;text-align:center;padding:6px 8px;border:2px solid #35e0d0;border-radius:10px;background:#fff;color:#14203c}
 .tgl-gains{width:100%;border-collapse:collapse;margin:8px 0 12px}
-.tgl-gains td{padding:8px 4px;border-bottom:1.5px solid var(--line)}.tgl-gains td+td{text-align:right;white-space:nowrap}
+#scr-lagon .tgl-gains td{padding:8px 4px;border-bottom:1px solid #2f5580;background-color:#0c1c38;color:#e6f1ff}.tgl-gains td+td{text-align:right;white-space:nowrap}
 @media (max-width:860px){#scr-lagon .tgl{grid-template-columns:minmax(0,1fr)}.tgl-scene{position:static}}
 </style>
 <script id="tangue-lagon">
@@ -117981,35 +117986,41 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(description
    ouverte d'ici. Dans les deux cas, c'est la QUESTION qui fait gagner. */
 (function(){
 const TABLE='lagons_2nde', PORTAIL='https://math974.fr';
-const T='decor/tangue-salut.webp', O='stroke="#4a2c17" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const T='decor/tangue-nuit.webp', O='stroke="#0a101f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const N='\u00a0', L='<i class="letchi" role="img" aria-label="letchis"></i>', $l=i=>document.getElementById(i);
 /* ---- les accessoires, dans le repère du dessin du tangue (302 × 340) :
-   p le prix, s l'emplacement, v le cadre de la vignette, r derrière lui ---- */
-const fleur=(x,y,c,r=9)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cy="${-r*.8}" rx="${r*.55}" ry="${r*.8}" fill="${c}" stroke="#7a1238" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="${r*.35}" fill="#ffd34d"/></g>`;
+   p le prix, s l'emplacement, v le cadre de la vignette, t ce que la vignette
+   seule montre (le tour de cou, caché par la tête), r derrière lui ----
+   Un accessoire retiré d'ici est REMBOURSÉ (solde() ne compte que ceux-ci) ; un
+   dessin refait garde son id. */
 const HAB=[
-{id:'paille',n:'Chapeau de paille',p:40,s:'tete',v:'35 -25 230 115',d:`<g transform="rotate(-9 150 55)"><path d="M97 52C97 5 116-8 150-8s53 13 53 60z" fill="#f2cf7a" ${O}/><path d="M97 36h106v17H97z" fill="#c9184a" ${O}/><ellipse cx="150" cy="56" rx="103" ry="16" fill="#f7dc94" ${O}/><path d="M62 56q88 14 176 0M110 14q40-12 80 0M103 27q47-9 94 0" fill="none" stroke="#c99a3c" stroke-width="2"/></g>`},
-{id:'toque',n:'Toque de diplômé',p:120,s:'tete',v:'45 -20 220 115',d:`<g transform="rotate(-9 150 50)"><path d="M100 40v24q50 20 100 0V40z" fill="#26345f" ${O}/><path d="M150-6 252 30 150 62 48 30z" fill="#33467f" ${O}/><path d="M150 28 238 38v28" fill="none" stroke="#ffd34d" stroke-width="4"/><path d="M232 64h12l3 20h-18z" fill="#ffd34d" ${O}/></g>`},
-{id:'fleurs',n:'Couronne de fleurs',p:60,s:'tete',v:'65 10 175 75',d:`<path d="M82 66Q145 24 226 50" fill="none" stroke="#2f8a4f" stroke-width="7"/>${[[84,64,'#ff6b8f'],[106,51,'#fff'],[130,43,'#ff6b8f'],[155,39,'#ffb03a'],[180,40,'#fff'],[204,44,'#ff6b8f'],[225,51,'#ffb03a']].map(f=>fleur(...f,13)).join('')}`},
-{id:'soleil',n:'Lunettes de soleil',p:50,s:'yeux',v:'105 85 140 60',d:`<g transform="rotate(-8 182 114)"><path d="M130 108h-20M234 106l-8 2" ${O} fill="none"/><path d="M128 102h50q2 32-24 32-25 0-26-32zM188 102h46q0 32-23 32-24 0-23-32z" fill="#1d2440" ${O}/><path d="M176 107q7-6 14 0" fill="none" ${O}/><path d="m138 107 9 0-7 14zM198 107h9l-7 14z" fill="#fff" opacity=".45"/></g>`},
-{id:'masque',n:'Masque et tuba',p:80,s:'yeux',v:'60 0 195 165',d:`<path d="M84 128V32q0-18 18-18" fill="none" stroke="#4a2c17" stroke-width="17" stroke-linecap="round"/><path d="M84 128V32q0-18 18-18" fill="none" stroke="#ff8a1f" stroke-width="11" stroke-linecap="round"/><g transform="rotate(-8 182 114)"><path d="M88 106h38v13H88zM234 107h16v11h-16z" fill="#26345f" ${O}/><path d="M124 100q0-13 13-13h89q12 0 12 13v18q0 20-20 20-14 0-20-9-8-10-16 0-6 9-26 9-32 0-32-20z" fill="#bdf1ff" fill-opacity=".5" stroke="#4a2c17" stroke-width="11"/><path d="M124 100q0-13 13-13h89q12 0 12 13v18q0 20-20 20-14 0-20-9-8-10-16 0-6 9-26 9-32 0-32-20z" fill="none" stroke="#ff8a1f" stroke-width="6"/></g>`},
-{id:'collier',n:'Collier de fleurs',p:30,s:'cou',v:'105 165 135 85',d:[[118,186,'#fff'],[126,206,'#ff6b8f'],[141,221,'#ffb03a'],[161,229,'#ff6b8f'],[182,227,'#fff'],[200,216,'#ff6b8f'],[212,199,'#ffb03a']].map(f=>fleur(...f,13)).join('')},
-{id:'noeud',n:'Nœud papillon',p:45,s:'cou',v:'125 170 105 50',d:`<path d="M176 194 142 176q-8 18 0 37zM182 194l33-20q9 17 1 36z" fill="#2b50c8" ${O}/><rect x="170" y="184" width="18" height="19" rx="6" fill="#5f7df0" ${O}/>`},
-{id:'cape',n:'Cape',p:90,s:'dos',v:'-15 150 335 190',r:1,d:`<path d="M112 165Q30 230-8 318q28-8 44 8 22-14 42 4 40-14 80 0 34-16 62 0 24-16 44-2 24-14 40-6Q286 220 214 170z" fill="#c9184a" ${O}/><path d="M66 232 36 326M238 206l26 120M216 190l4 140" stroke="#8d0f33" stroke-width="4" fill="none"/>`},
-{id:'surf',n:'Planche de surf',p:150,s:'dos',v:'190 -30 130 380',r:1,d:`<g transform="rotate(9 256 160)"><path d="M256-28c34 40 42 130 38 215-2 60-14 110-38 145-24-35-36-85-38-145-4-85 4-175 38-215z" fill="#fff6dc" ${O}/><path d="M221 90h70l3 34h-76zM219 206h75l-3 26h-69z" fill="#19a7b8"/><path d="M256-26v356" stroke="#4a2c17" stroke-width="2"/></g>`},
-{id:'savates',n:'Savates deux doigts',p:25,s:'pieds',v:'55 295 185 48',d:`<ellipse cx="95" cy="334" rx="33" ry="7" fill="#19a7b8" ${O}/><ellipse cx="195" cy="333" rx="33" ry="7" fill="#19a7b8" ${O}/><path d="M80 332q14-26 31-2M181 331q14-26 31-2" fill="none" stroke="#c9184a" stroke-width="5" stroke-linecap="round"/>`},
-{id:'palmes',n:'Palmes',p:70,s:'pieds',v:'20 295 262 60',d:`<path d="M112 318q-12-13-26-4L34 330q-10 8-2 18 44 6 82-8zM180 318q12-13 26-4l54 14q10 8 2 18-44 8-82-7z" fill="#ffc21f" ${O}/><path d="M88 326 42 340M94 333l-34 11M204 326l48 12M198 332l36 11" stroke="#b97f00" stroke-width="3" fill="none"/>`}];
+{id:'bob',n:'Bob',p:40,s:'tete',v:'55 -12 205 108',d:`<g transform="rotate(-11 158 50)"><path d="M104 56 114 8q44-16 88 0l10 48z" fill="url(#tglTissu)" ${O}/><path d="M103 52q55 15 110 0l29 27q-84 30-168 0z" fill="#26304a" ${O}/><path d="M90 71q68 20 136 0M97 64q61 17 122 0" fill="none" stroke="#6c7a9c" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M147 24h22v15h-22z" fill="#e9eef8"/><path d="m151 35 7-8 7 8" fill="none" stroke="#151c30" stroke-width="2"/></g>`},
+{id:'casquette',n:'Casquette',p:60,s:'tete',v:'70 -10 200 108',d:`<g transform="rotate(-13 160 55)"><path d="M100 68Q98 6 156 2q58 2 60 64-58 14-116 2z" fill="url(#tglRouge)" ${O}/><path d="M156 2q-18 28-16 70M156 2q22 26 24 68" fill="none" stroke="#5d0f22" stroke-width="2"/><path d="M152 66q36-10 64 0 38 4 48 22-54-14-116-4-4-10 4-18z" fill="#7d1730" ${O}/><path d="M160 78q46-6 88 4" fill="none" stroke="#e46a83" stroke-width="2"/><text x="160" y="52" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="25" fill="#fff">974</text><circle cx="156" cy="2" r="4" fill="#7d1730" ${O}/></g>`},
+{id:'casque',n:'Casque audio',p:120,s:'tete',v:'70 -4 190 145',d:`<path d="M104 88Q92 14 150 10q62-4 72 58" fill="none" stroke="#0c1222" stroke-width="17" stroke-linecap="round"/><path d="M104 88Q92 14 150 10q62-4 72 58" fill="none" stroke="#39445f" stroke-width="10" stroke-linecap="round"/><path d="M106 50q10-30 44-33 42-2 58 26" fill="none" stroke="#8fa0c4" stroke-width="2" opacity=".7"/><g transform="rotate(-10 104 98)"><rect x="82" y="68" width="42" height="60" rx="19" fill="url(#tglTissu)" ${O}/><rect x="90" y="77" width="26" height="42" rx="12" fill="#101729" stroke="#35e0d0" stroke-width="2.5"/><path d="M103 88v20M97 93v10M109 93v10" stroke="#35e0d0" stroke-width="2.5" stroke-linecap="round"/></g><rect x="213" y="52" width="21" height="46" rx="10" transform="rotate(-12 223 75)" fill="url(#tglTissu)" ${O}/>`},
+{id:'soleil',n:'Lunettes de soleil',p:50,s:'yeux',v:'112 66 130 74',d:`<g transform="rotate(-18 186 106)"><path d="M134 100 110 104M228 99l10-2" stroke="#0c1222" stroke-width="5" stroke-linecap="round"/><path d="M132 93h48l-4 21q-3 11-17 11-20 0-24-13zM190 93h40l-4 20q-4 11-17 11-13 0-16-12z" fill="url(#tglVerre)" stroke="#0c1222" stroke-width="4" stroke-linejoin="round"/><path d="M178 97q7-5 14 0" fill="none" stroke="#0c1222" stroke-width="5"/><path d="m142 98 12 0-10 18zM199 98h10l-9 17z" fill="#fff" opacity=".35"/></g>`},
+{id:'masque',n:'Masque et tuba',p:80,s:'yeux',v:'70 -8 180 158',d:`<path d="M98 118 90 24q-1-16 16-18" fill="none" stroke="#0c1222" stroke-width="16" stroke-linecap="round"/><path d="M98 118 90 24q-1-16 16-18" fill="none" stroke="#323d58" stroke-width="10" stroke-linecap="round"/><path d="M90 30l-1-8q0-15 15-17" fill="none" stroke="#35e0d0" stroke-width="10" stroke-linecap="round"/><g transform="rotate(-17 186 106)"><path d="M94 98h38v13H94zM236 99h12v11h-12z" fill="#151c30"/><path d="M130 92q0-13 13-13h85q12 0 12 13v19q0 19-19 19-13 0-18-9-8-10-16 0-6 9-25 9-32 0-32-20z" fill="url(#tglVerre)" fill-opacity=".72" stroke="#0c1222" stroke-width="10"/><path d="M130 92q0-13 13-13h85q12 0 12 13v19q0 19-19 19-13 0-18-9-8-10-16 0-6 9-25 9-32 0-32-20z" fill="none" stroke="#39445f" stroke-width="4"/><path d="m146 90 20 0-14 28z" fill="#fff" opacity=".35"/></g>`},
+{id:'chaine',n:'Chaîne en argent',p:30,s:'cou',v:'120 168 92 74',d:`<path d="M138 177Q146 222 174 226 196 220 202 190" fill="none" stroke="#1b2234" stroke-width="7" stroke-linecap="round"/><path d="M138 177Q146 222 174 226 196 220 202 190" fill="none" stroke="url(#tglArgent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="6.5 2"/><path d="m174 222 11 9-4 13-7 5-7-5-4-13z" fill="url(#tglArgent)" stroke="#1b2234" stroke-width="2" stroke-linejoin="round"/><path d="M174 228v14" stroke="#1b2234" stroke-width="1.6"/>`},
+{id:'bandana',n:'Bandana',p:45,s:'cou',v:'84 104 160 140',t:`<path d="M128 176Q112 120 165 116T202 184" fill="none" stroke="#0a101f" stroke-width="17"/><path d="M128 176Q112 120 165 116T202 184" fill="none" stroke="#a32a48" stroke-width="11"/><path d="M165 116q-22-12-34-8 4 14 32 12 30 6 38-10-16-8-36 6z" fill="#8c1f3a" ${O}/>`,d:`<path d="M124 168q40 20 80 8l2 11-32 52-50-50q-8-10 0-21z" fill="#8c1f3a" ${O}/><path d="M122 180q42 20 84 6" fill="none" stroke="#ffb3c4" stroke-width="2"/><g fill="none" stroke="#dfe9fa" stroke-width="2"><path d="M146 198q8-9 14 0 3 9-6 11M174 196q9-8 14 1 2 8-6 10M166 216q5-6 11 0 2 6-5 8"/></g><g fill="#dfe9fa"><circle cx="137" cy="190" r="2"/><circle cx="168" cy="205" r="2"/><circle cx="194" cy="191" r="2"/></g>`},
+{id:'guitare',n:'Guitare',p:90,s:'dos',v:'-40 -40 190 380',r:1,d:`<g transform="rotate(-24 70 220)"><path d="M62-34h20l4 50H58z" fill="#151c30" ${O}/><g fill="#cfd8ea"><circle cx="56" cy="-24" r="3.5"/><circle cx="56" cy="-9" r="3.5"/><circle cx="88" cy="-24" r="3.5"/><circle cx="88" cy="-9" r="3.5"/></g><path d="M63 14h18v160H63z" fill="#5b3a26" ${O}/><path d="M72 150c34-6 42 26 30 48-8 16 26 30 24 64-2 34-28 44-54 44s-52-10-54-44c-2-34 32-48 24-64-12-22-4-54 30-48z" fill="url(#tglRouge)" ${O}/><circle cx="72" cy="212" r="17" fill="#0c1222"/><path d="M56 266h32v8H56z" fill="#0c1222"/><path d="M68-20v290M72-20v290M76-20v290" stroke="#dbe4f5" stroke-width="1"/></g>`},
+{id:'surf',n:'Planche de surf',p:150,s:'dos',v:'180 -40 140 390',r:1,d:`<g transform="rotate(10 250 160)"><path d="M250-32c36 42 44 132 40 218-3 60-15 112-40 148-25-36-37-88-40-148-4-86 4-176 40-218z" fill="url(#tglSurf)" ${O}/><path d="M250-30v360" stroke="#0c1222" stroke-width="2"/><path d="M213 120q20-26 37-4t38-8M211 142q20-26 39-4t40-8M211 164q20-26 39-4t40-8" fill="none" stroke="#eafcff" stroke-width="4" opacity=".85"/></g>`},
+{id:'savates',n:'Savates deux doigts',p:25,s:'pieds',v:'52 290 172 56',d:`<path d="M62 330q26 10 54 0v8q-28 9-54 0zM160 330q26 10 56 0v8q-28 9-56 0z" fill="#0c1222" stroke="#35e0d0" stroke-width="2" stroke-linejoin="round"/><path d="M74 330q16-28 34-2M176 330q16-28 33-2" fill="none" stroke="#0c1222" stroke-width="7" stroke-linecap="round"/><path d="M74 330q16-28 34-2M176 330q16-28 33-2" fill="none" stroke="#35e0d0" stroke-width="2.4" stroke-linecap="round"/>`},
+{id:'baskets',n:'Baskets montantes',p:70,s:'pieds',v:'48 276 182 70',d:[[0],[104]].map(([x])=>`<g transform="translate(${x} 0)"><path d="M${x?'64 290 102 290q2 18 12 24 8 6 7 18H60q-2-22 4-42':'74 290 112 290q4 20 0 42H54q-1-12 9-18 11-7 11-24'}z" fill="#e9eef8" ${O}/><path d="M${x?'64 290 102 290l2 9H63':'74 290 112 290l1 9H74'}z" fill="#c22a4b" ${O}/><path d="M${x?'58 328h64v9q-32 4-64 0':'52 328h62v9q-32 4-62 0'}z" fill="#151c30" ${O}/><path d="M${x?'92 302l12-2M95 309l13-3M100 316l11-4':'82 302l-12-2M80 309l-13-3M76 316l-12-4'}" stroke="#151c30" stroke-width="3" stroke-linecap="round"/></g>`).join('')}];
 /* ---- les habitants, centrés sur 0,0 ; rare : donné par une activité ---- */
-const poisson=(a,b,k=1)=>`<g transform="scale(${k})"><path d="M-34 0-62-20q8 20 0 40zM-6-22q14-20 32-4zM0 20q10 14 22 6z" fill="${b}" stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-40 0Q0-46 46 0 0 46-40 0z" fill="${a}" stroke="#1e2a4a" stroke-width="2.5"/><circle cx="25" cy="-6" r="6" fill="#fff"/><circle cx="27" cy="-6" r="3.2" fill="#1e2a4a"/></g>`;
+const halo=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#tglHalo${c})"/>`;
+const tang=(corps,queue,bord,motif='')=>`<path d="M-32-3-60-22q9 20 0 40L-32 6z" fill="${queue}"/><path d="M-36 2C-32-30-6-46 20-32 34-26 42-14 52-2q3 4-1 7C38 12 32 24 16 30-8 40-32 30-36 2z" fill="${bord}"/><path d="M-33 1C-28-24-4-36 18-25 32-18 40-10 50-1q2 3-1 5C36 9 30 18 14 23-8 31-29 24-33 1z" fill="${corps}"/>${motif}<path d="M10 4q-12 2-16 14 12 2 20-6z" fill="${bord}" opacity=".8"/><circle cx="29" cy="-8" r="4.4" fill="#dfe9fa"/><circle cx="29.6" cy="-8" r="3.2" fill="#050a16"/>`;
 const LAG=[
-{id:'etoile',n:'Étoile de mer',p:20,x:255,y:712,v:'-45 -45 90 90',d:`<path d="M0-36 10-11 36-9 16 8 23 34 0 20-23 34-16 8-36-9-10-11z" fill="#ff7a4d" stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"/><g fill="#ffd0b5"><circle r="3"/><circle cy="-18" r="2.5"/><circle cx="17" cy="-3" r="2.5"/><circle cx="-17" cy="-3" r="2.5"/><circle cx="11" cy="17" r="2.5"/><circle cx="-11" cy="17" r="2.5"/></g>`},
-{id:'corail',n:'Corail rose',p:30,x:150,y:650,v:'-75 -125 150 135',d:`<path d="M0 5V-60M0-25Q-42-32-42-78M0-40Q40-44 42-92M-42-56Q-62-64-60-88M42-66Q62-74 60-100M0-60Q-6-88-18-104M0-60Q10-84 16-112" fill="none" stroke="#1e2a4a" stroke-width="21" stroke-linecap="round"/><path d="M0 5V-60M0-25Q-42-32-42-78M0-40Q40-44 42-92M-42-56Q-62-64-60-88M42-66Q62-74 60-100M0-60Q-6-88-18-104M0-60Q10-84 16-112" fill="none" stroke="#ff6b8f" stroke-width="16" stroke-linecap="round"/>`},
-{id:'cerveau',n:'Corail cerveau',p:45,x:860,y:690,v:'-75 -85 150 95',d:`<path d="M-66 4Q-70-74 0-76 70-74 66 4z" fill="#b48be8" stroke="#1e2a4a" stroke-width="2.5"/><path d="M-50-6q-6-28 14-28t12-22M-24-4q-4-18 14-20t10-34M10-4q-8-18 10-26t-4-30M36-6q-8-14 6-20t-4-22" fill="none" stroke="#7a4fc9" stroke-width="6" stroke-linecap="round"/>`},
-{id:'jaune',n:'Poisson citron',p:40,x:860,y:345,v:'-68 -45 122 85',g:1,d:poisson('#ffd23f','#ff9a3c')},
-{id:'bleu',n:'Chirurgien bleu',p:55,x:190,y:330,v:'-68 -45 122 85',g:1,d:poisson('#2f6bff','#ffd23f')},
-{id:'banc',n:'Banc de poissons',p:80,x:610,y:95,v:'-95 -50 190 105',g:1,d:[[-60,0],[-10,-28],[-8,24],[45,-6]].map(([x,y])=>`<g transform="translate(${x} ${y})">${poisson('#e8f7ff','#4fb4c9',.5)}</g>`).join('')},
-{id:'tortue',n:'Tortue verte',p:160,x:810,y:475,v:'-100 -65 205 125',g:1,d:`<g stroke="#1e2a4a" stroke-width="2.5" stroke-linejoin="round"><path d="M26 18Q50 60 18 54 0 40-2 22zM-40 16q-20 26-44 20 6-22 22-30zM-58-2l-28-8 14 18z" fill="#7dbb6a"/><path d="M50-6Q62-32 86-20q14 10 2 24-18 10-36 4z" fill="#8fcb7a"/><path d="M-62 8Q-44-50 8-46 54-40 58 6 0 34-62 8z" fill="#3f8f5b"/></g><path d="M-30-14 0-34l30 16-8 26h-42zM-30-14l-24 14M30-18l24 12M0-34v-10" fill="none" stroke="#1f5c3a" stroke-width="3"/><circle cx="78" cy="-10" r="3.6" fill="#1e2a4a"/>`},
-{id:'baleine',n:'Baleine à bosse',p:300,x:240,y:165,v:'-180 -90 350 165',g:1,d:`<g stroke="#1e2a4a" stroke-width="3" stroke-linejoin="round"><path d="M-110 0q-34-14-62-52 34 2 48 18 4-24 30-34 2 40-6 62z" fill="#3c5f8f"/><path d="M-118 0Q-60-66 50-62 158-54 160-2 130 48 40 46-60 46-118 0z" fill="#46709f"/><path d="M160-2Q80 14 34 0 30 34 60 46 134 44 160-2z" fill="#eaf4f7"/><path d="M34 22Q20 66-34 70-26 36 4 18z" fill="#3c5f8f"/></g><path d="M60 14q0 18 12 29M82 14q0 16 12 26M104 12q2 12 10 20" fill="none" stroke="#7fa3bd" stroke-width="3"/><circle cx="108" cy="-10" r="5" fill="#1e2a4a"/>`},
-{id:'tour',n:'Tour de Hanoï en corail',rare:'hanoi',x:80,y:735,v:'-75 -118 150 125',d:`<rect x="-5" y="-110" width="10" height="112" rx="5" fill="#8a5a3a" stroke="#1e2a4a" stroke-width="2"/>${[[62,'#c9184a'],[50,'#ff7a4d'],[38,'#ffd23f'],[26,'#19a7b8']].map(([w,c],i)=>`<rect x="${-w}" y="${-20-i*22}" width="${2*w}" height="21" rx="10" fill="${c}" stroke="#1e2a4a" stroke-width="2.5"/>`).join('')}`},];
+{id:'etoile',n:'Étoile de mer',p:20,x:255,y:712,v:'-48 -48 96 96',d:halo(0,0,46,'C')+[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M-9 0Q-7-22-5-34 0-42 5-34 7-22 9 0z" fill="url(#tglBleu)" stroke="#0b2a6b" stroke-width="1.5"/>`).join('')+[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0-4V-32" stroke="#9fdcff" stroke-width="2.4" stroke-dasharray=".1 5" stroke-linecap="round"/>`).join('')},
+{id:'corail',n:'Corail rose',p:30,x:150,y:650,v:'-78 -128 156 138',d:halo(0,-66,76,'R')+['#4b1038|19','#b5235f|14','#ff7fae|4'].map(s=>`<path d="M0 5V-60M0-25Q-42-32-42-78M0-40Q40-44 42-92M-42-56Q-62-64-60-88M42-66Q62-74 60-100M0-60Q-6-88-18-104M0-60Q10-84 16-112" fill="none" stroke="${s.split('|')[0]}" stroke-width="${s.split('|')[1]}" stroke-linecap="round"/>`).join('')+[[-42,-78],[42,-92],[-60,-88],[60,-100],[-18,-104],[16,-112]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#ffe3ee"/>`).join('')},
+{id:'cerveau',n:'Corail cerveau',p:45,x:860,y:690,v:'-78 -88 156 98',d:halo(0,-36,76,'V')+`<path d="M-66 4Q-70-74 0-76 70-74 66 4z" fill="url(#tglViolet)"/><g fill="none" stroke-linecap="round"><path id="tglCerv" d="M-50-6q-6-28 14-28t12-22M-24-4q-4-18 14-20t10-34M10-4q-8-18 10-26t-4-30M36-6q-8-14 6-20t-4-22M-58-20q-2-18 10-26M54-8q6-20-4-36" stroke="#2a1560" stroke-width="7"/><path d="M-50-6q-6-28 14-28t12-22M-24-4q-4-18 14-20t10-34M10-4q-8-18 10-26t-4-30M36-6q-8-14 6-20t-4-22M-58-20q-2-18 10-26M54-8q6-20-4-36" stroke="#c9a8ff" stroke-width="2"/></g>`},
+{id:'jaune',n:'Poisson citron',p:40,x:860,y:345,v:'-68 -48 126 90',g:1,d:tang('url(#tglJaune)','#e9a800','#c98a00','<path d="M-34 0h-10" stroke="#fff" stroke-width="3"/>')},
+{id:'bleu',n:'Chirurgien bleu',p:55,x:190,y:330,v:'-68 -48 126 90',g:1,d:tang('url(#tglBleu)','#ffd23f','#07122e','<path d="M38-10Q18-30-10-24-30-18-34 0q12-8 22-2 4 12 18 10 10-4 2-12 8-6 20-4z" fill="#07122e" opacity=".9"/>')},
+{id:'meduse',n:'Méduse',p:65,x:700,y:215,v:'-62 -62 124 170',g:1,d:halo(0,0,62,'V')+`<g fill="none" stroke-linecap="round"><path d="M-26 8q-14 26 0 48t-4 42M-9 10q10 28-2 52t6 40M10 10q-10 26 4 50t-4 40M27 8q12 24 0 46t6 44" stroke="#c9a8ff" stroke-width="2.4" opacity=".85"/><path d="M-4 8q-14 22 0 38t-2 26M6 8q14 20 0 36t4 24" stroke="#ffd3f0" stroke-width="5" opacity=".6"/></g><path d="M-44 8Q-46-46 0-48 46-46 44 8q-7 8-14 0-8 8-15 0-8 8-15 0-8 8-15 0-7 8-14 0-8 8-15 0z" fill="url(#tglMeduse)" stroke="#e9dcff" stroke-width="1.6"/><path d="M-20-6q-4-24 16-30M8-36q16 8 14 30" fill="none" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>`},
+{id:'banc',n:'Banc de poissons',p:80,x:610,y:95,v:'-102 -56 204 112',g:1,d:[[-70,-8],[-44,-30],[-40,10],[-12,-38],[-8,-8],[-6,28],[24,-24],[28,10],[60,-10],[56,-36],[-74,26],[40,36]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%3?.9:1.1})"><path d="M-13 0-20-6l2 6-2 6zM-15 0Q0-9 17 0 0 8-15 0z" fill="url(#tglArgent)"/><path d="M-10-1Q2-5 13-1" stroke="#35e0d0" stroke-width="1.4" fill="none"/><circle cx="11" cy="-1" r="1.3" fill="#050a16"/></g>`).join('')},
+{id:'tortue',n:'Tortue verte',p:160,x:810,y:475,v:'-104 -66 212 140',g:1,d:`<path d="M30 14Q66 44 52 70 20 62-4 22z" fill="#2f5f4a"/><path d="M30 14Q66 44 52 70q-8-30-36-46z" fill="#5f9a78"/><path d="M-44 14q-16 30-46 30 4-24 26-38zM-60-4l-34-6 20 18z" fill="#3c7158"/><path d="M48-4Q62-30 88-20q16 9 6 24-18 12-40 6z" fill="#7fae7c"/><path d="M70-22q12 4 16 0M62-14q10 6 24 4M60-4q14 4 30 2" stroke="#2f5f4a" stroke-width="2" fill="none"/><path d="M-66 8Q-46-50 8-46 54-40 60 4 2 34-66 8z" fill="url(#tglTortue)"/><path d="M-30-16-2-36l32 14-6 28-44 2zM-30-16l-22 14M30-22l24 14M-2-36l2-10M24 6l8 10M-20 8l-6 10" fill="none" stroke="#0f2f25" stroke-width="3" stroke-linejoin="round"/><path d="M-60 6Q-2 30 58 4" fill="none" stroke="#a9d6a2" stroke-width="3" opacity=".6"/><circle cx="80" cy="-9" r="3.6" fill="#050a16"/><circle cx="81.2" cy="-10" r="1" fill="#fff"/>`},
+{id:'raie',n:'Raie manta',p:200,x:250,y:470,v:'-135 -78 270 165',g:1,d:`<path d="M0 44Q6 72 2 84" stroke="#0a1730" stroke-width="3" fill="none"/><path d="M0-44Q16-46 20-60 30-56 26-38 70-30 130-4 76 4 40 30 20 48 0 48-20 48-40 30-76 4-130-4-70-30-26-38-30-56-20-60-16-46 0-44z" fill="url(#tglRaie)" stroke="#35e0d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M-30-30Q-60-22-84-10-50-12-28-6-34-18-30-30zM30-30Q60-22 84-10 50-12 28-6 34-18 30-30z" fill="#cfe0f5" opacity=".55"/><path d="M-10 6q10 6 20 0M-12 14q12 7 24 0M-12 22q12 7 24 0" stroke="#08101f" stroke-width="2" fill="none"/>`},
+{id:'requin',n:'Requin à pointes noires',p:240,x:825,y:575,v:'-158 -72 306 128',g:1,d:`<path d="M-104-4-148-56q8 30 4 44 4 12-6 38l46-20z" fill="#4c6078"/><path d="M-148-56l10 12q1 8 0 14l-3-4q0-12-7-22zM-150 26l14-6-4-10q-2 8-10 16z" fill="#0a1222"/><path d="M0-32 20-68q12 22 26 38z" fill="#4c6078"/><path d="M20-68l-8 14q10-4 18 0z" fill="#0a1222"/><path d="M-112-3Q-40-44 50-36 110-32 142-6 118 16 60 20-30 24-112-3z" fill="url(#tglRequin)"/><path d="M-90 2Q0 20 70 10 112 6 140-4 118 16 60 20-20 24-90 2z" fill="#dfe9f2" opacity=".85"/><path d="M38 14 14 50q28-4 50-34z" fill="#41546b"/><path d="M14 50l9-13 9 8q-8 4-18 5z" fill="#0a1222"/><path d="M62-14q-6 10 0 22M71-14q-6 10 0 22M80-13q-6 10 0 20" stroke="#26364a" stroke-width="2.2" fill="none"/><circle cx="108" cy="-13" r="3.6" fill="#050a16"/><path d="M104 8q12-2 22-7" stroke="#26364a" stroke-width="2" fill="none"/>`},
+{id:'baleine',n:'Baleine à bosse',p:300,x:240,y:165,v:'-186 -84 364 176',g:1,d:`<path d="M-116 4Q-150-8-182-52q32 0 46 20 8-24 34-30 0 34-8 58z" fill="#22385c"/><path d="M-124 2Q-70-46 0-54l16-12 12 12Q130-54 168-8 150 38 60 42-50 42-124 2z" fill="url(#tglBaleine)"/><path d="M168-8Q90 4 44-6 20 26 60 42 150 38 168-8z" fill="#c9d9e8" opacity=".9"/><path d="M62 4q4 22 20 35M82 5q4 20 20 32M102 4q4 18 18 27M122 2q4 12 14 18" fill="none" stroke="#54708f" stroke-width="2.4"/><path d="M40 16Q20 74-42 84-34 44 8 10z" fill="#1c3154"/><path d="M8 24q-20 26-42 52" stroke="#c9d9e8" stroke-width="5" opacity=".5" fill="none"/><g fill="#5f7fa6"><circle cx="146" cy="-20" r="2.5"/><circle cx="134" cy="-28" r="2.5"/><circle cx="120" cy="-33" r="2.5"/><circle cx="150" cy="-10" r="2"/></g><circle cx="112" cy="-12" r="3.6" fill="#050a16"/>`},
+{id:'tour',n:'Tour de Hanoï en corail',rare:'hanoi',x:80,y:735,v:'-78 -120 156 130',d:halo(0,-50,76,'C')+`<rect x="-4" y="-110" width="8" height="112" rx="4" fill="#9fb2cf"/>${[[62,'#ff5f8f'],[50,'#ffb03a'],[38,'#35e0d0'],[26,'#9a7bff']].map(([w,c],i)=>`<rect x="${-w}" y="${-20-i*22}" width="${2*w}" height="19" rx="9.5" fill="#0d1830" stroke="${c}" stroke-width="4"/><path d="M${-w+12} ${-14-i*22}H${w-12}" stroke="${c}" stroke-width="2" opacity=".55" stroke-linecap="round"/>`).join('')}`},];
 /* ---- le carnet : q() tire une question neuve à chaque essai ---- */
 const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const fib=n=>{let a=1,b=1;for(let i=1;i<n;i++)[a,b]=[b,a+b];return b;};   /* façons de recouvrir 2 × n */
@@ -118047,7 +118058,10 @@ let E=VIDE(), G=null, eleveId=null, existe=false, onglet='tangue', choix='hanoi'
 const ORIGINE={tangue:'Choisis un accessoire : ton tangue le met aussitôt.',lagon:'Choisis un habitant, puis glisse-le dans ton lagon.',carnet:'Un tampon par activité de la page d’accueil. Il se gagne en répondant à une question.',gagner:'Les letchis récompensent ton travail et tes progrès. On n’en perd jamais, et ce ne sont pas des notes.'};
 const propre=e=>{const v=VIDE();e=e&&JSON.parse(JSON.stringify(e));if(e&&typeof e==='object')for(const k in v)if(e[k]!=null&&typeof e[k]===typeof v[k]&&Array.isArray(e[k])===Array.isArray(v[k]))v[k]=e[k];return v;};
 const gagnes=()=>BAREME.reduce((s,b)=>s+G[b[0]]*b[2],0)+Object.keys(E.f).length*PRIX_ACTIVITE+E.en*PRIX_ENIGME;
-const solde=()=>Math.max(0,gagnes()-Object.values(E.a).reduce((s,p)=>s+(+p||0),0));
+const enVente=id=>HAB.some(o=>o.id===id)||LAG.some(o=>o.id===id);
+/* un objet retiré du rayon ne compte plus : ses letchis reviennent à l'élève */
+const solde=()=>Math.max(0,gagnes()-Object.keys(E.a).reduce((s,k)=>s+(enVente(k)?+E.a[k]||0:0),0));
+const rendus=()=>Object.keys(E.a).filter(k=>!enVente(k)).reduce((s,k)=>s+(+E.a[k]||0),0);
 const mien=o=>o.rare?!!E.f[o.rare]:E.a[o.id]!=null;
 async function lire(id){
   const {data,error}=await sb.from(TABLE).select('etat').eq('eleve_id',id).maybeSingle();
@@ -118089,17 +118103,27 @@ function ecrire(geste){
   const p=file.then(tache); file=p.catch(()=>{}); return p.then(ok=>{ dessiner(); return ok; });
 }
 /* ---- le dessin ---- */
-const FOND=`<defs><linearGradient id="tglEau" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9f6f6"/><stop offset=".55" stop-color="#5fcbd9"/><stop offset="1" stop-color="#3aa6bb"/></linearGradient><linearGradient id="tglSable" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9ebc6"/><stop offset="1" stop-color="#dcc48e"/></linearGradient></defs><rect width="1000" height="780" fill="url(#tglEau)"/><path d="M120 0h90L60 620h-130zM400 0h70l-40 640H290zM640 0h110l90 620H690zM880 0h60l170 560H990z" fill="#fff" opacity=".17"/><path d="M0 590V470q40-50 90-20 30-60 90-30 50 10 60 60 50-20 80 30l40 80zM1000 600V430q-50-40-90 0-50-40-90 20-50-10-70 50-50 0-70 90z" fill="#2f93ab" opacity=".55"/><path d="M0 640V560q50-40 100 0 40-30 80 20l50 60zM1000 650V540q-60-30-100 20-60-20-90 40l-40 50z" fill="#24788f" opacity=".6"/><path d="M0 625q180-45 400-12t600-14v181H0z" fill="url(#tglSable)"/><path d="M60 700q60-14 120 0M640 690q80-16 150 0M300 750q90-14 180 0M720 755q70-12 140 0" fill="none" stroke="#c9ad72" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".8"><circle cx="540" cy="70" r="9"/><circle cx="560" cy="104" r="5"/><circle cx="60" cy="230" r="8"/><circle cx="960" cy="260" r="7"/></g>`;
+const grad=(id,c,lin=1)=>lin?`<linearGradient id="tgl${id}" x1="0" y1="0" x2="0" y2="1">${c.map((k,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${k}"/>`).join('')}</linearGradient>`
+  :`<radialGradient id="tglHalo${id}"><stop stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+/* le plancton : des points qui luisent, toujours aux mêmes places */
+const plancton=Array.from({length:70},(_,i)=>{const x=(i*377)%1000,y=40+(i*233)%640,r=1+(i*7%5)*.55;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${['#8ff7ee','#bfe9ff','#c9a8ff'][i%3]}"${i%4?` opacity="${.25+(i%5)*.1}"`:` class="tgl-luit" style="animation-delay:-${i%7}s"`}/>`;}).join('');
+const algue=(x,h,c)=>`<path d="M${x} 660q-16-${h*.3} 0-${h*.5}t-4-${h*.5}q22 ${h*.3} 10 ${h*.55}t8 ${h*.45}z" fill="${c}"/>`;
+const FOND=`<defs>${grad('Eau',['#1b6f92','#0d3b66','#081c3c','#060f26'])}${grad('Sable',['#3d5f7d','#1c3350'])}${grad('Tissu',['#4a5675','#171e33'])}${grad('Rouge',['#d43a58','#7a1430'])}${grad('Verre',['#7b5cff','#1fa9c9','#0b1430'])}${grad('Argent',['#ffffff','#9fb2cf','#e6eefb','#8496b5'])}${grad('Surf',['#35e0d0','#2b50c8','#6a35c9','#1a1440'])}${grad('Bleu',['#4fa0ff','#1b4fe0','#0f2f96'])}${grad('Jaune',['#fff07a','#ffd21f','#f0ae00'])}${grad('Violet',['#9a7bff','#4a2a9c'])}${grad('Meduse',['#f3d9ff','#a67bff','#5a35c0'])}${grad('Tortue',['#8fbf7a','#3f7a55','#1f4a38'])}${grad('Raie',['#6f97cc','#24406e'])}${grad('Requin',['#4c6078','#8fa3b8','#b9c8d6'])}${grad('Baleine',['#2a456e','#3f638f','#6f92b5'])}${grad('C','#35e0d0',0)}${grad('R','#ff5f8f',0)}${grad('V','#9a7bff',0)}</defs><rect width="1000" height="780" fill="url(#tglEau)"/>`
+ +`<ellipse cx="520" cy="0" rx="430" ry="230" fill="url(#tglHaloC)"/><path d="M380 0h60L300 640H150zM500 0h46l20 640H430zM610 0h60l210 640H730z" fill="#bff6ff" opacity=".07"/>`
+ +`<path d="M0 640V400q40-60 100-30 30-50 80-10 50-10 60 60 60 10 70 90l40 130zM1000 640V360q-60-40-100 20-60-20-90 50-50 0-60 70-50 20-60 140z" fill="#0b2a4d"/>`
+ +`<path d="M0 660V520q50-50 100-6 50-30 80 30 50 10 70 116zM1000 670V500q-60-30-100 30-60-16-90 50-30 20-30 90z" fill="#071d39"/><path d="M0 520q50-50 100-6 50-30 80 30 42 8 62 86M1000 500q-60-30-100 30-60-16-90 50-24 16-29 60" fill="none" stroke="#35e0d0" stroke-width="2.5" opacity=".35"/>`
+ +algue(70,170,'#0f5a5c')+algue(112,120,'#157a73')+algue(925,190,'#3b2a78')+algue(885,130,'#5a3fa8')
+ +`<path d="M0 628q180-45 400-12t600-14v178H0z" fill="url(#tglSable)"/><path d="M0 628q180-45 400-12t600-14" fill="none" stroke="#7fb9d6" stroke-width="2" opacity=".5"/><path d="M60 700q60-14 120 0M640 692q80-16 150 0M300 752q90-14 180 0M720 757q70-12 140 0" fill="none" stroke="#6f93b3" stroke-width="3" stroke-linecap="round" opacity=".45"/>${plancton}`;
 function scene(){
   const it=o=>{const p=E.pos[o.id]||[o.x,o.y];return `<g class="tgl-it" tabindex="0" role="button" aria-label="${o.n}, à déplacer avec les flèches du clavier" data-i="${o.id}" transform="translate(${+p[0]||0},${+p[1]||0})"><g${o.g?` class="tgl-nage" style="animation-delay:-${o.x%5}s"`:''}>${o.d}</g></g>`;};
   const ici=LAG.filter(o=>mien(o)&&E.l.includes(o.id)), mis=HAB.filter(o=>mien(o)&&E.m[o.s]===o.id);
   $l('tglScene').innerHTML=FOND+ici.filter(o=>o.g).map(it).join('')+ici.filter(o=>!o.g).map(it).join('')
-    +`<ellipse cx="545" cy="690" rx="150" ry="16" fill="#a98b52" opacity=".5"/><g class="${joie?'tgl-saute':''}" pointer-events="none"><g transform="translate(350 245) scale(1.3)">${mis.filter(o=>o.r).map(o=>o.d).join('')}<image href="${T}" width="302" height="340"/>${mis.filter(o=>!o.r).map(o=>o.d).join('')}</g></g>`;
+    +`<ellipse cx="545" cy="690" rx="150" ry="16" fill="#040a18" opacity=".55"/>${joie?'<ellipse class="tgl-onde" cx="545" cy="690" rx="160" ry="26" fill="none" stroke="#35e0d0" stroke-width="5" pointer-events="none"/>':''}<g pointer-events="none"><g transform="translate(350 245) scale(1.3)">${mis.filter(o=>o.r).map(o=>o.d).join('')}<image href="${T}" width="302" height="340"/>${mis.filter(o=>!o.r).map(o=>o.d).join('')}</g></g>`;
   joie=false;
 }
 function tuile(o,on,ou){
   const m=mien(o), s=solde();
-  return `<button type="button" data-a="${o.id}" aria-pressed="${!!on}" class="${m?'mien':(o.rare||o.p>s)?'trop':''} ${on?'mis':''}"><svg viewBox="${o.v}" aria-hidden="true">${o.d}</svg><span>${o.n}</span><span class="tgl-prix">${m?(on?ou:'À moi'):o.rare?'À découvrir':o.p+' '+L}</span></button>`;
+  return `<button type="button" data-a="${o.id}" aria-pressed="${!!on}" class="${m?'mien':(o.rare||o.p>s)?'trop':''} ${on?'mis':''}"><svg viewBox="${o.v}" aria-hidden="true">${o.t||''}${o.d}</svg><span>${o.n}</span><span class="tgl-prix">${m?(on?ou:'À moi'):o.rare?'À découvrir':o.p+' '+L}</span></button>`;
 }
 function panneau(){
   const pose=o=>tuile(o,mien(o)&&E.l.includes(o.id),'Dans le lagon');
@@ -118117,7 +118141,7 @@ function dessiner(){
   if(!G||!$l('scr-lagon').classList.contains('on')) return;
   const actif=document.activeElement, d=actif&&actif.closest&&actif.closest('#scr-lagon')?actif.dataset:{}, cle=['t','a','o','i'].find(k=>d[k]);
   $l('tglSolde').innerHTML=solde()+' '+L;
-  $l('tglMot').textContent=mot||ORIGINE[onglet];
+  $l('tglMot').textContent=mot||(onglet==='tangue'&&rendus()?`Les accessoires ont changé${N}: les ${rendus()} letchis de tes anciens achats te sont rendus.`:ORIGINE[onglet]);
   $l('tglOnglets').innerHTML=[['tangue','Tangue'],['lagon','Lagon'],['carnet','Carnet'],['gagner','Gagner']].map(o=>`<button type="button" role="tab" data-t="${o[0]}" aria-selected="${onglet===o[0]}">${o[1]}</button>`).join('');
   $l('tglCorps').innerHTML=panneau(); scene();
   if(cle){ const e=$l('scr-lagon').querySelector(`[data-${cle}="${d[cle]}"]`); if(e) e.focus({preventScroll:true}); }

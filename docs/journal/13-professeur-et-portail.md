@@ -414,6 +414,18 @@ Bloc `#tangue-lagon` en fin de `secondes.html`, écran `scr-lagon`, carte
   `window.opener.postMessage({letchis:'hanoi'},…)` (`enigme` : 5 letchis, une
   fois par jour, heure de La Réunion). Le côté portail reste à écrire.
 
+- **Plongée de nuit (janvier 2027, v886).** Turquet : « moins enfant et plus
+  pour des ados ». L'écran entier passe en nuit (`#scr-lagon .card`), le lagon
+  luit (plancton, coraux), le tangue a l'air malin et un sac noir
+  (`decor/tangue-nuit.webp`, tiré de la pose « réflexion » : sac noirci, lumière
+  de bord). Casque audio, casquette 974, bob, chaîne, bandana, guitare, baskets
+  remplacent chapeau de paille, toque, fleurs, nœud, cape et palmes ; méduse,
+  raie manta et requin s'ajoutent. Les habitants gardent leur id et leur prix.
+- **Un objet RETIRÉ du rayon est remboursé** : `solde()` ne compte que ce qui
+  est encore dans `HAB` ou `LAG`, et l'onglet « Tangue » dit combien de letchis
+  sont rendus. Un objet nouveau prend donc un id NEUF, jamais celui d'un ancien :
+  l'élève se retrouverait avec ce qu'il n'a pas choisi.
+
 Banc : `tests/lagon.js`. Il relit la ligne enregistrée après chaque geste. Il a
 trouvé un défaut dès sa première exécution : l'état relu partageait ses objets
 avec la ligne de la base, et un refus laissait la dépense affichée ; `propre()`

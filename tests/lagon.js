@@ -40,13 +40,13 @@ module.exports = async function lagon({ chromium, ml, ouvrir, connecter, verifie
     await q.click('#scr-lagon [data-a="surf"]'); await pause(200);
     const cher = await vu();
     verifier('un accessoire trop cher ne s\'achète pas, et la page dit combien il manque', vierge.n === 0 && (await ligne()).n === 0 && /^Il te manque 114 letchis/.test(cher.mot) && cher.solde === '36', JSON.stringify(cher));
-    await q.click('#scr-lagon [data-a="collier"]'); await pause(300);
+    await q.click('#scr-lagon [data-a="chaine"]'); await pause(300);
     const l1 = await ligne(), v1 = await vu();
-    verifier('un accessoire acheté se paie, se porte et s\'enregistre', v1.solde === '6' && l1.n === 1 && l1.e.a.collier === 30 && l1.e.m.cou === 'collier'
-      && await q.evaluate(() => document.querySelector('#scr-lagon [data-a="collier"]').textContent.includes('Porté')), JSON.stringify([v1, l1]));
-    await q.click('#scr-lagon [data-a="collier"]'); await pause(300);
+    verifier('un accessoire acheté se paie, se porte et s\'enregistre', v1.solde === '6' && l1.n === 1 && l1.e.a.chaine === 30 && l1.e.m.cou === 'chaine'
+      && await q.evaluate(() => document.querySelector('#scr-lagon [data-a="chaine"]').textContent.includes('Porté')), JSON.stringify([v1, l1]));
+    await q.click('#scr-lagon [data-a="chaine"]'); await pause(300);
     const l2 = await ligne(), v2 = await vu();
-    verifier('le toucher de nouveau le range sans le reprendre', v2.solde === '6' && l2.e.a.collier === 30 && !l2.e.m.cou, JSON.stringify([v2, l2]));
+    verifier('le toucher de nouveau le range sans le reprendre', v2.solde === '6' && l2.e.a.chaine === 30 && !l2.e.m.cou, JSON.stringify([v2, l2]));
 
     /* ---- 3. LE CARNET : une réponse fausse retire la question, une juste paie une seule fois ---- */
     await q.click('#scr-lagon [data-t="carnet"]'); await pause(150);
@@ -90,6 +90,13 @@ module.exports = async function lagon({ chromium, ml, ouvrir, connecter, verifie
     await q.evaluate(() => { window.__faux.lignes('lagons_2nde')[0].etat.a.soleil = 40; });      /* acheté entre-temps dans un autre onglet */
     await q.click('#scr-lagon [data-a="savates"]'); await pause(300);
     verifier('un achat fait dans un autre onglet n\'est ni effacé ni dépensé deux fois', /Il te manque 19 letchis/.test((await vu()).mot) && (await ligne()).e.a.soleil === 40, JSON.stringify([await vu(), await ligne()]));
+
+    /* un objet retiré du rayon (la cape, janvier 2027) est remboursé, et la page le dit */
+    const avantRetrait = (await vu()).solde;
+    await q.evaluate(() => { const e = window.__faux.lignes('lagons_2nde')[0].etat; e.a.cape = 90; e.m.dos = 'cape'; ouvrirEspace(); }); await pause(400);
+    await q.click('#carteTangue .ttl'); await pause(400);
+    const retrait = await vu();
+    verifier('un accessoire retiré du rayon rend ses letchis, et la page le dit', retrait.solde === avantRetrait && /les 90 letchis de tes anciens achats te sont rendus/.test(retrait.mot), avantRetrait + ' ' + JSON.stringify(retrait));
 
     /* ---- 6. LA MISE EN PAGE ---- */
     const formes = [];
